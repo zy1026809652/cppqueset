@@ -366,6 +366,18 @@ html[data-skin="sk-aurora-veil"][data-theme="light"] body::after {
 }
 :is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme] .kb-module .kb-card {
   border-radius: calc(14px * var(--sq-comp, 1));
+  /* Apple HIG §12：禁止玻璃叠玻璃，嵌套在 .kb-module 玻璃容器内的卡片不再叠加 backdrop-filter */
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 消除三层玻璃叠玻璃：玻璃容器/顶栏/弹窗/窗口内部的按钮与行项不再重复叠加模糊 */
+:is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme] :is(
+  .topbar, .panel, .card, .today-panel, .kb-module, .cz-panel, .modal-card, .ad-modal-card,
+  .dialog, .wn-card, .tutor-panel, .fb-panel, .dsk-window, .st-modal, .ib-dialog
+) :is(.btn, button.btn, .icon-btn, .tool-btn, .cz-close, .today-attn-row) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 /* 题目面板用高可读玻璃，工作区（CodeMirror）严禁 backdrop-filter */
@@ -1584,12 +1596,14 @@ html[data-skin="sk-aurora-veil"][data-theme="dark"] .light-spots {
   background: var(--lg-well-bg, var(--panel-2));
 }
 .auth-role-btn {
-  height: 38px;
+  min-height: 38px;
+  height: auto;
+  padding: 6px 10px;
   border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   font-weight: 620;
   cursor: pointer;
   transition: background 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
