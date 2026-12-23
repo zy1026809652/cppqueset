@@ -23,6 +23,7 @@
     instances: {},
     loaders: { cursor: [], trail: [], tutor: [] },
     loaded: { cursor: false, trail: false, tutor: false },
+    targeted: { cursor: 0, trail: 0, tutor: 0 },
   };
 
   const CHANNELS = ['cursor', 'trail', 'tutor'];
@@ -57,6 +58,16 @@
       const v = raw[channel] || '';
       return v && !FX.isBuiltin(channel, v) ? v : '';
     } catch { return ''; }
+  };
+
+  /* 单插件精确加载：加载期间 sync() 不触发整库加载；结束后若仍未注册再回退整库 */
+  FX.beginTargeted = function beginTargeted(channel) { FX.targeted[channel] += 1; };
+  FX.endTargeted = function endTargeted(channel) {
+    FX.targeted[channel] = Math.max(0, FX.targeted[channel] - 1);
+    if (FX.targeted[channel] > 0) return;
+    const sel = FX.getSelectedPlugin(channel);
+    if (sel && !FX.impl[channel][sel] && !FX.loaded[channel]) FX.loadChannel(channel);
+    else if (window.FX && typeof FX.sync === 'function') FX.sync();
   };
 
   FX.registerLoader = function registerLoader(channel, fn) {
@@ -162,7 +173,7 @@
       unmount(channel);
       if (want && FX.impl[channel][want]) {
         mount(channel, want);
-      } else if (want && !FX.isBuiltin(channel, want) && !FX.loaded[channel]) {
+      } else if (want && !FX.isBuiltin(channel, want) && !FX.loaded[channel] && !FX.targeted[channel]) {
         FX.loadChannel(channel);
       }
     });

@@ -112,7 +112,7 @@
       window.FX.registerLoader('trail', function () { return start(100); });
       var sel = window.FX.getSelectedPlugin ? window.FX.getSelectedPlugin('trail') : '';
       var match = sel && window.FX.matchPluginFile ? window.FX.matchPluginFile(sel, FILES) : '';
-      if (match) loadOne('../core.js', function () { loadOne(match); });
+      if (match) { window.FX.beginTargeted('trail'); loadOne('../core.js', function () { loadOne(match, function () { window.FX.endTargeted('trail'); }); }); }
       return;
     }
     start(100);

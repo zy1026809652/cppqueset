@@ -110,7 +110,7 @@
       window.FX.registerLoader('tutor', startLoad);
       var sel = window.FX.getSelectedPlugin ? window.FX.getSelectedPlugin('tutor') : '';
       var match = sel && window.FX.matchPluginFile ? window.FX.matchPluginFile(sel, FILES) : '';
-      if (match) loadSeq(['_core.js', match]);
+      if (match) { window.FX.beginTargeted('tutor'); loadSeq(['_core.js', match], function () { window.FX.endTargeted('tutor'); }); }
       return;
     }
     startLoad();

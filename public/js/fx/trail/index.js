@@ -111,7 +111,7 @@
       window.FX.registerLoader('trail', startLoad);
       var sel = window.FX.getSelectedPlugin ? window.FX.getSelectedPlugin('trail') : '';
       var match = sel && window.FX.matchPluginFile ? window.FX.matchPluginFile(sel, FILES) : '';
-      if (match) loadSeq(['core.js', match]);
+      if (match) { window.FX.beginTargeted('trail'); loadSeq(['core.js', match], function () { window.FX.endTargeted('trail'); }); }
       return;
     }
     startLoad();

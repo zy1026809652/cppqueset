@@ -121,7 +121,7 @@
       window.FX.registerLoader('cursor', loadAll);
       var sel = window.FX.getSelectedPlugin ? window.FX.getSelectedPlugin('cursor') : '';
       var match = sel && window.FX.matchPluginFile ? window.FX.matchPluginFile(sel, FILES) : '';
-      if (match) injectList(['_shared.js', match]);
+      if (match) { window.FX.beginTargeted('cursor'); injectList(['_shared.js', match], function () { window.FX.endTargeted('cursor'); }); }
       return;
     }
     loadAll();

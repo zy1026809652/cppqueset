@@ -118,7 +118,7 @@
       var sel = window.FX.getSelectedPlugin ? window.FX.getSelectedPlugin('cursor') : '';
       var match = sel && window.FX.matchPluginFile ? window.FX.matchPluginFile(sel, FILES) : '';
       if (match) {
-        loadOne('../_shared.js', function () { loadOne(match); });
+        window.FX.beginTargeted('cursor'); loadOne('../_shared.js', function () { loadOne(match, function () { window.FX.endTargeted('cursor'); }); });
       }
       return;
     }
