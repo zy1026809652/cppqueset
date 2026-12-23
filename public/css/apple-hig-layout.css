@@ -697,6 +697,14 @@ body:is(.admin, .admin-mode).admin-scope .ad-table-wrap {
   :is(.btn, button.btn, .nav a, #tabs button, .part-tab, .gesp-tab, .rescue-tab) {
     min-height: 44px;
   }
+  html[data-theme] .topbar .topbar-tools .icon-btn,
+  html[data-theme] .topbar .shop-cta,
+  html[data-theme] .topbar #btn-logout,
+  html[data-theme] .topbar .font-ctl,
+  html[data-theme] .topbar .font-ctl button {
+    min-height: 44px !important;
+    min-width: 44px !important;
+  }
 }
 
 /* ============================================================================
@@ -865,8 +873,8 @@ body:is(.admin, .admin-mode).admin-scope .ad-dock {
   }
 }
 
-/* 8.5 隐藏滚动条的横向导航条增加 Apple 风格边缘渐隐提示（提示可左右滑动） */
-html[data-theme] .topbar .nav {
+/* 8.5 隐藏滚动条的横向导航条仅在实际溢出时显示 Apple 风格边缘渐隐提示（避免未溢出时截淡末项） */
+html[data-theme] .topbar .nav.is-overflowing {
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 18px), transparent 100%);
   mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 18px), transparent 100%);
 }
@@ -881,6 +889,13 @@ html[data-theme] .topbar .nav {
     transition-property: opacity, color, background-color, border-color, box-shadow !important;
     transition-duration: 140ms !important;
     transition-timing-function: ease !important;
+  }
+  :is(
+    .light-spots, .map-dragon, .ce-bot, .node-halo, .ember-ring, .raw-core,
+    .sealed-beacon, .prism-live .ring-a, .src-scan, .shop-cta-spark, .shop-cta-burst,
+    .map-gate circle:first-child, .map-route-breathe, .map-spark, .auth-scan, .cy-scan
+  ) {
+    animation: none !important;
   }
 }
 html[data-perf="eco"] :is(.light-spots, .topbar, .dsk-menubar, .dsk-dock, .gdk, .ad-topbar) {

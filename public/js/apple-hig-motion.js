@@ -330,7 +330,15 @@
     document.body.classList.toggle('apple-sheet-depth', hasOpenSheet && allowMotion());
   }
 
+  function updateNavOverflow() {
+    document.querySelectorAll('.topbar .nav').forEach((nav) => {
+      const overflowing = nav.scrollWidth > nav.clientWidth + 2;
+      nav.classList.toggle('is-overflowing', overflowing);
+    });
+  }
+
   function enhanceChrome() {
+    updateNavOverflow();
     document.querySelectorAll('.wn-head, .ib-head, .st-head, .fun-head').forEach((head) => {
       if (head.querySelector('.apple-grabber')) return;
       const g = document.createElement('i');
@@ -828,10 +836,10 @@
     });
 
     window.addEventListener('hashchange', () => { scheduleChrome(); schedulePillSync(); }, { passive: true });
-    window.addEventListener('resize', schedulePillSync, { passive: true });
+    window.addEventListener('resize', () => { updateNavOverflow(); schedulePillSync(); }, { passive: true });
     window.addEventListener('themechange', schedulePillSync, { passive: true });
     window.addEventListener('skinchanged', schedulePillSync, { passive: true });
-    window.addEventListener('fontscalechange', schedulePillSync, { passive: true });
+    window.addEventListener('fontscalechange', () => { updateNavOverflow(); schedulePillSync(); }, { passive: true });
 
     wireSwipeDismiss({
       panelSel: '.cz.is-open .cz-panel',

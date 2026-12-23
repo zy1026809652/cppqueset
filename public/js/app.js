@@ -355,8 +355,8 @@ function loadAdminAssets() {
     addCss('/css/admin-v4.css?v=20261223a'),
     addCss('/css/admin-v6.css?v=20261223a'),
     addCss('/css/admin-dock-home.css?v=20261223a'),
-    addCss('/css/admin-hig.css?v=20261223a',
-      '/css/apple-hig-layout.css?v=20261223d'),
+    addCss('/css/admin-hig.css?v=20261223f',
+      '/css/apple-hig-layout.css?v=20261223f'),
   ];
 
   const loadScript = (src) => new Promise((resolve, reject) => {
