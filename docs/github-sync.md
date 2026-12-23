@@ -3,6 +3,7 @@
 - 仓库：`git@github.com:zy1026809652/cppqueset.git`（通过 SSH 别名 `github.com-cppquest` 与专用密钥 `~/.ssh/cppquest_github` 连接）
 - 本地目录：`C:/Users/10268/WorkBuddy/2026-11-20-18-42-32/cpp-quest`
 - 分支：`main`
+- 对象格式：`sha256`（GitHub 上该仓库为 SHA-256，本地仓库必须同为 `git init --object-format=sha256`，否则 push 会报 `the receiving end does not support this repository's hash algorithm`）
 
 ## 自动同步如何工作
 
