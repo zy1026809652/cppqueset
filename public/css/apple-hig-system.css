@@ -413,7 +413,7 @@ html[data-theme="dark"] .map-toc.is-pinned {
   corner-shape: superellipse(var(--curve-k, 1.77));
   background: color-mix(in srgb, var(--ink, #14171f) 88%, transparent);
   color: var(--bg, #ffffff);
-  font-size: 11.5px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 500;
   letter-spacing: 0.01em;
   line-height: 1.35;

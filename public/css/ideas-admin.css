@@ -55,6 +55,9 @@
 .admin-scope .today-shape.ce { color: #b42318; }
 .admin-scope .today-shape.wa { color: #a16207; }
 .admin-scope .today-shape.tle { color: #c2410c; }
+html[data-theme="dark"] .admin-scope .today-shape.ce { color: #ff8585; }
+html[data-theme="dark"] .admin-scope .today-shape.wa { color: #ffd166; }
+html[data-theme="dark"] .admin-scope .today-shape.tle { color: #ffab70; }
 
 .admin-scope .today-key {
   font-size: calc(15.5px * var(--font-scale));

@@ -20,15 +20,6 @@
  * ========================================================================= */
 
 /* ---------------------------------------------------------------- 字体 */
-@font-face {
-  font-family: "Orbitron";
-  font-style: normal;
-  font-weight: 500 900;
-  font-display: swap;
-  src: url("/vendor/orbitron-latin.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+2000-206F;
-}
-
 /* ---------------------------------------------------------------- 令牌 */
 :root,
 html[data-theme="light"] {
@@ -45,7 +36,7 @@ html[data-theme="light"] {
   --magenta-glow: rgba(255, 46, 151, .40);
   --amber-glow: rgba(255, 209, 102, .50);
 
-  --font-display: "Orbitron", var(--font-ui);
+  --font-display: var(--font-ui);
   --r-lg: 26px;
   --r-md: 18px;
   --r-sm: 14px;

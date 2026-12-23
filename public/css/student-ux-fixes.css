@@ -210,7 +210,7 @@ body.is-level:not(.lv-aux-on) .pane-work.workbench-shell > .editor-foot {
   align-items: center;
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.02em;
   background: color-mix(in srgb, var(--accent) 14%, transparent);
@@ -240,7 +240,7 @@ html[data-theme='dark'] .ed-lang-pill {
 .workbench-shell > .editor-foot .ed-cursor,
 .workbench-shell > .editor-foot .ed-sel,
 .workbench-shell > .editor-foot .hint {
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   color: var(--ink-2);
   white-space: nowrap;
 }
@@ -259,7 +259,7 @@ html[data-theme='dark'] .ed-lang-pill {
   background: transparent;
   color: var(--ink-2);
   font: inherit;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -352,7 +352,7 @@ body.is-row-resizing * {
   background: transparent;
   color: var(--ink-2);
   font: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -384,7 +384,7 @@ body.is-row-resizing * {
   border-radius: 7px;
   background: transparent;
   color: var(--ink-2);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   cursor: pointer;
 }
 .wc-icon-btn:hover {
@@ -397,7 +397,7 @@ body.is-row-resizing * {
   padding: 1px 6px;
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 700;
   line-height: 1.35;
   background: color-mix(in srgb, var(--ink) 12%, transparent);
@@ -493,7 +493,7 @@ html[data-theme='dark'] .ac-check-ring {
   gap: 5px;
 }
 .ac-hero-body > strong {
-  font-size: 18px;
+  font-size: calc(18px * var(--font-scale, 1));
   line-height: 1.25;
   color: #065f46;
 }
@@ -501,7 +501,7 @@ html[data-theme='dark'] .ac-hero-body > strong {
   color: #a7f3d0;
 }
 .ac-hero-sub {
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   color: var(--ink-2);
 }
 .ac-stats {
@@ -515,7 +515,7 @@ html[data-theme='dark'] .ac-hero-body > strong {
   align-items: center;
   padding: 2px 9px;
   border-radius: 999px;
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 700;
   background: var(--panel-2);
   color: var(--ink);
@@ -562,7 +562,7 @@ html[data-theme='dark'] .ac-stat.is-combo {
   list-style: none;
   cursor: pointer;
   padding: 9px 12px;
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-weight: 600;
   color: var(--ink-2);
   display: flex;
@@ -572,7 +572,7 @@ html[data-theme='dark'] .ac-stat.is-combo {
 .ac-tests-fold > summary::-webkit-details-marker { display: none; }
 .ac-tests-fold > summary::after {
   content: "展开 ▾";
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   color: var(--ink-3);
 }
 .ac-tests-fold[open] > summary::after { content: "收起 ▴"; }
@@ -584,14 +584,14 @@ html[data-theme='dark'] .ac-stat.is-combo {
   gap: 10px;
 }
 .work-console .result-head .verdict-num {
-  font-size: 32px;
+  font-size: calc(32px * var(--font-scale, 1));
 }
 .work-console .result-head .verdict-cap {
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--font-scale, 1));
   line-height: 1.45;
 }
 .work-console .result-head .verdict-cap strong {
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
 }
 .work-console .result-prog-bar {
   margin: 0 14px 8px;
@@ -603,15 +603,15 @@ html[data-theme='dark'] .ac-stat.is-combo {
 }
 .work-console .tcell {
   padding: 5px 7px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--font-scale, 1));
   gap: 4px;
 }
 .work-console .tcell .tstate {
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
 }
 .work-console .test-legend {
   padding: 0 14px 6px;
-  font-size: 11.5px;
+  font-size: calc(12px * var(--font-scale, 1));
 }
 .work-console .result-jump-row {
   padding: 0 14px 10px;
@@ -662,7 +662,7 @@ html[data-theme='dark'] .ac-stat.is-combo {
   corner-shape: superellipse(var(--curve-k, 1.77));
   background: color-mix(in srgb, var(--accent) 10%, transparent);
   color: var(--accent);
-  font-size: 11.5px;
+  font-size: calc(12px * var(--font-scale, 1));
   padding: 1px 7px;
   cursor: pointer;
 }
@@ -676,7 +676,7 @@ html[data-theme='dark'] .ac-stat.is-combo {
 .level-page .acc[data-hints] > summary::after {
   content: '先看一级';
   margin-left: auto;
-  font-size: 11.5px;
+  font-size: calc(12px * var(--font-scale, 1));
   color: var(--accent);
 }
 
@@ -690,7 +690,7 @@ html[data-theme='dark'] .ac-stat.is-combo {
   align-items: center;
   gap: 8px;
   margin-top: 10px;
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   color: var(--ink-2);
 }
 .kb-search input {
@@ -699,7 +699,7 @@ html[data-theme='dark'] .ac-stat.is-combo {
   corner-shape: superellipse(var(--curve-k, 1.77));
   background: var(--panel-2);
   color: var(--ink);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   padding: 6px 9px;
   min-width: 190px;
 }
@@ -713,7 +713,7 @@ html[data-theme='dark'] .ac-stat.is-combo {
   corner-shape: superellipse(var(--curve-k, 1.77));
   background: var(--panel-2);
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   padding: 3px 9px;
   cursor: pointer;
 }
@@ -735,7 +735,7 @@ html[data-theme='dark'] .ac-stat.is-combo {
   -webkit-backdrop-filter: blur(22px) saturate(170%);
   backdrop-filter: blur(22px) saturate(170%);
 }
-.gesp-filters label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); }
+.gesp-filters label { display: inline-flex; align-items: center; gap: 6px; font-size: calc(13px * var(--font-scale, 1)); color: var(--ink-2); }
 .gesp-filters input,
 .gesp-filters select {
   border: 1px solid var(--line);
@@ -743,20 +743,20 @@ html[data-theme='dark'] .ac-stat.is-combo {
   corner-shape: superellipse(var(--curve-k, 1.77));
   background: var(--panel-2);
   color: var(--ink);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   padding: 6px 8px;
 }
 .gesp-filters input[type='search'] { min-width: 190px; }
-.gesp-filter-count { margin-left: auto; font-size: 12px; color: var(--ink-3); }
+.gesp-filter-count { margin-left: auto; font-size: calc(12px * var(--font-scale, 1)); color: var(--ink-3); }
 .gesp-node[hidden], .gesp-grade[hidden] { display: none !important; }
 .gesp-grades.only-todo .gesp-node.is-passed { display: none; }
 
 /* 字号：走查时中位数字号只有 12.375px，机房投影读不清 */
-.gesp-node .gn-title { font-size: 14.5px; }
+.gesp-node .gn-title { font-size: calc(14.5px * var(--font-scale, 1)); }
 .gesp-node .gn-meta,
 .gesp-node .gn-session,
 .gesp-node .gn-state,
-.gesp-node .gn-topic { font-size: 12px; }
+.gesp-node .gn-topic { font-size: calc(12px * var(--font-scale, 1)); }
 .gesp-node .gn-topic {
   padding: 1px 6px;
   border-radius: 999px;
@@ -780,7 +780,7 @@ html[data-theme='dark'] .ac-stat.is-combo {
   border-radius: 10px;
   corner-shape: superellipse(var(--curve-k, 1.77));
   color: var(--ink-2);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   cursor: pointer;
 }
 .pg-more-actions > summary::-webkit-details-marker { display: none; }
@@ -821,7 +821,7 @@ html[data-theme='dark'] .ac-stat.is-combo {
   border-radius: 8px;
   background: var(--ink);
   color: var(--bg);
-  font-size: 11.5px;
+  font-size: calc(12px * var(--font-scale, 1));
   pointer-events: none;
 }
 .topbar-tools .icon-btn { position: relative; }
@@ -829,12 +829,12 @@ html[data-theme='dark'] .ac-stat.is-combo {
 /* 登录页压进一屏 */
 .auth-card { padding-top: 16px !important; padding-bottom: 16px !important; }
 .auth-card .field { margin-bottom: 8px; }
-.auth-card .field-hint { font-size: 11.5px; }
+.auth-card .field-hint { font-size: calc(12px * var(--font-scale, 1)); }
 
 /* --------------------------------------------------------------- 6. 商城 */
 
-.cz-card .cz-price { font-size: 13px; font-weight: 700; }
-.cz-card .cz-price small { font-size: 11px; font-weight: 500; }
+.cz-card .cz-price { font-size: calc(13px * var(--font-scale, 1)); font-weight: 700; }
+.cz-card .cz-price small { font-size: calc(12px * var(--font-scale, 1)); font-weight: 500; }
 
 /* --------------------------------------------------------------- 7. 动效与 Dock 避让 */
 
@@ -939,7 +939,7 @@ body.at-bottom .gdk:hover { opacity: 1; }
   border-radius: 10px;
   background: var(--ink);
   color: var(--bg);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   transition: top .15s ease;
 }
 .skip-link:focus { top: 10px; }
@@ -972,7 +972,7 @@ body.at-bottom .gdk:hover { opacity: 1; }
   corner-shape: superellipse(var(--curve-k, 1.77));
   background: var(--panel-2);
   color: var(--ink-2);
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   padding: 4px 8px;
   cursor: pointer;
 }
@@ -990,7 +990,7 @@ body.at-bottom .gdk:hover { opacity: 1; }
   corner-shape: round;
   background: var(--panel-2);
   color: var(--ink);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--font-scale, 1));
   padding: 6px 12px;
 }
 .node.is-found .node-disc {
@@ -1152,7 +1152,7 @@ html[data-theme="dark"] .toast.is-warn strong {
   margin-left: 6px;
   padding: 1px 6px;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 700;
   line-height: 1.4;
   vertical-align: middle;

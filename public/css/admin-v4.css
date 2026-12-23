@@ -479,7 +479,7 @@ body.admin textarea {
 }
 
 body.admin input::placeholder,
-body.admin textarea::placeholder { color: #98a2b3; }
+body.admin textarea::placeholder { color: var(--ink-3, #667085); }
 
 body.admin input:focus,
 body.admin select:focus,
@@ -684,9 +684,11 @@ body.admin .today-bar {
   margin-bottom: var(--desk-space-2);
 }
 
-body.admin .today-shape { font-size: 11px; line-height: 1; text-align: center; }
+body.admin .today-shape { font-size: calc(12px * var(--font-scale, 1)); line-height: 1; text-align: center; }
 body.admin .today-shape.ce { color: #b42318; }
 body.admin .today-shape.wa { color: #b45309; }
+html[data-theme="dark"] body.admin .today-shape.ce { color: #ff8585; }
+html[data-theme="dark"] body.admin .today-shape.wa { color: #ffd166; }
 body.admin .today-shape.tle { color: #475569; }
 
 body.admin .today-key {
@@ -1409,7 +1411,7 @@ body.admin .ad-parts-row > td:first-child::before {
   right: 10px;
   top: 2px;
   color: var(--ad-line-strong);
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
 }
 
 /* 班级行：看名单（主）+ 删除（幽灵红），两个按钮靠右并排 */

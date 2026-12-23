@@ -13,7 +13,7 @@
 
 html,
 :root {
-  --font-ui: "Inter Variable", "PingFang SC", "Noto Sans SC Variable", -apple-system,
+  --font-ui: "Inter Variable", "Noto Sans SC Variable", "PingFang SC", -apple-system,
     BlinkMacSystemFont, "Hiragino Sans GB", "Microsoft YaHei UI", sans-serif;
   --font-display: var(--font-ui);
   --font-mono: "JetBrains Mono Variable", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -593,7 +593,7 @@ td.num,
   display: grid;
   place-items: center;
   padding: 0;
-  font-size: 18px;
+  font-size: calc(18px * var(--font-scale, 1));
   line-height: 1;
   flex: 0 0 auto;
 }
@@ -904,8 +904,8 @@ mark {
   transform: translateY(3px);
 }
 .dq-mark {
-  font-family: Georgia, "Noto Serif SC", serif;
-  font-size: 28px;
+  font-family: var(--font-display);
+  font-size: calc(28px * var(--font-scale, 1));
   line-height: 1;
   color: var(--accent, var(--ad-accent, #007aff));
   opacity: 0.78;
@@ -947,7 +947,7 @@ mark {
   padding: 1px 8px;
   border-radius: 999px;
   border: 1px solid var(--lg-rim-edge, var(--line, rgba(0, 0, 0, 0.12)));
-  font-size: calc(11.5px * var(--font-scale, 1));
+  font-size: calc(12px * var(--font-scale, 1));
   font-variant-numeric: tabular-nums;
   color: var(--ink-2, var(--ad-muted, #6b7280));
 }

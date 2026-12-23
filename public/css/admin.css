@@ -22,7 +22,7 @@
   --bad-soft: #fdecea;
   --r-lg: 6px;
   /* tabular-nums：表格里的数字上下对齐，扫读快很多 */
-  --num: "SF Mono", "Cascadia Mono", Consolas, monospace;
+  --num: var(--font-mono);
 }
 
 .admin-scope * { box-sizing: border-box; }

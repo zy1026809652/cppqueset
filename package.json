@@ -14,7 +14,8 @@
     "check": "node scripts/seed-check.js && node scripts/check-solvers.js",
     "backup:db": "node scripts/backup-db.js",
     "vault:list": "node scripts/vault-restore.js --list",
-    "vault:stats": "node scripts/vault-restore.js --stats"
+    "vault:stats": "node scripts/vault-restore.js --stats",
+    "test:high-traffic": "node scripts/test-high-traffic.js"
   },
   "dependencies": {
     "compression": "^1.7.5",

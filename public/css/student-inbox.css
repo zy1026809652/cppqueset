@@ -62,7 +62,7 @@ html[data-theme="dark"] {
   border-radius: 999px;
   background: var(--ib-badge-bg, #c81e1e);
   color: #ffffff;
-  font-size: 11px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
@@ -86,7 +86,7 @@ html[data-theme="dark"] {
   backdrop-filter: blur(22px) saturate(180%);
   color: var(--ib-ink);
   font-family: inherit;
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
   font-weight: 650;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -122,7 +122,7 @@ body.kb-zen-read .ib-fab {
     bottom: 130px;
     height: 38px;
     padding: 0 12px;
-    font-size: 13px;
+    font-size: calc(13px * var(--font-scale, 1));
   }
 }
 
@@ -145,7 +145,7 @@ body.kb-zen-read .ib-fab {
   backdrop-filter: blur(24px) saturate(180%);
   color: var(--ib-ink);
   box-shadow: var(--ib-shadow), inset 0 1px 0 var(--ib-rim);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--font-scale, 1));
 }
 .ib-alert-banner b {
   color: var(--ib-bad);
@@ -157,7 +157,7 @@ body.kb-zen-read .ib-fab {
   border: 0;
   background: var(--ib-accent);
   color: var(--accent-ink, #ffffff);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--font-scale, 1));
   font-weight: 640;
   cursor: pointer;
   white-space: nowrap;
@@ -169,7 +169,7 @@ body.kb-zen-read .ib-fab {
   border: 0;
   background: transparent;
   color: var(--ib-muted);
-  font-size: 16px;
+  font-size: calc(16px * var(--font-scale, 1));
   line-height: 1;
   cursor: pointer;
   padding: 2px 4px;
@@ -242,7 +242,7 @@ body.kb-zen-read .ib-fab {
 }
 .ib-head-title h2 {
   margin: 0;
-  font-size: 18px;
+  font-size: calc(18px * var(--font-scale, 1));
   font-weight: 700;
   letter-spacing: -0.018em;
 }
@@ -251,7 +251,7 @@ body.kb-zen-read .ib-fab {
   border-radius: 999px;
   background: var(--ib-accent-soft);
   color: var(--ib-accent);
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 640;
 }
 .ib-tabs {
@@ -274,7 +274,7 @@ body.kb-zen-read .ib-fab {
   border: 1px solid transparent;
   background: transparent;
   color: var(--ib-muted);
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -320,7 +320,7 @@ body.kb-zen-read .ib-fab {
 .ib-pill {
   padding: 2px 8px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   background: var(--ib-accent-soft);
@@ -331,13 +331,13 @@ body.kb-zen-read .ib-fab {
 .ib-pill.is-warn { background: var(--ib-warn-soft); color: var(--ib-warn); }
 
 .ib-msg-title {
-  font-size: 15px;
+  font-size: calc(15px * var(--font-scale, 1));
   font-weight: 680;
   color: var(--ib-ink);
 }
 .ib-msg-text {
   white-space: pre-wrap;
-  font-size: 13.5px;
+  font-size: calc(13.5px * var(--font-scale, 1));
   line-height: 1.68;
   color: var(--ib-ink-2);
 }
@@ -346,7 +346,7 @@ body.kb-zen-read .ib-fab {
   border-radius: 10px;
   background: var(--ib-accent-soft);
   color: var(--ib-ink);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
 }
 .ib-reply-box {
   display: flex;
@@ -364,12 +364,12 @@ body.kb-zen-read .ib-fab {
   background: var(--ib-bg);
   color: var(--ib-ink);
   font-family: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   resize: vertical;
 }
 .ib-hw-form textarea.is-code {
-  font-family: "JetBrains Mono Variable", Consolas, monospace;
-  font-size: 12.5px;
+  font-family: var(--font-mono);
+  font-size: calc(12.5px * var(--font-scale, 1));
   min-height: 92px;
 }
 .ib-btn {
@@ -379,7 +379,7 @@ body.kb-zen-read .ib-fab {
   border: 1px solid var(--ib-line);
   background: var(--ib-bg);
   color: var(--ib-ink);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--font-scale, 1));
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -403,7 +403,7 @@ body.kb-zen-read .ib-fab {
   border: 1px solid color-mix(in srgb, var(--ib-ok) 35%, var(--ib-line));
   background: var(--ib-ok-soft);
   color: var(--ib-ink);
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-variant-numeric: tabular-nums;
 }
 .ib-grade-box.is-rev {
@@ -424,7 +424,7 @@ body.kb-zen-read .ib-fab {
   border: 1px solid var(--ib-line);
   background: var(--ib-bg);
   color: var(--ib-accent);
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   text-decoration: none;
@@ -457,7 +457,7 @@ body.kb-zen-read .ib-fab {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--font-scale, 1));
   font-weight: 680;
   color: var(--ib-ink);
 }
@@ -477,12 +477,12 @@ body.kb-zen-read .ib-fab {
   min-width: 0;
 }
 .ib-read-title {
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-weight: 620;
   color: var(--ib-ink);
 }
 .ib-read-sub {
-  font-size: 11.5px;
+  font-size: calc(12px * var(--font-scale, 1));
   color: var(--ib-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -517,13 +517,13 @@ body.kb-zen-read .ib-fab {
   backdrop-filter: blur(24px) saturate(180%);
   color: var(--ib-ink);
   box-shadow: var(--ib-shadow), inset 0 1px 0 var(--ib-rim);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--font-scale, 1));
 }
 .ib-read-pill.is-done {
   border-color: color-mix(in srgb, var(--ib-ok) 55%, var(--ib-line));
 }
 .ib-read-pill-time {
-  font-family: "JetBrains Mono Variable", Consolas, monospace;
+  font-family: var(--font-mono);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--ib-accent);
@@ -536,7 +536,7 @@ body.kb-zen-read .ib-fab {
   border: 0;
   background: transparent;
   color: var(--ib-muted);
-  font-size: 16px;
+  font-size: calc(16px * var(--font-scale, 1));
   line-height: 1;
   cursor: pointer;
   border-radius: 999px;
@@ -562,7 +562,7 @@ body.kb-zen-read .ib-fab {
   gap: 8px;
 }
 .ib-quiz-q {
-  font-size: 13px;
+  font-size: calc(13px * var(--font-scale, 1));
   font-weight: 620;
   line-height: 1.55;
   color: var(--ib-ink);
@@ -573,7 +573,7 @@ body.kb-zen-read .ib-fab {
   margin-right: 6px;
   padding: 1px 6px;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 600;
   background: var(--ib-accent-soft);
   color: var(--ib-accent);
@@ -590,7 +590,7 @@ body.kb-zen-read .ib-fab {
   border-radius: 10px;
   border: 1px solid var(--ib-line);
   background: var(--ib-panel);
-  font-size: 12.5px;
+  font-size: calc(12.5px * var(--font-scale, 1));
   line-height: 1.48;
   color: var(--ib-ink-2);
   cursor: pointer;
@@ -626,7 +626,7 @@ body.kb-zen-read .ib-fab {
   padding: 7px 10px;
   border-radius: 9px;
   background: var(--ib-accent-soft);
-  font-size: 12px;
+  font-size: calc(12px * var(--font-scale, 1));
   line-height: 1.55;
   color: var(--ib-ink-2);
 }
@@ -635,7 +635,7 @@ body.kb-zen-read .ib-fab {
   text-align: center;
   padding: 32px 16px;
   color: var(--ib-muted);
-  font-size: 14px;
+  font-size: calc(14px * var(--font-scale, 1));
 }
 
 /* 6. Apple Fluid 指针即时按压 + 完整无障碍与触控适配 */

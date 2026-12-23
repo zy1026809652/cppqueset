@@ -223,10 +223,11 @@ export async function createSubmission({ levelSlug, code, clientToken, signal })
       deduplicated: Boolean(res.deduplicated),
     };
   } catch (err) {
-    // 网络断了、429、服务器 5xx：先存本地待发箱，下次打开自动补交。
-    // 4xx（非 429）说明请求本身有问题，存了也补不出去，不占地方。
+    // 网络断了、401（登录过期）、429、服务器 5xx：先存本地待发箱，下次登录后自动补交。
+    // 主动取消（CANCELLED）和其他 4xx 不入队，避免反复补交无效请求。
     const status = Number(err && err.status);
-    const retryable = !status || status === 429 || status >= 500;
+    const cancelled = Boolean(err && err.code === 'CANCELLED');
+    const retryable = !cancelled && (!status || status === 401 || status === 429 || status >= 500);
     if (retryable && clientToken && code) {
       try { await enqueueOutOfBox({ clientToken, levelSlug, code }); err.outboxQueued = true; }
       catch { /* localStorage / IndexedDB 都写不进去，编辑器草稿still在 */ }

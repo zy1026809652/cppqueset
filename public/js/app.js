@@ -15,8 +15,8 @@ import { api, setUnauthorizedHandler } from './api.js';
 import { boot as authBoot, logout, currentUser, syncUser } from './auth.js';
 import { checkMilestones } from './milestone.js';
 import { $, esc, applyTheme, initTheme, toggleTheme, currentTheme, toast, zeroCanSpeak } from './ui.js';
-import { beginPageTransition, initSheen, applyThemeReveal } from './desktop-motion.js?v=20261223a';
-import { initCustomize, setFxPaused } from './customize.js?v=20261223a';
+import { beginPageTransition, initSheen, applyThemeReveal } from './desktop-motion.js?v=20261218a';
+import { initCustomize, setFxPaused } from './customize.js?v=20261218b';
 import { maybeShowWhatsNew } from './whatsnew.js';
 import { GlassKit } from './glasskit.js';
 import { initLiveUpdate } from './live-update.js';
@@ -25,7 +25,7 @@ import { renderKnowledge, renderKnowledgePoint } from './knowledge.js';
 import { initTutor } from './tutor.js';
 import { renderLogin } from './login.js';
 import { renderPassword } from './password.js';
-import { renderMap, renderLevel } from './levels.js?v=20261223c';
+import { renderMap, renderLevel } from './levels.js?v=20261219c';
 import { renderProgress } from './progress.js';
 import { renderGesp } from './gesp.js';
 import { renderRescue } from './rescue.js?v=20261218b';
@@ -325,7 +325,8 @@ let adminAssetsPromise = null;
 
 function loadAdminAssets() {
   if (adminAssetsPromise) return adminAssetsPromise;
-  const addCss = (href) => new Promise((resolve) => {
+  const typoLink = document.querySelector('link[href*="/css/typography.css"]');
+  const addCss = (href, beforeTypography = false) => new Promise((resolve) => {
     const existing = document.querySelector(`link[data-admin-css="${href}"]`);
     if (existing) {
       if (existing.sheet) return resolve();
@@ -341,15 +342,20 @@ function loadAdminAssets() {
     link.onload = () => resolve();
     link.onerror = () => resolve();
     setTimeout(resolve, 1500);
-    document.head.appendChild(link);
+    if (beforeTypography && typoLink && typoLink.parentNode) {
+      typoLink.parentNode.insertBefore(link, typoLink);
+    } else {
+      document.head.appendChild(link);
+    }
   });
+  // 与 /admin.html 保持完全一致的层叠顺序：admin.css / ideas-admin.css 在 typography.css 之前
   const cssPromises = [
-    addCss('/css/admin.css?v=20261220a'),
-    addCss('/css/ideas-admin.css?v=20261220a'),
-    addCss('/css/admin-v4.css?v=20261220a'),
-    addCss('/css/admin-v6.css?v=20261220a'),
-    addCss('/css/admin-dock-home.css?v=20261220a'),
-    addCss('/css/admin-hig.css?v=20261220a'),
+    addCss('/css/admin.css?v=20261223a', true),
+    addCss('/css/ideas-admin.css?v=20261223a', true),
+    addCss('/css/admin-v4.css?v=20261223a'),
+    addCss('/css/admin-v6.css?v=20261223a'),
+    addCss('/css/admin-dock-home.css?v=20261223a'),
+    addCss('/css/admin-hig.css?v=20261223a'),
   ];
 
   const loadScript = (src) => new Promise((resolve, reject) => {

@@ -312,7 +312,7 @@ body:is(.admin, .admin-mode).admin-scope #app > .topbar .lamp {
   background: var(--ad-surface-2);
   border: 1px solid var(--ad-line);
   color: var(--ad-ink-2) !important;
-  font-size: calc(11.5px * var(--font-scale, 1));
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 500;
   white-space: nowrap;
 }
@@ -479,7 +479,7 @@ body:is(.admin, .admin-mode).admin-scope #tabs {
 .adm-nav-group {
   display: block;
   padding: 10px 10px 4px;
-  font-size: calc(11px * var(--font-scale, 1));
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--ad-muted);
@@ -544,7 +544,7 @@ body:is(.admin, .admin-mode).admin-scope #tabs .tab-badge {
   border-radius: 999px;
   background: var(--ad-bad) !important;
   color: var(--ad-bad-ink) !important;
-  font-size: calc(11px * var(--font-scale, 1));
+  font-size: calc(12px * var(--font-scale, 1));
   font-weight: 700;
   line-height: 18px;
   text-align: center;
@@ -919,7 +919,7 @@ body:is(.admin, .admin-mode).admin-scope .ad-drawer-body {
     flex: 1 1 auto;
   }
   body:is(.admin, .admin-mode).admin-scope #app > .topbar .brand {
-    font-size: 13.5px;
+    font-size: calc(13.5px * var(--font-scale, 1));
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -930,7 +930,7 @@ body:is(.admin, .admin-mode).admin-scope .ad-drawer-body {
   body:is(.admin, .admin-mode).admin-scope #app > .topbar :is(.ad-icon-pill, .ac-open, .admin-back) {
     min-height: 30px;
     padding: 4px 8px;
-    font-size: 12px;
+    font-size: calc(12px * var(--font-scale, 1));
   }
   body:is(.admin, .admin-mode).admin-scope #app > .topbar :is(.ac-open, #adminCmdBtn, #adminClassToolBtn, #adminPrivacyBtn, #adminFxTierBtn) {
     display: none !important;
@@ -957,7 +957,7 @@ body:is(.admin, .admin-mode).admin-scope .ad-drawer-body {
     flex-direction: column;
     gap: 2px;
     padding: 5px 2px;
-    font-size: 11px;
+    font-size: calc(12px * var(--font-scale, 1));
   }
   /* 手机端学生详情抽屉改为底部 Sheet */
   body:is(.admin, .admin-mode).admin-scope .ad-drawer-body {

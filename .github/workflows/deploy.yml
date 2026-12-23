@@ -1,0 +1,125 @@
+name: Deploy to Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Branch or tag to deploy (default: main)'
+        required: false
+        default: 'main'
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  quality-gate:
+    name: Quality Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || github.ref_name || 'main' }}
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Guard secrets
+        run: |
+          if git ls-files | grep -Eq '(^|/)\.env$'; then
+            echo "::error::.env must never be committed"
+            exit 1
+          fi
+
+      - name: Sample QA (580 levels)
+        run: node scripts/sample-qa.js
+
+      - name: Backend & scripts syntax
+        run: |
+          for f in $(find src scripts -name '*.js'); do
+            node --check "$f"
+          done
+
+      - name: Frontend syntax (ES module)
+        run: |
+          mkdir -p /tmp/cq-esm-check
+          for f in public/js/*.js; do
+            base=$(basename "$f" .js)
+            cp "$f" "/tmp/cq-esm-check/${base}.mjs"
+            node --check "/tmp/cq-esm-check/${base}.mjs"
+          done
+
+      - name: High-traffic protection tests
+        run: |
+          npm ci --no-audit --no-fund
+          npm run test:high-traffic
+
+  deploy:
+    name: SSH Deploy & Health Check
+    needs: quality-gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deploy secrets
+        id: check
+        run: |
+          missing=""
+          for v in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_DIR; do
+            if [ -z "${!v}" ]; then
+              missing="$missing $v"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::notice::跳过自动部署，尚未在 GitHub Secrets 配置:$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_DIR: ${{ secrets.DEPLOY_DIR }}
+
+      - name: Setup SSH
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+
+      - name: Pull, restart pm2, and verify health
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "${DEPLOY_USER}@${DEPLOY_HOST}" bash -s -- "$DEPLOY_DIR" << 'REMOTE'
+          set -euo pipefail
+          DEPLOY_DIR="$1"
+          cd "$DEPLOY_DIR"
+          PREV_REV=$(git rev-parse HEAD)
+          echo "[deploy] current rev: $PREV_REV"
+          git fetch origin main
+          git reset --hard origin/main
+          npm ci --omit=dev --no-audit --no-fund
+          pm2 restart cpp-quest --update-env
+          sleep 3
+          if ! curl -fsS http://127.0.0.1:3000/api/health | grep -q '"ok":true'; then
+            echo "[deploy] health check failed! Rolling back to $PREV_REV"
+            git reset --hard "$PREV_REV"
+            pm2 restart cpp-quest --update-env
+            exit 1
+          fi
+          echo "[deploy] health check passed!"
+          REMOTE
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_DIR: ${{ secrets.DEPLOY_DIR }}

@@ -120,25 +120,62 @@ router.post('/submissions', requireAuth, wrap(async (req, res, next) => {
     }
   }
 
-  // 幂等：学生双击 / 网络重试时，同一个 clientToken 只认一次，不重复扣判题额度
-  if (clientToken) {
-    const existing = await queries.findLatestByClientToken(req.user.id, clientToken);
-    if (existing) {
-      return res.status(202).json({
-        submissionId: existing.id,
-        status: existing.status,
-        verdict: existing.verdict,
-        deduplicated: true,
+  // 兜底写入恢复箱并返回 503 SUBMISSION_BACKUP：无论数据库在哪个阶段故障，学生代码都不丢
+  const vaultKey = clientToken ? codeVault.keyFor(clientToken) : codeVault.newKey();
+  let vaultOk = false;
+  const ensureVaultSaved = async () => {
+    if (vaultOk) return true;
+    try {
+      await codeVault.save({
+        key: vaultKey,
+        userId: req.user.id,
+        levelSlug,
+        code,
+        clientToken,
       });
+      vaultOk = true;
+    } catch (vaultErr) {
+      console.error(`[提交] 代码恢复箱写入失败 ${vaultKey}：`, vaultErr.message);
     }
+    return vaultOk;
+  };
+  const respondBackup = () => res.status(503).json({
+    error: {
+      code: 'SUBMISSION_BACKUP',
+      message: '服务器这会儿太忙，提交没成功，但你的代码已经安全保存（恢复码见下）。' +
+        '先别关页面，过几秒点「重新提交」；本地草稿也在。',
+      recoveryKey: vaultKey,
+    },
+  });
+
+  let level;
+  let totalTests;
+  try {
+    // 幂等：学生双击 / 网络重试时，同一个 clientToken 只认一次，不重复扣判题额度
+    if (clientToken) {
+      const existing = await queries.findLatestByClientToken(req.user.id, clientToken);
+      if (existing) {
+        return res.status(202).json({
+          submissionId: existing.id,
+          status: existing.status,
+          verdict: existing.verdict,
+          deduplicated: true,
+        });
+      }
+    }
+
+    level = await queries.findLevelBySlugForUser(req.user.id, levelSlug);
+    if (!level || !level.isPublished) throw notFound('找不到这一关');
+    if (!level.unlocked) throw forbidden('这一关还没解锁，先通过上一关吧');
+
+    totalTests = await queries.countTests(level.id);
+    if (totalTests === 0) throw badRequest('这一关还没有配置测试点，请联系老师');
+  } catch (err) {
+    // 4xx 业务错误直接抛出；数据库/系统故障（无 status 或 5xx）立即落恢复箱保底
+    if (err && err.status && err.status < 500) throw err;
+    if (await ensureVaultSaved()) return respondBackup();
+    throw err;
   }
-
-  const level = await queries.findLevelBySlugForUser(req.user.id, levelSlug);
-  if (!level || !level.isPublished) throw notFound('找不到这一关');
-  if (!level.unlocked) throw forbidden('这一关还没解锁，先通过上一关吧');
-
-  const totalTests = await queries.countTests(level.id);
-  if (totalTests === 0) throw badRequest('这一关还没有配置测试点，请联系老师');
 
   if (!submitAllow(req.user.id)) {
     return next(tooMany('提交太密了，歇几秒再交；代码已留在本机待发箱，不会丢'));
@@ -147,20 +184,7 @@ router.post('/submissions', requireAuth, wrap(async (req, res, next) => {
   /* 写前日志：先落本地恢复箱，再写数据库。
      这一层专门对付「数据库暂时连不上 / 连接池打满 / 网络抖动」，
      哪怕接口最后返回失败，代码也已经安全躺在磁盘上。 */
-  const vaultKey = clientToken ? codeVault.keyFor(clientToken) : codeVault.newKey();
-  let vaultOk = false;
-  try {
-    await codeVault.save({
-      key: vaultKey,
-      userId: req.user.id,
-      levelSlug: levelSlug,
-      code,
-      clientToken,
-    });
-    vaultOk = true;
-  } catch (err) {
-    console.error(`[提交] 代码恢复箱写入失败 ${vaultKey}：`, err.message);
-  }
+  await ensureVaultSaved();
 
   let created;
   try {
@@ -187,16 +211,7 @@ router.post('/submissions', requireAuth, wrap(async (req, res, next) => {
       }
     }
     // 数据库没写成，但恢复箱里有代码：明确告诉学生「代码没丢」，并给恢复码。
-    if (vaultOk) {
-      return res.status(503).json({
-        error: {
-          code: 'SUBMISSION_BACKUP',
-          message: '服务器这会儿太忙，提交没成功，但你的代码已经安全保存（恢复码见下）。' +
-            '先别关页面，过几秒点「重新提交」；本地草稿也在。',
-          recoveryKey: vaultKey,
-        },
-      });
-    }
+    if (vaultOk) return respondBackup();
     throw err;
   }
 
