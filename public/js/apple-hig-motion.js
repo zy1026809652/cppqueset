@@ -757,16 +757,40 @@
       });
     };
 
+    const pillContainerSel = PILL_CONFIGS.map((c) => c.container).join(', ');
+    const isDecorativeChildList = (m) => {
+      const t = m.target;
+      if (t && t.nodeType === 1 && (t.matches('.cz-trail-layer, #cyberParticles, #toasts') || t.closest('.cz-trail-layer, #cyberParticles'))) {
+        return true;
+      }
+      const total = m.addedNodes.length + m.removedNodes.length;
+      if (!total) return true;
+      for (let i = 0; i < m.addedNodes.length; i += 1) {
+        const n = m.addedNodes[i];
+        if (!n || n.nodeType !== 1 || !n.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep')) return false;
+      }
+      for (let i = 0; i < m.removedNodes.length; i += 1) {
+        const n = m.removedNodes[i];
+        if (!n || n.nodeType !== 1 || !n.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep')) return false;
+      }
+      return true;
+    };
+
     const obs = new MutationObserver((mutations) => {
       let needPill = false;
       let needChrome = false;
       for (const m of mutations) {
         if (m.type === 'attributes') {
+          const el = m.target;
+          if (el && el.nodeType === 1 && el.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep')) {
+            continue;
+          }
           if (m.attributeName === 'class' || m.attributeName === 'aria-pressed' || m.attributeName === 'aria-current' || m.attributeName === 'aria-selected') {
-            needPill = true;
+            if (el && el.nodeType === 1 && (el.matches(pillContainerSel) || (el.parentElement && el.parentElement.closest(pillContainerSel)))) {
+              needPill = true;
+            }
           }
           if (m.attributeName === 'hidden' || m.attributeName === 'class') {
-            const el = m.target;
             if (el && el.nodeType === 1) {
               if (el.matches('#loginErr, .auth-err') && !el.hidden) {
                 triggerAuthShake(el);
@@ -776,7 +800,9 @@
               }
               const dialog = el.matches('.ib-dialog, .st-modal, .wn-card, .modal-card, .cq-fxt-pop, .tutor-panel, .fb-panel, .fun-modal')
                 ? el
-                : el.querySelector('.ib-dialog, .st-modal, .wn-card, .modal-card, .fun-modal');
+                : (m.attributeName === 'hidden' || el.matches('.cz, .wn, .ib-modal, .st-veil, #modal, .fun-veil')
+                  ? el.querySelector('.ib-dialog, .st-modal, .wn-card, .modal-card, .fun-modal')
+                  : null);
               if (dialog && !el.hidden) {
                 anchorToTrigger(dialog);
                 needPill = true;
@@ -785,6 +811,7 @@
             }
           }
         } else if (m.type === 'childList') {
+          if (isDecorativeChildList(m)) continue;
           needPill = true;
           needChrome = true;
         }

@@ -759,6 +759,28 @@ function apply() {
 /* ------------------------------------------------------------ 拖尾 */
 
 const DIGITS = ['0', '1'];
+const trailQueue = [];
+let trailSweepTimer = 0;
+
+function sweepTrails() {
+  trailSweepTimer = 0;
+  if (!trailQueue.length) return;
+  const now = performance.now();
+  let i = 0;
+  while (i < trailQueue.length && trailQueue[i].exp <= now) {
+    trailQueue[i].el.remove();
+    i += 1;
+  }
+  if (i > 0) trailQueue.splice(0, i);
+  if (trailQueue.length) {
+    trailSweepTimer = setTimeout(sweepTrails, Math.max(40, Math.min(120, Math.round(trailQueue[0].exp - now))));
+  }
+}
+
+function enqueueTrailRemoval(el, lifeMs) {
+  trailQueue.push({ el, exp: performance.now() + lifeMs });
+  if (!trailSweepTimer) trailSweepTimer = setTimeout(sweepTrails, 120);
+}
 
 function spawnTrail(x, y, style, cfg) {
   if (!trailLayer) return;
@@ -766,6 +788,7 @@ function spawnTrail(x, y, style, cfg) {
   const maxNodes = Math.max(0, Number(c.trailMax != null ? c.trailMax : 140));
   if (maxNodes <= 0 || trailLayer.childElementCount >= maxNodes) return;
   const t = TRAILS.find((v) => v.id === style);
+  const lifeMs = (t && t.p ? t.p.dur : 900) + 120;
 
   const make = (ox, oy) => {
     const el = document.createElement('i');
@@ -788,7 +811,7 @@ function spawnTrail(x, y, style, cfg) {
     el.style.left = (x + ox) + 'px';
     el.style.top = (y + oy) + 'px';
     trailLayer.appendChild(el);
-    setTimeout(() => el.remove(), (t && t.p ? t.p.dur : 900) + 120);
+    enqueueTrailRemoval(el, lifeMs);
   };
 
   const count = Math.max(0, Math.min(4, Number(c.trailCount != null ? c.trailCount : 2)));
@@ -1569,7 +1592,9 @@ async function open() {
   if (!panel) buildPanel();
   stopTrial();
   if (preview) { preview = null; apply(); }
+  if (window.FX && typeof window.FX.loadAll === 'function') window.FX.loadAll();
   await loadShop();
+  mergeFxPresets();
   render();
   panel.classList.add('is-open');
   panel.querySelector('.cz-close').focus();
@@ -1610,11 +1635,15 @@ export function initCustomize() {
       try { applySkinVars(ds || state.skin); } finally { syncing = false; }
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-skin', 'data-theme'] });
   } catch {}
-  // 特效脚本是异步注入的，可能晚于本文件初始化：注册后补合并一次
+  // 特效脚本是异步注入的，可能晚于本文件初始化：去抖合并，避免 130+ 脚本逐个触发重绘
+  let fxRegTimer = 0;
   window.addEventListener('fxregistered', () => {
-    mergeFxPresets();
-    if (panel && panel.classList.contains('is-open')) render();
-    apply();
+    clearTimeout(fxRegTimer);
+    fxRegTimer = setTimeout(() => {
+      mergeFxPresets();
+      if (panel && panel.classList.contains('is-open')) render();
+      apply();
+    }, 60);
   });
   bindTrail();
   // 只有本地确实存了非默认外观时才回服务器核对一次：

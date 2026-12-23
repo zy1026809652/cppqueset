@@ -167,6 +167,11 @@ export function initGlassLight() {
   const TARGETS = '.panel, .card, .kb-card, .kb-module, .level-card, .lv-card, .cz-card, .stat-cell, .btn, .icon-btn, .shop-cta, .dsk-dock-tile, .site-foot, .dq-bar, .ad-kpi, .ad-insight-card, .today-panel, .gesp-card, .achv-card, .modal-card';
   let raf = 0;
   let lastEv = null;
+  let cachedEl = null;
+  let cachedRect = null;
+  const clearRect = () => { cachedRect = null; };
+  window.addEventListener('scroll', clearRect, { passive: true, capture: true });
+  window.addEventListener('resize', clearRect, { passive: true });
   const flush = () => {
     raf = 0;
     const e = lastEv;
@@ -176,8 +181,12 @@ export function initGlassLight() {
     const perf = root.dataset.perf || 'full';
     if (perf === 'lite' || perf === 'static') return;
     const el = e.target && typeof e.target.closest === 'function' ? e.target.closest(TARGETS) : null;
-    if (!el) return;
-    const r = el.getBoundingClientRect();
+    if (!el) { cachedEl = null; cachedRect = null; return; }
+    if (el !== cachedEl || !cachedRect) {
+      cachedEl = el;
+      cachedRect = el.getBoundingClientRect();
+    }
+    const r = cachedRect;
     if (!r.width || !r.height) return;
     el.style.setProperty('--lg-mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
     el.style.setProperty('--lg-my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');

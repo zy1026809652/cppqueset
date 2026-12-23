@@ -516,8 +516,11 @@
   var CARD_4K_SEL = '.kb-card, .level-card, .gesp-node a, .cz-card, .ad-kpi, .ad-hw-card, .ad-msg-card';
   var mounted4k = false;
   var active4kCard = null;
+  var active4kRect = null;
   var pending4kEvent = null;
   var raf4kId = 0;
+
+  function clear4kRect() { active4kRect = null; }
 
   function clear4kCard(card) {
     if (!card) return;
@@ -535,17 +538,20 @@
     if (!e || !mounted4k) return;
     var t = e.target;
     if (!t || !t.closest || t.closest('.pane-work, .CodeMirror, .kb-story, .cq-fxt-pop')) {
-      if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; }
+      if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; active4kRect = null; }
       return;
     }
     var card = t.closest(CARD_4K_SEL);
     if (!card) {
-      if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; }
+      if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; active4kRect = null; }
       return;
     }
-    if (active4kCard && active4kCard !== card) clear4kCard(active4kCard);
-    active4kCard = card;
-    var r = card.getBoundingClientRect();
+    if (active4kCard && active4kCard !== card) { clear4kCard(active4kCard); active4kRect = null; }
+    if (active4kCard !== card || !active4kRect) {
+      active4kCard = card;
+      active4kRect = card.getBoundingClientRect();
+    }
+    var r = active4kRect;
     if (!r.width || !r.height) return;
     var nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
     var ny = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
@@ -565,7 +571,7 @@
   }
 
   function on4kLeave() {
-    if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; }
+    if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; active4kRect = null; }
   }
 
   function mount4KInteractive() {
@@ -573,6 +579,8 @@
     mounted4k = true;
     document.addEventListener('pointermove', on4kMove, { passive: true });
     document.addEventListener('mouseleave', on4kLeave);
+    window.addEventListener('scroll', clear4kRect, { passive: true, capture: true });
+    window.addEventListener('resize', clear4kRect, { passive: true });
   }
 
   function unmount4KInteractive() {
@@ -580,9 +588,11 @@
     mounted4k = false;
     document.removeEventListener('pointermove', on4kMove);
     document.removeEventListener('mouseleave', on4kLeave);
+    window.removeEventListener('scroll', clear4kRect, true);
+    window.removeEventListener('resize', clear4kRect);
     if (raf4kId) { cancelAnimationFrame(raf4kId); raf4kId = 0; }
     pending4kEvent = null;
-    if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; }
+    if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; active4kRect = null; }
   }
 
   function play4kIgnitionSweep() {

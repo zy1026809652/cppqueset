@@ -40,4 +40,32 @@ if (document.readyState === 'loading') {
 
 // SPA：路由切换会重建子树，等渲染稳定后再挂一次
 window.addEventListener('hashchange', schedule);
-new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
+function isDecorative(mutations) {
+  for (let i = 0; i < mutations.length; i += 1) {
+    const m = mutations[i];
+    const t = m.target;
+    if (t && t.nodeType === 1 && (t.matches('.cz-trail-layer, #cyberParticles') || t.closest('.cz-trail-layer, #cyberParticles'))) {
+      continue;
+    }
+    const total = m.addedNodes.length + m.removedNodes.length;
+    if (!total) return false;
+    let onlyDeco = true;
+    for (let j = 0; j < m.addedNodes.length; j += 1) {
+      const n = m.addedNodes[j];
+      if (!n || n.nodeType !== 1 || !n.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep')) { onlyDeco = false; break; }
+    }
+    if (onlyDeco) {
+      for (let j = 0; j < m.removedNodes.length; j += 1) {
+        const n = m.removedNodes[j];
+        if (!n || n.nodeType !== 1 || !n.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep')) { onlyDeco = false; break; }
+      }
+    }
+    if (!onlyDeco) return false;
+  }
+  return true;
+}
+
+new MutationObserver((mutations) => {
+  if (isDecorative(mutations)) return;
+  schedule();
+}).observe(document.body, { childList: true, subtree: true });

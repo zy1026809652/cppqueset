@@ -3289,7 +3289,26 @@ html[data-cursor="thin"], html[data-cursor="thin"] * {
 }
 
 /* ---------- 鼠标遗留渐消 ---------- */
-.cz-trail-layer { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
+.cz-trail-layer { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; contain: layout style paint; }
+.cy-particle-layer, #aurora, .aurora-bg, .skin-fx-canvas { contain: layout style paint; }
+
+/* ---------- 首屏外重区块渲染延迟与布局隔离 ---------- */
+@supports (content-visibility: auto) {
+  .gesp-grade:nth-child(n+3) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 24rem;
+  }
+  .cz-card:nth-child(n+13) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto none auto 7rem;
+  }
+}
+@supports not (content-visibility: auto) {
+  .gesp-grade:nth-child(n+3),
+  .cz-card:nth-child(n+13) {
+    contain: layout style paint;
+  }
+}
 .cz-tr { position: absolute; transform: translate(-50%, -50%); }
 .cz-tr--pixel { width: 6px; height: 6px; background: var(--cyan); box-shadow: 0 0 8px var(--cyan-glow); animation: cz-fade .62s ease-out forwards; }
 .cz-tr--neon { width: 10px; height: 10px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 14px var(--cyan); filter: blur(1px); animation: cz-fade .62s ease-out forwards; }
