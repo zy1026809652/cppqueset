@@ -58,7 +58,7 @@ function skeletonOver(target) {
 
 /* ------------------------------------------------------------ 切页 */
 export function beginPageTransition(view, routeName) {
-  const noop = { finish() {} };
+  const noop = { finish() {}, abort() {} };
   const allowMotion = !window.CQFxTier || window.CQFxTier.getConfig().allowMotionFx;
   if (!view || !allowMotion) return noop;
   if (reduceMotion()) {

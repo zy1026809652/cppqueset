@@ -807,7 +807,7 @@
             <div class="ad-hw-progress"><i style="width:${pct}%"></i></div>
           </div>
         </article>`;
-    }).join('') : '<div class="card"><div class="empty">还没有发布过班级作业。点击右上方「发布新作业」即可布置。</div></div>';
+    }).join('') : '<div class="card"><div class="empty">还没有发布过班级作业。点击「发布新作业」即可布置。</div></div>';
 
     host.innerHTML = `
       <div class="card">

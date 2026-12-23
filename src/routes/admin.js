@@ -769,20 +769,22 @@ router.post('/admin/classes/:id/delete', wrap(async (req, res) => {
   const found = await findOwnClass(req, id);
   const name = found.name;
 
+  // 只把「活跃（未归档且未进回收站）」的学生计入拦截口径，与 GET /admin/classes 保持一致
   const count = await query(
-    "SELECT COUNT(*)::int AS n FROM users WHERE cohort = $1 AND role = 'student' AND teacher_id = $2",
+    `SELECT COUNT(*)::int AS n FROM users
+      WHERE cohort = $1 AND role = 'student' AND teacher_id = $2
+        AND is_archived = FALSE AND deleted_at IS NULL`,
     [name, req.user.id],
   );
   const n = count.rows[0].n;
   const detach = String((req.body || {}).detach || '') === '1';
   if (n > 0 && !detach) throw conflict('这个班还有 ' + n + ' 名学生，删除后他们会变成未分班');
 
-  if (n > 0) {
-    await query(
-      "UPDATE users SET cohort = NULL WHERE cohort = $1 AND role = 'student' AND teacher_id = $2",
-      [name, req.user.id],
-    );
-  }
+  // 无论是否活跃，统一解除对该班级的引用（含归档/回收站记录），避免删班后出现悬空班名
+  await query(
+    "UPDATE users SET cohort = NULL WHERE cohort = $1 AND role = 'student' AND teacher_id = $2",
+    [name, req.user.id],
+  );
   await query('DELETE FROM classes WHERE id = $1', [id]);
   res.status(200).json({ deleted: true, detached: n });
 }));

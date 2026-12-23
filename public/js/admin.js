@@ -270,6 +270,10 @@ async function boot() {
 
 function showLogin(message) {
   closeDockPanel();   // 退出登录时收起「更多」，别让焦点留在隐藏节点上
+  if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
+  if (subTimer) { clearInterval(subTimer); subTimer = null; }
+  if (fbPollTimer) { clearInterval(fbPollTimer); fbPollTimer = null; }
+  if (buildWatch) { clearInterval(buildWatch); buildWatch = null; }
   $('#app').hidden = true;
   $('#login').hidden = false;
   const err = $('#loginErr');
@@ -541,7 +545,7 @@ function renderStudents() {
   if (rows.length === 0) {
     const why = state.classFilter
       ? '这个筛条件下没有学生。换一个班级，或清掉筛选。'
-      : '还没有学生。到「开班」标签页批量建号。';
+      : '还没有学生。到「班级」标签页批量建号。';
     wrap.innerHTML = `<div class="empty">${why}</div>`;
     cards.innerHTML = `<div class="empty">${why}</div>`;
     return;
@@ -930,12 +934,21 @@ async function confirmModal() {
   if (!modalOnOk) return closeModal();
   const btn = $('#modalOk');
   btn.disabled = true;
+  const oldErr = $('#modalBody .modal-err');
+  if (oldErr) oldErr.remove();
   try {
     const keepOpen = await modalOnOk();
     if (keepOpen === false) return;
     closeModal();
   } catch (e) {
-    toast(e.message, true);
+    const msg = e && e.message ? e.message : '操作失败，请重试';
+    const errEl = document.createElement('p');
+    errEl.className = 'modal-err err';
+    errEl.setAttribute('role', 'alert');
+    errEl.style.marginTop = '10px';
+    errEl.textContent = msg;
+    $('#modalBody').appendChild(errEl);
+    toast(msg, true);
   } finally {
     btn.disabled = false;
   }
@@ -1000,11 +1013,19 @@ function openReset(user) {
   });
 }
 
+function buildGroupedLevelOptions(levels) {
+  const list = [...(Array.isArray(levels) ? levels : [])]
+    .sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
+  const mains = list.filter((l) => !l.parentSlug && !String(l.slug || '').includes('-p'));
+  const parts = list.filter((l) => !mains.includes(l));
+  const fmt = (l) => `<option value="${esc(l.slug)}">第 ${l.orderIndex} 关 · ${esc(l.title)}</option>`;
+  if (!parts.length) return mains.map(fmt).join('');
+  return `<optgroup label="主线关卡（${mains.length}）">${mains.map(fmt).join('')}</optgroup>`
+    + `<optgroup label="拓展分关（${parts.length}）">${parts.map(fmt).join('')}</optgroup>`;
+}
+
 function openUnlock(user) {
-  const options = [...state.levels]
-    .sort((a, b) => a.orderIndex - b.orderIndex)
-    .map((l) => `<option value="${esc(l.slug)}">第 ${l.orderIndex} 关 · ${esc(l.title)}</option>`)
-    .join('');
+  const options = buildGroupedLevelOptions(state.levels);
 
   openModal({
     title: `解锁关卡 · ${user.displayName}`,
@@ -2883,7 +2904,7 @@ async function mountAdmin(container) {
   if (document.getElementById('app')) disposeAdmin();
 
   // ?v= 跟着主站版本走：模板改了老师端必须立刻拿到新的，不能吃浏览器缓存
-  const html = await fetch('/admin.html?v=20261220a', { credentials: 'same-origin' }).then((r) => {
+  const html = await fetch('/admin.html?v=20261223k', { credentials: 'same-origin' }).then((r) => {
     if (!r.ok) throw new Error('后台模板没取到（HTTP ' + r.status + '）');
     return r.text();
   });

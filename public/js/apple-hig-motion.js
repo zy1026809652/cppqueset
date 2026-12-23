@@ -34,7 +34,8 @@
 
   function haptic(ms = 6) {
     try {
-      if (navigator && typeof navigator.vibrate === 'function') {
+      const active = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+      if (active && navigator && typeof navigator.vibrate === 'function') {
         navigator.vibrate(ms);
       }
     } catch {}

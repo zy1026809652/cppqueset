@@ -1006,12 +1006,14 @@ body.admin-scope .ad-batch-form label {
   font-weight: 560;
 }
 
-/* ------------------------------------------------------------ 投屏隐私模式 */
+/* ------------------------------------------------------------ 投屏隐私模式（同时遮挡学号与昵称） */
 body.admin-scope.ad-privacy :is(
   #studentTableWrap tbody tr:not(.group-row) td:nth-child(2),
-  .student-card .name .muted,
-  .sub-who i,
+  #studentTableWrap tbody tr:not(.group-row) td:nth-child(3),
+  .student-card .name,
+  .sub-who,
   .ad-drawer-uid,
+  .ad-drawer-head h3,
   .reset-list
 ) {
   filter: blur(5px);
@@ -1022,9 +1024,11 @@ body.admin-scope.ad-privacy :is(
 
 body.admin-scope.ad-privacy :is(
   #studentTableWrap tbody tr:not(.group-row) td:nth-child(2),
-  .student-card .name .muted,
-  .sub-who i,
+  #studentTableWrap tbody tr:not(.group-row) td:nth-child(3),
+  .student-card .name,
+  .sub-who,
   .ad-drawer-uid,
+  .ad-drawer-head h3,
   .reset-list
 ):hover {
   filter: none;

@@ -250,12 +250,16 @@ router.post('/levels/:slug/self-test', requireAuth, wrap(async (req, res, next) 
       judged = { ...judged, verdict: 'OK', message: null };
     }
 
+    const cleanCompileOut = (raw) => clipStr(
+      String(raw || '').replace(/\/tmp\/cq-judge\/[^/\s:]+\//g, ''),
+      4000,
+    );
     res.set('Cache-Control', 'no-store');
     return res.status(200).json({
       verdict: judged.verdict,
       compile: {
         ok: compileOk,
-        output: clipStr(compile.output || '', 4000),
+        output: cleanCompileOut(compile.output),
         explanation: compileOk ? null : explain(compile.output || ''),
       },
       run: {
@@ -325,7 +329,7 @@ router.post('/levels/:slug/sample-check', requireAuth, wrap(async (req, res, nex
       if (compile.ok === false || Number(out.statusId) === 6) {
         compileInfo = {
           ok: false,
-          output: clipStr(compile.output || '', 4000),
+          output: clipStr(String(compile.output || '').replace(/\/tmp\/cq-judge\/[^/\s:]+\//g, ''), 4000),
           explanation: explain(compile.output || ''),
         };
         res.set('Cache-Control', 'no-store');

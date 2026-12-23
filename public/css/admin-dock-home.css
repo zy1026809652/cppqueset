@@ -10,9 +10,12 @@ body:is(.admin, .admin-mode).admin-scope {
   --ad-dock-h: 62px;
 }
 
-/* 给固定 Dock 让位：表格最后一页与分页不被压住 */
+/* 给固定 Dock 让位：表格最后一页与分页不被压住，toast 也抬升到 Dock 上方 */
 body:is(.admin, .admin-mode).admin-scope #app {
-  padding-bottom: calc(var(--ad-dock-h) + env(safe-area-inset-bottom) + 16px);
+  padding-bottom: calc(var(--ad-dock-h) + env(safe-area-inset-bottom) + 44px);
+}
+body:is(.admin, .admin-mode).admin-scope #toast {
+  bottom: calc(var(--ad-dock-h) + env(safe-area-inset-bottom, 0px) + 22px);
 }
 
 /* --------------------------------------------------------------------------

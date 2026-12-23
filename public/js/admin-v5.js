@@ -243,6 +243,34 @@
       more.innerHTML = '<summary class="btn sm" aria-label="更多操作">更多</summary><div class="ad-more-menu"></div>';
       const menu = more.querySelector('.ad-more-menu');
       rest.forEach((b) => menu.appendChild(b));
+      // 防止表格 overflow-x: auto 裁剪下拉菜单：展开时按按钮视口坐标 fixed 定位，靠底时自动向上展开
+      more.addEventListener('toggle', () => {
+        if (!more.open) {
+          menu.style.position = '';
+          menu.style.top = '';
+          menu.style.bottom = '';
+          menu.style.left = '';
+          menu.style.right = '';
+          return;
+        }
+        $$('.ad-more[open]').forEach((o) => { if (o !== more) o.open = false; });
+        const sum = more.querySelector('summary');
+        const r = sum.getBoundingClientRect();
+        const menuW = Math.max(156, menu.offsetWidth || 156);
+        const menuH = Math.min(320, menu.scrollHeight || 220);
+        const left = Math.max(8, Math.min(window.innerWidth - menuW - 8, r.right - menuW));
+        menu.style.position = 'fixed';
+        menu.style.right = 'auto';
+        menu.style.left = `${Math.round(left)}px`;
+        menu.style.zIndex = '85';
+        if (window.innerHeight - r.bottom < menuH + 16 && r.top > menuH + 16) {
+          menu.style.top = 'auto';
+          menu.style.bottom = `${Math.round(window.innerHeight - r.top + 6)}px`;
+        } else {
+          menu.style.bottom = 'auto';
+          menu.style.top = `${Math.round(r.bottom + 6)}px`;
+        }
+      });
       box.innerHTML = '';
       keep.forEach((b) => box.appendChild(b));
       box.appendChild(more);

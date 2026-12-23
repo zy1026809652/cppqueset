@@ -66,6 +66,11 @@ export async function logout() {
   adopt(null);
 }
 
+/** 仅清理本机登录态（收到 401 时调用，避免再发一次无效的 /logout 请求） */
+export function clearLocalSession() {
+  adopt(null);
+}
+
 /** 与服务端同一套规则，先在前端拦一遍，省一次 400 往返 */
 export async function changePassword(oldPassword, newPassword) {
   // 后端成功后会作废旧会话并换一个新的，所以调用方要重新加载页面，

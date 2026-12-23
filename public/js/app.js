@@ -12,10 +12,10 @@
  */
 
 import { api, setUnauthorizedHandler } from './api.js';
-import { boot as authBoot, logout, currentUser, syncUser } from './auth.js';
+import { boot as authBoot, logout, clearLocalSession, currentUser, syncUser } from './auth.js';
 import { checkMilestones } from './milestone.js';
 import { $, esc, applyTheme, initTheme, toggleTheme, currentTheme, toast, zeroCanSpeak } from './ui.js';
-import { beginPageTransition, initSheen, applyThemeReveal } from './desktop-motion.js?v=20261223f';
+import { beginPageTransition, initSheen, applyThemeReveal } from './desktop-motion.js?v=20261223k';
 import { initCustomize, setFxPaused } from './customize.js?v=20261223f';
 import { maybeShowWhatsNew } from './whatsnew.js';
 import { GlassKit } from './glasskit.js?v=20261223f';
@@ -25,7 +25,7 @@ import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20261223
 import { initTutor } from './tutor.js';
 import { renderLogin } from './login.js';
 import { renderPassword } from './password.js';
-import { renderMap, renderLevel } from './levels.js?v=20261223f';
+import { renderMap, renderLevel } from './levels.js?v=20261223k';
 import { renderProgress } from './progress.js';
 import { renderGesp } from './gesp.js';
 import { renderRescue } from './rescue.js?v=20261218b';
@@ -350,13 +350,13 @@ function loadAdminAssets() {
   });
   // 与 /admin.html 保持完全一致的层叠顺序：admin.css / ideas-admin.css 在 typography.css 之前
   const cssPromises = [
-    addCss('/css/admin.css?v=20261223j', true),
-    addCss('/css/ideas-admin.css?v=20261223j', true),
-    addCss('/css/admin-v4.css?v=20261223j'),
-    addCss('/css/admin-v6.css?v=20261223j'),
-    addCss('/css/admin-dock-home.css?v=20261223j'),
-    addCss('/css/admin-hig.css?v=20261223j',
-      '/css/apple-hig-layout.css?v=20261223j'),
+    addCss('/css/admin.css?v=20261223k', true),
+    addCss('/css/ideas-admin.css?v=20261223k', true),
+    addCss('/css/admin-v4.css?v=20261223k'),
+    addCss('/css/admin-v6.css?v=20261223k'),
+    addCss('/css/admin-dock-home.css?v=20261223k'),
+    addCss('/css/admin-hig.css?v=20261223k'),
+    addCss('/css/apple-hig-layout.css?v=20261223k'),
   ];
 
   const loadScript = (src) => new Promise((resolve, reject) => {
@@ -369,11 +369,11 @@ function loadAdminAssets() {
     document.body.appendChild(el);
   });
 
-  const scriptChain = loadScript('/js/admin.js?v=20261220a')
-    .then(() => loadScript('/js/admin-cast.js?v=20261220a'))
-    .then(() => loadScript('/js/admin-v5.js?v=20261220a'))
-    .then(() => loadScript('/js/admin-v6.js?v=20261220a'))
-    .then(() => loadScript('/js/admin-classroom.js?v=20261220a'))
+  const scriptChain = loadScript('/js/admin.js?v=20261223k')
+    .then(() => loadScript('/js/admin-cast.js?v=20261223k'))
+    .then(() => loadScript('/js/admin-v5.js?v=20261223k'))
+    .then(() => loadScript('/js/admin-v6.js?v=20261223k'))
+    .then(() => loadScript('/js/admin-classroom.js?v=20261223k'))
     .then(() => {
       if (!window.CQAdmin) throw new Error('后台没挂上（CQAdmin 未就绪）');
       return window.CQAdmin;
@@ -591,6 +591,7 @@ async function start() {
   let hadSession = false;
   setUnauthorizedHandler(() => {
     const onLogin = parseHash().name === 'login';
+    clearLocalSession();
     refreshHeader();
     if (onLogin) return;
     location.replace('#/login');
