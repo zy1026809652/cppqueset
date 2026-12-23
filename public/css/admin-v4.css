@@ -341,9 +341,7 @@ body.admin .special-ok {
 
 body.admin .hintline { margin-top: var(--desk-space-3); line-height: 1.6; }
 body.admin code {
-  background: color-mix(in srgb, var(--ad-panel-2) 88%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
-  backdrop-filter: blur(12px) saturate(165%);
+  background: color-mix(in srgb, var(--ad-panel-2) 92%, transparent);
   border: 1px solid var(--ad-line);
   border-radius: var(--r-md);
   padding: 1px var(--desk-space-1);
@@ -861,9 +859,7 @@ body.admin .foot {
 
 body.admin .foot code {
   font-size: var(--ad-fs-1);
-  background: color-mix(in srgb, var(--ad-panel-2) 88%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
-  backdrop-filter: blur(12px) saturate(165%);
+  background: color-mix(in srgb, var(--ad-panel-2) 92%, transparent);
   border-color: var(--ad-line);
   color: var(--ad-ink-2);
 }

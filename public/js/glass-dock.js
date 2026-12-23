@@ -72,27 +72,32 @@
       <span class="gdk-sep gdk-sep-sys" aria-hidden="true"></span>
       ${sysItemsHtml}
     </div>
-    <div class="gdk-more" id="gdkMore" hidden>
-      <div class="gdk-more-head">更多功能</div>
-      <button type="button" class="gdk-more-item" data-more="fontMinus"><span>字号缩小</span><kbd>A−</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="fontPlus"><span>字号放大</span><kbd>A+</kbd></button>
-      <div class="gdk-more-item is-info" aria-hidden="true"><span>当前字号</span><kbd id="gdkFontVal">100%</kbd></div>
+    <div class="gdk-more" id="gdkMore" hidden role="menu" aria-label="更多功能">
+      <div class="gdk-more-head">显示与阅读</div>
+      <div class="gdk-more-row" role="group" aria-label="字号调节">
+        <button type="button" class="gdk-more-chip" data-more="fontMinus" aria-label="缩小字号">A−</button>
+        <span class="gdk-more-val" id="gdkFontVal">100%</span>
+        <button type="button" class="gdk-more-chip" data-more="fontPlus" aria-label="放大字号">A+</button>
+      </div>
+      <button type="button" class="gdk-more-item is-mobile-only" data-more="theme" role="menuitem"><span>切换浅色 / 深色主题</span><kbd>☀</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="fxTier" role="menuitem"><span>全局特效分级（11 档）</span><kbd>✦</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="motion" role="menuitem"><span>减少动画</span><kbd id="gdkMotionVal">关</kbd></button>
       <div class="gdk-more-sep" aria-hidden="true"></div>
-      <button type="button" class="gdk-more-item" data-more="tools"><span>学习工具箱 (80模板+128工具)</span><kbd>⌘K</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="rescue"><span>GESP 救急（2–6级）</span><kbd>救急</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="theme"><span>切换浅色 / 深色主题</span><kbd>☀</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="fxTier"><span>全局特效分级 (11档)</span><kbd>✦</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="search"><span>搜索知识库</span><kbd>/</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="focus"><span>专注模式</span><kbd>F</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="present"><span>课堂投屏模式</span><kbd>▣</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="top"><span>回到顶部</span><kbd>T</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="motion"><span>减少动画</span><kbd id="gdkMotionVal">关</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="whatsnew"><span>查看最近更新</span><kbd>★</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="feedback"><span>提个需求</span><kbd>·</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="inbox"><span>老师留言箱</span><kbd>📬</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="admin" hidden><span>教师后台</span><kbd>·</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="logout"><span>退出登录</span><kbd>·</kbd></button>
-      <div class="gdk-more-foot">/ 搜索 · F 专注 · T 顶部 · Esc 关闭面板</div>
+      <div class="gdk-more-head">快捷直达</div>
+      <button type="button" class="gdk-more-item is-mobile-only" data-more="tools" role="menuitem"><span>学习工具箱</span><kbd>⌘K</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="search" role="menuitem"><span>搜索知识库</span><kbd>/</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="rescue" role="menuitem"><span>GESP 救急（2–6 级）</span><kbd>急救</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="focus" role="menuitem"><span>专注模式</span><kbd>F</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="present" role="menuitem"><span>课堂投屏模式</span><kbd>▣</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="top" role="menuitem"><span>回到顶部</span><kbd>T</kbd></button>
+      <div class="gdk-more-sep" aria-hidden="true"></div>
+      <div class="gdk-more-head">消息与账号</div>
+      <button type="button" class="gdk-more-item" data-more="inbox" role="menuitem"><span>老师留言箱</span><kbd>信箱</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="feedback" role="menuitem"><span>提个需求</span><kbd>反馈</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="whatsnew" role="menuitem"><span>查看最近更新</span><kbd>★</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="admin" role="menuitem" hidden><span>教师后台</span><kbd>后台</kbd></button>
+      <button type="button" class="gdk-more-item is-danger" data-more="logout" role="menuitem"><span>退出登录</span><kbd>Esc</kbd></button>
+      <div class="gdk-more-foot">/ 搜索 · F 专注 · T 顶部 · Esc 关闭</div>
     </div>`;
 
   function mount() {
@@ -421,7 +426,7 @@ void main() {
     function syncVisibility() {
       const h = location.hash || '#/knowledge';
       const logged = Boolean(document.body.dataset.role);
-      const on = logged && (/^#\/(knowledge|map|progress|gesp)(\/|$)/.test(h) || h === '' || h === '#/' || h === '#/knowledge');
+      const on = logged && (/^#\/(knowledge|map|progress|gesp|rescue)(\/|$)/.test(h) || h === '' || h === '#/' || h === '#/knowledge');
       visible = Boolean(on);
       nav.classList.toggle('is-on', visible);
       /* 路由切换时把「更多」面板一并收起，别让菜单孤零零悬在新页面上 */
@@ -449,7 +454,7 @@ void main() {
       const h = location.hash || '';
       const key = /^#\/knowledge/.test(h) ? 'knowledge'
         : /^#\/progress/.test(h) ? 'progress'
-        : /^#\/gesp/.test(h) ? 'gesp'
+        : /^#\/(gesp|rescue)/.test(h) ? 'gesp'
         : /^#\/(map|\/|$)/.test(h) || h === '' ? 'map' : '';
       items.forEach((el) => {
         const on = el.dataset.dock === key;

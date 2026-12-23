@@ -2,7 +2,7 @@
 <html lang="zh-CN" data-theme="dark" data-skin="sk-dunhuang">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>教师后台 · C++ 闯关</title>
   <script src="/js/theme-boot.js?v=20261213b"></script>
@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="/css/apple-hig-layout.css?v=20261223g">
 </head>
 <body class="admin admin-scope">
+<a class="skip-link" href="#admin-main">跳到主要内容</a>
 <div class="light-spots" aria-hidden="true"></div>
 
 <!-- 登录遮罩：没登录 / 不是老师，只看得到这个 -->
@@ -107,7 +108,7 @@
   <div class="status-strip" id="statusStrip" hidden></div>
 
   <div class="adm-workspace">
-    <nav class="tabs" id="tabs" role="tablist" aria-label="教师后台导航">
+    <nav class="tabs" id="tabs" aria-label="教师后台导航">
       <span class="adm-nav-group" aria-hidden="true">教学日常</span>
       <button type="button" data-tab="today" data-group="daily" class="active">
         <svg class="adm-nav-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>
@@ -151,7 +152,7 @@
       </button>
     </nav>
 
-    <main>
+    <main id="admin-main" tabindex="-1">
       <!-- 5 秒可撤销条：归档 / 批量建号先挂在这里，时间没到不发请求 -->
       <div class="undo-bar" id="undoBar" hidden aria-live="polite"></div>
 

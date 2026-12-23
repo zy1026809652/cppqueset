@@ -167,15 +167,18 @@ export function initGlassLight() {
   const TARGETS = '.panel, .card, .kb-card, .kb-module, .level-card, .lv-card, .cz-card, .stat-cell, .btn, .icon-btn, .shop-cta, .dsk-dock-tile, .site-foot, .dq-bar, .ad-kpi, .ad-insight-card, .today-panel, .gesp-card, .achv-card, .modal-card';
   let raf = 0;
   let lastEv = null;
+  let lastSpotAt = 0;
   let cachedEl = null;
   let cachedRect = null;
   const clearRect = () => { cachedRect = null; };
   window.addEventListener('scroll', clearRect, { passive: true, capture: true });
   window.addEventListener('resize', clearRect, { passive: true });
-  const flush = () => {
+  const flush = (now) => {
     raf = 0;
     const e = lastEv;
     if (!e) return;
+    if (window.CQEnv && window.CQEnv.isLowCpu && now - lastSpotAt < 33) return;
+    lastSpotAt = now;
     const root = document.documentElement;
     if (root.dataset.fx === 'off' || reduceMotion()) return;
     const perf = root.dataset.perf || 'full';
@@ -188,8 +191,13 @@ export function initGlassLight() {
     }
     const r = cachedRect;
     if (!r.width || !r.height) return;
-    el.style.setProperty('--lg-mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
-    el.style.setProperty('--lg-my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+    const mx = Math.round(((e.clientX - r.left) / r.width) * 100);
+    const my = Math.round(((e.clientY - r.top) / r.height) * 100);
+    if (el._lgMx === mx && el._lgMy === my) return;
+    el._lgMx = mx;
+    el._lgMy = my;
+    el.style.setProperty('--lg-mx', mx + '%');
+    el.style.setProperty('--lg-my', my + '%');
   };
   document.addEventListener('pointermove', (e) => {
     lastEv = e;

@@ -6,6 +6,14 @@
  * 添加硬件图层隔离、回读边界与滚回隔离。
  * ========================================================================== */
 
+/* ── 0. 非继承自定义属性注册：指针高光 / 4K 倾斜变化不再穿透整棵子树触发样式重算 ── */
+@property --lg-mx { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
+@property --lg-my { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@property --cq-rx { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --cq-ry { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@property --cq-px { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
+@property --cq-py { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
+
 /* ── 1. Microsoft Edge 专属：Windows DirectComposition / D3D11 Flip-Model ── */
 html[data-browser="edge"] .topbar,
 html[data-browser="edge"] .gdk,

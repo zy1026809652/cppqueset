@@ -55,7 +55,7 @@ body.admin-mode .st-read-prog {
 .st-edge-bar[hidden],
 body.admin .st-edge-bar,
 body.admin-mode .st-edge-bar,
-body:has(.cz.is-open) .st-edge-bar {
+body.cz-open .st-edge-bar {
   display: none !important;
 }
 .st-edge-toggle {
@@ -1132,7 +1132,8 @@ html[data-theme="dark"] .st-rail-search {
   background: rgba(139, 92, 246, 0.22);
 }
 .vis-cell.is-dim {
-  opacity: 0.45;
+  opacity: 0.62;
+  border-style: dashed;
 }
 .vis-sub {
   font-family: var(--font-mono);

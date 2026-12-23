@@ -872,13 +872,23 @@ html[data-theme] .topbar .nav {
   mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 18px), transparent 100%);
 }
 
-/* 8.6 降低后台/低配/减弱动态偏好下的无限循环 GPU 动画开销 */
+/* 8.6 降低后台/低配/减弱动态偏好下的无限循环 GPU 动画开销，同时保留苹果式非前庭短促淡入淡出反馈 */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  html, body {
     scroll-behavior: auto !important;
+  }
+  *, *::before, *::after {
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color, box-shadow !important;
+    transition-duration: 140ms !important;
+    transition-timing-function: ease !important;
+  }
+  :is(
+    .light-spots, .map-dragon, .ce-bot, .node-halo, .ember-ring, .raw-core,
+    .sealed-beacon, .prism-live .ring-a, .src-scan, .shop-cta-spark, .shop-cta-burst,
+    .map-gate circle:first-child, .map-route-breathe, .map-spark, .auth-scan, .cy-scan
+  ) {
+    animation: none !important;
   }
 }
 html[data-perf="eco"] :is(.light-spots, .topbar, .dsk-menubar, .dsk-dock, .gdk, .ad-topbar) {
@@ -1134,4 +1144,40 @@ html[data-skin][data-theme] :is(
 /* 10.6 统一全站标题字体族（除代码区 --font-mono 外，避免不同皮肤在无衬线/等宽/衬线间跳变） */
 html[data-skin][data-theme] :is(h1, h2, h3, h4, .brand-text, .page-title, .kb-title) {
   font-family: var(--font-ui) !important;
+}
+
+/* ============================================================================
+ * 11. 反玻璃叠玻璃终极保护网（Apple HIG §12）：
+ *     只保留顶层浮动 Chrome/独立浮窗的 backdrop-filter，
+ *     严禁代码编辑区、行内代码、嵌套子卡片与容器内部按钮再次叠加模糊滤镜
+ * ========================================================================== */
+.CodeMirror,
+.cm-editor,
+body.admin code,
+.kb-module .kb-card,
+.cz-panel .cz-card,
+.today-panel .today-attn-row,
+.topbar > .gk-glass,
+:is(.panel, .card, .modal-card, .cz-panel, .st-modal, .ib-dialog) :is(.tabs, .seg, .gk-glass),
+:is(.topbar, .panel, .card, .today-panel, .kb-module, .cz-panel, .modal-card, .ad-modal-card, .dsk-window, .st-modal, .ib-dialog)
+  :is(.btn, button.btn, .icon-btn, .tool-btn, .cz-close) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 11.2 触控端（pointer: coarse）顶栏与关键控件保证 >= 44px 最小点按热区 */
+@media (pointer: coarse) {
+  html[data-skin][data-theme] .topbar :is(
+    .nav a,
+    .topbar-tools .icon-btn,
+    .topbar-tools button.icon-btn,
+    .font-ctl,
+    .font-ctl button,
+    #btn-logout,
+    .shop-cta
+  ) {
+    min-height: 44px !important;
+    height: auto !important;
+    min-width: 44px !important;
+  }
 }

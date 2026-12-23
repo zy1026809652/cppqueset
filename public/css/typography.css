@@ -748,7 +748,7 @@ html[data-kb="mono"] .kb-read {
 }
 
 /* ------------------------------------------------------------ 底部浮动 Dock 通用留白（无壳皮肤） */
-body:has(.gdk) .view {
+body.gdk-mounted .view {
   padding-bottom: 116px;
 }
 

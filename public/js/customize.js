@@ -1597,6 +1597,7 @@ async function open() {
   mergeFxPresets();
   render();
   panel.classList.add('is-open');
+  document.body.classList.add('cz-open');
   panel.querySelector('.cz-close').focus();
 }
 
@@ -1608,6 +1609,7 @@ function close() {
   stopTrial();
   if (preview) { preview = null; apply(); render(); }
   panel.classList.remove('is-open');
+  document.body.classList.remove('cz-open');
   const btn = document.getElementById('btn-customize');
   if (btn) btn.focus();
 }

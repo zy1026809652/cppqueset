@@ -71,7 +71,7 @@
 .rescue-tab.is-on {
   background: var(--accent);
   border-color: var(--accent);
-  color: var(--bg, var(--panel));
+  color: var(--accent-ink, var(--bg, #ffffff));
 }
 .rescue-tab:focus-visible,
 .rescue-copy:focus-visible,
@@ -165,8 +165,9 @@
 }
 .rescue-tool-no {
   flex: 0 0 auto;
-  width: 34px;
-  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0 6px;
   display: grid;
   place-items: center;
   border: 2px solid var(--accent);
@@ -296,4 +297,22 @@
   .rescue-recipes,
   .rescue-check { break-inside: avoid; box-shadow: none; }
   body { background: #fff !important; color: #111 !important; }
+}
+
+@media (prefers-contrast: more) {
+  .rescue-hero,
+  .rescue-tool,
+  .rescue-recipes,
+  .rescue-check,
+  .rescue-tab,
+  .rescue-copy {
+    border-width: 1.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rescue-tab,
+  .rescue-copy {
+    transition: opacity 140ms ease, color 140ms ease, background-color 140ms ease !important;
+  }
 }
