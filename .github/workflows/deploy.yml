@@ -133,9 +133,10 @@ jobs:
             "${DEPLOY_USER}@${DEPLOY_HOST}" bash -s -- "$DEPLOY_DIR" <<'REMOTE'
           set -euo pipefail
           DEPLOY_DIR="$1"
-          tar -czf /tmp/cpp-quest-prev.tar.gz --ignore-failed-read -C "$DEPLOY_DIR" \
+          # Plain (uncompressed) tar: ~50MB local snapshot writes in a few seconds on a 1-vCPU VM.
+          tar -cf /tmp/cpp-quest-prev.tar --ignore-failed-read -C "$DEPLOY_DIR" \
             src public content scripts package.json package-lock.json 2>/dev/null || true
-          ls -la /tmp/cpp-quest-prev.tar.gz
+          ls -la /tmp/cpp-quest-prev.tar
           REMOTE
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
@@ -199,8 +200,8 @@ jobs:
 
           if [ "$ok" != "1" ]; then
             echo "[deploy] health check FAILED after ~90s (last response: $body); rolling back..."
-            if [ -f /tmp/cpp-quest-prev.tar.gz ]; then
-              tar -xzf /tmp/cpp-quest-prev.tar.gz -C "$DEPLOY_DIR"
+            if [ -f /tmp/cpp-quest-prev.tar ]; then
+              tar -xf /tmp/cpp-quest-prev.tar -C "$DEPLOY_DIR"
               pm2 restart cpp-quest --update-env
               for i in $(seq 1 20); do
                 body=$(curl -fsS -m 3 http://127.0.0.1:3000/api/health 2>/dev/null || true)
@@ -210,11 +211,11 @@ jobs:
                 sleep 2
               done
             fi
-            rm -f /tmp/cpp-quest-prev.tar.gz
+            rm -f /tmp/cpp-quest-prev.tar
             exit 1
           fi
 
-          rm -f /tmp/cpp-quest-prev.tar.gz
+          rm -f /tmp/cpp-quest-prev.tar
           echo "[deploy] rsync + restart + health check passed: $body"
           REMOTE
         env:
