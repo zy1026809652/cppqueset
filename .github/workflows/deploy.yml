@@ -54,16 +54,24 @@ jobs:
             node --check "/tmp/cq-esm-check/${base}.mjs"
           done
 
+      - name: HIG & security audit
+        run: npm run audit:hig
+
       - name: High-traffic protection tests
         run: |
           npm ci --no-audit --no-fund
           npm run test:high-traffic
 
   deploy:
-    name: SSH Deploy & Health Check
+    name: Tar + SSH Deploy & Health Check
     needs: quality-gate
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref || github.ref_name || 'main' }}
+
       - name: Check deploy secrets
         id: check
         run: |
@@ -97,27 +105,60 @@ jobs:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
 
-      - name: Pull, restart pm2, and verify health
+      - name: Pack release tarball (excluding .env, DB, data, node_modules)
         if: steps.check.outputs.ready == 'true'
         run: |
+          tar -czf /tmp/cpp-quest-release.tar.gz \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='node_modules' \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            --exclude='data' \
+            --exclude='backups' \
+            --exclude='logs' \
+            --exclude='*.db' \
+            --exclude='*.sqlite' \
+            --exclude='*.sqlite3' \
+            .
+
+      - name: Upload, extract, restart pm2, and verify health (with auto-rollback)
+        if: steps.check.outputs.ready == 'true'
+        run: |
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+            /tmp/cpp-quest-release.tar.gz \
+            "${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/cpp-quest-release.tar.gz"
+
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "${DEPLOY_USER}@${DEPLOY_HOST}" bash -s -- "$DEPLOY_DIR" << 'REMOTE'
           set -euo pipefail
           DEPLOY_DIR="$1"
           cd "$DEPLOY_DIR"
-          PREV_REV=$(git rev-parse HEAD)
-          echo "[deploy] current rev: $PREV_REV"
-          git fetch origin main
-          git reset --hard origin/main
+
+          # Snapshot code directories for instant rollback if health check fails
+          tar -czf /tmp/cpp-quest-prev.tar.gz \
+            --ignore-failed-read \
+            public src scripts package.json package-lock.json 2>/dev/null || true
+
+          # Extract new release (preserves .env, data/, sqlite DBs, logs/)
+          tar -xzf /tmp/cpp-quest-release.tar.gz -C "$DEPLOY_DIR"
+          rm -f /tmp/cpp-quest-release.tar.gz
+
           npm ci --omit=dev --no-audit --no-fund
           pm2 restart cpp-quest --update-env
           sleep 3
+
           if ! curl -fsS http://127.0.0.1:3000/api/health | grep -q '"ok":true'; then
-            echo "[deploy] health check failed! Rolling back to $PREV_REV"
-            git reset --hard "$PREV_REV"
-            pm2 restart cpp-quest --update-env
+            echo "[deploy] health check failed! Rolling back to previous code snapshot..."
+            if [ -f /tmp/cpp-quest-prev.tar.gz ]; then
+              tar -xzf /tmp/cpp-quest-prev.tar.gz -C "$DEPLOY_DIR"
+              pm2 restart cpp-quest --update-env
+            fi
+            rm -f /tmp/cpp-quest-prev.tar.gz
             exit 1
           fi
-          echo "[deploy] health check passed!"
+
+          rm -f /tmp/cpp-quest-prev.tar.gz
+          echo "[deploy] tar + ssh deploy & health check passed!"
           REMOTE
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
