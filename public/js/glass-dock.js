@@ -34,16 +34,30 @@
   };
 
   const ITEMS = [
-    { key: 'knowledge', label: '知识库', href: '#/knowledge' },
-    { key: 'map', label: '关卡地图', href: '#/map' },
-    { key: 'gesp', label: '考级刷题', href: '#/gesp' },
-    { key: 'progress', label: '我的进度', href: '#/progress' },
-    { key: 'shop', label: '积分商城' },
-    { key: 'tools', label: '学习工具箱' },
-    { key: 'zero', label: '问问零号' },
-    { key: 'theme', label: '切换主题' },
-    { key: 'more', label: '更多功能' },
+    { key: 'knowledge', label: '知识库', short: '知识', group: 'nav', href: '#/knowledge' },
+    { key: 'map', label: '关卡地图', short: '地图', group: 'nav', href: '#/map' },
+    { key: 'gesp', label: '考级刷题', short: '考级', group: 'nav', href: '#/gesp' },
+    { key: 'progress', label: '我的进度', short: '进度', group: 'nav', href: '#/progress' },
+    { key: 'shop', label: '积分商城', short: '商城', group: 'tool' },
+    { key: 'tools', label: '学习工具箱', short: '工具', group: 'tool' },
+    { key: 'zero', label: '问问零号', short: '零号', group: 'tool' },
+    { key: 'theme', label: '切换主题', short: '', group: 'sys', iconOnly: true },
+    { key: 'more', label: '更多功能', short: '', group: 'sys', iconOnly: true },
   ];
+
+  function renderDockItem(it) {
+    const cls = `gdk-item${it.iconOnly ? ' is-icon-only' : ' has-label'}${it.group === 'nav' ? ' is-nav' : ''}`;
+    const labelHtml = it.short ? `<span class="gdk-label" aria-hidden="true">${it.short}</span>` : '';
+    const inner = `<span class="gdk-ico" aria-hidden="true">${ICONS[it.key]}</span>${labelHtml}`;
+    const tipAttr = it.iconOnly ? ` data-tip="${it.label}"` : '';
+    return it.href
+      ? `<a class="${cls}" data-dock="${it.key}" data-label="${it.label}"${tipAttr} href="${it.href}" aria-label="${it.label}">${inner}</a>`
+      : `<button type="button" class="${cls}" data-dock="${it.key}" data-label="${it.label}"${tipAttr} aria-label="${it.label}">${inner}</button>`;
+  }
+
+  const navItemsHtml = ITEMS.filter((it) => it.group === 'nav').map(renderDockItem).join('');
+  const toolItemsHtml = ITEMS.filter((it) => it.group === 'tool').map(renderDockItem).join('');
+  const sysItemsHtml = ITEMS.filter((it) => it.group === 'sys').map(renderDockItem).join('');
 
   const nav = document.createElement('nav');
   nav.className = 'gdk';
@@ -52,39 +66,47 @@
   nav.innerHTML = `
     <canvas class="gdk-canvas" aria-hidden="true"></canvas>
     <div class="gdk-items">
-      ${ITEMS.map((it) => (it.href
-        ? `<a class="gdk-item" data-dock="${it.key}" data-label="${it.label}" href="${it.href}" aria-label="${it.label}">${ICONS[it.key]}</a>`
-        : `<button type="button" class="gdk-item" data-dock="${it.key}" data-label="${it.label}" aria-label="${it.label}">${ICONS[it.key]}</button>`)).join('')}
+      ${navItemsHtml}
+      <span class="gdk-sep" aria-hidden="true"></span>
+      ${toolItemsHtml}
+      <span class="gdk-sep gdk-sep-sys" aria-hidden="true"></span>
+      ${sysItemsHtml}
     </div>
-    <div class="gdk-more" id="gdkMore" hidden>
-      <div class="gdk-more-head">更多功能</div>
-      <button type="button" class="gdk-more-item" data-more="fontMinus"><span>字号缩小</span><kbd>A−</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="fontPlus"><span>字号放大</span><kbd>A+</kbd></button>
-      <div class="gdk-more-item is-info" aria-hidden="true"><span>当前字号</span><kbd id="gdkFontVal">100%</kbd></div>
+    <div class="gdk-more" id="gdkMore" hidden role="menu" aria-label="更多功能">
+      <div class="gdk-more-head">显示与阅读</div>
+      <div class="gdk-more-row" role="group" aria-label="字号调节">
+        <button type="button" class="gdk-more-chip" data-more="fontMinus" aria-label="缩小字号">A−</button>
+        <span class="gdk-more-val" id="gdkFontVal">100%</span>
+        <button type="button" class="gdk-more-chip" data-more="fontPlus" aria-label="放大字号">A+</button>
+      </div>
+      <button type="button" class="gdk-more-item is-mobile-only" data-more="theme" role="menuitem"><span>切换浅色 / 深色主题</span><kbd>☀</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="fxTier" role="menuitem"><span>全局特效分级（11 档）</span><kbd>✦</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="motion" role="menuitem"><span>减少动画</span><kbd id="gdkMotionVal">关</kbd></button>
       <div class="gdk-more-sep" aria-hidden="true"></div>
-      <button type="button" class="gdk-more-item" data-more="tools"><span>学习工具箱 (80模板+128工具)</span><kbd>⌘K</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="rescue"><span>GESP 救急（2–6级）</span><kbd>救急</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="theme"><span>切换浅色 / 深色主题</span><kbd>☀</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="fxTier"><span>全局特效分级 (11档)</span><kbd>✦</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="search"><span>搜索知识库</span><kbd>/</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="focus"><span>专注模式</span><kbd>F</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="present"><span>课堂投屏模式</span><kbd>▣</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="top"><span>回到顶部</span><kbd>T</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="motion"><span>减少动画</span><kbd id="gdkMotionVal">关</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="whatsnew"><span>查看最近更新</span><kbd>★</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="feedback"><span>提个需求</span><kbd>·</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="inbox"><span>老师留言箱</span><kbd>📬</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="admin" hidden><span>教师后台</span><kbd>·</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="logout"><span>退出登录</span><kbd>·</kbd></button>
-      <div class="gdk-more-foot">/ 搜索 · F 专注 · T 顶部 · Esc 关闭面板</div>
+      <div class="gdk-more-head">快捷直达</div>
+      <button type="button" class="gdk-more-item is-mobile-only" data-more="tools" role="menuitem"><span>学习工具箱</span><kbd>⌘K</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="search" role="menuitem"><span>搜索知识库</span><kbd>/</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="rescue" role="menuitem"><span>GESP 救急（2–6 级）</span><kbd>急救</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="focus" role="menuitem"><span>专注模式</span><kbd>F</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="present" role="menuitem"><span>课堂投屏模式</span><kbd>▣</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="top" role="menuitem"><span>回到顶部</span><kbd>T</kbd></button>
+      <div class="gdk-more-sep" aria-hidden="true"></div>
+      <div class="gdk-more-head">消息与账号</div>
+      <button type="button" class="gdk-more-item" data-more="inbox" role="menuitem"><span>老师留言箱</span><kbd>信箱</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="feedback" role="menuitem"><span>提个需求</span><kbd>反馈</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="whatsnew" role="menuitem"><span>查看最近更新</span><kbd>★</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="admin" role="menuitem" hidden><span>教师后台</span><kbd>后台</kbd></button>
+      <button type="button" class="gdk-more-item is-danger" data-more="logout" role="menuitem"><span>退出登录</span><kbd>Esc</kbd></button>
+      <div class="gdk-more-foot">/ 搜索 · F 专注 · T 顶部 · Esc 关闭</div>
     </div>`;
 
   function mount() {
     document.body.appendChild(nav);
+    document.body.classList.add('gdk-mounted');
     const canvas = nav.querySelector('.gdk-canvas');
     const items = Array.from(nav.querySelectorAll('.gdk-item'));
 
-    const gl = canvas.getContext('webgl2', {
+    const gl = canvas.getContext('webgl2', window.CQEnv ? window.CQEnv.webglOpts('dock') : {
       alpha: true,
       antialias: false,
       depth: false,
@@ -149,21 +171,33 @@ float smin(float a, float b, float k) {
   float h = clamp(0.5 + 0.5 * (b - a) / max(k, 1e-4), 0.0, 1.0);
   return mix(b, a, h) - k * h * (1.0 - h);
 }
+const vec2 HEX[6] = vec2[6](
+  vec2(1.0, 0.0),
+  vec2(0.5, 0.8660254),
+  vec2(-0.5, 0.8660254),
+  vec2(-1.0, 0.0),
+  vec2(-0.5, -0.8660254),
+  vec2(0.5, -0.8660254)
+);
 vec3 tap(vec2 uv, float lod) {
   return textureLod(uBg, clamp(uv, 0.002, 0.998), lod).rgb;
 }
-vec3 frosted(vec2 uv, float lod, float rad) {
-  /* 源码的 13 抽样：中心 0.22，内圈 6 个 0.11，外圈 6 个 0.035（半径 ×2.1）。
-     之前把第二圈放到 0.52（内侧），等效模糊半径缩小了约 4 倍，
-     玻璃看起来是「糊了一层灰」而不是「厚玻璃」。 */
-  vec3 c = tap(uv, lod) * 0.22;
+vec3 frosted7(vec2 uv, float lod, float rad) {
+  vec3 c = tap(uv, lod) * 0.28;
+  float l2 = lod + 0.35;
   for (int i = 0; i < 6; i++) {
-    float a = float(i) * 1.04719755;
-    vec2 dir = vec2(cos(a), sin(a));
-    c += tap(uv + dir * rad, lod) * 0.11;
-    c += tap(uv + dir * rad * 2.1, lod) * 0.035;
+    c += tap(uv + HEX[i] * rad, l2) * 0.12;
   }
-  return c / (0.22 + 6.0 * (0.11 + 0.035));
+  return c;
+}
+vec2 roundBoxNormal(vec2 p, vec2 b, float r) {
+  vec2 sp = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
+  vec2 q = abs(p) - b + r;
+  if (q.x > 0.0 && q.y > 0.0) {
+    float l = length(q);
+    return l > 1e-5 ? (q / l) * sp : vec2(0.0, 1.0);
+  }
+  return q.x >= q.y ? vec2(sp.x, 0.0) : vec2(0.0, sp.y);
 }
 
 void main() {
@@ -191,21 +225,18 @@ void main() {
   float depth = clamp(-d / 7.0, 0.0, 1.0);
   float bend = pow(1.0 - depth, 1.6) * 1.5 + 0.16;
 
-  float eps = 1.1;
-  float gx = sdRoundBox(p + vec2(eps, 0.0), uHalf, uRadius) - sdRoundBox(p - vec2(eps, 0.0), uHalf, uRadius);
-  float gy = sdRoundBox(p + vec2(0.0, eps), uHalf, uRadius) - sdRoundBox(p - vec2(0.0, eps), uHalf, uRadius);
-  vec2 n = length(vec2(gx, gy)) > 1e-5 ? normalize(vec2(gx, gy)) : vec2(0.0, 1.0);
+  vec2 n = roundBoxNormal(p, uHalf, uRadius);
 
   vec2 uv = gl_FragCoord.xy / uCanvas;
   vec2 off = n * bend * 9.0 / uCanvas;
   float lod = 2.2;
   float rad = 5.0 / uCanvas.y;
-  vec3 base = frosted(uv + off, lod, rad);
+  vec3 base = frosted7(uv + off, lod, rad);
   float disp = 0.048 * bend;      // 色散：位移的 4.8%（ios26-spec 2–6% 区间）
   vec3 col;
-  col.r = frosted(uv + off * (1.0 + disp), lod, rad).r;
+  col.r = tap(uv + off * (1.0 + disp), lod + 0.65).r;
   col.g = base.g;
-  col.b = frosted(uv + off * (1.0 - disp), lod, rad).b;
+  col.b = tap(uv + off * (1.0 - disp), lod + 0.65).b;
 
   float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = mix(vec3(lum), col, 1.38);
@@ -259,6 +290,9 @@ void main() {
 
     let bgProg = null, glassProg = null, bgU = null, glassU = null;
     let bgTex = null, fbo = null, W = 2, H = 2, dockW = 0, dockH = 0;
+    let navRect = null;
+    let bgDirty = true;
+    let lightDirty = false;
     let drop = { x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0 };
     let lightX = -0.6, lightY = 0.8;
     let visible = false;
@@ -300,6 +334,7 @@ void main() {
     function resize() {
       if (!gl || !bgProg) return;
       const r = nav.getBoundingClientRect();
+      navRect = r;
       dockW = Math.round(r.width);
       dockH = Math.round(r.height);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -307,6 +342,7 @@ void main() {
       const nh = Math.max(2, Math.round((dockH + PAD * 2) * dpr));
       if (nw === W && nh === H) return;
       W = nw; H = nh;
+      bgDirty = true;
       canvas.width = W;
       canvas.height = H;
       gl.bindTexture(gl.TEXTURE_2D, bgTex);
@@ -354,23 +390,26 @@ void main() {
 
     function render() {
       if (!gl || !bgProg || !visible) return;
-      resize();
+      if (!dockW || !dockH) resize();
       if (!dockW || !dockH) return;
-      if (!pal) pal = palette();
+      if (!pal) { pal = palette(); bgDirty = true; }
       const dpr = W / (dockW + PAD * 2);
 
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-      gl.viewport(0, 0, W, H);
-      gl.disable(gl.BLEND);
-      gl.useProgram(bgProg);
-      gl.uniform2f(bgU.uRes, W, H);
-      gl.uniform1f(bgU.uDark, pal.dark ? 1 : 0);
-      gl.uniform3f(bgU.uAccent, pal.accent[0], pal.accent[1], pal.accent[2]);
-      gl.uniform3f(bgU.uAccent2, pal.accent2[0], pal.accent2[1], pal.accent2[2]);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.bindTexture(gl.TEXTURE_2D, bgTex);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (bgDirty) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.viewport(0, 0, W, H);
+        gl.disable(gl.BLEND);
+        gl.useProgram(bgProg);
+        gl.uniform2f(bgU.uRes, W, H);
+        gl.uniform1f(bgU.uDark, pal.dark ? 1 : 0);
+        gl.uniform3f(bgU.uAccent, pal.accent[0], pal.accent[1], pal.accent[2]);
+        gl.uniform3f(bgU.uAccent2, pal.accent2[0], pal.accent2[1], pal.accent2[2]);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindTexture(gl.TEXTURE_2D, bgTex);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        bgDirty = false;
+      }
 
       gl.viewport(0, 0, W, H);
       gl.clearColor(0, 0, 0, 0);
@@ -392,22 +431,40 @@ void main() {
     }
 
     let raf = 0;
-    function loop() {
-      if (window.CQFxTier && !window.CQFxTier.getConfig().allowWebGL) { raf = 0; return; }
+    function kick() {
+      if (raf || !visible) return;
+      if (window.CQFxTier && !window.CQFxTier.getConfig().allowWebGL) return;
       raf = requestAnimationFrame(loop);
-      if (!visible) return;
+    }
+    function loop() {
+      raf = 0;
+      if (!visible || (window.CQFxTier && !window.CQFxTier.getConfig().allowWebGL)) return;
       drop.x += (drop.tx - drop.x) * 0.17;
       drop.y += (drop.ty - drop.y) * 0.11;
       drop.r += (drop.tr - drop.r) * 0.09;
+      const settled = Math.abs(drop.tx - drop.x) < 0.08
+        && Math.abs(drop.ty - drop.y) < 0.08
+        && Math.abs(drop.tr - drop.r) < 0.08
+        && !lightDirty;
+      lightDirty = false;
+      if (settled) {
+        drop.x = drop.tx;
+        drop.y = drop.ty;
+        drop.r = drop.tr;
+        render();
+        return;
+      }
       render();
+      raf = requestAnimationFrame(loop);
     }
 
     function syncVisibility() {
       const h = location.hash || '#/knowledge';
       const logged = Boolean(document.body.dataset.role);
-      const on = logged && (/^#\/(knowledge|map|progress|gesp)(\/|$)/.test(h) || h === '' || h === '#/' || h === '#/knowledge');
+      const on = logged && (/^#\/(knowledge|map|progress|gesp|rescue)(\/|$)/.test(h) || h === '' || h === '#/' || h === '#/knowledge');
       visible = Boolean(on);
       nav.classList.toggle('is-on', visible);
+      document.body.classList.toggle('gdk-on', visible);
       /* 路由切换时把「更多」面板一并收起，别让菜单孤零零悬在新页面上 */
       const panel = document.getElementById('gdkMore');
       if (panel && !on) panel.hidden = true;
@@ -415,11 +472,16 @@ void main() {
         resize();
         const active = nav.querySelector('.gdk-item.is-active') || items[0];
         if (active) setDropTo(active, 0.8);
+        kick();
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
       }
     }
 
     function setDropTo(el, strength) {
-      const nr = nav.getBoundingClientRect();
+      const nr = navRect || nav.getBoundingClientRect();
+      navRect = nr;
       const r = el.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       drop.tx = (r.left - nr.left + r.width / 2 + PAD) * dpr;
@@ -427,36 +489,45 @@ void main() {
          一半光晕溢出到页面里，看起来像一团悬浮在 Dock 下面的灰雾。 */
       drop.ty = (PAD + nr.height * 0.5) * dpr;
       drop.tr = Math.min(r.width, r.height) * 0.52 * dpr * (strength == null ? 1 : strength);
+      kick();
     }
 
     function syncActive() {
       const h = location.hash || '';
       const key = /^#\/knowledge/.test(h) ? 'knowledge'
         : /^#\/progress/.test(h) ? 'progress'
-        : /^#\/gesp/.test(h) ? 'gesp'
-        : /^#\/gesp/.test(h) ? 'gesp'
-          : /^#\/(map|\/)/.test(h) ? 'map' : '';
-      items.forEach((el) => el.classList.toggle('is-active', el.dataset.dock === key));
+        : /^#\/(gesp|rescue)/.test(h) ? 'gesp'
+        : /^#\/(map|\/|$)/.test(h) || h === '' ? 'map' : '';
+      items.forEach((el) => {
+        const on = el.dataset.dock === key;
+        el.classList.toggle('is-active', on);
+        if (on) el.setAttribute('aria-current', 'page');
+        else el.removeAttribute('aria-current');
+      });
     }
 
     items.forEach((el) => {
       el.addEventListener('pointerenter', () => {
+        navRect = nav.getBoundingClientRect();
         setDropTo(el, 0.85);
-        lightX = -0.6; lightY = 0.8;
+        lightX = -0.6; lightY = 0.8; lightDirty = true; kick();
       });
       el.addEventListener('focus', () => setDropTo(el, 0.85));
       el.addEventListener('pointerleave', () => {
         const active = nav.querySelector('.gdk-item.is-active');
         if (active) setDropTo(active, 0.65);
-        else { drop.tr = 0; drop.tx = W * 0.5; drop.ty = (PAD + 22) * dpr; }
+        else { const dpr = Math.min(window.devicePixelRatio || 1, 2); drop.tr = 0; drop.tx = W * 0.5; drop.ty = (PAD + 22) * dpr; kick(); }
       });
-      el.addEventListener('pointerdown', () => { drop.tr *= 1.10; });
+      el.addEventListener('pointerdown', () => { drop.tr *= 1.10; kick(); });
     });
 
     nav.addEventListener('pointermove', (e) => {
-      const r = nav.getBoundingClientRect();
+      const r = navRect || nav.getBoundingClientRect();
+      navRect = r;
       lightX = ((e.clientX - r.left) / Math.max(r.width, 1)) * 2 - 1;
       lightY = 1 - ((e.clientY - r.top) / Math.max(r.height, 1)) * 2;
+      lightDirty = true;
+      kick();
     });
 
     nav.addEventListener('click', (e) => {
@@ -503,9 +574,12 @@ void main() {
       const el = nav.querySelector('[data-dock="theme"]');
       if (!el) return;
       const dark = document.documentElement.dataset.theme === 'dark';
-      el.innerHTML = dark ? ICONS.sun : ICONS.theme;
+      const ico = el.querySelector('.gdk-ico');
+      if (ico) ico.innerHTML = dark ? ICONS.sun : ICONS.theme;
+      else el.innerHTML = dark ? ICONS.sun : ICONS.theme;
       const label = dark ? '切回浅色主题' : '切换深色主题';
       el.dataset.label = label;
+      if (el.classList.contains('is-icon-only')) el.dataset.tip = label;
       el.setAttribute('aria-label', label);
     }
     function syncFontVal() {
@@ -608,13 +682,26 @@ void main() {
       else if (e.key === 'Escape') { document.body.classList.remove('is-focus'); const p = document.getElementById('gdkMore'); if (p) p.hidden = true; }
     });
 
-    /* 滚到底时 Dock 自动变淡，不再压住最后一行内容（放在顶层只绑定一次） */
+    /* 滚到底时 Dock 自动变淡 + 滚动静默：合并为单个 rAF 节流监听 */
+    let lastScrollY = window.scrollY;
+    let scrollRaf = 0;
     const onScroll = () => {
-      const at = scrollY + innerHeight >= document.documentElement.scrollHeight - 90;
+      const y = window.scrollY;
+      const at = y + innerHeight >= document.documentElement.scrollHeight - 90;
       document.body.classList.toggle('at-bottom', at);
+      if (Math.abs(y - lastScrollY) >= 4) {
+        const sleep = y > lastScrollY && y > 72;
+        nav.classList.toggle('is-sleep', sleep);
+        document.body.classList.toggle('gdk-sleep', sleep);
+        lastScrollY = y;
+      }
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    const scheduleScroll = () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; onScroll(); });
+    };
+    window.addEventListener('scroll', scheduleScroll, { passive: true });
+    window.addEventListener('resize', scheduleScroll, { passive: true });
     onScroll();
 
     window.addEventListener('hashchange', () => {
@@ -624,59 +711,11 @@ void main() {
       const active = nav.querySelector('.gdk-item.is-active');
       if (active) setDropTo(active, 0.9);
     });
-    window.addEventListener('resize', () => { drop.r = 0; resize(); });
-    window.addEventListener('themechange', () => { pal = null; syncThemeIcon(); });
+    window.addEventListener('resize', () => { drop.r = 0; resize(); kick(); });
+    window.addEventListener('themechange', () => { pal = null; bgDirty = true; syncThemeIcon(); kick(); });
     // 换皮肤后画布里的三团色晕也要失效，否则和图标颜色对不上
-    window.addEventListener('skinchanged', () => { pal = null; });
+    window.addEventListener('skinchanged', () => { pal = null; bgDirty = true; kick(); });
     new MutationObserver(syncVisibility).observe(document.body, { attributes: true, attributeFilter: ['data-role'] });
-
-    /* 滚动静默 & 沉浸防遮挡（Apple HIG macOS/iPadOS 自动隐藏 Dock）：
-       阅读/刷题/考级/救急页默认自动收起至屏幕底缘外，绝不压住正文与代码；
-       鼠标靠近屏幕底部 36px、悬停 Dock 或向上滚动到顶时丝滑唤出 */
-    let lastScrollY = window.scrollY;
-    let dockIdleTimer = 0;
-    let dockHovered = false;
-    const isContentDetailRoute = () => /^#\/(knowledge\/|level\/|gesp\/|rescue|tools)/.test(location.hash || '');
-    const setDockSleep = (sleep) => {
-      if (dockHovered) sleep = false;
-      const panel = document.getElementById('gdkMore');
-      if (panel && !panel.hidden) sleep = false;
-      nav.classList.toggle('is-sleep', !!sleep);
-      document.body.classList.toggle('is-reading-dock-hidden', !!sleep);
-    };
-    const scheduleDetailAutoHide = () => {
-      clearTimeout(dockIdleTimer);
-      if (isContentDetailRoute()) {
-        dockIdleTimer = setTimeout(() => setDockSleep(true), 1400);
-      } else {
-        setDockSleep(false);
-      }
-    };
-    nav.addEventListener('pointerenter', () => { dockHovered = true; clearTimeout(dockIdleTimer); setDockSleep(false); });
-    nav.addEventListener('pointerleave', () => { dockHovered = false; scheduleDetailAutoHide(); });
-    window.addEventListener('pointermove', (e) => {
-      if (e.clientY >= window.innerHeight - 36) {
-        clearTimeout(dockIdleTimer);
-        setDockSleep(false);
-      }
-    }, { passive: true });
-    window.addEventListener('scroll', () => {
-      const y = window.scrollY;
-      if (Math.abs(y - lastScrollY) < 4) return;
-      const down = y > lastScrollY && y > 48;
-      document.body.classList.toggle('is-scrolling-down', down);
-      if (down) {
-        setDockSleep(true);
-      } else if (y <= 48 && !isContentDetailRoute()) {
-        setDockSleep(false);
-      } else if (!down) {
-        setDockSleep(false);
-        scheduleDetailAutoHide();
-      }
-      lastScrollY = y;
-    }, { passive: true });
-    window.addEventListener('hashchange', scheduleDetailAutoHide);
-    scheduleDetailAutoHide();
 
     try {
       if (localStorage.getItem('cq-no-motion') === '1') {
@@ -692,14 +731,14 @@ void main() {
     syncThemeIcon();
     syncFontVal();
     const glEnabled = () => !window.CQFxTier || window.CQFxTier.getConfig().allowWebGL;
-    if (glEnabled()) raf = requestAnimationFrame(loop);
+    if (glEnabled()) kick();
     else canvas.style.display = 'none';
 
     window.addEventListener('fx-tier-change', () => {
       const ok = glEnabled();
       canvas.style.display = ok ? '' : 'none';
-      if (ok && !raf) { drop.r = 0; resize(); raf = requestAnimationFrame(loop); }
-      else if (!ok && raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (ok) { drop.r = 0; resize(); bgDirty = true; kick(); }
+      else if (raf) { cancelAnimationFrame(raf); raf = 0; }
     });
 
     window.__dock = {

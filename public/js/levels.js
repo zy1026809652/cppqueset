@@ -155,7 +155,7 @@ export async function renderMap(view) {
       <div class="panel panel-notch" style="padding:24px">
         <h2 class="page-title">关卡没载入出来</h2>
         <p class="page-sub">${esc(err.message || '网络好像断了')}</p>
-        <p style="margin-top:16px"><button type="button" class="btn btn-primary" data-act="reload">重新加载</button></p>
+        <p style="margin-top:16px"><button class="btn btn-primary" data-act="reload">重新加载</button></p>
       </div>`;
     view.querySelector('[data-act="reload"]').addEventListener('click', () => {
       sfx.click();
@@ -322,8 +322,15 @@ export async function renderMap(view) {
       toc.style.width = '';
     };
 
+    let syncRaf = 0;
+    let cachedTbH = topbarH();
+    let signs = Array.from(view.querySelectorAll('.map-sec-sign[data-target]'));
+    let tocItems = Array.from(toc.querySelectorAll('.map-toc-item'));
+    let lastActiveFrom = '';
+
     const sync = () => {
-      const tbH = topbarH();
+      syncRaf = 0;
+      const tbH = cachedTbH;
       const limit = tbH + 6;
       const pinned = toc.classList.contains('is-pinned');
       const shouldPin = window.scrollY + limit >= anchorTop - 1;
@@ -339,29 +346,40 @@ export async function renderMap(view) {
         toc.style.top = '';
         unpin();
       }
-      // ScrollSpy：随滚动自动高亮当前所在章
-      const signs = Array.from(view.querySelectorAll('.map-sec-sign[data-target]'));
+      // ScrollSpy：仅在章节切换时才写 DOM class，消除滚动时每帧样式失效与胶囊 MO 唤醒
       if (signs.length) {
         let activeTarget = signs[0].dataset.target;
         const cut = tbH + 92;
-        for (const s of signs) {
-          if (s.getBoundingClientRect().top <= cut) activeTarget = s.dataset.target;
+        for (let i = 0; i < signs.length; i += 1) {
+          if (signs[i].getBoundingClientRect().top <= cut) activeTarget = signs[i].dataset.target;
           else break;
         }
         const activeFrom = String(activeTarget || '').replace(/^sec-/, '');
-        toc.querySelectorAll('.map-toc-item').forEach((x) => {
-          x.classList.toggle('is-active', x.dataset.toc === activeFrom);
-        });
+        if (activeFrom !== lastActiveFrom) {
+          lastActiveFrom = activeFrom;
+          for (let i = 0; i < tocItems.length; i += 1) {
+            tocItems[i].classList.toggle('is-active', tocItems[i].dataset.toc === activeFrom);
+          }
+        }
       }
     };
 
-    window.addEventListener('scroll', sync, { passive: true });
+    const scheduleSync = () => {
+      if (syncRaf) return;
+      syncRaf = requestAnimationFrame(sync);
+    };
+
+    window.addEventListener('scroll', scheduleSync, { passive: true });
     const onResize = () => {
+      cachedTbH = topbarH();
+      signs = Array.from(view.querySelectorAll('.map-sec-sign[data-target]'));
+      tocItems = Array.from(toc.querySelectorAll('.map-toc-item'));
+      lastActiveFrom = '';
       if (toc.classList.contains('is-pinned')) unpin();
       measure();
       sync();
     };
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', onResize, { passive: true });
 
     const onClick = (e) => {
       const btn = e.target.closest('[data-toc]');
@@ -420,8 +438,9 @@ export async function renderMap(view) {
     return () => {
       toc.removeEventListener('click', onClick);
       if (find) { find.removeEventListener('change', onFind); find.removeEventListener('keydown', onFind); }
-      window.removeEventListener('scroll', sync);
+      window.removeEventListener('scroll', scheduleSync);
       window.removeEventListener('resize', onResize);
+      if (syncRaf) { cancelAnimationFrame(syncRaf); syncRaf = 0; }
     };
   })();
 
@@ -735,7 +754,7 @@ function problemPane(detail) {
               : '；官方未公布额外评测数据，按样例判题'}。
             ${isTeacher
               ? `老师可在本页「答案与解析」看完整参考程序${level.sourceUrl
-                  ? `，<a href="${esc(level.sourceUrl)}" target="_blank" rel="noopener noreferrer">官方解析页 ↗</a> 可作对照`
+                  ? `，<a href="${esc(level.sourceUrl)}" target="_blank" rel="noopener">官方解析页 ↗</a> 可作对照`
                   : ''}。`
               : ''}
           </p>`;
@@ -1077,55 +1096,55 @@ export async function renderLevel(view, slug, ctx) {
           </div>
 
           <div class="ed-tools" id="edTools" hidden role="menu" aria-label="编辑器工具">
-            <button type="button" role="menuitem" data-tool="find"><b>搜索</b><span>Ctrl + F</span></button>
-            <button type="button" role="menuitem" data-tool="replace"><b>查找替换</b><span>Ctrl + H</span></button>
-            <button type="button" role="menuitem" data-tool="undo"><b>撤销</b><span>Ctrl + Z</span></button>
-            <button type="button" role="menuitem" data-tool="redo"><b>重做</b><span>Ctrl + Y</span></button>
-            <button type="button" role="menuitem" data-tool="format"><b>整理缩进</b><span>按大括号重排</span></button>
-            <button type="button" role="menuitem" data-tool="goto"><b>跳到指定行</b><span>Ctrl + G</span></button>
-            <button type="button" role="menuitem" data-tool="comment"><b>注释 / 取消注释</b><span>Ctrl + /</span></button>
-            <button type="button" role="menuitem" data-tool="copy"><b>复制全文</b><span>到剪贴板</span></button>
-            <button type="button" role="menuitem" data-tool="export"><b>导出 .cpp</b><span>下载到本机</span></button>
-            <button type="button" role="menuitem" data-tool="history"><b>历史版本</b><span>本机快照，可恢复</span></button>
-            <button type="button" role="menuitem" data-tool="save"><b>保存草稿</b><span>Ctrl + S</span></button>
-            <button type="button" role="menuitem" data-tool="keys"><b>快捷键一览</b><span>?</span></button>
-            <button type="button" role="menuitem" data-tool="feedback"><b>提需求</b><span>告诉老师</span></button>
-            <button type="button" role="menuitem" data-tool="tutor"><b>问零号</b><span>AI 陪练</span></button>
+            <button role="menuitem" data-tool="find"><b>搜索</b><span>Ctrl + F</span></button>
+            <button role="menuitem" data-tool="replace"><b>查找替换</b><span>Ctrl + H</span></button>
+            <button role="menuitem" data-tool="undo"><b>撤销</b><span>Ctrl + Z</span></button>
+            <button role="menuitem" data-tool="redo"><b>重做</b><span>Ctrl + Y</span></button>
+            <button role="menuitem" data-tool="format"><b>整理缩进</b><span>按大括号重排</span></button>
+            <button role="menuitem" data-tool="goto"><b>跳到指定行</b><span>Ctrl + G</span></button>
+            <button role="menuitem" data-tool="comment"><b>注释 / 取消注释</b><span>Ctrl + /</span></button>
+            <button role="menuitem" data-tool="copy"><b>复制全文</b><span>到剪贴板</span></button>
+            <button role="menuitem" data-tool="export"><b>导出 .cpp</b><span>下载到本机</span></button>
+            <button role="menuitem" data-tool="history"><b>历史版本</b><span>本机快照，可恢复</span></button>
+            <button role="menuitem" data-tool="save"><b>保存草稿</b><span>Ctrl + S</span></button>
+            <button role="menuitem" data-tool="keys"><b>快捷键一览</b><span>?</span></button>
+            <button role="menuitem" data-tool="feedback"><b>提需求</b><span>告诉老师</span></button>
+            <button role="menuitem" data-tool="tutor"><b>问零号</b><span>AI 陪练</span></button>
 
             <i class="ed-tools-sep" aria-hidden="true"></i>
-            <button type="button" role="menuitem" data-tool="line-up"><b>当前行上移</b><span>Alt + ↑</span></button>
-            <button type="button" role="menuitem" data-tool="line-down"><b>当前行下移</b><span>Alt + ↓</span></button>
-            <button type="button" role="menuitem" data-tool="dup-line"><b>复制当前行</b><span>Ctrl + Shift + D</span></button>
-            <button type="button" role="menuitem" data-tool="del-line"><b>删除当前行</b><span>Ctrl + Shift + K</span></button>
-            <button type="button" role="menuitem" data-tool="select-word"><b>选中相同单词</b><span>Ctrl + D · 可多光标</span></button>
-            <button type="button" role="menuitem" data-tool="sort-lines"><b>选中行排序</b><span>A → Z</span></button>
-            <button type="button" role="menuitem" data-tool="dedupe-lines"><b>选中行去重</b><span>保留首次出现</span></button>
-            <button type="button" role="menuitem" data-tool="upper"><b>转大写</b><span>选中文本</span></button>
-            <button type="button" role="menuitem" data-tool="lower"><b>转小写</b><span>选中文本</span></button>
-            <button type="button" role="menuitem" data-tool="lint"><b>代码体检</b><span>中文标点 / 括号 / main</span></button>
-            <button type="button" role="menuitem" data-tool="snippets"><b>插入代码片段</b><span>循环 / 数组 / 快排</span></button>
-            <button type="button" role="menuitem" data-tool="best"><b>找回通过的代码</b><span>上次 AC 的那份</span></button>
-            <button type="button" role="menuitem" data-tool="wrap"><b>自动换行开关</b><span>长行不横向滚</span></button>
-            <button type="button" role="menuitem" data-tool="font-up"><b>字号加大</b><span>Ctrl + =</span></button>
-            <button type="button" role="menuitem" data-tool="font-down"><b>字号减小</b><span>Ctrl + -</span></button>
-            <button type="button" role="menuitem" data-tool="focus"><b>专注模式</b><span>隐藏题面 · Esc 退出</span></button>
+            <button role="menuitem" data-tool="line-up"><b>当前行上移</b><span>Alt + ↑</span></button>
+            <button role="menuitem" data-tool="line-down"><b>当前行下移</b><span>Alt + ↓</span></button>
+            <button role="menuitem" data-tool="dup-line"><b>复制当前行</b><span>Ctrl + Shift + D</span></button>
+            <button role="menuitem" data-tool="del-line"><b>删除当前行</b><span>Ctrl + Shift + K</span></button>
+            <button role="menuitem" data-tool="select-word"><b>选中相同单词</b><span>Ctrl + D · 可多光标</span></button>
+            <button role="menuitem" data-tool="sort-lines"><b>选中行排序</b><span>A → Z</span></button>
+            <button role="menuitem" data-tool="dedupe-lines"><b>选中行去重</b><span>保留首次出现</span></button>
+            <button role="menuitem" data-tool="upper"><b>转大写</b><span>选中文本</span></button>
+            <button role="menuitem" data-tool="lower"><b>转小写</b><span>选中文本</span></button>
+            <button role="menuitem" data-tool="lint"><b>代码体检</b><span>中文标点 / 括号 / main</span></button>
+            <button role="menuitem" data-tool="snippets"><b>插入代码片段</b><span>循环 / 数组 / 快排</span></button>
+            <button role="menuitem" data-tool="best"><b>找回通过的代码</b><span>上次 AC 的那份</span></button>
+            <button role="menuitem" data-tool="wrap"><b>自动换行开关</b><span>长行不横向滚</span></button>
+            <button role="menuitem" data-tool="font-up"><b>字号加大</b><span>Ctrl + =</span></button>
+            <button role="menuitem" data-tool="font-down"><b>字号减小</b><span>Ctrl + -</span></button>
+            <button role="menuitem" data-tool="focus"><b>专注模式</b><span>隐藏题面 · Esc 退出</span></button>
 
             <i class="ed-tools-sep" aria-hidden="true"></i>
-            <button type="button" role="menuitem" data-tool="hint"><b>智能提示</b><span>Ctrl + Space</span></button>
-            <button type="button" role="menuitem" data-tool="fold"><b>折叠所有函数</b><span>看整体结构</span></button>
-            <button type="button" role="menuitem" data-tool="unfold"><b>全部展开</b><span>回到完整代码</span></button>
-            <button type="button" role="menuitem" data-tool="punct"><b>实时标点检查</b><span>全角标点标红</span></button>
-            <button type="button" role="menuitem" data-tool="diff-best"><b>与上次通过对比</b><span>改了哪些行</span></button>
-            <button type="button" role="menuitem" data-tool="precheck"><b>交卷前检查</b><span>错误先拦下</span></button>
-            <button type="button" role="menuitem" data-tool="multi-cursor"><b>选中行行尾多光标</b><span>批量改行尾</span></button>
-            <button type="button" role="menuitem" data-tool="mine"><b>我的代码片段</b><span>存自己的模板</span></button>
-            <button type="button" role="menuitem" data-tool="paste-indent"><b>粘贴自动缩进</b><span>开关</span></button>
-            <button type="button" role="menuitem" data-tool="outline"><b>函数大纲</b><span>点名字跳过去</span></button>
-            <button type="button" role="menuitem" data-tool="tab2"><b>Tab 宽度 2</b><span>两空格缩进</span></button>
-            <button type="button" role="menuitem" data-tool="tab4"><b>Tab 宽度 4</b><span>默认</span></button>
-            <button type="button" role="menuitem" data-tool="tab8"><b>Tab 宽度 8</b><span>一格八格</span></button>
+            <button role="menuitem" data-tool="hint"><b>智能提示</b><span>Ctrl + Space</span></button>
+            <button role="menuitem" data-tool="fold"><b>折叠所有函数</b><span>看整体结构</span></button>
+            <button role="menuitem" data-tool="unfold"><b>全部展开</b><span>回到完整代码</span></button>
+            <button role="menuitem" data-tool="punct"><b>实时标点检查</b><span>全角标点标红</span></button>
+            <button role="menuitem" data-tool="diff-best"><b>与上次通过对比</b><span>改了哪些行</span></button>
+            <button role="menuitem" data-tool="precheck"><b>交卷前检查</b><span>错误先拦下</span></button>
+            <button role="menuitem" data-tool="multi-cursor"><b>选中行行尾多光标</b><span>批量改行尾</span></button>
+            <button role="menuitem" data-tool="mine"><b>我的代码片段</b><span>存自己的模板</span></button>
+            <button role="menuitem" data-tool="paste-indent"><b>粘贴自动缩进</b><span>开关</span></button>
+            <button role="menuitem" data-tool="outline"><b>函数大纲</b><span>点名字跳过去</span></button>
+            <button role="menuitem" data-tool="tab2"><b>Tab 宽度 2</b><span>两空格缩进</span></button>
+            <button role="menuitem" data-tool="tab4"><b>Tab 宽度 4</b><span>默认</span></button>
+            <button role="menuitem" data-tool="tab8"><b>Tab 宽度 8</b><span>一格八格</span></button>
             <i class="ed-tools-sep" aria-hidden="true"></i>
-            <button type="button" role="menuitem" data-act="clear"><b>清空代码</b><span>存历史快照后清空</span></button>
+            <button role="menuitem" data-act="clear"><b>清空代码</b><span>存历史快照后清空</span></button>
           </div>
 
           <div class="ed-jump" hidden>

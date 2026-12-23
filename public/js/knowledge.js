@@ -640,21 +640,33 @@ export async function renderKnowledgePoint(view, slug) {
     });
   }
 
-  /* #63 正文顶部阅读进度：滚到哪、还剩多少一眼看到 */
+  /* #63 正文顶部阅读进度：rAF 合帧 + GPU scaleX（零布局重排） */
   const meterEl = view.querySelector('[data-kb-meter]');
   const meterFill = meterEl ? meterEl.querySelector('i') : null;
   const meterTxt = meterEl ? meterEl.querySelector('b') : null;
-  const onArtScroll = () => {
+  if (meterFill) {
+    meterFill.style.width = '100%';
+    meterFill.style.transformOrigin = 'left center';
+  }
+  let artScrollRaf = 0;
+  let lastMeterPct = -1;
+  const flushArtScroll = () => {
+    artScrollRaf = 0;
     if (!articleEl || !meterEl) return;
     const rect = articleEl.getBoundingClientRect();
     const totalPx = Math.max(1, articleEl.offsetHeight - innerHeight * 0.72);
     const pct = Math.max(0, Math.min(100, Math.round(((-rect.top + 90) / totalPx) * 100)));
-    if (meterFill) meterFill.style.width = pct + '%';
+    if (pct === lastMeterPct) return;
+    lastMeterPct = pct;
+    if (meterFill) meterFill.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
     if (meterTxt) meterTxt.textContent = pct >= 98 ? '读完 ✓' : pct + '%';
     meterEl.setAttribute('aria-valuenow', String(pct));
   };
+  const onArtScroll = () => {
+    if (!artScrollRaf) artScrollRaf = requestAnimationFrame(flushArtScroll);
+  };
   window.addEventListener('scroll', onArtScroll, { passive: true });
-  onArtScroll();
+  flushArtScroll();
 
   /* 阅读皮肤：纸页 / 终端 / 夜读 / 护眼 / 高对比。
      只切 <html data-kb>，所有配色都在 CSS 的 --paper-* 变量里。 */
@@ -838,5 +850,5 @@ export async function renderKnowledgePoint(view, slug) {
     });
   });
 
-  return () => { clearTimeout(readTimer); window.removeEventListener('scroll', onArtScroll); stopRain(); clearTimeout(toneTimer); dropTone(); };
+  return () => { clearTimeout(readTimer); if (artScrollRaf) cancelAnimationFrame(artScrollRaf); window.removeEventListener('scroll', onArtScroll); stopRain(); clearTimeout(toneTimer); dropTone(); };
 }

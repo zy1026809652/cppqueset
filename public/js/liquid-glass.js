@@ -138,18 +138,32 @@ void main() {
   outColor = vec4(col, 1.0);
 }`;
 
-  /* Pass 2：玻璃边缘环带 */
+  /* Pass 2：Instanced 玻璃边缘环带（一次 drawArraysInstanced 绘制所有可见面板） */
+  const GLASS_VS = `#version 300 es
+layout(location = 0) in vec4 aRect;
+layout(location = 1) in vec4 aParams;
+uniform vec2 uCanvas;
+uniform float uDpr;
+flat out vec4 vRect;
+flat out vec4 vParams;
+void main() {
+  float pad = ceil(aParams.y * 2.2 + 3.0 * uDpr);
+  vec2 corner = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1));
+  vec2 px = (aRect.xy - pad) + corner * (aRect.zw + pad * 2.0);
+  vec2 ndc = (px / uCanvas) * 2.0 - 1.0;
+  gl_Position = vec4(ndc, 0.0, 1.0);
+  vRect = aRect;
+  vParams = aParams;
+}`;
+
   const GLASS_FS = `#version 300 es
 precision highp float;
+flat in vec4 vRect;
+flat in vec4 vParams;
 out vec4 outColor;
 uniform sampler2D uBg;
 uniform vec2 uCanvas;
-uniform vec4 uRect;
-uniform float uRadius;
 uniform float uN;
-uniform float uRim;
-uniform float uRefract;
-uniform float uBlur;
 uniform float uDisp;
 uniform vec2 uLight;
 uniform float uDark;
@@ -219,29 +233,34 @@ vec3 frosted7(vec2 uv, float lod, float rad) {
 }
 
 void main() {
+  float radius = vParams.x;
+  float rim = vParams.y;
+  float refractAmt = vParams.z;
+  float blurAmt = vParams.w;
   vec2 frag = gl_FragCoord.xy;
-  vec2 halfSize = uRect.zw * 0.5;
-  vec2 p = frag - (uRect.xy + halfSize);
-  vec3 dn = sdAndNormalSquircle(p, halfSize, uRadius, uN);
+  vec2 halfSize = vRect.zw * 0.5;
+  vec2 p = frag - (vRect.xy + halfSize);
+  vec3 dn = sdAndNormalSquircle(p, halfSize, radius, uN);
   float d = dn.x;
 
   // 环带以内：完全不画，中央交给 CSS 高斯模糊与 DOM 文本
-  if (d < -uRim) discard;
+  if (d < -rim) discard;
   // 阴影范围以外：不画
-  if (d > uRim * 2.2) discard;
+  if (d > rim * 2.2) discard;
 
   vec2 n = dn.yz;
 
-  float depth = clamp(-d / uRim, 0.0, 1.0);   // 0 = 最外缘，1 = 环带内侧
-  float bend = pow(1.0 - depth, 1.65);
+  float depth = clamp(-d / rim, 0.0, 1.0);   // 0 = 最外缘，1 = 环带内侧
+  float b0 = 1.0 - depth;
+  float bend = b0 * sqrt(b0);                // fast-ALU 等效 pow(b0, 1.5–1.65)
 
   vec2 uv = frag / uCanvas;
-  vec2 off = n * bend * uRefract;
+  vec2 off = n * bend * refractAmt;
 
   // mipmap 负责大范围模糊，7 抽样六边形消除 mip 块状感；R/B 色散复用高阶 mip 单次采样（总计 9 次 vs 39 次！）
-  float lod = clamp(uBlur / 6.0, 0.0, 4.5);
+  float lod = clamp(blurAmt / 6.0, 0.0, 4.5);
   float localLod = mix(lod * 0.34, lod, smoothstep(0.0, 0.16, depth));
-  float rad = uBlur * 0.85 * mix(0.22, 1.0, smoothstep(0.0, 0.22, depth)) / min(uCanvas.x, uCanvas.y);
+  float rad = blurAmt * 0.85 * mix(0.22, 1.0, smoothstep(0.0, 0.22, depth)) / min(uCanvas.x, uCanvas.y);
 
   vec3 base = frosted7(uv + off / uCanvas, localLod, rad);
 
@@ -259,20 +278,21 @@ void main() {
   col *= uDark > 0.5 ? 1.07 : 1.04;
   col = mix(col, vec3(uDark > 0.5 ? 0.12 : 0.98), uDark > 0.5 ? 0.03 : 0.05);
 
-  // 双高光：左上主光 + 右下内反射（方向随鼠标缓慢偏移）
+  // 双高光：左上主光 + 右下内反射（方向随鼠标缓慢偏移，fast-ALU 幂近似）
   float l1 = max(dot(n, uLight), 0.0);
   float l2 = max(dot(n, -uLight), 0.0);
-  vec3 hi = vec3(1.0) * pow(l1, 1.85) * (uDark > 0.5 ? 0.46 : 0.66);
-  hi += vec3(0.72, 0.88, 1.0) * pow(l2, 2.8) * (uDark > 0.5 ? 0.20 : 0.26);
+  vec3 hi = vec3(1.0) * (l1 * l1) * (uDark > 0.5 ? 0.46 : 0.66);
+  hi += vec3(0.72, 0.88, 1.0) * (l2 * l2 * l2) * (uDark > 0.5 ? 0.20 : 0.26);
 
   // 内侧暗线：玻璃在边框里侧压一道很淡的影，边缘才有「厚度」
-  float inner = smoothstep(-uRim * 0.62, -uRim * 0.34, d) * (1.0 - smoothstep(-uRim * 0.14, -uRim * 0.02, d));
+  float inner = smoothstep(-rim * 0.62, -rim * 0.34, d) * (1.0 - smoothstep(-rim * 0.14, -rim * 0.02, d));
   col *= 1.0 - inner * (uDark > 0.5 ? 0.18 : 0.10);
 
   // 外侧 1px 亮边 + 内侧渐隐；亮边随光照方向变化，避免「四周一样亮」的塑料框
   float edge = smoothstep(-1.4, 0.0, d) * (1.0 - smoothstep(0.0, 1.6, d));
   float facing = 0.32 + 0.68 * max(dot(n, uLight), 0.0);
-  float rimA = pow(clamp(1.0 + d / uRim, 0.0, 1.0), 1.7);
+  float r0 = clamp(1.0 + d / rim, 0.0, 1.0);
+  float rimA = r0 * sqrt(r0);
   float band = smin(rimA, edge, 0.32);
 
   col = col + hi * band + vec3(1.0) * edge * facing * (uDark > 0.5 ? 0.30 : 0.46);
@@ -281,7 +301,7 @@ void main() {
 
   // 面板外侧极淡接触阴影，强化「玻璃有厚度」
   if (d > 0.0) {
-    float sh = exp(-d / max(uRim * 0.85, 1.0)) * (uDark > 0.5 ? 0.14 : 0.075);
+    float sh = exp(-d / max(rim * 0.85, 1.0)) * (uDark > 0.5 ? 0.14 : 0.075);
     col = vec3(0.015, 0.022, 0.04);
     alpha = sh;
   }
@@ -320,11 +340,10 @@ void main() {
   let bgProg, glassProg, bgU, glassU, bgTex, fbo;
   try {
     bgProg = link(VS, BG_FS);
-    glassProg = link(VS, GLASS_FS);
+    glassProg = link(GLASS_VS, GLASS_FS);
     bgU = uniforms(bgProg, ['uScreen', 'uDark', 'uAccent', 'uC1', 'uC2', 'uC3', 'uTime']);
     glassU = uniforms(glassProg, [
-      'uBg', 'uCanvas', 'uRect', 'uRadius', 'uN', 'uRim', 'uRefract',
-      'uBlur', 'uDisp', 'uLight', 'uDark', 'uLive',
+      'uBg', 'uCanvas', 'uDpr', 'uN', 'uDisp', 'uLight', 'uDark', 'uLive',
     ]);
     bgTex = gl.createTexture();
     fbo = gl.createFramebuffer();
@@ -339,9 +358,23 @@ void main() {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 
-  // WebGL2 允许空 VAO，但个别驱动要求显式绑定
-  const vao = gl.createVertexArray();
-  gl.bindVertexArray(vao);
+  // Pass 1 空 VAO；Pass 2 Instanced VAO（最多 32 个面板，每实例 8 floats = 32 bytes）
+  const INST_MAX = 32;
+  const INST_STRIDE = 8;
+  const instData = new Float32Array(INST_MAX * INST_STRIDE);
+  const bgVao = gl.createVertexArray();
+  const glassVao = gl.createVertexArray();
+  const instBuf = gl.createBuffer();
+  gl.bindVertexArray(glassVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, instData.byteLength, gl.DYNAMIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 4, gl.FLOAT, false, INST_STRIDE * 4, 0);
+  gl.vertexAttribDivisor(0, 1);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 4, gl.FLOAT, false, INST_STRIDE * 4, 16);
+  gl.vertexAttribDivisor(1, 1);
+  gl.bindVertexArray(bgVao);
 
   /* ------------------------------------------------------------ 面板场景 */
   /* CSS 的 corner-shape 与这里的 SDF 必须同阶：支持超椭圆时两边都用 4 阶，
@@ -549,6 +582,7 @@ void main() {
     bgDirty = false;
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.viewport(0, 0, bgW, bgH);
+    gl.bindVertexArray(bgVao);
     if (blendOn !== false) { gl.disable(gl.BLEND); blendOn = false; }
     if (activeProg !== bgProg) { gl.useProgram(bgProg); activeProg = bgProg; }
 
@@ -568,11 +602,46 @@ void main() {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
-  function drawGlass(now) {
+  function packInstances(now) {
+    const cfg = getCfg();
+    const skNow = cachedSkin;
+    const isHeroSkin = skNow === 'sk-desktop' || skNow === 'sk-dunhuang' || skNow === 'sk-aurora-veil';
+    const is4k = Boolean(cfg.superRes4K);
+    const isUltimate = Boolean(cfg.ultimateFx);
+    const refractBoost = (isHeroSkin ? 1.18 : 1.0) * (is4k ? 1.24 : (isUltimate ? 1.16 : 1.0));
+    const measureRects = rectsDirty || now < rectsDynamicUntil;
+    let count = 0;
+    for (let i = 0; i < live.length && count < INST_MAX; i += 1) {
+      const p = live[i];
+      if (measureRects || !p.rect) p.rect = rectOf(p.el);
+      const r = p.rect;
+      if (!r) continue;
+      const cssR = p.cssR;
+      if (!Number.isFinite(cssR) || cssR < 2) continue;
+      const minCss = Math.min(r.w, r.h) / dpr;
+      const dynRim = Math.max(9, Math.min(20, minCss * 0.065));
+      const dynRefract = Math.max(7, Math.min(20, dynRim * 0.95 * refractBoost));
+      const o = count * INST_STRIDE;
+      instData[o] = r.x;
+      instData[o + 1] = r.y;
+      instData[o + 2] = r.w;
+      instData[o + 3] = r.h;
+      instData[o + 4] = Math.min(cssR * dpr, Math.min(r.w, r.h) * 0.5);
+      instData[o + 5] = dynRim * dpr;
+      instData[o + 6] = dynRefract * dpr;
+      instData[o + 7] = p.scene.blur;
+      count += 1;
+    }
+    rectsDirty = false;
+    return count;
+  }
+
+  function drawGlass(now, count) {
     gl.viewport(0, 0, W, H);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    if (!live.length) return;
+    if (!count) { clearedEmpty = true; return; }
+    clearedEmpty = false;
 
     if (blendOn !== true) {
       gl.enable(gl.BLEND);
@@ -589,11 +658,6 @@ void main() {
       gl.bindTexture(gl.TEXTURE_2D, bgTex);
       boundTex = bgTex;
     }
-    gl.uniform2f(glassU.uCanvas, W, H);
-    gl.uniform1f(glassU.uDark, palette.dark ? 1 : 0);
-    gl.uniform1f(glassU.uLive, liveT);
-
-    gl.enable(gl.SCISSOR_TEST);
     const cfg = getCfg();
     const isUltimate = Boolean(cfg.ultimateFx);
     const is4k = Boolean(cfg.superRes4K);
@@ -602,43 +666,22 @@ void main() {
     const ly = Math.max(-1, Math.min(1, lightY + (isUltimate ? Math.cos(orbit * 0.85) * (is4k ? 0.18 : 0.14) : 0)));
     const skNow = cachedSkin;
     const isHeroSkin = skNow === 'sk-desktop' || skNow === 'sk-dunhuang' || skNow === 'sk-aurora-veil';
-    const refractBoost = (isHeroSkin ? 1.18 : 1.0) * (is4k ? 1.24 : (isUltimate ? 1.16 : 1.0));
     const dispVal = is4k
       ? (isHeroSkin ? 0.086 : 0.070)
       : (isUltimate ? (isHeroSkin ? 0.068 : 0.056) : (isHeroSkin ? 0.058 : 0.045));
-    const measureRects = rectsDirty || now < rectsDynamicUntil;
-    for (const p of live) {
-      if (measureRects || !p.rect) p.rect = rectOf(p.el);
-      const r = p.rect;
-      if (!r) continue;
-      const cssR = p.cssR;
-      if (!Number.isFinite(cssR) || cssR < 2) continue;
-      const minCss = Math.min(r.w, r.h) / dpr;
-      const dynRim = Math.max(9, Math.min(20, minCss * 0.065));
-      const dynRefract = Math.max(7, Math.min(20, dynRim * 0.95 * refractBoost));
-      const rim = dynRim * dpr;
-      const pad = Math.ceil(rim * 2.2 + 3 * dpr);
-      const sx = Math.max(0, Math.floor(r.x - pad));
-      const sy = Math.max(0, Math.floor(r.y - pad));
-      const sw = Math.min(W - sx, Math.ceil(r.w + pad * 2));
-      const sh = Math.min(H - sy, Math.ceil(r.h + pad * 2));
-      if (sw <= 0 || sh <= 0) continue;
 
-      const radius = Math.min(cssR * dpr, Math.min(r.w, r.h) * 0.5);
-      gl.scissor(sx, sy, sw, sh);
-      gl.viewport(sx, sy, sw, sh);
-      gl.uniform4f(glassU.uRect, r.x, r.y, r.w, r.h);
-      gl.uniform1f(glassU.uRadius, radius);
-      gl.uniform1f(glassU.uN, SQ_N);
-      gl.uniform1f(glassU.uRim, rim);
-      gl.uniform1f(glassU.uRefract, dynRefract * dpr);
-      gl.uniform1f(glassU.uBlur, p.scene.blur);
-      gl.uniform1f(glassU.uDisp, dispVal);   // 色散 = 位移的 4.5%–5.8%（规范区间 2–6%）
-      gl.uniform2f(glassU.uLight, lx, ly);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    }
-    rectsDirty = false;
-    gl.disable(gl.SCISSOR_TEST);
+    gl.uniform2f(glassU.uCanvas, W, H);
+    gl.uniform1f(glassU.uDpr, dpr);
+    gl.uniform1f(glassU.uN, SQ_N);
+    gl.uniform1f(glassU.uDisp, dispVal);   // 色散 = 位移的 4.5%–5.8%（规范区间 2–6%）
+    gl.uniform2f(glassU.uLight, lx, ly);
+    gl.uniform1f(glassU.uDark, palette.dark ? 1 : 0);
+    gl.uniform1f(glassU.uLive, liveT);
+
+    gl.bindVertexArray(glassVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, instData.subarray(0, count * INST_STRIDE));
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
   }
 
   function loop(now) {
@@ -646,7 +689,7 @@ void main() {
     raf = requestAnimationFrame(loop);
     if (document.hidden) { last = now; return; }
     const active = liveT < 1 || rectsDirty || now < rectsDynamicUntil || (now - lastPointerAt < 400);
-    const gap = active ? Math.max(16, frameGap) : Math.max(33, frameGap);
+    const gap = active ? Math.max(16, frameGap) : Math.max(50, frameGap);
     if (now - last < gap) return;
     last = now;
 
@@ -670,8 +713,9 @@ void main() {
     lightY += (targetLY - lightY) * 0.06;
 
     try {
-      drawBg(now);
-      drawGlass(now);
+      const count = packInstances(now);
+      if (count > 0) drawBg(now);
+      drawGlass(now, count);
     } catch (err) {
       stop(err);
     }

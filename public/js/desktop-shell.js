@@ -250,7 +250,10 @@ function showDock(on) {
   if (on) {
     els.dockRel = null;          /* 出现时重新量一次基准位置 */
     els.dock.classList.add('is-on');
-    requestAnimationFrame(measureDock);
+    requestAnimationFrame(() => {
+      measureDock();
+      if (els && els.dock) els.dockBox = els.dock.getBoundingClientRect();
+    });
   } else {
     els.dock.classList.remove('is-on');
   }
@@ -871,7 +874,7 @@ function wire() {
     if (!els) return;
     if (e.clientY >= window.innerHeight - 12) { showDock(true); return; }
     if (!els.dock.classList.contains('is-on')) return;
-    const box = els.dock.getBoundingClientRect();
+    const box = els.dockBox || (els.dockBox = els.dock.getBoundingClientRect());
     /* 指针只是横向飘出一点时不要急着收：留一圈余量，只有真的离开了才收 */
     const inside = e.clientX >= box.left - 56 && e.clientX <= box.right + 56 && e.clientY >= box.top - 40;
     if (!inside && !root.classList.contains('dsk-min')) scheduleHideDock();
@@ -996,7 +999,7 @@ function boot() {
     setTimeout(() => { fixSkeleton(); sync(); }, 420);
   });
   window.addEventListener('resize', () => {
-    try { if (els) els.dockRel = null; sync(); } catch { /* 忽略 */ }
+    try { if (els) { els.dockRel = null; els.dockBox = null; } sync(); } catch { /* 忽略 */ }
   });
   window.addEventListener('skinchanged', () => { try { sync(); } catch { /* 忽略 */ } });
   window.addEventListener('themechange', () => { try { syncStatus(); } catch { /* 忽略 */ } });
