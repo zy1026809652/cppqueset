@@ -56,23 +56,43 @@
     }
   }
 
-  function next() {
-    if (i >= FILES.length) { sync(); return; }
-    var s = document.createElement('script');
-    s.src = base + FILES[i];
-    s.async = false;
-    s.onload = function () {
-      i += 1;
-      sync();
+  var startedLoad = false;
+  var loadPromise = null;
+  function startLoad() {
+    if (startedLoad) return loadPromise || Promise.resolve();
+    startedLoad = true;
+    loadPromise = new Promise(function (resolve) {
+      function next() {
+        if (i >= FILES.length) { sync(); resolve(); return; }
+        var s = document.createElement('script');
+        s.src = base + FILES[i];
+        s.async = false;
+        s.onload = function () {
+          i += 1;
+          sync();
+          next();
+        };
+        s.onerror = function () {
+          console.warn('[fx/tutor/wave2] 脚本加载失败：' + s.src);
+          i += 1;
+          next();
+        };
+        document.head.appendChild(s);
+      }
       next();
-    };
-    s.onerror = function () {
-      console.warn('[fx/tutor/wave2] 脚本加载失败：' + s.src);
-      i += 1;
-      next();
-    };
-    document.head.appendChild(s);
+    });
+    return loadPromise;
   }
 
-  next();
+  function registerLazy() {
+    if (window.FX && typeof window.FX.registerLoader === 'function') {
+      window.FX.registerLoader('tutor', startLoad);
+      if (window.FX.hasCustomSelection && window.FX.hasCustomSelection('tutor')) startLoad();
+      return;
+    }
+    startLoad();
+  }
+
+  if (document.body) registerLazy();
+  else document.addEventListener('DOMContentLoaded', registerLazy, { once: true });
 })();

@@ -8,14 +8,14 @@
   <title>小铁匠少儿编程 · C++ 闯关</title>
   <!-- 首屏只有这一个样式表；CodeMirror 的 CSS 等进到关卡页才由 editor.js 动态插入 -->
   <script src="/js/theme-boot.js?v=20261216d"></script>
-  <script src="/js/fx-tier.js?v=20261216d"></script>
+  <script src="/js/fx-tier.js?v=20261223a"></script>
   <link rel="stylesheet" href="/css/tokens.css?v=20261218a">
   <!-- macOS 皮肤库（Apple HIG 规格）：颜色 / 文字 / 间距 / 圆角 / 阴影 / 材质 / 控件尺寸的唯一来源 -->
   <link rel="stylesheet" href="/css/desktop-hig.css?v=20261216d">
   <!-- 自托管字体：Inter + 思源黑体 + JetBrains Mono（按 unicode-range 分片） -->
   <link rel="stylesheet" href="/vendor/fonts/fonts.css?v=20261216d">
   
-  <link rel="stylesheet" href="/css/app.css?v=20261218a">
+  <link rel="stylesheet" href="/css/app.css?v=20261223a">
   <!-- 液态玻璃外观：只覆盖视觉，不影响结构 -->
   <link rel="stylesheet" href="/css/glass.css">
   <!-- 赛博朋克 × 液态玻璃融合层：霓虹 / 字体 / 动效规范 -->
@@ -36,7 +36,7 @@
   <!-- macOS 开关动画：形体先到、高光延迟 70ms、阴影延迟 40ms -->
   <link rel="stylesheet" href="/css/desktop-motion.css">
   <!-- 20 套全方位皮肤：在它之后只剩下面一张 desktop-material.css -->
-  <link rel="stylesheet" href="/css/skins-v3.css?v=20261218a">
+  <link rel="stylesheet" href="/css/skins-v3.css?v=20261223a">
   <!-- 全局字体排版与可读性系统（在 skins-v3 之后，修正可读性与字重/行宽/卡片排版） -->
   <link rel="stylesheet" href="/css/typography.css?v=20261218a">
   <!-- macOS 皮肤的变量映射：把皮肤变量指向库变量（必须排在 skins-v3 之后） -->
@@ -61,7 +61,7 @@
   <!-- 全局趣味彩蛋实验室 -->
   <link rel="stylesheet" href="/css/fun-menu.css?v=20261218a">
   <!-- 全局十档特效分级控制与防模糊遮字护眼层 -->
-  <link rel="stylesheet" href="/css/fx-tiers.css?v=20261218a">
+  <link rel="stylesheet" href="/css/fx-tiers.css?v=20261223a">
   <!-- 移动端外壳：必须最后加载，媒体查询要能覆盖前面的规则 -->
   <link rel="stylesheet" href="/css/mobile-shell.css?v=20261218a">
   <!-- 学生视角走查整改层 & Apple HIG 统一交互视觉规范：必须最后加载 -->
@@ -172,32 +172,30 @@
     <p class="boot-line">正在唤醒服务器，稍等一下，你的东西都还在<span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
   </div>
 
-  <!-- 黑洞光标（积分商城 200 分）：需要先把页面拍成位图才能做引力透镜 -->
-  <script src="/vendor/html2canvas.min.js"></script>
   <!-- 自研 WebGL2 液态玻璃：双 Pass FBO + SDF 边缘折射 + 13-tap 高斯 + 色散 -->
   <!-- 极光色幕：玻璃背后流动的光，颜色跟随皮肤；弱机自动退成 CSS 渐变漂移 -->
-  <script src="/js/aurora.js?v=20261216d"></script>
-  <script src="/js/liquid-glass.js?v=20261220a"></script>
+  <script src="/js/aurora.js?v=20261223a"></script>
+  <script src="/js/liquid-glass.js?v=20261223a"></script>
   <!-- 底部液态玻璃 Dock：液滴融合 + 折射 + 双高光 -->
-  <script src="/js/glass-dock.js?v=20261218b"></script>
+  <script src="/js/glass-dock.js?v=20261223a"></script>
   <script src="/js/poop.js"></script>
   <script src="/js/vacuum.js?v=20261219g"></script>
-  <script src="/js/blackhole.js?v=20261216d"></script>
-  <!-- 特效注册桥：鼠标/拖尾/零号 三类效果的挂载收口（先于各特效脚本） -->
-  <script src="/js/fx-bridge.js?v=20261216d"></script>
-  <script src="/js/fx/cursor/index.js?v=20261216d"></script>
-  <script src="/js/fx/trail/index.js?v=20261216d"></script>
-  <script src="/js/fx/tutor/index.js?v=20261216d"></script>
-  <script src="/js/fx/cursor/wave2/index.js"></script>
-  <script src="/js/fx/trail/wave2/index.js"></script>
-  <script src="/js/fx/tutor/wave2/index.js"></script>
-  <script type="module" src="/js/app.js?v=20261220a"></script>
+  <script src="/js/blackhole.js?v=20261223a"></script>
+  <!-- 特效注册桥：鼠标/拖尾/零号 三类效果的挂载收口（先于各特效脚本；按需懒加载 130+ 插件） -->
+  <script src="/js/fx-bridge.js?v=20261223a"></script>
+  <script src="/js/fx/cursor/index.js?v=20261223a"></script>
+  <script src="/js/fx/trail/index.js?v=20261223a"></script>
+  <script src="/js/fx/tutor/index.js?v=20261223a"></script>
+  <script src="/js/fx/cursor/wave2/index.js?v=20261223a"></script>
+  <script src="/js/fx/trail/wave2/index.js?v=20261223a"></script>
+  <script src="/js/fx/tutor/wave2/index.js?v=20261223a"></script>
+  <script type="module" src="/js/app.js?v=20261223a"></script>
   <!-- 列表动效（开源 @formkit/auto-animate） -->
-  <script type="module" src="/js/ui-motion.js"></script>
+  <script type="module" src="/js/ui-motion.js?v=20261223a"></script>
   <!-- 桌面控件行为层 -->
   <script type="module" src="/js/desktop-controls.js"></script>
   <!-- 桌面外壳行为层 -->
-  <script type="module" src="/js/desktop-shell.js?v=20261218b"></script>
+  <script type="module" src="/js/desktop-shell.js?v=20261223a"></script>
   <!-- 移动端外壳行为层 -->
   <script type="module" src="/js/mobile-shell.js?v=20261218a"></script>
   <!-- 赛博特效：粒子/故障闪烁，降级自动关闭 -->
@@ -205,19 +203,19 @@
   <!-- 需求箱浮层：登录后右下角常驻，未登录自动隐藏 -->
   <script type="module" src="/js/feedback.js?v=20261216m"></script>
   <!-- 100 条伟大程序员随机语录（全局页脚） + 全局/皮肤氛围光效粒子层 -->
-  <script src="/js/skin-fx.js?v=20261219g"></script>
-  <script src="/js/cpp-templates.js?v=20261216d"></script>
-  <script src="/js/tools-math.js?v=20261216k"></script>
-  <script src="/js/tools-text.js?v=20261216d"></script>
-  <script src="/js/tools-visual-core.js?v=20261216d"></script>
-  <script src="/js/tools-visual.js?v=20261216d"></script>
-  <script src="/js/tools-study.js?v=20261216k"></script>
-  <script src="/js/student-tools.js?v=20261218b"></script>
-  <script src="/js/reading-pro.js?v=20261216m"></script>
-  <script src="/js/student-inbox.js?v=20261218b"></script>
-  <script src="/js/fun-menu.js?v=20261218b"></script>
-  <script src="/js/dev-quotes.js?v=20261216d"></script>
-  <script src="/js/apple-hig-motion.js?v=20261218a"></script>
+  <script src="/js/skin-fx.js?v=20261223a"></script>
+  <script defer fetchpriority="low" src="/js/cpp-templates.js?v=20261216d"></script>
+  <script defer fetchpriority="low" src="/js/tools-math.js?v=20261216k"></script>
+  <script defer fetchpriority="low" src="/js/tools-text.js?v=20261216d"></script>
+  <script defer fetchpriority="low" src="/js/tools-visual-core.js?v=20261216d"></script>
+  <script defer fetchpriority="low" src="/js/tools-visual.js?v=20261216d"></script>
+  <script defer fetchpriority="low" src="/js/tools-study.js?v=20261216k"></script>
+  <script defer fetchpriority="low" src="/js/student-tools.js?v=20261218b"></script>
+  <script defer fetchpriority="low" src="/js/reading-pro.js?v=20261216m"></script>
+  <script defer fetchpriority="low" src="/js/student-inbox.js?v=20261218b"></script>
+  <script defer fetchpriority="low" src="/js/fun-menu.js?v=20261218b"></script>
+  <script defer fetchpriority="low" src="/js/dev-quotes.js?v=20261216d"></script>
+  <script src="/js/apple-hig-motion.js?v=20261223a"></script>
   <footer class="site-foot" id="siteFoot" data-dev-quotes="1" aria-live="polite"></footer>
 </body>
 </html>

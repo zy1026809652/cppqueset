@@ -51,9 +51,12 @@
     }
   }
 
-  function load(i) {
+  var started = false;
+  var loadPromise = null;
+  function load(i, resolve) {
     if (i >= FILES.length) {
       sync();
+      if (resolve) resolve();
       return;
     }
     var s = document.createElement('script');
@@ -61,44 +64,48 @@
     s.async = false;
     s.setAttribute('data-fx-trail-wave2', '1');
     s.onload = function () {
-      // 注册完立刻补一次挂载判断
       sync();
-      load(i + 1);
+      load(i + 1, resolve);
     };
     s.onerror = function () {
-      // 坏一个也别卡住：继续下一个
-      load(i + 1);
+      load(i + 1, resolve);
     };
     (document.head || document.documentElement).appendChild(s);
   }
 
-  /**
-   * fx-bridge 是同步脚本，正常情况下此时 window.FX 已经在了；
-   * 但 core.js 是 trail/index.js 动态注入的，可能比本文件晚一点。
-   * 等两样都就绪再开始：最多等 6 秒，期间只要看到任何特效注册就立刻开跑。
-   */
-  var started = false;
   function start(tries) {
-    if (started) return;
-    if (window.FX && window.FXTrailCore) {
-      started = true;
-      load(0);
-      return;
-    }
-    if (tries <= 0) {
-      // 实在等不到也照样注入：特效自己会判断，注册失败也不会污染页面
-      started = true;
-      load(0);
-      return;
-    }
-    window.setTimeout(function () { start(tries - 1); }, 60);
+    if (started) return loadPromise || Promise.resolve();
+    loadPromise = new Promise(function (resolve) {
+      (function wait(n) {
+        if (started) { resolve(); return; }
+        if (window.FX && window.FXTrailCore) {
+          started = true;
+          load(0, resolve);
+          return;
+        }
+        if (n <= 0) {
+          started = true;
+          load(0, resolve);
+          return;
+        }
+        window.setTimeout(function () { wait(n - 1); }, 60);
+      })(tries == null ? 100 : tries);
+    });
+    return loadPromise;
   }
 
-  window.addEventListener('fxregistered', function () { start(0); });
+  function registerLazy() {
+    if (window.FX && typeof window.FX.registerLoader === 'function') {
+      window.FX.registerLoader('trail', function () { return start(100); });
+      if (window.FX.hasCustomSelection && window.FX.hasCustomSelection('trail')) start(100);
+      return;
+    }
+    start(100);
+  }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () { start(100); }, { once: true });
+    document.addEventListener('DOMContentLoaded', registerLazy, { once: true });
   } else {
-    start(100);
+    registerLazy();
   }
 })();

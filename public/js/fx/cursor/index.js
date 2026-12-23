@@ -79,35 +79,51 @@
     }());
   }
 
+  var startedLoad = false;
+  var loadPromise = null;
   function loadAll() {
+    if (startedLoad) return loadPromise || Promise.resolve();
+    startedLoad = true;
     var base = basePath();
     var left = FILES.length;
     var failed = [];
+    loadPromise = new Promise(function (resolve) {
+      function done(name) {
+        left -= 1;
+        if (left > 0) return;
+        if (failed.length) console.warn('[fxc] 未加载：' + failed.join(', '));
+        syncLater();
+        resolve();
+      }
 
-    function done(name) {
-      left -= 1;
-      if (left > 0) return;
-      if (failed.length) console.warn('[fxc] 未加载：' + failed.join(', '));
-      syncLater();
-    }
-
-    FILES.forEach(function (name) {
-      var s = document.createElement('script');
-      s.src = base + name;
-      s.async = false;               // 动态插入时 async=false 仍保证按顺序执行
-      s.onload = function () { done(name); };
-      s.onerror = function () {
-        failed.push(name);
-        done(name);
-      };
-      (document.head || document.documentElement).appendChild(s);
+      FILES.forEach(function (name) {
+        var s = document.createElement('script');
+        s.src = base + name;
+        s.async = false;               // 动态插入时 async=false 仍保证按顺序执行
+        s.onload = function () { done(name); };
+        s.onerror = function () {
+          failed.push(name);
+          done(name);
+        };
+        (document.head || document.documentElement).appendChild(s);
+      });
     });
+    return loadPromise;
   }
 
-  /* 等 body 出现再插，避免特效在 <head> 里就去碰 document.body */
-  if (document.body) {
+  function registerLazy() {
+    if (window.FX && typeof window.FX.registerLoader === 'function') {
+      window.FX.registerLoader('cursor', loadAll);
+      if (window.FX.hasCustomSelection && window.FX.hasCustomSelection('cursor')) loadAll();
+      return;
+    }
     loadAll();
+  }
+
+  /* 等 body 出现再注册懒加载器，避免首屏无脑下载 130+ 特效脚本 */
+  if (document.body) {
+    registerLazy();
   } else {
-    document.addEventListener('DOMContentLoaded', loadAll, { once: true });
+    document.addEventListener('DOMContentLoaded', registerLazy, { once: true });
   }
 })();

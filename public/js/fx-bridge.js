@@ -21,9 +21,47 @@
     meta: { cursor: [], trail: [], tutor: [] },  // 商城列表用的元数据
     mounted: { cursor: null, trail: null, tutor: null },
     instances: {},
+    loaders: { cursor: [], trail: [], tutor: [] },
+    loaded: { cursor: false, trail: false, tutor: false },
   };
 
   const CHANNELS = ['cursor', 'trail', 'tutor'];
+
+  FX.registerLoader = function registerLoader(channel, fn) {
+    if (!CHANNELS.includes(channel) || typeof fn !== 'function') return;
+    FX.loaders[channel].push(fn);
+    if (FX.loaded[channel]) {
+      try { fn(); } catch { /* 忽略 */ }
+    }
+  };
+
+  FX.loadChannel = function loadChannel(channel) {
+    if (!CHANNELS.includes(channel)) return Promise.resolve();
+    FX.loaded[channel] = true;
+    const fns = FX.loaders[channel];
+    const tasks = [];
+    for (let i = 0; i < fns.length; i += 1) {
+      try {
+        const res = fns[i]();
+        if (res && typeof res.then === 'function') tasks.push(res);
+      } catch { /* 忽略 */ }
+    }
+    return Promise.all(tasks);
+  };
+
+  FX.loadAll = function loadAll() {
+    return Promise.all(CHANNELS.map((ch) => FX.loadChannel(ch)));
+  };
+
+  FX.hasCustomSelection = function hasCustomSelection(channel) {
+    try {
+      const ds = (document.documentElement.dataset && document.documentElement.dataset[channel]) || '';
+      if (ds && ds !== 'default' && ds !== 'none' && ds !== 'off') return true;
+      const raw = JSON.parse(localStorage.getItem('cq:custom') || '{}') || {};
+      const v = raw[channel];
+      return Boolean(v && v !== 'default' && v !== 'none' && v !== 'off');
+    } catch { return false; }
+  };
 
   /**
    * @param {'cursor'|'trail'|'tutor'} channel
@@ -96,7 +134,11 @@
       const want = map[channel] || '';
       if (want === FX.mounted[channel]) return;
       unmount(channel);
-      if (want && FX.impl[channel][want]) mount(channel, want);
+      if (want && FX.impl[channel][want]) {
+        mount(channel, want);
+      } else if (want && want !== 'default' && want !== 'none' && want !== 'off' && !FX.loaded[channel]) {
+        FX.loadChannel(channel);
+      }
     });
   }
 

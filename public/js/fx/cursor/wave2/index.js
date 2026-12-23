@@ -50,46 +50,65 @@
     }
   }
 
+  var startedLoad = false;
+  var loadPromise = null;
   function loadAll() {
+    if (startedLoad) return loadPromise || Promise.resolve();
+    startedLoad = true;
     var base = basePath();
     var queue = FILES.slice();
     var failed = [];
-
-    function next() {
-      if (!queue.length) {
-        if (failed.length) console.warn('[fxc2] 未加载：' + failed.join(', '));
-        syncNow();
-        return;
+    loadPromise = new Promise(function (resolve) {
+      function next() {
+        if (!queue.length) {
+          if (failed.length) console.warn('[fxc2] 未加载：' + failed.join(', '));
+          syncNow();
+          resolve();
+          return;
+        }
+        var name = queue.shift();
+        var s = document.createElement('script');
+        s.src = base + name;
+        s.async = false;
+        s.onload = function () {
+          syncNow();          // 这个特效注册完立刻尝试挂载
+          next();
+        };
+        s.onerror = function () {
+          failed.push(name);
+          next();
+        };
+        (document.head || document.documentElement).appendChild(s);
       }
-      var name = queue.shift();
-      var s = document.createElement('script');
-      s.src = base + name;
-      s.async = false;
-      s.onload = function () {
-        syncNow();          // 这个特效注册完立刻尝试挂载
-        next();
-      };
-      s.onerror = function () {
-        failed.push(name);
-        next();
-      };
-      (document.head || document.documentElement).appendChild(s);
+
+      next();
+    });
+    return loadPromise;
+  }
+
+  function startWhenReady() {
+    if (startedLoad) return loadPromise || Promise.resolve();
+    return new Promise(function (resolve) {
+      var tries = 0;
+      (function wait() {
+        var ok = window.FX && window.FXCursorUtil && typeof window.FX.sync === 'function';
+        if (ok) { loadAll().then(resolve); return; }
+        tries += 1;
+        if (tries < 120) setTimeout(wait, 50);
+        else loadAll().then(resolve);
+      }());
+    });
+  }
+
+  function registerLazy() {
+    if (window.FX && typeof window.FX.registerLoader === 'function') {
+      window.FX.registerLoader('cursor', startWhenReady);
+      if (window.FX.hasCustomSelection && window.FX.hasCustomSelection('cursor')) startWhenReady();
+      return;
     }
-
-    next();
+    startWhenReady();
   }
 
-  function whenReady() {
-    var tries = 0;
-    (function wait() {
-      var ok = window.FX && window.FXCursorUtil && typeof window.FX.sync === 'function';
-      if (ok) { loadAll(); return; }
-      tries += 1;
-      if (tries < 120) setTimeout(wait, 50);
-      else loadAll();       // 超时也照插：各特效自己会做能力检测
-    }());
-  }
-
-  if (document.body) whenReady();
-  else document.addEventListener('DOMContentLoaded', whenReady, { once: true });
+  if (document.body) registerLazy();
+  else document.addEventListener('DOMContentLoaded', registerLazy, { once: true });
 })();

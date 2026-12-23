@@ -78,16 +78,36 @@
     }
   }
 
-  function load(i) {
-    if (i >= FILES.length) { boot(); return; }
-    var s = document.createElement('script');
-    s.src = base + '/' + FILES[i] + '?v=20261212d';
-    s.async = false;
-    s.setAttribute('data-fx-trail', '1');
-    s.onload = function () { load(i + 1); };
-    s.onerror = function () { load(i + 1); };   // 坏一个也别卡住后面的
-    (document.head || document.documentElement).appendChild(s);
+  var startedLoad = false;
+  var loadPromise = null;
+  function startLoad() {
+    if (startedLoad) return loadPromise || Promise.resolve();
+    startedLoad = true;
+    loadPromise = new Promise(function (resolve) {
+      function load(i) {
+        if (i >= FILES.length) { boot(); resolve(); return; }
+        var s = document.createElement('script');
+        s.src = base + '/' + FILES[i] + '?v=20261212d';
+        s.async = false;
+        s.setAttribute('data-fx-trail', '1');
+        s.onload = function () { load(i + 1); };
+        s.onerror = function () { load(i + 1); };   // 坏一个也别卡住后面的
+        (document.head || document.documentElement).appendChild(s);
+      }
+      load(0);
+    });
+    return loadPromise;
   }
 
-  load(0);
+  function registerLazy() {
+    if (window.FX && typeof window.FX.registerLoader === 'function') {
+      window.FX.registerLoader('trail', startLoad);
+      if (window.FX.hasCustomSelection && window.FX.hasCustomSelection('trail')) startLoad();
+      return;
+    }
+    startLoad();
+  }
+
+  if (document.body) registerLazy();
+  else document.addEventListener('DOMContentLoaded', registerLazy, { once: true });
 })();

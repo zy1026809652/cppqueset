@@ -80,10 +80,25 @@
   }
 
   /* ---------------------------------------------------------- 快照 */
+  let h2cLoading = false;
+  function ensureHtml2Canvas(cb) {
+    if (typeof window.html2canvas === 'function') { if (cb) cb(); return; }
+    if (h2cLoading) return;
+    h2cLoading = true;
+    const s = document.createElement('script');
+    s.src = '/vendor/html2canvas.min.js';
+    s.async = true;
+    s.onload = () => { h2cLoading = false; if (cb) cb(); };
+    s.onerror = () => { h2cLoading = false; };
+    (document.head || document.documentElement).appendChild(s);
+  }
 
   function capture() {
     if (capturing || !running) return;
-    if (typeof window.html2canvas !== 'function') return;
+    if (typeof window.html2canvas !== 'function') {
+      ensureHtml2Canvas(() => scheduleCapture(80));
+      return;
+    }
     capturing = true;
 
     const w = Math.min(window.innerWidth, 1600);
@@ -424,6 +439,7 @@
     window.addEventListener('resize', onResize);
     document.documentElement.classList.add('cz-bh-on');
     raf = requestAnimationFrame(frame);
+    ensureHtml2Canvas(() => scheduleCapture(80));
     scheduleCapture(120);
   }
 
