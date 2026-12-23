@@ -164,18 +164,34 @@
       }
     });
 
+    let etaRaf = 0;
+    let lastEtaText = '';
+    const viewEl = document.getElementById('view');
+    const detachEta = () => {
+      window.removeEventListener('scroll', scheduleEta);
+      if (viewEl) viewEl.removeEventListener('scroll', scheduleEta);
+    };
     const updateEta = () => {
-      if (!document.body.contains(bar)) return;
+      etaRaf = 0;
+      if (!document.body.contains(bar)) { detachEta(); return; }
       const rect = art.getBoundingClientRect();
       const scrolled = Math.max(0, -rect.top);
       const total = Math.max(1, art.scrollHeight - window.innerHeight * 0.7);
       const pct = Math.min(100, Math.round((scrolled / total) * 100));
       const rem = Math.max(0, Math.ceil(estTotalMins * (1 - pct / 100)));
-      const eta = bar.querySelector('[data-eta]');
-      if (eta) eta.textContent = pct >= 95 ? '✓ 已读完' : `约剩 ${rem} 分钟 · ${pct}%`;
+      const text = pct >= 95 ? '✓ 已读完' : `约剩 ${rem} 分钟 · ${pct}%`;
+      if (text !== lastEtaText) {
+        lastEtaText = text;
+        const eta = bar.querySelector('[data-eta]');
+        if (eta) eta.textContent = text;
+      }
     };
-    window.addEventListener('scroll', updateEta, { passive: true });
-    document.getElementById('view')?.addEventListener('scroll', updateEta, { passive: true });
+    function scheduleEta() {
+      if (etaRaf) return;
+      etaRaf = requestAnimationFrame(updateEta);
+    }
+    window.addEventListener('scroll', scheduleEta, { passive: true });
+    if (viewEl) viewEl.addEventListener('scroll', scheduleEta, { passive: true });
     applyPrefs();
     syncBm();
     updateEta();

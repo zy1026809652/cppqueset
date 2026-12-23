@@ -27,6 +27,38 @@
 
   const CHANNELS = ['cursor', 'trail', 'tutor'];
 
+  // 内置纯 CSS / SVG 预设集合（与 customize.js 完全对齐），命中时绝不加载 130+ JS 插件
+  const BUILTIN = {
+    cursor: new Set(['default', 'crosshair', 'cell', 'text', 'grab', 'zoom', 'ring', 'thin', 'notallowed', 'pcross', 'pcaret', 'alias', 'colresize', 'rowresize', 'nwse', 'verticaltext', 'nodrop', 'zoomout', 'ewresize', 'parrow', 'pboxgreen', 'ptriyellow', 'pstar2', 'gargantua', 'vacuum', 'wisadel']),
+    trail: new Set(['off', 'pixel', 'neon', 'star', 'ripple', 'digital', 'line', 'snow', 'comet', 'bubble', 'spark', 'note', 'hex', 'ring2', 'smoke', 'orb', 'rain', 'firefly', 'rune', 'plus', 'whitedot', 'magsquare', 'spiral', 'bolt', 'heart', 'moon', 'aura', 'pixelbit', 'wave', 'prismdot']),
+    tutor: new Set(['cat', 'shiba', 'fox', 'panda', 'rabbit', 'penguin', 'frog', 'shark', 'magical', 'detective', 'alien', 'ghost', 'idol', 'wolf', 'bear', 'lion', 'monkey', 'koala', 'pig', 'sheep', 'hamster', 'pirate', 'princess', 'angel', 'demon', 'archer', 'traveler']),
+  };
+
+  const PLUGIN_ALIASES = { ripplewave: 'ripple.js' };
+
+  FX.matchPluginFile = function matchPluginFile(id, fileList) {
+    if (!id || !Array.isArray(fileList)) return '';
+    const alias = PLUGIN_ALIASES[id];
+    if (alias && fileList.indexOf(alias) >= 0) return alias;
+    const stem = String(id).replace(/^ux-/, '') + '.js';
+    return fileList.indexOf(stem) >= 0 ? stem : '';
+  };
+
+  FX.isBuiltin = function isBuiltin(channel, id) {
+    if (!id || id === 'none' || id === 'off' || id === 'default') return true;
+    return Boolean(BUILTIN[channel] && BUILTIN[channel].has(id));
+  };
+
+  FX.getSelectedPlugin = function getSelectedPlugin(channel) {
+    try {
+      const ds = (document.documentElement.dataset && document.documentElement.dataset[channel]) || '';
+      if (ds && !FX.isBuiltin(channel, ds)) return ds;
+      const raw = JSON.parse(localStorage.getItem('cq:custom') || '{}') || {};
+      const v = raw[channel] || '';
+      return v && !FX.isBuiltin(channel, v) ? v : '';
+    } catch { return ''; }
+  };
+
   FX.registerLoader = function registerLoader(channel, fn) {
     if (!CHANNELS.includes(channel) || typeof fn !== 'function') return;
     FX.loaders[channel].push(fn);
@@ -54,13 +86,7 @@
   };
 
   FX.hasCustomSelection = function hasCustomSelection(channel) {
-    try {
-      const ds = (document.documentElement.dataset && document.documentElement.dataset[channel]) || '';
-      if (ds && ds !== 'default' && ds !== 'none' && ds !== 'off') return true;
-      const raw = JSON.parse(localStorage.getItem('cq:custom') || '{}') || {};
-      const v = raw[channel];
-      return Boolean(v && v !== 'default' && v !== 'none' && v !== 'off');
-    } catch { return false; }
+    return Boolean(FX.getSelectedPlugin(channel));
   };
 
   /**
@@ -136,7 +162,7 @@
       unmount(channel);
       if (want && FX.impl[channel][want]) {
         mount(channel, want);
-      } else if (want && want !== 'default' && want !== 'none' && want !== 'off' && !FX.loaded[channel]) {
+      } else if (want && !FX.isBuiltin(channel, want) && !FX.loaded[channel]) {
         FX.loadChannel(channel);
       }
     });

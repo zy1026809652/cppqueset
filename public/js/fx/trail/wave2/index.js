@@ -94,10 +94,25 @@
     return loadPromise;
   }
 
+  var loadedSingle = {};
+  function loadOne(name, cb) {
+    if (loadedSingle[name]) { if (cb) cb(); return; }
+    loadedSingle[name] = true;
+    var s = document.createElement('script');
+    s.src = base + '/' + name;
+    s.async = false;
+    s.setAttribute('data-fx-trail-wave2', '1');
+    s.onload = function () { sync(); if (cb) cb(); };
+    s.onerror = function () { if (cb) cb(); };
+    (document.head || document.documentElement).appendChild(s);
+  }
+
   function registerLazy() {
     if (window.FX && typeof window.FX.registerLoader === 'function') {
       window.FX.registerLoader('trail', function () { return start(100); });
-      if (window.FX.hasCustomSelection && window.FX.hasCustomSelection('trail')) start(100);
+      var sel = window.FX.getSelectedPlugin ? window.FX.getSelectedPlugin('trail') : '';
+      var match = sel && window.FX.matchPluginFile ? window.FX.matchPluginFile(sel, FILES) : '';
+      if (match) loadOne('../core.js', function () { loadOne(match); });
       return;
     }
     start(100);

@@ -8,6 +8,7 @@
   <title>小铁匠少儿编程 · C++ 闯关</title>
   <!-- 首屏只有这一个样式表；CodeMirror 的 CSS 等进到关卡页才由 editor.js 动态插入 -->
   <script src="/js/theme-boot.js?v=20261216d"></script>
+  <script src="/js/browser-opt.js?v=20261223c"></script>
   <script src="/js/fx-tier.js?v=20261223a"></script>
   <link rel="stylesheet" href="/css/tokens.css?v=20261218a">
   <!-- macOS 皮肤库（Apple HIG 规格）：颜色 / 文字 / 间距 / 圆角 / 阴影 / 材质 / 控件尺寸的唯一来源 -->
@@ -53,7 +54,7 @@
   <!-- 三套指定皮肤全像素 iOS 26 液态玻璃 & 连续曲率总成（macOS / 洞窟飞天 / 极光帷幕） -->
   <link rel="stylesheet" href="/css/ios-liquid-skins.css?v=20261219b">
   <!-- 学生端多功能工具箱（⌘K 全站搜索 / 80 C++ 模板 / 128 实用工具 / 全皮肤工具栏） -->
-  <link rel="stylesheet" href="/css/student-tools.css?v=20261218a">
+  <link rel="stylesheet" href="/css/student-tools.css?v=20261223c">
   <!-- 深度阅读伴侣 / 读题工作室 / 代码编辑器手感增强 -->
   <link rel="stylesheet" href="/css/reading-pro.css?v=20261218a">
   <!-- 学生端老师留言箱 & 班级作业浮层 -->
@@ -62,6 +63,7 @@
   <link rel="stylesheet" href="/css/fun-menu.css?v=20261218a">
   <!-- 全局十档特效分级控制与防模糊遮字护眼层 -->
   <link rel="stylesheet" href="/css/fx-tiers.css?v=20261223b">
+  <link rel="stylesheet" href="/css/browser-opt.css?v=20261223c">
   <!-- 移动端外壳：必须最后加载，媒体查询要能覆盖前面的规则 -->
   <link rel="stylesheet" href="/css/mobile-shell.css?v=20261218a">
   <!-- 学生视角走查整改层 & Apple HIG 统一交互视觉规范：必须最后加载 -->
@@ -174,22 +176,22 @@
 
   <!-- 自研 WebGL2 液态玻璃：双 Pass FBO + SDF 边缘折射 + 13-tap 高斯 + 色散 -->
   <!-- 极光色幕：玻璃背后流动的光，颜色跟随皮肤；弱机自动退成 CSS 渐变漂移 -->
-  <script src="/js/aurora.js?v=20261223a"></script>
-  <script src="/js/liquid-glass.js?v=20261223a"></script>
+  <script src="/js/aurora.js?v=20261223c"></script>
+  <script src="/js/liquid-glass.js?v=20261223c"></script>
   <!-- 底部液态玻璃 Dock：液滴融合 + 折射 + 双高光 -->
-  <script src="/js/glass-dock.js?v=20261223a"></script>
+  <script src="/js/glass-dock.js?v=20261223c"></script>
   <script src="/js/poop.js"></script>
   <script src="/js/vacuum.js?v=20261219g"></script>
   <script src="/js/blackhole.js?v=20261223a"></script>
   <!-- 特效注册桥：鼠标/拖尾/零号 三类效果的挂载收口（先于各特效脚本；按需懒加载 130+ 插件） -->
-  <script src="/js/fx-bridge.js?v=20261223a"></script>
-  <script src="/js/fx/cursor/index.js?v=20261223a"></script>
-  <script src="/js/fx/trail/index.js?v=20261223a"></script>
-  <script src="/js/fx/tutor/index.js?v=20261223a"></script>
-  <script src="/js/fx/cursor/wave2/index.js?v=20261223a"></script>
-  <script src="/js/fx/trail/wave2/index.js?v=20261223a"></script>
-  <script src="/js/fx/tutor/wave2/index.js?v=20261223a"></script>
-  <script type="module" src="/js/app.js?v=20261223a"></script>
+  <script src="/js/fx-bridge.js?v=20261223c"></script>
+  <script src="/js/fx/cursor/index.js?v=20261223c"></script>
+  <script src="/js/fx/trail/index.js?v=20261223c"></script>
+  <script src="/js/fx/tutor/index.js?v=20261223c"></script>
+  <script src="/js/fx/cursor/wave2/index.js?v=20261223c"></script>
+  <script src="/js/fx/trail/wave2/index.js?v=20261223c"></script>
+  <script src="/js/fx/tutor/wave2/index.js?v=20261223c"></script>
+  <script type="module" src="/js/app.js?v=20261223c"></script>
   <!-- 列表动效（开源 @formkit/auto-animate） -->
   <script type="module" src="/js/ui-motion.js?v=20261223a"></script>
   <!-- 桌面控件行为层 -->
@@ -203,15 +205,15 @@
   <!-- 需求箱浮层：登录后右下角常驻，未登录自动隐藏 -->
   <script type="module" src="/js/feedback.js?v=20261216m"></script>
   <!-- 100 条伟大程序员随机语录（全局页脚） + 全局/皮肤氛围光效粒子层 -->
-  <script src="/js/skin-fx.js?v=20261223a"></script>
+  <script src="/js/skin-fx.js?v=20261223c"></script>
   <script defer fetchpriority="low" src="/js/cpp-templates.js?v=20261216d"></script>
   <script defer fetchpriority="low" src="/js/tools-math.js?v=20261216k"></script>
   <script defer fetchpriority="low" src="/js/tools-text.js?v=20261216d"></script>
   <script defer fetchpriority="low" src="/js/tools-visual-core.js?v=20261216d"></script>
   <script defer fetchpriority="low" src="/js/tools-visual.js?v=20261216d"></script>
   <script defer fetchpriority="low" src="/js/tools-study.js?v=20261216k"></script>
-  <script defer fetchpriority="low" src="/js/student-tools.js?v=20261218b"></script>
-  <script defer fetchpriority="low" src="/js/reading-pro.js?v=20261216m"></script>
+  <script defer fetchpriority="low" src="/js/student-tools.js?v=20261223c"></script>
+  <script defer fetchpriority="low" src="/js/reading-pro.js?v=20261223c"></script>
   <script defer fetchpriority="low" src="/js/student-inbox.js?v=20261218b"></script>
   <script defer fetchpriority="low" src="/js/fun-menu.js?v=20261218b"></script>
   <script defer fetchpriority="low" src="/js/dev-quotes.js?v=20261216d"></script>

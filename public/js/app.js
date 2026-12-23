@@ -25,7 +25,7 @@ import { renderKnowledge, renderKnowledgePoint } from './knowledge.js';
 import { initTutor } from './tutor.js';
 import { renderLogin } from './login.js';
 import { renderPassword } from './password.js';
-import { renderMap, renderLevel } from './levels.js?v=20261219c';
+import { renderMap, renderLevel } from './levels.js?v=20261223c';
 import { renderProgress } from './progress.js';
 import { renderGesp } from './gesp.js';
 import { renderRescue } from './rescue.js?v=20261218b';

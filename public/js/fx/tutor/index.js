@@ -78,38 +78,39 @@
     }
   }
 
+  var loadedFiles = {};
+  function loadSeq(list, cb) {
+    var todo = list.filter(function (n) { return !loadedFiles[n]; });
+    var idx = 0;
+    function step() {
+      if (idx >= todo.length) { sync(); if (cb) cb(); return; }
+      var name = todo[idx++];
+      loadedFiles[name] = true;
+      var s = document.createElement('script');
+      s.src = base + name;
+      s.async = false;
+      s.onload = function () { sync(); step(); };
+      s.onerror = step;
+      document.head.appendChild(s);
+    }
+    step();
+  }
+
   var startedLoad = false;
   var loadPromise = null;
   function startLoad() {
     if (startedLoad) return loadPromise || Promise.resolve();
     startedLoad = true;
-    loadPromise = new Promise(function (resolve) {
-      function next() {
-        if (i >= FILES.length) { sync(); resolve(); return; }
-        var s = document.createElement('script');
-        s.src = base + FILES[i];
-        s.async = false;
-        s.onload = function () {
-          i += 1;
-          sync();
-          next();
-        };
-        s.onerror = function () {
-          console.warn('[fx/tutor] 脚本加载失败：' + s.src);
-          i += 1;
-          next();
-        };
-        document.head.appendChild(s);
-      }
-      next();
-    });
+    loadPromise = new Promise(function (resolve) { loadSeq(FILES, resolve); });
     return loadPromise;
   }
 
   function registerLazy() {
     if (window.FX && typeof window.FX.registerLoader === 'function') {
       window.FX.registerLoader('tutor', startLoad);
-      if (window.FX.hasCustomSelection && window.FX.hasCustomSelection('tutor')) startLoad();
+      var sel = window.FX.getSelectedPlugin ? window.FX.getSelectedPlugin('tutor') : '';
+      var match = sel && window.FX.matchPluginFile ? window.FX.matchPluginFile(sel, FILES) : '';
+      if (match) loadSeq(['_core.js', match]);
       return;
     }
     startLoad();

@@ -11,13 +11,16 @@
   position: fixed;
   top: 0;
   left: 0;
-  width: 0%;
+  width: 100%;
   height: 2.5px;
   z-index: 95;
   pointer-events: none;
   background: linear-gradient(90deg, var(--sk-a1, var(--accent, #007aff)), var(--sk-a2, #34c759), var(--sk-a3, #ff9f0a));
   box-shadow: 0 0 10px color-mix(in srgb, var(--sk-a1, var(--accent, #007aff)) 55%, transparent);
-  transition: width 90ms linear;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+  transition: transform 90ms linear;
 }
 html[data-skin="sk-desktop"].dsk-shell-on .st-read-prog {
   top: var(--dsk-menubar-h, 30px);

@@ -100,10 +100,26 @@
     });
   }
 
+  var loadedFiles = {};
+  function loadOne(name, cb) {
+    if (loadedFiles[name]) { if (cb) cb(); return; }
+    loadedFiles[name] = true;
+    var s = document.createElement('script');
+    s.src = basePath() + name;
+    s.async = false;
+    s.onload = function () { syncNow(); if (cb) cb(); };
+    s.onerror = function () { if (cb) cb(); };
+    (document.head || document.documentElement).appendChild(s);
+  }
+
   function registerLazy() {
     if (window.FX && typeof window.FX.registerLoader === 'function') {
       window.FX.registerLoader('cursor', startWhenReady);
-      if (window.FX.hasCustomSelection && window.FX.hasCustomSelection('cursor')) startWhenReady();
+      var sel = window.FX.getSelectedPlugin ? window.FX.getSelectedPlugin('cursor') : '';
+      var match = sel && window.FX.matchPluginFile ? window.FX.matchPluginFile(sel, FILES) : '';
+      if (match) {
+        loadOne('../_shared.js', function () { loadOne(match); });
+      }
       return;
     }
     startWhenReady();

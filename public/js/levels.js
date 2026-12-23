@@ -322,8 +322,15 @@ export async function renderMap(view) {
       toc.style.width = '';
     };
 
+    let syncRaf = 0;
+    let cachedTbH = topbarH();
+    let signs = Array.from(view.querySelectorAll('.map-sec-sign[data-target]'));
+    let tocItems = Array.from(toc.querySelectorAll('.map-toc-item'));
+    let lastActiveFrom = '';
+
     const sync = () => {
-      const tbH = topbarH();
+      syncRaf = 0;
+      const tbH = cachedTbH;
       const limit = tbH + 6;
       const pinned = toc.classList.contains('is-pinned');
       const shouldPin = window.scrollY + limit >= anchorTop - 1;
@@ -339,29 +346,40 @@ export async function renderMap(view) {
         toc.style.top = '';
         unpin();
       }
-      // ScrollSpy：随滚动自动高亮当前所在章
-      const signs = Array.from(view.querySelectorAll('.map-sec-sign[data-target]'));
+      // ScrollSpy：仅在章节切换时才写 DOM class，消除滚动时每帧样式失效与胶囊 MO 唤醒
       if (signs.length) {
         let activeTarget = signs[0].dataset.target;
         const cut = tbH + 92;
-        for (const s of signs) {
-          if (s.getBoundingClientRect().top <= cut) activeTarget = s.dataset.target;
+        for (let i = 0; i < signs.length; i += 1) {
+          if (signs[i].getBoundingClientRect().top <= cut) activeTarget = signs[i].dataset.target;
           else break;
         }
         const activeFrom = String(activeTarget || '').replace(/^sec-/, '');
-        toc.querySelectorAll('.map-toc-item').forEach((x) => {
-          x.classList.toggle('is-active', x.dataset.toc === activeFrom);
-        });
+        if (activeFrom !== lastActiveFrom) {
+          lastActiveFrom = activeFrom;
+          for (let i = 0; i < tocItems.length; i += 1) {
+            tocItems[i].classList.toggle('is-active', tocItems[i].dataset.toc === activeFrom);
+          }
+        }
       }
     };
 
-    window.addEventListener('scroll', sync, { passive: true });
+    const scheduleSync = () => {
+      if (syncRaf) return;
+      syncRaf = requestAnimationFrame(sync);
+    };
+
+    window.addEventListener('scroll', scheduleSync, { passive: true });
     const onResize = () => {
+      cachedTbH = topbarH();
+      signs = Array.from(view.querySelectorAll('.map-sec-sign[data-target]'));
+      tocItems = Array.from(toc.querySelectorAll('.map-toc-item'));
+      lastActiveFrom = '';
       if (toc.classList.contains('is-pinned')) unpin();
       measure();
       sync();
     };
-    window.addEventListener('resize', onResize);
+    window.addEventListener('resize', onResize, { passive: true });
 
     const onClick = (e) => {
       const btn = e.target.closest('[data-toc]');
@@ -420,8 +438,9 @@ export async function renderMap(view) {
     return () => {
       toc.removeEventListener('click', onClick);
       if (find) { find.removeEventListener('change', onFind); find.removeEventListener('keydown', onFind); }
-      window.removeEventListener('scroll', sync);
+      window.removeEventListener('scroll', scheduleSync);
       window.removeEventListener('resize', onResize);
+      if (syncRaf) { cancelAnimationFrame(syncRaf); syncRaf = 0; }
     };
   })();
 

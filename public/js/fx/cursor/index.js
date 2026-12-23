@@ -80,41 +80,48 @@
   }
 
   var startedLoad = false;
+  var loadedFiles = {};
   var loadPromise = null;
+  function injectList(list, cb) {
+    var base = basePath();
+    var todo = list.filter(function (name) { return !loadedFiles[name]; });
+    if (!todo.length) { syncLater(); if (cb) cb(); return; }
+    var left = todo.length;
+    var failed = [];
+    todo.forEach(function (name) {
+      loadedFiles[name] = true;
+      var s = document.createElement('script');
+      s.src = base + name;
+      s.async = false;
+      s.onload = function () {
+        left -= 1;
+        if (left === 0) {
+          if (failed.length) console.warn('[fxc] 未加载：' + failed.join(', '));
+          syncLater();
+          if (cb) cb();
+        }
+      };
+      s.onerror = function () {
+        failed.push(name);
+        left -= 1;
+        if (left === 0) { syncLater(); if (cb) cb(); }
+      };
+      (document.head || document.documentElement).appendChild(s);
+    });
+  }
   function loadAll() {
     if (startedLoad) return loadPromise || Promise.resolve();
     startedLoad = true;
-    var base = basePath();
-    var left = FILES.length;
-    var failed = [];
-    loadPromise = new Promise(function (resolve) {
-      function done(name) {
-        left -= 1;
-        if (left > 0) return;
-        if (failed.length) console.warn('[fxc] 未加载：' + failed.join(', '));
-        syncLater();
-        resolve();
-      }
-
-      FILES.forEach(function (name) {
-        var s = document.createElement('script');
-        s.src = base + name;
-        s.async = false;               // 动态插入时 async=false 仍保证按顺序执行
-        s.onload = function () { done(name); };
-        s.onerror = function () {
-          failed.push(name);
-          done(name);
-        };
-        (document.head || document.documentElement).appendChild(s);
-      });
-    });
+    loadPromise = new Promise(function (resolve) { injectList(FILES, resolve); });
     return loadPromise;
   }
 
   function registerLazy() {
     if (window.FX && typeof window.FX.registerLoader === 'function') {
       window.FX.registerLoader('cursor', loadAll);
-      if (window.FX.hasCustomSelection && window.FX.hasCustomSelection('cursor')) loadAll();
+      var sel = window.FX.getSelectedPlugin ? window.FX.getSelectedPlugin('cursor') : '';
+      var match = sel && window.FX.matchPluginFile ? window.FX.matchPluginFile(sel, FILES) : '';
+      if (match) injectList(['_shared.js', match]);
       return;
     }
     loadAll();
