@@ -883,7 +883,11 @@
       el.className = 'toast' + (kind ? ' ' + kind : '');
       el.textContent = msg;
       host.appendChild(el);
-      setTimeout(() => el.remove(), 3500);
+      setTimeout(() => {
+        if (!allowMotion()) { el.remove(); return; }
+        el.classList.add('is-out');
+        setTimeout(() => el.remove(), 200);
+      }, 3300);
     };
     window.addEventListener('offline', () => pushNetToast('网络已断开，本地草稿仍会保存在当前浏览器，恢复后可继续提交', 'warn'));
     window.addEventListener('online', () => pushNetToast('网络已恢复连接', 'ok'));
@@ -902,6 +906,7 @@
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       const topLayers = [
         { open: () => document.getElementById('emp-photo'), close: (el) => el.querySelector('.emp-close')?.click() },
+        { open: () => document.querySelector('#modal:not([hidden])'), close: (el) => el.querySelector('#modalCancel')?.click() },
         { open: () => document.querySelector('.cq-fxt-pop:not([hidden])'), close: () => document.getElementById('btn-fx-tier')?.click() },
         { open: () => document.querySelector('#gdkMore:not([hidden])'), close: (el) => { el.hidden = true; } },
         { open: () => document.querySelector('.st-veil:not([hidden])'), close: (el) => el.querySelector('[data-st-close]')?.click() },

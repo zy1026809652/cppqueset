@@ -151,7 +151,6 @@ html[data-theme] .topbar .nav a.is-on {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.24),
     0 2px 8px -3px rgba(0, 0, 0, 0.22) !important;
-  outline: none !important;
 }
 
 /* 右侧工具组：统一 36px 高度横向胶囊，对齐中线 */
@@ -872,13 +871,16 @@ html[data-theme] .topbar .nav {
   mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 18px), transparent 100%);
 }
 
-/* 8.6 降低后台/低配/减弱动态偏好下的无限循环 GPU 动画开销 */
+/* 8.6 降低后台/低配/减弱动态偏好下的无限循环 GPU 动画开销，同时保留苹果式非前庭短促淡入淡出反馈 */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  html, body {
     scroll-behavior: auto !important;
+  }
+  *, *::before, *::after {
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color, box-shadow !important;
+    transition-duration: 140ms !important;
+    transition-timing-function: ease !important;
   }
 }
 html[data-perf="eco"] :is(.light-spots, .topbar, .dsk-menubar, .dsk-dock, .gdk, .ad-topbar) {
