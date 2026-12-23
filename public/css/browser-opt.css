@@ -1,0 +1,40 @@
+/* ============================================================================
+ * browser-opt.css —— Edge / Chrome / 低配 Intel CPU 专属合成层与隔离调优
+ *
+ * 硬约束：零视觉损耗，不关闭任何特效，不修改字体/颜色/尺寸/布局。
+ * 仅针对各浏览器合成引擎（Edge DirectComposition vs Chrome Blink/Viz）
+ * 添加硬件图层隔离、回读边界与滚回隔离。
+ * ========================================================================== */
+
+/* ── 1. Microsoft Edge 专属：Windows DirectComposition / D3D11 Flip-Model ── */
+html[data-browser="edge"] .topbar,
+html[data-browser="edge"] .gdk,
+html[data-browser="edge"] .light-spots {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* 独立堆叠隔离，避免 D3D11 将重叠玻璃卡片合并为整屏回读模糊表面 */
+html[data-browser="edge"] :is(.panel, .card, .kb-module, .gesp-grade, .cz-panel) {
+  isolation: isolate;
+}
+
+/* 防止 Edge 弹性滚回（Impulse Scroll）使整窗 backdrop-filter 失效重算 */
+html[data-browser="edge"] :is(.cz-body, .kb-toc, .adm-workspace, .st-body) {
+  overscroll-behavior: contain;
+}
+
+/* ── 2. Google Chrome 专属：Blink / Viz TileManager 与共享显存调优 ── */
+html[data-browser="chrome"] :is(.kb-card, .gesp-node, .cz-card) {
+  contain: layout style;
+}
+
+html[data-browser="chrome"] :is(.cz-body, .kb-toc, .adm-workspace, .st-body) {
+  overscroll-behavior: contain;
+}
+
+/* ── 3. 低配 Intel CPU / 核显 / 软解 WebGL 共享：严格样式与布局隔离 ── */
+html:is([data-cpu-tier="low"], [data-gpu-tier="igpu"], [data-gpu-tier="sw"])
+  :is(.map-toc, .kb-card, .level-card, .gesp-node) {
+  contain: layout style;
+}
