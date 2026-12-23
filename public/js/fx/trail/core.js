@@ -74,9 +74,7 @@
         var cfg = window.CQFxTier && typeof window.CQFxTier.getConfig === 'function' ? window.CQFxTier.getConfig() : null;
         var w = Math.max(1, window.innerWidth);
         var h = Math.max(1, window.innerHeight);
-        var dpr = cfg && cfg.superRes4K
-          ? Math.min(3840 / Math.max(w, h), 3.0)
-          : Math.min(window.devicePixelRatio || 1, (cfg && cfg.dprCap) || 2);
+        var dpr = Math.min(window.devicePixelRatio || 1, (cfg && cfg.superRes4K) ? 2 : ((cfg && cfg.dprCap) || 2));
         api.w = w; api.h = h; api.dpr = dpr;
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);

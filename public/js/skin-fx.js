@@ -15,12 +15,19 @@
   window.__cqSkinFxBooted = true;
 
   const root = document.documentElement;
-  const reduceMotion = () => {
-    try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
-  };
-  const getCfg = () => (window.CQFxTier && typeof window.CQFxTier.getConfig === 'function'
+  let cachedReduced = false;
+  try {
+    const rmMql = matchMedia('(prefers-reduced-motion: reduce)');
+    cachedReduced = rmMql.matches;
+    if (rmMql.addEventListener) rmMql.addEventListener('change', (e) => { cachedReduced = e.matches; });
+  } catch { cachedReduced = false; }
+  const reduceMotion = () => cachedReduced;
+
+  let cachedCfg = null;
+  const readCfg = () => (window.CQFxTier && typeof window.CQFxTier.getConfig === 'function'
     ? window.CQFxTier.getConfig()
     : { allowSkinFx: !(root.dataset.perf === 'lite' || root.dataset.perf === 'static'), fps: 30, particleMult: 1, dprCap: 1.5 });
+  const getCfg = () => cachedCfg || (cachedCfg = readCfg());
   const isDisabled = () => {
     if (document.body && (document.body.classList.contains('admin') || document.body.classList.contains('admin-mode'))) return true;
     const cfg = getCfg();
@@ -32,10 +39,13 @@
   let w = 0, h = 0, dpr = 1;
   let raf = 0;
   let last = 0;
+  let lastPointerMove = 0;
   let mx = 0.5, my = 0.25, tmx = 0.5, tmy = 0.25;
   let boost = false;
   let probe = null;
   let pal = { a1: [64, 156, 255], a2: [48, 209, 88], a3: [255, 159, 10], dark: false };
+  let orbSprites = [null, null, null];
+  const lineBuckets = Array.from({ length: 9 }, () => []);
 
   function toRgb(cssColor, fb) {
     if (!cssColor) return fb;
@@ -62,6 +72,27 @@
     return `rgba(${rgb[0] | 0},${rgb[1] | 0},${rgb[2] | 0},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
   }
 
+  function buildOrbSprites() {
+    const cols = [pal.a1, pal.a2, pal.a3];
+    for (let i = 0; i < 3; i += 1) {
+      let oc = orbSprites[i];
+      if (!oc) {
+        oc = document.createElement('canvas');
+        oc.width = 128;
+        oc.height = 128;
+        orbSprites[i] = oc;
+      }
+      const octx = oc.getContext('2d');
+      octx.clearRect(0, 0, 128, 128);
+      const g = octx.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, rgba(cols[i], 1));
+      g.addColorStop(0.5, rgba(cols[i], 0.36));
+      g.addColorStop(1, rgba(cols[i], 0));
+      octx.fillStyle = g;
+      octx.fillRect(0, 0, 128, 128);
+    }
+  }
+
   function readPalette() {
     const cs = getComputedStyle(root);
     pal = {
@@ -70,6 +101,7 @@
       a3: toRgb(cs.getPropertyValue('--sk-a3') || cs.getPropertyValue('--amber'), [255, 190, 90]),
       dark: root.dataset.theme === 'dark',
     };
+    buildOrbSprites();
   }
 
   const MOTES = Array.from({ length: 260 }, (_, i) => ({
@@ -101,25 +133,24 @@
     h = Math.max(320, window.innerHeight || 720);
     const cfg = getCfg();
     lastWas4K = Boolean(cfg.superRes4K);
-    if (lastWas4K) {
-      const targetScale = Math.min(3840 / Math.max(w, h), 3.0);
-      dpr = Math.max(window.devicePixelRatio || 1, targetScale);
-      let bw = Math.round(w * dpr);
-      let bh = Math.round(h * dpr);
-      if (bw > 3840) { const k = 3840 / bw; bw = 3840; bh = Math.round(bh * k); dpr = bw / w; }
-      if (bh > 2160) { const k = 2160 / bh; bh = 2160; bw = Math.round(bw * k); dpr = bw / w; }
-      canvas.width = bw;
-      canvas.height = bh;
-    } else {
-      dpr = Math.min(window.devicePixelRatio || 1, cfg.dprCap || 1.5);
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-    }
+    dpr = Math.min(window.devicePixelRatio || 1, lastWas4K ? 2 : (cfg.dprCap || 1.5));
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
     canvas.style.width = w + 'px';
     canvas.style.height = h + 'px';
   }
 
   function drawGlowOrb(cx, cy, radius, rgb, alpha) {
+    if (radius <= 0.5 || alpha <= 0.002) return;
+    const idx = rgb === pal.a1 ? 0 : (rgb === pal.a2 ? 1 : (rgb === pal.a3 ? 2 : -1));
+    const sprite = idx >= 0 ? orbSprites[idx] : null;
+    if (sprite) {
+      const prevA = ctx.globalAlpha;
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.drawImage(sprite, cx - radius, cy - radius, radius * 2, radius * 2);
+      ctx.globalAlpha = prevA;
+      return;
+    }
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
     g.addColorStop(0, rgba(rgb, alpha));
     g.addColorStop(0.5, rgba(rgb, alpha * 0.36));
@@ -132,17 +163,13 @@
 
   function drawStarGlint(cx, cy, size, rgb, alpha) {
     if (alpha <= 0.02) return;
-    ctx.save();
     ctx.strokeStyle = rgba(rgb, alpha);
-    ctx.lineWidth = 1.1;
-    ctx.lineCap = 'round';
     ctx.beginPath();
     ctx.moveTo(cx - size, cy);
     ctx.lineTo(cx + size, cy);
     ctx.moveTo(cx, cy - size);
     ctx.lineTo(cx, cy + size);
     ctx.stroke();
-    ctx.restore();
   }
 
   function drawMotes(t, count, speedMul, baseAlpha, withStars, is4k) {
@@ -151,6 +178,8 @@
     const pxOff = is4k ? (mx - 0.5) * 34 : 0;
     const pyOff = is4k ? (my - 0.5) * 24 : 0;
     const pts = is4k ? [] : null;
+    ctx.lineWidth = 1.1;
+    ctx.lineCap = 'round';
     for (let i = 0; i < limit; i += 1) {
       const m = MOTES[i];
       const z = m.z || 1;
@@ -172,29 +201,42 @@
       if (pts && pts.length < 270) pts.push(px, py, m.hue);
     }
     if (pts && pts.length >= 6) {
-      // 4K 专属：实时星座全息丝幕连线
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.lineWidth = 0.7;
+      for (let b = 0; b < 9; b += 1) lineBuckets[b].length = 0;
       const maxD2 = 155 * 155;
       const n = pts.length / 3;
       for (let i = 0; i < n; i += 1) {
         const ax = pts[i * 3], ay = pts[i * 3 + 1], ah = pts[i * 3 + 2];
         for (let j = i + 1; j < n; j += 1) {
-          const dx = ax - pts[j * 3];
-          const dy = ay - pts[j * 3 + 1];
+          const bx = pts[j * 3], by = pts[j * 3 + 1];
+          const dx = ax - bx;
+          const dy = ay - by;
           const d2 = dx * dx + dy * dy;
           if (d2 < maxD2) {
             const k = 1 - Math.sqrt(d2) / 155;
-            ctx.strokeStyle = rgba(cols[ah], k * k * (pal.dark ? 0.24 : 0.14));
-            ctx.beginPath();
-            ctx.moveTo(ax, ay);
-            ctx.lineTo(pts[j * 3], pts[j * 3 + 1]);
-            ctx.stroke();
+            const tier = k < 0.34 ? 0 : (k < 0.67 ? 1 : 2);
+            lineBuckets[ah * 3 + tier].push(ax, ay, bx, by);
           }
         }
       }
-      ctx.restore();
+      const prevComp = ctx.globalCompositeOperation;
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.lineWidth = 0.7;
+      const kVals = [0.20, 0.50, 0.82];
+      const baseMul = pal.dark ? 0.24 : 0.14;
+      for (let b = 0; b < 9; b += 1) {
+        const segs = lineBuckets[b];
+        if (!segs.length) continue;
+        const ci = (b / 3) | 0;
+        const k = kVals[b % 3];
+        ctx.strokeStyle = rgba(cols[ci], k * k * baseMul);
+        ctx.beginPath();
+        for (let s = 0; s < segs.length; s += 4) {
+          ctx.moveTo(segs[s], segs[s + 1]);
+          ctx.lineTo(segs[s + 2], segs[s + 3]);
+        }
+        ctx.stroke();
+      }
+      ctx.globalCompositeOperation = prevComp;
     }
   }
 
@@ -503,9 +545,11 @@
   function loop(now) {
     raf = 0;
     if (document.hidden || isDisabled()) return;
-    const targetFps = Math.max(12, getCfg().fps || 30);
-    const gap = targetFps >= 100 ? 0 : Math.max(16, Math.round(1000 / targetFps));
-    if (!gap || now - last >= gap) {
+    const interactive = pulses.length > 0 || sparks.length > 0 || (now - lastPointerMove < 400);
+    const cfgFps = Math.max(12, getCfg().fps || 30);
+    const targetFps = interactive ? Math.min(60, cfgFps) : Math.min(30, cfgFps);
+    const gap = Math.max(16, Math.round(1000 / targetFps));
+    if (now - last >= gap) {
       last = now;
       renderFrame(now);
     }
@@ -513,6 +557,7 @@
   }
 
   function syncState() {
+    cachedCfg = readCfg();
     if (!canvas) return;
     const is4k = Boolean(getCfg().superRes4K);
     if (is4k !== lastWas4K) resize();
@@ -547,6 +592,7 @@
     window.addEventListener('resize', () => { resize(); });
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
+      lastPointerMove = performance.now();
       tmx = Math.max(0, Math.min(1, e.clientX / Math.max(1, w)));
       tmy = Math.max(0, Math.min(1, e.clientY / Math.max(1, h)));
     }, { passive: true });

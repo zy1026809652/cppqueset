@@ -16,11 +16,16 @@
   window.__cqAurora = true;
 
   const root = document.documentElement;
-  const reduceMotion = () => {
-    try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
-  };
+  let cachedReduced = false;
+  try {
+    const rmMql = matchMedia('(prefers-reduced-motion: reduce)');
+    cachedReduced = rmMql.matches;
+    if (rmMql.addEventListener) rmMql.addEventListener('change', (e) => { cachedReduced = e.matches; });
+  } catch { cachedReduced = false; }
+  const reduceMotion = () => cachedReduced;
 
-  function getCfg() {
+  let cachedCfg = null;
+  function readCfg() {
     if (window.CQFxTier && typeof window.CQFxTier.getConfig === 'function') {
       return window.CQFxTier.getConfig();
     }
@@ -28,9 +33,17 @@
     const off = perf === 'lite' || perf === 'static';
     return { allowWebGL: !off, fps: perf === 'full' ? 30 : 24, glassScale: perf === 'full' ? 1.2 : 1.0, dprCap: 1.5 };
   }
+  function getCfg() {
+    return cachedCfg || (cachedCfg = readCfg());
+  }
+
+  function inAdminMode() {
+    const b = document.body;
+    return Boolean(b && (b.classList.contains('admin') || b.classList.contains('admin-mode')));
+  }
 
   function weak() {
-    return !getCfg().allowWebGL;
+    return !getCfg().allowWebGL || inAdminMode();
   }
 
   function skinMode() {
@@ -108,7 +121,11 @@ out vec4 o;
 
 const mat2 ROT = mat2(0.8, 0.6, -0.6, 0.8);
 
-float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
+float hash(vec2 p){
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
 float noise(vec2 p){
   vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
   return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + vec2(1., 1.)), f.x), f.y);
@@ -120,7 +137,7 @@ float fbm(vec2 p){
 }
 float fbm8(vec2 p){
   float v = 0., a = 0.5;
-  for (int k = 0; k < 8; k++) {
+  for (int k = 0; k < 5; k++) {
     v += a * noise(p);
     p = ROT * p * 2.02 + vec2(1.7, 9.2);
     a *= 0.5;
@@ -289,12 +306,13 @@ void main(){
       const cfg = getCfg();
       let cw, ch;
       if (cfg.superRes4K) {
-        const maxTex = Math.min(3840, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 3840);
+        const natDpr = Math.min(window.devicePixelRatio || 1, 2);
+        const maxDim = Math.min(1280, Math.max(640, Math.round(Math.max(w, h) * natDpr)));
         if (w >= h) {
-          cw = maxTex;
+          cw = maxDim;
           ch = Math.max(240, Math.round((cw * h) / w));
         } else {
-          ch = maxTex;
+          ch = maxDim;
           cw = Math.max(240, Math.round((ch * w) / h));
         }
       } else {
@@ -320,8 +338,8 @@ void main(){
     const frame = (now) => {
       raf = 0;
       if (hidden || weak()) return;
-      const fps = Math.max(10, getCfg().fps || 24);
-      const gap = fps >= 100 ? 0 : Math.round(1000 / fps);
+      const fps = Math.min(30, Math.max(10, getCfg().fps || 24));
+      const gap = Math.round(1000 / fps);
       if (gap && now - last < gap) { raf = requestAnimationFrame(frame); return; }
       last = now;
       gl.uniform1f(uT, reduceMotion() ? 40 : (now - t0) / 1000);
@@ -331,15 +349,23 @@ void main(){
     const kick = () => { if (!raf && !hidden && !weak()) raf = requestAnimationFrame(frame); };
 
     const perfChange = () => {
-      if (weak()) {
+      if (!getCfg().allowWebGL) {
         if (raf) cancelAnimationFrame(raf);
         raf = 0;
         useCss(host);
         return true;
       }
+      if (inAdminMode()) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        gl.canvas.style.display = 'none';
+        return true;
+      }
+      if (gl.canvas.style.display === 'none') gl.canvas.style.display = '';
       return false;
     };
     const refresh = () => {
+      cachedCfg = readCfg();
       if (perfChange()) return;
       resize();
       pal = palette();
@@ -356,6 +382,7 @@ void main(){
     };
     const mo = new MutationObserver(refresh);
     mo.observe(root, { attributes: true, attributeFilter: ['data-skin', 'data-theme', 'data-perf', 'data-fx-tier'] });
+    new MutationObserver(refresh).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('skinchanged', refresh);
     window.addEventListener('themechange', refresh);
     window.addEventListener('fx-tier-change', refresh);

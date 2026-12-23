@@ -25,13 +25,28 @@
   'use strict';
 
   const root = document.documentElement;
-  const getCfg = () => (window.CQFxTier && typeof window.CQFxTier.getConfig === 'function'
+  let cachedReduced = false;
+  try {
+    const rmMql = matchMedia('(prefers-reduced-motion: reduce)');
+    cachedReduced = rmMql.matches;
+    if (rmMql.addEventListener) rmMql.addEventListener('change', (e) => { cachedReduced = e.matches; });
+  } catch { cachedReduced = false; }
+  let cachedCfg = null;
+  let cachedSkin = root.dataset.skin || '';
+  const readCfg = () => (window.CQFxTier && typeof window.CQFxTier.getConfig === 'function'
     ? window.CQFxTier.getConfig()
     : {
         allowWebGL: !(root.dataset.perf === 'lite' || root.dataset.perf === 'static'),
         dprCap: root.dataset.perf === 'full' ? 2 : 1.5,
         glassScale: root.dataset.perf === 'full' ? 1.2 : 1.0,
       });
+  const getCfg = () => cachedCfg || (cachedCfg = readCfg());
+  let rectsDirty = true;
+  let rectsDynamicUntil = 0;
+  let lastBgAt = 0;
+  let bgDirty = true;
+  let lastPointerAt = 0;
+  let clearedEmpty = false;
   try {
     if (matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
   } catch { /* 老浏览器没有这个媒体查询 */ }
@@ -401,48 +416,29 @@ void main() {
   function resize() {
     const nw = Math.max(1, window.innerWidth);
     const nh = Math.max(1, window.innerHeight);
-    const cfg = getCfg();
-    const is4k = Boolean(cfg.superRes4K);
     const maxTex = Math.min(3840, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 3840);
+    const sd = Math.min(window.devicePixelRatio || 1, Math.min(DPR_CAP, 2));
+    const targetW = Math.min(maxTex, Math.max(1, Math.floor(nw * sd)));
+    const targetH = Math.min(maxTex, Math.max(1, Math.floor(nh * sd)));
+    W = targetW;
+    H = targetH;
+    dpr = W / nw;
+    canvas.width = W;
+    canvas.height = H;
+    canvas.style.width = nw + 'px';
+    canvas.style.height = nh + 'px';
 
-    const tryAlloc = (longEdgeCap, scaleMul, bgMul) => {
-      let targetW, targetH;
-      if (is4k) {
-        const s = Math.min(longEdgeCap / Math.max(nw, nh), scaleMul);
-        targetW = Math.min(longEdgeCap, Math.max(1, Math.floor(nw * s)));
-        targetH = Math.min(longEdgeCap, Math.max(1, Math.floor(nh * s)));
-      } else {
-        const sd = Math.min(window.devicePixelRatio || 1, DPR_CAP);
-        targetW = Math.max(1, Math.floor(nw * sd));
-        targetH = Math.max(1, Math.floor(nh * sd));
-      }
-      W = targetW;
-      H = targetH;
-      dpr = W / nw;
-      canvas.width = W;
-      canvas.height = H;
-      canvas.style.width = nw + 'px';
-      canvas.style.height = nh + 'px';
-
-      bgW = Math.max(2, Math.floor(W * bgMul));
-      bgH = Math.max(2, Math.floor(H * bgMul));
-      gl.bindTexture(gl.TEXTURE_2D, bgTex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, bgW, bgH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, bgTex, 0);
-      const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-      return ok;
-    };
-
-    if (is4k) {
-      if (tryAlloc(maxTex, 3.0, bgScale)) return;
-      if (tryAlloc(Math.min(2560, maxTex), 2.0, 0.72)) return;
-      if (tryAlloc(Math.min(1920, maxTex), 1.5, 0.55)) return;
-      throw new Error('FBO 不完整');
-    } else if (!tryAlloc(maxTex, DPR_CAP, bgScale)) {
-      throw new Error('FBO 不完整');
-    }
+    bgW = Math.max(2, Math.floor(W * bgScale));
+    bgH = Math.max(2, Math.floor(H * bgScale));
+    gl.bindTexture(gl.TEXTURE_2D, bgTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, bgW, bgH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, bgTex, 0);
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    bgDirty = true;
+    rectsDirty = true;
+    if (!ok) throw new Error('FBO 不完整');
   }
 
   function visible(el) {
@@ -479,7 +475,7 @@ void main() {
         if (cssR < 2) continue;
         const area = r.width * r.height;
         const sticky = scene.sel === '.cz-panel' || scene.sel === '.modal-card' || scene.sel === '.dsk-sheet.is-on' || scene.sel === '.wn-card';
-        out.push({ el, scene, area, sticky });
+        out.push({ el, scene, area, sticky, cssR });
         seen.add(el);
       }
     }
@@ -490,8 +486,10 @@ void main() {
     for (const p of live) {
       if (!picked.some((x) => x.el === p.el)) p.el.classList.remove('lg-live');
     }
-    live = picked.map((x) => ({ el: x.el, scene: x.scene, rect: null }));
+    live = picked.map((x) => ({ el: x.el, scene: x.scene, rect: null, cssR: x.cssR }));
     for (const p of live) p.el.classList.add('lg-live');
+    rectsDirty = true;
+    clearedEmpty = false;
   }
 
   function scheduleScan(delay) {
@@ -517,15 +515,15 @@ void main() {
   const t0 = performance.now();
 
   function drawBg(now) {
+    if (!bgDirty && now - lastBgAt < 50) return;
+    lastBgAt = now;
+    bgDirty = false;
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.viewport(0, 0, bgW, bgH);
     gl.disable(gl.BLEND);
     gl.useProgram(bgProg);
 
-    const reduced = (() => {
-      try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
-    })();
-    const time = reduced ? 0 : (now - t0) / 1000;
+    const time = cachedReduced ? 0 : (now - t0) / 1000;
 
     gl.uniform2f(bgU.uScreen, window.innerWidth, window.innerHeight);
     gl.uniform1f(bgU.uDark, palette.dark ? 1 : 0);
@@ -541,7 +539,7 @@ void main() {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
-  function drawGlass() {
+  function drawGlass(now) {
     gl.viewport(0, 0, W, H);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
@@ -561,19 +559,21 @@ void main() {
     const cfg = getCfg();
     const isUltimate = Boolean(cfg.ultimateFx);
     const is4k = Boolean(cfg.superRes4K);
-    const orbit = isUltimate ? performance.now() * (is4k ? 0.00072 : 0.00055) : 0;
+    const orbit = isUltimate ? now * (is4k ? 0.00072 : 0.00055) : 0;
     const lx = Math.max(-1, Math.min(1, lightX + (isUltimate ? Math.sin(orbit) * (is4k ? 0.24 : 0.18) : 0)));
     const ly = Math.max(-1, Math.min(1, lightY + (isUltimate ? Math.cos(orbit * 0.85) * (is4k ? 0.18 : 0.14) : 0)));
-    const skNow = root.dataset.skin || '';
+    const skNow = cachedSkin;
     const isHeroSkin = skNow === 'sk-desktop' || skNow === 'sk-dunhuang' || skNow === 'sk-aurora-veil';
     const refractBoost = (isHeroSkin ? 1.18 : 1.0) * (is4k ? 1.24 : (isUltimate ? 1.16 : 1.0));
     const dispVal = is4k
       ? (isHeroSkin ? 0.086 : 0.070)
       : (isUltimate ? (isHeroSkin ? 0.068 : 0.056) : (isHeroSkin ? 0.058 : 0.045));
+    const measureRects = rectsDirty || now < rectsDynamicUntil;
     for (const p of live) {
-      const r = rectOf(p.el);
+      if (measureRects || !p.rect) p.rect = rectOf(p.el);
+      const r = p.rect;
       if (!r) continue;
-      const cssR = parseFloat(getComputedStyle(p.el).borderTopLeftRadius);
+      const cssR = p.cssR;
       if (!Number.isFinite(cssR) || cssR < 2) continue;
       const minCss = Math.min(r.w, r.h) / dpr;
       const dynRim = Math.max(9, Math.min(20, minCss * 0.065));
@@ -599,6 +599,7 @@ void main() {
       gl.uniform2f(glassU.uLight, lx, ly);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
+    rectsDirty = false;
     gl.disable(gl.SCISSOR_TEST);
   }
 
@@ -606,10 +607,22 @@ void main() {
     if (stopped || tierPaused) { raf = 0; return; }
     raf = requestAnimationFrame(loop);
     if (document.hidden) { last = now; return; }
-    if (frameGap && now - last < frameGap) return;
+    const active = liveT < 1 || rectsDirty || now < rectsDynamicUntil || (now - lastPointerAt < 400);
+    const gap = active ? Math.max(16, frameGap) : Math.max(33, frameGap);
+    if (now - last < gap) return;
     last = now;
 
-    if (!palette) palette = readPalette();
+    if (!live.length) {
+      if (!clearedEmpty) {
+        gl.viewport(0, 0, W, H);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        clearedEmpty = true;
+      }
+      return;
+    }
+
+    if (!palette) { palette = readPalette(); bgDirty = true; }
 
     // 淡入，避免首帧硬闪
     if (liveT < 1) liveT = Math.min(1, liveT + 0.06);
@@ -620,7 +633,7 @@ void main() {
 
     try {
       drawBg(now);
-      drawGlass();
+      drawGlass(now);
     } catch (err) {
       stop(err);
     }
@@ -650,29 +663,67 @@ void main() {
 
   function onPointer(e) {
     if (e.pointerType === 'touch') return;
+    lastPointerAt = performance.now();
     targetLX = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
     targetLY = 1 - (e.clientY / Math.max(window.innerHeight, 1)) * 2;
     targetLX = Math.max(-1, Math.min(1, targetLX));
     targetLY = Math.max(-1, Math.min(1, targetLY));
   }
 
+  const markRectsDirty = () => { rectsDirty = true; };
+  const markDynamic = () => { rectsDynamicUntil = performance.now() + 700; };
+  window.addEventListener('scroll', markRectsDirty, { passive: true, capture: true });
+  document.addEventListener('pointerover', markDynamic, { passive: true });
+  document.addEventListener('pointerdown', markDynamic, { passive: true });
+  document.addEventListener('transitionstart', markDynamic, { passive: true });
+
   // 主题 / 皮肤：只换 uniform，不重建纹理
   const themeObserver = new MutationObserver(() => {
+    cachedSkin = root.dataset.skin || '';
     palette = readPalette();
+    bgDirty = true;
     liveT = 0;
   });
   themeObserver.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-skin'] });
 
-  window.addEventListener('themechange', () => { palette = readPalette(); liveT = 0; });
-  window.addEventListener('skinchanged', () => { palette = readPalette(); liveT = 0; });
+  window.addEventListener('themechange', () => { palette = readPalette(); bgDirty = true; liveT = 0; scheduleScan(60); });
+  window.addEventListener('skinchanged', () => { cachedSkin = root.dataset.skin || ''; palette = readPalette(); bgDirty = true; liveT = 0; scheduleScan(60); });
   window.addEventListener('resize', onResize);
   window.addEventListener('pointermove', onPointer, { passive: true });
   document.addEventListener('visibilitychange', () => { last = 0; });
 
+  function isDecorativeMutation(mutations) {
+    for (let i = 0; i < mutations.length; i += 1) {
+      const m = mutations[i];
+      const t = m.target;
+      if (t && t.nodeType === 1 && (t.matches('.cz-trail-layer, #cyberParticles, #toasts') || t.closest('.cz-trail-layer, #cyberParticles'))) {
+        continue;
+      }
+      const list = [];
+      for (let j = 0; j < m.addedNodes.length; j += 1) list.push(m.addedNodes[j]);
+      for (let j = 0; j < m.removedNodes.length; j += 1) list.push(m.removedNodes[j]);
+      if (!list.length) return false;
+      let onlyDeco = true;
+      for (let j = 0; j < list.length; j += 1) {
+        const n = list[j];
+        if (!n || n.nodeType !== 1 || !n.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep')) {
+          onlyDeco = false;
+          break;
+        }
+      }
+      if (!onlyDeco) return false;
+    }
+    return true;
+  }
+
   // SPA 路由与面板开合
-  new MutationObserver(() => scheduleScan()).observe(document.body, { childList: true, subtree: true });
+  new MutationObserver((mutations) => {
+    if (isDecorativeMutation(mutations)) return;
+    rectsDirty = true;
+    scheduleScan();
+  }).observe(document.body, { childList: true, subtree: true });
   new MutationObserver(syncTier).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-  window.addEventListener('hashchange', () => scheduleScan(60));
+  window.addEventListener('hashchange', () => { rectsDirty = true; scheduleScan(60); });
 
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
@@ -682,13 +733,15 @@ void main() {
   /* ------------------------------------------------------------ 启动 */
   function syncTier() {
     if (stopped) return;
+    cachedCfg = readCfg();
+    cachedSkin = root.dataset.skin || '';
     const cfg = getCfg();
     const inAdmin = Boolean(document.body && (document.body.classList.contains('admin') || document.body.classList.contains('admin-mode')));
     tierPaused = !cfg.allowWebGL || inAdmin;
     DPR_CAP = cfg.dprCap || 1.5;
     frameGap = (cfg.fps || 30) >= 100 ? 0 : Math.round(1000 / Math.max(12, Math.min(60, cfg.fps || 30)));
     MAX_PANELS = cfg.superRes4K ? 32 : Math.max(4, Math.min(20, Math.round(10 * (cfg.glassScale || 1))));
-    bgScale = cfg.superRes4K ? 1.0 : (cfg.glassScale > 1 ? 0.55 : 0.42);
+    bgScale = cfg.superRes4K ? 0.5 : (cfg.glassScale > 1 ? 0.5 : 0.42);
 
     if (tierPaused) {
       if (raf) { cancelAnimationFrame(raf); raf = 0; }

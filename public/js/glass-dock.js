@@ -259,6 +259,9 @@ void main() {
 
     let bgProg = null, glassProg = null, bgU = null, glassU = null;
     let bgTex = null, fbo = null, W = 2, H = 2, dockW = 0, dockH = 0;
+    let navRect = null;
+    let bgDirty = true;
+    let lightDirty = false;
     let drop = { x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0 };
     let lightX = -0.6, lightY = 0.8;
     let visible = false;
@@ -300,6 +303,7 @@ void main() {
     function resize() {
       if (!gl || !bgProg) return;
       const r = nav.getBoundingClientRect();
+      navRect = r;
       dockW = Math.round(r.width);
       dockH = Math.round(r.height);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -307,6 +311,7 @@ void main() {
       const nh = Math.max(2, Math.round((dockH + PAD * 2) * dpr));
       if (nw === W && nh === H) return;
       W = nw; H = nh;
+      bgDirty = true;
       canvas.width = W;
       canvas.height = H;
       gl.bindTexture(gl.TEXTURE_2D, bgTex);
@@ -354,23 +359,26 @@ void main() {
 
     function render() {
       if (!gl || !bgProg || !visible) return;
-      resize();
+      if (!dockW || !dockH) resize();
       if (!dockW || !dockH) return;
-      if (!pal) pal = palette();
+      if (!pal) { pal = palette(); bgDirty = true; }
       const dpr = W / (dockW + PAD * 2);
 
-      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-      gl.viewport(0, 0, W, H);
-      gl.disable(gl.BLEND);
-      gl.useProgram(bgProg);
-      gl.uniform2f(bgU.uRes, W, H);
-      gl.uniform1f(bgU.uDark, pal.dark ? 1 : 0);
-      gl.uniform3f(bgU.uAccent, pal.accent[0], pal.accent[1], pal.accent[2]);
-      gl.uniform3f(bgU.uAccent2, pal.accent2[0], pal.accent2[1], pal.accent2[2]);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      gl.bindTexture(gl.TEXTURE_2D, bgTex);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (bgDirty) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        gl.viewport(0, 0, W, H);
+        gl.disable(gl.BLEND);
+        gl.useProgram(bgProg);
+        gl.uniform2f(bgU.uRes, W, H);
+        gl.uniform1f(bgU.uDark, pal.dark ? 1 : 0);
+        gl.uniform3f(bgU.uAccent, pal.accent[0], pal.accent[1], pal.accent[2]);
+        gl.uniform3f(bgU.uAccent2, pal.accent2[0], pal.accent2[1], pal.accent2[2]);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.bindTexture(gl.TEXTURE_2D, bgTex);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        bgDirty = false;
+      }
 
       gl.viewport(0, 0, W, H);
       gl.clearColor(0, 0, 0, 0);
@@ -392,14 +400,31 @@ void main() {
     }
 
     let raf = 0;
-    function loop() {
-      if (window.CQFxTier && !window.CQFxTier.getConfig().allowWebGL) { raf = 0; return; }
+    function kick() {
+      if (raf || !visible) return;
+      if (window.CQFxTier && !window.CQFxTier.getConfig().allowWebGL) return;
       raf = requestAnimationFrame(loop);
-      if (!visible) return;
+    }
+    function loop() {
+      raf = 0;
+      if (!visible || (window.CQFxTier && !window.CQFxTier.getConfig().allowWebGL)) return;
       drop.x += (drop.tx - drop.x) * 0.17;
       drop.y += (drop.ty - drop.y) * 0.11;
       drop.r += (drop.tr - drop.r) * 0.09;
+      const settled = Math.abs(drop.tx - drop.x) < 0.08
+        && Math.abs(drop.ty - drop.y) < 0.08
+        && Math.abs(drop.tr - drop.r) < 0.08
+        && !lightDirty;
+      lightDirty = false;
+      if (settled) {
+        drop.x = drop.tx;
+        drop.y = drop.ty;
+        drop.r = drop.tr;
+        render();
+        return;
+      }
       render();
+      raf = requestAnimationFrame(loop);
     }
 
     function syncVisibility() {
@@ -415,11 +440,16 @@ void main() {
         resize();
         const active = nav.querySelector('.gdk-item.is-active') || items[0];
         if (active) setDropTo(active, 0.8);
+        kick();
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
       }
     }
 
     function setDropTo(el, strength) {
-      const nr = nav.getBoundingClientRect();
+      const nr = navRect || nav.getBoundingClientRect();
+      navRect = nr;
       const r = el.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       drop.tx = (r.left - nr.left + r.width / 2 + PAD) * dpr;
@@ -427,6 +457,7 @@ void main() {
          一半光晕溢出到页面里，看起来像一团悬浮在 Dock 下面的灰雾。 */
       drop.ty = (PAD + nr.height * 0.5) * dpr;
       drop.tr = Math.min(r.width, r.height) * 0.52 * dpr * (strength == null ? 1 : strength);
+      kick();
     }
 
     function syncActive() {
@@ -441,22 +472,26 @@ void main() {
 
     items.forEach((el) => {
       el.addEventListener('pointerenter', () => {
+        navRect = nav.getBoundingClientRect();
         setDropTo(el, 0.85);
-        lightX = -0.6; lightY = 0.8;
+        lightX = -0.6; lightY = 0.8; lightDirty = true; kick();
       });
       el.addEventListener('focus', () => setDropTo(el, 0.85));
       el.addEventListener('pointerleave', () => {
         const active = nav.querySelector('.gdk-item.is-active');
         if (active) setDropTo(active, 0.65);
-        else { drop.tr = 0; drop.tx = W * 0.5; drop.ty = (PAD + 22) * dpr; }
+        else { const dpr = Math.min(window.devicePixelRatio || 1, 2); drop.tr = 0; drop.tx = W * 0.5; drop.ty = (PAD + 22) * dpr; kick(); }
       });
-      el.addEventListener('pointerdown', () => { drop.tr *= 1.10; });
+      el.addEventListener('pointerdown', () => { drop.tr *= 1.10; kick(); });
     });
 
     nav.addEventListener('pointermove', (e) => {
-      const r = nav.getBoundingClientRect();
+      const r = navRect || nav.getBoundingClientRect();
+      navRect = r;
       lightX = ((e.clientX - r.left) / Math.max(r.width, 1)) * 2 - 1;
       lightY = 1 - ((e.clientY - r.top) / Math.max(r.height, 1)) * 2;
+      lightDirty = true;
+      kick();
     });
 
     nav.addEventListener('click', (e) => {
@@ -624,10 +659,10 @@ void main() {
       const active = nav.querySelector('.gdk-item.is-active');
       if (active) setDropTo(active, 0.9);
     });
-    window.addEventListener('resize', () => { drop.r = 0; resize(); });
-    window.addEventListener('themechange', () => { pal = null; syncThemeIcon(); });
+    window.addEventListener('resize', () => { drop.r = 0; resize(); kick(); });
+    window.addEventListener('themechange', () => { pal = null; bgDirty = true; syncThemeIcon(); kick(); });
     // 换皮肤后画布里的三团色晕也要失效，否则和图标颜色对不上
-    window.addEventListener('skinchanged', () => { pal = null; });
+    window.addEventListener('skinchanged', () => { pal = null; bgDirty = true; kick(); });
     new MutationObserver(syncVisibility).observe(document.body, { attributes: true, attributeFilter: ['data-role'] });
 
     /* 滚动静默（iOS 手感）：往下滚时 Dock 下潜+半透明让位内容，往上滚/到顶立刻回来 */
@@ -653,14 +688,14 @@ void main() {
     syncThemeIcon();
     syncFontVal();
     const glEnabled = () => !window.CQFxTier || window.CQFxTier.getConfig().allowWebGL;
-    if (glEnabled()) raf = requestAnimationFrame(loop);
+    if (glEnabled()) kick();
     else canvas.style.display = 'none';
 
     window.addEventListener('fx-tier-change', () => {
       const ok = glEnabled();
       canvas.style.display = ok ? '' : 'none';
-      if (ok && !raf) { drop.r = 0; resize(); raf = requestAnimationFrame(loop); }
-      else if (!ok && raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (ok) { drop.r = 0; resize(); bgDirty = true; kick(); }
+      else if (raf) { cancelAnimationFrame(raf); raf = 0; }
     });
 
     window.__dock = {
