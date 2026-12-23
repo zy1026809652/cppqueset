@@ -2782,7 +2782,7 @@ function buildReportHtml(data) {
 </style>
 </head>
 <body>
-  <div class="no-print"><button onclick="window.print()">打印 / 存为 PDF</button></div>
+  <div class="no-print"><button type="button" onclick="window.print()">打印 / 存为 PDF</button></div>
   <h1>C++ 闯关练习 · 学习报告</h1>
   <div class="sub">生成时间：${new Date().toLocaleString('zh-CN')}</div>
 

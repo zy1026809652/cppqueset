@@ -420,7 +420,7 @@ body.admin .btn.btn-ghost:hover { background: var(--ad-panel-2); color: var(--ad
 body.admin .btn-sm,
 body.admin .btn.sm,
 body.admin .btn-mini {
-  height: 30px;
+  min-height: 30px;
   padding: 0 var(--desk-space-3);
   font-size: var(--ad-fs-1);
   border-radius: var(--ad-r-sm);
@@ -1024,6 +1024,7 @@ body.admin .ad-more { position: relative; }
 body.admin .ad-more > summary {
   list-style: none;
   cursor: pointer;
+  -webkit-user-select: none;
   user-select: none;
 }
 
@@ -1291,7 +1292,7 @@ body.admin #studentTableWrap tbody tr:not(.group-row):hover td:nth-child(3) { co
 
 /* 行内「更多」菜单：去边框、紧凑行高，危险项只留红字 */
 body.admin .ad-more-menu .btn {
-  height: 30px;
+  min-height: 30px;
   padding: 0 var(--desk-space-3);
   border: 0 !important;
   background: transparent !important;
@@ -1424,6 +1425,7 @@ body.admin .class-row .btn.danger.btn-ghost:hover { background: var(--ad-bad-sof
 body.admin .sub-preview {
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin: 0;

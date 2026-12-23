@@ -67,6 +67,11 @@ function Invoke-Sync([string]$gitBin) {
   }
 
   for ($i = 1; $i -le $Retries; $i++) {
+    $pullOut = (& $gitBin -C $RepoDir pull --rebase --autostash origin $Branch 2>&1 | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0) {
+      & $gitBin -C $RepoDir rebase --abort 2>$null
+      Write-Log ('warn: pull --rebase failed: ' + (($pullOut -split "`n" | Select-Object -Last 1).Trim()))
+    }
     $pushOut = (& $gitBin -C $RepoDir push origin $Branch 2>&1 | Out-String).Trim()
     if ($LASTEXITCODE -eq 0) {
       Write-Log ('pushed: {0} ({1} files)' -f $stamp, $staged.Count)

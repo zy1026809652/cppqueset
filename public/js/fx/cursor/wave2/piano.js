@@ -62,6 +62,7 @@
   /* ------------------------------------------------------------ 声音 */
 
   function ensureAudio() {
+    return null; // 2026-12-23 全站永久静音
     if (ac) {
       if (ac.state === 'suspended') ac.resume().catch(function () {});
       return ac;

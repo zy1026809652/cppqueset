@@ -1070,7 +1070,7 @@ body::after {
 .cz-rarity {
   position: absolute; top: 7px; right: 7px;
   padding: 1px var(--desk-space-2); border-radius: var(--r-full);
-  font-size: calc(11px * var(--font-scale)); font-weight: 700; letter-spacing: .06em;
+  font-size: calc(12px * var(--font-scale)); font-weight: 700; letter-spacing: .06em;
   pointer-events: none;
 }
 .r-epic {
@@ -1243,7 +1243,7 @@ html[data-theme="dark"] .gdk-more {
 
 .gdk-more-head {
   padding: var(--desk-space-1) var(--desk-space-3) var(--desk-space-2);
-  font-size: calc(11.5px * var(--font-scale));
+  font-size: calc(12px * var(--font-scale));
   letter-spacing: .18em;
   color: var(--ink-3);
   text-transform: uppercase;
@@ -1273,7 +1273,7 @@ html[data-theme="dark"] .gdk-more {
 }
 .gdk-more-item kbd {
   font-family: var(--font-mono);
-  font-size: calc(11px * var(--font-scale));
+  font-size: calc(12px * var(--font-scale));
   padding: 1px var(--desk-space-2);
   border-radius: var(--r-xs);
   border: 1px solid var(--line-2);
@@ -1284,7 +1284,7 @@ html[data-theme="dark"] .gdk-more {
   margin-top: var(--desk-space-1);
   padding: var(--desk-space-2) var(--desk-space-3) 3px;
   border-top: 1px solid var(--line);
-  font-size: calc(11px * var(--font-scale));
+  font-size: calc(12px * var(--font-scale));
   line-height: 1.5;
   color: var(--ink-3);
 }
@@ -1378,7 +1378,7 @@ html[data-theme="dark"] .map-toc {
 .map-toc-label {
   flex: 0 0 auto;
   padding-left: var(--desk-space-1);
-  font-size: calc(11px * var(--font-scale));
+  font-size: calc(12px * var(--font-scale));
   letter-spacing: .18em;
   color: var(--ink-3);
 }
@@ -1408,13 +1408,13 @@ html[data-theme="dark"] .map-toc {
 .map-toc-item:hover { border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
 .map-toc-item b {
   font-family: var(--font-mono);
-  font-size: calc(10.5px * var(--font-scale));
+  font-size: calc(12px * var(--font-scale));
   color: var(--accent);
 }
 .map-toc-item i {
   font-style: normal;
   font-family: var(--font-mono);
-  font-size: calc(10px * var(--font-scale));
+  font-size: calc(12px * var(--font-scale));
   color: var(--ink-3);
 }
 .map-toc-item.is-done {
@@ -1431,7 +1431,7 @@ html[data-theme="dark"] .map-toc {
 @media (max-width: 720px) {
   .map-toc-label { display: none; }
   .map-toc { padding: var(--desk-space-1) var(--desk-space-2); border-radius: var(--r-md); }
-  .map-toc-item { padding: var(--desk-space-1) var(--desk-space-2); font-size: calc(11.5px * var(--font-scale)); }
+  .map-toc-item { padding: var(--desk-space-1) var(--desk-space-2); font-size: calc(12px * var(--font-scale)); }
 }
 
 /* 金线回廊：已过关的关卡页，回看自己第一次通过的代码 */
@@ -1459,7 +1459,7 @@ html[data-theme="dark"] .map-toc {
 .kb-archive > summary::after {
   content: "展开";
   margin-left: auto;
-  font-size: calc(11.5px * var(--font-scale));
+  font-size: calc(12px * var(--font-scale));
   color: var(--ink-3);
 }
 .kb-archive[open] > summary::after { content: "收起"; }
@@ -1503,7 +1503,7 @@ html[data-theme="dark"] .map-toc {
 }
 .kb-sec-head h2 { font-size: calc(19px * var(--font-scale)); letter-spacing: .01em; }
 .kb-sec-count {
-  font-size: calc(11px * var(--font-scale));
+  font-size: calc(12px * var(--font-scale));
   padding: 2px var(--desk-space-2);
   border-radius: var(--r-full);
   color: var(--accent);
@@ -1557,7 +1557,7 @@ html[data-theme="dark"] .kb-ex {
   margin-bottom: var(--desk-space-2);
 }
 .kb-ex-no {
-  font-size: calc(11.5px * var(--font-scale));
+  font-size: calc(12px * var(--font-scale));
   padding: 2px var(--desk-space-2);
   border-radius: var(--r-full);
   color: #08111c;
@@ -1565,7 +1565,7 @@ html[data-theme="dark"] .kb-ex {
   letter-spacing: .02em;
 }
 .kb-ex-tag {
-  font-size: calc(11px * var(--font-scale));
+  font-size: calc(12px * var(--font-scale));
   letter-spacing: .08em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -1597,7 +1597,7 @@ html[data-theme="dark"] .kb-ex {
   transition: background .18s ease, border-color .18s ease;
 }
 .kb-ex-sol > summary::-webkit-details-marker { display: none; }
-.kb-ex-sol > summary::before { content: "▸"; font-size: calc(10px * var(--font-scale)); }
+.kb-ex-sol > summary::before { content: "▸"; font-size: calc(12px * var(--font-scale)); }
 .kb-ex-sol[open] > summary::before { content: "▾"; }
 .kb-ex-sol > summary:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 
@@ -1644,7 +1644,7 @@ html[data-theme="dark"] .kb-note-list {
   left: 0;
   top: 10px;
   font-family: var(--font-mono);
-  font-size: calc(11px * var(--font-scale));
+  font-size: calc(12px * var(--font-scale));
   font-weight: 700;
   color: color-mix(in srgb, var(--accent) 82%, transparent);
 }
@@ -1666,7 +1666,7 @@ html[data-theme="dark"] .kb-note-list {
   position: absolute;
   right: 10px;
   bottom: 10px;
-  font-size: calc(10.5px * var(--font-scale));
+  font-size: calc(12px * var(--font-scale));
   padding: 1px var(--desk-space-2);
   border-radius: var(--r-full);
   color: #2a1a02;

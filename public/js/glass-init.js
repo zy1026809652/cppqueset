@@ -5,7 +5,7 @@
  * backdrop-filter: url(#滤镜)。这个写法在 Edge/Chrome 上语法通过但渲染不出来，
  * 结果整块面板被填成白色。这次改用它的 webgl 引擎：
  *
- *   · 背景由我们自己画（霓虹色斑 + 赛博网格），导出成一张 <img> 铺在页面最底层；
+ *   · 背景由我们自己画（霓虹色斑 + 赛博网格），导出成一张 <img alt="" decoding="async"> 铺在页面最底层；
  *   · 库用着色器对这张图做位移采样：边缘一圈是凸透镜（放大 + 色散 + 高光），
  *     这正是 iOS 液态玻璃最认得出的特征；
  *   · 折射层用 mask 裁成「只留边缘一圈」，面板中央仍然走 CSS 的 40px 高斯模糊。
@@ -37,7 +37,7 @@
   const isDark = () => document.documentElement.dataset.theme === 'dark';
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-  /** 把 body::before / ::after 那套背景画进离屏画布，再导出成 <img> 交给着色器 */
+  /** 把 body::before / ::after 那套背景画进离屏画布，再导出成 <img alt="" decoding="async"> 交给着色器 */
   function paintBackground() {
     const w = Math.max(320, Math.round(window.innerWidth / 2));
     const h = Math.max(320, Math.round(window.innerHeight / 2));

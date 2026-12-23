@@ -142,6 +142,7 @@
     backdrop-filter: blur(var(--m-surface-blur)) saturate(var(--m-surface-sat));
     border-bottom: var(--desk-hairline) solid var(--desk-border);
     -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
     user-select: none;
   }
   html[data-skin="sk-desktop"][data-m-shell] .m-sb-time { font-variant-numeric: tabular-nums; }

@@ -448,6 +448,7 @@ html[data-skin="sk-desktop"].dsk-shell-on .dsk-menubar {
   color: var(--desk-text-primary);
   font-size: var(--desk-font-subheadline);
   line-height: var(--desk-lh-subheadline);
+  -webkit-user-select: none;
   user-select: none;
 }
 html[data-skin="sk-desktop"].dsk-shell-on .dsk-mb-left,

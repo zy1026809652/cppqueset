@@ -2,7 +2,7 @@
  * md.js —— 极小的 Markdown 渲染器（只服务题面）
  *
  * 安全模型：**先整段 HTML 转义，再按白名单生成标签**。
- * 顺序不能反 —— 先渲染再过滤的话，`<img onerror=...>` 这类一旦漏掉规则就是 XSS。
+ * 顺序不能反 —— 先渲染再过滤的话，`<img onerror=... alt="" decoding="async">` 这类一旦漏掉规则就是 XSS。
  * 因为源头已经转义，渲染阶段只可能产出本文件里写死的那些标签（p/h2/pre/code/
  * strong/em/a/ul/ol/li/blockquote/hr），不存在任意 HTML 注入面。
  *

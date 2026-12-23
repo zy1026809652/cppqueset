@@ -129,8 +129,8 @@ function fatal(err) {
       <h1 class="page-title">页面出问题了</h1>
       <p class="page-sub">${esc(err && err.message ? err.message : '未知错误')}</p>
       <p style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn btn-primary" data-act="retry">重新加载</button>
-        <button class="btn btn-ghost" data-act="copy-err">复制错误信息</button>
+        <button type="button" class="btn btn-primary" data-act="retry">重新加载</button>
+        <button type="button" class="btn btn-ghost" data-act="copy-err">复制错误信息</button>
         <a class="btn btn-ghost" href="#/knowledge">回知识库</a>
       </p>
     </div>`;
@@ -355,7 +355,8 @@ function loadAdminAssets() {
     addCss('/css/admin-v4.css?v=20261223a'),
     addCss('/css/admin-v6.css?v=20261223a'),
     addCss('/css/admin-dock-home.css?v=20261223a'),
-    addCss('/css/admin-hig.css?v=20261223a'),
+    addCss('/css/admin-hig.css?v=20261223a',
+      '/css/apple-hig-layout.css?v=20261223d'),
   ];
 
   const loadScript = (src) => new Promise((resolve, reject) => {

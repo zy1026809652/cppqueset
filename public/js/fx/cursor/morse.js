@@ -96,6 +96,7 @@
   }
 
   function beep(len, freq) {
+    return len; // 2026-12-23 全站永久静音
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return 0;

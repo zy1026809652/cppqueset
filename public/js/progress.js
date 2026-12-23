@@ -202,7 +202,7 @@ export async function renderProgress(view) {
       <div class="panel panel-notch" style="padding:24px">
         <h1 class="page-title">进度没算出来</h1>
         <p class="page-sub">${esc(err.message || '网络问题')}</p>
-        <p style="margin-top:16px"><button class="btn btn-primary" data-act="reload">重新加载</button></p>
+        <p style="margin-top:16px"><button type="button" class="btn btn-primary" data-act="reload">重新加载</button></p>
       </div>`;
     const btn = view.querySelector('[data-act="reload"]');
     if (btn) btn.addEventListener('click', () => { sfx.click(); renderProgress(view); });

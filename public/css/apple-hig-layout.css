@@ -1,0 +1,890 @@
+/* ============================================================================
+ * apple-hig-layout.css —— 全站 Apple HIG 排版与元素几何终极收口层
+ *
+ * 覆盖全站 976 个具体页面/子视图（652 关编程与真题/专项页 + 133 知识点详情页
+ * + 137 学习工具面板 + 27 GESP 急救卡片 + 9 学生端主路由 + 9 教师后台页 + 9 全局浮层）
+ * 及全部 21 套皮肤 × 浅/深双模式 × 80%–130% 全局字号档位。
+ *
+ * 严格遵循 Apple Human Interface Guidelines (macOS / iPadOS / iOS 26 HIG)：
+ *   1. Bounded Dynamic Type（导航栏/工具栏/胶囊/徽标受控缩放，正文自由缩放，130% 零爆框）
+ *   2. Single-Row Horizontal Capsules（顶栏图标按钮横向排列，彻底消除图标顶破上边/红点掉出底边）
+ *   3. Single Active Indicator（激活导航项单一胶囊底，彻底清除胶囊+粉底线+外框三重叠加）
+ *   4. Zero Silent Clipping（导航条/分段条横向平滑滚动 + flex-shrink:0，杜绝「我的进」半字截断）
+ *   5. Fluid Min-Height Controls（以 min-height + 对称内边距取代僵硬固定 height）
+ *   6. 8pt Spatial Grid & Clean Containers（登录、知识库、地图、做题分栏、考级、急救、进度、后台统一节奏）
+ *   7. 44px Touch Targets & Safe Area（移动端与触控屏规范）
+ * ========================================================================== */
+
+:root {
+  /* Apple HIG 导航与控件受控 Dynamic Type（正文仍随 --font-scale 80%~130% 自由缩放） */
+  --hig-ui-xs: clamp(11.5px, calc(11.5px * var(--font-scale, 1)), 12.5px);
+  --hig-ui-sm: clamp(12px, calc(12.5px * var(--font-scale, 1)), 13.5px);
+  --hig-ui-md: clamp(13px, calc(13.5px * var(--font-scale, 1)), 14.5px);
+  --hig-ui-nav: clamp(13.5px, calc(14px * var(--font-scale, 1)), 15.5px);
+  --hig-ctl-h: 36px;
+  --hig-ctl-h-sm: 30px;
+  --hig-r-pill: 999px;
+  --hig-r-card: 16px;
+  --hig-r-modal: 20px;
+  --hig-gap-1: 4px;
+  --hig-gap-2: 8px;
+  --hig-gap-3: 12px;
+  --hig-gap-4: 16px;
+  --hig-gap-5: 20px;
+  --hig-gap-6: 24px;
+}
+
+/* ============================================================================
+ * 1. 全局基础盒模型与横向防溢出（保护所有 976 页零水平滚动条）
+ * ========================================================================== */
+html, body {
+  overflow-x: clip;
+}
+
+main.view,
+.view > *,
+.kb-grid > *,
+.level-grid > *,
+.lv-grid > *,
+.gesp-grid > *,
+.rescue-grid > *,
+.pg-grid > *,
+.ad-grid > *,
+.ad-bento > *,
+.split > *,
+.level-layout > * {
+  min-width: 0;
+}
+
+/* ============================================================================
+ * 2. 学生端全局顶栏 (.topbar) —— Apple HIG 胶囊工具栏
+ * ========================================================================== */
+html[data-theme] .topbar {
+  min-height: 58px !important;
+  height: auto !important;
+  padding: 8px 16px !important;
+  gap: 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  overflow: visible !important;
+  box-sizing: border-box;
+}
+
+/* 品牌区不压缩、不换行 */
+html[data-theme] .topbar .brand {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  white-space: nowrap !important;
+  min-height: var(--hig-ctl-h);
+}
+html[data-theme] .topbar .brand-mark {
+  width: 30px !important;
+  height: 26px !important;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+html[data-theme] .topbar .brand-text {
+  font-size: clamp(15px, calc(16px * var(--font-scale, 1)), 17.5px) !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+}
+
+/* 主导航条：弹性占满中间，空间不足时平滑横滑，永不半字截断（「我的进」） */
+html[data-theme] .topbar .nav {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin: 0 !important;
+  padding: 2px 2px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scrollbar-width: none !important;
+  -webkit-overflow-scrolling: touch;
+}
+html[data-theme] .topbar .nav::-webkit-scrollbar {
+  display: none !important;
+  width: 0;
+  height: 0;
+}
+
+/* 单个导航项：单一干净胶囊，彻底清除底部粉线 ::after / ::before 冲突 */
+html[data-theme] .topbar .nav a,
+html[data-theme] .topbar .nav a[href] {
+  position: relative !important;
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: var(--hig-ctl-h) !important;
+  min-height: var(--hig-ctl-h) !important;
+  padding: 0 12px !important;
+  border-radius: var(--hig-r-pill) !important;
+  font-size: var(--hig-ui-nav) !important;
+  font-weight: 560 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  text-decoration: none !important;
+  border: 1px solid transparent !important;
+  box-sizing: border-box !important;
+}
+
+/* 彻底移除所有旧皮肤叠加的底部横线，遵循 HIG 单一激活指示器原则 */
+html[data-theme] .topbar .nav a::before,
+html[data-theme] .topbar .nav a::after,
+html[data-theme] .nav a.is-active::after,
+html[data-theme] .nav a[aria-current="page"]::after,
+html[data-theme] .nav a.is-on::after {
+  display: none !important;
+  content: none !important;
+}
+
+html[data-theme] .topbar .nav a[aria-current="page"],
+html[data-theme] .topbar .nav a.is-active,
+html[data-theme] .topbar .nav a.is-on {
+  font-weight: 650 !important;
+  border-color: color-mix(in srgb, var(--accent, #0a84ff) 38%, rgba(255, 255, 255, 0.24)) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 2px 8px -3px rgba(0, 0, 0, 0.22) !important;
+  outline: none !important;
+}
+
+/* 右侧工具组：统一 36px 高度横向胶囊，对齐中线 */
+html[data-theme] .topbar .topbar-tools {
+  flex: 0 0 auto !important;
+  margin-left: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+  overflow: visible !important;
+}
+
+/* 顶栏图标按钮：改为 Apple HIG 横向单行胶囊，彻底解决纵向堆叠爆框 */
+html[data-theme] .topbar .topbar-tools .icon-btn,
+html[data-theme] .topbar .topbar-tools button.icon-btn {
+  position: relative !important;
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  height: var(--hig-ctl-h) !important;
+  min-height: var(--hig-ctl-h) !important;
+  min-width: var(--hig-ctl-h) !important;
+  width: auto !important;
+  padding: 0 11px !important;
+  border-radius: var(--hig-r-pill) !important;
+  font-size: var(--hig-ui-sm) !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  box-sizing: border-box !important;
+  flex-shrink: 0 !important;
+}
+
+/* 顶栏图标与标签：精确光学对齐 */
+html[data-theme] .topbar .topbar-tools .icon-btn .ico,
+html[data-theme] .topbar .topbar-tools .icon-btn svg {
+  width: 15px !important;
+  height: 15px !important;
+  flex-shrink: 0 !important;
+  display: inline-block !important;
+  margin: 0 !important;
+}
+html[data-theme] .topbar .topbar-tools .icon-btn .ico-letter {
+  font-size: 14px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  margin: 0 !important;
+}
+html[data-theme] .topbar .topbar-tools .icon-btn .tool-label {
+  font-size: var(--hig-ui-sm) !important;
+  font-weight: 560 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* 留言箱红色未读角标：iOS/macOS 标准右上角悬浮徽章，不撑破按钮底部 */
+html[data-theme] .topbar .topbar-tools .ib-top-btn .ib-badge {
+  position: absolute !important;
+  top: -5px !important;
+  right: -5px !important;
+  min-width: 18px !important;
+  height: 18px !important;
+  padding: 0 5px !important;
+  border-radius: 999px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bg, #141820) 90%, transparent) !important;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* 特效按钮单行胶囊，避免 4K 超分光环叠加双边框 */
+html[data-theme] .topbar .topbar-tools #btn-fx-tier.cq-fxt-btn {
+  animation: none !important;
+}
+
+/* 字号分段控件 A- 130% A+ */
+html[data-theme] .topbar .font-ctl {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  height: var(--hig-ctl-h) !important;
+  min-height: var(--hig-ctl-h) !important;
+  padding: 0 5px !important;
+  border-radius: var(--hig-r-pill) !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+  box-sizing: border-box !important;
+}
+html[data-theme] .topbar .font-ctl button {
+  min-width: 28px !important;
+  height: 28px !important;
+  padding: 0 6px !important;
+  font-size: 13px !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: var(--hig-r-pill) !important;
+}
+html[data-theme] .topbar .font-ctl .font-ctl-val,
+html[data-theme] .topbar .font-ctl [data-font-val] {
+  min-width: 40px !important;
+  text-align: center !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* 用户标签与退出按钮 */
+html[data-theme] .topbar .user-chip,
+html[data-theme] .topbar #btn-logout {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: var(--hig-ctl-h) !important;
+  min-height: var(--hig-ctl-h) !important;
+  padding: 0 12px !important;
+  border-radius: var(--hig-r-pill) !important;
+  font-size: var(--hig-ui-sm) !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+}
+html[data-theme] .topbar .user-chip b {
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 积分商城 CTA：统一 36px 单行横向胶囊，彻底消除双行挤压换行 */
+html[data-theme] .topbar .shop-cta {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  height: var(--hig-ctl-h) !important;
+  min-height: var(--hig-ctl-h) !important;
+  padding: 0 13px !important;
+  margin-left: 2px !important;
+  border-radius: var(--hig-r-pill) !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+}
+html[data-theme] .topbar .shop-cta-ico {
+  width: 16px !important;
+  height: 16px !important;
+  flex-shrink: 0 !important;
+}
+html[data-theme] .topbar .shop-cta-text {
+  display: inline-flex !important;
+  flex-direction: row !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+html[data-theme] .topbar .shop-cta-text b {
+  font-size: var(--hig-ui-sm) !important;
+  font-weight: 660 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+}
+html[data-theme] .topbar .shop-cta-text i {
+  font-size: var(--hig-ui-xs) !important;
+  font-style: normal !important;
+  font-weight: 620 !important;
+  line-height: 1 !important;
+  white-space: nowrap !important;
+  opacity: 0.9;
+}
+html[data-theme] .topbar .shop-cta-spark {
+  display: none !important;
+}
+
+/* 中等宽度屏幕（笔记本 1100px–1440px）：Apple HIG 渐进折叠次要图标文字，保证主导航永不拥挤 */
+@media (max-width: 1440px) {
+  html[data-theme] .topbar {
+    padding: 8px 12px !important;
+    gap: 8px !important;
+  }
+  html[data-theme] .topbar .topbar-tools :is(#btn-fun-menu, #btn-toolbox, #btn-theme) {
+    width: var(--hig-ctl-h) !important;
+    padding: 0 !important;
+  }
+  html[data-theme] .topbar .topbar-tools :is(#btn-fun-menu, #btn-toolbox, #btn-theme) .tool-label {
+    display: none !important;
+  }
+  html[data-theme] .topbar .nav a[href] {
+    padding: 0 10px !important;
+  }
+}
+
+@media (max-width: 1180px) {
+  html[data-theme] .topbar .topbar-tools :is(.ib-top-btn, #btn-fx-tier) {
+    width: var(--hig-ctl-h) !important;
+    padding: 0 !important;
+  }
+  html[data-theme] .topbar .topbar-tools :is(.ib-top-btn, #btn-fx-tier) .tool-label {
+    display: none !important;
+  }
+  html[data-theme] .topbar .shop-cta-text b {
+    display: none !important;
+  }
+}
+
+/* ============================================================================
+ * 3. 全站按钮、标签页、分段控件、徽标：弹性高度防 130% 字号溢出
+ * ========================================================================== */
+:is(
+  .btn, button.btn, a.btn,
+  .ib-btn, .fun-btn, .st-top-btn, .ad-btn
+) {
+  min-height: 36px;
+  height: auto !important;
+  padding-block: 6px;
+  line-height: 1.25;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+}
+
+:is(
+  .btn-sm, .btn.sm, .btn-mini,
+  .lv-pill-btn, .ed-pro-mini-btn, .lv-sample-diff-btn,
+  .level-page .editor-toolbar .btn.btn-sm,
+  pre > .st-copy-btn
+) {
+  min-height: var(--hig-ctl-h-sm);
+  height: auto !important;
+  padding: 4px 10px;
+  font-size: var(--hig-ui-sm);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+:is(
+  .part-tab, .st-tab, .st-subtab, .ib-tab, .fun-tab,
+  .gesp-tab, .rescue-tab, .wc-tab,
+  .seg button, .pg-subnav button, .map-toc-item,
+  .start-chips .chip, .ad-chip, .ad-grade-chip,
+  .ad-part-chip, .ad-v7-chip, .ad-verdict-chips button
+) {
+  min-height: 32px;
+  height: auto !important;
+  padding: 5px 12px;
+  font-size: var(--hig-ui-sm);
+  line-height: 1.25;
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+}
+
+/* 横向标签栏/筛选栏统一支持平滑滚动，永不截断文字 */
+:is(.part-tabs, .map-toc, .gesp-filters, .rescue-tabs, .st-tabs, .ib-tabs, .fun-tabs, .pg-subnav) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+:is(.part-tabs, .map-toc, .gesp-filters, .rescue-tabs, .st-tabs, .ib-tabs, .fun-tabs, .pg-subnav)::-webkit-scrollbar {
+  display: none;
+}
+
+/* 浮动胶囊（留言箱 FAB / 番茄钟）也改为 min-height 防止 130% 字号顶破 */
+:is(.ib-fab, .st-pomo-pill) {
+  min-height: 38px;
+  height: auto !important;
+  padding: 6px 14px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* ============================================================================
+ * 4. 各功能页面 Apple HIG 布局精修（覆盖 652 关卡 + 133 知识 + 137 工具 + 27 急救 + 9 路由）
+ * ========================================================================== */
+
+/* 4.1 登录页 (#/login) 与 修改密码页 (#/password) */
+.login-wrap,
+.auth-wrap,
+.pwd-wrap {
+  padding: var(--hig-gap-6) var(--hig-gap-4);
+}
+.login-card,
+.auth-card,
+.pwd-card {
+  border-radius: var(--hig-r-modal);
+  padding: 28px 28px;
+  box-sizing: border-box;
+}
+.login-card input,
+.auth-card input,
+.pwd-card input {
+  min-height: 42px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+}
+.login-card button[type="submit"],
+.auth-card button[type="submit"],
+.pwd-card button[type="submit"] {
+  min-height: 44px;
+}
+
+/* 4.2 知识库首页 (#/knowledge) 与 133 篇知识点详情页 (#/knowledge/:slug) */
+.kb-head,
+.page-head,
+.card-head,
+.kb-module-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--hig-gap-3);
+}
+.kb-card,
+.kb-module {
+  border-radius: var(--hig-r-card);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.kb-read,
+.kb-article,
+.prose {
+  max-width: 74ch;
+  overflow-wrap: break-word;
+}
+.kb-read pre,
+.prose pre,
+.level-page pre,
+.rescue-card pre {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 12px;
+}
+.kb-read table,
+.prose table,
+.level-page table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+/* 4.3 关卡地图 (#/map) */
+.level-card,
+.lv-card {
+  border-radius: var(--hig-r-card);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--hig-gap-2);
+}
+.map-find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hig-gap-2);
+}
+
+/* 4.4 652 个编程闯关与真题页 (#/level/:slug) */
+.level-page .level-head,
+.level-page .editor-toolbar,
+.level-page .sample-head,
+.level-page .run-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--hig-gap-2);
+}
+.level-page .pane-left,
+.level-page .pane-right {
+  min-width: 0;
+}
+
+/* 4.5 GESP 考级 (#/gesp) & 27 项 GESP 救急 (#/rescue) */
+.rescue-card,
+.gesp-card {
+  border-radius: var(--hig-r-card);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.rescue-tool-no {
+  min-width: 32px;
+  min-height: 32px;
+  height: auto !important;
+  padding: 4px 8px;
+  flex-shrink: 0;
+}
+
+/* 4.6 我的进度 (#/progress) */
+.pg-stats,
+.pg-summary,
+.stats-row {
+  gap: var(--hig-gap-4);
+}
+.start-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--hig-gap-2);
+}
+
+/* 4.7 137 个学习工具面板 & 全局弹窗（商城 / 留言箱 / 趣味 / 特效） */
+:is(.st-modal, .ib-dialog, .fun-modal, .cz-panel, .cq-fxt-pop, .modal-card, .ad-modal-card) {
+  border-radius: var(--hig-r-modal);
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+}
+:is(.st-search-box, .st-rail-search) {
+  min-height: 38px;
+  height: auto !important;
+}
+
+/* ============================================================================
+ * 5. 教师后台 (admin.html & #/admin —— 登录 + 全部 8 大标签页)
+ * ========================================================================== */
+body:is(.admin, .admin-mode).admin-scope #app > .topbar {
+  min-height: 56px !important;
+  height: auto !important;
+  padding: 8px 16px !important;
+  gap: 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+}
+body:is(.admin, .admin-mode).admin-scope #app > .topbar .adm-top-lead {
+  min-width: 0 !important;
+  flex: 1 1 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  overflow: hidden !important;
+}
+body:is(.admin, .admin-mode).admin-scope #app > .topbar .who {
+  flex: 0 0 auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-icon-pill,
+body:is(.admin, .admin-mode).admin-scope .admin-back {
+  min-height: 34px !important;
+  height: auto !important;
+  padding: 5px 11px !important;
+  border-radius: var(--hig-r-pill) !important;
+  font-size: var(--hig-ui-sm) !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 5px !important;
+  box-sizing: border-box !important;
+}
+body:is(.admin, .admin-mode).admin-scope #tabs button {
+  min-height: 40px !important;
+  height: auto !important;
+  padding: 8px 12px !important;
+  font-size: var(--hig-ui-md) !important;
+  line-height: 1.25 !important;
+  gap: 10px !important;
+}
+body:is(.admin, .admin-mode).admin-scope #tabs .tab-badge {
+  min-height: 20px !important;
+  height: auto !important;
+  padding: 2px 7px !important;
+  font-size: 12px !important;
+  line-height: 1 !important;
+}
+body:is(.admin, .admin-mode).admin-scope #adminFont,
+body:is(.admin, .admin-mode).admin-scope .font-ctl {
+  min-height: 34px !important;
+  height: auto !important;
+  padding: 2px 5px !important;
+}
+body:is(.admin, .admin-mode).admin-scope td select {
+  min-height: 32px !important;
+  height: auto !important;
+  padding: 4px 8px !important;
+}
+body:is(.admin, .admin-mode).admin-scope .table-wrap,
+body:is(.admin, .admin-mode).admin-scope .ad-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ============================================================================
+ * 6. 移动端与触控屏（<= 768px）：Apple HIG 44px 最小触控热区 & 安全区
+ * ========================================================================== */
+@media (max-width: 768px) {
+  html[data-theme] .topbar {
+    min-height: 54px !important;
+    padding: 6px 10px !important;
+    gap: 6px !important;
+  }
+  html[data-theme] .topbar .brand-text {
+    font-size: 15px !important;
+  }
+  html[data-theme] .topbar .topbar-tools .icon-btn,
+  html[data-theme] .topbar .shop-cta {
+    min-width: 38px !important;
+    min-height: 38px !important;
+    height: 38px !important;
+  }
+  .login-card,
+  .auth-card,
+  .pwd-card {
+    padding: 22px 18px;
+  }
+}
+
+@media (pointer: coarse) {
+  :is(.btn, button.btn, .nav a, #tabs button, .part-tab, .gesp-tab, .rescue-tab) {
+    min-height: 44px;
+  }
+}
+
+/* ============================================================================
+ * 7. 深度迭代修复：特异性加固 + Z-Index 层级 + 浮窗防碰撞 + 390px 移动端零溢出
+ * ========================================================================== */
+
+/* 7.1 针对 sk-dunhuang / sk-desktop / sk-aurora-veil 三套高特异性液态皮肤的顶栏硬加固 */
+html[data-skin][data-theme] .topbar {
+  min-height: 58px !important;
+  height: auto !important;
+}
+html[data-skin][data-theme] .topbar .topbar-tools .icon-btn,
+html[data-skin][data-theme] .topbar .shop-cta,
+html[data-skin][data-theme] .topbar .font-ctl,
+html[data-skin][data-theme] .topbar .user-chip,
+html[data-skin][data-theme] .topbar #btn-logout {
+  height: var(--hig-ctl-h) !important;
+  min-height: var(--hig-ctl-h) !important;
+}
+html[data-skin][data-theme] .topbar .topbar-tools .icon-btn {
+  flex-direction: row !important;
+  overflow: visible !important;
+}
+html[data-skin][data-theme] .topbar .shop-cta-text {
+  flex-direction: row !important;
+  align-items: baseline !important;
+}
+
+/* 7.2 统一 Apple HIG Z-Index 层级：杜绝悬浮球穿透 ⌘K 工具箱与更新弹窗 */
+.st-veil,
+.st-veil:not([hidden]) {
+  z-index: 945 !important;
+}
+.wn,
+.wn.is-open {
+  z-index: 942 !important;
+}
+.cz,
+.cz.is-open {
+  z-index: 940 !important;
+}
+.ib-modal,
+.fun-modal {
+  z-index: 950 !important;
+}
+.cq-fxt-pop {
+  z-index: 960 !important;
+}
+
+/* 任意模态弹窗打开时自动退让所有右下/右侧悬浮控件，防止遮挡内容 */
+body:has(
+  .st-veil:not([hidden]),
+  .ib-modal:not([hidden]),
+  .fun-modal:not([hidden]),
+  .wn.is-open,
+  .cz.is-open,
+  #modal:not([hidden])
+) :is(.ib-fab, .fb-fab, #fbFab, .tutor-fab, .st-edge-bar, .ib-read-pill) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 7.3 右下角与右侧边缘悬浮球防碰撞（矮屏笔记本与移动端） */
+.tutor-fab {
+  bottom: 18px !important;
+}
+#fbFab,
+.fb-fab {
+  bottom: 84px !important;
+}
+.ib-fab {
+  bottom: 144px !important;
+}
+@media (max-width: 1024px), (max-height: 760px) {
+  .st-edge-bar {
+    display: none !important;
+  }
+}
+
+/* 7.4 修复 390px 移动端与平板端多列网格 / 固定最小宽度溢出 */
+.rescue-tools {
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)) !important;
+}
+.rescue-recipe-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)) !important;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-dock {
+  min-width: min(396px, calc(100vw - 24px)) !important;
+  max-width: calc(100vw - 16px) !important;
+}
+
+@media (max-width: 960px) {
+  .level-page[data-layout="split"],
+  .level-page[data-layout="split"][data-split-preset] {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .level-page .pane-splitter {
+    display: none !important;
+  }
+  .stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .achv-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  body:is(.admin, .admin-mode).admin-scope :is(.ad-home-stats, .ad-overview, .ad-mastery-pills, .ad-quick-bar, .ad-report-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .stat-grid,
+  .achv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .cz-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  body:is(.admin, .admin-mode).admin-scope :is(.ad-home-stats, .ad-overview, .ad-mastery-pills, .ad-quick-bar, .ad-report-grid) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* ============================================================================
+ * 8. 深度治理收口：焦点可见 / 工具表单手机自适应 / 文本可选 / 去重影 / 省电降载
+ * ========================================================================== */
+
+/* 8.1 恢复键盘 Tab 焦点环（Apple HIG + WCAG 2.1 AA），保护 27 处 outline:none */
+:is(
+  a[href], button, input, select, textarea, summary,
+  [tabindex="0"], [role="button"], [role="tab"]
+):focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--accent, #0a84ff) 85%, #ffffff 15%) !important;
+  outline-offset: 2px !important;
+}
+
+/* 8.2 清除界面文字多余重影，确保高对比度清晰度 */
+.topbar *,
+.nav a,
+.icon-btn,
+.btn,
+.badge,
+.tab-badge,
+.ad-icon-pill,
+.tool-label {
+  text-shadow: none !important;
+}
+
+/* 8.3 确保代码区、报错信息、题目正文、学生表格数据可自由选中复制 */
+:is(pre, code, .prose, .kb-read, .level-desc, .result, .verdict-msg, td, .ad-msg-body) {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+
+/* 8.4 137 个学习工具表单在 <= 600px 窄屏自动弹性收敛，不再被 style="width:XXpx" 挤爆 */
+@media (max-width: 600px) {
+  .st-modal input[type="text"],
+  .st-modal input[type="number"],
+  .st-modal input[type="search"],
+  .st-modal select {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+  .st-inline-row {
+    flex-wrap: wrap !important;
+  }
+}
+
+/* 8.5 隐藏滚动条的横向导航条增加 Apple 风格边缘渐隐提示（提示可左右滑动） */
+html[data-theme] .topbar .nav {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 18px), transparent 100%);
+}
+
+/* 8.6 降低后台/低配/减弱动态偏好下的无限循环 GPU 动画开销 */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html[data-perf="eco"] :is(.light-spots, .topbar, .dsk-menubar, .dsk-dock, .gdk, .ad-topbar) {
+  animation: none !important;
+}
+html[data-perf="eco"] :is(.panel, .card, .kb-card, .level-card, .gesp-card, .ad-kpi) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}

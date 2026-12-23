@@ -15,7 +15,8 @@
     "backup:db": "node scripts/backup-db.js",
     "vault:list": "node scripts/vault-restore.js --list",
     "vault:stats": "node scripts/vault-restore.js --stats",
-    "test:high-traffic": "node scripts/test-high-traffic.js"
+    "test:high-traffic": "node scripts/test-high-traffic.js",
+    "audit:hig": "node scripts/audit-hig-rules.js"
   },
   "dependencies": {
     "compression": "^1.7.5",

@@ -483,6 +483,7 @@ body:is(.admin, .admin-mode).admin-scope #tabs {
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--ad-muted);
+  -webkit-user-select: none;
   user-select: none;
 }
 .adm-nav-group:first-child { padding-top: 2px; }

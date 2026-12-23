@@ -238,7 +238,7 @@ function createTextareaEditor(host, { value, onChange, onSave = null, onGoto = n
     // 输入法组合过程中 input 会连续触发，草稿照写，但不要在这里做重活
     emit();
   });
-  ta.addEventListener('scroll', paint);
+  ta.addEventListener('scroll', paint, { passive: true });
 
   ta.addEventListener('keydown', (e) => {
     if (composing) return;

@@ -398,7 +398,7 @@ body.admin-scope .ad-icon-pill {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  height: 32px;
+  min-height: 32px;
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--ad-line);
@@ -532,7 +532,7 @@ body.admin-scope :is(.btn, button.btn) {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 36px;
+  min-height: 36px;
   padding: 0 14px;
   border-radius: var(--ad-r-sm);
   border: 1px solid var(--ad-line-strong);
@@ -551,7 +551,7 @@ body.admin-scope :is(.btn, button.btn):hover {
   border-color: var(--ad-line-strong);
 }
 body.admin-scope :is(.btn.sm, .btn-sm) {
-  height: 30px;
+  min-height: 30px;
   padding: 0 11px;
   font-size: var(--ad-fs-1);
 }
@@ -1015,6 +1015,7 @@ body.admin-scope.ad-privacy :is(
   .reset-list
 ) {
   filter: blur(5px);
+  -webkit-user-select: none;
   user-select: none;
   transition: filter 140ms ease;
 }
@@ -1215,6 +1216,7 @@ body.admin-scope .ad-code-line:hover {
   background: color-mix(in srgb, var(--ad-accent) 7%, transparent);
 }
 body.admin-scope .ad-code-ln {
+  -webkit-user-select: none;
   user-select: none;
   text-align: right;
   padding-right: 12px;
@@ -1388,6 +1390,7 @@ body.admin-scope .ad-v7-uname {
 }
 body.admin-scope.ad-privacy .ad-v7-uname {
   filter: blur(4px);
+  -webkit-user-select: none;
   user-select: none;
 }
 

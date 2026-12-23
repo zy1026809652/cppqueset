@@ -660,6 +660,7 @@ html[data-theme="light"] .cq-fxt-check {
   border-top: 1px solid rgba(145, 165, 200, 0.2);
   font-size: calc(12px * var(--font-scale, 1));
   cursor: pointer;
+  -webkit-user-select: none;
   user-select: none;
 }
 .cq-fxt-auto input {

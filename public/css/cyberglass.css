@@ -449,9 +449,11 @@ html[data-theme="dark"] .ms-levels .btn-block { box-shadow: 0 3px 10px rgba(0, 0
   inset: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   z-index: -3;
   object-fit: fill;
   pointer-events: none;
+  -webkit-user-select: none;
   user-select: none;
 }
 /* 画布接管背景后，CSS 的两份伪元素背景不再重复画 */

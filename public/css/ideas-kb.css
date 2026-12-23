@@ -17,6 +17,7 @@
   white-space: nowrap;
   border: 1px solid var(--line-2);
   background: transparent;
+  -webkit-user-select: none;
   user-select: none;
 }
 .tone-chip::before {

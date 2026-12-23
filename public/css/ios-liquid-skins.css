@@ -503,7 +503,7 @@ html[data-skin="sk-aurora-veil"][data-theme="light"] body::after {
 }
 :is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme] .topbar-tools .icon-btn {
   min-width: 38px;
-  height: 38px;
+  min-height: 38px;
   padding: 0 10px;
 }
 :is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme] .topbar .ico {
@@ -982,6 +982,7 @@ html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-tile {
 @media (forced-colors: active) {
   :is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"]) * {
     forced-color-adjust: auto;
+    -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     box-shadow: none !important;
   }

@@ -447,6 +447,7 @@ html[data-theme="dark"] .map-toc.is-pinned {
 
 .acc > summary {
   border-bottom: 1px solid transparent;
+  -webkit-user-select: none;
   user-select: none;
 }
 

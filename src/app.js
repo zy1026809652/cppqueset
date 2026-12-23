@@ -101,6 +101,14 @@ function createApp() {
   app.use(express.json({ limit: '96kb' }));
   app.use(parseCookies);
 
+  // 屏蔽开发调试原型页，禁止公网访问
+  app.use((req, res, next) => {
+    if (/^\/dev(\/|$)|^\/js\/index\.html$/i.test(req.path)) {
+      return res.status(404).end();
+    }
+    return next();
+  });
+
   app.use(
     express.static(PUBLIC_DIR, {
       index: 'index.html',

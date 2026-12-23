@@ -84,7 +84,7 @@
     const canvas = nav.querySelector('.gdk-canvas');
     const items = Array.from(nav.querySelectorAll('.gdk-item'));
 
-    const gl = canvas.getContext('webgl2', window.CQEnv ? window.CQEnv.webglOpts('dock') : {
+    const gl = canvas.getContext('webgl2', {
       alpha: true,
       antialias: false,
       depth: false,
@@ -149,33 +149,21 @@ float smin(float a, float b, float k) {
   float h = clamp(0.5 + 0.5 * (b - a) / max(k, 1e-4), 0.0, 1.0);
   return mix(b, a, h) - k * h * (1.0 - h);
 }
-const vec2 HEX[6] = vec2[6](
-  vec2(1.0, 0.0),
-  vec2(0.5, 0.8660254),
-  vec2(-0.5, 0.8660254),
-  vec2(-1.0, 0.0),
-  vec2(-0.5, -0.8660254),
-  vec2(0.5, -0.8660254)
-);
 vec3 tap(vec2 uv, float lod) {
   return textureLod(uBg, clamp(uv, 0.002, 0.998), lod).rgb;
 }
-vec3 frosted7(vec2 uv, float lod, float rad) {
-  vec3 c = tap(uv, lod) * 0.28;
-  float l2 = lod + 0.35;
+vec3 frosted(vec2 uv, float lod, float rad) {
+  /* 源码的 13 抽样：中心 0.22，内圈 6 个 0.11，外圈 6 个 0.035（半径 ×2.1）。
+     之前把第二圈放到 0.52（内侧），等效模糊半径缩小了约 4 倍，
+     玻璃看起来是「糊了一层灰」而不是「厚玻璃」。 */
+  vec3 c = tap(uv, lod) * 0.22;
   for (int i = 0; i < 6; i++) {
-    c += tap(uv + HEX[i] * rad, l2) * 0.12;
+    float a = float(i) * 1.04719755;
+    vec2 dir = vec2(cos(a), sin(a));
+    c += tap(uv + dir * rad, lod) * 0.11;
+    c += tap(uv + dir * rad * 2.1, lod) * 0.035;
   }
-  return c;
-}
-vec2 roundBoxNormal(vec2 p, vec2 b, float r) {
-  vec2 sp = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
-  vec2 q = abs(p) - b + r;
-  if (q.x > 0.0 && q.y > 0.0) {
-    float l = length(q);
-    return l > 1e-5 ? (q / l) * sp : vec2(0.0, 1.0);
-  }
-  return q.x >= q.y ? vec2(sp.x, 0.0) : vec2(0.0, sp.y);
+  return c / (0.22 + 6.0 * (0.11 + 0.035));
 }
 
 void main() {
@@ -203,18 +191,21 @@ void main() {
   float depth = clamp(-d / 7.0, 0.0, 1.0);
   float bend = pow(1.0 - depth, 1.6) * 1.5 + 0.16;
 
-  vec2 n = roundBoxNormal(p, uHalf, uRadius);
+  float eps = 1.1;
+  float gx = sdRoundBox(p + vec2(eps, 0.0), uHalf, uRadius) - sdRoundBox(p - vec2(eps, 0.0), uHalf, uRadius);
+  float gy = sdRoundBox(p + vec2(0.0, eps), uHalf, uRadius) - sdRoundBox(p - vec2(0.0, eps), uHalf, uRadius);
+  vec2 n = length(vec2(gx, gy)) > 1e-5 ? normalize(vec2(gx, gy)) : vec2(0.0, 1.0);
 
   vec2 uv = gl_FragCoord.xy / uCanvas;
   vec2 off = n * bend * 9.0 / uCanvas;
   float lod = 2.2;
   float rad = 5.0 / uCanvas.y;
-  vec3 base = frosted7(uv + off, lod, rad);
+  vec3 base = frosted(uv + off, lod, rad);
   float disp = 0.048 * bend;      // 色散：位移的 4.8%（ios26-spec 2–6% 区间）
   vec3 col;
-  col.r = tap(uv + off * (1.0 + disp), lod + 0.65).r;
+  col.r = frosted(uv + off * (1.0 + disp), lod, rad).r;
   col.g = base.g;
-  col.b = tap(uv + off * (1.0 - disp), lod + 0.65).b;
+  col.b = frosted(uv + off * (1.0 - disp), lod, rad).b;
 
   float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = mix(vec3(lum), col, 1.38);
@@ -268,9 +259,6 @@ void main() {
 
     let bgProg = null, glassProg = null, bgU = null, glassU = null;
     let bgTex = null, fbo = null, W = 2, H = 2, dockW = 0, dockH = 0;
-    let navRect = null;
-    let bgDirty = true;
-    let lightDirty = false;
     let drop = { x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0 };
     let lightX = -0.6, lightY = 0.8;
     let visible = false;
@@ -312,7 +300,6 @@ void main() {
     function resize() {
       if (!gl || !bgProg) return;
       const r = nav.getBoundingClientRect();
-      navRect = r;
       dockW = Math.round(r.width);
       dockH = Math.round(r.height);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -320,7 +307,6 @@ void main() {
       const nh = Math.max(2, Math.round((dockH + PAD * 2) * dpr));
       if (nw === W && nh === H) return;
       W = nw; H = nh;
-      bgDirty = true;
       canvas.width = W;
       canvas.height = H;
       gl.bindTexture(gl.TEXTURE_2D, bgTex);
@@ -368,26 +354,23 @@ void main() {
 
     function render() {
       if (!gl || !bgProg || !visible) return;
-      if (!dockW || !dockH) resize();
+      resize();
       if (!dockW || !dockH) return;
-      if (!pal) { pal = palette(); bgDirty = true; }
+      if (!pal) pal = palette();
       const dpr = W / (dockW + PAD * 2);
 
-      if (bgDirty) {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-        gl.viewport(0, 0, W, H);
-        gl.disable(gl.BLEND);
-        gl.useProgram(bgProg);
-        gl.uniform2f(bgU.uRes, W, H);
-        gl.uniform1f(bgU.uDark, pal.dark ? 1 : 0);
-        gl.uniform3f(bgU.uAccent, pal.accent[0], pal.accent[1], pal.accent[2]);
-        gl.uniform3f(bgU.uAccent2, pal.accent2[0], pal.accent2[1], pal.accent2[2]);
-        gl.drawArrays(gl.TRIANGLES, 0, 3);
-        gl.bindTexture(gl.TEXTURE_2D, bgTex);
-        gl.generateMipmap(gl.TEXTURE_2D);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-        bgDirty = false;
-      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.viewport(0, 0, W, H);
+      gl.disable(gl.BLEND);
+      gl.useProgram(bgProg);
+      gl.uniform2f(bgU.uRes, W, H);
+      gl.uniform1f(bgU.uDark, pal.dark ? 1 : 0);
+      gl.uniform3f(bgU.uAccent, pal.accent[0], pal.accent[1], pal.accent[2]);
+      gl.uniform3f(bgU.uAccent2, pal.accent2[0], pal.accent2[1], pal.accent2[2]);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindTexture(gl.TEXTURE_2D, bgTex);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
 
       gl.viewport(0, 0, W, H);
       gl.clearColor(0, 0, 0, 0);
@@ -409,31 +392,14 @@ void main() {
     }
 
     let raf = 0;
-    function kick() {
-      if (raf || !visible) return;
-      if (window.CQFxTier && !window.CQFxTier.getConfig().allowWebGL) return;
-      raf = requestAnimationFrame(loop);
-    }
     function loop() {
-      raf = 0;
-      if (!visible || (window.CQFxTier && !window.CQFxTier.getConfig().allowWebGL)) return;
+      if (window.CQFxTier && !window.CQFxTier.getConfig().allowWebGL) { raf = 0; return; }
+      raf = requestAnimationFrame(loop);
+      if (!visible) return;
       drop.x += (drop.tx - drop.x) * 0.17;
       drop.y += (drop.ty - drop.y) * 0.11;
       drop.r += (drop.tr - drop.r) * 0.09;
-      const settled = Math.abs(drop.tx - drop.x) < 0.08
-        && Math.abs(drop.ty - drop.y) < 0.08
-        && Math.abs(drop.tr - drop.r) < 0.08
-        && !lightDirty;
-      lightDirty = false;
-      if (settled) {
-        drop.x = drop.tx;
-        drop.y = drop.ty;
-        drop.r = drop.tr;
-        render();
-        return;
-      }
       render();
-      raf = requestAnimationFrame(loop);
     }
 
     function syncVisibility() {
@@ -449,16 +415,11 @@ void main() {
         resize();
         const active = nav.querySelector('.gdk-item.is-active') || items[0];
         if (active) setDropTo(active, 0.8);
-        kick();
-      } else if (raf) {
-        cancelAnimationFrame(raf);
-        raf = 0;
       }
     }
 
     function setDropTo(el, strength) {
-      const nr = navRect || nav.getBoundingClientRect();
-      navRect = nr;
+      const nr = nav.getBoundingClientRect();
       const r = el.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       drop.tx = (r.left - nr.left + r.width / 2 + PAD) * dpr;
@@ -466,7 +427,6 @@ void main() {
          一半光晕溢出到页面里，看起来像一团悬浮在 Dock 下面的灰雾。 */
       drop.ty = (PAD + nr.height * 0.5) * dpr;
       drop.tr = Math.min(r.width, r.height) * 0.52 * dpr * (strength == null ? 1 : strength);
-      kick();
     }
 
     function syncActive() {
@@ -481,26 +441,22 @@ void main() {
 
     items.forEach((el) => {
       el.addEventListener('pointerenter', () => {
-        navRect = nav.getBoundingClientRect();
         setDropTo(el, 0.85);
-        lightX = -0.6; lightY = 0.8; lightDirty = true; kick();
+        lightX = -0.6; lightY = 0.8;
       });
       el.addEventListener('focus', () => setDropTo(el, 0.85));
       el.addEventListener('pointerleave', () => {
         const active = nav.querySelector('.gdk-item.is-active');
         if (active) setDropTo(active, 0.65);
-        else { const dpr = Math.min(window.devicePixelRatio || 1, 2); drop.tr = 0; drop.tx = W * 0.5; drop.ty = (PAD + 22) * dpr; kick(); }
+        else { drop.tr = 0; drop.tx = W * 0.5; drop.ty = (PAD + 22) * dpr; }
       });
-      el.addEventListener('pointerdown', () => { drop.tr *= 1.10; kick(); });
+      el.addEventListener('pointerdown', () => { drop.tr *= 1.10; });
     });
 
     nav.addEventListener('pointermove', (e) => {
-      const r = navRect || nav.getBoundingClientRect();
-      navRect = r;
+      const r = nav.getBoundingClientRect();
       lightX = ((e.clientX - r.left) / Math.max(r.width, 1)) * 2 - 1;
       lightY = 1 - ((e.clientY - r.top) / Math.max(r.height, 1)) * 2;
-      lightDirty = true;
-      kick();
     });
 
     nav.addEventListener('click', (e) => {
@@ -652,24 +608,13 @@ void main() {
       else if (e.key === 'Escape') { document.body.classList.remove('is-focus'); const p = document.getElementById('gdkMore'); if (p) p.hidden = true; }
     });
 
-    /* 滚到底时 Dock 自动变淡 + 滚动静默：合并为单个 rAF 节流监听 */
-    let lastScrollY = window.scrollY;
-    let scrollRaf = 0;
+    /* 滚到底时 Dock 自动变淡，不再压住最后一行内容（放在顶层只绑定一次） */
     const onScroll = () => {
-      const y = window.scrollY;
-      const at = y + innerHeight >= document.documentElement.scrollHeight - 90;
+      const at = scrollY + innerHeight >= document.documentElement.scrollHeight - 90;
       document.body.classList.toggle('at-bottom', at);
-      if (Math.abs(y - lastScrollY) >= 4) {
-        nav.classList.toggle('is-sleep', y > lastScrollY && y > 72);
-        lastScrollY = y;
-      }
     };
-    const scheduleScroll = () => {
-      if (scrollRaf) return;
-      scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; onScroll(); });
-    };
-    window.addEventListener('scroll', scheduleScroll, { passive: true });
-    window.addEventListener('resize', scheduleScroll, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     onScroll();
 
     window.addEventListener('hashchange', () => {
@@ -679,11 +624,20 @@ void main() {
       const active = nav.querySelector('.gdk-item.is-active');
       if (active) setDropTo(active, 0.9);
     });
-    window.addEventListener('resize', () => { drop.r = 0; resize(); kick(); });
-    window.addEventListener('themechange', () => { pal = null; bgDirty = true; syncThemeIcon(); kick(); });
+    window.addEventListener('resize', () => { drop.r = 0; resize(); });
+    window.addEventListener('themechange', () => { pal = null; syncThemeIcon(); });
     // 换皮肤后画布里的三团色晕也要失效，否则和图标颜色对不上
-    window.addEventListener('skinchanged', () => { pal = null; bgDirty = true; kick(); });
+    window.addEventListener('skinchanged', () => { pal = null; });
     new MutationObserver(syncVisibility).observe(document.body, { attributes: true, attributeFilter: ['data-role'] });
+
+    /* 滚动静默（iOS 手感）：往下滚时 Dock 下潜+半透明让位内容，往上滚/到顶立刻回来 */
+    let lastScrollY = window.scrollY;
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (Math.abs(y - lastScrollY) < 4) return;
+      nav.classList.toggle('is-sleep', y > lastScrollY && y > 72);
+      lastScrollY = y;
+    }, { passive: true });
 
     try {
       if (localStorage.getItem('cq-no-motion') === '1') {
@@ -699,14 +653,14 @@ void main() {
     syncThemeIcon();
     syncFontVal();
     const glEnabled = () => !window.CQFxTier || window.CQFxTier.getConfig().allowWebGL;
-    if (glEnabled()) kick();
+    if (glEnabled()) raf = requestAnimationFrame(loop);
     else canvas.style.display = 'none';
 
     window.addEventListener('fx-tier-change', () => {
       const ok = glEnabled();
       canvas.style.display = ok ? '' : 'none';
-      if (ok) { drop.r = 0; resize(); bgDirty = true; kick(); }
-      else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (ok && !raf) { drop.r = 0; resize(); raf = requestAnimationFrame(loop); }
+      else if (!ok && raf) { cancelAnimationFrame(raf); raf = 0; }
     });
 
     window.__dock = {

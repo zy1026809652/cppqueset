@@ -301,6 +301,7 @@ html[data-theme='dark'] .ed-lang-pill {
   cursor: row-resize;
   background: var(--panel-2);
   touch-action: none;
+  -webkit-user-select: none;
   user-select: none;
 }
 .work-console-resizer i {
@@ -319,6 +320,7 @@ html[data-theme='dark'] .ed-lang-pill {
 body.is-row-resizing,
 body.is-row-resizing * {
   cursor: row-resize !important;
+  -webkit-user-select: none !important;
   user-select: none !important;
 }
 .wc-head {

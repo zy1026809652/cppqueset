@@ -262,6 +262,7 @@
   line-height: 1.6;
   letter-spacing: 0.02em;
   font-variant-numeric: tabular-nums;
+  -webkit-user-select: none;
   user-select: none;
 }
 .fun-typing-target .is-ok { color: #46d18a; }

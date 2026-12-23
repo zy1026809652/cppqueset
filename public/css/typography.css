@@ -468,6 +468,7 @@ td.num,
   line-height: 1.58;
   color: var(--ink-2);
   -webkit-line-clamp: 3;
+  line-clamp: 3;
 }
 
 .kb-card-meta {
