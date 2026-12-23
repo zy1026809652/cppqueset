@@ -608,7 +608,7 @@ html[data-theme="dark"] .map-toc.is-pinned {
   animation: apple-rise 220ms var(--apple-ease-out) both;
 }
 
-body.cz-open :is(.ib-fab, .fb-fab, .tutor-fab, .st-dock) {
+body:has(.cz.is-open) :is(.ib-fab, .fb-fab, .tutor-fab, .st-dock) {
   pointer-events: none;
   opacity: 0;
   transition: opacity 180ms var(--apple-ease-out);

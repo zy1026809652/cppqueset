@@ -64,79 +64,7 @@
     return rows.map(([k, v]) => `<div class="st-bit-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
   }
 
-  // ── 汇总 4 大工具版块（每版块 32 个，共 128 个） + 按需懒加载 6 个子包 ────
-  const TOOLBOX_BUNDLES = [
-    '/js/cpp-templates.js?v=20261216d',
-    '/js/tools-math.js?v=20261216k',
-    '/js/tools-text.js?v=20261216d',
-    '/js/tools-visual-core.js?v=20261216d',
-    '/js/tools-visual.js?v=20261216d',
-    '/js/tools-study.js?v=20261216k',
-  ];
-  let bundlesPromise = null;
-  let bundlesLoaded = false;
-  function hasAllBundles() {
-    return Array.isArray(window.CQCppTemplates)
-      && Array.isArray(window.CQToolsMath)
-      && Array.isArray(window.CQToolsText)
-      && Array.isArray(window.CQToolsVisual)
-      && Array.isArray(window.CQToolsStudy);
-  }
-  function loadScriptSeq(src) {
-    return new Promise((resolve) => {
-      const s = document.createElement('script');
-      s.src = src;
-      s.async = false; // 保证 tools-visual-core.js 先于 tools-visual.js 执行
-      s.onload = () => resolve(true);
-      s.onerror = () => resolve(false);
-      document.head.appendChild(s);
-    });
-  }
-  function syncModalBundleLabels() {
-    if (!modalVeil) return;
-    const mc = getSectionTools('math').length, tc = getSectionTools('text').length, vc = getSectionTools('visual').length, sc = getSectionTools('study').length;
-    const totalTools = mc + tc + vc + sc;
-    const tplCount = getTemplates().length;
-    const sub = modalVeil.querySelector('.st-title-wrap span');
-    if (sub) sub.textContent = `全皮肤通用 · ${totalTools} 个实用工具 · ${tplCount} 个 C++ 模板`;
-    const tabMap = {
-      templates: `${tplCount} 个 C++ 模板`,
-      math: `∑ 计算与数论 (${mc})`,
-      text: `⚙ 调试与文本 (${tc})`,
-      visual: `◈ 算法可视化 (${vc})`,
-      study: `🍅 效率与考前 (${sc})`,
-    };
-    Object.entries(tabMap).forEach(([k, txt]) => {
-      const btn = modalVeil.querySelector(`.st-tab[data-st-tab="${k}"]`);
-      if (btn) btn.textContent = txt;
-    });
-    const inp = $('#stSearchInp');
-    if (inp) inp.placeholder = `搜索 ${tplCount} 个模板、${totalTools} 个工具、关卡、考级真题、皮肤或错题…`;
-    const qMap = {
-      math: `筛选 ${mc} 个数论/计算工具…`,
-      text: `筛选 ${tc} 个调试/文本工具…`,
-      visual: `筛选 ${vc} 个算法可视化…`,
-      study: `筛选 ${sc} 个效率/考前工具…`,
-    };
-    Object.entries(qMap).forEach(([k, ph]) => {
-      const qEl = modalVeil.querySelector(`[data-rail-q][data-rail-tab="${k}"]`);
-      if (qEl) qEl.placeholder = ph;
-    });
-  }
-  function ensureToolboxBundles() {
-    if (hasAllBundles()) { bundlesLoaded = true; return Promise.resolve(true); }
-    if (bundlesPromise) return bundlesPromise;
-    bundlesPromise = TOOLBOX_BUNDLES.reduce(
-      (chain, src) => chain.then(() => loadScriptSeq(src)),
-      Promise.resolve(),
-    ).then(() => {
-      bundlesLoaded = hasAllBundles();
-      syncModalBundleLabels();
-      return bundlesLoaded;
-    }).catch(() => false);
-    return bundlesPromise;
-  }
-
+  // ── 汇总 4 大工具版块（每版块 32 个，共 128 个） ─────────────────────────
   const SECTION_KEYS = ['math', 'text', 'visual', 'study'];
   function getSectionTools(tabKey) {
     if (tabKey === 'math') return Array.isArray(window.CQToolsMath) ? window.CQToolsMath : [];
@@ -294,30 +222,19 @@
     }
     return null;
   }
-  let scrollUiRaf = 0;
-  let lastProgVal = '';
   function updateScrollUi() {
     if (isAdmin()) {
-      if (progBar && lastProgVal !== '0') { lastProgVal = '0'; progBar.style.transform = 'scaleX(0)'; }
-      if (topBtn && !topBtn.hidden) topBtn.hidden = true;
+      if (progBar) progBar.style.width = '0%';
+      if (topBtn) topBtn.hidden = true;
       return;
     }
     const sc = activeScroller();
     let st = 0, max = 0;
     if (sc) { st = sc.scrollTop; max = Math.max(0, sc.scrollHeight - sc.clientHeight); }
     else { const doc = document.documentElement; st = window.scrollY || doc.scrollTop || 0; max = Math.max(0, doc.scrollHeight - window.innerHeight); }
-    const scale = max > 20 ? Math.min(1, Math.max(0, st / max)) : 0;
-    const val = scale.toFixed(4);
-    if (progBar && val !== lastProgVal) {
-      lastProgVal = val;
-      progBar.style.transform = `scaleX(${val})`;
-    }
-    const hideTop = st < 260;
-    if (topBtn && topBtn.hidden !== hideTop) topBtn.hidden = hideTop;
-  }
-  function scheduleScrollUi() {
-    if (scrollUiRaf) return;
-    scrollUiRaf = requestAnimationFrame(() => { scrollUiRaf = 0; updateScrollUi(); });
+    const pct = max > 20 ? Math.min(100, Math.max(0, (st / max) * 100)) : 0;
+    if (progBar) progBar.style.width = pct.toFixed(1) + '%';
+    if (topBtn) topBtn.hidden = st < 260;
   }
   function scrollBackTop() {
     const sc = activeScroller(), beh = reduceMotion() ? 'auto' : 'smooth';
@@ -396,6 +313,7 @@
       pre.dataset.stCopy = '1';
       if (getComputedStyle(pre).position === 'static') pre.style.position = 'relative';
       const btn = document.createElement('button');
+      if (pre.closest('.kb-code-wrap')) return;
       btn.type = 'button'; btn.className = 'st-copy-btn'; btn.textContent = '复制'; btn.title = '复制代码 / 样例文本';
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -799,16 +717,7 @@
     if (isAdmin()) return;
     ensureModal();
     modalVeil.hidden = false;
-    const targetTab = tab || activeTab || 'search';
-    switchModalTab(targetTab);
-    if (!bundlesLoaded) {
-      ensureToolboxBundles().then(() => {
-        if (!modalVeil || modalVeil.hidden) return;
-        if (activeTab === 'search') renderSearchResults();
-        else if (activeTab === 'templates') renderTemplatesPane();
-        else if (SECTION_KEYS.includes(activeTab)) renderWorkbench(activeTab, activeToolByTab[activeTab]);
-      });
-    }
+    switchModalTab(tab || activeTab || 'search');
   }
   function openTool(tab, toolId) {
     if (isAdmin()) return;
@@ -816,14 +725,6 @@
     if (tab && toolId && SECTION_KEYS.includes(tab)) activeToolByTab[tab] = toolId;
     modalVeil.hidden = false;
     switchModalTab(tab || 'math', toolId);
-    if (!bundlesLoaded) {
-      ensureToolboxBundles().then(() => {
-        if (!modalVeil || modalVeil.hidden) return;
-        if (activeTab === 'search') renderSearchResults();
-        else if (activeTab === 'templates') renderTemplatesPane(toolId);
-        else if (SECTION_KEYS.includes(activeTab)) renderWorkbench(activeTab, toolId || activeToolByTab[activeTab]);
-      });
-    }
   }
   function closeModal() {
     runCleanup();
@@ -853,9 +754,9 @@
     mountEdgeBar();
     document.getElementById('btn-toolbox')?.addEventListener('click', () => openModal('search'));
 
-    window.addEventListener('scroll', scheduleScrollUi, { passive: true });
-    document.getElementById('view')?.addEventListener('scroll', scheduleScrollUi, { passive: true });
-    window.addEventListener('hashchange', () => setTimeout(() => { scheduleScrollUi(); enhancePreCopyButtons(); syncEdgeBarVisibility(); }, 120));
+    window.addEventListener('scroll', updateScrollUi, { passive: true });
+    document.getElementById('view')?.addEventListener('scroll', updateScrollUi, { passive: true });
+    window.addEventListener('hashchange', () => setTimeout(() => { updateScrollUi(); enhancePreCopyButtons(); syncEdgeBarVisibility(); }, 120));
     window.addEventListener('skinchanged', () => setTimeout(syncEdgeBarVisibility, 60));
 
     const czObs = new MutationObserver(syncEdgeBarVisibility);
@@ -871,11 +772,7 @@
     checkCz();
 
     const viewEl = document.getElementById('view');
-    let viewMutTimer = 0;
-    if (viewEl) new MutationObserver(() => {
-      clearTimeout(viewMutTimer);
-      viewMutTimer = setTimeout(() => { enhancePreCopyButtons(); scheduleScrollUi(); }, 150);
-    }).observe(viewEl, { childList: true, subtree: true });
+    if (viewEl) new MutationObserver(() => { enhancePreCopyButtons(); updateScrollUi(); }).observe(viewEl, { childList: true, subtree: true });
 
     document.addEventListener('keydown', (e) => {
       if (isAdmin() || e.isComposing) return;
@@ -898,11 +795,6 @@
     enhancePreCopyButtons();
     updateScrollUi();
     notifyPomo();
-
-    // 非低配 CPU 空闲时预热工具箱子包；低配 CPU 仅在学生首次点开工具箱时按需加载
-    if (window.CQEnv && !window.CQEnv.isLowCpu && typeof window.CQEnv.runBackground === 'function') {
-      window.CQEnv.runBackground(() => { ensureToolboxBundles(); }, 8000);
-    }
   }
 
   window.CQStudentTools = {
@@ -910,7 +802,6 @@
     close: closeModal,
     openTab: (tab) => openModal(tab),
     openTool,
-    ensureBundles: ensureToolboxBundles,
     get templateCount() { return getTemplates().length; },
     get toolCount() { return getAllTools().length; },
     get sectionCounts() {
