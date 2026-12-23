@@ -16,3 +16,12 @@
    - `DEPLOY_DIR`：`/home/ubuntu/apps/cpp-quest`
    - `DEPLOY_SSH_KEY`：`~/.ssh/cppquest_deploy` 私钥全文
 3. 本机 2 分钟自动同步推上 `main` 后，GitHub Actions 会自动通过质量门禁并完成上线。以后每次我给你发更新包，你只要解压覆盖本地目录即可全自动发布。
+
+## 部署流水线工作方式（2026-12-23 晚优化）
+- 触发：push 到 `main`（仅改动 `docs/`、`deliverables/`、`*.md`、`.workbuddy/` 时不触发部署）。
+- 质量门禁：`npm ci` → `sample-qa` → 语法检查 → `audit:hig` → `test:high-traffic`。
+- 传输：**rsync 增量同步**（`--checksum`，只传有变化的文件）同步 `src/ public/ content/ scripts/ package.json package-lock.json`，不再整包 scp 上传（服务器出口仅约 1Mbps，整包要 10~20 分钟）。
+- 依赖：仅当 `package-lock.json` 变化时才在服务器执行 `npm ci --omit=dev`（对比 `.deploy-lock.sha256`）。
+- 发布与回滚：同步前先在服务器打回滚快照 `/tmp/cpp-quest-prev.tar`；`pm2 restart cpp-quest` 后轮询 `/api/health` 最多约 90 秒（内容更新后冷启动导入需 15~40 秒），仍失败才回滚并再次等待恢复。
+- 队列：并发组 `production-deploy` 串行执行；若排队期间 `main` 已有更新提交，旧提交的部署会自动跳过。
+- 本机自动同步脚本 `scripts/auto-sync-github.ps1` 已加 SSH 超时（15 秒连接 / 10 秒心跳）、失败重试、并会在下次运行时补推上次中断遗留的本地提交。
