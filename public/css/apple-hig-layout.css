@@ -191,12 +191,13 @@ html[data-theme] .topbar .topbar-tools button.icon-btn {
 /* 顶栏图标与标签：精确光学对齐 */
 html[data-theme] .topbar .topbar-tools .icon-btn .ico,
 html[data-theme] .topbar .topbar-tools .icon-btn svg {
-  width: 15px !important;
-  height: 15px !important;
+  width: 16px !important;
+  height: 16px !important;
   flex-shrink: 0 !important;
-  display: inline-block !important;
   margin: 0 !important;
 }
+html[data-theme="dark"] .topbar #btn-theme .ico-sun { display: none !important; }
+html[data-theme="light"] .topbar #btn-theme .ico-moon { display: none !important; }
 html[data-theme] .topbar .topbar-tools .icon-btn .ico-letter {
   font-size: 14px !important;
   line-height: 1 !important;
@@ -1305,4 +1306,136 @@ body:is(.is-scrolling-down, .is-reading-dock-hidden) :is(.ib-fab, .fb-fab, .tuto
 .kb-read .kb-pro-bar {
   padding: 6px 12px !important;
   gap: 6px !important;
+}
+
+/* ============================================================================
+ * 12. 顶栏 6 项实机精修（v20261223j）
+ *     1) 彻底消除顶栏上半截 28px 暗影横切条（统一单一玻璃底）
+ *     2) 修复主题圆钮日月双图标同时显示溢出
+ *     3) 恢复 A− 100% A+ 中间字号百分比显示
+ *     4) 统一「退出」按钮 36px 玻璃胶囊形态与高对比度
+ *     5) 消除选中导航项双层重影 + 增加左侧 Logo 安全内边距
+ *     6) 紧凑主导航间距确保「我的进度」完整可见 + 优化未读红点位置与描边
+ * ========================================================================== */
+
+/* 12.1 彻底清除 .topbar::before / ::after / .gk-glass 叠加导致的上下分层暗条 */
+html[data-theme] .topbar::before,
+html[data-theme] .topbar::after,
+html[data-skin][data-theme] .topbar::before,
+html[data-skin][data-theme] .topbar::after,
+html[data-theme] .topbar > .gk-glass {
+  display: none !important;
+  content: none !important;
+}
+html[data-theme="dark"] .topbar,
+html[data-skin][data-theme="dark"] .topbar {
+  background: color-mix(in srgb, var(--bg, #0d1520) 76%, transparent) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(175%) !important;
+  backdrop-filter: blur(20px) saturate(175%) !important;
+  padding: 8px 20px !important;
+  gap: 8px !important;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px -14px rgba(0, 0, 0, 0.45) !important;
+}
+html[data-theme="light"] .topbar,
+html[data-skin][data-theme="light"] .topbar {
+  background: color-mix(in srgb, var(--bg, #f7f8fa) 82%, transparent) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(175%) !important;
+  backdrop-filter: blur(20px) saturate(175%) !important;
+  padding: 8px 20px !important;
+  gap: 8px !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), 0 8px 20px -14px rgba(0, 0, 0, 0.14) !important;
+}
+
+/* 12.2 主题按钮严格单图标居中 */
+html[data-theme="dark"] .topbar #btn-theme .ico-sun,
+html[data-theme="light"] .topbar #btn-theme .ico-moon {
+  display: none !important;
+}
+html[data-theme="dark"] .topbar #btn-theme .ico-moon,
+html[data-theme="light"] .topbar #btn-theme .ico-sun {
+  display: block !important;
+}
+
+/* 12.3 恢复 A− 100% A+ 中间百分比数值，消除黑洞空隙 */
+@media (min-width: 901px) {
+  html[data-theme] .topbar .font-ctl .font-ctl-val,
+  html[data-theme] .topbar .font-ctl [data-font-val] {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-width: 38px !important;
+    padding: 0 2px !important;
+    color: var(--ink, #f2f6fb) !important;
+    opacity: 0.94 !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+  }
+}
+html[data-theme] .topbar .font-ctl {
+  gap: 0 !important;
+  padding: 0 4px !important;
+}
+html[data-theme] .topbar .font-ctl button {
+  min-width: 26px !important;
+  padding: 0 5px !important;
+}
+
+/* 12.4 「退出」按钮统一 36px 玻璃胶囊底色、描边与高对比文字 */
+html[data-theme="dark"] .topbar #btn-logout,
+html[data-skin][data-theme="dark"] .topbar #btn-logout {
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: #f2f6fb !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  padding: 0 12px !important;
+  font-weight: 560 !important;
+}
+html[data-theme="dark"] .topbar #btn-logout:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+html[data-theme="light"] .topbar #btn-logout,
+html[data-skin][data-theme="light"] .topbar #btn-logout {
+  background: rgba(24, 32, 44, 0.06) !important;
+  color: #1c2430 !important;
+  border: 1px solid rgba(24, 32, 44, 0.16) !important;
+  padding: 0 12px !important;
+  font-weight: 560 !important;
+}
+html[data-theme="light"] .topbar #btn-logout:hover {
+  background: rgba(24, 32, 44, 0.12) !important;
+}
+
+/* 12.5 消除选中导航项双层重影 + 紧凑间距让 5 个主导航完整露出 */
+html[data-theme] .topbar .nav {
+  gap: 2px !important;
+  margin-left: 6px !important;
+}
+html[data-theme] .topbar .nav a {
+  padding: 0 10px !important;
+  font-size: 13.5px !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+html[data-theme] .topbar .nav a.is-active,
+html[data-theme] .topbar .nav a[aria-current="page"],
+html[data-theme] .topbar .nav a.is-on {
+  background: color-mix(in srgb, var(--accent, #0a84ff) 20%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--accent, #0a84ff) 48%, transparent) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+html[data-theme] .topbar .topbar-tools {
+  gap: 5px !important;
+}
+
+/* 12.6 未读红点微调：精致贴合右上角、不再顶到顶栏上缘、去粗黑圈 */
+html[data-theme] .topbar .topbar-tools .ib-top-btn .ib-badge {
+  top: -2px !important;
+  right: -2px !important;
+  min-width: 16px !important;
+  height: 16px !important;
+  padding: 0 4px !important;
+  font-size: 11px !important;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35) !important;
 }

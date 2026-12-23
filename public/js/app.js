@@ -15,17 +15,17 @@ import { api, setUnauthorizedHandler } from './api.js';
 import { boot as authBoot, logout, currentUser, syncUser } from './auth.js';
 import { checkMilestones } from './milestone.js';
 import { $, esc, applyTheme, initTheme, toggleTheme, currentTheme, toast, zeroCanSpeak } from './ui.js';
-import { beginPageTransition, initSheen, applyThemeReveal } from './desktop-motion.js?v=20261223d';
-import { initCustomize, setFxPaused } from './customize.js?v=20261223d';
+import { beginPageTransition, initSheen, applyThemeReveal } from './desktop-motion.js?v=20261218a';
+import { initCustomize, setFxPaused } from './customize.js?v=20261218b';
 import { maybeShowWhatsNew } from './whatsnew.js';
 import { GlassKit } from './glasskit.js';
 import { initLiveUpdate } from './live-update.js';
 import { sfx } from './sound.js';
-import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20261223d';
+import { renderKnowledge, renderKnowledgePoint } from './knowledge.js';
 import { initTutor } from './tutor.js';
 import { renderLogin } from './login.js';
 import { renderPassword } from './password.js';
-import { renderMap, renderLevel } from './levels.js?v=20261223d';
+import { renderMap, renderLevel } from './levels.js?v=20261219c';
 import { renderProgress } from './progress.js';
 import { renderGesp } from './gesp.js';
 import { renderRescue } from './rescue.js?v=20261218b';
@@ -350,13 +350,13 @@ function loadAdminAssets() {
   });
   // 与 /admin.html 保持完全一致的层叠顺序：admin.css / ideas-admin.css 在 typography.css 之前
   const cssPromises = [
-    addCss('/css/admin.css?v=20261223h', true),
-    addCss('/css/ideas-admin.css?v=20261223h', true),
-    addCss('/css/admin-v4.css?v=20261223h'),
-    addCss('/css/admin-v6.css?v=20261223h'),
-    addCss('/css/admin-dock-home.css?v=20261223h'),
-    addCss('/css/admin-hig.css?v=20261223h',
-      '/css/apple-hig-layout.css?v=20261223h'),
+    addCss('/css/admin.css?v=20261223j', true),
+    addCss('/css/ideas-admin.css?v=20261223j', true),
+    addCss('/css/admin-v4.css?v=20261223j'),
+    addCss('/css/admin-v6.css?v=20261223j'),
+    addCss('/css/admin-dock-home.css?v=20261223j'),
+    addCss('/css/admin-hig.css?v=20261223j',
+      '/css/apple-hig-layout.css?v=20261223j'),
   ];
 
   const loadScript = (src) => new Promise((resolve, reject) => {
