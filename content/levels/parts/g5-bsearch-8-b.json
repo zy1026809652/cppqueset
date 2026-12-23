@@ -1,0 +1,143 @@
+{
+  "slug": "g5-bsearch-8-b",
+  "parentSlug": "g5-bsearch-8",
+  "partNo": 2,
+  "title": "五级综合结构：字典树前缀频次",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n请维护一棵只包含小写英文字母（`a`~`z`）的**字典树（Trie）**，支持 `q` 次操作：\n- `1 s`：向字典树中插入一个单词 `s`（重复单词累加计数）；\n- `2 p`：查询当前已插入的所有单词中，有多少个以字符串 `p` 作为**前缀**。\n\n请输出所有查询操作答案的**总和**，以及**最后一次查询操作的答案**（若没有查询操作则均为 `0`）。\n\n## 输入格式\n\n第一行一个整数 `q`。\n接下来 `q` 行，每行一个操作 `1 s` 或 `2 p`。\n\n## 输出格式\n\n一行两个整数，分别是所有前缀查询答案之和与最后一次查询的答案。\n\n## 数据范围\n\n1 ≤ q ≤ 1500，所有字符串仅由小写英文字母组成，总字符数不超过 12000。\n\n## 样例说明\n\n样例 1：插入 `apple`, `app`, `banana`，查询 `app` 得 2，查询 `ban` 得 1，查询 `cat` 得 0。总和 3，最后为 0，输出 `3 0`。\n\n样例 2：相同单词插入两次后，查询前缀计数为 2，输出 `2 2`。\n\n样例 3：没有任何查询操作时输出 `0 0`。\n",
+  "inputFormatMd": "第一行一个整数 `q`。\n接下来 `q` 行，每行一个操作 `1 s` 或 `2 p`。",
+  "outputFormatMd": "一行两个整数，分别是所有前缀查询答案之和与最后一次查询的答案。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct TrieNode {\n    int nxt[26];\n    int cnt;\n    TrieNode() : cnt(0) {\n        for (int i = 0; i < 26; i++) nxt[i] = -1;\n    }\n};\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    int q;\n    if (!(cin >> q)) return 0;\n    vector<TrieNode> tr;\n    tr.push_back(TrieNode());\n    long long sum = 0;\n    int last = 0;\n    while (q--) {\n        int op;\n        string s;\n        cin >> op >> s;\n        if (op == 1) {\n            int u = 0;\n            for (size_t i = 0; i < s.size(); i++) {\n                int c = s[i] - 'a';\n                if (tr[u].nxt[c] == -1) {\n                    tr[u].nxt[c] = (int)tr.size();\n                    tr.push_back(TrieNode());\n                }\n                u = tr[u].nxt[c];\n                tr[u].cnt++;\n            }\n        } else {\n            int u = 0;\n            bool ok = true;\n            for (size_t i = 0; i < s.size(); i++) {\n                int c = s[i] - 'a';\n                if (tr[u].nxt[c] == -1) {\n                    ok = false;\n                    break;\n                }\n                u = tr[u].nxt[c];\n            }\n            last = ok ? tr[u].cnt : 0;\n            sum += last;\n        }\n    }\n    cout << sum << \" \" << last << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "字典树每个节点存 `nxt[26]`（子节点编号，`-1` 表示不存在）和 `cnt`（经过该节点的单词数）。"
+    },
+    {
+      "level": 2,
+      "contentMd": "插入字符串 `s` 时，沿字符逐层创建缺失节点，并将沿途每个节点的 `cnt` 加 `1`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "查询前缀 `p` 时，沿字符向下走；若中途遇到 `-1` 则直接返回 `0`，否则返回终点节点的 `cnt`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：基础插查",
+      "visibility": "sample",
+      "stdin": "6\n1 apple\n1 app\n1 banana\n2 app\n2 ban\n2 cat\n",
+      "expectedStdout": "3 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：重复插入",
+      "visibility": "sample",
+      "stdin": "3\n1 hi\n1 hi\n2 h\n",
+      "expectedStdout": "2 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：无查询操作",
+      "visibility": "sample",
+      "stdin": "2\n1 abc\n1 def\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：空树查询",
+      "visibility": "hidden",
+      "stdin": "3\n2 a\n2 abc\n2 z\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单字母全集",
+      "visibility": "hidden",
+      "stdin": "5\n1 a\n1 aa\n1 aaa\n2 a\n2 aa\n",
+      "expectedStdout": "5 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：查询比词长",
+      "visibility": "hidden",
+      "stdin": "4\n1 app\n1 apple\n2 apples\n2 appx\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：26字母首字符",
+      "visibility": "hidden",
+      "stdin": "30\n1 ax\n1 bx\n1 cx\n1 dx\n1 ex\n1 fx\n1 gx\n1 hx\n1 ix\n1 jx\n1 kx\n1 lx\n1 mx\n1 nx\n1 ox\n1 px\n1 qx\n1 rx\n1 sx\n1 tx\n1 ux\n1 vx\n1 wx\n1 xx\n1 yx\n1 zx\n2 a\n2 m\n2 z\n2 aa\n",
+      "expectedStdout": "3 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：深层共同前缀",
+      "visibility": "hidden",
+      "stdin": "6\n1 algorithm\n1 algebra\n1 align\n2 al\n2 alg\n2 algo\n",
+      "expectedStdout": "6 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：先查后插验证动态",
+      "visibility": "hidden",
+      "stdin": "6\n2 pre\n1 prefix\n2 pre\n1 prepare\n2 prep\n2 pre\n",
+      "expectedStdout": "4 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：小规模随机",
+      "visibility": "hidden",
+      "stdin": "40\n2 ad\n2 dc\n2 cac\n1 acd\n1 cacdab\n2 c\n2 aadc\n2 aa\n1 d\n1 ccb\n2 b\n2 ca\n1 abbcda\n1 cdabb\n1 adaca\n2 bcbb\n1 acdba\n1 dac\n2 aaac\n1 a\n1 c\n2 ad\n1 dcb\n1 bbca\n2 c\n1 bac\n1 acb\n1 cca\n2 a\n1 ac\n1 dc\n1 cbc\n1 ab\n1 b\n1 cac\n2 accc\n1 dcb\n2 aada\n2 dd\n2 adac\n",
+      "expectedStdout": "14 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：中规模随机",
+      "visibility": "hidden",
+      "stdin": "200\n1 edbab\n2 cfa\n1 dd\n2 fa\n2 dabea\n2 cdffe\n2 cf\n1 cacfdf\n1 ea\n1 cdcaa\n1 fbc\n1 ddde\n2 eca\n2 bec\n2 edda\n1 dbcbddaf\n2 cdaec\n1 baeaeed\n2 bfbaf\n1 ceeaebbe\n2 fde\n1 dcfdc\n2 a\n2 efec\n1 eebfceb\n1 aded\n2 ddc\n1 bfbdde\n1 cbbef\n2 c\n1 dbbecadc\n1 cccecc\n1 cb\n2 ba\n2 dac\n2 cad\n2 a\n1 cddedade\n2 e\n1 dfcc\n1 bbcceab\n1 fadebed\n2 dc\n2 ddfd\n2 ca\n2 cbea\n2 aaaa\n1 dededb\n1 ebee\n2 dc\n1 dbafdc\n2 db\n1 ffc\n1 cd\n2 b\n2 fdca\n2 e\n1 cebf\n2 bfefc\n2 aaaa\n2 ceddf\n1 faaa\n2 dee\n2 ffb\n2 dd\n1 fcdbe\n2 ce\n1 cfa\n2 ceff\n2 bd\n2 cd\n2 bd\n2 fb\n2 dabb\n1 dbedbcfa\n1 cfada\n2 ffdcd\n2 e\n1 dad\n1 acfe\n2 d\n2 bcacd\n2 dc\n1 beababdc\n2 ab\n2 bfed\n2 afbdd\n2 fc\n1 eec\n1 cccddf\n1 aaeecaaa\n2 cd\n2 a\n1 bffbeeb\n1 aff\n2 d\n2 dabb\n2 c\n2 ceed\n1 bddcfa\n2 ede\n2 ca\n1 eefba\n2 f\n2 d\n1 bbbf\n2 ddfcb\n1 ede\n2 df\n1 bcfbebfd\n2 ca\n2 c\n2 aff\n1 fac\n2 cac\n1 cfd\n2 fb\n1 bc\n1 ce\n1 cfbedfad\n1 eddb\n1 adf\n2 fad\n1 afec\n1 eecdca\n1 bffffddf\n1 fdab\n2 a\n1 eac\n1 fbe\n2 bba\n2 c\n1 cddefa\n1 adaeb\n2 de\n1 edbcd\n1 addba\n1 aadeaaf\n1 fefffaaa\n1 edecd\n1 cdf\n1 edbecdbf\n1 cd\n1 dc\n2 ab\n2 babda\n1 eccc\n2 efbad\n1 ffce\n2 cfa\n2 fb\n2 befe\n2 bafec\n2 aeb\n2 dbf\n1 bcbaaaff\n2 c\n2 dd\n2 d\n2 bf\n1 dbf\n2 adc\n2 ae\n2 abee\n1 afdafaa\n2 ce\n1 eac\n1 accebac\n2 faf\n2 ae\n1 aacbaabb\n2 aca\n2 e\n1 cdf\n2 bb\n1 abecbaef\n2 c\n1 afeffcb\n1 eb\n1 bc\n2 e\n1 bcdbaa\n2 eb\n2 c\n1 bfcc\n2 fbf\n2 b\n1 ececffa\n2 bbe\n2 deef\n2 cccd\n1 cdd\n1 aecabae\n2 eba\n1 dcadbbb\n2 aabf\n2 accdc\n1 be\n1 dcfdbadc\n1 bdcc\n",
+      "expectedStdout": "259 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：长共同前缀压力",
+      "visibility": "hidden",
+      "stdin": "250\n1 aaaaaba\n1 aaaaab\n1 aaaaaba\n1 aaaaaabab\n1 aaaaaaabba\n1 aaaaabb\n1 aaaaaaabab\n1 aaaaabb\n1 aaaaaa\n1 aaaaaabbaab\n1 aaaaaab\n1 aaaaabba\n1 aaaaaaab\n1 aaaaabbabb\n1 aaaaababab\n1 aaaaaaabaaa\n1 aaaaaab\n1 aaaaaaab\n1 aaaaaa\n1 aaaaaabbba\n1 aaaaaaaba\n1 aaaaababa\n1 aaaaaab\n1 aaaaaaabbba\n1 aaaaabbaaaa\n1 aaaaababa\n1 aaaaaa\n1 aaaaabaa\n1 aaaaaabaaba\n1 aaaaaa\n1 aaaaaabaaa\n1 aaaaaabbbbb\n1 aaaaaa\n1 aaaaaab\n1 aaaaaabbab\n1 aaaaabbaaab\n1 aaaaaabbbb\n1 aaaaaaabaaa\n1 aaaaaaa\n1 aaaaab\n1 aaaaaa\n1 aaaaabbb\n1 aaaaabba\n1 aaaaabaaaa\n1 aaaaab\n1 aaaaabbba\n1 aaaaabbba\n1 aaaaaa\n1 aaaaaab\n1 aaaaababab\n1 aaaaabb\n1 aaaaabbbaab\n1 aaaaaaaaabb\n1 aaaaaaa\n1 aaaaaa\n1 aaaaabbab\n1 aaaaabbabab\n1 aaaaaa\n1 aaaaabaa\n1 aaaaaaababa\n1 aaaaaa\n1 aaaaababbbb\n1 aaaaaaabbaa\n1 aaaaaaba\n1 aaaaaa\n1 aaaaabbabbb\n1 aaaaaabaab\n1 aaaaaababb\n1 aaaaabab\n1 aaaaaa\n1 aaaaabbab\n1 aaaaabaa\n1 aaaaaaba\n1 aaaaaab\n1 aaaaaaabbaa\n1 aaaaaaaaba\n1 aaaaab\n1 aaaaaba\n1 aaaaabbaa\n1 aaaaaaaabba\n1 aaaaaba\n1 aaaaaaaabb\n1 aaaaaa\n1 aaaaaaab\n1 aaaaaaaaaa\n1 aaaaabbabaa\n1 aaaaaba\n1 aaaaabab\n1 aaaaaa\n1 aaaaaaaaabb\n1 aaaaabbbb\n1 aaaaababaa\n1 aaaaababab\n1 aaaaaabab\n1 aaaaabb\n1 aaaaabbaaa\n1 aaaaabaaa\n1 aaaaaab\n1 aaaaaaabb\n1 aaaaaaaba\n1 aaaaab\n1 aaaaaaabb\n1 aaaaabb\n1 aaaaaba\n1 aaaaaaabbbb\n1 aaaaaaa\n1 aaaaabb\n1 aaaaaaaaa\n1 aaaaaaa\n1 aaaaabbaa\n1 aaaaababb\n1 aaaaaa\n1 aaaaabb\n1 aaaaababa\n1 aaaaaabb\n1 aaaaab\n1 aaaaaaabbb\n1 aaaaabb\n1 aaaaaab\n1 aaaaabbb\n1 aaaaaaab\n1 aaaaaab\n1 aaaaaaaaa\n1 aaaaaba\n1 aaaaab\n1 aaaaaa\n1 aaaaaaaab\n1 aaaaaab\n1 aaaaaababab\n1 aaaaabbaba\n1 aaaaabb\n1 aaaaabbbbb\n1 aaaaaa\n1 aaaaaaaab\n1 aaaaabbbaab\n1 aaaaaabaa\n1 aaaaabbaa\n1 aaaaaaabab\n1 aaaaabaaaaa\n1 aaaaabaa\n1 aaaaaa\n1 aaaaaaaba\n1 aaaaaaaaabb\n1 aaaaabba\n1 aaaaababba\n1 aaaaabaabaa\n1 aaaaaabaabb\n1 aaaaababbba\n1 aaaaaaababa\n1 aaaaaa\n2 aaaaa\n2 aaaaa\n2 aaaaab\n2 aaaaaaba\n2 aaaaa\n2 aaaaabb\n2 aaaaab\n2 aaaaabbb\n2 aaaaaaba\n2 aaaaa\n2 aaaaaaa\n2 aaaaa\n2 aaaaaab\n2 aaaaabab\n2 aaaaaa\n2 aaaaabb\n2 aaaaa\n2 aaaaaba\n2 aaaaaaba\n2 aaaaa\n2 aaaaab\n2 aaaaaaab\n2 aaaaaba\n2 aaaaabaa\n2 aaaaab\n2 aaaaaab\n2 aaaaa\n2 aaaaa\n2 aaaaabbb\n2 aaaaabb\n2 aaaaaaab\n2 aaaaabba\n2 aaaaaa\n2 aaaaaba\n2 aaaaaba\n2 aaaaaaa\n2 aaaaabaa\n2 aaaaabab\n2 aaaaaaa\n2 aaaaaa\n2 aaaaaab\n2 aaaaabaa\n2 aaaaabb\n2 aaaaaba\n2 aaaaaa\n2 aaaaaa\n2 aaaaaabb\n2 aaaaabaa\n2 aaaaaba\n2 aaaaa\n2 aaaaaab\n2 aaaaab\n2 aaaaa\n2 aaaaabb\n2 aaaaaaaa\n2 aaaaaa\n2 aaaaa\n2 aaaaabb\n2 aaaaa\n2 aaaaaab\n2 aaaaabb\n2 aaaaaaba\n2 aaaaaba\n2 aaaaabb\n2 aaaaaaa\n2 aaaaa\n2 aaaaaaa\n2 aaaaab\n2 aaaaaaa\n2 aaaaa\n2 aaaaaba\n2 aaaaabba\n2 aaaaabb\n2 aaaaaba\n2 aaaaa\n2 aaaaaaa\n2 aaaaa\n2 aaaaaa\n2 aaaaaabb\n2 aaaaa\n2 aaaaaa\n2 aaaaa\n2 aaaaab\n2 aaaaab\n2 aaaaaab\n2 aaaaaabb\n2 aaaaab\n2 aaaaa\n2 aaaaa\n2 aaaaabb\n2 aaaaab\n2 aaaaaa\n2 aaaaa\n2 aaaaabb\n2 aaaaaaa\n2 aaaaaaab\n2 aaaaa\n2 aaaaab\n2 aaaaabbb\n2 aaaaaa\n",
+      "expectedStdout": "6333 82\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：大规模随机1",
+      "visibility": "hidden",
+      "stdin": "800\n2 ebc\n2 b\n1 feadfbaf\n2 gcc\n2 ehaa\n2 ac\n1 ee\n2 eb\n1 ehc\n2 dahh\n2 dah\n2 cdg\n1 gba\n2 ea\n1 fffech\n2 gh\n2 heg\n1 fd\n2 f\n1 bd\n2 d\n1 cecacb\n1 a\n1 d\n1 gfgcced\n1 hb\n1 geagb\n2 bd\n1 bd\n2 bfc\n2 bb\n1 abfbccee\n1 fchaha\n1 bbahd\n1 ahbba\n1 bgd\n2 dce\n2 gdh\n1 gfbdbecb\n2 bagd\n1 cefadd\n2 deg\n1 g\n1 df\n2 c\n1 fagefhd\n1 bbhge\n1 h\n1 beb\n1 abgae\n2 h\n2 ahe\n2 ffef\n1 hhh\n1 efcdgd\n2 fa\n2 a\n2 hafc\n1 c\n1 gcgfgfb\n1 hf\n2 ghcd\n2 cag\n1 hdga\n1 bhcefdfh\n2 a\n1 ha\n1 ehaebae\n2 h\n1 egddga\n2 hggb\n1 fehebb\n1 g\n1 gfcg\n1 e\n1 defa\n2 eab\n1 dfhghfg\n1 cdhaebdf\n1 agfd\n2 bdhb\n1 gbcbdhf\n1 g\n2 gbag\n1 cgebfeg\n1 deg\n1 hfg\n2 h\n1 dcah\n2 f\n1 facfafh\n2 h\n1 cfbb\n1 fedhf\n1 ha\n2 eb\n2 efd\n2 chd\n1 ddb\n2 gc\n1 c\n1 dfdc\n1 ahef\n1 dba\n1 fgcdba\n1 hgcfcfe\n1 df\n2 hh\n1 hf\n2 ad\n1 fcfcfa\n1 gbahe\n1 dbhd\n1 fcabacca\n1 cgfh\n1 edabcche\n2 ha\n2 cfcb\n1 dfbeea\n1 afhfaa\n1 hegeb\n2 bb\n1 ffaefcdh\n2 hg\n1 caf\n1 g\n1 ec\n1 effged\n2 hefe\n1 a\n1 hgb\n1 aggdgfa\n2 f\n2 f\n1 fdccc\n1 h\n2 b\n1 afaed\n1 ceccd\n2 ga\n2 fhdd\n2 gfd\n2 bbd\n1 cghc\n2 fd\n1 dbebfc\n1 ce\n2 chb\n2 d\n1 ecfg\n1 hgghge\n1 hadc\n1 fc\n1 c\n1 efaa\n2 fabf\n1 ab\n2 aae\n1 dagcagde\n1 ebaedaf\n2 he\n2 fec\n1 cece\n1 aehbce\n2 dg\n1 acfddbf\n1 ggca\n2 hb\n1 cghfa\n2 e\n2 aeg\n2 gefa\n2 cd\n1 eda\n1 hbfb\n1 bhfgcfd\n2 fhhe\n1 ggdehcdh\n2 ea\n1 aae\n1 gbbedda\n1 e\n1 ac\n1 dfa\n2 b\n2 f\n2 efh\n2 hgbh\n2 ee\n1 deghb\n1 fdh\n1 fadag\n1 dfdfdgah\n1 bfdd\n1 eb\n1 bggdh\n2 dc\n1 cag\n1 hch\n1 chdgadeh\n2 ac\n1 hhcdg\n2 dff\n1 ec\n2 bcac\n1 chaba\n1 bhadg\n2 c\n1 adcegf\n1 ggch\n1 e\n1 hceb\n1 fagf\n2 e\n1 cbacbae\n1 bf\n1 ggda\n1 efhc\n1 cc\n2 a\n1 bch\n1 bg\n1 g\n2 e\n2 beee\n2 de\n1 bf\n1 f\n2 ad\n2 befg\n2 ec\n1 fe\n2 bgh\n1 he\n2 ggf\n2 f\n2 dg\n2 g\n2 b\n2 f\n2 f\n2 c\n1 fcffeb\n2 dcd\n1 geea\n1 begadh\n2 agf\n2 d\n1 dfabfaf\n1 dbggcg\n2 c\n2 egdb\n2 hh\n2 bh\n2 gg\n1 fdcgcdd\n1 haba\n1 ehcedfgh\n1 fah\n2 hhbg\n1 dggc\n1 hdbcadd\n1 gfggge\n1 gedchdcf\n1 dfehbh\n2 be\n2 d\n2 abdc\n1 eeagfcca\n1 dddah\n2 ge\n1 dbcgcdac\n1 ggc\n2 g\n2 fhgg\n2 gaee\n2 eh\n2 gba\n2 c\n1 dad\n2 d\n1 eagd\n2 ee\n1 e\n2 g\n2 hfae\n1 hge\n1 ffc\n1 fdddaffh\n2 eggc\n1 bhdh\n1 gde\n1 adaabfhb\n1 d\n1 bcehab\n1 egeheha\n1 ffg\n2 ch\n1 ghcech\n2 h\n2 hahh\n1 ee\n2 bhd\n1 ehfebd\n1 hbfhgdc\n2 bdeg\n1 bfdbg\n2 ce\n2 aa\n2 dbhh\n2 ehe\n1 hggbacg\n1 hfa\n1 g\n2 f\n1 ahf\n1 dafhehc\n1 gddgb\n2 gfbg\n2 eg\n1 bffbbef\n2 f\n2 afa\n1 dagfbfg\n1 dab\n1 eddf\n2 fge\n2 ghcd\n2 c\n1 hdhba\n1 becddadc\n1 bgcbc\n1 ad\n1 cee\n1 cdch\n1 aeead\n1 fecdffa\n1 fh\n2 aega\n1 ca\n1 f\n1 gabef\n2 ee\n1 hfhhdc\n1 e\n1 fgagcfe\n2 ff\n2 a\n2 cga\n2 h\n1 hfgdgg\n1 heghcggh\n1 eagh\n1 gg\n2 d\n1 fh\n2 hffd\n2 cgbb\n2 af\n1 ahcdchae\n2 e\n2 cgd\n1 dgchfcb\n1 bbahchd\n2 bfa\n1 cfbfe\n1 dghhhbf\n1 hbge\n2 a\n2 b\n1 a\n2 dgh\n1 ffh\n2 b\n1 ah\n2 e\n1 fhde\n1 ffgg\n1 e\n1 aegchhf\n1 ahhbc\n2 ef\n2 eedd\n2 hgb\n1 cebdff\n2 abf\n2 d\n2 bdf\n2 gf\n1 gcfggcff\n2 bb\n1 gfgagbf\n1 gagfdbg\n1 bbcba\n2 ca\n1 ddce\n2 e\n1 f\n1 ced\n1 fab\n1 fehh\n1 cahb\n1 hc\n2 bafh\n2 gaf\n2 afef\n1 h\n2 chcc\n1 dgabga\n2 cabg\n1 hbbfcfb\n1 abe\n2 g\n1 afch\n1 debdcb\n2 g\n1 cefdhae\n1 bdbda\n1 bbheacc\n1 behfafeh\n2 dc\n1 aacef\n2 f\n2 gg\n2 cgb\n1 gdg\n1 ag\n1 cfd\n1 dbg\n1 fccd\n1 agafh\n2 bhd\n2 deb\n2 cc\n1 abfah\n2 aac\n1 hfh\n1 cbd\n2 da\n1 ehdcd\n2 e\n2 g\n1 g\n2 chdh\n1 deaegahb\n1 fdggc\n1 bbhafe\n2 edgc\n2 a\n2 fddg\n1 f\n1 bhe\n1 edc\n2 hhdb\n1 hbaefbad\n1 gddbhh\n2 eadh\n1 eaag\n2 hhec\n1 efgghghe\n1 efbgdahh\n1 cfhgb\n2 cg\n1 efe\n2 bdbf\n2 bg\n1 bffec\n1 b\n2 gfef\n1 efhcec\n2 gfga\n2 c\n1 dgggf\n1 gbh\n1 fhgffa\n2 gf\n1 dhh\n1 a\n2 gg\n1 beffgae\n1 afd\n1 ahfccb\n2 cfca\n1 dee\n1 cadggef\n1 bcabd\n2 bb\n1 ee\n2 cbeh\n2 ah\n1 ch\n2 c\n1 gfbghfe\n1 aaggdca\n1 hbhbca\n1 ff\n2 efd\n1 fbc\n1 hbgg\n2 dabb\n1 bhhgfe\n1 ecfad\n1 d\n1 cfbdg\n1 cbfg\n1 geda\n1 agehfeb\n2 ebd\n2 gdcc\n2 fdab\n2 hf\n2 c\n1 acdhfhe\n2 ehcd\n1 cac\n2 dd\n2 babf\n2 behc\n1 abaa\n2 echb\n1 bcda\n1 dc\n2 ch\n1 bhahg\n1 c\n1 fg\n1 dffg\n2 ca\n1 abgccd\n2 echb\n1 ahh\n1 hbee\n2 haab\n2 gbf\n2 gga\n1 fhcbfg\n1 ccegacfc\n2 che\n2 bf\n1 hecab\n2 eh\n2 hahh\n2 dfa\n1 fbe\n2 g\n1 hecab\n1 gghdcb\n1 adfafge\n1 c\n1 gf\n1 fd\n2 fc\n2 dbad\n2 faea\n1 e\n1 feccdhde\n1 dedc\n1 def\n2 hhe\n1 hdhcc\n2 hh\n2 dc\n1 dgaag\n2 cgg\n1 cc\n2 a\n1 hbehb\n1 g\n2 gcf\n2 bd\n2 h\n1 ff\n1 ge\n1 haehadab\n1 haggh\n1 dg\n1 cab\n2 d\n2 hfgb\n1 caafe\n2 ch\n2 ha\n1 becdgfd\n1 a\n1 gfaae\n2 ccfa\n2 de\n2 gfg\n1 hdhaegah\n1 dhb\n2 ca\n2 ebgc\n1 hhcagaah\n2 eed\n2 fchb\n2 adec\n2 ffff\n1 gchcdhdg\n1 abffdgcc\n1 haedfgc\n1 gda\n1 ggcgffd\n2 c\n1 hbbfhhdf\n2 dcah\n1 bhca\n2 hgad\n1 e\n1 ddggcaa\n2 b\n1 dfdaa\n1 f\n2 ghh\n2 e\n2 hhah\n1 ecff\n1 hcace\n1 ffbe\n1 egeccc\n2 a\n2 c\n1 hdbhbheb\n2 acc\n2 hce\n2 h\n1 h\n1 decf\n2 acaf\n2 cbgg\n2 ab\n1 e\n1 ba\n2 cgbg\n2 dc\n2 ce\n1 dcaecdg\n2 fdhg\n2 db\n1 fgecgedc\n2 e\n1 bh\n2 b\n1 ab\n1 hfgh\n1 aebh\n2 g\n1 bfgfgf\n1 afgbahcc\n1 ffcdafh\n1 hgfbgec\n1 defeed\n1 gefbc\n2 aafa\n1 fca\n2 f\n2 ecf\n1 f\n1 gf\n1 hadcda\n1 fgebedfg\n1 eb\n2 gegc\n1 dgfaaae\n1 ge\n1 hcbbhf\n2 fhf\n2 bfh\n1 becdac\n1 hb\n1 heab\n2 bceg\n1 fhdbcdgf\n1 ffe\n1 fhch\n1 b\n1 deeeccc\n1 heagaah\n2 ed\n2 afd\n2 h\n1 cdacb\n1 dhdegggf\n1 dg\n2 bf\n1 efaeebab\n2 be\n1 dfbefgh\n2 g\n2 b\n1 ehaacfhf\n2 a\n1 gb\n1 fdb\n1 aa\n2 bh\n1 addgde\n1 gbc\n1 fhd\n2 hec\n1 fhb\n1 ef\n2 bd\n2 c\n2 ah\n2 f\n1 hhhbf\n2 db\n1 e\n1 ffhahcfd\n1 fg\n1 g\n2 e\n2 gec\n2 ab\n1 dcfffcde\n2 b\n2 cca\n1 gc\n1 agd\n1 ecedhgae\n1 hbgec\n1 a\n1 gegdba\n2 f\n2 d\n1 cbchecce\n1 eb\n2 f\n2 hfd\n1 ahdhgece\n2 d\n1 fdedd\n1 gdg\n2 edgc\n1 de\n1 hhbdb\n1 h\n1 hhaf\n1 hddcachg\n1 begcc\n2 e\n1 gbfabbef\n2 gc\n2 ecbh\n1 ghe\n2 ef\n2 a\n1 h\n1 dfbfga\n2 fe\n1 fga\n1 cggf\n2 d\n2 hf\n2 ada\n1 gghc\n2 g\n1 ahbfdc\n1 bbdhabb\n2 ba\n1 ahb\n2 egbh\n1 hgbahdcg\n2 eg\n2 f\n1 b\n2 cbcb\n1 b\n1 fdecf\n2 ah\n2 deh\n1 dg\n2 b\n1 gcdffa\n1 fefdaa\n2 fbdd\n1 chgceg\n1 dbdbed\n1 acgfbce\n2 c\n2 hdd\n1 f\n2 ebfh\n1 hgb\n2 b\n2 eff\n2 a\n2 eh\n2 dg\n2 gdfb\n2 ff\n1 ahhdacde\n2 gaf\n2 chdc\n1 hebdecch\n1 afhedg\n2 agb\n2 cgg\n1 aehbahhd\n1 gbg\n",
+      "expectedStdout": "3165 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：大规模极限测试",
+      "visibility": "hidden",
+      "stdin": "1200\n2 bj\n2 gffa\n2 hebf\n2 dfhc\n2 hi\n2 bfch\n2 h\n2 giif\n2 gdeh\n1 gijega\n1 dgiag\n1 ha\n1 bbg\n1 ejdgdja\n1 aje\n2 ifij\n2 jgif\n2 ahcj\n2 fcfa\n2 if\n1 ifefae\n1 jhbebea\n1 ccfjag\n1 cccg\n2 b\n1 ijiig\n2 d\n1 cih\n2 ceae\n2 f\n1 dgacf\n1 afgifbc\n2 dadi\n1 ffgjgdjc\n1 cijjjg\n1 adgdghg\n2 ci\n1 dh\n1 aj\n1 jfgffif\n2 hghg\n2 j\n2 hi\n1 ceacj\n1 hhg\n1 gggbge\n1 bagjaf\n1 ddjg\n2 hi\n2 ei\n1 bgchfebc\n1 ah\n1 ddefag\n2 ccb\n2 hdi\n1 bhedecbi\n1 ibbehg\n2 jg\n2 e\n2 gb\n2 cf\n1 df\n2 g\n2 f\n1 bgjjf\n1 fgcdiaf\n1 jdg\n1 jfhebcdd\n2 c\n2 h\n1 dj\n2 dhja\n1 ddfgefg\n2 j\n2 eh\n2 jdji\n2 ec\n1 cie\n1 eehibj\n2 ahf\n1 ad\n1 be\n2 c\n1 fcce\n2 dj\n1 eebfch\n2 b\n1 beieag\n1 ddeeg\n2 ijah\n2 gf\n1 jbgifj\n1 dfhiecj\n1 aeeaia\n2 dh\n1 gcg\n1 ba\n1 cefjda\n2 cb\n2 ab\n1 fhbgah\n2 diha\n2 iig\n2 idc\n2 g\n2 j\n2 egff\n2 fgcc\n1 he\n2 gh\n2 dde\n2 e\n1 adhhgd\n1 ihg\n2 gc\n2 dg\n2 fb\n2 bf\n2 hdgg\n1 gfcga\n2 icfa\n1 hjcidce\n2 hb\n2 ccc\n2 aj\n1 dgdg\n1 aie\n2 ib\n2 da\n1 ib\n1 jc\n2 jaeb\n2 cia\n2 cb\n2 edch\n2 i\n2 eheh\n1 daigg\n2 fgeh\n1 fjccbi\n2 fa\n2 eii\n2 bhfj\n1 gf\n1 hfigcfgd\n2 agd\n1 ddjbje\n2 cd\n2 hig\n1 gg\n2 i\n2 cbbc\n2 jj\n1 bf\n1 heejf\n1 fdhag\n1 bbhdc\n1 ahdgefbc\n2 eac\n1 efijdg\n1 ja\n2 ja\n1 adai\n2 dah\n1 ffbfg\n2 eec\n2 e\n2 h\n2 j\n1 ijd\n2 jdhd\n2 jjd\n1 fjaajd\n2 i\n2 figi\n1 dde\n2 ah\n2 fh\n2 jc\n2 if\n1 idgbjcdc\n1 fii\n1 jfcahjc\n1 efjccc\n2 cghh\n2 a\n1 igfedca\n1 eja\n2 h\n2 e\n1 hfjdbie\n1 fib\n1 hcccc\n2 iaha\n2 f\n1 dbbge\n1 aj\n2 jgif\n2 jb\n2 ci\n1 ihacgi\n1 febiaije\n1 dbiaaidb\n2 id\n1 hjdjd\n2 ijh\n1 ag\n1 fdbbddfg\n2 ahc\n2 bdd\n1 bcdbh\n1 dd\n1 bjh\n1 bacf\n2 agah\n2 cdd\n1 dcbdbjhe\n2 j\n1 bj\n1 djagcid\n1 agdjfb\n2 hde\n1 icajefe\n2 cah\n1 aebbjafg\n1 eebddc\n2 fii\n1 bajefbij\n2 abae\n1 gd\n2 f\n2 ghcf\n1 hea\n1 djbjfjhg\n2 bai\n2 h\n2 bbd\n2 ie\n1 jjbgd\n2 af\n2 h\n2 ae\n1 ajgfi\n1 hjgag\n1 ghe\n2 f\n1 bb\n1 ch\n2 ghbb\n1 beccfge\n2 ih\n1 egb\n2 hb\n2 bge\n1 gdigiafa\n2 ffhe\n2 bh\n2 e\n2 gaca\n2 ad\n1 hifbfcdh\n2 jd\n2 jgja\n1 bhbjcej\n2 c\n1 dcdb\n2 gif\n1 eeeh\n1 jbbfje\n2 igej\n1 fabech\n1 jcdd\n1 ajb\n1 fcefch\n1 cjihd\n2 d\n2 jd\n2 ib\n2 jhd\n1 igdfjajb\n1 ba\n1 gfgf\n2 gii\n1 hjij\n2 fbdj\n1 eccdbcf\n1 jc\n2 ii\n2 eh\n2 jijh\n2 hich\n2 ddb\n2 dc\n1 echhhghf\n2 gejh\n1 gg\n2 gha\n2 j\n1 cj\n2 gd\n1 hdd\n2 if\n1 fgecbci\n1 ifb\n1 jjijfhde\n2 abd\n1 ic\n2 bjd\n1 dfag\n2 i\n1 jgbciea\n1 jeahhjg\n2 hd\n2 h\n1 gejfei\n2 aj\n2 gj\n1 ba\n1 jjb\n1 ib\n2 ea\n1 ihiiee\n2 hae\n2 efgj\n1 bhaecb\n2 bbi\n1 eace\n1 ghaafdgc\n1 adbfjb\n1 ibaa\n1 jgea\n1 ihgiefgi\n1 jdh\n1 ccc\n1 icdcfi\n2 hga\n2 j\n2 e\n2 gbec\n2 bcih\n1 eacffgj\n1 ceia\n2 dc\n2 ie\n1 iegh\n1 bcdh\n1 hde\n1 hc\n1 ija\n1 eijfdfc\n1 cjdg\n2 f\n1 ceifc\n2 bjh\n1 bh\n2 hdh\n1 cbhghdg\n2 ebi\n2 hib\n2 bjfe\n2 e\n1 gdgai\n1 cb\n2 jfd\n1 cd\n2 i\n2 ddfe\n1 bghide\n1 jegjgcee\n2 hac\n2 fdb\n1 echbh\n1 jdi\n1 geeci\n1 gadeeh\n1 bcjiig\n1 gefcfbh\n1 hdjbihg\n1 jhbcci\n1 hadaajj\n2 g\n2 gcc\n1 gegjija\n1 aai\n1 heeefde\n1 dediigf\n2 ahe\n2 faib\n2 acfa\n1 cdf\n1 jbgjfe\n2 gej\n2 h\n1 aahjdfeg\n1 bg\n1 igidicg\n2 bejc\n2 jhab\n2 hb\n1 febcjh\n2 e\n2 ghe\n1 bhcegejh\n2 bjfg\n1 bjfa\n1 jje\n2 fcfg\n1 chiae\n1 gg\n2 d\n2 ibha\n1 cj\n1 dbfgebb\n2 fc\n1 jbeff\n1 jgjgea\n1 cj\n1 gcjefe\n1 cj\n2 cicf\n2 jiaf\n2 cdd\n2 gbji\n1 dfgg\n2 aci\n2 fhef\n2 gb\n1 aafaj\n1 decehgib\n1 ai\n2 ia\n1 hdibedhg\n1 edc\n2 bdhj\n1 ahga\n1 gii\n1 gc\n1 fibji\n1 fghfhhj\n2 g\n1 ggfgd\n1 bibb\n2 hjji\n1 afi\n2 b\n1 aecihjg\n2 je\n1 dgheg\n2 a\n2 adhe\n2 dhbg\n2 b\n2 bdge\n1 chcfgje\n1 acj\n2 e\n2 cfb\n1 abdef\n2 b\n2 j\n2 c\n1 dgfbhach\n2 hfi\n2 ej\n1 jafebfab\n2 fh\n2 bag\n1 iggdcaeb\n1 bdajf\n2 fd\n2 dgjb\n2 cfic\n2 agei\n2 a\n2 bgci\n2 eg\n2 jjdb\n1 ccfgf\n1 fe\n2 bhah\n1 adiajaa\n1 difg\n1 hfj\n1 fcihdhd\n1 igba\n1 gicii\n1 ehib\n1 ib\n2 d\n1 ig\n2 abj\n2 b\n1 ibf\n2 g\n1 icjjfdij\n2 aa\n1 bhbeid\n1 cahed\n2 j\n1 eab\n1 feg\n2 f\n1 gadbdgje\n1 ijdc\n1 gia\n2 cedg\n2 cdaa\n2 afja\n1 iifj\n1 acgajhjg\n1 ahcc\n1 iccddbbe\n2 ajjd\n1 dfcdbbc\n2 ad\n2 fj\n1 ce\n2 aaj\n1 gc\n2 ia\n1 dhcg\n1 jfajbef\n1 agjb\n2 h\n2 ji\n1 bgc\n2 cg\n1 gbigfd\n1 bbecga\n1 fjhd\n2 cch\n1 eed\n1 jffjcadj\n1 bfabicgf\n1 ehdfgd\n1 hhacehe\n1 gg\n2 eid\n2 beh\n1 iibifaj\n1 fhgfi\n1 bbcgag\n2 a\n1 ddd\n1 hi\n1 jiafcb\n2 hh\n2 ghj\n2 iahh\n1 jehbiai\n2 hdc\n2 abb\n1 idjjhd\n1 da\n1 eicdeie\n1 ibgdefif\n2 bi\n2 gi\n2 b\n2 a\n1 ajieji\n2 dcad\n2 jfe\n2 djja\n2 gjh\n1 ijjfab\n1 iah\n1 bf\n2 bf\n2 c\n1 abc\n2 jfbi\n1 ci\n1 fjeejcg\n1 agggajc\n1 ibeb\n2 gb\n1 ebgccefd\n1 dcihf\n2 be\n2 dh\n2 cdjg\n1 hicf\n1 aeafdbdg\n1 icjhbjia\n1 cc\n1 cjejci\n1 edbbchd\n1 jgiidddi\n2 h\n1 dfe\n2 jg\n2 edc\n1 fcejjb\n1 ba\n2 jj\n1 fhcgja\n2 hgf\n1 eh\n2 ha\n2 jf\n2 g\n2 eag\n1 ahihga\n2 gge\n2 gjb\n2 bgc\n1 cbagic\n2 bj\n1 gacjfgab\n1 ibghaicj\n1 ecc\n1 eei\n2 adif\n1 jbhhedb\n1 acf\n2 age\n1 jjagaf\n1 hef\n1 iefded\n1 fb\n1 hh\n2 bd\n1 cdfd\n1 adh\n1 adjea\n2 fhjf\n1 ibjgh\n1 eeiihd\n1 jeiig\n2 jjbf\n2 bbaj\n2 d\n2 cj\n2 ebd\n2 b\n2 gdjc\n1 gjb\n2 ac\n1 ic\n2 dfe\n2 aeij\n2 a\n1 bh\n2 dgc\n2 fc\n2 j\n2 cjij\n2 eifi\n1 jhjbaefb\n1 bh\n1 jga\n2 idb\n2 ea\n1 hge\n2 e\n2 j\n1 ah\n1 ib\n1 bha\n2 jh\n2 j\n2 fa\n1 jjee\n2 bfg\n2 a\n1 ccfea\n2 fc\n1 jjdebf\n1 ace\n2 bf\n2 g\n1 bcejcch\n1 ifccjeh\n1 fcefabh\n2 i\n2 bc\n1 hhdb\n2 a\n1 cd\n2 b\n2 f\n1 fhij\n1 fb\n2 aa\n2 ii\n2 ihgg\n1 dig\n2 jefi\n2 i\n1 ehiei\n1 jgabf\n2 fec\n1 bieghda\n1 ja\n2 ec\n1 cae\n2 cic\n1 bfdgjaf\n1 gdeibcgj\n2 je\n1 eaha\n2 fh\n1 giidbdh\n2 d\n1 fjceja\n2 h\n2 gehe\n2 ehcb\n2 c\n1 eaffihf\n1 iafheg\n1 cbdefd\n1 afc\n2 djej\n1 jbdhdfbc\n1 gcddef\n2 id\n2 be\n1 hffgcfgh\n2 dc\n1 aef\n1 jbacigbj\n2 ijg\n1 gbf\n1 ea\n1 iiga\n1 iefgd\n2 af\n2 je\n2 hh\n2 jgfd\n2 g\n2 h\n1 hfccaigb\n1 ah\n2 cefc\n2 bdgj\n2 b\n2 hga\n1 ffbiebd\n1 jccddc\n2 fc\n2 fice\n1 fbfj\n2 d\n1 bj\n2 gbae\n1 cbceb\n1 ddfaccgc\n2 bb\n2 fddc\n2 cj\n1 egfebhf\n1 jjacg\n2 i\n2 iccd\n1 chdc\n1 bhbeajd\n1 ded\n1 ah\n2 ba\n2 ejef\n1 ibdccc\n2 fda\n1 cgfjajij\n1 heigdfia\n2 hheb\n2 cc\n1 bed\n2 ege\n1 bic\n1 jecj\n2 j\n1 fg\n2 fbd\n1 gh\n1 bhejihga\n1 bdabcb\n2 ab\n1 jdhghhj\n2 fgae\n2 hedj\n1 dcdcbfad\n1 aeiicd\n2 ege\n1 gebde\n2 a\n1 jggijfi\n2 ecfe\n1 eadagg\n1 hjbfde\n1 egec\n2 jce\n1 fcbegh\n1 hijifgf\n2 dc\n2 edhd\n2 j\n1 heigahie\n1 jdi\n2 hbf\n2 ggc\n1 figjf\n1 iiedhcge\n2 cfd\n1 feeh\n2 eadi\n2 fd\n1 jgdj\n1 djdb\n2 edj\n1 iehf\n2 aej\n1 chcehb\n2 fjah\n2 fbai\n2 ai\n1 aah\n2 ch\n1 ghgjajfc\n1 gdjdgg\n1 hfd\n1 ja\n2 ig\n1 fcbfggg\n2 jabd\n1 abgihhej\n2 fehd\n2 b\n1 ibabj\n1 dc\n1 jedhb\n2 bh\n1 dadgjdfi\n1 ice\n2 jhf\n1 gh\n2 gdg\n1 dgfd\n1 gfdajba\n1 dbdji\n2 ciid\n1 bfjja\n1 hjjg\n1 ihh\n1 hfa\n1 caefhba\n2 eb\n2 gfii\n2 igfg\n2 cf\n2 a\n2 idb\n2 ibi\n1 gij\n1 eagbihi\n2 fcc\n2 egac\n2 def\n1 hfb\n2 gjg\n1 hbjf\n2 dffd\n2 cj\n2 aa\n1 bahiieic\n1 jihge\n1 ie\n1 jid\n1 jceh\n1 ejbdjich\n1 faefgi\n2 efja\n1 db\n2 hgh\n2 cafh\n2 id\n1 ad\n1 db\n2 c\n1 hdebcci\n1 fffdjide\n2 idfi\n1 ehghbj\n1 hjgh\n1 jcdfgjjd\n2 gbi\n1 aeeiaa\n1 hdfhfbgf\n2 cj\n1 fheeca\n1 bfaabfd\n1 eheagja\n2 d\n1 jech\n1 ibfdi\n2 ba\n2 f\n2 eh\n2 hci\n2 f\n1 ibb\n1 gc\n1 fhf\n1 dbaec\n1 hedej\n1 jfbi\n2 cdd\n2 h\n2 dbh\n1 ggddeid\n2 bea\n1 igfh\n2 bjbc\n1 ficebic\n1 iehhccg\n2 f\n1 ajebdb\n1 gjdbaef\n1 ag\n2 ec\n2 gj\n2 edf\n2 giea\n2 eb\n1 iia\n2 fcj\n2 ee\n1 ddab\n1 iaddgb\n2 a\n2 ah\n2 idhe\n1 ggdej\n1 hjc\n2 c\n1 gjeed\n1 aaigfhj\n1 ig\n2 egg\n2 bchb\n2 gh\n1 iabgg\n1 fbhfbgfh\n1 bhji\n1 efffd\n2 ge\n2 ibb\n1 gdcbceef\n1 iiicegea\n2 be\n2 bg\n1 geggffba\n2 hf\n1 gbhge\n2 bhda\n2 bed\n2 e\n2 dcgc\n1 fjjjbib\n2 i\n1 chifii\n1 jacjhgga\n2 g\n2 cgci\n1 jajeid\n2 djh\n1 ai\n2 bd\n1 gbje\n2 gda\n1 ehjbaj\n1 ahc\n2 efeb\n2 aea\n2 aag\n2 ji\n2 gjfc\n2 cahh\n1 gdae\n1 iaejdi\n2 d\n2 i\n1 iii\n1 diffgg\n2 dab\n2 hhgf\n1 dfgjjf\n1 haejigb\n1 ihhg\n1 jed\n2 h\n1 ecgcafai\n1 gafhhhfc\n1 igc\n2 ea\n1 cd\n1 ba\n2 hbed\n1 dec\n2 accf\n2 dd\n2 eeig\n1 jh\n1 efabiia\n1 bigjfe\n1 ecc\n1 jdfdcfc\n1 febdiae\n1 jddgjfhg\n2 gac\n2 dc\n2 cc\n1 ajbffa\n1 eggcd\n1 ijf\n2 f\n2 d\n1 fb\n1 jdgjg\n2 i\n2 a\n2 h\n2 bg\n2 ja\n2 ega\n2 hhc\n2 cd\n2 dce\n1 ecaba\n2 ggei\n2 ab\n2 dche\n2 fg\n2 h\n1 ef\n2 jcd\n1 chdgfjed\n2 fea\n1 gfcdih\n1 ffahih\n2 i\n1 cjfehgdd\n2 igeh\n1 babgd\n2 ejei\n1 ddjih\n2 dc\n1 dhfcabc\n2 jcb\n1 cddhb\n1 cjg\n2 hcje\n1 cgidg\n1 adfhejf\n2 ejfg\n1 hdd\n1 hhifcgg\n2 jj\n1 hgaef\n2 dcd\n1 dc\n1 ahafige\n1 jhdech\n1 idjijdie\n1 hhiaiabg\n2 ggh\n1 hbceahic\n1 fjceeiee\n1 dbec\n1 fidefdfg\n1 hhgdjihc\n2 iii\n2 dg\n1 caiid\n1 gha\n1 faechbh\n1 ghihbcgi\n1 fehaffd\n1 aegf\n2 fh\n1 ig\n2 gjc\n1 fge\n1 fbbeai\n2 ah\n1 cbbeaci\n1 ihh\n1 dbfc\n1 ijddid\n2 fbcd\n2 hj\n1 dfgjh\n2 c\n2 h\n2 g\n1 jcdeehh\n2 be\n1 jjai\n2 ahb\n1 bjbbcjdh\n1 gihj\n2 cfg\n1 bhh\n2 jcj\n1 jbhhadba\n1 iidhhha\n2 jdja\n2 dhjb\n1 caa\n1 dfbgeba\n2 c\n1 fg\n2 cbdj\n2 fejg\n1 dfd\n2 gf\n1 gihcgda\n2 jfgi\n1 je\n2 dddc\n2 j\n1 bhh\n2 ccb\n1 ihhcd\n2 cjie\n2 ahdb\n2 fff\n1 dfgg\n1 hecjacid\n1 beb\n2 g\n1 jfafjjhi\n2 d\n1 cdigfjfg\n2 gdac\n2 ia\n2 g\n1 cgegdbcg\n1 gdgc\n1 bgeijc\n1 aff\n1 iedcdd\n2 dghb\n2 d\n2 g\n2 aejb\n2 c\n2 f\n2 ijd\n1 agejci\n2 bc\n2 efb\n1 ajdjabag\n2 ih\n1 hjgb\n2 i\n2 dd\n1 bg\n1 aiii\n2 ead\n1 figgce\n2 fafj\n1 fagee\n1 daeabdf\n2 daeh\n2 dc\n1 ccja\n2 aifd\n2 jd\n1 de\n1 ahacj\n1 igifddjj\n1 jchgfi\n2 gdhf\n2 ebdc\n2 f\n1 cc\n1 fbi\n1 ibji\n2 gbeb\n1 fg\n2 f\n2 bgi\n1 id\n2 djde\n2 fhh\n1 jgbeiabg\n2 jge\n1 aeefiaa\n1 hghfbcj\n1 ed\n1 hcabachg\n2 h\n2 jj\n2 d\n2 e\n2 hh\n1 fah\n",
+      "expectedStdout": "4555 7\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

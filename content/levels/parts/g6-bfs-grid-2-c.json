@@ -1,0 +1,159 @@
+{
+  "slug": "g6-bfs-grid-2-c",
+  "parentSlug": "g6-bfs-grid-2",
+  "partNo": 3,
+  "title": "DFS 与记忆化拓展：带障碍格的 N 皇后",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个 `N × N` 的棋盘，`.` 表示可以放置皇后的空地，`#` 表示不能放置皇后的障碍格。障碍格**不会**阻挡皇后的攻击视线。\n\n请用回溯搜索（DFS）求出在棋盘上放置 `N` 个互不攻击的皇后的合法方案总数（任意两个皇后不能位于同一行、同一列或同一条对角线上）。\n\n## 输入格式\n\n第一行一个整数 `N`。\n\n接下来 `N` 行，每行一个长度为 `N` 的字符串（仅含 `.` 和 `#`）。\n\n## 输出格式\n\n输出一个整数，表示合法放置方案总数。\n\n## 数据范围\n\n`1 ≤ N ≤ 12`。\n\n## 样例说明\n\n样例 1：经典 4×4 空棋盘有 2 种放置方案。\n\n样例 2：1×1 空棋盘只有 1 种方案。\n\n样例 3：第 2 行全被封锁，无法放满 3 个皇后，方案数为 0。\n\n样例 4：4×4 棋盘 `(1,2)` 有障碍，排除了其中一种经典解，仅剩 1 种。\n",
+  "inputFormatMd": "第一行一个整数 `N`。\n\n接下来 `N` 行，每行一个长度为 `N` 的字符串（仅含 `.` 和 `#`）。",
+  "outputFormatMd": "输出一个整数，表示合法放置方案总数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint N;\nint bad[16];\nint ans = 0;\n\nvoid dfs(int r, int col, int d1, int d2) {\n    if (r == N) {\n        ++ans;\n        return;\n    }\n    int avail = ((1 << N) - 1) & ~(col | d1 | d2 | bad[r]);\n    while (avail) {\n        int bit = avail & -avail;\n        avail -= bit;\n        dfs(r + 1, col | bit, (d1 | bit) << 1, (d2 | bit) >> 1);\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    if (!(cin >> N)) return 0;\n    for (int i = 0; i < N; ++i) {\n        string s;\n        cin >> s;\n        bad[i] = 0;\n        for (int j = 0; j < N; ++j) {\n            if (s[j] == '#') bad[i] |= (1 << j);\n        }\n    }\n    dfs(0, 0, 0, 0);\n    cout << ans << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "按行递归放置皇后，每行恰好放 1 个，用位掩码 `col`、`d1`、`d2` 分别记录列、左斜线、右斜线占用情况。"
+    },
+    {
+      "level": 2,
+      "contentMd": "预处理每行障碍掩码 `bad[r]`，该行合法候选位为 `((1<<N)-1) & ~(col | d1 | d2 | bad[r])`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "每次用 `bit = avail & -avail` 取出最低位合法位置进行递归，无需循环枚举整行。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：4x4 经典无障碍",
+      "visibility": "sample",
+      "stdin": "4\n....\n....\n....\n....\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：1x1 单格可放",
+      "visibility": "sample",
+      "stdin": "1\n.\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：某行全障碍无解",
+      "visibility": "sample",
+      "stdin": "3\n...\n###\n...\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：4x4 禁掉一解",
+      "visibility": "sample",
+      "stdin": "4\n.#..\n....\n....\n....\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：1x1 单格障碍",
+      "visibility": "hidden",
+      "stdin": "1\n#\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：5x5 空棋盘",
+      "visibility": "hidden",
+      "stdin": "5\n.....\n.....\n.....\n.....\n.....\n",
+      "expectedStdout": "10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：6x6 少量障碍",
+      "visibility": "hidden",
+      "stdin": "6\n.#...#\n......\n.....#\n......\n......\n......\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：6x6 空棋盘",
+      "visibility": "hidden",
+      "stdin": "6\n......\n......\n......\n......\n......\n......\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：7x7 障碍分布",
+      "visibility": "hidden",
+      "stdin": "7\n....#..\n#......\n.......\n....#..\n...#...\n......#\n.......\n",
+      "expectedStdout": "21\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：8x8 经典无障碍",
+      "visibility": "hidden",
+      "stdin": "8\n........\n........\n........\n........\n........\n........\n........\n........\n",
+      "expectedStdout": "92\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：8x8 棋盘带障",
+      "visibility": "hidden",
+      "stdin": "8\n........\n........\n........\n#...#...\n..#.....\n.##...#.\n.....#..\n......#.\n",
+      "expectedStdout": "30\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：9x9 带障棋盘",
+      "visibility": "hidden",
+      "stdin": "9\n.#...#.#.\n.......#.\n#....#...\n.........\n##....#.#\n.........\n.........\n.........\n.........\n",
+      "expectedStdout": "83\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：10x10 无障碍",
+      "visibility": "hidden",
+      "stdin": "10\n..........\n..........\n..........\n..........\n..........\n..........\n..........\n..........\n..........\n..........\n",
+      "expectedStdout": "724\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：10x10 障碍较密",
+      "visibility": "hidden",
+      "stdin": "10\n.#.#....##\n..........\n.#.......#\n......#..#\n........#.\n..#..#.#..\n........#.\n...#...#..\n.#.....#..\n..#.......\n",
+      "expectedStdout": "96\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：11x11 带障棋盘",
+      "visibility": "hidden",
+      "stdin": "11\n..........#\n....#......\n.#....#....\n.......#...\n.......#...\n......#....\n..#........\n.........#.\n....##.....\n.......##..\n..#........\n",
+      "expectedStdout": "786\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：12x12 大棋盘压测",
+      "visibility": "hidden",
+      "stdin": "12\n...........#\n.#...#......\n....###.....\n.......#.#..\n...........#\n..#......#..\n............\n.........#..\n.#..........\n..........#.\n............\n..##........\n",
+      "expectedStdout": "3398\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

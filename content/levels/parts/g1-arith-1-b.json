@@ -1,0 +1,143 @@
+{
+  "slug": "g1-arith-1-b",
+  "parentSlug": "g1-arith-1",
+  "partNo": 2,
+  "title": "温度与单位换算：秒数转时分秒",
+  "difficulty": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n体育老师记录了长跑测试的总秒数 `s`，想将其改写为“小时 分钟 秒”的形式。\n\n请读入一个非负整数 `s`，将其换算为 `h` 小时 `m` 分钟 `r` 秒，其中 `0 ≤ m < 60` 且 `0 ≤ r < 60`。\n\n## 输入格式\n\n一行一个非负整数 `s`。\n\n## 输出格式\n\n一行三个整数 `h m r`，用单个空格隔开。\n\n## 数据范围\n\n`0 ≤ s ≤ 10^9`。\n\n## 样例说明\n\n样例 1：3661 秒 = 1 小时 1 分钟 1 秒，输出 1 1 1。\n\n样例 2：59 秒不足 1 分钟，输出 0 0 59。\n\n样例 3：86400 秒恰好是 24 小时整，输出 24 0 0。\n",
+  "inputFormatMd": "一行一个非负整数 `s`。",
+  "outputFormatMd": "一行三个整数 `h m r`，用单个空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long s;\n    cin >> s;\n    long long h = s / 3600;\n    long long m = (s % 3600) / 60;\n    long long r = s % 60;\n    cout << h << ' ' << m << ' ' << r << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "1 小时等于 3600 秒，1 分钟等于 60 秒。"
+    },
+    {
+      "level": 2,
+      "contentMd": "先求小时 `s / 3600`，再对余数 `s % 3600` 求分钟和秒。"
+    },
+    {
+      "level": 3,
+      "contentMd": "注意 `s` 最大可达 `10^9`，使用 `long long` 更稳妥。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：一小时一分一秒",
+      "visibility": "sample",
+      "stdin": "3661\n",
+      "expectedStdout": "1 1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：不足一分钟",
+      "visibility": "sample",
+      "stdin": "59\n",
+      "expectedStdout": "0 0 59\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：恰好一天",
+      "visibility": "sample",
+      "stdin": "86400\n",
+      "expectedStdout": "24 0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：零秒边界",
+      "visibility": "hidden",
+      "stdin": "0\n",
+      "expectedStdout": "0 0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：一秒",
+      "visibility": "hidden",
+      "stdin": "1\n",
+      "expectedStdout": "0 0 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：整一分钟",
+      "visibility": "hidden",
+      "stdin": "60\n",
+      "expectedStdout": "0 1 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：一小时减一秒",
+      "visibility": "hidden",
+      "stdin": "3599\n",
+      "expectedStdout": "0 59 59\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：整一小时",
+      "visibility": "hidden",
+      "stdin": "3600\n",
+      "expectedStdout": "1 0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机半小时内",
+      "visibility": "hidden",
+      "stdin": "644\n",
+      "expectedStdout": "0 10 44\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机一天内",
+      "visibility": "hidden",
+      "stdin": "70442\n",
+      "expectedStdout": "19 34 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：多日随机秒数",
+      "visibility": "hidden",
+      "stdin": "1042213\n",
+      "expectedStdout": "289 30 13\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：千万级秒数",
+      "visibility": "hidden",
+      "stdin": "61286957\n",
+      "expectedStdout": "17024 9 17\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：接近上界",
+      "visibility": "hidden",
+      "stdin": "999999999\n",
+      "expectedStdout": "277777 46 39\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：上界压力值",
+      "visibility": "hidden",
+      "stdin": "1000000000\n",
+      "expectedStdout": "277777 46 40\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

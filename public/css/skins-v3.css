@@ -1,0 +1,2071 @@
+@charset "utf-8";
+/* ============================================================================
+ * skins-v3.css —— 20 套「全方位」皮肤（生成文件，改数据请改 skins-v3.json 后重跑
+ * scripts/build-skins-v3.js）
+ *
+ * 每套皮肤同时改：色板 / 代码区 / 背景纹理（带 mask 分区，正文列挖空）/
+ * 氛围强度 / 圆角与超椭圆指数 / 阴影体系 / 纹理层的缓慢漂移动效。
+ *
+ * 关键：本文件必须在 cyber.css 之后引入 —— 纹理规则用 [data-theme] 提权重，
+ * 靠「后定义胜出」覆盖原来的网格扫描线层，否则新纹理不会生效。
+ * ============================================================================ */
+
+/* 纹理层的漂移：极慢，肉眼几乎察觉不到，但页面"活着" */
+@keyframes skin-drift-d {
+  from { background-position: 0% 0%; }
+  to { background-position: 7% 4%; }
+}
+@keyframes skin-drift-l {
+  from { background-position: 0% 0%; }
+  to { background-position: -6% 3%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin][data-theme] body::before,
+  html[data-skin][data-theme] body::after { animation: none !important; }
+}
+/* 性能档位：lite / static 下关掉纹理动效，只留静帧 */
+html[data-perf="lite"][data-skin][data-theme] body::before,
+html[data-perf="static"][data-skin][data-theme] body::before { animation: none !important; }
+
+/* 玻璃部件统一跟皮肤走：顶栏 / 卡片 / 面板 / Dock 原本是硬编码白玻璃，
+   深色皮肤下会与底色脱节——这里改用皮肤 token，浅色皮肤不受影响（值仍是白）。 */
+html[data-skin][data-theme] .topbar::before,
+html[data-skin][data-theme] .gdk::before {
+  background: var(--glass-bg);
+  border-color: var(--glass-border);
+  box-shadow: var(--glass-shadow), var(--glass-hi);
+}
+html[data-skin][data-theme] .kb-card,
+html[data-skin][data-theme] .gb-card,
+html[data-skin][data-theme] .lv-card,
+html[data-skin][data-theme] .card,
+html[data-skin][data-theme] .map-node,
+html[data-skin][data-theme] .toast,
+html[data-skin][data-theme] .gdk-more,
+html[data-skin][data-theme] .panel-head {
+  background: var(--panel-2, var(--panel));
+  border-color: var(--line);
+  color: var(--ink);
+}
+html[data-skin][data-theme] .kb-card:hover,
+html[data-skin][data-theme] .lv-card:hover,
+html[data-skin][data-theme] .card:hover {
+  border-color: var(--accent);
+}
+
+/* 代码区：浅色皮肤也必须深底浅字，可读性优先 */
+html[data-skin] .cm-s-cppquest .CodeMirror-line,
+html[data-skin] .CodeMirror,
+html[data-skin] .ce-pane,
+html[data-skin] pre,
+html[data-skin] code {
+  color: var(--code-ink, inherit);
+}
+
+/* 桌面 Desktop · 桌面 · light —— 不是换色板，是整套仿真——控件形态、弹簧动画、毛玻璃与阴影层次、字体与曲线都按桌面系统来；并作为全站默认皮肤。 */
+html[data-skin="sk-desktop"][data-theme]{
+  --bg: #e8e8ed;
+  --bg-2: #f5f5f7;
+  --panel: #ffffff;
+  --panel-2: #f3f3f6;
+  --line: #d2d2d7;
+  --ink: #1d1d1f;
+  --ink-2: #515154;
+  --ink-3: #86868b;
+  --code-bg: #f5f5f7;
+  --code-ink: #e8eef6;
+  --sk-a1: #0a84ff;
+  --sk-a2: #30d158;
+  --sk-a3: #ff9f0a;
+  --fx-grid: 0;
+  --fx-scan: 0;
+  --fx-vignette: 0;
+}
+/* 深色主题 → macOS 深色外观 */
+html[data-skin="sk-desktop"][data-theme="dark"]{
+  --bg: #1c1c1e;
+  --bg-2: #242426;
+  --panel: #2a2a2c;
+  --panel-2: #3a3a3c;
+  --line: #48484a;
+  --ink: #f5f5f7;
+  --ink-2: #a1a1a6;
+  --ink-3: #6e6e73;
+  --code-bg: #1c1c1e;
+  --code-ink: #f5f5f7;
+  --sk-a1: #0a84ff;
+  --sk-a2: #30d158;
+  --sk-a3: #ff9f0a;
+  --fx-grid: 0;
+  --fx-scan: 0;
+  --fx-vignette: 0;
+}
+/* 族 E · macOS 原生：细描边、顶部内高光、无装饰阴影、蓝色焦点光环 */
+html[data-skin="sk-desktop"][data-theme]{
+  /* macOS 桌面尺度的圆角（十问第 2 条）：窗口 12 / 面板 10 / 按钮 7 / 输入 5 / 徽章 4。
+     只在这套皮肤里覆盖，其它 20 套仍用 tokens.css 的 iOS 26 大圆角 */
+  --r-xs: 4px; --r-sm: 5px; --r-md: 7px; --r-lg: 10px; --r-soft: 11px; --r-xl: 12px; --r-2xl: 16px;
+}
+/* macOS 排版（八维度第 ⑥ 条）：正文行高 1.6 */
+html[data-skin="sk-desktop"][data-theme] body { line-height: 1.6; }
+html[data-skin="sk-desktop"][data-theme] .btn,
+html[data-skin="sk-desktop"][data-theme] button.btn,
+html[data-skin="sk-desktop"][data-theme] .btn-primary {
+  border-radius: var(--r-md);
+  border-width: 1px;
+  border-color: rgba(210,210,215,0.95);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 1px 2px rgba(0,0,0,.06);
+}
+html[data-skin="sk-desktop"][data-theme] .kb-card,
+html[data-skin="sk-desktop"][data-theme] .lv-card,
+html[data-skin="sk-desktop"][data-theme] .card,
+html[data-skin="sk-desktop"][data-theme] .panel {
+  border-radius: var(--r-lg);
+  border-width: 1px;
+  border-color: rgba(210,210,215,0.9);
+  box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px -14px rgba(0,0,0,.22);
+}
+html[data-skin="sk-desktop"][data-theme] h1,
+html[data-skin="sk-desktop"][data-theme] h2 { letter-spacing: 0; font-weight: 650; }
+html[data-skin="sk-desktop"][data-theme] .topbar { border-bottom: 1px solid rgba(210,210,215,0.9); box-shadow: none; }
+html[data-skin="sk-desktop"][data-theme] .kb-card:hover,
+html[data-skin="sk-desktop"][data-theme] .card:hover {
+  /* 悬停统一为高光扫过：不上浮，只把边框提亮到系统蓝 */
+  transform: none;
+  border-color: rgba(10,132,255,0.55);
+}
+html[data-skin="sk-desktop"][data-theme] .bar,
+html[data-skin="sk-desktop"][data-theme] .progress { height: 8px; border-radius: var(--r-full); background: rgba(29,29,31,0.12); }
+html[data-skin="sk-desktop"][data-theme] .bar > i,
+html[data-skin="sk-desktop"][data-theme] .progress > i { border-radius: var(--r-full); background: #0a84ff; }
+html[data-skin="sk-desktop"][data-theme] ::selection { background: rgba(10,132,255,0.22); color: #1d1d1f; }
+html[data-skin="sk-desktop"][data-theme] :focus-visible { outline: 3px solid rgba(10,132,255,0.45); outline-offset: 1px; }
+html[data-skin="sk-desktop"][data-theme] ::-webkit-scrollbar { width: 11px; height: 11px; }
+html[data-skin="sk-desktop"][data-theme] ::-webkit-scrollbar-thumb {
+  background: rgba(29,29,31,0.28); border-radius: var(--r-full); border: 3px solid transparent; background-clip: padding-box;
+}
+html[data-skin="sk-desktop"][data-theme] ::-webkit-scrollbar-track { background: transparent; }
+/* 氛围元素：桌面 —— 关键词必须看得见 */
+html[data-skin="sk-desktop"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .80;
+  background-image: radial-gradient(circle, rgba(255,255,255,.10) 0 1.2px, transparent 2px);
+  background-size: 48px 48px;
+  background-position: 0 0;
+  background-repeat: repeat;
+  animation: sk-amb-desktop 60s linear infinite;
+}
+@keyframes sk-amb-desktop{
+  from { background-position: 0 0; }
+  to { background-position: 0 -200px; }
+}
+
+/* 龙宫回响 · 深海龙宫 · dark —— 旧 abyss 只换蓝紫霓虹；这套把投影从硬位移改成水下内发光、描边改双层鳞片、按钮 hover 是鳞片依次点亮。 */
+html[data-skin="sk-abyss-palace"][data-theme]{
+  --bg: #04121a;
+  --bg-2: #061a24;
+  --panel: #072029;
+  --panel-2: #0a2a35;
+  --line: #124a55;
+  --ink: #e6fbff;
+  --ink-2: #9ed7e2;
+  --ink-3: #6b9fa9;
+  --code-bg: #031017;
+  --code-ink: #e6fbff;
+  --sk-a1: #3ef2d0;
+  --sk-a2: #ff8a5c;
+  --sk-a3: #b8a6ff;
+  --sh: 0 6px 0 rgba(3,16,23,.95), 0 18px 42px -12px rgba(0,70,80,.7);
+  --sh-sm: 0 3px 0 rgba(3,16,23,.95);
+  --fx-grid: 0.05;
+  --fx-scan: 0.09;
+  --fx-vignette: 0.72;
+  --glass-bg: linear-gradient(180deg, rgba(10,42,53,0.66), rgba(7,32,41,0.52));
+  --glass-bg-2: rgba(10,42,53,0.74);
+  --glass-border: rgba(62,242,208,0.2);
+  --glass-shadow: 0 14px 40px rgba(0,0,0,.52), 0 3px 10px rgba(0,0,0,.34);
+  --glass-hi: inset 0 1.5px .5px rgba(62,242,208,0.22), inset 1px 0 0 rgba(255,255,255,.05), inset -1px 0 0 rgba(0,0,0,.20), inset 0 -.5px 0 rgba(0,0,0,.30);
+}
+/* 顶层容器自身是不透明的白，会盖住 ::before 的皮肤玻璃——交还给伪元素 */
+html[data-skin="sk-abyss-palace"][data-theme] .topbar,
+html[data-skin="sk-abyss-palace"][data-theme] .gdk { background: transparent; }
+html[data-skin="sk-abyss-palace"][data-theme] .topbar .icon-btn,
+html[data-skin="sk-abyss-palace"][data-theme] .topbar .tool-btn {
+  background: rgba(10,42,53,0.55);
+  border-color: rgba(18,74,85,0.7);
+  color: #9ed7e2;
+}
+html[data-skin="sk-abyss-palace"][data-theme] .topbar .brand { color: #e6fbff; }
+/* 族 A · 柔光流体：按钮成胶囊、玻璃内发光、标题疏排 */
+html[data-skin="sk-abyss-palace"][data-theme] .btn,
+html[data-skin="sk-abyss-palace"][data-theme] button.btn,
+html[data-skin="sk-abyss-palace"][data-theme] .btn-primary {
+  /* 按钮跟全站一套圆角（12px）；胶囊只留给进度条这类本来就是半圆的部件 */
+  border-radius: var(--r-md);
+  border-width: 1px;
+  border-color: rgba(62,242,208,0.42);
+  box-shadow: inset 0 1px 0 rgba(62,242,208,0.28), 0 8px 22px -10px rgba(62,242,208,0.55);
+}
+html[data-skin="sk-abyss-palace"][data-theme] .kb-card,
+html[data-skin="sk-abyss-palace"][data-theme] .lv-card,
+html[data-skin="sk-abyss-palace"][data-theme] .card {
+  border-radius: var(--r-lg);
+  corner-shape: var(--sq-card, superellipse(var(--curve-k, 1.77))); /* 跟全站一套曲线指数 */
+  box-shadow: inset 0 0 30px rgba(62,242,208,0.1), 0 16px 40px -22px #000;
+}
+html[data-skin="sk-abyss-palace"][data-theme] h1,
+html[data-skin="sk-abyss-palace"][data-theme] h2,
+html[data-skin="sk-abyss-palace"][data-theme] .kb-title { letter-spacing: .04em; font-weight: 650; }
+html[data-skin="sk-abyss-palace"][data-theme] .topbar { border-bottom: 1px solid rgba(62,242,208,0.18); }
+html[data-skin="sk-abyss-palace"][data-theme] .kb-card:hover,
+html[data-skin="sk-abyss-palace"][data-theme] .card:hover {
+  /* 悬停反馈统一为「高光扫过」（desktop-material.css 负责），不再上浮、不加投影；
+     这里只把边框提亮到皮肤强调色，让悬停能被看见又不破坏玻璃的平整。 */
+  transform: none;
+  border-color: rgba(62,242,208,0.55);
+}
+html[data-skin="sk-abyss-palace"][data-theme] .bar > i,
+html[data-skin="sk-abyss-palace"][data-theme] .progress > i { border-radius: 999px; }
+html[data-skin="sk-abyss-palace"][data-theme] ::selection { background: rgba(62,242,208,0.34); color: #e6fbff; }
+html[data-skin="sk-abyss-palace"][data-theme] :focus-visible { outline: 2px solid rgba(62,242,208,0.75); outline-offset: 2px; }
+html[data-skin="sk-abyss-palace"][data-theme] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-skin="sk-abyss-palace"][data-theme] ::-webkit-scrollbar-thumb {
+  background: rgba(62,242,208,0.32); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box;
+}
+html[data-skin="sk-abyss-palace"][data-theme] ::-webkit-scrollbar-track { background: transparent; }
+/* 氛围元素：深海龙宫 —— 关键词必须看得见 */
+html[data-skin="sk-abyss-palace"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .95;
+  background-image: repeating-radial-gradient(circle at 30% 20%, rgba(62,242,208,.055) 0 6px, transparent 6px 26px),
+    radial-gradient(circle, rgba(190,245,255,.13) 0 1.5px, transparent 2.2px),
+    radial-gradient(120% 70% at 50% 108%, rgba(40,180,200,.10), transparent 62%);
+  background-size: 320px 240px, 28px 52px, auto;
+  background-position: 0 0, 0 0, 50% 100%;
+  background-repeat: repeat;
+  animation: sk-amb-abyss-palace 46s linear infinite;
+}
+@keyframes sk-amb-abyss-palace{
+  from { background-position: 0 0, 0 0, 50% 100%; }
+  to { background-position: 90px -60px, 0 -520px, 50% 100%; }
+}
+html[data-skin="sk-abyss-palace"][data-theme] body::before{
+  background-image: radial-gradient(120% 80% at 18% -8%, rgba(62,242,208,.14), transparent 58%), radial-gradient(90% 60% at 82% 108%, rgba(184,166,255,.12), transparent 62%), repeating-radial-gradient(circle at 26% 14%, rgba(140,255,235,.05) 0 2px, transparent 2px 9px), repeating-linear-gradient(96deg, transparent 0 38px, rgba(62,242,208,.045) 38px 40px);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(90deg,#000 0 5vw, transparent 14vw 86vw, #000 95vw);
+  mask-image: linear-gradient(90deg,#000 0 5vw, transparent 14vw 86vw, #000 95vw);
+  animation: skin-drift-d 96s ease-in-out infinite alternate;
+}
+
+/* 洞窟飞天 · 敦煌洞窟 · dark —— 旧 sand/bronze 只是土黄配色；这套是「拱形洞窟」形制——面板上方两角大圆、下方方角，投影是砂壁硬阴影加金粉描边。 */
+html[data-skin="sk-dunhuang"][data-theme]{
+  --bg: #1a0f0b;
+  --bg-2: #241410;
+  --panel: #2b1913;
+  --panel-2: #3a221a;
+  --line: #5e3a26;
+  --ink: #f6e9d8;
+  --ink-2: #cfae8e;
+  --ink-3: #a3856b;
+  --code-bg: #170d09;
+  --code-ink: #f6e9d8;
+  --sk-a1: #e8b04b;
+  --sk-a2: #2f8f7a;
+  --sk-a3: #c65a3c;
+  --sh: 0 5px 0 rgba(12,7,4,.9), 0 0 0 1px rgba(232,176,75,.18), 0 22px 50px -18px rgba(0,0,0,.8);
+  --sh-sm: 0 3px 0 rgba(12,7,4,.9);
+  --fx-grid: 0.03;
+  --fx-scan: 0.02;
+  --fx-vignette: 0.78;
+  --glass-bg: linear-gradient(180deg, rgba(58,34,26,0.66), rgba(43,25,19,0.52));
+  --glass-bg-2: rgba(58,34,26,0.74);
+  --glass-border: rgba(232,176,75,0.2);
+  --glass-shadow: 0 14px 40px rgba(0,0,0,.52), 0 3px 10px rgba(0,0,0,.34);
+  --glass-hi: inset 0 1.5px .5px rgba(232,176,75,0.22), inset 1px 0 0 rgba(255,255,255,.05), inset -1px 0 0 rgba(0,0,0,.20), inset 0 -.5px 0 rgba(0,0,0,.30);
+}
+/* 顶层容器自身是不透明的白，会盖住 ::before 的皮肤玻璃——交还给伪元素 */
+html[data-skin="sk-dunhuang"][data-theme] .topbar,
+html[data-skin="sk-dunhuang"][data-theme] .gdk { background: transparent; }
+html[data-skin="sk-dunhuang"][data-theme] .topbar .icon-btn,
+html[data-skin="sk-dunhuang"][data-theme] .topbar .tool-btn {
+  background: rgba(58,34,26,0.55);
+  border-color: rgba(94,58,38,0.7);
+  color: #cfae8e;
+}
+html[data-skin="sk-dunhuang"][data-theme] .topbar .brand { color: #f6e9d8; }
+/* 族 C · 古典纸感：双线裱框、标题疏排带装饰线、卡片留白与印色 */
+html[data-skin="sk-dunhuang"][data-theme] .btn,
+html[data-skin="sk-dunhuang"][data-theme] button.btn {
+  border-radius: var(--r-md);
+  border-width: 1px;
+  box-shadow: inset 0 0 0 3px #1a0f0b, inset 0 0 0 4px rgba(94,58,38,0.9);
+  padding-inline: 1.1em;
+}
+html[data-skin="sk-dunhuang"][data-theme] .kb-card,
+html[data-skin="sk-dunhuang"][data-theme] .lv-card,
+html[data-skin="sk-dunhuang"][data-theme] .card,
+html[data-skin="sk-dunhuang"][data-theme] .panel {
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 3px #1a0f0b, inset 0 0 0 4px rgba(94,58,38,0.85), 0 2px 6px rgba(246,233,216,0.1);
+}
+html[data-skin="sk-dunhuang"][data-theme] h1,
+html[data-skin="sk-dunhuang"][data-theme] h2 { letter-spacing: .16em; font-weight: 600; }
+html[data-skin="sk-dunhuang"][data-theme] h2::after {
+  content: ""; display: block; width: 42px; height: 2px; margin-top: .42em;
+  background: #e8b04b; opacity: .85;
+}
+html[data-skin="sk-dunhuang"][data-theme] .kb-card::after {
+  content: ""; position: absolute; right: 8px; top: 8px; width: 12px; height: 12px;
+  background: rgba(232,176,75,0.75); border-radius: 2px; opacity: .55;
+}
+html[data-skin="sk-dunhuang"][data-theme] .kb-card { position: relative; }
+html[data-skin="sk-dunhuang"][data-theme] .topbar { border-bottom: 1px solid rgba(94,58,38,0.8); box-shadow: 0 1px 0 rgba(94,58,38,0.35); }
+html[data-skin="sk-dunhuang"][data-theme] .kb-card:hover,
+html[data-skin="sk-dunhuang"][data-theme] .card:hover { transform: none; border-color: rgba(232,176,75,0.6); }
+html[data-skin="sk-dunhuang"][data-theme] ::selection { background: rgba(232,176,75,0.3); color: #f6e9d8; }
+html[data-skin="sk-dunhuang"][data-theme] :focus-visible { outline: 1px dashed #e8b04b; outline-offset: 3px; }
+html[data-skin="sk-dunhuang"][data-theme] ::-webkit-scrollbar { width: 9px; }
+html[data-skin="sk-dunhuang"][data-theme] ::-webkit-scrollbar-thumb { background: rgba(94,58,38,0.85); border-radius: 0; }
+/* 氛围元素：敦煌洞窟 —— 关键词必须看得见 */
+html[data-skin="sk-dunhuang"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .95;
+  background-image: repeating-conic-gradient(from 45deg at 0% 0%, rgba(232,176,75,.055) 0 4deg, transparent 4deg 16deg),
+    radial-gradient(circle, rgba(255,214,140,.13) 0 1.4px, transparent 2.1px),
+    radial-gradient(90% 60% at 50% -10%, rgba(198,90,60,.10), transparent 65%);
+  background-size: 260px 260px, 34px 46px, auto;
+  background-position: 0 0, 0 0, 50% 0;
+  background-repeat: repeat;
+  animation: sk-amb-dunhuang 52s linear infinite;
+}
+@keyframes sk-amb-dunhuang{
+  from { background-position: 0 0, 0 0, 50% 0; }
+  to { background-position: 0 0, 12px -420px, 50% 0; }
+}
+html[data-skin="sk-dunhuang"][data-theme] body::before{
+  background-image: repeating-conic-gradient(from 0deg at 50% -6%, rgba(232,176,75,.10) 0 5deg, transparent 5deg 11deg), radial-gradient(rgba(255,230,190,.05) .8px, transparent 1px), linear-gradient(180deg, rgba(198,90,60,.12), transparent 46%);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(90deg,#000 0 6vw, transparent 16vw 84vw, #000 94vw);
+  mask-image: linear-gradient(90deg,#000 0 6vw, transparent 16vw 84vw, #000 94vw);
+  animation: skin-drift-d 96s ease-in-out infinite alternate;
+}
+
+/* 极光帷幕 · 北境极光 · dark —— 旧 aurora 只是青紫渐变底；这套的「氛围层」是可升降的地平线——视口下方 22% 是雪原，滚动时地平线跟着上下移动。 */
+html[data-skin="sk-aurora-veil"][data-theme]{
+  --bg: #050b12;
+  --bg-2: #07131c;
+  --panel: #0a1a24;
+  --panel-2: #0d2430;
+  --line: #17414f;
+  --ink: #e8fbf6;
+  --ink-2: #9fd3cf;
+  --ink-3: #6a9a9e;
+  --code-bg: #04090e;
+  --code-ink: #e8fbf6;
+  --sk-a1: #4dffc3;
+  --sk-a2: #9b6bff;
+  --sk-a3: #7ee3ff;
+  --sh: 0 0 0 1px rgba(77,255,195,.10), 0 20px 50px -16px rgba(0,255,190,.14), 0 10px 30px rgba(0,0,0,.55);
+  --sh-sm: 0 0 0 1px rgba(77,255,195,.08), 0 8px 20px rgba(0,0,0,.45);
+  --fx-grid: 0.02;
+  --fx-scan: 0;
+  --fx-vignette: 0.62;
+  --glass-bg: linear-gradient(180deg, rgba(13,36,48,0.66), rgba(10,26,36,0.52));
+  --glass-bg-2: rgba(13,36,48,0.74);
+  --glass-border: rgba(77,255,195,0.2);
+  --glass-shadow: 0 14px 40px rgba(0,0,0,.52), 0 3px 10px rgba(0,0,0,.34);
+  --glass-hi: inset 0 1.5px .5px rgba(77,255,195,0.22), inset 1px 0 0 rgba(255,255,255,.05), inset -1px 0 0 rgba(0,0,0,.20), inset 0 -.5px 0 rgba(0,0,0,.30);
+}
+/* 顶层容器自身是不透明的白，会盖住 ::before 的皮肤玻璃——交还给伪元素 */
+html[data-skin="sk-aurora-veil"][data-theme] .topbar,
+html[data-skin="sk-aurora-veil"][data-theme] .gdk { background: transparent; }
+html[data-skin="sk-aurora-veil"][data-theme] .topbar .icon-btn,
+html[data-skin="sk-aurora-veil"][data-theme] .topbar .tool-btn {
+  background: rgba(13,36,48,0.55);
+  border-color: rgba(23,65,79,0.7);
+  color: #9fd3cf;
+}
+html[data-skin="sk-aurora-veil"][data-theme] .topbar .brand { color: #e8fbf6; }
+/* 族 A · 柔光流体：按钮成胶囊、玻璃内发光、标题疏排 */
+html[data-skin="sk-aurora-veil"][data-theme] .btn,
+html[data-skin="sk-aurora-veil"][data-theme] button.btn,
+html[data-skin="sk-aurora-veil"][data-theme] .btn-primary {
+  /* 按钮跟全站一套圆角（12px）；胶囊只留给进度条这类本来就是半圆的部件 */
+  border-radius: var(--r-md);
+  border-width: 1px;
+  border-color: rgba(77,255,195,0.42);
+  box-shadow: inset 0 1px 0 rgba(77,255,195,0.28), 0 8px 22px -10px rgba(77,255,195,0.55);
+}
+html[data-skin="sk-aurora-veil"][data-theme] .kb-card,
+html[data-skin="sk-aurora-veil"][data-theme] .lv-card,
+html[data-skin="sk-aurora-veil"][data-theme] .card {
+  border-radius: var(--r-lg);
+  corner-shape: var(--sq-card, superellipse(var(--curve-k, 1.77))); /* 跟全站一套曲线指数 */
+  box-shadow: inset 0 0 30px rgba(77,255,195,0.1), 0 16px 40px -22px #000;
+}
+html[data-skin="sk-aurora-veil"][data-theme] h1,
+html[data-skin="sk-aurora-veil"][data-theme] h2,
+html[data-skin="sk-aurora-veil"][data-theme] .kb-title { letter-spacing: .04em; font-weight: 650; }
+html[data-skin="sk-aurora-veil"][data-theme] .topbar { border-bottom: 1px solid rgba(77,255,195,0.18); }
+html[data-skin="sk-aurora-veil"][data-theme] .kb-card:hover,
+html[data-skin="sk-aurora-veil"][data-theme] .card:hover {
+  /* 悬停反馈统一为「高光扫过」（desktop-material.css 负责），不再上浮、不加投影；
+     这里只把边框提亮到皮肤强调色，让悬停能被看见又不破坏玻璃的平整。 */
+  transform: none;
+  border-color: rgba(77,255,195,0.55);
+}
+html[data-skin="sk-aurora-veil"][data-theme] .bar > i,
+html[data-skin="sk-aurora-veil"][data-theme] .progress > i { border-radius: 999px; }
+html[data-skin="sk-aurora-veil"][data-theme] ::selection { background: rgba(77,255,195,0.34); color: #e8fbf6; }
+html[data-skin="sk-aurora-veil"][data-theme] :focus-visible { outline: 2px solid rgba(77,255,195,0.75); outline-offset: 2px; }
+html[data-skin="sk-aurora-veil"][data-theme] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-skin="sk-aurora-veil"][data-theme] ::-webkit-scrollbar-thumb {
+  background: rgba(77,255,195,0.32); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box;
+}
+html[data-skin="sk-aurora-veil"][data-theme] ::-webkit-scrollbar-track { background: transparent; }
+/* 氛围元素：北境极光 —— 关键词必须看得见 */
+html[data-skin="sk-aurora-veil"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .95;
+  background-image: linear-gradient(114deg, transparent 40%, rgba(77,255,195,.10) 46%, rgba(155,107,255,.09) 52%, transparent 58%),
+    linear-gradient(96deg, transparent 62%, rgba(126,227,255,.075) 68%, transparent 74%),
+    radial-gradient(circle, rgba(230,255,250,.16) 0 1.2px, transparent 1.9px);
+  background-size: 140% 60%, 160% 50%, 60px 60px;
+  background-position: 0 -10%, 0 6%, 0 0;
+  background-repeat: repeat;
+  animation: sk-amb-aurora-veil 58s linear infinite;
+}
+@keyframes sk-amb-aurora-veil{
+  from { background-position: 0 -10%, 0 6%, 0 0; }
+  to { background-position: -6% -12%, 5% 10%, 0 -300px; }
+}
+html[data-skin="sk-aurora-veil"][data-theme] body::before{
+  background-image: repeating-linear-gradient(94deg, transparent 0 20px, rgba(77,255,195,.10) 20px 23px), repeating-linear-gradient(88deg, transparent 0 46px, rgba(155,107,255,.07) 46px 50px), linear-gradient(180deg, transparent 0 30%, rgba(155,107,255,.13) 44%, rgba(77,255,195,.10) 58%, transparent 74%);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 0 62%, transparent 78%);
+  mask-image: linear-gradient(180deg, #000 0 62%, transparent 78%);
+  animation: skin-drift-d 96s ease-in-out infinite alternate;
+}
+
+/* 熔核心跳 · 地心熔岩 · dark —— 旧 magma/volcano 是橙红配色；这套的形态是「开裂」——卡片用 clip-path 切出锯齿裂口，投影是向外的热辐射光，标题字号随心跳 0.5% 呼吸。 */
+html[data-skin="sk-core-magma"][data-theme]{
+  --bg: #120806;
+  --bg-2: #1a0b08;
+  --panel: #22100b;
+  --panel-2: #2e160e;
+  --line: #5a2415;
+  --ink: #ffeae0;
+  --ink-2: #e0a894;
+  --ink-3: #ac7a6a;
+  --code-bg: #0e0605;
+  --code-ink: #ffeae0;
+  --sk-a1: #ff6b1f;
+  --sk-a2: #ffcf5c;
+  --sk-a3: #ff3d00;
+  --sh: 0 4px 0 rgba(8,3,2,.95), 0 0 24px rgba(255,107,31,.22), 0 24px 60px -20px rgba(255,60,0,.25);
+  --sh-sm: 0 2px 0 rgba(8,3,2,.95);
+  --fx-grid: 0.03;
+  --fx-scan: 0.06;
+  --fx-vignette: 0.8;
+  --glass-bg: linear-gradient(180deg, rgba(46,22,14,0.66), rgba(34,16,11,0.52));
+  --glass-bg-2: rgba(46,22,14,0.74);
+  --glass-border: rgba(255,107,31,0.2);
+  --glass-shadow: 0 14px 40px rgba(0,0,0,.52), 0 3px 10px rgba(0,0,0,.34);
+  --glass-hi: inset 0 1.5px .5px rgba(255,107,31,0.22), inset 1px 0 0 rgba(255,255,255,.05), inset -1px 0 0 rgba(0,0,0,.20), inset 0 -.5px 0 rgba(0,0,0,.30);
+}
+/* 顶层容器自身是不透明的白，会盖住 ::before 的皮肤玻璃——交还给伪元素 */
+html[data-skin="sk-core-magma"][data-theme] .topbar,
+html[data-skin="sk-core-magma"][data-theme] .gdk { background: transparent; }
+html[data-skin="sk-core-magma"][data-theme] .topbar .icon-btn,
+html[data-skin="sk-core-magma"][data-theme] .topbar .tool-btn {
+  background: rgba(46,22,14,0.55);
+  border-color: rgba(90,36,21,0.7);
+  color: #e0a894;
+}
+html[data-skin="sk-core-magma"][data-theme] .topbar .brand { color: #ffeae0; }
+/* 族 B · 工业雕琢：柔和皮肤色阶投影、顶部微高光、左色条 */
+html[data-skin="sk-core-magma"][data-theme] .btn,
+html[data-skin="sk-core-magma"][data-theme] button.btn,
+html[data-skin="sk-core-magma"][data-theme] .btn-primary {
+  border-radius: var(--r-md);
+  border-width: 2px;
+  border-color: #ffeae0;
+  box-shadow: inset 0 1px 0 rgba(255,234,224,0.22), 0 8px 22px -8px rgba(255,107,31,0.34), 0 2px 6px rgba(0,0,0,0.45);
+}
+html[data-skin="sk-core-magma"][data-theme] .btn:active {
+  box-shadow: inset 0 1px 0 rgba(255,234,224,0.14), 0 2px 8px -4px rgba(255,107,31,0.30);
+  transform: scale(0.975);
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+html[data-skin="sk-core-magma"][data-theme] .kb-card,
+html[data-skin="sk-core-magma"][data-theme] .lv-card,
+html[data-skin="sk-core-magma"][data-theme] .card {
+  border-radius: var(--r-lg);
+  border-width: 2px;
+  border-left: 6px solid #ff6b1f;
+  box-shadow: inset 0 1px 0 rgba(255,234,224,0.18), 0 12px 28px -10px rgba(255,107,31,0.28), 0 4px 12px rgba(0,0,0,0.48);
+}
+html[data-skin="sk-core-magma"][data-theme] h1,
+html[data-skin="sk-core-magma"][data-theme] h2 {
+  letter-spacing: -.015em;
+  font-weight: 800;
+  border-bottom: 3px solid #ff6b1f;
+  padding-bottom: .18em;
+}
+html[data-skin="sk-core-magma"][data-theme] .topbar { border-bottom: 3px solid #ff6b1f; }
+html[data-skin="sk-core-magma"][data-theme] .kb-card:hover,
+html[data-skin="sk-core-magma"][data-theme] .card:hover {
+  /* 悬停统一为高光扫过：不上浮、不加投影，只提亮边框 */
+  transform: none;
+  border-color: rgba(255,107,31,0.7);
+}
+html[data-skin="sk-core-magma"][data-theme] .bar,
+html[data-skin="sk-core-magma"][data-theme] .progress {
+  border-radius: 0; border: 2px solid #ffeae0; height: 14px;
+}
+html[data-skin="sk-core-magma"][data-theme] .bar > i,
+html[data-skin="sk-core-magma"][data-theme] .progress > i { border-radius: 0; background: #ff6b1f; }
+html[data-skin="sk-core-magma"][data-theme] ::selection { background: #ff6b1f; color: #fff; }
+html[data-skin="sk-core-magma"][data-theme] :focus-visible { outline: 3px solid #ff6b1f; outline-offset: 2px; }
+html[data-skin="sk-core-magma"][data-theme] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="sk-core-magma"][data-theme] ::-webkit-scrollbar-thumb { background: #ffeae0; border-radius: 0; }
+/* 氛围元素：地心熔岩 —— 关键词必须看得见 */
+html[data-skin="sk-core-magma"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .95;
+  background-image: radial-gradient(80% 42% at 50% 104%, rgba(255,107,31,.22), transparent 66%),
+    radial-gradient(circle, rgba(255,207,92,.16) 0 1.4px, transparent 2.4px),
+    linear-gradient(78deg, transparent 48%, rgba(255,90,20,.09) 50%, transparent 53%);
+  background-size: auto, 26px 44px, 220px 100%;
+  background-position: 50% 100%, 0 0, 0 0;
+  background-repeat: repeat;
+  animation: sk-amb-core-magma 30s linear infinite;
+}
+@keyframes sk-amb-core-magma{
+  from { background-position: 50% 100%, 0 0, 0 0; }
+  to { background-position: 50% 96%, 8px -380px, 160px 0; }
+}
+html[data-skin="sk-core-magma"][data-theme] body::before{
+  background-image: radial-gradient(70% 40% at 50% 108%, rgba(255,90,0,.22), transparent 70%), repeating-linear-gradient(112deg, transparent 0 54px, rgba(255,107,31,.16) 54px 56px, transparent 56px 96px), repeating-linear-gradient(64deg, transparent 0 78px, rgba(255,61,0,.11) 78px 80px), radial-gradient(rgba(255,120,40,.06) 1px, transparent 1.4px);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(90deg,#000 0 7vw, transparent 17vw 83vw, #000 93vw), linear-gradient(0deg,#000 0 12%, transparent 26%);
+  mask-image: linear-gradient(90deg,#000 0 7vw, transparent 17vw 83vw, #000 93vw), linear-gradient(0deg,#000 0 12%, transparent 26%);
+  animation: skin-drift-d 96s ease-in-out infinite alternate;
+}
+
+/* 竹影禅心 · 竹林禅意 · light —— 旧 forest/olive 是绿色调；这套是「宣纸+朱印」的材质体系——纸纤维纹理、印章红只出现在标签、进度条被做成竹节。 */
+html[data-skin="sk-bamboo-zen"][data-theme]{
+  --bg: #f2eee0;
+  --bg-2: #faf7ec;
+  --panel: #fffdf6;
+  --panel-2: #f6f1e2;
+  --line: #cfc4a6;
+  --ink: #23291d;
+  --ink-2: #4f5a42;
+  --ink-3: #6b7557;
+  --code-bg: #1d2419;
+  --code-ink: #e8eef6;
+  --sk-a1: #3f6b3a;
+  --sk-a2: #a8321f;
+  --sk-a3: #b08a3e;
+  --sh: 0 2px 0 rgba(120,110,85,.35), 0 10px 22px -12px rgba(60,60,40,.35);
+  --sh-sm: 0 1px 0 rgba(120,110,85,.35);
+  --fx-grid: 0.05;
+  --fx-scan: 0.015;
+  --fx-vignette: 0.07;
+}
+/* 族 C · 古典纸感：双线裱框、标题疏排带装饰线、卡片留白与印色 */
+html[data-skin="sk-bamboo-zen"][data-theme] .btn,
+html[data-skin="sk-bamboo-zen"][data-theme] button.btn {
+  border-radius: var(--r-md);
+  border-width: 1px;
+  box-shadow: inset 0 0 0 3px #f2eee0, inset 0 0 0 4px rgba(207,196,166,0.9);
+  padding-inline: 1.1em;
+}
+html[data-skin="sk-bamboo-zen"][data-theme] .kb-card,
+html[data-skin="sk-bamboo-zen"][data-theme] .lv-card,
+html[data-skin="sk-bamboo-zen"][data-theme] .card,
+html[data-skin="sk-bamboo-zen"][data-theme] .panel {
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 3px #f2eee0, inset 0 0 0 4px rgba(207,196,166,0.85), 0 2px 6px rgba(35,41,29,0.1);
+}
+html[data-skin="sk-bamboo-zen"][data-theme] h1,
+html[data-skin="sk-bamboo-zen"][data-theme] h2 { letter-spacing: .16em; font-weight: 600; }
+html[data-skin="sk-bamboo-zen"][data-theme] h2::after {
+  content: ""; display: block; width: 42px; height: 2px; margin-top: .42em;
+  background: #3f6b3a; opacity: .85;
+}
+html[data-skin="sk-bamboo-zen"][data-theme] .kb-card::after {
+  content: ""; position: absolute; right: 8px; top: 8px; width: 12px; height: 12px;
+  background: rgba(63,107,58,0.75); border-radius: 2px; opacity: .55;
+}
+html[data-skin="sk-bamboo-zen"][data-theme] .kb-card { position: relative; }
+html[data-skin="sk-bamboo-zen"][data-theme] .topbar { border-bottom: 1px solid rgba(207,196,166,0.8); box-shadow: 0 1px 0 rgba(207,196,166,0.35); }
+html[data-skin="sk-bamboo-zen"][data-theme] .kb-card:hover,
+html[data-skin="sk-bamboo-zen"][data-theme] .card:hover { transform: none; border-color: rgba(63,107,58,0.6); }
+html[data-skin="sk-bamboo-zen"][data-theme] ::selection { background: rgba(63,107,58,0.3); color: #23291d; }
+html[data-skin="sk-bamboo-zen"][data-theme] :focus-visible { outline: 1px dashed #3f6b3a; outline-offset: 3px; }
+html[data-skin="sk-bamboo-zen"][data-theme] ::-webkit-scrollbar { width: 9px; }
+html[data-skin="sk-bamboo-zen"][data-theme] ::-webkit-scrollbar-thumb { background: rgba(207,196,166,0.85); border-radius: 0; }
+/* 氛围元素：竹林禅意 —— 关键词必须看得见 */
+html[data-skin="sk-bamboo-zen"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .80;
+  background-image: repeating-linear-gradient(72deg, rgba(60,110,80,.055) 0 2px, transparent 2px 34px),
+    radial-gradient(circle, rgba(210,235,215,.10) 0 1.6px, transparent 2.4px),
+    radial-gradient(120% 80% at 50% -20%, rgba(255,255,255,.16), transparent 60%);
+  background-size: auto, 46px 70px, auto;
+  background-position: 0 0, 0 0, 50% 0;
+  background-repeat: repeat;
+  animation: sk-amb-bamboo-zen 64s linear infinite;
+}
+@keyframes sk-amb-bamboo-zen{
+  from { background-position: 0 0, 0 0, 50% 0; }
+  to { background-position: -18px 30px, 10px -300px, 50% 0; }
+}
+html[data-skin="sk-bamboo-zen"][data-theme] body::before{
+  background-image: repeating-linear-gradient(90deg, transparent 0 116px, rgba(63,107,58,.10) 116px 119px), repeating-linear-gradient(0deg, rgba(180,160,120,.05) 0 1px, transparent 1px 4px), radial-gradient(60% 50% at 8% 30%, rgba(63,107,58,.08), transparent 70%);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(90deg,#000 0 8vw, transparent 18vw 82vw, #000 92vw);
+  mask-image: linear-gradient(90deg,#000 0 8vw, transparent 18vw 82vw, #000 92vw);
+  animation: skin-drift-l 96s ease-in-out infinite alternate;
+}
+
+/* 环轨舱段 · 太空站 · dark —— 旧 steel/navy 是金属灰蓝；这套是「舱段结构」——所有面板被 2px 接缝切成段、四角铆钉、标签一律大写等宽带编号 NO.。 */
+html[data-skin="sk-orbital"][data-theme]{
+  --bg: #070910;
+  --bg-2: #0b0e18;
+  --panel: #10141f;
+  --panel-2: #161c2a;
+  --line: #2b3648;
+  --ink: #e9eef7;
+  --ink-2: #a7b4c9;
+  --ink-3: #7a8a9f;
+  --code-bg: #05070c;
+  --code-ink: #e9eef7;
+  --sk-a1: #7fd6ff;
+  --sk-a2: #ffb44d;
+  --sk-a3: #ff6b6b;
+  --sh: 0 2px 0 rgba(0,0,0,.8), 0 12px 28px -10px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.06);
+  --sh-sm: 0 1px 0 rgba(0,0,0,.8);
+  --fx-grid: 0.06;
+  --fx-scan: 0.07;
+  --fx-vignette: 0.66;
+  --glass-bg: linear-gradient(180deg, rgba(22,28,42,0.66), rgba(16,20,31,0.52));
+  --glass-bg-2: rgba(22,28,42,0.74);
+  --glass-border: rgba(127,214,255,0.2);
+  --glass-shadow: 0 14px 40px rgba(0,0,0,.52), 0 3px 10px rgba(0,0,0,.34);
+  --glass-hi: inset 0 1.5px .5px rgba(127,214,255,0.22), inset 1px 0 0 rgba(255,255,255,.05), inset -1px 0 0 rgba(0,0,0,.20), inset 0 -.5px 0 rgba(0,0,0,.30);
+}
+/* 顶层容器自身是不透明的白，会盖住 ::before 的皮肤玻璃——交还给伪元素 */
+html[data-skin="sk-orbital"][data-theme] .topbar,
+html[data-skin="sk-orbital"][data-theme] .gdk { background: transparent; }
+html[data-skin="sk-orbital"][data-theme] .topbar .icon-btn,
+html[data-skin="sk-orbital"][data-theme] .topbar .tool-btn {
+  background: rgba(22,28,42,0.55);
+  border-color: rgba(43,54,72,0.7);
+  color: #a7b4c9;
+}
+html[data-skin="sk-orbital"][data-theme] .topbar .brand { color: #e9eef7; }
+/* 族 B · 工业雕琢：柔和皮肤色阶投影、顶部微高光、左色条 */
+html[data-skin="sk-orbital"][data-theme] .btn,
+html[data-skin="sk-orbital"][data-theme] button.btn,
+html[data-skin="sk-orbital"][data-theme] .btn-primary {
+  border-radius: var(--r-md);
+  border-width: 2px;
+  border-color: #e9eef7;
+  box-shadow: inset 0 1px 0 rgba(233,238,247,0.20), 0 8px 22px -8px rgba(127,214,255,0.32), 0 2px 6px rgba(0,0,0,0.45);
+}
+html[data-skin="sk-orbital"][data-theme] .btn:active {
+  box-shadow: inset 0 1px 0 rgba(233,238,247,0.12), 0 2px 8px -4px rgba(127,214,255,0.28);
+  transform: scale(0.975);
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+html[data-skin="sk-orbital"][data-theme] .kb-card,
+html[data-skin="sk-orbital"][data-theme] .lv-card,
+html[data-skin="sk-orbital"][data-theme] .card {
+  border-radius: var(--r-lg);
+  border-width: 2px;
+  border-left: 6px solid #7fd6ff;
+  box-shadow: inset 0 1px 0 rgba(233,238,247,0.18), 0 12px 28px -10px rgba(127,214,255,0.26), 0 4px 12px rgba(0,0,0,0.48);
+}
+html[data-skin="sk-orbital"][data-theme] h1,
+html[data-skin="sk-orbital"][data-theme] h2 {
+  letter-spacing: -.015em;
+  font-weight: 800;
+  border-bottom: 3px solid #7fd6ff;
+  padding-bottom: .18em;
+}
+html[data-skin="sk-orbital"][data-theme] .topbar { border-bottom: 3px solid #7fd6ff; }
+html[data-skin="sk-orbital"][data-theme] .kb-card:hover,
+html[data-skin="sk-orbital"][data-theme] .card:hover {
+  /* 悬停统一为高光扫过：不上浮、不加投影，只提亮边框 */
+  transform: none;
+  border-color: rgba(127,214,255,0.7);
+}
+html[data-skin="sk-orbital"][data-theme] .bar,
+html[data-skin="sk-orbital"][data-theme] .progress {
+  border-radius: 0; border: 2px solid #e9eef7; height: 14px;
+}
+html[data-skin="sk-orbital"][data-theme] .bar > i,
+html[data-skin="sk-orbital"][data-theme] .progress > i { border-radius: 0; background: #7fd6ff; }
+html[data-skin="sk-orbital"][data-theme] ::selection { background: #7fd6ff; color: #fff; }
+html[data-skin="sk-orbital"][data-theme] :focus-visible { outline: 3px solid #7fd6ff; outline-offset: 2px; }
+html[data-skin="sk-orbital"][data-theme] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="sk-orbital"][data-theme] ::-webkit-scrollbar-thumb { background: #e9eef7; border-radius: 0; }
+/* 氛围元素：太空站 —— 关键词必须看得见 */
+html[data-skin="sk-orbital"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .95;
+  background-image: radial-gradient(circle, rgba(200,230,255,.15) 0 1.1px, transparent 1.8px),
+    repeating-linear-gradient(0deg, rgba(120,180,220,.045) 0 1px, transparent 1px 64px),
+    radial-gradient(100% 60% at 50% 0%, rgba(80,140,220,.10), transparent 62%);
+  background-size: 52px 52px, auto, auto;
+  background-position: 0 0, 0 0, 50% 0;
+  background-repeat: repeat;
+  animation: sk-amb-orbital 72s linear infinite;
+}
+@keyframes sk-amb-orbital{
+  from { background-position: 0 0, 0 0, 50% 0; }
+  to { background-position: 0 -220px, 0 24px, 50% 0; }
+}
+html[data-skin="sk-orbital"][data-theme] body::before{
+  background-image: repeating-linear-gradient(0deg, rgba(127,214,255,.05) 0 1px, transparent 1px 46px), radial-gradient(circle at 88% 14%, rgba(127,214,255,.14), transparent 34%), radial-gradient(circle at 88% 14%, transparent 62px, rgba(127,214,255,.16) 63px, transparent 66px), radial-gradient(rgba(160,200,255,.18) .9px, transparent 1.1px);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 0 46%, transparent 72%);
+  mask-image: linear-gradient(180deg, #000 0 46%, transparent 72%);
+  animation: skin-drift-d 96s ease-in-out infinite alternate;
+}
+
+/* 黄铜齿轮 · 蒸汽工坊 · light —— 旧 bronze/rust 是铜色配色；这套有真正的机械构件——铆钉边框、齿孔标签、齿轮状加载指示、投影是铸铁硬阴影。 */
+html[data-skin="sk-steamworks"][data-theme]{
+  --bg: #e8dcc4;
+  --bg-2: #f2e8d2;
+  --panel: #fbf3e0;
+  --panel-2: #f0e4cb;
+  --line: #b08c5a;
+  --ink: #241a10;
+  --ink-2: #54402c;
+  --ink-3: #7a6244;
+  --code-bg: #20170f;
+  --code-ink: #e8eef6;
+  --sk-a1: #a8641f;
+  --sk-a2: #2f6f6a;
+  --sk-a3: #8c1d18;
+  --sh: 0 4px 0 #6b4a28, 0 10px 18px -8px rgba(60,40,20,.5);
+  --sh-sm: 0 2px 0 #6b4a28（铸铁硬阴影）;
+  --fx-grid: 0.06;
+  --fx-scan: 0.02;
+  --fx-vignette: 0.10;
+}
+/* 族 B · 工业雕琢：柔和皮肤色阶投影、顶部微高光、左色条 */
+html[data-skin="sk-steamworks"][data-theme] .btn,
+html[data-skin="sk-steamworks"][data-theme] button.btn,
+html[data-skin="sk-steamworks"][data-theme] .btn-primary {
+  border-radius: var(--r-md);
+  border-width: 2px;
+  border-color: #241a10;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 8px 22px -10px rgba(107,74,40,0.34), 0 2px 5px rgba(36,26,16,0.12);
+}
+html[data-skin="sk-steamworks"][data-theme] .btn:active {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 2px 6px -3px rgba(107,74,40,0.28);
+  transform: scale(0.975);
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+html[data-skin="sk-steamworks"][data-theme] .kb-card,
+html[data-skin="sk-steamworks"][data-theme] .lv-card,
+html[data-skin="sk-steamworks"][data-theme] .card {
+  border-radius: var(--r-lg);
+  border-width: 2px;
+  border-left: 6px solid #a8641f;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.48), 0 12px 28px -12px rgba(107,74,40,0.32), 0 3px 10px rgba(36,26,16,0.10);
+}
+html[data-skin="sk-steamworks"][data-theme] h1,
+html[data-skin="sk-steamworks"][data-theme] h2 {
+  letter-spacing: -.015em;
+  font-weight: 800;
+  border-bottom: 3px solid #a8641f;
+  padding-bottom: .18em;
+}
+html[data-skin="sk-steamworks"][data-theme] .topbar { border-bottom: 3px solid #a8641f; }
+html[data-skin="sk-steamworks"][data-theme] .kb-card:hover,
+html[data-skin="sk-steamworks"][data-theme] .card:hover {
+  /* 悬停统一为高光扫过：不上浮、不加投影，只提亮边框 */
+  transform: none;
+  border-color: rgba(168,100,31,0.7);
+}
+html[data-skin="sk-steamworks"][data-theme] .bar,
+html[data-skin="sk-steamworks"][data-theme] .progress {
+  border-radius: 0; border: 2px solid #241a10; height: 14px;
+}
+html[data-skin="sk-steamworks"][data-theme] .bar > i,
+html[data-skin="sk-steamworks"][data-theme] .progress > i { border-radius: 0; background: #a8641f; }
+html[data-skin="sk-steamworks"][data-theme] ::selection { background: #a8641f; color: #fff; }
+html[data-skin="sk-steamworks"][data-theme] :focus-visible { outline: 3px solid #a8641f; outline-offset: 2px; }
+html[data-skin="sk-steamworks"][data-theme] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="sk-steamworks"][data-theme] ::-webkit-scrollbar-thumb { background: #241a10; border-radius: 0; }
+/* 氛围元素：蒸汽工坊 —— 关键词必须看得见 */
+html[data-skin="sk-steamworks"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .80;
+  background-image: repeating-conic-gradient(from 12deg at 96% 6%, rgba(201,150,63,.075) 0 3deg, transparent 3deg 14deg),
+    radial-gradient(circle, rgba(255,240,220,.11) 0 2.2px, transparent 3.4px),
+    radial-gradient(70% 50% at 50% 106%, rgba(180,140,90,.12), transparent 64%);
+  background-size: 220px 220px, 40px 62px, auto;
+  background-position: 0 0, 0 0, 50% 100%;
+  background-repeat: repeat;
+  animation: sk-amb-steamworks 40s linear infinite;
+}
+@keyframes sk-amb-steamworks{
+  from { background-position: 0 0, 0 0, 50% 100%; }
+  to { background-position: 0 0, -14px -360px, 50% 100%; }
+}
+html[data-skin="sk-steamworks"][data-theme] body::before{
+  background-image: radial-gradient(rgba(120,86,40,.30) 1.5px, transparent 1.8px), repeating-linear-gradient(0deg, transparent 0 58px, rgba(168,100,31,.16) 58px 60px), linear-gradient(170deg, rgba(255,250,235,.5), transparent 40%);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(90deg,#000 0 7vw, transparent 16vw 84vw, #000 93vw);
+  mask-image: linear-gradient(90deg,#000 0 7vw, transparent 16vw 84vw, #000 93vw);
+  animation: skin-drift-l 96s ease-in-out infinite alternate;
+}
+
+/* 霓虹町屋 · 赛博东京 · dark —— 旧 neon/neonpink 就是霓虹配色；这套是「招牌排版」——标题竖排、标签做成竖招牌灯箱、卡片用障子格栅、按钮是斜切灯箱。 */
+html[data-skin="sk-neo-tokyo"][data-theme]{
+  --bg: #0a0510;
+  --bg-2: #11071c;
+  --panel: #170b23;
+  --panel-2: #1f0f2e;
+  --line: #3a1450;
+  --ink: #f3e9ff;
+  --ink-2: #bda6d6;
+  --ink-3: #8f78a8;
+  --code-bg: #08040d;
+  --code-ink: #f3e9ff;
+  --sk-a1: #ff3ea5;
+  --sk-a2: #22e6ff;
+  --sk-a3: #ffe066;
+  --sh: 0 0 0 1px rgba(255,62,165,.4), 5px 5px 0 0 #05020a, 0 0 22px rgba(255,62,165,.35);
+  --sh-sm: 0 0 12px rgba(255,62,165,.35);
+  --fx-grid: 0.07;
+  --fx-scan: 0.10;
+  --fx-vignette: 0.74;
+  --glass-bg: linear-gradient(180deg, rgba(31,15,46,0.66), rgba(23,11,35,0.52));
+  --glass-bg-2: rgba(31,15,46,0.74);
+  --glass-border: rgba(255,62,165,0.2);
+  --glass-shadow: 0 14px 40px rgba(0,0,0,.52), 0 3px 10px rgba(0,0,0,.34);
+  --glass-hi: inset 0 1.5px .5px rgba(255,62,165,0.22), inset 1px 0 0 rgba(255,255,255,.05), inset -1px 0 0 rgba(0,0,0,.20), inset 0 -.5px 0 rgba(0,0,0,.30);
+}
+/* 顶层容器自身是不透明的白，会盖住 ::before 的皮肤玻璃——交还给伪元素 */
+html[data-skin="sk-neo-tokyo"][data-theme] .topbar,
+html[data-skin="sk-neo-tokyo"][data-theme] .gdk { background: transparent; }
+html[data-skin="sk-neo-tokyo"][data-theme] .topbar .icon-btn,
+html[data-skin="sk-neo-tokyo"][data-theme] .topbar .tool-btn {
+  background: rgba(31,15,46,0.55);
+  border-color: rgba(58,20,80,0.7);
+  color: #bda6d6;
+}
+html[data-skin="sk-neo-tokyo"][data-theme] .topbar .brand { color: #f3e9ff; }
+/* 族 A · 柔光流体：按钮成胶囊、玻璃内发光、标题疏排 */
+html[data-skin="sk-neo-tokyo"][data-theme] .btn,
+html[data-skin="sk-neo-tokyo"][data-theme] button.btn,
+html[data-skin="sk-neo-tokyo"][data-theme] .btn-primary {
+  /* 按钮跟全站一套圆角（12px）；胶囊只留给进度条这类本来就是半圆的部件 */
+  border-radius: var(--r-md);
+  border-width: 1px;
+  border-color: rgba(255,62,165,0.42);
+  box-shadow: inset 0 1px 0 rgba(255,62,165,0.28), 0 8px 22px -10px rgba(255,62,165,0.55);
+}
+html[data-skin="sk-neo-tokyo"][data-theme] .kb-card,
+html[data-skin="sk-neo-tokyo"][data-theme] .lv-card,
+html[data-skin="sk-neo-tokyo"][data-theme] .card {
+  border-radius: var(--r-lg);
+  corner-shape: var(--sq-card, superellipse(var(--curve-k, 1.77))); /* 跟全站一套曲线指数 */
+  box-shadow: inset 0 0 30px rgba(255,62,165,0.1), 0 16px 40px -22px #000;
+}
+html[data-skin="sk-neo-tokyo"][data-theme] h1,
+html[data-skin="sk-neo-tokyo"][data-theme] h2,
+html[data-skin="sk-neo-tokyo"][data-theme] .kb-title { letter-spacing: .04em; font-weight: 650; }
+html[data-skin="sk-neo-tokyo"][data-theme] .topbar { border-bottom: 1px solid rgba(255,62,165,0.18); }
+html[data-skin="sk-neo-tokyo"][data-theme] .kb-card:hover,
+html[data-skin="sk-neo-tokyo"][data-theme] .card:hover {
+  /* 悬停反馈统一为「高光扫过」（desktop-material.css 负责），不再上浮、不加投影；
+     这里只把边框提亮到皮肤强调色，让悬停能被看见又不破坏玻璃的平整。 */
+  transform: none;
+  border-color: rgba(255,62,165,0.55);
+}
+html[data-skin="sk-neo-tokyo"][data-theme] .bar > i,
+html[data-skin="sk-neo-tokyo"][data-theme] .progress > i { border-radius: 999px; }
+html[data-skin="sk-neo-tokyo"][data-theme] ::selection { background: rgba(255,62,165,0.34); color: #f3e9ff; }
+html[data-skin="sk-neo-tokyo"][data-theme] :focus-visible { outline: 2px solid rgba(255,62,165,0.75); outline-offset: 2px; }
+html[data-skin="sk-neo-tokyo"][data-theme] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-skin="sk-neo-tokyo"][data-theme] ::-webkit-scrollbar-thumb {
+  background: rgba(255,62,165,0.32); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box;
+}
+html[data-skin="sk-neo-tokyo"][data-theme] ::-webkit-scrollbar-track { background: transparent; }
+/* 氛围元素：赛博东京 —— 关键词必须看得见 */
+html[data-skin="sk-neo-tokyo"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .95;
+  background-image: repeating-linear-gradient(90deg, rgba(255,46,151,.075) 0 2px, transparent 2px 84px),
+    linear-gradient(76deg, transparent 46%, rgba(0,240,255,.08) 47.2%, transparent 48.4%),
+    radial-gradient(80% 50% at 84% 10%, rgba(123,92,255,.14), transparent 62%);
+  background-size: auto, auto, auto;
+  background-position: 0 0, 0 -30%, 84% 10%;
+  background-repeat: repeat;
+  animation: sk-amb-neo-tokyo 24s linear infinite;
+}
+@keyframes sk-amb-neo-tokyo{
+  from { background-position: 0 0, 0 -30%, 84% 10%; }
+  to { background-position: 54px 0, 90px 120%, 84% 10%; }
+}
+html[data-skin="sk-neo-tokyo"][data-theme] body::before{
+  background-image: repeating-linear-gradient(77deg, transparent 0 11px, rgba(34,230,255,.07) 11px 12px), repeating-linear-gradient(90deg, transparent 0 52px, rgba(255,62,165,.09) 52px 53px), repeating-linear-gradient(0deg, transparent 0 52px, rgba(255,62,165,.07) 52px 53px), linear-gradient(200deg, rgba(255,62,165,.14), transparent 38%);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(180deg, #000 0 40%, transparent 66%);
+  mask-image: linear-gradient(180deg, #000 0 40%, transparent 66%);
+  animation: skin-drift-d 96s ease-in-out infinite alternate;
+}
+
+/* 沙暴残响 · 废土 · light —— 旧 rust/olive 只是脏橙绿；这套的形态是「拼接」——卡片边缘是撕纸状、有胶带贴角、标签是喷漆模板字、按钮会歪 0.4 度。 */
+html[data-skin="sk-wasteland"][data-theme]{
+  --bg: #e7e2d2;
+  --bg-2: #f0ecdf;
+  --panel: #f7f4e8;
+  --panel-2: #ebe6d5;
+  --line: #a99f86;
+  --ink: #26231c;
+  --ink-2: #524c3f;
+  --ink-3: #79725f;
+  --code-bg: #211f1a;
+  --code-ink: #e8eef6;
+  --sk-a1: #9c4a12;
+  --sk-a2: #4f6b34;
+  --sk-a3: #6d6250;
+  --sh: 2px 3px 0 rgba(90,80,60,.45), 0 2px 6px rgba(80,70,50,.25);
+  --sh-sm: 1px 2px 0 rgba(90,80,60,.45);
+  --fx-grid: 0.045;
+  --fx-scan: 0.03;
+  --fx-vignette: 0.14;
+}
+/* 族 B · 工业雕琢：柔和皮肤色阶投影、顶部微高光、左色条 */
+html[data-skin="sk-wasteland"][data-theme] .btn,
+html[data-skin="sk-wasteland"][data-theme] button.btn,
+html[data-skin="sk-wasteland"][data-theme] .btn-primary {
+  border-radius: var(--r-md);
+  border-width: 2px;
+  border-color: #26231c;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.40), 0 8px 22px -10px rgba(90,80,60,0.34), 0 2px 5px rgba(38,35,28,0.12);
+}
+html[data-skin="sk-wasteland"][data-theme] .btn:active {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.26), 0 2px 6px -3px rgba(90,80,60,0.28);
+  transform: scale(0.975);
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+html[data-skin="sk-wasteland"][data-theme] .kb-card,
+html[data-skin="sk-wasteland"][data-theme] .lv-card,
+html[data-skin="sk-wasteland"][data-theme] .card {
+  border-radius: var(--r-lg);
+  border-width: 2px;
+  border-left: 6px solid #9c4a12;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.46), 0 12px 28px -12px rgba(90,80,60,0.30), 0 3px 10px rgba(38,35,28,0.10);
+}
+html[data-skin="sk-wasteland"][data-theme] h1,
+html[data-skin="sk-wasteland"][data-theme] h2 {
+  letter-spacing: -.015em;
+  font-weight: 800;
+  border-bottom: 3px solid #9c4a12;
+  padding-bottom: .18em;
+}
+html[data-skin="sk-wasteland"][data-theme] .topbar { border-bottom: 3px solid #9c4a12; }
+html[data-skin="sk-wasteland"][data-theme] .kb-card:hover,
+html[data-skin="sk-wasteland"][data-theme] .card:hover {
+  /* 悬停统一为高光扫过：不上浮、不加投影，只提亮边框 */
+  transform: none;
+  border-color: rgba(156,74,18,0.7);
+}
+html[data-skin="sk-wasteland"][data-theme] .bar,
+html[data-skin="sk-wasteland"][data-theme] .progress {
+  border-radius: 0; border: 2px solid #26231c; height: 14px;
+}
+html[data-skin="sk-wasteland"][data-theme] .bar > i,
+html[data-skin="sk-wasteland"][data-theme] .progress > i { border-radius: 0; background: #9c4a12; }
+html[data-skin="sk-wasteland"][data-theme] ::selection { background: #9c4a12; color: #fff; }
+html[data-skin="sk-wasteland"][data-theme] :focus-visible { outline: 3px solid #9c4a12; outline-offset: 2px; }
+html[data-skin="sk-wasteland"][data-theme] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="sk-wasteland"][data-theme] ::-webkit-scrollbar-thumb { background: #26231c; border-radius: 0; }
+/* 氛围元素：废土 —— 关键词必须看得见 */
+html[data-skin="sk-wasteland"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .80;
+  background-image: radial-gradient(circle, rgba(215,190,150,.13) 0 1.3px, transparent 2.1px),
+    linear-gradient(100deg, transparent 44%, rgba(255,180,120,.07) 46%, transparent 49%),
+    radial-gradient(100% 60% at 50% 108%, rgba(150,100,60,.14), transparent 62%);
+  background-size: 30px 38px, auto, auto;
+  background-position: 0 0, 0 0, 50% 100%;
+  background-repeat: repeat;
+  animation: sk-amb-wasteland 26s linear infinite;
+}
+@keyframes sk-amb-wasteland{
+  from { background-position: 0 0, 0 0, 50% 100%; }
+  to { background-position: 120px 6px, -40px 10%, 50% 100%; }
+}
+html[data-skin="sk-wasteland"][data-theme] body::before{
+  background-image: repeating-linear-gradient(45deg, rgba(156,74,18,.09) 0 7px, transparent 7px 14px), radial-gradient(rgba(80,70,50,.10) .7px, transparent 1px), linear-gradient(180deg, rgba(120,105,80,.12), transparent 30%);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(90deg,#000 0 6vw, transparent 15vw 85vw, #000 94vw), linear-gradient(0deg,#000 0 8%, transparent 20%);
+  mask-image: linear-gradient(90deg,#000 0 6vw, transparent 15vw 85vw, #000 94vw), linear-gradient(0deg,#000 0 8%, transparent 20%);
+  animation: skin-drift-l 96s ease-in-out infinite alternate;
+}
+
+/* 冰裂隙 · 冰川 · light —— 旧 glacier/ice 只是冰蓝白；这套是「棱面切割」——圆角全部变切角、卡片叠两层半透明冰片、高光是斜向 115deg 的硬反光。 */
+html[data-skin="sk-glacier-facet"][data-theme]{
+  --bg: #eef4f8;
+  --bg-2: #f8fbfd;
+  --panel: #ffffff;
+  --panel-2: #f1f7fb;
+  --line: #b7cbd8;
+  --ink: #0f2430;
+  --ink-2: #3f6070;
+  --ink-3: #5f7c8a;
+  --code-bg: #0b1a22;
+  --code-ink: #e8eef6;
+  --sk-a1: #0b6c92;
+  --sk-a2: #1f8a8a;
+  --sk-a3: #23536b;
+  --sh: 0 8px 0 -4px rgba(183,203,216,.55), 0 14px 30px -14px rgba(35,83,107,.35);
+  --sh-sm: 0 4px 0 -3px rgba(183,203,216,.5);
+  --fx-grid: 0.035;
+  --fx-scan: 0.015;
+  --fx-vignette: 0.08;
+}
+/* 族 D · 精密仪器：发丝线、刻度、等宽数字、无阴影靠描边 */
+html[data-skin="sk-glacier-facet"][data-theme] .btn,
+html[data-skin="sk-glacier-facet"][data-theme] button.btn {
+  border-radius: var(--r-md); border-width: 1px;
+  box-shadow: inset 0 0 0 1px rgba(11,108,146,0.18);
+  font-family: var(--font-mono);
+  letter-spacing: .02em;
+}
+html[data-skin="sk-glacier-facet"][data-theme] .kb-card,
+html[data-skin="sk-glacier-facet"][data-theme] .lv-card,
+html[data-skin="sk-glacier-facet"][data-theme] .card,
+html[data-skin="sk-glacier-facet"][data-theme] .panel {
+  border-radius: var(--r-lg);
+  border-width: 1px;
+  box-shadow: inset 0 0 0 1px rgba(11,108,146,0.1);
+}
+html[data-skin="sk-glacier-facet"][data-theme] h1,
+html[data-skin="sk-glacier-facet"][data-theme] h2 {
+  font-family: var(--font-mono);
+  letter-spacing: .02em;
+  font-weight: 600;
+}
+html[data-skin="sk-glacier-facet"][data-theme] .topbar {
+  border-bottom: 1px solid rgba(11,108,146,0.3);
+  box-shadow: inset 0 -1px 0 rgba(238,244,248,0.9);
+}
+html[data-skin="sk-glacier-facet"][data-theme] .kb-card:hover,
+html[data-skin="sk-glacier-facet"][data-theme] .card:hover { border-color: rgba(11,108,146,0.65); }
+html[data-skin="sk-glacier-facet"][data-theme] .bar,
+html[data-skin="sk-glacier-facet"][data-theme] .progress { height: 8px; border-radius: 1px; border: 1px solid rgba(183,203,216,0.9); }
+html[data-skin="sk-glacier-facet"][data-theme] .bar > i,
+html[data-skin="sk-glacier-facet"][data-theme] .progress > i {
+  background-image: repeating-linear-gradient(90deg, #0b6c92 0 2px, transparent 2px 5px);
+  background-color: rgba(11,108,146,0.22);
+  border-radius: 0;
+}
+html[data-skin="sk-glacier-facet"][data-theme] ::selection { background: rgba(11,108,146,0.32); color: #0f2430; }
+html[data-skin="sk-glacier-facet"][data-theme] :focus-visible { outline: 1px solid #0b6c92; outline-offset: 2px; }
+html[data-skin="sk-glacier-facet"][data-theme] ::-webkit-scrollbar { width: 8px; }
+html[data-skin="sk-glacier-facet"][data-theme] ::-webkit-scrollbar-thumb { background: rgba(183,203,216,0.9); border-radius: 1px; }
+/* 氛围元素：冰川 —— 关键词必须看得见 */
+html[data-skin="sk-glacier-facet"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .80;
+  background-image: repeating-linear-gradient(52deg, rgba(220,245,255,.075) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(-38deg, rgba(170,230,255,.055) 0 1px, transparent 1px 62px),
+    radial-gradient(90% 60% at 50% -10%, rgba(210,245,255,.14), transparent 66%);
+  background-size: auto, auto, auto;
+  background-position: 0 0, 0 0, 50% 0;
+  background-repeat: repeat;
+  animation: sk-amb-glacier-facet 60s linear infinite;
+}
+@keyframes sk-amb-glacier-facet{
+  from { background-position: 0 0, 0 0, 50% 0; }
+  to { background-position: 30px -40px, -24px 40px, 50% 0; }
+}
+html[data-skin="sk-glacier-facet"][data-theme] body::before{
+  background-image: repeating-linear-gradient(58deg, transparent 0 40px, rgba(11,108,146,.10) 40px 41px), repeating-linear-gradient(-32deg, transparent 0 66px, rgba(31,138,138,.09) 66px 67px), linear-gradient(115deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.75) 46%, rgba(255,255,255,0) 52%);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(90deg,#000 0 6vw, transparent 16vw 84vw, #000 94vw);
+  mask-image: linear-gradient(90deg,#000 0 6vw, transparent 16vw 84vw, #000 94vw);
+  animation: skin-drift-l 96s ease-in-out infinite alternate;
+}
+
+/* 沙丘驼铃 · 沙漠商队 · light —— 旧 sand/tangerine 只是沙色；这套是「织物」材质——卡片有流苏边、标签是地毯几何纹、进度条像驼队脚印一格一格。 */
+html[data-skin="sk-caravan"][data-theme]{
+  --bg: #efe0c8;
+  --bg-2: #f8ecd6;
+  --panel: #fff6e4;
+  --panel-2: #f4e5c9;
+  --line: #c2a173;
+  --ink: #2a1c0e;
+  --ink-2: #5c4326;
+  --ink-3: #82684a;
+  --code-bg: #221609;
+  --code-ink: #e8eef6;
+  --sk-a1: #a34a1e;
+  --sk-a2: #1f6b5e;
+  --sk-a3: #b8862b;
+  --sh: 0 4px 0 rgba(140,110,70,.45), 0 16px 30px -18px rgba(120,90,50,.5);
+  --sh-sm: 0 2px 0 rgba(140,110,70,.45);
+  --fx-grid: 0.05;
+  --fx-scan: 0.02;
+  --fx-vignette: 0.12;
+}
+/* 族 C · 古典纸感：双线裱框、标题疏排带装饰线、卡片留白与印色 */
+html[data-skin="sk-caravan"][data-theme] .btn,
+html[data-skin="sk-caravan"][data-theme] button.btn {
+  border-radius: var(--r-md);
+  border-width: 1px;
+  box-shadow: inset 0 0 0 3px #efe0c8, inset 0 0 0 4px rgba(194,161,115,0.9);
+  padding-inline: 1.1em;
+}
+html[data-skin="sk-caravan"][data-theme] .kb-card,
+html[data-skin="sk-caravan"][data-theme] .lv-card,
+html[data-skin="sk-caravan"][data-theme] .card,
+html[data-skin="sk-caravan"][data-theme] .panel {
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 3px #efe0c8, inset 0 0 0 4px rgba(194,161,115,0.85), 0 2px 6px rgba(42,28,14,0.1);
+}
+html[data-skin="sk-caravan"][data-theme] h1,
+html[data-skin="sk-caravan"][data-theme] h2 { letter-spacing: .16em; font-weight: 600; }
+html[data-skin="sk-caravan"][data-theme] h2::after {
+  content: ""; display: block; width: 42px; height: 2px; margin-top: .42em;
+  background: #a34a1e; opacity: .85;
+}
+html[data-skin="sk-caravan"][data-theme] .kb-card::after {
+  content: ""; position: absolute; right: 8px; top: 8px; width: 12px; height: 12px;
+  background: rgba(163,74,30,0.75); border-radius: 2px; opacity: .55;
+}
+html[data-skin="sk-caravan"][data-theme] .kb-card { position: relative; }
+html[data-skin="sk-caravan"][data-theme] .topbar { border-bottom: 1px solid rgba(194,161,115,0.8); box-shadow: 0 1px 0 rgba(194,161,115,0.35); }
+html[data-skin="sk-caravan"][data-theme] .kb-card:hover,
+html[data-skin="sk-caravan"][data-theme] .card:hover { transform: none; border-color: rgba(163,74,30,0.6); }
+html[data-skin="sk-caravan"][data-theme] ::selection { background: rgba(163,74,30,0.3); color: #2a1c0e; }
+html[data-skin="sk-caravan"][data-theme] :focus-visible { outline: 1px dashed #a34a1e; outline-offset: 3px; }
+html[data-skin="sk-caravan"][data-theme] ::-webkit-scrollbar { width: 9px; }
+html[data-skin="sk-caravan"][data-theme] ::-webkit-scrollbar-thumb { background: rgba(194,161,115,0.85); border-radius: 0; }
+/* 氛围元素：沙漠商队 —— 关键词必须看得见 */
+html[data-skin="sk-caravan"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .80;
+  background-image: repeating-radial-gradient(ellipse at 50% 100%, rgba(230,190,130,.075) 0 3px, transparent 3px 22px),
+    radial-gradient(circle, rgba(255,235,190,.11) 0 1.2px, transparent 1.9px),
+    radial-gradient(100% 50% at 50% 106%, rgba(210,160,90,.14), transparent 62%);
+  background-size: 340px 180px, 36px 42px, auto;
+  background-position: 0 0, 0 0, 50% 100%;
+  background-repeat: repeat;
+  animation: sk-amb-caravan 34s linear infinite;
+}
+@keyframes sk-amb-caravan{
+  from { background-position: 0 0, 0 0, 50% 100%; }
+  to { background-position: 120px 0, 80px 0, 50% 100%; }
+}
+html[data-skin="sk-caravan"][data-theme] body::before{
+  background-image: repeating-conic-gradient(from 45deg at 50% 50%, rgba(163,74,30,.10) 0 25%, transparent 0 50%), radial-gradient(120% 40% at 50% 104%, rgba(184,134,43,.20), transparent 62%), linear-gradient(180deg, rgba(255,250,235,.6), transparent 34%);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(90deg,#000 0 6vw, transparent 16vw 84vw, #000 94vw), linear-gradient(0deg,#000 0 10%, transparent 24%);
+  mask-image: linear-gradient(90deg,#000 0 6vw, transparent 16vw 84vw, #000 94vw), linear-gradient(0deg,#000 0 10%, transparent 24%);
+  animation: skin-drift-l 96s ease-in-out infinite alternate;
+}
+
+/* 铜版排线 · 文艺复兴版画 · light —— 旧 mono/ink 是无彩灰阶；这套的立体感来自「排线密度」——所有块面用 45°/135° 交叉细线表现明暗，边框是双线花框。 */
+html[data-skin="sk-engraving"][data-theme]{
+  --bg: #f1e9d8;
+  --bg-2: #faf5e8;
+  --panel: #fdf8ec;
+  --panel-2: #f4ecda;
+  --line: #b9a882;
+  --ink: #1e1a13;
+  --ink-2: #4a4234;
+  --ink-3: #6e6551;
+  --code-bg: #1c1812;
+  --code-ink: #e8eef6;
+  --sk-a1: #7a2e1e;
+  --sk-a2: #2b3a52;
+  --sk-a3: #8a6b32;
+  --sh: 2px 2px 0 rgba(30,26,19,.25), 0 1px 0 rgba(30,26,19,.2);
+  --sh-sm: 1px 1px 0 rgba(30,26,19,.25)（几乎不投影，纸上是墨不是影）;
+  --fx-grid: 0.03;
+  --fx-scan: 0.02;
+  --fx-vignette: 0.10;
+}
+/* 族 C · 古典纸感：双线裱框、标题疏排带装饰线、卡片留白与印色 */
+html[data-skin="sk-engraving"][data-theme] .btn,
+html[data-skin="sk-engraving"][data-theme] button.btn {
+  border-radius: var(--r-md);
+  border-width: 1px;
+  box-shadow: inset 0 0 0 3px #f1e9d8, inset 0 0 0 4px rgba(185,168,130,0.9);
+  padding-inline: 1.1em;
+}
+html[data-skin="sk-engraving"][data-theme] .kb-card,
+html[data-skin="sk-engraving"][data-theme] .lv-card,
+html[data-skin="sk-engraving"][data-theme] .card,
+html[data-skin="sk-engraving"][data-theme] .panel {
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 3px #f1e9d8, inset 0 0 0 4px rgba(185,168,130,0.85), 0 2px 6px rgba(30,26,19,0.1);
+}
+html[data-skin="sk-engraving"][data-theme] h1,
+html[data-skin="sk-engraving"][data-theme] h2 { letter-spacing: .16em; font-weight: 600; }
+html[data-skin="sk-engraving"][data-theme] h2::after {
+  content: ""; display: block; width: 42px; height: 2px; margin-top: .42em;
+  background: #7a2e1e; opacity: .85;
+}
+html[data-skin="sk-engraving"][data-theme] .kb-card::after {
+  content: ""; position: absolute; right: 8px; top: 8px; width: 12px; height: 12px;
+  background: rgba(122,46,30,0.75); border-radius: 2px; opacity: .55;
+}
+html[data-skin="sk-engraving"][data-theme] .kb-card { position: relative; }
+html[data-skin="sk-engraving"][data-theme] .topbar { border-bottom: 1px solid rgba(185,168,130,0.8); box-shadow: 0 1px 0 rgba(185,168,130,0.35); }
+html[data-skin="sk-engraving"][data-theme] .kb-card:hover,
+html[data-skin="sk-engraving"][data-theme] .card:hover { transform: none; border-color: rgba(122,46,30,0.6); }
+html[data-skin="sk-engraving"][data-theme] ::selection { background: rgba(122,46,30,0.3); color: #1e1a13; }
+html[data-skin="sk-engraving"][data-theme] :focus-visible { outline: 1px dashed #7a2e1e; outline-offset: 3px; }
+html[data-skin="sk-engraving"][data-theme] ::-webkit-scrollbar { width: 9px; }
+html[data-skin="sk-engraving"][data-theme] ::-webkit-scrollbar-thumb { background: rgba(185,168,130,0.85); border-radius: 0; }
+/* 氛围元素：文艺复兴版画 —— 关键词必须看得见 */
+html[data-skin="sk-engraving"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .80;
+  background-image: repeating-linear-gradient(45deg, rgba(40,32,24,.055) 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(-45deg, rgba(40,32,24,.035) 0 1px, transparent 1px 7px),
+    radial-gradient(120% 90% at 50% 50%, transparent 58%, rgba(60,45,30,.14) 100%);
+  background-size: auto, auto, auto;
+  background-position: 0 0, 0 0, 50% 50%;
+  background-repeat: repeat;
+  animation: sk-amb-engraving 48s linear infinite;
+}
+@keyframes sk-amb-engraving{
+  from { background-position: 0 0, 0 0, 50% 50%; }
+  to { background-position: 6px 6px, -5px 5px, 50% 50%; }
+}
+html[data-skin="sk-engraving"][data-theme] body::before{
+  background-image: repeating-linear-gradient(45deg, rgba(30,26,19,.10) 0 1px, transparent 1px 4px), repeating-linear-gradient(135deg, rgba(30,26,19,.06) 0 1px, transparent 1px 7px), radial-gradient(70% 50% at 50% 100%, rgba(30,26,19,.06), transparent 70%);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(90deg,#000 0 5vw, transparent 14vw 86vw, #000 95vw);
+  mask-image: linear-gradient(90deg,#000 0 5vw, transparent 14vw 86vw, #000 95vw);
+  animation: skin-drift-l 96s ease-in-out infinite alternate;
+}
+
+/* 红黑构成 · 结构主义海报 · light —— 旧 crimson/blood 只是红；这套是「版式暴力」——45° 斜杠贯穿版面、标题字号跳跃 3 档、色块直接顶到视口边缘、零圆角零羽化。 */
+html[data-skin="sk-construct"][data-theme]{
+  --bg: #f2f0ea;
+  --bg-2: #fbfaf6;
+  --panel: #ffffff;
+  --panel-2: #f4f2ec;
+  --line: #1b1b1b;
+  --ink: #111111;
+  --ink-2: #3d3d3d;
+  --ink-3: #6b6b6b;
+  --code-bg: #141414;
+  --code-ink: #e8eef6;
+  --sk-a1: #d32011;
+  --sk-a2: #111111;
+  --sk-a3: #0d4fd6;
+  --sh: 6px 6px 0 0 #111111;
+  --sh-sm: 4px 4px 0 0 #111111（回归硬阴影，最响的一套）;
+  --fx-grid: 0;
+  --fx-scan: 0;
+  --fx-vignette: 0;
+}
+/* 族 B · 工业雕琢：柔和皮肤色阶投影、顶部微高光、左色条 */
+html[data-skin="sk-construct"][data-theme] .btn,
+html[data-skin="sk-construct"][data-theme] button.btn,
+html[data-skin="sk-construct"][data-theme] .btn-primary {
+  border-radius: var(--r-md);
+  border-width: 2px;
+  border-color: #111111;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.38), 0 8px 22px -10px rgba(17,17,17,0.28), 0 2px 5px rgba(17,17,17,0.10);
+}
+html[data-skin="sk-construct"][data-theme] .btn:active {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.24), 0 2px 6px -3px rgba(17,17,17,0.24);
+  transform: scale(0.975);
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+html[data-skin="sk-construct"][data-theme] .kb-card,
+html[data-skin="sk-construct"][data-theme] .lv-card,
+html[data-skin="sk-construct"][data-theme] .card {
+  border-radius: var(--r-lg);
+  border-width: 2px;
+  border-left: 6px solid #d32011;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.44), 0 12px 28px -12px rgba(17,17,17,0.24), 0 3px 10px rgba(211,32,17,0.08);
+}
+html[data-skin="sk-construct"][data-theme] h1,
+html[data-skin="sk-construct"][data-theme] h2 {
+  letter-spacing: -.015em;
+  font-weight: 800;
+  border-bottom: 3px solid #d32011;
+  padding-bottom: .18em;
+}
+html[data-skin="sk-construct"][data-theme] .topbar { border-bottom: 3px solid #d32011; }
+html[data-skin="sk-construct"][data-theme] .kb-card:hover,
+html[data-skin="sk-construct"][data-theme] .card:hover {
+  /* 悬停统一为高光扫过：不上浮、不加投影，只提亮边框 */
+  transform: none;
+  border-color: rgba(211,32,17,0.7);
+}
+html[data-skin="sk-construct"][data-theme] .bar,
+html[data-skin="sk-construct"][data-theme] .progress {
+  border-radius: 0; border: 2px solid #111111; height: 14px;
+}
+html[data-skin="sk-construct"][data-theme] .bar > i,
+html[data-skin="sk-construct"][data-theme] .progress > i { border-radius: 0; background: #d32011; }
+html[data-skin="sk-construct"][data-theme] ::selection { background: #d32011; color: #fff; }
+html[data-skin="sk-construct"][data-theme] :focus-visible { outline: 3px solid #d32011; outline-offset: 2px; }
+html[data-skin="sk-construct"][data-theme] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="sk-construct"][data-theme] ::-webkit-scrollbar-thumb { background: #111111; border-radius: 0; }
+/* 氛围元素：结构主义海报 —— 关键词必须看得见 */
+html[data-skin="sk-construct"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .80;
+  background-image: repeating-linear-gradient(45deg, rgba(211,32,17,.10) 0 8px, transparent 8px 20px),
+    linear-gradient(200deg, rgba(211,32,17,.14) 0 20%, transparent 20.4%),
+    linear-gradient(0deg, rgba(17,17,17,.055), transparent 16%);
+  background-size: auto, auto, auto;
+  background-position: 0 0, 0 0, 0 100%;
+  background-repeat: repeat;
+  animation: sk-amb-construct 22s linear infinite;
+}
+@keyframes sk-amb-construct{
+  from { background-position: 0 0, 0 0, 0 100%; }
+  to { background-position: 80px 0, 0 0, 0 100%; }
+}
+html[data-skin="sk-construct"][data-theme] body::before{
+  background-image: repeating-linear-gradient(45deg, rgba(211,32,17,.16) 0 10px, transparent 10px 22px), linear-gradient(200deg, rgba(211,32,17,.14) 0 22%, transparent 22.2%), linear-gradient(0deg, rgba(17,17,17,.06), transparent 18%);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(200deg,#000 0 24%, transparent 40%);
+  mask-image: linear-gradient(200deg,#000 0 24%, transparent 40%);
+  animation: skin-drift-l 96s ease-in-out infinite alternate;
+}
+
+/* 花窗落光 · 教堂花窗 · dark —— 旧 violet/prism 是彩虹霓虹；这套有「铅条」——所有块面被 3px 黑铅条分割、卡片顶部是尖拱、光斑会随鼠标在页边移动。 */
+html[data-skin="sk-stained-glass"][data-theme]{
+  --bg: #0d0710;
+  --bg-2: #150a17;
+  --panel: #1d0e1f;
+  --panel-2: #28132a;
+  --line: #4a2350;
+  --ink: #ffeef7;
+  --ink-2: #d3b0cf;
+  --ink-3: #a37f9b;
+  --code-bg: #120711;
+  --code-ink: #ffeef7;
+  --sk-a1: #ffcc33;
+  --sk-a2: #e23b5a;
+  --sk-a3: #3fa9d8;
+  --sh: 0 0 0 1px rgba(255,204,51,.18), 0 18px 44px -16px rgba(226,59,90,.28), 0 8px 24px rgba(0,0,0,.7);
+  --sh-sm: 0 0 14px rgba(255,204,51,.14);
+  --fx-grid: 0.04;
+  --fx-scan: 0.06;
+  --fx-vignette: 0.86;
+  --glass-bg: linear-gradient(180deg, rgba(40,19,42,0.66), rgba(29,14,31,0.52));
+  --glass-bg-2: rgba(40,19,42,0.74);
+  --glass-border: rgba(255,204,51,0.2);
+  --glass-shadow: 0 14px 40px rgba(0,0,0,.52), 0 3px 10px rgba(0,0,0,.34);
+  --glass-hi: inset 0 1.5px .5px rgba(255,204,51,0.22), inset 1px 0 0 rgba(255,255,255,.05), inset -1px 0 0 rgba(0,0,0,.20), inset 0 -.5px 0 rgba(0,0,0,.30);
+}
+/* 顶层容器自身是不透明的白，会盖住 ::before 的皮肤玻璃——交还给伪元素 */
+html[data-skin="sk-stained-glass"][data-theme] .topbar,
+html[data-skin="sk-stained-glass"][data-theme] .gdk { background: transparent; }
+html[data-skin="sk-stained-glass"][data-theme] .topbar .icon-btn,
+html[data-skin="sk-stained-glass"][data-theme] .topbar .tool-btn {
+  background: rgba(40,19,42,0.55);
+  border-color: rgba(74,35,80,0.7);
+  color: #d3b0cf;
+}
+html[data-skin="sk-stained-glass"][data-theme] .topbar .brand { color: #ffeef7; }
+/* 族 A · 柔光流体：按钮成胶囊、玻璃内发光、标题疏排 */
+html[data-skin="sk-stained-glass"][data-theme] .btn,
+html[data-skin="sk-stained-glass"][data-theme] button.btn,
+html[data-skin="sk-stained-glass"][data-theme] .btn-primary {
+  /* 按钮跟全站一套圆角（12px）；胶囊只留给进度条这类本来就是半圆的部件 */
+  border-radius: var(--r-md);
+  border-width: 1px;
+  border-color: rgba(255,204,51,0.42);
+  box-shadow: inset 0 1px 0 rgba(255,204,51,0.28), 0 8px 22px -10px rgba(255,204,51,0.55);
+}
+html[data-skin="sk-stained-glass"][data-theme] .kb-card,
+html[data-skin="sk-stained-glass"][data-theme] .lv-card,
+html[data-skin="sk-stained-glass"][data-theme] .card {
+  border-radius: var(--r-lg);
+  corner-shape: var(--sq-card, superellipse(var(--curve-k, 1.77))); /* 跟全站一套曲线指数 */
+  box-shadow: inset 0 0 30px rgba(255,204,51,0.1), 0 16px 40px -22px #000;
+}
+html[data-skin="sk-stained-glass"][data-theme] h1,
+html[data-skin="sk-stained-glass"][data-theme] h2,
+html[data-skin="sk-stained-glass"][data-theme] .kb-title { letter-spacing: .04em; font-weight: 650; }
+html[data-skin="sk-stained-glass"][data-theme] .topbar { border-bottom: 1px solid rgba(255,204,51,0.18); }
+html[data-skin="sk-stained-glass"][data-theme] .kb-card:hover,
+html[data-skin="sk-stained-glass"][data-theme] .card:hover {
+  /* 悬停反馈统一为「高光扫过」（desktop-material.css 负责），不再上浮、不加投影；
+     这里只把边框提亮到皮肤强调色，让悬停能被看见又不破坏玻璃的平整。 */
+  transform: none;
+  border-color: rgba(255,204,51,0.55);
+}
+html[data-skin="sk-stained-glass"][data-theme] .bar > i,
+html[data-skin="sk-stained-glass"][data-theme] .progress > i { border-radius: 999px; }
+html[data-skin="sk-stained-glass"][data-theme] ::selection { background: rgba(255,204,51,0.34); color: #ffeef7; }
+html[data-skin="sk-stained-glass"][data-theme] :focus-visible { outline: 2px solid rgba(255,204,51,0.75); outline-offset: 2px; }
+html[data-skin="sk-stained-glass"][data-theme] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-skin="sk-stained-glass"][data-theme] ::-webkit-scrollbar-thumb {
+  background: rgba(255,204,51,0.32); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box;
+}
+html[data-skin="sk-stained-glass"][data-theme] ::-webkit-scrollbar-track { background: transparent; }
+/* 氛围元素：教堂花窗 —— 关键词必须看得见 */
+html[data-skin="sk-stained-glass"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .95;
+  background-image: radial-gradient(circle at 22% 18%, rgba(255,70,90,.13), transparent 26%),
+    radial-gradient(circle at 72% 26%, rgba(80,140,255,.13), transparent 24%),
+    radial-gradient(circle at 44% 72%, rgba(255,210,90,.12), transparent 26%),
+    radial-gradient(circle at 86% 78%, rgba(120,255,180,.10), transparent 22%);
+  background-size: auto, auto, auto, auto;
+  background-position: 22% 18%, 72% 26%, 44% 72%, 86% 78%;
+  background-repeat: repeat;
+  animation: sk-amb-stained-glass 54s linear infinite;
+}
+@keyframes sk-amb-stained-glass{
+  from { background-position: 22% 18%, 72% 26%, 44% 72%, 86% 78%; }
+  to { background-position: 24% 20%, 70% 28%, 46% 70%, 84% 76%; }
+}
+html[data-skin="sk-stained-glass"][data-theme] body::before{
+  background-image: conic-gradient(from 32deg at 14% 16%, rgba(255,204,51,.16), rgba(226,59,90,.16), rgba(63,169,216,.16), rgba(255,204,51,.16)), repeating-linear-gradient(72deg, transparent 0 52px, rgba(0,0,0,.55) 52px 55px), repeating-linear-gradient(-18deg, transparent 0 78px, rgba(0,0,0,.45) 78px 80px);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(90deg,#000 0 7vw, transparent 15vw 85vw, #000 93vw), linear-gradient(180deg,#000 0 30%, transparent 52%);
+  mask-image: linear-gradient(90deg,#000 0 7vw, transparent 15vw 85vw, #000 93vw), linear-gradient(180deg,#000 0 30%, transparent 52%);
+  animation: skin-drift-d 96s ease-in-out infinite alternate;
+}
+
+/* 载玻片 · 显微镜玻片 · light —— 旧 mint/ice 是清透薄荷；这套是「实验器材」——页面右上有一圈圆形视野、边栏是毫米刻度尺、边框细到 1px 发丝。 */
+html[data-skin="sk-slide"][data-theme]{
+  --bg: #eef2f0;
+  --bg-2: #f9fbfa;
+  --panel: #ffffff;
+  --panel-2: #f2f6f4;
+  --line: #c6d2cc;
+  --ink: #10201c;
+  --ink-2: #3f544d;
+  --ink-3: #647d74;
+  --code-bg: #0e1a17;
+  --code-ink: #e8eef6;
+  --sk-a1: #0d7a44;
+  --sk-a2: #6b2fbf;
+  --sk-a3: #0f5f7a;
+  --sh: 0 1px 2px rgba(16,32,28,.10), 0 6px 18px -10px rgba(16,32,28,.28);
+  --sh-sm: 0 1px 2px rgba(16,32,28,.12);
+  --fx-grid: 0.03;
+  --fx-scan: 0.01;
+  --fx-vignette: 0.06;
+}
+/* 族 D · 精密仪器：发丝线、刻度、等宽数字、无阴影靠描边 */
+html[data-skin="sk-slide"][data-theme] .btn,
+html[data-skin="sk-slide"][data-theme] button.btn {
+  border-radius: var(--r-md); border-width: 1px;
+  box-shadow: inset 0 0 0 1px rgba(13,122,68,0.18);
+  font-family: var(--font-mono);
+  letter-spacing: .02em;
+}
+html[data-skin="sk-slide"][data-theme] .kb-card,
+html[data-skin="sk-slide"][data-theme] .lv-card,
+html[data-skin="sk-slide"][data-theme] .card,
+html[data-skin="sk-slide"][data-theme] .panel {
+  border-radius: var(--r-lg);
+  border-width: 1px;
+  box-shadow: inset 0 0 0 1px rgba(13,122,68,0.1);
+}
+html[data-skin="sk-slide"][data-theme] h1,
+html[data-skin="sk-slide"][data-theme] h2 {
+  font-family: var(--font-mono);
+  letter-spacing: .02em;
+  font-weight: 600;
+}
+html[data-skin="sk-slide"][data-theme] .topbar {
+  border-bottom: 1px solid rgba(13,122,68,0.3);
+  box-shadow: inset 0 -1px 0 rgba(238,242,240,0.9);
+}
+html[data-skin="sk-slide"][data-theme] .kb-card:hover,
+html[data-skin="sk-slide"][data-theme] .card:hover { border-color: rgba(13,122,68,0.65); }
+html[data-skin="sk-slide"][data-theme] .bar,
+html[data-skin="sk-slide"][data-theme] .progress { height: 8px; border-radius: 1px; border: 1px solid rgba(198,210,204,0.9); }
+html[data-skin="sk-slide"][data-theme] .bar > i,
+html[data-skin="sk-slide"][data-theme] .progress > i {
+  background-image: repeating-linear-gradient(90deg, #0d7a44 0 2px, transparent 2px 5px);
+  background-color: rgba(13,122,68,0.22);
+  border-radius: 0;
+}
+html[data-skin="sk-slide"][data-theme] ::selection { background: rgba(13,122,68,0.32); color: #10201c; }
+html[data-skin="sk-slide"][data-theme] :focus-visible { outline: 1px solid #0d7a44; outline-offset: 2px; }
+html[data-skin="sk-slide"][data-theme] ::-webkit-scrollbar { width: 8px; }
+html[data-skin="sk-slide"][data-theme] ::-webkit-scrollbar-thumb { background: rgba(198,210,204,0.9); border-radius: 1px; }
+/* 氛围元素：显微镜玻片 —— 关键词必须看得见 */
+html[data-skin="sk-slide"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .80;
+  background-image: repeating-linear-gradient(90deg, rgba(19,138,87,.09) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(0deg, rgba(19,138,87,.055) 0 1px, transparent 1px 24px),
+    radial-gradient(circle at 50% 50%, transparent 34%, rgba(10,20,16,.16) 62%, transparent 74%);
+  background-size: auto, auto, auto;
+  background-position: 0 0, 0 0, 50% 50%;
+  background-repeat: repeat;
+  animation: sk-amb-slide 36s linear infinite;
+}
+@keyframes sk-amb-slide{
+  from { background-position: 0 0, 0 0, 50% 50%; }
+  to { background-position: 20px 0, 0 20px, 50% 50%; }
+}
+html[data-skin="sk-slide"][data-theme] body::before{
+  background-image: repeating-linear-gradient(90deg, rgba(13,122,68,.16) 0 1px, transparent 1px 10px), linear-gradient(90deg, transparent 0 96%, rgba(107,47,191,.10) 96%), radial-gradient(circle at 84% 22%, transparent 78px, rgba(107,47,191,.10) 79px, transparent 82px);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(180deg,#000 0 14%, transparent 26%);
+  mask-image: linear-gradient(180deg,#000 0 14%, transparent 26%);
+  animation: skin-drift-l 96s ease-in-out infinite alternate;
+}
+
+/* 星盘夜话 · 天文台星图 · dark —— 旧 sky/cobalt 是蓝色渐变；这套是「仪器图纸」——背景有圆弧星盘与刻度环、卡片是黄铜罗盘角、标题带赤纬坐标。 */
+html[data-skin="sk-star-chart"][data-theme]{
+  --bg: #060a14;
+  --bg-2: #0a1020;
+  --panel: #0e1628;
+  --panel-2: #131e34;
+  --line: #27395c;
+  --ink: #eaf1ff;
+  --ink-2: #a8b9d8;
+  --ink-3: #7e90b4;
+  --code-bg: #050810;
+  --code-ink: #eaf1ff;
+  --sk-a1: #e8c98a;
+  --sk-a2: #7aa2ff;
+  --sk-a3: #d9e6ff;
+  --sh: 0 0 0 1px rgba(232,201,138,.14), 0 14px 34px -14px rgba(0,0,0,.85), 0 0 22px rgba(122,162,255,.08);
+  --sh-sm: 0 0 12px rgba(122,162,255,.10);
+  --fx-grid: 0.055;
+  --fx-scan: 0.02;
+  --fx-vignette: 0.7;
+  --glass-bg: linear-gradient(180deg, rgba(19,30,52,0.66), rgba(14,22,40,0.52));
+  --glass-bg-2: rgba(19,30,52,0.74);
+  --glass-border: rgba(232,201,138,0.2);
+  --glass-shadow: 0 14px 40px rgba(0,0,0,.52), 0 3px 10px rgba(0,0,0,.34);
+  --glass-hi: inset 0 1.5px .5px rgba(232,201,138,0.22), inset 1px 0 0 rgba(255,255,255,.05), inset -1px 0 0 rgba(0,0,0,.20), inset 0 -.5px 0 rgba(0,0,0,.30);
+}
+/* 顶层容器自身是不透明的白，会盖住 ::before 的皮肤玻璃——交还给伪元素 */
+html[data-skin="sk-star-chart"][data-theme] .topbar,
+html[data-skin="sk-star-chart"][data-theme] .gdk { background: transparent; }
+html[data-skin="sk-star-chart"][data-theme] .topbar .icon-btn,
+html[data-skin="sk-star-chart"][data-theme] .topbar .tool-btn {
+  background: rgba(19,30,52,0.55);
+  border-color: rgba(39,57,92,0.7);
+  color: #a8b9d8;
+}
+html[data-skin="sk-star-chart"][data-theme] .topbar .brand { color: #eaf1ff; }
+/* 族 A · 柔光流体：按钮成胶囊、玻璃内发光、标题疏排 */
+html[data-skin="sk-star-chart"][data-theme] .btn,
+html[data-skin="sk-star-chart"][data-theme] button.btn,
+html[data-skin="sk-star-chart"][data-theme] .btn-primary {
+  /* 按钮跟全站一套圆角（12px）；胶囊只留给进度条这类本来就是半圆的部件 */
+  border-radius: var(--r-md);
+  border-width: 1px;
+  border-color: rgba(232,201,138,0.42);
+  box-shadow: inset 0 1px 0 rgba(232,201,138,0.28), 0 8px 22px -10px rgba(232,201,138,0.55);
+}
+html[data-skin="sk-star-chart"][data-theme] .kb-card,
+html[data-skin="sk-star-chart"][data-theme] .lv-card,
+html[data-skin="sk-star-chart"][data-theme] .card {
+  border-radius: var(--r-lg);
+  corner-shape: var(--sq-card, superellipse(var(--curve-k, 1.77))); /* 跟全站一套曲线指数 */
+  box-shadow: inset 0 0 30px rgba(232,201,138,0.1), 0 16px 40px -22px #000;
+}
+html[data-skin="sk-star-chart"][data-theme] h1,
+html[data-skin="sk-star-chart"][data-theme] h2,
+html[data-skin="sk-star-chart"][data-theme] .kb-title { letter-spacing: .04em; font-weight: 650; }
+html[data-skin="sk-star-chart"][data-theme] .topbar { border-bottom: 1px solid rgba(232,201,138,0.18); }
+html[data-skin="sk-star-chart"][data-theme] .kb-card:hover,
+html[data-skin="sk-star-chart"][data-theme] .card:hover {
+  /* 悬停反馈统一为「高光扫过」（desktop-material.css 负责），不再上浮、不加投影；
+     这里只把边框提亮到皮肤强调色，让悬停能被看见又不破坏玻璃的平整。 */
+  transform: none;
+  border-color: rgba(232,201,138,0.55);
+}
+html[data-skin="sk-star-chart"][data-theme] .bar > i,
+html[data-skin="sk-star-chart"][data-theme] .progress > i { border-radius: 999px; }
+html[data-skin="sk-star-chart"][data-theme] ::selection { background: rgba(232,201,138,0.34); color: #eaf1ff; }
+html[data-skin="sk-star-chart"][data-theme] :focus-visible { outline: 2px solid rgba(232,201,138,0.75); outline-offset: 2px; }
+html[data-skin="sk-star-chart"][data-theme] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-skin="sk-star-chart"][data-theme] ::-webkit-scrollbar-thumb {
+  background: rgba(232,201,138,0.32); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box;
+}
+html[data-skin="sk-star-chart"][data-theme] ::-webkit-scrollbar-track { background: transparent; }
+/* 氛围元素：天文台星图 —— 关键词必须看得见 */
+html[data-skin="sk-star-chart"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .95;
+  background-image: radial-gradient(circle, rgba(220,235,255,.17) 0 1.2px, transparent 1.9px),
+    repeating-linear-gradient(0deg, rgba(180,200,255,.055) 0 1px, transparent 1px 56px),
+    repeating-linear-gradient(90deg, rgba(180,200,255,.045) 0 1px, transparent 1px 56px),
+    radial-gradient(80% 60% at 50% 0%, rgba(60,80,180,.16), transparent 66%);
+  background-size: 44px 44px, auto, auto, auto;
+  background-position: 0 0, 0 0, 0 0, 50% 0;
+  background-repeat: repeat;
+  animation: sk-amb-star-chart 80s linear infinite;
+}
+@keyframes sk-amb-star-chart{
+  from { background-position: 0 0, 0 0, 0 0, 50% 0; }
+  to { background-position: 0 -260px, 14px 0, 0 14px, 50% 0; }
+}
+html[data-skin="sk-star-chart"][data-theme] body::before{
+  background-image: radial-gradient(circle at 78% 18%, transparent 118px, rgba(232,201,138,.16) 119px, transparent 121px), radial-gradient(circle at 78% 18%, transparent 176px, rgba(122,162,255,.10) 177px, transparent 179px), radial-gradient(1.6px 1.6px at 22% 34%, rgba(255,255,255,.55), transparent), radial-gradient(1.2px 1.2px at 64% 62%, rgba(255,255,255,.4), transparent), radial-gradient(1px 1px at 38% 76%, rgba(255,255,255,.35), transparent);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(180deg,#000 0 52%, transparent 74%);
+  mask-image: linear-gradient(180deg,#000 0 52%, transparent 74%);
+  animation: skin-drift-d 96s ease-in-out infinite alternate;
+}
+
+/* 斗拱层叠 · 中式营造 · light —— 旧 sand/bronze/olive 都是土色配色；这套是「结构显形」——卡片用多层内阴影叠出斗拱台阶、标签是榫头、按钮是卯眼。 */
+html[data-skin="sk-dougong"][data-theme]{
+  --bg: #ece1cd;
+  --bg-2: #f6eeda;
+  --panel: #fbf4e4;
+  --panel-2: #f1e6cf;
+  --line: #b89b6d;
+  --ink: #221a10;
+  --ink-2: #52402a;
+  --ink-3: #79644a;
+  --code-bg: #1d1610;
+  --code-ink: #e8eef6;
+  --sk-a1: #9c3b1c;
+  --sk-a2: #2e6b52;
+  --sk-a3: #b58a3c;
+  --sh: 0 4px 0 var(--line), 0 8px 0 rgba(184,155,109,.55), 0 12px 0 rgba(184,155,109,.28);
+  --sh-sm: 0 3px 0 var(--line)（层叠三级台阶阴影 = 斗拱）;
+  --fx-grid: 0.05;
+  --fx-scan: 0.035;
+  --fx-vignette: 0.12;
+}
+/* 族 B · 工业雕琢：柔和皮肤色阶投影、顶部微高光、左色条 */
+html[data-skin="sk-dougong"][data-theme] .btn,
+html[data-skin="sk-dougong"][data-theme] button.btn,
+html[data-skin="sk-dougong"][data-theme] .btn-primary {
+  border-radius: var(--r-md);
+  border-width: 2px;
+  border-color: #221a10;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 8px 22px -10px rgba(156,59,28,0.26), 0 2px 5px rgba(34,26,16,0.12);
+}
+html[data-skin="sk-dougong"][data-theme] .btn:active {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 2px 6px -3px rgba(156,59,28,0.22);
+  transform: scale(0.975);
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+html[data-skin="sk-dougong"][data-theme] .kb-card,
+html[data-skin="sk-dougong"][data-theme] .lv-card,
+html[data-skin="sk-dougong"][data-theme] .card {
+  border-radius: var(--r-lg);
+  border-width: 2px;
+  border-left: 6px solid #9c3b1c;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.48), 0 12px 28px -12px rgba(156,59,28,0.24), 0 3px 10px rgba(34,26,16,0.10);
+}
+html[data-skin="sk-dougong"][data-theme] h1,
+html[data-skin="sk-dougong"][data-theme] h2 {
+  letter-spacing: -.015em;
+  font-weight: 800;
+  border-bottom: 3px solid #9c3b1c;
+  padding-bottom: .18em;
+}
+html[data-skin="sk-dougong"][data-theme] .topbar { border-bottom: 3px solid #9c3b1c; }
+html[data-skin="sk-dougong"][data-theme] .kb-card:hover,
+html[data-skin="sk-dougong"][data-theme] .card:hover {
+  /* 悬停统一为高光扫过：不上浮、不加投影，只提亮边框 */
+  transform: none;
+  border-color: rgba(156,59,28,0.7);
+}
+html[data-skin="sk-dougong"][data-theme] .bar,
+html[data-skin="sk-dougong"][data-theme] .progress {
+  border-radius: 0; border: 2px solid #221a10; height: 14px;
+}
+html[data-skin="sk-dougong"][data-theme] .bar > i,
+html[data-skin="sk-dougong"][data-theme] .progress > i { border-radius: 0; background: #9c3b1c; }
+html[data-skin="sk-dougong"][data-theme] ::selection { background: #9c3b1c; color: #fff; }
+html[data-skin="sk-dougong"][data-theme] :focus-visible { outline: 3px solid #9c3b1c; outline-offset: 2px; }
+html[data-skin="sk-dougong"][data-theme] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="sk-dougong"][data-theme] ::-webkit-scrollbar-thumb { background: #221a10; border-radius: 0; }
+/* 氛围元素：中式营造 —— 关键词必须看得见 */
+html[data-skin="sk-dougong"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .80;
+  background-image: repeating-linear-gradient(90deg, rgba(150,110,70,.075) 0 3px, transparent 3px 18px),
+    repeating-linear-gradient(0deg, rgba(120,85,50,.055) 0 2px, transparent 2px 26px),
+    radial-gradient(120% 70% at 50% 104%, rgba(120,80,45,.13), transparent 62%);
+  background-size: auto, auto, auto;
+  background-position: 0 0, 0 0, 50% 100%;
+  background-repeat: repeat;
+  animation: sk-amb-dougong 66s linear infinite;
+}
+@keyframes sk-amb-dougong{
+  from { background-position: 0 0, 0 0, 50% 100%; }
+  to { background-position: 0 0, 0 40px, 50% 100%; }
+}
+html[data-skin="sk-dougong"][data-theme] body::before{
+  background-image: repeating-linear-gradient(0deg, rgba(156,59,28,.13) 0 2px, transparent 2px 26px), repeating-linear-gradient(90deg, rgba(46,107,82,.10) 0 2px, transparent 2px 34px), repeating-linear-gradient(7deg, rgba(120,95,60,.05) 0 1px, transparent 1px 5px);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(90deg,#000 0 6vw, transparent 15vw 85vw, #000 94vw), linear-gradient(180deg,#000 0 18%, transparent 32%);
+  mask-image: linear-gradient(90deg,#000 0 6vw, transparent 15vw 85vw, #000 94vw), linear-gradient(180deg,#000 0 18%, transparent 32%);
+  animation: skin-drift-l 96s ease-in-out infinite alternate;
+}
+
+/* 铅字压痕 · 印刷铅字 · light —— 旧 mono/ink 是灰阶无彩；这套有「压痕与套印错位」——所有文字带 0.5px 下压内阴影、标题有 1px 红色错版、标签是活字块。 */
+html[data-skin="sk-letterpress"][data-theme]{
+  --bg: #f4f1e8;
+  --bg-2: #fbf9f2;
+  --panel: #fdfcf6;
+  --panel-2: #f2efe4;
+  --line: #c3bda9;
+  --ink: #14120d;
+  --ink-2: #3f3b30;
+  --ink-3: #66614f;
+  --code-bg: #12100c;
+  --code-ink: #e8eef6;
+  --sk-a1: #b8342a;
+  --sk-a2: #1f3f6b;
+  --sk-a3: #7a6a1f;
+  --sh: 0 2px 0 rgba(20,18,13,.16), 0 6px 12px -8px rgba(20,18,13,.25);
+  --sh-sm: 0 1px 0 rgba(20,18,13,.16);
+  --fx-grid: 0.04;
+  --fx-scan: 0.03;
+  --fx-vignette: 0.09;
+}
+/* 族 B · 工业雕琢：柔和皮肤色阶投影、顶部微高光、左色条 */
+html[data-skin="sk-letterpress"][data-theme] .btn,
+html[data-skin="sk-letterpress"][data-theme] button.btn,
+html[data-skin="sk-letterpress"][data-theme] .btn-primary {
+  border-radius: var(--r-md);
+  border-width: 2px;
+  border-color: #14120d;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.42), 0 8px 22px -10px rgba(20,18,13,0.26), 0 2px 5px rgba(20,18,13,0.10);
+}
+html[data-skin="sk-letterpress"][data-theme] .btn:active {
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 2px 6px -3px rgba(20,18,13,0.22);
+  transform: scale(0.975);
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+html[data-skin="sk-letterpress"][data-theme] .kb-card,
+html[data-skin="sk-letterpress"][data-theme] .lv-card,
+html[data-skin="sk-letterpress"][data-theme] .card {
+  border-radius: var(--r-lg);
+  border-width: 2px;
+  border-left: 6px solid #b8342a;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.48), 0 12px 28px -12px rgba(20,18,13,0.22), 0 3px 10px rgba(184,52,42,0.08);
+}
+html[data-skin="sk-letterpress"][data-theme] h1,
+html[data-skin="sk-letterpress"][data-theme] h2 {
+  letter-spacing: -.015em;
+  font-weight: 800;
+  border-bottom: 3px solid #b8342a;
+  padding-bottom: .18em;
+}
+html[data-skin="sk-letterpress"][data-theme] .topbar { border-bottom: 3px solid #b8342a; }
+html[data-skin="sk-letterpress"][data-theme] .kb-card:hover,
+html[data-skin="sk-letterpress"][data-theme] .card:hover {
+  /* 悬停统一为高光扫过：不上浮、不加投影，只提亮边框 */
+  transform: none;
+  border-color: rgba(184,52,42,0.7);
+}
+html[data-skin="sk-letterpress"][data-theme] .bar,
+html[data-skin="sk-letterpress"][data-theme] .progress {
+  border-radius: 0; border: 2px solid #14120d; height: 14px;
+}
+html[data-skin="sk-letterpress"][data-theme] .bar > i,
+html[data-skin="sk-letterpress"][data-theme] .progress > i { border-radius: 0; background: #b8342a; }
+html[data-skin="sk-letterpress"][data-theme] ::selection { background: #b8342a; color: #fff; }
+html[data-skin="sk-letterpress"][data-theme] :focus-visible { outline: 3px solid #b8342a; outline-offset: 2px; }
+html[data-skin="sk-letterpress"][data-theme] ::-webkit-scrollbar { width: 12px; }
+html[data-skin="sk-letterpress"][data-theme] ::-webkit-scrollbar-thumb { background: #14120d; border-radius: 0; }
+/* 氛围元素：印刷铅字 —— 关键词必须看得见 */
+html[data-skin="sk-letterpress"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .80;
+  background-image: radial-gradient(circle, rgba(20,20,20,.16) 0 1.6px, transparent 2.4px),
+    repeating-linear-gradient(0deg, rgba(20,20,20,.045) 0 1px, transparent 1px 6px),
+    linear-gradient(180deg, rgba(255,255,255,.10), transparent 22%);
+  background-size: 4px 4px, auto, auto;
+  background-position: 0 0, 0 0, 0 0;
+  background-repeat: repeat;
+  animation: sk-amb-letterpress 18s linear infinite;
+}
+@keyframes sk-amb-letterpress{
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 2px 2px, 0 6px, 0 0; }
+}
+html[data-skin="sk-letterpress"][data-theme] body::before{
+  background-image: radial-gradient(rgba(20,18,13,.20) .9px, transparent 1.1px), repeating-linear-gradient(0deg, transparent 0 25px, rgba(20,18,13,.05) 25px 26px), linear-gradient(90deg, rgba(184,52,42,.10) 0 2px, transparent 2px 100%);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(90deg,#000 0 5vw, transparent 14vw 86vw, #000 95vw);
+  mask-image: linear-gradient(90deg,#000 0 5vw, transparent 14vw 86vw, #000 95vw);
+  animation: skin-drift-l 96s ease-in-out infinite alternate;
+}
+
+/* 绣线微光 · 苏绣 · light —— 旧 rose/peach/lavender 都是柔粉；这套是「针脚」——所有边框是虚线针脚、卡片底部有锁边、标签是绕线轴、进度条是走针。 */
+html[data-skin="sk-su-embroidery"][data-theme]{
+  --bg: #f7eef0;
+  --bg-2: #fdf7f8;
+  --panel: #fffbfc;
+  --panel-2: #f8eef1;
+  --line: #dcc0c6;
+  --ink: #2a1a20;
+  --ink-2: #5c4149;
+  --ink-3: #86666e;
+  --code-bg: #1e1216;
+  --code-ink: #e8eef6;
+  --sk-a1: #a32e52;
+  --sk-a2: #2f6f5e;
+  --sk-a3: #a8853a;
+  --sh: 0 3px 0 rgba(163,46,82,.10), 0 10px 24px -14px rgba(163,46,82,.35);
+  --sh-sm: 0 2px 0 rgba(163,46,82,.10);
+  --fx-grid: 0.04;
+  --fx-scan: 0.02;
+  --fx-vignette: 0.07;
+}
+/* 族 C · 古典纸感：双线裱框、标题疏排带装饰线、卡片留白与印色 */
+html[data-skin="sk-su-embroidery"][data-theme] .btn,
+html[data-skin="sk-su-embroidery"][data-theme] button.btn {
+  border-radius: var(--r-md);
+  border-width: 1px;
+  box-shadow: inset 0 0 0 3px #f7eef0, inset 0 0 0 4px rgba(220,192,198,0.9);
+  padding-inline: 1.1em;
+}
+html[data-skin="sk-su-embroidery"][data-theme] .kb-card,
+html[data-skin="sk-su-embroidery"][data-theme] .lv-card,
+html[data-skin="sk-su-embroidery"][data-theme] .card,
+html[data-skin="sk-su-embroidery"][data-theme] .panel {
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 3px #f7eef0, inset 0 0 0 4px rgba(220,192,198,0.85), 0 2px 6px rgba(42,26,32,0.1);
+}
+html[data-skin="sk-su-embroidery"][data-theme] h1,
+html[data-skin="sk-su-embroidery"][data-theme] h2 { letter-spacing: .16em; font-weight: 600; }
+html[data-skin="sk-su-embroidery"][data-theme] h2::after {
+  content: ""; display: block; width: 42px; height: 2px; margin-top: .42em;
+  background: #a32e52; opacity: .85;
+}
+html[data-skin="sk-su-embroidery"][data-theme] .kb-card::after {
+  content: ""; position: absolute; right: 8px; top: 8px; width: 12px; height: 12px;
+  background: rgba(163,46,82,0.75); border-radius: 2px; opacity: .55;
+}
+html[data-skin="sk-su-embroidery"][data-theme] .kb-card { position: relative; }
+html[data-skin="sk-su-embroidery"][data-theme] .topbar { border-bottom: 1px solid rgba(220,192,198,0.8); box-shadow: 0 1px 0 rgba(220,192,198,0.35); }
+html[data-skin="sk-su-embroidery"][data-theme] .kb-card:hover,
+html[data-skin="sk-su-embroidery"][data-theme] .card:hover { transform: none; border-color: rgba(163,46,82,0.6); }
+html[data-skin="sk-su-embroidery"][data-theme] ::selection { background: rgba(163,46,82,0.3); color: #2a1a20; }
+html[data-skin="sk-su-embroidery"][data-theme] :focus-visible { outline: 1px dashed #a32e52; outline-offset: 3px; }
+html[data-skin="sk-su-embroidery"][data-theme] ::-webkit-scrollbar { width: 9px; }
+html[data-skin="sk-su-embroidery"][data-theme] ::-webkit-scrollbar-thumb { background: rgba(220,192,198,0.85); border-radius: 0; }
+/* 氛围元素：苏绣 —— 关键词必须看得见 */
+html[data-skin="sk-su-embroidery"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .80;
+  background-image: linear-gradient(118deg, transparent 40%, rgba(255,255,255,.14) 46%, rgba(200,255,235,.09) 50%, transparent 56%),
+    radial-gradient(circle, rgba(255,235,245,.14) 0 1.1px, transparent 1.8px),
+    repeating-linear-gradient(0deg, rgba(255,200,220,.05) 0 1px, transparent 1px 8px);
+  background-size: 160% 100%, 44px 44px, auto;
+  background-position: 0 0, 0 0, 0 0;
+  background-repeat: repeat;
+  animation: sk-amb-su-embroidery 28s linear infinite;
+}
+@keyframes sk-amb-su-embroidery{
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 120% 0, 0 -180px, 0 8px; }
+}
+html[data-skin="sk-su-embroidery"][data-theme] body::before{
+  background-image: repeating-linear-gradient(45deg, rgba(163,46,82,.10) 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, rgba(47,111,94,.07) 0 1px, transparent 1px 6px), linear-gradient(115deg, transparent 34%, rgba(255,255,255,.6) 46%, transparent 58%);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(90deg,#000 0 6vw, transparent 15vw 85vw, #000 94vw);
+  mask-image: linear-gradient(90deg,#000 0 6vw, transparent 15vw 85vw, #000 94vw);
+  animation: skin-drift-l 96s ease-in-out infinite alternate;
+}
+
+/* 概率云 · 量子实验室 · dark —— 旧 violet/abyss 是紫蓝霓虹；这套是「叠加态」——每个元素有两层 1px 错位描边（态 A / 态 B）、卡片边缘虚化、进度条是概率密度曲线。 */
+html[data-skin="sk-quantum-lab"][data-theme]{
+  --bg: #080a14;
+  --bg-2: #0b0e1c;
+  --panel: #111427;
+  --panel-2: #181c33;
+  --line: #2d3462;
+  --ink: #eaefff;
+  --ink-2: #aab4e0;
+  --ink-3: #7f88b8;
+  --code-bg: #06070f;
+  --code-ink: #eaefff;
+  --sk-a1: #5fe3ff;
+  --sk-a2: #b06bff;
+  --sk-a3: #6bffb0;
+  --sh: 0 0 0 1px rgba(95,227,255,.18), 0 0 28px -6px rgba(176,107,255,.30), 0 16px 40px -18px rgba(0,0,0,.9);
+  --sh-sm: 0 0 14px -4px rgba(95,227,255,.35);
+  --fx-grid: 0.045;
+  --fx-scan: 0.05;
+  --fx-vignette: 0.8;
+  --glass-bg: linear-gradient(180deg, rgba(24,28,51,0.66), rgba(17,20,39,0.52));
+  --glass-bg-2: rgba(24,28,51,0.74);
+  --glass-border: rgba(95,227,255,0.2);
+  --glass-shadow: 0 14px 40px rgba(0,0,0,.52), 0 3px 10px rgba(0,0,0,.34);
+  --glass-hi: inset 0 1.5px .5px rgba(95,227,255,0.22), inset 1px 0 0 rgba(255,255,255,.05), inset -1px 0 0 rgba(0,0,0,.20), inset 0 -.5px 0 rgba(0,0,0,.30);
+}
+/* 顶层容器自身是不透明的白，会盖住 ::before 的皮肤玻璃——交还给伪元素 */
+html[data-skin="sk-quantum-lab"][data-theme] .topbar,
+html[data-skin="sk-quantum-lab"][data-theme] .gdk { background: transparent; }
+html[data-skin="sk-quantum-lab"][data-theme] .topbar .icon-btn,
+html[data-skin="sk-quantum-lab"][data-theme] .topbar .tool-btn {
+  background: rgba(24,28,51,0.55);
+  border-color: rgba(45,52,98,0.7);
+  color: #aab4e0;
+}
+html[data-skin="sk-quantum-lab"][data-theme] .topbar .brand { color: #eaefff; }
+/* 族 A · 柔光流体：按钮成胶囊、玻璃内发光、标题疏排 */
+html[data-skin="sk-quantum-lab"][data-theme] .btn,
+html[data-skin="sk-quantum-lab"][data-theme] button.btn,
+html[data-skin="sk-quantum-lab"][data-theme] .btn-primary {
+  /* 按钮跟全站一套圆角（12px）；胶囊只留给进度条这类本来就是半圆的部件 */
+  border-radius: var(--r-md);
+  border-width: 1px;
+  border-color: rgba(95,227,255,0.42);
+  box-shadow: inset 0 1px 0 rgba(95,227,255,0.28), 0 8px 22px -10px rgba(95,227,255,0.55);
+}
+html[data-skin="sk-quantum-lab"][data-theme] .kb-card,
+html[data-skin="sk-quantum-lab"][data-theme] .lv-card,
+html[data-skin="sk-quantum-lab"][data-theme] .card {
+  border-radius: var(--r-lg);
+  corner-shape: var(--sq-card, superellipse(var(--curve-k, 1.77))); /* 跟全站一套曲线指数 */
+  box-shadow: inset 0 0 30px rgba(95,227,255,0.1), 0 16px 40px -22px #000;
+}
+html[data-skin="sk-quantum-lab"][data-theme] h1,
+html[data-skin="sk-quantum-lab"][data-theme] h2,
+html[data-skin="sk-quantum-lab"][data-theme] .kb-title { letter-spacing: .04em; font-weight: 650; }
+html[data-skin="sk-quantum-lab"][data-theme] .topbar { border-bottom: 1px solid rgba(95,227,255,0.18); }
+html[data-skin="sk-quantum-lab"][data-theme] .kb-card:hover,
+html[data-skin="sk-quantum-lab"][data-theme] .card:hover {
+  /* 悬停反馈统一为「高光扫过」（desktop-material.css 负责），不再上浮、不加投影；
+     这里只把边框提亮到皮肤强调色，让悬停能被看见又不破坏玻璃的平整。 */
+  transform: none;
+  border-color: rgba(95,227,255,0.55);
+}
+html[data-skin="sk-quantum-lab"][data-theme] .bar > i,
+html[data-skin="sk-quantum-lab"][data-theme] .progress > i { border-radius: 999px; }
+html[data-skin="sk-quantum-lab"][data-theme] ::selection { background: rgba(95,227,255,0.34); color: #eaefff; }
+html[data-skin="sk-quantum-lab"][data-theme] :focus-visible { outline: 2px solid rgba(95,227,255,0.75); outline-offset: 2px; }
+html[data-skin="sk-quantum-lab"][data-theme] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-skin="sk-quantum-lab"][data-theme] ::-webkit-scrollbar-thumb {
+  background: rgba(95,227,255,0.32); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box;
+}
+html[data-skin="sk-quantum-lab"][data-theme] ::-webkit-scrollbar-track { background: transparent; }
+/* 氛围元素：量子实验室 —— 关键词必须看得见 */
+html[data-skin="sk-quantum-lab"][data-theme] body::after{
+  content: "";
+  position: fixed; inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  opacity: .95;
+  background-image: radial-gradient(circle at 30% 40%, rgba(123,92,255,.14), transparent 18%),
+    radial-gradient(circle at 70% 62%, rgba(0,240,255,.12), transparent 16%),
+    radial-gradient(circle, rgba(200,230,255,.13) 0 1.2px, transparent 2px),
+    radial-gradient(100% 70% at 50% 50%, transparent 40%, rgba(60,40,140,.14) 100%);
+  background-size: auto, auto, 32px 32px, auto;
+  background-position: 30% 40%, 70% 62%, 0 0, 50% 50%;
+  background-repeat: repeat;
+  animation: sk-amb-quantum-lab 12s linear infinite;
+}
+@keyframes sk-amb-quantum-lab{
+  from { background-position: 30% 40%, 70% 62%, 0 0, 50% 50%; }
+  to { background-position: 34% 36%, 66% 66%, 40px -60px, 50% 50%; }
+}
+html[data-skin="sk-quantum-lab"][data-theme] body::before{
+  background-image: repeating-radial-gradient(circle at 50% 50%, rgba(95,227,255,.09) 0 1.5px, transparent 1.5px 13px), radial-gradient(55% 40% at 26% 72%, rgba(176,107,255,.16), transparent 62%), radial-gradient(45% 34% at 74% 26%, rgba(95,227,255,.12), transparent 60%);
+  background-size: auto;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(90deg,#000 0 6vw, transparent 15vw 85vw, #000 94vw), linear-gradient(180deg,#000 0 26%, transparent 44%);
+  mask-image: linear-gradient(90deg,#000 0 6vw, transparent 15vw 85vw, #000 94vw), linear-gradient(180deg,#000 0 26%, transparent 44%);
+  animation: skin-drift-d 96s ease-in-out infinite alternate;
+}

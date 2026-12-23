@@ -1,0 +1,74 @@
+{
+  "slug": "drill-tc-str2num",
+  "title": "字符串转数字：把一行文字变成整数",
+  "section": "知识配套",
+  "topic": "字符串与数字互转",
+  "difficulty": 1,
+  "statementMd": "读入 k 个「用字符写成的数」，把它们当成整数**求和**后输出。\n\n字符串 `\"123\"` 里是三个字符 `'1'`、`'2'`、`'3'`，它们的 ASCII 码分别是 49、50、51，并不是整数 123。要转成数值，可以从左到右做 `x = x * 10 + (ch - '0')`，也可以直接用 `stoll`。注意**前导零**不影响数值，`\"007\"` 就是 7。\n\n```\n输入：\n3\n123\n45\n6\n\n输出：\n174\n```\n\n123 + 45 + 6 = 174。\n\n> 知识点：字符 `'0'` 的编码是 48，`ch - '0'` 才是它代表的数字；前导零必须忽略。",
+  "inputFormatMd": "第一行一个整数 k（1 ≤ k ≤ 10）。接下来 k 行，每行一个由数字字符组成的字符串（长度 1 ≤ len ≤ 9，允许前导零）。保证所有数之和不超过 10¹⁰。",
+  "outputFormatMd": "输出一行一个整数：这 k 个数相加的结果。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "3\n123\n45\n6\n",
+      "expectedStdout": "174\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1\n000123\n",
+      "expectedStdout": "123\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2\n999999999\n1\n",
+      "expectedStdout": "1000000000\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4\n10\n20\n30\n40\n",
+      "expectedStdout": "100\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5\n0000\n007\n00060\n000500\n000000001\n",
+      "expectedStdout": "568\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2\n500000000\n500000000\n",
+      "expectedStdout": "1000000000\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10\n100000000\n100000000\n100000000\n100000000\n100000000\n100000000\n100000000\n100000000\n100000000\n100000000\n",
+      "expectedStdout": "1000000000\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6\n987654321\n123456789\n111111111\n222222222\n333333333\n444444444\n",
+      "expectedStdout": "2222222220\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3\n0\n0\n0\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "8\n100000001\n200000002\n300000003\n400000004\n500000005\n600000006\n700000007\n800000008\n",
+      "expectedStdout": "3600000036\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int k;\n    cin >> k;\n    long long sum = 0;\n    for (int i = 0; i < k; i++) {\n        string s;\n        cin >> s;\n        long long x = 0;\n        for (int j = 0; j < (int)s.size(); j++)\n            x = x * 10 + (s[j] - '0');   // 逐位乘 10 累加\n        sum += x;\n    }\n    cout << sum << \"\\n\";\n    return 0;\n}\n"
+}

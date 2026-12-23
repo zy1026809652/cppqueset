@@ -1,0 +1,74 @@
+{
+  "slug": "drill-stl-pair",
+  "title": "pair：分数降序，同分按名字",
+  "section": "知识配套",
+  "topic": "STL 容器",
+  "difficulty": 2,
+  "statementMd": "n 名同学，每人一个名字和分数。按分数从高到低排；分数相同的，名字字典序小的在前。\n\n```\n输入：\n3\nzhang 90\nli 95\nwang 90\n\n输出：\nli 95\nwang 90\nzhang 90\n```\n\n> 知识点：`pair` 自带的比较是「先比 first、再比 second」的升序；要分数降序，就得自己写 `cmp` 把主键方向翻过来。",
+  "inputFormatMd": "第一行一个整数 n（1 ≤ n ≤ 1000）；接下来 n 行，每行一个名字（只含小写字母，长度 ≤ 10）和一个分数（0–100），用一个空格隔开。",
+  "outputFormatMd": "n 行，每行「名字 分数」，按题目要求的顺序输出。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 写一个 cmp：分数不同比分数（降序），相同比名字\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "3\nzhang 90\nli 95\nwang 90\n",
+      "expectedStdout": "li 95\nwang 90\nzhang 90\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2\na 100\nb 100\n",
+      "expectedStdout": "a 100\nb 100\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1\nx 0\n",
+      "expectedStdout": "x 0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4\nbob 80\nalice 80\ncarol 90\ndave 70\n",
+      "expectedStdout": "carol 90\nalice 80\nbob 80\ndave 70\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5\neve 60\nadam 60\nzed 60\nmia 90\nli 60\n",
+      "expectedStdout": "mia 90\nadam 60\neve 60\nli 60\nzed 60\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3\nq 0\na 100\nm 50\n",
+      "expectedStdout": "a 100\nm 50\nq 0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6\naa 75\nbb 75\ncc 75\ndd 75\nee 75\nff 75\n",
+      "expectedStdout": "aa 75\nbb 75\ncc 75\ndd 75\nee 75\nff 75\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4\npear 88\napple 92\norange 88\nbanana 95\n",
+      "expectedStdout": "banana 95\napple 92\norange 88\npear 88\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2\nzz 99\naa 99\n",
+      "expectedStdout": "aa 99\nzz 99\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "7\nkk 50\njj 60\nii 70\nhh 80\ngg 90\nff 100\nee 100\n",
+      "expectedStdout": "ee 100\nff 100\ngg 90\nhh 80\nii 70\njj 60\nkk 50\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nstruct Stu {\n    string name;\n    int score;\n};\n\nbool cmp(const Stu &a, const Stu &b) {\n    if (a.score != b.score) return a.score > b.score;\n    return a.name < b.name;\n}\n\nint main() {\n    int n;\n    cin >> n;\n    vector<Stu> v(n);\n    for (int i = 0; i < n; i++) cin >> v[i].name >> v[i].score;\n    sort(v.begin(), v.end(), cmp);\n    for (int i = 0; i < n; i++)\n        cout << v[i].name << ' ' << v[i].score << '\\n';\n    return 0;\n}\n"
+}

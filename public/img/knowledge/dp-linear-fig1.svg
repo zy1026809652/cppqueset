@@ -1,0 +1,88 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="dl-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="dl-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#dl-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#dl-r)">
+    <text x="34" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">每个人只答一句：以我结尾，最长能有多长</text>
+  </g>
+
+  <!-- 地面 -->
+  <g filter="url(#dl-r)">
+    <path d="M42 196 H392" stroke="#8A8073" stroke-width="1.6" stroke-dasharray="7 5"/>
+  </g>
+
+  <!-- 五根柱子：身高 1 3 2 4 5 -->
+  <g filter="url(#dl-r)">
+    <rect x="48" y="178" width="46" height="18" rx="4" fill="#7FB4C9" stroke="#26221C" stroke-width="2"/>
+    <rect x="114" y="142" width="46" height="54" rx="4" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <rect x="180" y="160" width="46" height="36" rx="4" fill="#DE8194" stroke="#26221C" stroke-width="2"/>
+    <rect x="246" y="124" width="46" height="72" rx="4" fill="#A9C48A" stroke="#26221C" stroke-width="2"/>
+    <rect x="312" y="106" width="46" height="90" rx="4" fill="#8676AE" stroke="#26221C" stroke-width="2"/>
+  </g>
+  <g filter="url(#dl-r)" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#26221C" text-anchor="middle">
+    <text x="71" y="190">1</text>
+    <text x="137" y="162">3</text>
+    <text x="203" y="180">2</text>
+    <text x="269" y="144">4</text>
+    <text x="335" y="126">5</text>
+  </g>
+
+  <!-- 最长的一条：1 → 3 → 4 → 5 -->
+  <g filter="url(#dl-r)">
+    <path d="M71 176 Q104 158 137 140" fill="none" stroke="#D0502A" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round"/>
+    <path d="M137 140 Q203 140 269 122" fill="none" stroke="#D0502A" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round"/>
+    <path d="M269 122 Q302 116 335 104" fill="none" stroke="#D0502A" stroke-width="2" stroke-dasharray="6 4" stroke-linecap="round"/>
+    <circle cx="71" cy="176" r="3" fill="#D0502A"/>
+    <circle cx="137" cy="140" r="3" fill="#D0502A"/>
+    <circle cx="269" cy="122" r="3" fill="#D0502A"/>
+    <circle cx="335" cy="104" r="3" fill="#D0502A"/>
+  </g>
+
+  <!-- dp 一行 -->
+  <g filter="url(#dl-r)">
+    <rect x="46" y="204" width="50" height="28" rx="5" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="112" y="204" width="50" height="28" rx="5" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="178" y="204" width="50" height="28" rx="5" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="244" y="204" width="50" height="28" rx="5" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="310" y="204" width="50" height="28" rx="5" fill="#FDF0C8" stroke="#D0502A" stroke-width="2.2"/>
+  </g>
+  <g filter="url(#dl-r)" font-family="Segoe UI, monospace" font-size="13" fill="#26221C" text-anchor="middle">
+    <text x="71" y="223">1</text>
+    <text x="137" y="223">2</text>
+    <text x="203" y="223">2</text>
+    <text x="269" y="223">3</text>
+    <text x="335" y="223">4</text>
+  </g>
+
+  <g filter="url(#dl-r)">
+    <text x="46" y="252" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A8073">dp[i]：以第 i 个人结尾，最多挑几个</text>
+    <text x="46" y="272" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#57503F">表里最大的那个数才是答案，不一定是最后一格。</text>
+  </g>
+
+  <!-- 右侧：最长的那一条 -->
+  <g filter="url(#dl-r)">
+    <rect x="424" y="66" width="216" height="140" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <text x="440" y="90" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#8A8073">最长的那一条</text>
+    <text x="440" y="122" font-family="Segoe UI, STKaiti, 楷体" font-size="18" fill="#D0502A">1 → 3 → 4 → 5</text>
+    <text x="440" y="150" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">长度 4，从 1 一路接到 5</text>
+    <path d="M440 170 H624" stroke="#26221C" stroke-width="1" stroke-dasharray="5 4" opacity=".3"/>
+    <text x="440" y="192" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#2E7C9E">要接谁，就看谁比我矮</text>
+  </g>
+
+  <g filter="url(#dl-r)">
+    <path d="M396 132 q14 -6 24 -2" fill="none" stroke="#26221C" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M416 126 l8 4 l-8 5 z" fill="#26221C"/>
+  </g>
+</svg>

@@ -1,0 +1,175 @@
+{
+  "slug": "for-sumk-d",
+  "parentSlug": "for-sumk",
+  "partNo": 4,
+  "title": "循环：倍增与含数字双重筛选求和",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n经典「逢七过」游戏的推广！给定 `n, k, d`，请统计 `1` 到 `n` 中所有**是 `k` 的倍数**或者**十进制表示中包含数字 `d`** 的整数，输出它们的个数和总和。\n\n## 输入格式\n\n一行三个整数 `n k d`，用空格隔开。\n\n## 输出格式\n\n一行两个整数：符合条件的个数与总和，用空格隔开。\n\n## 数据范围\n\n`1 ≤ n ≤ 100000`，`1 ≤ k ≤ 100`，`0 ≤ d ≤ 9`。\n\n## 样例说明\n\n样例 1：1..20 中 7 的倍数或含 7 的数是 7, 14, 17，共 3 个，和 38。\n\n样例 2：d = 0 时检查数位是否包含 0（如 10, 20, 101）。\n\n样例 3：既是 k 的倍数又含 d 的数只能统计一次。\n\n样例 4：大 n 时务必用 `long long` 保存总和。\n",
+  "inputFormatMd": "一行三个整数 `n k d`，用空格隔开。",
+  "outputFormatMd": "一行两个整数：符合条件的个数与总和，用空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool hasDigit(int x, int d) {\n    while (x > 0) {\n        if (x % 10 == d) return true;\n        x /= 10;\n    }\n    return false;\n}\n\nint main() {\n    int n, k, d;\n    cin >> n >> k >> d;\n    long long cnt = 0, sum = 0;\n    for (int i = 1; i <= n; ++i) {\n        if (i % k == 0 || hasDigit(i, d)) {\n            cnt++;\n            sum += i;\n        }\n    }\n    cout << cnt << ' ' << sum << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "写一个辅助函数 `hasDigit(x, d)`，通过不断取余 10 和整除 10 检查是否出现数字 `d`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "主循环中用 `||` 合并两个条件，避免把同时满足的数算两遍。"
+    },
+    {
+      "level": 3,
+      "contentMd": "总和可达 `5 × 10^9`，必须用 `long long`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典逢七过",
+      "visibility": "sample",
+      "stdin": "20 7 7\n",
+      "expectedStdout": "3 38\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：含数字 0",
+      "visibility": "sample",
+      "stdin": "25 13 0\n",
+      "expectedStdout": "3 43\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：k=1 全部命中",
+      "visibility": "sample",
+      "stdin": "10 1 9\n",
+      "expectedStdout": "10 55\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：1 到 100 逢七",
+      "visibility": "sample",
+      "stdin": "100 7 7\n",
+      "expectedStdout": "30 1769\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：最小边界",
+      "visibility": "hidden",
+      "stdin": "1 1 0\n",
+      "expectedStdout": "1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：无人命中",
+      "visibility": "hidden",
+      "stdin": "6 7 9\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：d=0 大 k",
+      "visibility": "hidden",
+      "stdin": "105 99 0\n",
+      "expectedStdout": "16 1164\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：d=9",
+      "visibility": "hidden",
+      "stdin": "100 100 9\n",
+      "expectedStdout": "20 1486\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：d=1 高密度",
+      "visibility": "hidden",
+      "stdin": "200 100 1\n",
+      "expectedStdout": "120 15744\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：含前导零误判测试",
+      "visibility": "hidden",
+      "stdin": "9 10 0\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机小值",
+      "visibility": "hidden",
+      "stdin": "166 24 5\n",
+      "expectedStdout": "41 3829\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机中值 1",
+      "visibility": "hidden",
+      "stdin": "2719 11 0\n",
+      "expectedStdout": "862 1212047\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机中值 2",
+      "visibility": "hidden",
+      "stdin": "4227 36 4\n",
+      "expectedStdout": "1386 3235674\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机大值 1",
+      "visibility": "hidden",
+      "stdin": "27040 76 6\n",
+      "expectedStdout": "9702 137838616\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机大值 2",
+      "visibility": "hidden",
+      "stdin": "54649 15 5\n",
+      "expectedStdout": "23056 705393025\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：100000 含 0",
+      "visibility": "hidden",
+      "stdin": "100000 100 0\n",
+      "expectedStdout": "33571 1682727355\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：100000 逢 7",
+      "visibility": "hidden",
+      "stdin": "100000 7 7\n",
+      "expectedStdout": "49385 2625455152\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：最大全命中",
+      "visibility": "hidden",
+      "stdin": "100000 1 5\n",
+      "expectedStdout": "100000 5000050000\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

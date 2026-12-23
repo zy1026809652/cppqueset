@@ -1,0 +1,159 @@
+{
+  "slug": "interval-dp-c",
+  "parentSlug": "interval-dp",
+  "partNo": 3,
+  "title": "区间 DP：环形石子合并最值",
+  "difficulty": 5,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n有 n 堆石子**围成一圈**，第 i 堆有 `a[i]` 颗（第 1 堆与第 n 堆相邻）。每次把相邻两堆合并成一堆，力气为两堆石子数之和。\n\n请同时求出把它们合并成一堆的**最小总力气**和**最大总力气**；只有 1 堆时均输出 `0`。\n\n## 输入格式\n\n第一行一个整数 n。\n第二行 n 个正整数 `a[1..n]`。\n\n## 输出格式\n\n一行两个整数：最小总力气、最大总力气（空格分隔）。\n\n## 数据范围\n\n1 ≤ n ≤ 100，1 ≤ a[i] ≤ 10^5。\n请使用 `long long`。\n\n## 样例说明\n\n样例 1（经典四堆环形）：输入 `4 | 4 5 9 4`，按题意计算得到输出 `43 54`。\n\n样例 2（三堆等重环）：输入 `3 | 5 5 5`，按题意计算得到输出 `25 25`。\n\n样例 3（两堆直接合）：输入 `2 | 10 20`，按题意计算得到输出 `30 30`。\n\n样例 4（单堆输出双零）：输入 `1 | 12345`，按题意计算得到输出 `0 0`。\n",
+  "inputFormatMd": "第一行一个整数 n。\n第二行 n 个正整数 `a[1..n]`。",
+  "outputFormatMd": "一行两个整数：最小总力气、最大总力气（空格分隔）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long INF = (long long)4e18;\nlong long a[205], sum[205], dpMin[205][205], dpMax[205][205];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    if (!(cin >> n)) return 0;\n    for (int i = 1; i <= n; ++i) {\n        cin >> a[i];\n        a[i + n] = a[i];\n    }\n    if (n == 1) {\n        cout << \"0 0\\n\";\n        return 0;\n    }\n    int m = 2 * n;\n    for (int i = 1; i <= m; ++i) sum[i] = sum[i - 1] + a[i];\n    for (int len = 2; len <= n; ++len) {\n        for (int i = 1; i + len - 1 <= m; ++i) {\n            int j = i + len - 1;\n            dpMin[i][j] = INF;\n            dpMax[i][j] = 0;\n            long long w = sum[j] - sum[i - 1];\n            for (int k = i; k < j; ++k) {\n                long long mn = dpMin[i][k] + dpMin[k + 1][j] + w;\n                long long mx = dpMax[i][k] + dpMax[k + 1][j] + w;\n                if (mn < dpMin[i][j]) dpMin[i][j] = mn;\n                if (mx > dpMax[i][j]) dpMax[i][j] = mx;\n            }\n        }\n    }\n    long long ansMin = INF, ansMax = 0;\n    for (int i = 1; i <= n; ++i) {\n        if (dpMin[i][i + n - 1] < ansMin) ansMin = dpMin[i][i + n - 1];\n        if (dpMax[i][i + n - 1] > ansMax) ansMax = dpMax[i][i + n - 1];\n    }\n    cout << ansMin << ' ' << ansMax << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "经典「破环成链」技巧：把数组复制一份拼在后面（长度变成 `2n`），那么圆环上任意连续 `n` 堆都对应链上某个区间 `[i, i+n-1]`（`1 ≤ i ≤ n`）。"
+    },
+    {
+      "level": 2,
+      "contentMd": "只需计算长度 `len ≤ n` 的区间即可，同时维护 `dpMin` 和 `dpMax` 两个 DP 表。"
+    },
+    {
+      "level": 3,
+      "contentMd": "最终答案分别取 `min_{1≤i≤n} dpMin[i][i+n-1]` 和 `max_{1≤i≤n} dpMax[i][i+n-1]`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典四堆环形",
+      "visibility": "sample",
+      "stdin": "4\n4 5 9 4\n",
+      "expectedStdout": "43 54\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：三堆等重环",
+      "visibility": "sample",
+      "stdin": "3\n5 5 5\n",
+      "expectedStdout": "25 25\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：两堆直接合",
+      "visibility": "sample",
+      "stdin": "2\n10 20\n",
+      "expectedStdout": "30 30\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：单堆输出双零",
+      "visibility": "sample",
+      "stdin": "1\n12345\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：一重多轻环",
+      "visibility": "hidden",
+      "stdin": "6\n1000 1 1 1 1 1\n",
+      "expectedStdout": "1017 5015\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：两端衔接最优",
+      "visibility": "hidden",
+      "stdin": "5\n1 10 10 10 1\n",
+      "expectedStdout": "66 113\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：交替大小",
+      "visibility": "hidden",
+      "stdin": "6\n1 100 1 100 1 100\n",
+      "expectedStdout": "808 1109\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：递增环",
+      "visibility": "hidden",
+      "stdin": "8\n1 2 3 4 5 6 7 8\n",
+      "expectedStdout": "102 196\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：大权全等环防溢出",
+      "visibility": "hidden",
+      "stdin": "50\n100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000\n",
+      "expectedStdout": "28600000 127400000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：双峰对称环",
+      "visibility": "hidden",
+      "stdin": "9\n50 1 1 50 1 1 50 1 1\n",
+      "expectedStdout": "422 877\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：小规模随机",
+      "visibility": "hidden",
+      "stdin": "15\n30 31 12 99 6 91 77 56 96 18 74 84 29 98 68\n",
+      "expectedStdout": "3299 7842\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：中规模随机",
+      "visibility": "hidden",
+      "stdin": "40\n712 560 366 22 4 499 246 103 984 361 848 795 538 259 828 455 208 502 538 517 554 938 387 290 486 159 629 413 88 669 791 149 528 392 632 317 93 990 380 31\n",
+      "expectedStdout": "93941 424616\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：较大规模两值交替",
+      "visibility": "hidden",
+      "stdin": "60\n1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999 1 99999\n",
+      "expectedStdout": "17800000 92899971\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：较大规模随机",
+      "visibility": "hidden",
+      "stdin": "75\n18667 37692 19596 14622 2898 3359 9567 44249 10400 35937 16392 34984 29857 6558 4329 2684 44306 35039 5414 6419 48623 45415 48315 45997 13880 37261 37219 7993 22574 36655 37826 16070 22593 8244 21397 22100 44706 40261 48391 34779 49769 21883 29188 45411 16462 6573 15578 34191 10267 25427 24795 40034 7253 18615 21586 17357 38872 30607 794 6693 7816 8877 46511 39172 7850 25547 33051 31908 48131 23748 21470 49301 40110 44776 24386\n",
+      "expectedStdout": "11709812 80341409\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：满规模全等极值",
+      "visibility": "hidden",
+      "stdin": "100\n100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000 100000\n",
+      "expectedStdout": "67200000 504900000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：满规模随机压力",
+      "visibility": "hidden",
+      "stdin": "100\n11568 70550 69407 47599 97858 36706 59058 9367 54734 47751 76123 6585 1917 37758 77466 72013 79788 4726 4092 13685 59752 33802 45510 93984 68346 13253 25464 33595 43311 66644 93836 84144 66340 10993 86183 1580 98022 84764 84259 26655 21452 7996 84481 2800 92103 83840 55875 89034 6535 59060 5373 55056 38741 12757 69600 48377 97024 85428 4597 12970 13783 32377 62097 9047 52749 49702 96800 93711 48612 10964 74007 34196 43314 53393 21712 34829 2176 10867 89371 30194 36458 23664 70111 57074 43627 2289 21194 96791 69230 98764 69026 37506 74089 3847 50137 27109 13444 42857 16352 21799\n",
+      "expectedStdout": "30007419 251473317\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

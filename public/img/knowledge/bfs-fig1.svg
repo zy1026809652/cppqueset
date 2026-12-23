@@ -1,0 +1,84 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="bfs-r" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.033" numOctaves="3" seed="23" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#bfs-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <text x="34" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#26221C">一颗石子落水：同一圈上的点，离落点一样远</text>
+
+  <!-- 三圈水波 -->
+  <g filter="url(#bfs-r)" fill="none" stroke-dasharray="7 5">
+    <circle cx="165" cy="168" r="34" stroke="#7FB4C9" stroke-width="2.2"/>
+    <circle cx="165" cy="168" r="64" stroke="#2E7C9E" stroke-width="2.2" opacity=".85"/>
+    <circle cx="165" cy="168" r="92" stroke="#2E7C9E" stroke-width="2" opacity=".5"/>
+  </g>
+
+  <!-- 圈上的格子 -->
+  <g filter="url(#bfs-r)" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8">
+    <circle cx="189" cy="192" r="4"/>
+    <circle cx="141" cy="192" r="4"/>
+    <circle cx="141" cy="144" r="4"/>
+    <circle cx="189" cy="144" r="4"/>
+
+    <circle cx="229" cy="168" r="4"/>
+    <circle cx="197" cy="223" r="4"/>
+    <circle cx="133" cy="223" r="4"/>
+    <circle cx="101" cy="168" r="4"/>
+    <circle cx="133" cy="113" r="4"/>
+    <circle cx="197" cy="113" r="4"/>
+
+    <circle cx="230" cy="233" r="4"/>
+    <circle cx="100" cy="233" r="4"/>
+    <circle cx="73" cy="168" r="4"/>
+    <circle cx="100" cy="103" r="4"/>
+    <circle cx="230" cy="103" r="4"/>
+  </g>
+
+  <!-- 石子落水 -->
+  <g filter="url(#bfs-r)">
+    <ellipse cx="165" cy="168" rx="10" ry="6" fill="#2E7C9E" stroke="#26221C" stroke-width="2"/>
+    <path d="M148 154 l-7 -6 M182 154 l7 -6 M148 182 l-7 6 M182 182 l7 6"
+          stroke="#26221C" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+  </g>
+
+  <!-- 圈层标注：直接压在圈上，用纸色描一圈底 -->
+  <g font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#2E7C9E" text-anchor="middle"
+     paint-order="stroke" stroke="#FBF6EC" stroke-width="5" stroke-linejoin="round">
+    <text x="165" y="131">1 步</text>
+    <text x="165" y="101">2 步</text>
+    <text x="165" y="73">3 步</text>
+  </g>
+
+  <!-- 终点：第一次被摸到就是答案 -->
+  <g filter="url(#bfs-r)">
+    <path d="M257 154 l4.5 9.5 l10.5 1.2 l-7.6 7.2 l2.1 10.4 l-9.5 -5.1 l-9.5 5.1 l2.1 -10.4 l-7.6 -7.2 l10.5 -1.2 z"
+          fill="#D0502A" stroke="#26221C" stroke-width="1.6"/>
+  </g>
+  <text x="250" y="199" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#D0502A" text-anchor="middle"
+        paint-order="stroke" stroke="#FBF6EC" stroke-width="4.5">终点 8 步</text>
+
+  <!-- 右边的说明卡 -->
+  <g filter="url(#bfs-r)">
+    <rect x="310" y="96" width="334" height="150" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2.2"/>
+    <rect x="430" y="88" width="74" height="16" fill="#F3C24B" opacity=".55" transform="rotate(-2 467 96)"/>
+    <text x="326" y="122" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#26221C">为什么第一次踩到，就是最近</text>
+    <line x1="326" y1="129" x2="628" y2="129" stroke="#26221C" stroke-width="1" opacity=".3"/>
+
+    <g font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#26221C">
+      <text x="326" y="152">① 第 1 圈全查完，才动第 2 圈</text>
+      <text x="326" y="177">② 更近的路，早就被看过了</text>
+      <text x="326" y="202">③ 第一次摸到终点，就是最短</text>
+    </g>
+
+    <text x="326" y="230" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#D0502A">DFS 一条路走到黑，撞上谁算谁</text>
+  </g>
+
+  <text x="34" y="276" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#26221C">石子只丢一次，水波自己就把远近排好了——BFS 干的就是这件事。</text>
+</svg>

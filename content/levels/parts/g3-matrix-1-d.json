@@ -1,0 +1,175 @@
+{
+  "slug": "g3-matrix-1-d",
+  "parentSlug": "g3-matrix-1",
+  "partNo": 4,
+  "title": "编码与进制拓展：罗马数字转整数",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n罗马数字由七种字符组成：`I=1, V=5, X=10, L=50, C=100, D=500, M=1000`。\n\n通常大值在左、小值在右，将各位数值相加即可；但存在六种减法规则：`IV=4, IX=9, XL=40, XC=90, CD=400, CM=900`。给定一个 `[1, 3999]` 范围内的标准罗马数字字符串，请输出其对应的阿拉伯整数。\n\n## 输入格式\n\n一行一个标准大写罗马数字字符串 `s`。\n\n## 输出格式\n\n一行一个正整数，表示对应的十进制数值。\n\n## 数据范围\n\n结果在 `[1, 3999]` 范围内。\n\n## 样例说明\n\n样例 1：`III` 表示 `1 + 1 + 1 = 3`。\n\n样例 2：`IV` 使用减法规则，`5 - 1 = 4`。\n\n样例 3：`LVIII` 表示 `50 + 5 + 3 = 58`。\n\n样例 4：`MCMXCIV` 表示 `1000 + 900 + 90 + 4 = 1994`。\n",
+  "inputFormatMd": "一行一个标准大写罗马数字字符串 `s`。",
+  "outputFormatMd": "一行一个正整数，表示对应的十进制数值。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint romanVal(char c) {\n    switch (c) {\n        case 'I': return 1;\n        case 'V': return 5;\n        case 'X': return 10;\n        case 'L': return 50;\n        case 'C': return 100;\n        case 'D': return 500;\n        case 'M': return 1000;\n    }\n    return 0;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s;\n    cin >> s;\n    int ans = 0;\n    for (size_t i = 0; i < s.size(); ++i) {\n        int cur = romanVal(s[i]);\n        if (i + 1 < s.size() && cur < romanVal(s[i + 1])) {\n            ans -= cur;\n        } else {\n            ans += cur;\n        }\n    }\n    cout << ans << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用函数或数组建立字符 `I, V, X, L, C, D, M` 到数值的映射。"
+    },
+    {
+      "level": 2,
+      "contentMd": "从左到右扫描：如果当前字符数值**小于**下一个字符数值，就减去当前值；否则加上当前值。"
+    },
+    {
+      "level": 3,
+      "contentMd": "最后一个字符后面没有字符，一定要直接加上它的数值。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：连续三个一",
+      "visibility": "sample",
+      "stdin": "III\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：减法规则四",
+      "visibility": "sample",
+      "stdin": "IV\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：混合加法五十八",
+      "visibility": "sample",
+      "stdin": "LVIII\n",
+      "expectedStdout": "58\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：复杂组合 1994",
+      "visibility": "sample",
+      "stdin": "MCMXCIV\n",
+      "expectedStdout": "1994\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：最小值 1",
+      "visibility": "hidden",
+      "stdin": "I\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：减法规则 9",
+      "visibility": "hidden",
+      "stdin": "IX\n",
+      "expectedStdout": "9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：四十 XL",
+      "visibility": "hidden",
+      "stdin": "XL\n",
+      "expectedStdout": "40\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：九十 XC",
+      "visibility": "hidden",
+      "stdin": "XC\n",
+      "expectedStdout": "90\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：四百四十四个",
+      "visibility": "hidden",
+      "stdin": "CDXLIV\n",
+      "expectedStdout": "444\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：九百九十九",
+      "visibility": "hidden",
+      "stdin": "CMXCIX\n",
+      "expectedStdout": "999\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机百位",
+      "visibility": "hidden",
+      "stdin": "CCCIX\n",
+      "expectedStdout": "309\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机五百段",
+      "visibility": "hidden",
+      "stdin": "DCCCXLVI\n",
+      "expectedStdout": "846\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：年份 1776",
+      "visibility": "hidden",
+      "stdin": "MDCCLXXVI\n",
+      "expectedStdout": "1776\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：年份 2026",
+      "visibility": "hidden",
+      "stdin": "MMXXVI\n",
+      "expectedStdout": "2026\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机两千段",
+      "visibility": "hidden",
+      "stdin": "MMDCCXCVII\n",
+      "expectedStdout": "2797\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：全减法高值 3449",
+      "visibility": "hidden",
+      "stdin": "MMMCDXLIX\n",
+      "expectedStdout": "3449\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：最长表示 3888",
+      "visibility": "hidden",
+      "stdin": "MMMDCCCLXXXVIII\n",
+      "expectedStdout": "3888\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：最大值 3999",
+      "visibility": "hidden",
+      "stdin": "MMMCMXCIX\n",
+      "expectedStdout": "3999\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

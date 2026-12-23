@@ -1,0 +1,74 @@
+{
+  "slug": "drill-dpa-digit",
+  "title": "数位 DP：1 到 n 里有多少个数不含 4",
+  "section": "知识配套",
+  "topic": "数位 DP",
+  "difficulty": 3,
+  "statementMd": "给一个正整数 n，统计 **1 到 n** 之间，十进制表示中**不含数字 4** 的整数有多少个。\n\n数位 DP 的做法：把 n 拆成一位一位，从高位往低位填。状态里记两件事——填到第几位、以及「前面的位是不是还紧贴着 n 的上界」（tight）。\n- 如果 tight 为真，这一位最多只能填到 n 当前位；否则可以填 0–9。\n- 这一位填 4 就跳过（4 不允许出现）。\n- 走到最后一位就是构造出了一个合法的数，返回 1。全填完得到的是 [0, n] 的答案，再减去 0 这个数。\n\n```\n输入：\n20\n\n输出：\n18\n```\n\n1–20 里只有 4 和 14 含数字 4，所以 20 − 2 = 18 个。n 到一百万时，一位一位枚举会太慢，数位 DP 只和位数有关。\n\n> 知识点：数位 DP 的「从高位到低位 + tight 标记」，把范围统计变成逐位决策。",
+  "inputFormatMd": "一行一个整数 n（1 ≤ n ≤ 1000000）。",
+  "outputFormatMd": "输出一行一个整数：1 到 n 中不含数字 4 的整数个数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "20\n",
+      "expectedStdout": "18\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "14\n",
+      "expectedStdout": "12\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4\n",
+      "expectedStdout": "3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "9\n",
+      "expectedStdout": "8\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "100\n",
+      "expectedStdout": "81\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1000\n",
+      "expectedStdout": "729\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "444\n",
+      "expectedStdout": "323\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10000\n",
+      "expectedStdout": "6561\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "999999\n",
+      "expectedStdout": "531440\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstring s;\nlong long memo[12][2];\nbool vis[12][2];\n\nlong long dfs(int pos, int tight) {\n    if (pos == (int)s.size()) return 1;      // 填完，得到一个合法数\n    if (vis[pos][tight]) return memo[pos][tight];\n    vis[pos][tight] = true;\n\n    int up = tight ? s[pos] - '0' : 9;       // tight 时不能超过 n 的当前位\n    long long res = 0;\n    for (int d = 0; d <= up; d++) {\n        if (d == 4) continue;                // 不允许出现 4\n        res += dfs(pos + 1, tight && (d == up));\n    }\n    return memo[pos][tight] = res;\n}\n\nint main() {\n    long long n;\n    cin >> n;\n    s = to_string(n);\n    cout << dfs(0, 1) - 1 << \"\\n\";          // 减去全 0 的那个数\n    return 0;\n}\n"
+}

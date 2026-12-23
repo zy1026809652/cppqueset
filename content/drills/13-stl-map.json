@@ -1,0 +1,74 @@
+{
+  "slug": "drill-stl-map",
+  "title": "map：出现次数最多的那个数",
+  "section": "知识配套",
+  "topic": "STL 容器",
+  "difficulty": 2,
+  "statementMd": "n 个数里，哪个数出现得最多？输出这个数和它的出现次数。\n如果有并列，输数值更小的那个。\n\n```\n输入：\n6\n1 2 2 3 3 3\n\n输出：\n3 3\n```\n\n> 知识点：`cnt[x]++` 一行同时完成「查」和「记」，`map` 从 `begin()` 遍历天然按数值升序，并列时先遇到的正是小数。",
+  "inputFormatMd": "第一行一个整数 n（1 ≤ n ≤ 1000）；第二行 n 个整数（0 ≤ 每个数 ≤ 1000），用空格隔开。",
+  "outputFormatMd": "一行两个整数：出现次数最多的数、它的出现次数，用一个空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 用 map 统计次数，按 key 升序遍历\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "6\n1 2 2 3 3 3\n",
+      "expectedStdout": "3 3\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5\n7 7 9 9 9\n",
+      "expectedStdout": "9 3\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1\n5\n",
+      "expectedStdout": "5 1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4\n3 3 1 1\n",
+      "expectedStdout": "1 2\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "7\n8 8 8 2 2 2 2\n",
+      "expectedStdout": "2 4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10\n4 4 4 6 6 6 6 6 1 1\n",
+      "expectedStdout": "6 5\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "8\n100 100 100 50 50 50 25 25\n",
+      "expectedStdout": "50 3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3\n9 1 9\n",
+      "expectedStdout": "9 2\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6\n0 0 0 0 0 0\n",
+      "expectedStdout": "0 6\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "9\n12 7 12 7 12 7 3 3 3\n",
+      "expectedStdout": "3 3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <map>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    map<int, int> cnt;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        cnt[x]++;\n    }\n    int bestVal = 0, bestCnt = -1;\n    for (map<int, int>::iterator it = cnt.begin(); it != cnt.end(); ++it) {\n        if (it->second > bestCnt) {\n            bestCnt = it->second;\n            bestVal = it->first;\n        }\n    }\n    cout << bestVal << ' ' << bestCnt << endl;\n    return 0;\n}\n"
+}

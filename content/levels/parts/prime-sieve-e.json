@@ -1,0 +1,191 @@
+{
+  "slug": "prime-sieve-e",
+  "parentSlug": "prime-sieve",
+  "partNo": 5,
+  "title": "数论：线性筛求区间欧拉函数和",
+  "difficulty": 5,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n欧拉函数 `φ(x)` 表示 `1` 到 `x` 中与 `x` 互质的正整数个数（例如 `φ(1) = 1`，`φ(6) = 2`）。给定区间 `[L, R]`，请使用**线性筛（欧拉筛）**在 `O(R)` 时间内预处理并计算 `∑_{i=L}^{R} φ(i)`。\n\n## 输入格式\n\n一行两个整数 `L` 和 `R`。\n\n## 输出格式\n\n一行一个整数，表示区间内欧拉函数之和（使用 `long long`）。\n\n## 数据范围\n\n1 ≤ L ≤ R ≤ 500000。\n\n## 样例说明\n\n样例 1（前5项和）：输入 `1 5`，按题意计算得到输出 `10`。\n\n样例 2（6到10）：输入 `6 10`，按题意计算得到输出 `22`。\n\n样例 3（单独1）：输入 `1 1`，按题意计算得到输出 `1`。\n\n样例 4（单独素数17）：输入 `17 17`，按题意计算得到输出 `16`。\n",
+  "inputFormatMd": "一行两个整数 `L` 和 `R`。",
+  "outputFormatMd": "一行一个整数，表示区间内欧拉函数之和（使用 `long long`）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int L, R;\n    cin >> L >> R;\n    vector<char> comp(R + 1, 0);\n    vector<int> phi(R + 1, 0), primes;\n    phi[1] = 1;\n    for (int i = 2; i <= R; ++i) {\n        if (!comp[i]) {\n            primes.push_back(i);\n            phi[i] = i - 1;\n        }\n        for (size_t k = 0; k < primes.size(); ++k) {\n            int p = primes[k];\n            if ((long long)i * p > R) break;\n            comp[i * p] = 1;\n            if (i % p == 0) {\n                phi[i * p] = phi[i] * p;\n                break;\n            } else {\n                phi[i * p] = phi[i] * (p - 1);\n            }\n        }\n    }\n    long long ans = 0;\n    for (int i = L; i <= R; ++i) ans += phi[i];\n    cout << ans << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "线性筛的核心性质：每个合数只会被它的**最小质因数 `p`** 筛掉一次。"
+    },
+    {
+      "level": 2,
+      "contentMd": "素数满足 `φ(p) = p - 1`；若 `i % p == 0`，则 `p` 已是 `i` 的因子，`φ(i * p) = φ(i) * p` 且立刻 `break`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "若 `i % p != 0`，则 `i` 与 `p` 互质，由积性性质得 `φ(i * p) = φ(i) * (p - 1)`。累加和会很大，记得用 `long long`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：前5项和",
+      "visibility": "sample",
+      "stdin": "1 5\n",
+      "expectedStdout": "10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：6到10",
+      "visibility": "sample",
+      "stdin": "6 10\n",
+      "expectedStdout": "22\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：单独1",
+      "visibility": "sample",
+      "stdin": "1 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：单独素数17",
+      "visibility": "sample",
+      "stdin": "17 17\n",
+      "expectedStdout": "16\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单独合数12",
+      "visibility": "hidden",
+      "stdin": "12 12\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：1到10",
+      "visibility": "hidden",
+      "stdin": "1 10\n",
+      "expectedStdout": "32\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：1到20",
+      "visibility": "hidden",
+      "stdin": "1 20\n",
+      "expectedStdout": "128\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：1到100",
+      "visibility": "hidden",
+      "stdin": "1 100\n",
+      "expectedStdout": "3044\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：50到150",
+      "visibility": "hidden",
+      "stdin": "50 150\n",
+      "expectedStdout": "6104\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：1到1000",
+      "visibility": "hidden",
+      "stdin": "1 1000\n",
+      "expectedStdout": "304192\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：500到2000",
+      "visibility": "hidden",
+      "stdin": "500 2000\n",
+      "expectedStdout": "1140672\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：1到5000",
+      "visibility": "hidden",
+      "stdin": "1 5000\n",
+      "expectedStdout": "7600458\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：1到10000",
+      "visibility": "hidden",
+      "stdin": "1 10000\n",
+      "expectedStdout": "30397486\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：10000到30000",
+      "visibility": "hidden",
+      "stdin": "10000 30000\n",
+      "expectedStdout": "243178288\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：1到50000",
+      "visibility": "hidden",
+      "stdin": "1 50000\n",
+      "expectedStdout": "759924264\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：1到100000",
+      "visibility": "hidden",
+      "stdin": "1 100000\n",
+      "expectedStdout": "3039650754\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：100000到200000",
+      "visibility": "hidden",
+      "stdin": "100000 200000\n",
+      "expectedStdout": "9118988164\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：1到300000",
+      "visibility": "hidden",
+      "stdin": "1 300000\n",
+      "expectedStdout": "27356748484\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：250000到500000",
+      "visibility": "hidden",
+      "stdin": "250000 500000\n",
+      "expectedStdout": "56993391132\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：1到500000满限",
+      "visibility": "hidden",
+      "stdin": "1 500000\n",
+      "expectedStdout": "75991039676\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

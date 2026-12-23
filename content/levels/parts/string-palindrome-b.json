@@ -1,0 +1,143 @@
+{
+  "slug": "string-palindrome-b",
+  "parentSlug": "string-palindrome",
+  "partNo": 2,
+  "title": "字符串：忽略符号与大小写回文",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n读入一整行文本（可能包含字母、数字、空格和标点）。请你只保留其中的**英文字母和数字**，并把大写字母统一转为小写后，判断过滤后的字符串是否是回文串。\n\n输出 `YES <过滤后长度>` 或 `NO <过滤后长度>`（如果过滤后为空串，视为回文，输出 `YES 0`）。\n\n## 输入格式\n\n一行文本，可能包含空格、标点、数字和字母。\n\n## 输出格式\n\n一行：`YES <长度>` 或 `NO <长度>`。\n\n## 数据范围\n\n`1 ≤ |s| ≤ 2000`。\n\n## 样例说明\n\n样例 1：过滤后为 `amanaplanacanalpanama`，长度 21，是回文。\n\n样例 2：过滤后为 `raceacar`，不是回文。\n\n样例 3：仅含标点空格时过滤后长度为 0，输出 `YES 0`。\n",
+  "inputFormatMd": "一行文本，可能包含空格、标点、数字和字母。",
+  "outputFormatMd": "一行：`YES <长度>` 或 `NO <长度>`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    string s;\n    getline(cin, s);\n    if (!s.empty() && s.back() == '\\r') s.pop_back();\n    string t;\n    for (size_t i = 0; i < s.size(); ++i) {\n        unsigned char c = (unsigned char)s[i];\n        if (isalnum(c)) t.push_back((char)tolower(c));\n    }\n    bool ok = true;\n    for (int i = 0, j = (int)t.size() - 1; i < j; ++i, --j) {\n        if (t[i] != t[j]) { ok = false; break; }\n    }\n    cout << (ok ? \"YES\" : \"NO\") << ' ' << t.size() << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用 `getline` 读入整行，再用 `isalnum((unsigned char)c)` 筛选字母和数字，用 `tolower` 转小写。"
+    },
+    {
+      "level": 2,
+      "contentMd": "把有效字符收集到新串 `t` 后，再用双指针判回文，逻辑最清晰。"
+    },
+    {
+      "level": 3,
+      "contentMd": "不要忘记 `t` 为空串时循环不执行，`ok` 保持 `true`，输出 `YES 0`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典英文回文句",
+      "visibility": "sample",
+      "stdin": "A man, a plan, a canal: Panama\n",
+      "expectedStdout": "YES 21\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：非回文句",
+      "visibility": "sample",
+      "stdin": "race a car\n",
+      "expectedStdout": "NO 8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：仅标点空格",
+      "visibility": "sample",
+      "stdin": "!!!   ---   ...\n",
+      "expectedStdout": "YES 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：字母与数字混合",
+      "visibility": "hidden",
+      "stdin": "0P\n",
+      "expectedStdout": "NO 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：纯数字回文",
+      "visibility": "hidden",
+      "stdin": "123454321\n",
+      "expectedStdout": "YES 9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：单字母",
+      "visibility": "hidden",
+      "stdin": "!!!Q???\n",
+      "expectedStdout": "YES 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：单数字",
+      "visibility": "hidden",
+      "stdin": "  9  \n",
+      "expectedStdout": "YES 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：大小写与符号穿插",
+      "visibility": "hidden",
+      "stdin": "Ab!@#C$%b&*a\n",
+      "expectedStdout": "YES 5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：仅首尾字母不同",
+      "visibility": "hidden",
+      "stdin": "x,1,2,3,2,1,y\n",
+      "expectedStdout": "NO 7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：含多种标点非回文",
+      "visibility": "hidden",
+      "stdin": "No lemon, no melon! No!\n",
+      "expectedStdout": "NO 16\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机回文含噪声",
+      "visibility": "hidden",
+      "stdin": "-B,3A 3!312a22-222,CA2c!31A1B3AcC C B2!aB2-cb3,Bc-cA13!3,3cc,c!a3Bbca-AC,A12,1A1bC3b!3c-3ccBCA 2C3A3-C c2!22-c3Cb1a2-A A2-cCB 32123-32123 b!C!C2a,a2A,1-bC3,c222cC-3a3C2Ac-Bc-C3c3 b3-cB-1a,1-2,1A CAA C B!B-3!acCC333!1aCc b3 BC2bA2!Bc,CcA3b-1A 13!C2Ac-22-2,22A-2!133a3B\n",
+      "expectedStdout": "YES 200\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机非回文含噪声",
+      "visibility": "hidden",
+      "stdin": "!d3 1ba..,cbXXX@3,X30Z. d0b2Y Z!11Z.c@dYd b,Za#aX,20X 0d1#Yb #ad!Y.#Xb0XZ0b!@ @Z,3ZZc0001X0bZ33Y03abcZ.133bX##3,YdX.2Y02@,110@ZY !b1.#33#cb2d .1!03!1, 1@c22!.10XX2@!ZY0.1a3c!0Xb3c3,0,c!X# 0YY!3cZ3.03#,Z@.,0.@cY1Ya.a21add.ccZ,@a1,#3a3b2@.Xc3YdYc2Ydb dcba!,.X..Xd XXZba3c,Z@Z 2X3. 2 ,1,XY ,d0Z1,cd#bc 3\n",
+      "expectedStdout": "NO 203\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：1000 纯符号",
+      "visibility": "hidden",
+      "stdin": ")#,,!,&,#(*!$$ %($!^)#%.# #( *^..#  ,&$$*@@& (&@$&!$%@,()@$%^%($)@^***#@)@!#^* &,&.$!*&!@.^%&#)##)@#)# !!*%,%&),!&.(#^& !.*%)@,$%%%(,(^$(^()#@#&.* *,*$@!)*#. &,!)&$ &%&,^.$#%.. &&&(!.^ ,%#$&$!*#^##@,,*.,(.,.()$%,),&@!%$)%^((##)&@,@$%(*#@!^@(*&!,&),!@% $@*)#$.@* & ##%*..#*$!& ^*.(#^,!@$, @^&$,)*&  ^!  @!((###^ ^$)* ,. ),%@#@ )%(,(.*)()*@) @&@%#$%$)*.$),%&%(#^@$*(#&)%#$($#..%%)(^$@^** *&^.@..)$&&)&.!!*&$(,*# &#% ,$#@) ^^%$!@%,(&)^!@ )$*%,@,%@*@@)^(%@(@) &  !^% #!$$&^ &^#%^@,(##^@ .***%  #@.%. *%)!$$!&(),&*)))@$(!! @&*!%&^, ,).(&*% ^@$@*&!,!)@!., )$^@.,^(^^*%!.(@%#!!$*) !#*%,#*!@ ,)!#@,$*$@)*#^%^@!.,$^%*(((%(&@@,&!.@!^!# &(( .*#!)*$.#.&*.*%@..& &($&,)),.&@@#%.* *)).$!^%(*$@)( #$$) .&#@ .$,!&&*$&.%#! )$@)%!()@^@.#%)*@,)^,)#., .)&**(*()..^!(*%$$!$*,(%*).^,,$!@%)^#@,&% * ! %,^,!#%& (#!*@!@#@^%^@^$@^(()#.!*$,@)$*^!%(#*#. )*&,@ &!&^!$%*&@,^*,&(*%%(#&^$).@(%$*$%%$$. .$!.!*^$^%$$* ^#@@))^^%)!,)$!#*&,). ,^.@%(!# *@*^$#!$^!*,^&$@(*#,!*% &*.**.** ^!.&&#&$!$*^,#%, @&^^$.$%& $!$)*# )!!&^%^#&^#@$!  # \n",
+      "expectedStdout": "YES 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：近 2000 字符大回文",
+      "visibility": "hidden",
+      "stdin": "1cb23EcHa2FdF3cH2F1333dEca30cGacb31adGFH1Gc00131dFFHFH0Gcd2c3aaE32Ed3a0bcF2F2H2ccabddb2F2cdbd1b0bd0adGG3bGF01F1G1GccGd31cE33bG21c1aaH2d2F00cG22db3bbd2F0bd03G03caHFF221d0GHbFE0H202FEdca3dc11EGb31c0HG3dFcaGbaa0FbH1HFcHGb0a11Ga1EbadbaGH22130F0H1dcEd3G2FG3c1H12FcEEbHF2G0a0FF0a0E31dH23EHHb3bbc3HGF2GHa1c2b2EHGcadb0a1a0a0cbGc1GHbb32bdG3adacFdcbE02G2G0a3bHHd32G10Ga21dcE0aH32EGG22bcFabGHFbbGHcd3cG1c0d20dFaFc01a13c00Gcb1d20aFbdadd1HbEHd030aba1a03H0a3daGd23c11ad1EF21231123dd0bdcF0abGbGaEa0cda1dG13EGaF011dG3H1cbaFc32G1GFFEa3baFab1d2Hd3G1EFG2EcF3Ea01cdb2FFE0EaEHd2F3332G0FH1E321HcF0cH131FFFdFaG1Fb22dca0GE3F.F3EG0acd22bF1GaFdFFF131Hc0FcH123E1HF0G2333F2dHEaE0EFF2bdc10aE3FcE2GFE1G3dH2d1baFab3aEFFG1G23cFabc1H3Gd110FaGE31Gd1adc0aEaGbGba0Fcdb0dd32113212FE1da11c32dGad3a0H30a1aba030dHEbH1ddadbFa02d1bcG00c31a10cFaFd02d0c1Gc3dcHGbbFHGbaFcb22GGE23Ha0Ecd12aG01G23dHHb3a0G2G20EbcdFcada3Gdb23bbHG1cGbc0a0a1a0bdacGHE2b2c1aHG2FGH3cbb3bHHE32Hd13E0a0FF0a0G2FHbEEcF21H1c3GF2G3dEcd1H0F03122HGabdabE1aG11a0bGHcFH1HbF0aabGacFd3GH0c13bGE11cd3acdEF202H0EFbHG0d122FFHac30G30db0F2dbb3bd22Gc00F2d2Haa1c12Gb33Ec13dGccG1G1F10FGb3GGda0db0b1dbdc2F2bddbacc2H2F2Fcb0a3dE23Eaa3c2dcG0HFHFFd13100cG1HFGda13bcaGc03acEd3331F2Hc3FdF2aHcE32bc1\n",
+      "expectedStdout": "YES 1200\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

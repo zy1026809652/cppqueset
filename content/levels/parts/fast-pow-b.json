@@ -1,0 +1,143 @@
+{
+  "slug": "fast-pow-b",
+  "parentSlug": "fast-pow",
+  "partNo": 2,
+  "title": "数论：a 的 b 次方的个位数",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定非负整数 `a` 和**极大**的非负整数指数 `b`（可达 `10^{18}`），请输出 `a^b` 的个位数字（约定 `0^0 = 1`）。\n\n## 输入格式\n\n一行两个非负整数 `a` 和 `b`。\n\n## 输出格式\n\n一行一个整数（`0`–`9`），表示 `a^b` 的个位数。\n\n## 数据范围\n\n0 ≤ a ≤ 10^9，0 ≤ b ≤ 10^{18}。\n\n## 样例说明\n\n样例 1（2的10次方个位4）：输入 `2 10`，按题意计算得到输出 `4`。\n\n样例 2（零次幂为1）：输入 `7 0`，按题意计算得到输出 `1`。\n\n样例 3（0的0次幂为1）：输入 `0 0`，按题意计算得到输出 `1`。\n",
+  "inputFormatMd": "一行两个非负整数 `a` 和 `b`。",
+  "outputFormatMd": "一行一个整数（`0`–`9`），表示 `a^b` 的个位数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    long long a, b;\n    cin >> a >> b;\n    long long ans = 1;\n    a %= 10;\n    while (b > 0) {\n        if (b & 1) ans = ans * a % 10;\n        a = a * a % 10;\n        b >>= 1;\n    }\n    cout << ans << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "求个位数就是求 `a^b mod 10`，每一步乘法后立刻对 `10` 取模即可。"
+    },
+    {
+      "level": 2,
+      "contentMd": "`b` 高达 `10^{18}`，必须使用 `long long` 读入并使用快速幂（循环只需约 60 次）。"
+    },
+    {
+      "level": 3,
+      "contentMd": "别忘了测试 `b = 0`（任何数的 0 次方约定为 1）以及 `a` 以 `0` 结尾的情况。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：2的10次方个位4",
+      "visibility": "sample",
+      "stdin": "2 10\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：零次幂为1",
+      "visibility": "sample",
+      "stdin": "7 0\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：0的0次幂为1",
+      "visibility": "sample",
+      "stdin": "0 0\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：0的正幂为0",
+      "visibility": "hidden",
+      "stdin": "0 1000000000000000000\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：末位5不变",
+      "visibility": "hidden",
+      "stdin": "12345 987654321012345\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：末位6不变",
+      "visibility": "hidden",
+      "stdin": "999996 1000000000000000000\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：末位9奇次",
+      "visibility": "hidden",
+      "stdin": "19 999999999999999997\n",
+      "expectedStdout": "9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：末位9偶次",
+      "visibility": "hidden",
+      "stdin": "19 1000000000000000000\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：末位7周期",
+      "visibility": "hidden",
+      "stdin": "7 12345678901234567\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：末位3周期",
+      "visibility": "hidden",
+      "stdin": "3 999999999999999999\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：末位4奇次",
+      "visibility": "hidden",
+      "stdin": "4 11111111111111111\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：末位8超大",
+      "visibility": "hidden",
+      "stdin": "888888888 888888888888888888\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：末位2超大",
+      "visibility": "hidden",
+      "stdin": "2 1000000000000000000\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：大数全9压力",
+      "visibility": "hidden",
+      "stdin": "999999999 999999999999999999\n",
+      "expectedStdout": "9\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

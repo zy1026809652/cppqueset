@@ -1,0 +1,69 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="vr-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#vr-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#vr-r)">
+    <text x="34" y="40" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">一只箱子只有一个格子：写第二次，第一次就被倒掉了</text>
+  </g>
+
+  <!-- 左：以为是笔记本 -->
+  <g filter="url(#vr-r)">
+    <rect x="26" y="58" width="282" height="172" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <text x="42" y="80" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#8A4030">以为：笔记本，一笔一笔记</text>
+
+    <circle cx="286" cy="74" r="11" fill="none" stroke="#D0502A" stroke-width="2.4"/>
+    <line x1="279" y1="81" x2="293" y2="67" stroke="#D0502A" stroke-width="2.4" stroke-linecap="round"/>
+
+    <rect x="46" y="92" width="204" height="104" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <g stroke="#8A8073" stroke-width="1" opacity=".45">
+      <line x1="62" y1="114" x2="236" y2="114"/>
+      <line x1="62" y1="142" x2="236" y2="142"/>
+      <line x1="62" y1="170" x2="236" y2="170"/>
+    </g>
+    <g fill="none" stroke="#26221C" stroke-width="1.2" opacity=".5">
+      <circle cx="54" cy="104" r="2.4"/><circle cx="54" cy="124" r="2.4"/>
+      <circle cx="54" cy="144" r="2.4"/><circle cx="54" cy="164" r="2.4"/><circle cx="54" cy="184" r="2.4"/>
+    </g>
+    <text x="66" y="110" font-family="Segoe UI, monospace" font-size="12" fill="#26221C">hp = 100</text>
+    <text x="66" y="138" font-family="Segoe UI, monospace" font-size="12" fill="#26221C">hp = 0</text>
+    <text x="66" y="166" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073">两笔都留着？</text>
+
+    <text x="42" y="218" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#D0502A">程序里没有「多记一行」这回事</text>
+  </g>
+
+  <!-- 右：真的是一只箱子 -->
+  <g filter="url(#vr-r)">
+    <rect x="338" y="58" width="314" height="172" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <text x="354" y="80" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#3F6B43">真的：一只箱子，一个值</text>
+
+    <polygon points="392,104 560,104 582,88 414,88" fill="#F3C24B" fill-opacity=".45" stroke="#26221C" stroke-width="2.2" stroke-linejoin="round"/>
+    <rect x="392" y="104" width="168" height="78" rx="3" fill="#FDF0C8" stroke="#26221C" stroke-width="2.4"/>
+
+    <g transform="rotate(-4 461 103)">
+      <rect x="424" y="92" width="74" height="22" rx="2" fill="#F3C24B" stroke="#26221C" stroke-width="1.8"/>
+      <text x="461" y="108" font-family="Segoe UI, monospace" font-size="13" font-weight="bold" fill="#8A3B1E" text-anchor="middle">hp</text>
+    </g>
+
+    <text x="476" y="160" font-family="Segoe UI, monospace" font-size="30" fill="#26221C" text-anchor="middle">0</text>
+
+    <path d="M392 140 q-8 0 -14 0" stroke="#D0502A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M374 136 l-9 4 l9 4 z" fill="#D0502A"/>
+    <text x="348" y="126" font-family="Segoe UI, monospace" font-size="13" fill="#8A8073">100</text>
+    <line x1="344" y1="122" x2="376" y2="122" stroke="#D0502A" stroke-width="1.8"/>
+    <text x="344" y="164" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#D0502A">被倒掉</text>
+  </g>
+
+  <g filter="url(#vr-r)">
+    <text x="34" y="254" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">名字贴在箱子上，值躺在箱子里；赋值不是「记一笔」，是「换一箱」。</text>
+    <text x="34" y="276" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#2E7C9E">想同时留住 100 和 0，只有一个办法：再拿一只箱子，另起一个名字。</text>
+  </g>
+</svg>

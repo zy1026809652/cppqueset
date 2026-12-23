@@ -1,0 +1,143 @@
+{
+  "slug": "g1-arith-6-b",
+  "parentSlug": "g1-arith-6",
+  "partNo": 2,
+  "title": "数位拆解与回文数：数字出现次数",
+  "difficulty": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个非负整数 `n` 和一个目标数码 `d`（`0 ≤ d ≤ 9`），请统计数码 `d` 在 `n` 的十进制表示中出现了多少次。\n\n## 输入格式\n\n一行两个非负整数 `n` 和 `d`，用空格隔开。\n\n## 输出格式\n\n一行一个整数，表示 `d` 在 `n` 中出现的次数。\n\n## 数据范围\n\n`0 ≤ n ≤ 10^18`，`0 ≤ d ≤ 9`。\n\n## 样例说明\n\n样例 1：102030 中数码 `0` 出现了 3 次。\n\n样例 2：0 的十进制表示就是单个 `0`，因此数码 `0` 出现 1 次。\n\n样例 3：123456 中不含数码 `9`，出现 0 次。\n",
+  "inputFormatMd": "一行两个非负整数 `n` 和 `d`，用空格隔开。",
+  "outputFormatMd": "一行一个整数，表示 `d` 在 `n` 中出现的次数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n;\n    int d;\n    cin >> n >> d;\n    if (n == 0) {\n        cout << (d == 0 ? 1 : 0) << '\\n';\n        return 0;\n    }\n    int cnt = 0;\n    while (n > 0) {\n        if (n % 10 == d) cnt++;\n        n /= 10;\n    }\n    cout << cnt << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "特别注意 `n == 0` 的边界情况：如果直接进 `while (n > 0)`，会错误地认为 `0` 中不含数码 `0`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "`n` 最大可达 `10^18`，必须使用 `long long` 存储。"
+    },
+    {
+      "level": 3,
+      "contentMd": "每次取末位 `n % 10` 与 `d` 比较，再 `n /= 10` 去掉末位。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：多次含零",
+      "visibility": "sample",
+      "stdin": "102030 0\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：零中找零",
+      "visibility": "sample",
+      "stdin": "0 0\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：目标不存在",
+      "visibility": "sample",
+      "stdin": "123456 9\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：零中找非零",
+      "visibility": "hidden",
+      "stdin": "0 5\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：全同数字",
+      "visibility": "hidden",
+      "stdin": "7777777777 7\n",
+      "expectedStdout": "10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：首位命中",
+      "visibility": "hidden",
+      "stdin": "900000 9\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：末位命中",
+      "visibility": "hidden",
+      "stdin": "111118 8\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：10的18次方找0",
+      "visibility": "hidden",
+      "stdin": "1000000000000000000 0\n",
+      "expectedStdout": "18\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：10的18次方找1",
+      "visibility": "hidden",
+      "stdin": "1000000000000000000 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：18个9找9",
+      "visibility": "hidden",
+      "stdin": "999999999999999999 9\n",
+      "expectedStdout": "18\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：中等随机",
+      "visibility": "hidden",
+      "stdin": "91636711 4\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机长整数一",
+      "visibility": "hidden",
+      "stdin": "849840208085 6\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机长整数二",
+      "visibility": "hidden",
+      "stdin": "23147094644800 5\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：接近longlong上限",
+      "visibility": "hidden",
+      "stdin": "922337203685477580 7\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

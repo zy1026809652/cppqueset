@@ -1,0 +1,74 @@
+{
+  "slug": "drill-nt-qpow",
+  "title": "快速幂：a 的 b 次方对 p 取余",
+  "section": "知识配套",
+  "topic": "数论",
+  "difficulty": 2,
+  "statementMd": "求 a 的 b 次方对 1000000007 取余的结果。\n\n```\n输入：\n2 10\n\n输出：\n1024\n```\n\n> 知识点：把指数拆成二进制，每轮「看末位、平方底数、右移一位」，O(log b) 就够，不必乘 b 次。",
+  "inputFormatMd": "一行两个整数 a 和 b（0 ≤ a ≤ 1000000000，0 ≤ b ≤ 1000000000），用一个空格隔开。模数固定为 1000000007。",
+  "outputFormatMd": "一行一个整数：a 的 b 次方对 1000000007 取余的结果。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // ans = 1 % p，每轮判 b & 1、平方、右移\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "2 10\n",
+      "expectedStdout": "1024\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "7 1000000000\n",
+      "expectedStdout": "312556845\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 0\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "0 0\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "0 5\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "123456789 987654321\n",
+      "expectedStdout": "652541198\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2 30\n",
+      "expectedStdout": "73741817\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1000000000 2\n",
+      "expectedStdout": "49\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 1000000000\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 123456\n",
+      "expectedStdout": "603701138\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nconst long long MOD = 1000000007LL;\n\nlong long qpow(long long a, long long b) {\n    long long ans = 1 % MOD;\n    a %= MOD;\n    while (b > 0) {\n        if (b & 1) ans = ans * a % MOD;\n        a = a * a % MOD;\n        b >>= 1;\n    }\n    return ans;\n}\n\nint main() {\n    long long a, b;\n    cin >> a >> b;\n    cout << qpow(a, b) << endl;\n    return 0;\n}\n"
+}

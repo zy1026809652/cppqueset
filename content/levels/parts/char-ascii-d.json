@@ -1,0 +1,175 @@
+{
+  "slug": "char-ascii-d",
+  "parentSlug": "char-ascii",
+  "partNo": 4,
+  "title": "字符统计：游程编码压缩与比较",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个仅包含英文字母和数字的非空字符串 `s`。请你对它执行**游程编码（RLE）**：把每一段连续相同的字符替换为 `<字符><连续出现次数>`（即使只出现 `1` 次也要写出 `1`）。\n\n例如：`aaabcc` 编码为 `a3b1c2`。\n\n输出两行：\n- 第一行：编码后的字符串；\n- 第二行：原串长度、编码后长度，以及压缩结果标记（变短输出 `SHORTER`，一样长输出 `SAME`，变长输出 `LONGER`），三项用空格隔开。\n\n## 输入格式\n\n一行一个非空字符串 `s`（仅含英文字母和数字）。\n\n## 输出格式\n\n第一行输出 RLE 编码串。\n第二行：`原长度 编码长度 SHORTER|SAME|LONGER`。\n\n## 数据范围\n\n`1 ≤ |s| ≤ 1000`。\n\n## 样例说明\n\n样例 1：`aaabcc` 编码为 `a3b1c2`，前后长度均为 6，输出 `SAME`。\n\n样例 2：`aaaaa` 编码为 `a5`，长度从 5 缩到 2，输出 `SHORTER`。\n\n样例 3：`abc` 编码为 `a1b1c1`，变长了，输出 `LONGER`。\n\n样例 4：大小写字符视为不同字符，例如 `aA` 编码为 `a1A1`。\n",
+  "inputFormatMd": "一行一个非空字符串 `s`（仅含英文字母和数字）。",
+  "outputFormatMd": "第一行输出 RLE 编码串。\n第二行：`原长度 编码长度 SHORTER|SAME|LONGER`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n    string enc;\n    int n = (int)s.size();\n    for (int i = 0; i < n; ) {\n        int j = i;\n        while (j < n && s[j] == s[i]) j++;\n        enc.push_back(s[i]);\n        enc += to_string(j - i);\n        i = j;\n    }\n    int ol = n, el = (int)enc.size();\n    string tag = (el < ol) ? \"SHORTER\" : (el == ol ? \"SAME\" : \"LONGER\");\n    cout << enc << '\\n' << ol << ' ' << el << ' ' << tag << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "使用双指针分段：外层停在段首 `i`，内层让 `j` 向右推进直到 `s[j] != s[i]`，则该段长度为 `j - i`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "用 `to_string(j - i)` 把整数次数转为字符串拼接到结果中，最后直接把 `i = j` 跳到下一段。"
+    },
+    {
+      "level": 3,
+      "contentMd": "注意编码后的长度是 `enc.size()`，当某段出现 10 次以上时计数本身占两位或更多。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：长度相同 SAME",
+      "visibility": "sample",
+      "stdin": "aaabcc\n",
+      "expectedStdout": "a3b1c2\n6 6 SAME\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：压缩变短 SHORTER",
+      "visibility": "sample",
+      "stdin": "aaaaa\n",
+      "expectedStdout": "a5\n5 2 SHORTER\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：膨胀变长 LONGER",
+      "visibility": "sample",
+      "stdin": "abc\n",
+      "expectedStdout": "a1b1c1\n3 6 LONGER\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：区分大小写",
+      "visibility": "sample",
+      "stdin": "aaAAaa\n",
+      "expectedStdout": "a2A2a2\n6 6 SAME\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单字符",
+      "visibility": "hidden",
+      "stdin": "Z\n",
+      "expectedStdout": "Z1\n1 2 LONGER\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：双相同字符 SAME",
+      "visibility": "hidden",
+      "stdin": "bb\n",
+      "expectedStdout": "b2\n2 2 SAME\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：10 连字符（双位计数）",
+      "visibility": "hidden",
+      "stdin": "xxxxxxxxxx\n",
+      "expectedStdout": "x10\n10 3 SHORTER\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：100 连字符",
+      "visibility": "hidden",
+      "stdin": "9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999\n",
+      "expectedStdout": "9100\n100 4 SHORTER\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：两段混合",
+      "visibility": "hidden",
+      "stdin": "11110000000\n",
+      "expectedStdout": "1407\n11 4 SHORTER\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：交替不重复",
+      "visibility": "hidden",
+      "stdin": "abababababababababababababababababababab\n",
+      "expectedStdout": "a1b1a1b1a1b1a1b1a1b1a1b1a1b1a1b1a1b1a1b1a1b1a1b1a1b1a1b1a1b1a1b1a1b1a1b1a1b1a1b1\n40 80 LONGER\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：恰好 SAME 混合",
+      "visibility": "hidden",
+      "stdin": "aabbccee\n",
+      "expectedStdout": "a2b2c2e2\n8 8 SAME\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机长游程 50",
+      "visibility": "hidden",
+      "stdin": "dddfff222222ffff2222222111bbbbbbbbbeeeeedddddddddb\n",
+      "expectedStdout": "d3f326f42713b9e5d9b1\n50 20 SHORTER\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机短游程 80",
+      "visibility": "hidden",
+      "stdin": "00221333aaaccbaaaccee1ffcbbffcc11210cebaaabbbfefaa111afff2accce2ddd22ddd333fff1c\n",
+      "expectedStdout": "02221133a3c2b1a3c2e211f2c1b2f2c212211101c1e1b1a3b3f1e1f1a213a1f321a1c3e121d322d333f311c1\n80 88 LONGER\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机中游程 200",
+      "visibility": "hidden",
+      "stdin": "aaaaaaaaaYYYYaaaaYYYYYYYaaaaZZZZZZYYYYYYYYYZZZZZbbbbbbbbbYYYYYYYYYYaaXXXccccZZZZZZZbbbbbbcccccbbbbbbXXXXXXXXZZZZZYYYaaaaaaaaabbbbZZZZZbbbbbbbbbXXXXXXXXZZZZZccccbbYYYYYaaaaaaaaaaXXXXXXXXXXaaaaaaZZYYaaa\n",
+      "expectedStdout": "a9Y4a4Y7a4Z6Y9Z5b9Y10a2X3c4Z7b6c5b6X8Z5Y3a9b4Z5b9X8Z5c4b2Y5a10X10a6Z2Y2a3\n200 73 SHORTER\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机超长游程 400",
+      "visibility": "hidden",
+      "stdin": "aaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccaaaaaaaaaaaaaaaaaaaaaaccccccccccccccccccccccccccccccccccccccccbbbbbbbbbbcccccccccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaa\n",
+      "expectedStdout": "a23b30a28b30c12a39c36a22c40b10c31b40c20b34a5\n400 44 SHORTER\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机 800 字符",
+      "visibility": "hidden",
+      "stdin": "111gcccch4444cc555d33366666776667aaaaggggg0000077770000066666bbffff55552cbbbbb5hhhfffff722544447777bbbb3ff00666dddd555bbbg00000bbbb11114444000bb7777hhhhh22223ccccchhhhaggg333331eeeeedd222cccccddggfffff5555bbbb555eeegggggehhhhgggg00333330000hhhhcbbbbb66666ccee3333444ddd22777766662222chhhh77deeeg6ccccc222eedd1bbbbb666663ccc00aa66666bbbbbffgggg5gdddcccccafhh777hhhhaaaa5222hhhhh22111222bb22222444c22aaaffccccc555577ffff5533667773333fffff0000aaaaa11111ddddgggccddd112222fffffbbbbbdddd555aah7777gg7777bbdddd11hhhbbbdddd333331111hhhg6666dhhhbb5aaa333ddddd222217777444445555aa44444gggg443hhh000dddd777666eeegggggeeeeeaaaa337ddeeeccccgggg33hhhhh77733333eeeaa355555bbbbbhhhhe44777a5555ffffdddd444faaaaee00066ff2222ggggg664g222eeeee2266663ffff5517eeccaaaa0033666ggg3333hhhhh11115522f77eeeeegg44444gggghhhhggg\n",
+      "expectedStdout": "13g1c4h144c253d13365726371a4g505740565b2f45421c1b551h3f57122514474b431f20263d453b3g105b4144403b274h52431c5h4a1g33511e5d223c5d2g2f554b453e3g5e1h4g4023504h4c1b565c2e23443d322746424c1h472d1e3g161c523e2d211b56531c302a265b5f2g451g1d3c5a1f1h273h4a45123h5221323b22543c122a3f2c55472f45232627334f504a515d4g3c2d31224f5b5d453a2h174g274b2d412h3b3d43514h3g164d1h3b251a333d52411744554a245g44231h303d47363e3g5e5a43271d2e3c4g432h57335e3a23155b5h4e14273a154f4d443f1a4e20362f224g56241g123e5226431f4521171e2c2a4023263g334h5145222f172e5g245g4h4g3\n800 526 SHORTER\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：1000 全相同",
+      "visibility": "hidden",
+      "stdin": "QQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQQ\n",
+      "expectedStdout": "Q1000\n1000 5 SHORTER\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：1000 交替膨胀",
+      "visibility": "hidden",
+      "stdin": "xyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxyxy\n",
+      "expectedStdout": "x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1x1y1\n1000 2000 LONGER\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

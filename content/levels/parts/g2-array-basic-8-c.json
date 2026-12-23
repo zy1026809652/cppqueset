@@ -1,0 +1,159 @@
+{
+  "slug": "g2-array-basic-8-c",
+  "parentSlug": "g2-array-basic-8",
+  "partNo": 3,
+  "title": "二级综合枚举专项：无重复数字三位数构造",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定 `k` 个**互不相同**的十进制数字（来自 `0` 到 `9`）。请你用这组数字构成所有满足以下条件的**三位正整数**：\n\n- 数值范围在 `100` 到 `999` 之间（即百位数字不能为 `0`）；\n- 组成该三位数的三个数字（百位、十位、个位）**两两互不相同**。\n\n第一行输出合法三位数的总个数；第二行若个数大于 `0`，输出其中**最小**和**最大**的三位数（空格隔开）；若个数为 `0`，输出 `NONE`。\n\n## 输入格式\n\n第一行一个整数 `k`。\n\n第二行 `k` 个用空格隔开的互不相同的数字（均在 `0..9` 范围内，顺序不保证有序）。\n\n## 输出格式\n\n第一行一个整数，表示合法三位数个数。\n\n第二行：有解时输出最小和最大合法三位数（空格隔开）；无解时输出 `NONE`。\n\n## 数据范围\n\n`1 ≤ k ≤ 10`。\n\n## 样例说明\n\n样例 1：用 1, 2, 3 可构成 6 个无重复数字三位数，最小 123，最大 321。\n\n样例 2：用 0, 1, 2 时百位不能为 0，合法的有 102, 120, 201, 210 共 4 个。\n\n样例 3：只有 2 个数字无法凑出 3 个互不相同的数字，输出 0 和 NONE。\n\n样例 4：含 0, 5, 8, 9 时，最小为 508，最大为 985。\n",
+  "inputFormatMd": "第一行一个整数 `k`。\n\n第二行 `k` 个用空格隔开的互不相同的数字（均在 `0..9` 范围内，顺序不保证有序）。",
+  "outputFormatMd": "第一行一个整数，表示合法三位数个数。\n\n第二行：有解时输出最小和最大合法三位数（空格隔开）；无解时输出 `NONE`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    int k;\n    if (!(cin >> k)) return 0;\n    int ok[10] = {0};\n    for (int i = 0; i < k; i++) {\n        int d;\n        cin >> d;\n        ok[d] = 1;\n    }\n    int cnt = 0, mn = -1, mx = -1;\n    for (int num = 100; num <= 999; num++) {\n        int a = num / 100, b = (num / 10) % 10, c = num % 10;\n        if (ok[a] && ok[b] && ok[c] && a != b && a != c && b != c) {\n            cnt++;\n            if (mn == -1) mn = num;\n            mx = num;\n        }\n    }\n    cout << cnt << \"\\n\";\n    if (cnt == 0) cout << \"NONE\\n\";\n    else cout << mn << \" \" << mx << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用桶数组 `ok[10]` 标记哪些数字可用，然后直接从小到大枚举 `num = 100..999`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "拆出百位 `a`、十位 `b`、个位 `c`，判断 `ok[a] && ok[b] && ok[c] && a != b && a != c && b != c`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "枚举本身就是升序的，所以第一个合法数就是最小值 `mn`，最后一个合法数就是最大值 `mx`，且 `num >= 100` 自然排除了前导零。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：三个非零数字",
+      "visibility": "sample",
+      "stdin": "3\n1 2 3\n",
+      "expectedStdout": "6\n123 321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：含零前导限制",
+      "visibility": "sample",
+      "stdin": "3\n0 1 2\n",
+      "expectedStdout": "4\n102 210\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：不足三位无解",
+      "visibility": "sample",
+      "stdin": "2\n7 9\n",
+      "expectedStdout": "0\nNONE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：四数字乱序",
+      "visibility": "sample",
+      "stdin": "4\n9 0 8 5\n",
+      "expectedStdout": "18\n508 985\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：仅单个数字 0",
+      "visibility": "hidden",
+      "stdin": "1\n0\n",
+      "expectedStdout": "0\nNONE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：仅单个非零数字",
+      "visibility": "hidden",
+      "stdin": "1\n5\n",
+      "expectedStdout": "0\nNONE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：三数字大值",
+      "visibility": "hidden",
+      "stdin": "3\n9 7 8\n",
+      "expectedStdout": "6\n789 987\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：两数字含零",
+      "visibility": "hidden",
+      "stdin": "2\n0 4\n",
+      "expectedStdout": "0\nNONE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：五数字不含零",
+      "visibility": "hidden",
+      "stdin": "5\n6 2 9 4 1\n",
+      "expectedStdout": "60\n124 964\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：五数字含零",
+      "visibility": "hidden",
+      "stdin": "5\n3 0 7 1 8\n",
+      "expectedStdout": "48\n103 873\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：六数字偶数加五",
+      "visibility": "hidden",
+      "stdin": "6\n0 2 4 6 8 5\n",
+      "expectedStdout": "100\n204 865\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：七数字乱序",
+      "visibility": "hidden",
+      "stdin": "7\n7 4 9 6 2 8 3\n",
+      "expectedStdout": "210\n234 987\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：八数字缺 0 与 9",
+      "visibility": "hidden",
+      "stdin": "8\n8 7 6 5 4 3 2 1\n",
+      "expectedStdout": "336\n123 876\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：九数字仅缺 0",
+      "visibility": "hidden",
+      "stdin": "9\n1 2 3 4 5 6 7 8 9\n",
+      "expectedStdout": "504\n123 987\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：九数字仅缺 9",
+      "visibility": "hidden",
+      "stdin": "9\n8 7 6 5 4 3 2 1 0\n",
+      "expectedStdout": "448\n102 876\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：全部十个数字",
+      "visibility": "hidden",
+      "stdin": "10\n5 0 9 3 7 1 8 2 6 4\n",
+      "expectedStdout": "648\n102 987\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

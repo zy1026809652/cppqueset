@@ -1,0 +1,133 @@
+{
+  "slug": "g1-arith-3",
+  "orderIndex": 13,
+  "unlockAfterSlug": "g1-arith-2",
+  "title": "几何周长与面积：矩形周长与面积",
+  "section": "GESP 1",
+  "topic": "几何周长与面积",
+  "difficulty": 1,
+  "grade": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n一块长方形菜地的长为 `a` 米，宽为 `b` 米。请你计算菜地的周长和面积，分别在两行输出。\n\n## 输入格式\n\n一行两个正整数 `a` 和 `b`，用空格隔开。\n\n## 输出格式\n\n第一行一个整数，表示矩形周长。\n第二行一个整数，表示矩形面积。\n\n## 数据范围\n\n`1 ≤ a, b ≤ 10^9`。\n\n## 样例说明\n\n样例 1：周长 `2 × (3 + 5) = 16`，面积 `3 × 5 = 15`。\n\n样例 2：正方形边长 10，周长 40，面积 100。\n\n样例 3：细长矩形 `1 × 100`，周长 202，面积 100。\n",
+  "inputFormatMd": "一行两个正整数 `a` 和 `b`，用空格隔开。",
+  "outputFormatMd": "第一行一个整数，表示矩形周长。\n第二行一个整数，表示矩形面积。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long a, b;\n    cin >> a >> b;\n    cout << 2 * (a + b) << '\\n';\n    cout << a * b << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "矩形周长公式为 `2 * (a + b)`，面积公式为 `a * b`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "当 `a, b` 达到 `10^9` 时，面积可达 `10^18`，必须使用 `long long` 类型。"
+    },
+    {
+      "level": 3,
+      "contentMd": "周长和面积分两行输出，注意不要颠倒顺序。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：普通长方形",
+      "visibility": "sample",
+      "stdin": "3 5\n",
+      "expectedStdout": "16\n15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：正方形",
+      "visibility": "sample",
+      "stdin": "10 10\n",
+      "expectedStdout": "40\n100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：细长矩形",
+      "visibility": "sample",
+      "stdin": "1 100\n",
+      "expectedStdout": "202\n100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：最小正方形",
+      "visibility": "hidden",
+      "stdin": "1 1\n",
+      "expectedStdout": "4\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：长宽交换",
+      "visibility": "hidden",
+      "stdin": "8 2\n",
+      "expectedStdout": "20\n16\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：较大长方形",
+      "visibility": "hidden",
+      "stdin": "250 400\n",
+      "expectedStdout": "1300\n100000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：超过int面积",
+      "visibility": "hidden",
+      "stdin": "50000 50000\n",
+      "expectedStdout": "200000\n2500000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：百万边长",
+      "visibility": "hidden",
+      "stdin": "1000000 2000000\n",
+      "expectedStdout": "6000000\n2000000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机中等边长",
+      "visibility": "hidden",
+      "stdin": "763 3203\n",
+      "expectedStdout": "7932\n2443889\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机大边长",
+      "visibility": "hidden",
+      "stdin": "8074199 335637\n",
+      "expectedStdout": "16819672\n2709999929763\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：单侧上界",
+      "visibility": "hidden",
+      "stdin": "1 1000000000\n",
+      "expectedStdout": "2000000002\n1000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：双侧上界压力值",
+      "visibility": "hidden",
+      "stdin": "1000000000 1000000000\n",
+      "expectedStdout": "4000000000\n1000000000000000000\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "arith",
+  "scopeLevel": 1
+}

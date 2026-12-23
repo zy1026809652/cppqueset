@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" font-family="Segoe UI, STKaiti, 楷体, KaiTi">
+  <defs>
+    <filter id="stl-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="33" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect x="3" y="3" width="674" height="294" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4" filter="url(#stl-r)"/>
+  <text x="34" y="40" font-size="19" font-weight="700" fill="#26221C">样例全过，三个点 WA</text>
+  <text x="34" y="62" font-size="12.5" fill="#8A8073">模拟题错在哪：漏了「中间还要发生的事」</text>
+
+  <!-- 上：剧本格子 -->
+  <g filter="url(#stl-r)">
+    <g transform="translate(60,88)">
+      <rect width="120" height="70" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+      <text x="60" y="30" font-size="13.5" text-anchor="middle" fill="#26221C">读入</text>
+      <text x="60" y="54" font-size="12" text-anchor="middle" fill="#57503F">几个参数</text>
+    </g>
+    <g transform="translate(205,88)">
+      <rect width="120" height="70" rx="8" fill="#A9C48A" stroke="#26221C" stroke-width="2"/>
+      <text x="60" y="30" font-size="13.5" text-anchor="middle" fill="#26221C" font-weight="700">一步</text>
+      <text x="60" y="54" font-size="12" text-anchor="middle" fill="#3F6B43">按规则演</text>
+    </g>
+    <g transform="translate(350,88)">
+      <rect width="120" height="70" rx="8" fill="#D0502A"/>
+      <text x="60" y="30" font-size="13.5" text-anchor="middle" fill="#FFFCF4" font-weight="700">又一步</text>
+      <text x="60" y="54" font-size="12" text-anchor="middle" fill="#FFFCF4">漏了这步！</text>
+    </g>
+    <g transform="translate(495,88)">
+      <rect width="120" height="70" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+      <text x="60" y="30" font-size="13.5" text-anchor="middle" fill="#26221C">输出</text>
+      <text x="60" y="54" font-size="12" text-anchor="middle" fill="#57503F">答案</text>
+    </g>
+  </g>
+  <g stroke="#26221C" stroke-width="2">
+    <line x1="180" y1="123" x2="202" y2="123"/>
+    <line x1="325" y1="123" x2="347" y2="123"/>
+    <line x1="470" y1="123" x2="492" y2="123"/>
+  </g>
+  <polygon points="492,123 484,118 484,128" fill="#26221C"/>
+
+  <!-- 下：对照 -->
+  <g filter="url(#stl-r)">
+    <rect x="60" y="182" width="272" height="82" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <text x="196" y="212" font-size="13.5" fill="#26221C" text-anchor="middle">样例数据短：只演了「一步」</text>
+    <text x="196" y="240" font-size="12.5" fill="#57503F" text-anchor="middle">所以样例全过 —— 它根本测不出漏步</text>
+    <rect x="352" y="182" width="272" height="82" rx="8" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <text x="488" y="212" font-size="13.5" fill="#26221C" text-anchor="middle">真实数据长：中间还有「又一步」</text>
+    <text x="488" y="240" font-size="12.5" fill="#8A4030" text-anchor="middle">三个点 WA，全卡在同一个地方</text>
+  </g>
+</svg>

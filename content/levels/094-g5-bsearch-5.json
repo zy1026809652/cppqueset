@@ -1,0 +1,133 @@
+{
+  "slug": "g5-bsearch-5",
+  "orderIndex": 76,
+  "unlockAfterSlug": "g5-bsearch-4",
+  "title": "素数筛与数论：欧拉筛区间素数和",
+  "section": "GESP 5",
+  "topic": "素数筛与数论",
+  "difficulty": 3,
+  "grade": 5,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定闭区间 `[L, R]`，请使用**欧拉线性筛**筛出 `R` 以内的所有素数，并统计区间 `[L, R]` 内素数的**个数**与**总和**。\n\n## 输入格式\n\n一行两个正整数 `L` 和 `R`。\n\n## 输出格式\n\n一行两个整数，分别是 `[L, R]` 内素数的个数和素数之和。\n\n## 数据范围\n\n1 ≤ L ≤ R ≤ 5 × 10^5。\n\n## 样例说明\n\n样例 1：`[1, 10]` 内素数为 `2, 3, 5, 7`，共 4 个，总和 17，输出 `4 17`。\n\n样例 2：`[10, 20]` 内素数为 `11, 13, 17, 19`，共 4 个，总和 60，输出 `4 60`。\n\n样例 3：`[14, 16]` 内没有素数，输出 `0 0`。\n",
+  "inputFormatMd": "一行两个正整数 `L` 和 `R`。",
+  "outputFormatMd": "一行两个整数，分别是 `[L, R]` 内素数的个数和素数之和。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    int L, R;\n    if (!(cin >> L >> R)) return 0;\n    vector<bool> isComp(R + 1, false);\n    vector<int> primes;\n    isComp[0] = true;\n    if (R >= 1) isComp[1] = true;\n    for (int i = 2; i <= R; i++) {\n        if (!isComp[i]) primes.push_back(i);\n        for (size_t j = 0; j < primes.size(); j++) {\n            int p = primes[j];\n            if (1LL * i * p > R) break;\n            isComp[i * p] = true;\n            if (i % p == 0) break;\n        }\n    }\n    long long cnt = 0, sum = 0;\n    for (int i = L; i <= R; i++) {\n        if (!isComp[i]) {\n            cnt++;\n            sum += i;\n        }\n    }\n    cout << cnt << \" \" << sum << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "欧拉线性筛保证每个合数只被它的**最小质因数**筛掉一次：枚举 `i = 2..R`，把 `i` 加入素数表后，遍历素数 `p`，标记 `i * p`，当 `i % p == 0` 时立即 `break`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "注意 `1` 不是素数，标记数组初始化后要跳过 `1`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "当 `R` 达到 `5 × 10^5` 时素数和超过 `int` 范围，必须用 `long long` 累加。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：基础区间",
+      "visibility": "sample",
+      "stdin": "1 10\n",
+      "expectedStdout": "4 17\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：两位数区间",
+      "visibility": "sample",
+      "stdin": "10 20\n",
+      "expectedStdout": "4 60\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：无素数区间",
+      "visibility": "sample",
+      "stdin": "14 16\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：仅含1",
+      "visibility": "hidden",
+      "stdin": "1 1\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：仅含2",
+      "visibility": "hidden",
+      "stdin": "2 2\n",
+      "expectedStdout": "1 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：百以内",
+      "visibility": "hidden",
+      "stdin": "1 100\n",
+      "expectedStdout": "25 1060\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：单合数",
+      "visibility": "hidden",
+      "stdin": "100 100\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：千以内",
+      "visibility": "hidden",
+      "stdin": "500 1000\n",
+      "expectedStdout": "73 54591\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：大素数单点",
+      "visibility": "hidden",
+      "stdin": "499979 499979\n",
+      "expectedStdout": "1 499979\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：中规模区间",
+      "visibility": "hidden",
+      "stdin": "2879 46389\n",
+      "expectedStdout": "4379 104164921\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：十万级全区间",
+      "visibility": "hidden",
+      "stdin": "1 100000\n",
+      "expectedStdout": "9592 454396537\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：最大极限区间",
+      "visibility": "hidden",
+      "stdin": "1 500000\n",
+      "expectedStdout": "41538 9914236195\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "bsearch",
+  "scopeLevel": 5
+}

@@ -1,0 +1,175 @@
+{
+  "slug": "g1-arith-1-d",
+  "parentSlug": "g1-arith-1",
+  "partNo": 4,
+  "title": "温度与单位换算：阶梯水费计费",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n某市居民月度用水量 `x`（立方米）实行阶梯水价：\n- 不超过 `15` 立方米的部分：每立方米 `2.5` 元；\n- 超过 `15` 但不超过 `30` 立方米的部分：每立方米 `4.0` 元；\n- 超过 `30` 立方米的部分：每立方米 `6.5` 元。\n\n此外，每立方米用水还需统一缴纳 `0.8` 元的污水处理费（不区分阶梯）。请计算当月应缴总水费，保留 2 位小数。\n\n## 输入格式\n\n一行一个实数 `x`，表示当月用水量（立方米）。\n\n## 输出格式\n\n一行一个实数，表示总水费（元），保留 2 位小数。\n\n## 数据范围\n\n`0 ≤ x ≤ 10000`。\n\n## 样例说明\n\n样例 1：10 立方米全在第一档：`10 × 2.5 + 10 × 0.8 = 33.00`。\n\n样例 2：15 立方米恰好满第一档：`15 × 2.5 + 15 × 0.8 = 49.50`。\n\n样例 3：20 立方米含第一档 15 与第二档 5：`15 × 2.5 + 5 × 4.0 + 20 × 0.8 = 73.50`。\n\n样例 4：35 立方米含三档：`15 × 2.5 + 15 × 4.0 + 5 × 6.5 + 35 × 0.8 = 158.00`。\n",
+  "inputFormatMd": "一行一个实数 `x`，表示当月用水量（立方米）。",
+  "outputFormatMd": "一行一个实数，表示总水费（元），保留 2 位小数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    double x;\n    cin >> x;\n    double cost = 0.0;\n    if (x <= 15.0) {\n        cost = x * 2.5;\n    } else if (x <= 30.0) {\n        cost = 15.0 * 2.5 + (x - 15.0) * 4.0;\n    } else {\n        cost = 15.0 * 2.5 + 15.0 * 4.0 + (x - 30.0) * 6.5;\n    }\n    cost += x * 0.8;\n    if (fabs(cost) < 1e-9) cost = 0.0;\n    cout << fixed << setprecision(2) << cost << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "阶梯计费不是整体乘高价，而是每一档只对落在该档内的用水量按对应单价计算。"
+    },
+    {
+      "level": 2,
+      "contentMd": "污水处理费是针对总用水量 `x` 统一按 `0.8` 元/立方米叠加。"
+    },
+    {
+      "level": 3,
+      "contentMd": "特别测试 `x = 0`、`x = 15` 和 `x = 30` 三个分段临界点。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：第一档以内",
+      "visibility": "sample",
+      "stdin": "10\n",
+      "expectedStdout": "33.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：第一档边界",
+      "visibility": "sample",
+      "stdin": "15\n",
+      "expectedStdout": "49.50\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：第二档用水",
+      "visibility": "sample",
+      "stdin": "20\n",
+      "expectedStdout": "73.50\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：第三档用水",
+      "visibility": "sample",
+      "stdin": "35\n",
+      "expectedStdout": "158.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：零用水量",
+      "visibility": "hidden",
+      "stdin": "0\n",
+      "expectedStdout": "0.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：极小用水量",
+      "visibility": "hidden",
+      "stdin": "0.5\n",
+      "expectedStdout": "1.65\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：略超第一档",
+      "visibility": "hidden",
+      "stdin": "15.25\n",
+      "expectedStdout": "50.70\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：第二档边界",
+      "visibility": "hidden",
+      "stdin": "30\n",
+      "expectedStdout": "121.50\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：略超第二档",
+      "visibility": "hidden",
+      "stdin": "30.5\n",
+      "expectedStdout": "125.15\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：小数第一档",
+      "visibility": "hidden",
+      "stdin": "8.75\n",
+      "expectedStdout": "28.88\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：小数第二档",
+      "visibility": "hidden",
+      "stdin": "27.4\n",
+      "expectedStdout": "109.02\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：百方级用水",
+      "visibility": "hidden",
+      "stdin": "123.45\n",
+      "expectedStdout": "803.69\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机第一档",
+      "visibility": "hidden",
+      "stdin": "1.09\n",
+      "expectedStdout": "3.60\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机第二档",
+      "visibility": "hidden",
+      "stdin": "29.32\n",
+      "expectedStdout": "118.24\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机第三档",
+      "visibility": "hidden",
+      "stdin": "115.18\n",
+      "expectedStdout": "743.31\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机大用水",
+      "visibility": "hidden",
+      "stdin": "1650.69\n",
+      "expectedStdout": "11952.54\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：较大整数用水",
+      "visibility": "hidden",
+      "stdin": "5000\n",
+      "expectedStdout": "36402.50\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：最大用水量边界",
+      "visibility": "hidden",
+      "stdin": "10000\n",
+      "expectedStdout": "72902.50\n",
+      "compareMode": "float"
+    }
+  ]
+}

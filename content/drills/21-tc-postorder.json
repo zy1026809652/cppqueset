@@ -1,0 +1,74 @@
+{
+  "slug": "drill-tc-postorder",
+  "title": "前序 + 中序，还原出后序遍历",
+  "section": "知识配套",
+  "topic": "二叉树的三种遍历",
+  "difficulty": 2,
+  "statementMd": "给一棵二叉树的**前序遍历**和**中序遍历**（节点用互不相同的大写字母表示），请输出它的**后序遍历**。\n\n口诀：**前序的第一个字符就是根**；在中序里找到这个根，左边全是左子树，右边全是右子树；再对左右两段递归。三种遍历只差「根」被输出的位置——前序先输出根，中序夹在中间，后序最后输出。\n\n```\n输入：\nABDECF\nDBEAFC\n\n输出：\nDEBFCA\n```\n\n根是 A，中序里 A 左边 DBE 是左子树、右边 FC 是右子树；递归下去，后序就是先左、再右、最后根。\n\n> 知识点：前序定根、中序分左右，递归还原整棵树并输出后序。",
+  "inputFormatMd": "两行，第一行是前序遍历，第二行是中序遍历。每个字符串只含大写字母 A–Z，长度 1 ≤ n ≤ 10，且同一棵树内字母互不重复。",
+  "outputFormatMd": "输出一行：该二叉树的后序遍历字符串。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "ABDECF\nDBEACF\n",
+      "expectedStdout": "DEBFCA\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "AB\nBA\n",
+      "expectedStdout": "BA\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "A\nA\n",
+      "expectedStdout": "A\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "ABCDE\nABCDE\n",
+      "expectedStdout": "EDCBA\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "EDCBA\nABCDE\n",
+      "expectedStdout": "ABCDE\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "ABDECFG\nDBEAFCG\n",
+      "expectedStdout": "DEBFGCA\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "CABEDFGH\nBACDEFGH\n",
+      "expectedStdout": "BADHGFEC\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "FCABDEHGI\nABCDEFGHI\n",
+      "expectedStdout": "BAEDCGIHF\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "DBACFEHGI\nABCDEFGHI\n",
+      "expectedStdout": "ACBEGIHFD\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "EBADCHFGJI\nABCDEFGHIJ\n",
+      "expectedStdout": "ACDBGFIJHE\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <string>\nusing namespace std;\n\nstring pre, ino;\n\nvoid build(int pl, int pr, int il, int ir) {\n    if (pl > pr) return;\n    char root = pre[pl];                 // 前序第一个是根\n    int k = il;\n    while (ino[k] != root) k++;          // 在中序里找根的位置\n    int leftLen = k - il;\n    build(pl + 1, pl + leftLen, il, k - 1);          // 左子树\n    build(pl + leftLen + 1, pr, k + 1, ir);          // 右子树\n    cout << root;                        // 最后输出根 = 后序\n}\n\nint main() {\n    cin >> pre >> ino;\n    build(0, (int)pre.size() - 1, 0, (int)ino.size() - 1);\n    cout << \"\\n\";\n    return 0;\n}\n"
+}

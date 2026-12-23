@@ -1,0 +1,146 @@
+{
+  "slug": "loop-sum",
+  "orderIndex": 4,
+  "unlockAfterSlug": "branch-grade",
+  "title": "循环：1 到 n 的和",
+  "section": "基础",
+  "topic": "循环",
+  "difficulty": 1,
+  "grade": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n高斯的经典问题：输入一个正整数 `n`，请你计算 `1 + 2 + 3 + ... + n` 的值。\n\n注意当 `n` 达到 `1000000` 时，总和超过了 `int` 的最大取值范围，务必使用 `long long` 保存结果。\n\n## 输入格式\n\n一行一个整数 `n`。\n\n## 输出格式\n\n一行一个整数，表示 `1 + 2 + ... + n`。\n\n## 数据范围\n\n`1 ≤ n ≤ 1000000`。\n\n## 样例说明\n\n样例 1：1 + 2 + 3 + 4 + 5 = 15。\n\n样例 2：n = 1 时结果就是 1。\n\n样例 3：高斯口算题 1 到 100 之和为 5050。\n",
+  "inputFormatMd": "一行一个整数 `n`。",
+  "outputFormatMd": "一行一个整数，表示 `1 + 2 + ... + n`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n;\n    cin >> n;\n    long long sum = 0;\n    for (long long i = 1; i <= n; ++i) sum += i;\n    cout << sum << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用累加变量 `sum = 0`，循环 `i` 从 `1` 到 `n` 依次 `sum += i`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "`n = 1000000` 时答案约为 `5 × 10^11`，必须使用 `long long`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "也可以用等差数列公式 `n * (n + 1) / 2` 直接验证答案。"
+    }
+  ],
+  "resources": [
+    {
+      "seq": 1,
+      "kind": "luogu",
+      "title": "P1035 级数求和",
+      "url": "https://www.luogu.com.cn/problem/P1035",
+      "note": "同样是「一直累加，加到满足条件为止」的循环"
+    },
+    {
+      "seq": 2,
+      "kind": "oiwiki",
+      "title": "OI Wiki：循环结构",
+      "url": "https://oi-wiki.org/lang/loop/",
+      "note": "for 循环的三段式写法与常见坑"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：小正整数",
+      "visibility": "sample",
+      "stdin": "5\n",
+      "expectedStdout": "15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：最小值 1",
+      "visibility": "sample",
+      "stdin": "1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：经典 100",
+      "visibility": "sample",
+      "stdin": "100\n",
+      "expectedStdout": "5050\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：n = 2",
+      "visibility": "hidden",
+      "stdin": "2\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：n = 10",
+      "visibility": "hidden",
+      "stdin": "10\n",
+      "expectedStdout": "55\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：n = 1000",
+      "visibility": "hidden",
+      "stdin": "1000\n",
+      "expectedStdout": "500500\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：int 溢出临界前",
+      "visibility": "hidden",
+      "stdin": "65535\n",
+      "expectedStdout": "2147450880\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：int 溢出临界后",
+      "visibility": "hidden",
+      "stdin": "65536\n",
+      "expectedStdout": "2147516416\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机中等值",
+      "visibility": "hidden",
+      "stdin": "77175\n",
+      "expectedStdout": "2978028900\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机较大值",
+      "visibility": "hidden",
+      "stdin": "532116\n",
+      "expectedStdout": "141573984786\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：接近上界",
+      "visibility": "hidden",
+      "stdin": "999999\n",
+      "expectedStdout": "499999500000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：最大规模",
+      "visibility": "hidden",
+      "stdin": "1000000\n",
+      "expectedStdout": "500000500000\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

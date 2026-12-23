@@ -1,0 +1,175 @@
+{
+  "slug": "g5-bsearch-2-d",
+  "parentSlug": "g5-bsearch-2",
+  "partNo": 4,
+  "title": "二分答案二：乘法表第 k 小",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n构造一个 `n` 行 `m` 列的乘法表，其中第 `i` 行第 `j` 列的元素值为 `i × j`（`1 ≤ i ≤ n, 1 ≤ j ≤ m`）。\n\n请你求出这张乘法表中**第 `k` 小**的数（允许重复值分别计数，即排序后的第 `k` 个元素）。\n\n## 输入格式\n\n一行三个正整数 `n, m, k`。\n\n## 输出格式\n\n输出一个整数，表示 `n × m` 乘法表中第 `k` 小的数。\n\n## 数据范围\n\n1 ≤ n, m ≤ 10^5，1 ≤ k ≤ n × m。\n\n## 样例说明\n\n样例 1：3×3 乘法表排序后为 `1, 2, 2, 3, 3, 4, 6, 6, 9`，第 5 小是 `3`。\n\n样例 2：2×3 乘法表排序后为 `1, 2, 2, 3, 4, 6`，第 6 小是 `6`。\n\n样例 3：最小元素永远是 `1×1 = 1`，输出 `1`。\n\n样例 4：4×5 乘法表第 10 小的数是 `6`。\n",
+  "inputFormatMd": "一行三个正整数 `n, m, k`。",
+  "outputFormatMd": "输出一个整数，表示 `n × m` 乘法表中第 `k` 小的数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    long long n, m, k;\n    if (!(cin >> n >> m >> k)) return 0;\n    if (n > m) swap(n, m);\n    long long lo = 1, hi = n * m, ans = hi;\n    while (lo <= hi) {\n        long long mid = lo + (hi - lo) / 2;\n        long long cnt = 0;\n        for (long long i = 1; i <= n; i++) {\n            long long add = mid / i;\n            if (add == 0) break;\n            if (add > m) add = m;\n            cnt += add;\n            if (cnt >= k) break;\n        }\n        if (cnt >= k) {\n            ans = mid;\n            hi = mid - 1;\n        } else {\n            lo = mid + 1;\n        }\n    }\n    cout << ans << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "不要真的把 `n × m` 个数生成出来（可达 `10^10` 个），而是在**值域** `[1, n × m]` 上二分答案 `mid`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "统计乘法表中 `<= mid` 的元素个数：在第 `i` 行中，满足 `i × j <= mid` 的列数是 `min(m, mid / i)`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "找到满足 `count(mid) >= k` 的**最小**整数 `mid`，这个 `mid` 一定出现在乘法表中且恰好是第 `k` 小！"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：3x3第5小",
+      "visibility": "sample",
+      "stdin": "3 3 5\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：2x3最大",
+      "visibility": "sample",
+      "stdin": "2 3 6\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：第1小",
+      "visibility": "sample",
+      "stdin": "5 7 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：4x5中位",
+      "visibility": "sample",
+      "stdin": "4 5 10\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：1x1唯一",
+      "visibility": "hidden",
+      "stdin": "1 1 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：1xm退化",
+      "visibility": "hidden",
+      "stdin": "1 100000 76543\n",
+      "expectedStdout": "76543\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：nx1退化",
+      "visibility": "hidden",
+      "stdin": "100000 1 12345\n",
+      "expectedStdout": "12345\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：相同值密集",
+      "visibility": "hidden",
+      "stdin": "10 10 50\n",
+      "expectedStdout": "24\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：次大值",
+      "visibility": "hidden",
+      "stdin": "100 100 9999\n",
+      "expectedStdout": "9900\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：方阵中位",
+      "visibility": "hidden",
+      "stdin": "100 100 5000\n",
+      "expectedStdout": "1917\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：长条矩阵1",
+      "visibility": "hidden",
+      "stdin": "15 2000 15000\n",
+      "expectedStdout": "6064\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：长条矩阵2",
+      "visibility": "hidden",
+      "stdin": "3000 12 20000\n",
+      "expectedStdout": "8736\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：中规模随机",
+      "visibility": "hidden",
+      "stdin": "304 355 24659\n",
+      "expectedStdout": "6574\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：大矩阵靠前",
+      "visibility": "hidden",
+      "stdin": "10000 10000 123456\n",
+      "expectedStdout": "13500\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：大矩阵靠后",
+      "visibility": "hidden",
+      "stdin": "10000 10000 99999999\n",
+      "expectedStdout": "99990000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：极大矩阵极小k",
+      "visibility": "hidden",
+      "stdin": "100000 100000 1000000\n",
+      "expectedStdout": "86764\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：极大矩阵中位",
+      "visibility": "hidden",
+      "stdin": "100000 100000 5000000000\n",
+      "expectedStdout": "1866871600\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：极大矩阵最大k",
+      "visibility": "hidden",
+      "stdin": "100000 100000 10000000000\n",
+      "expectedStdout": "10000000000\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

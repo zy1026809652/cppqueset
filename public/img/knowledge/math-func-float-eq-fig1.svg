@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" font-family="Segoe UI, STKaiti, 楷体, KaiTi">
+  <defs>
+    <filter id="mfe-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="36" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect x="3" y="3" width="674" height="294" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4" filter="url(#mfe-r)"/>
+  <text x="34" y="40" font-size="19" font-weight="700" fill="#26221C">根号二乘根号二</text>
+  <text x="34" y="62" font-size="12.5" fill="#8A8073">明明应该等于 2，机器却说差了一点点</text>
+
+  <!-- 左：算式 -->
+  <g filter="url(#mfe-r)">
+    <rect x="40" y="88" width="300" height="170" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <g font-size="15" fill="#26221C">
+      <text x="60" y="128">sqrt(2) × sqrt(2)</text>
+      <text x="60" y="160">数学上：= 2，天经地义</text>
+      <text x="60" y="196">机器上：= <tspan fill="#D0502A" font-weight="700">2.0000000000000004</tspan></text>
+      <text x="60" y="228">多出来的 4，就是存不下那点尾巴</text>
+    </g>
+  </g>
+
+  <!-- 右：判等对照 -->
+  <g filter="url(#mfe-r)">
+    <rect x="370" y="88" width="284" height="170" rx="8" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <text x="512" y="120" font-size="14" font-weight="700" fill="#8A4030" text-anchor="middle">判等别用 ==，用「够不够近」</text>
+    <g font-size="13.5" fill="#26221C">
+      <text x="386" y="152">if (a == b)        <tspan fill="#D0502A">✗ 差一点就不等</tspan></text>
+      <text x="386" y="190">if (fabs(a − b) &lt; 1e-9)</text>
+      <text x="400" y="216" fill="#3F6B43" font-weight="700">✓ 差得足够小，就算相等</text>
+    </g>
+    <text x="512" y="244" font-size="12" fill="#57503F" text-anchor="middle">1e-9 就是「允许的误差带」宽度</text>
+  </g>
+</svg>

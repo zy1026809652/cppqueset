@@ -1,0 +1,74 @@
+{
+  "slug": "drill-fn-divmod",
+  "title": "商和余数：一次带出两个结果",
+  "section": "知识配套",
+  "topic": "函数与递归",
+  "difficulty": 3,
+  "statementMd": "一个函数只能交回一个值，可有时你要两样东西一起出来。\n\n读入两个正整数 `a`、`b`（b ≤ a）。第一行输出 `a ÷ b` 的商和余数；第二行输出把这两个结果交换后的顺序。要求「求商余」和「交换」各自写成一个函数，并且函数里的修改要真的作用到 `main` 的变量上。\n\n```\n输入：17 5\n输出：\n3 2\n2 3\n```\n\n> 这题练的是引用传递：形参类型后面加一个 `&`，函数拿到的就是外面那个变量的别名，改它就是改原件。",
+  "inputFormatMd": "一行两个整数 `a`、`b`（1 ≤ b ≤ a ≤ 10000），用空格隔开。",
+  "outputFormatMd": "两行，每行两个整数，中间空一格：第一行是商和余数，第二行是交换后的余数和商。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "17 5\n",
+      "expectedStdout": "3 2\n2 3\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "100 7\n",
+      "expectedStdout": "14 2\n2 14\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10 10\n",
+      "expectedStdout": "1 0\n0 1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 1\n",
+      "expectedStdout": "1 0\n0 1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "9999 100\n",
+      "expectedStdout": "99 99\n99 99\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10000 1\n",
+      "expectedStdout": "10000 0\n0 10000\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "50 3\n",
+      "expectedStdout": "16 2\n2 16\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "7 2\n",
+      "expectedStdout": "3 1\n1 3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1000 999\n",
+      "expectedStdout": "1 1\n1 1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "123 45\n",
+      "expectedStdout": "2 33\n33 2\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nvoid divmod(int a, int b, int &q, int &r) {\n    q = a / b;\n    r = a % b;\n}\n\nvoid swap2(int &x, int &y) {\n    int t = x;\n    x = y;\n    y = t;\n}\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n\n    int q = 0, r = 0;\n    divmod(a, b, q, r);\n    cout << q << \" \" << r << endl;\n\n    swap2(q, r);\n    cout << q << \" \" << r << endl;\n    return 0;\n}\n"
+}

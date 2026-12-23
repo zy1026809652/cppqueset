@@ -1,0 +1,159 @@
+{
+  "slug": "for-sumk-c",
+  "parentSlug": "for-sumk",
+  "partNo": 3,
+  "title": "循环：被 a 整除且不被 b 整除统计",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定闭区间 `[l, r]` 以及两个正整数 `a, b`。请你找出区间内所有**能被 `a` 整除、但不能被 `b` 整除**的整数，输出它们的个数、总和以及最大值。若一个都没有，输出 `0 0 -1`。\n\n## 输入格式\n\n一行四个整数 `l r a b`，用空格隔开。\n\n## 输出格式\n\n一行三个整数：`个数 总和 最大值`（无满足条件的数时输出 `0 0 -1`）。\n\n## 数据范围\n\n`1 ≤ l ≤ r ≤ 1000000`，`1 ≤ a, b ≤ 10000`。\n\n## 样例说明\n\n样例 1：1..20 中 3 的倍数去掉 6 的倍数剩 3,9,15，共 3 个，和 27，最大 15。\n\n样例 2：当 b=1 时所有数都被 b 整除，无解输出 `0 0 -1`。\n\n样例 3：当 a 是 b 的倍数时也一定无解。\n\n样例 4：大区间须用 `long long` 累加总和。\n",
+  "inputFormatMd": "一行四个整数 `l r a b`，用空格隔开。",
+  "outputFormatMd": "一行三个整数：`个数 总和 最大值`（无满足条件的数时输出 `0 0 -1`）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long l, r, a, b;\n    cin >> l >> r >> a >> b;\n    long long cnt = 0, sum = 0, mx = -1;\n    for (long long i = l; i <= r; ++i) {\n        if (i % a == 0 && i % b != 0) {\n            cnt++;\n            sum += i;\n            mx = i;\n        }\n    }\n    cout << cnt << ' ' << sum << ' ' << mx << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "因为 `i` 是递增遍历的，每次命中时直接更新 `mx = i`，最后留下的就是最大值。"
+    },
+    {
+      "level": 2,
+      "contentMd": "条件 `i % a == 0 && i % b != 0` 同时满足即可；`mx` 初值设为 `-1` 方便无解直接输出。"
+    },
+    {
+      "level": 3,
+      "contentMd": "注意 `sum` 最大约 `5 × 10^11`，必须使用 `long long`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：常规筛选",
+      "visibility": "sample",
+      "stdin": "1 20 3 6\n",
+      "expectedStdout": "3 27 15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：b=1 全被排除",
+      "visibility": "sample",
+      "stdin": "1 100 2 1\n",
+      "expectedStdout": "0 0 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：a 为 b 倍数无解",
+      "visibility": "sample",
+      "stdin": "1 1000 12 4\n",
+      "expectedStdout": "0 0 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：单点命中",
+      "visibility": "sample",
+      "stdin": "15 15 5 2\n",
+      "expectedStdout": "1 15 15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单点不命中",
+      "visibility": "hidden",
+      "stdin": "10 10 5 2\n",
+      "expectedStdout": "0 0 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：a=b 无解",
+      "visibility": "hidden",
+      "stdin": "1 500 7 7\n",
+      "expectedStdout": "0 0 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：区间无 a 的倍数",
+      "visibility": "hidden",
+      "stdin": "10 19 20 3\n",
+      "expectedStdout": "0 0 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：a=1 跳过偶数",
+      "visibility": "hidden",
+      "stdin": "1 100 1 2\n",
+      "expectedStdout": "50 2500 99\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：大区间偶数跳过 3",
+      "visibility": "hidden",
+      "stdin": "1 100000 2 3\n",
+      "expectedStdout": "33334 1666733334 100000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：仅最大点命中",
+      "visibility": "hidden",
+      "stdin": "100 105 105 2\n",
+      "expectedStdout": "1 105 105\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机小区间",
+      "visibility": "hidden",
+      "stdin": "382 597 12 3\n",
+      "expectedStdout": "0 0 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机中区间",
+      "visibility": "hidden",
+      "stdin": "29166 46350 42 33\n",
+      "expectedStdout": "372 14041314 46326\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机大区间 1",
+      "visibility": "hidden",
+      "stdin": "138718 265191 30 20\n",
+      "expectedStdout": "2108 425731680 265170\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机大区间 2",
+      "visibility": "hidden",
+      "stdin": "429122 824143 43 55\n",
+      "expectedStdout": "9020 5652269418 824138\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：大区间满和边界",
+      "visibility": "hidden",
+      "stdin": "1 1000000 1 10000\n",
+      "expectedStdout": "999900 499950000000 999999\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：全范围素数双条件",
+      "visibility": "hidden",
+      "stdin": "1 1000000 7 11\n",
+      "expectedStdout": "129870 64934935065 999992\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

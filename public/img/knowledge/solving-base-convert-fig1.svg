@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" font-family="Segoe UI, STKaiti, 楷体, KaiTi">
+  <defs>
+    <filter id="sbc-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="16" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect x="3" y="3" width="674" height="294" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4" filter="url(#sbc-r)"/>
+  <text x="34" y="40" font-size="19" font-weight="700" fill="#26221C">把 45 换成二进制</text>
+  <text x="34" y="62" font-size="12.5" fill="#8A8073">短除法：除 2 取余，商为零就停</text>
+
+  <!-- 左：题目卡 -->
+  <rect x="26" y="84" width="150" height="180" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2" filter="url(#sbc-r)"/>
+  <text x="101" y="112" font-size="13" fill="#8A8073" text-anchor="middle">题面给的数</text>
+  <text x="101" y="162" font-size="46" font-weight="700" fill="#D0502A" text-anchor="middle">45</text>
+  <text x="101" y="196" font-size="13" fill="#57503F" text-anchor="middle">十进制</text>
+  <text x="101" y="222" font-size="14" fill="#2E7C9E" text-anchor="middle">要变成 0 和 1</text>
+
+  <!-- 中：短除法 6 行 -->
+  <g filter="url(#sbc-r)" font-size="14.5" fill="#26221C">
+    <text x="238" y="106" text-anchor="middle">45 ÷ 2 = 22 … 余 <tspan fill="#D0502A" font-weight="700">1</tspan></text>
+    <text x="238" y="140" text-anchor="middle">22 ÷ 2 = 11 … 余 <tspan fill="#D0502A" font-weight="700">0</tspan></text>
+    <text x="238" y="174" text-anchor="middle">11 ÷ 2 = 5  … 余 <tspan fill="#D0502A" font-weight="700">1</tspan></text>
+    <text x="238" y="208" text-anchor="middle">5  ÷ 2 = 2  … 余 <tspan fill="#D0502A" font-weight="700">1</tspan></text>
+    <text x="238" y="242" text-anchor="middle">2  ÷ 2 = 1  … 余 <tspan fill="#D0502A" font-weight="700">0</tspan></text>
+    <text x="238" y="274" text-anchor="middle">1  ÷ 2 = 0  … 余 <tspan fill="#D0502A" font-weight="700">1</tspan> ← 商为 0，停</text>
+  </g>
+
+  <!-- 右：从下往上读 -->
+  <path d="M 330 258 C 415 268, 470 210, 492 128" fill="none" stroke="#2E7C9E" stroke-width="2" stroke-dasharray="6 5"/>
+  <polygon points="492,120 484,134 498,136" fill="#2E7C9E"/>
+  <text x="398" y="248" font-size="13" fill="#2E7C9E">余数从下往上读</text>
+
+  <rect x="506" y="84" width="148" height="180" rx="8" fill="#FDF0C8" stroke="#26221C" stroke-width="2" filter="url(#sbc-r)"/>
+  <text x="580" y="112" font-size="13" fill="#8A4030" text-anchor="middle">答案是</text>
+  <text x="580" y="156" font-size="30" font-weight="700" fill="#26221C" text-anchor="middle">101101</text>
+  <text x="580" y="188" font-size="12.5" fill="#57503F" text-anchor="middle">32+8+4+1</text>
+  <text x="580" y="212" font-size="12.5" fill="#57503F" text-anchor="middle">= 45 ✓</text>
+  <text x="580" y="240" font-size="12.5" fill="#8A4030" text-anchor="middle">先算出的 1 在最后</text>
+</svg>

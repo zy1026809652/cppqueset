@@ -1,0 +1,191 @@
+{
+  "slug": "g2-array-basic-6-e",
+  "parentSlug": "g2-array-basic-6",
+  "partNo": 5,
+  "title": "二维网格基础操作：螺旋矩阵填数与坐标查询",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n在一个 `r` 行 `c` 列的空矩阵中，我们从左上角 `(1, 1)` 出发，按**顺时针螺旋**顺序依次填入整数 `1, 2, ..., r × c`（先向右走到边界或已填格子，再向下，再向左，再向上，不断向内收缩）。\n\n接下来给出 `q` 次查询，每次给出 1-based 坐标 `(x, y)`，请你输出该位置填入的整数。\n\n## 输入格式\n\n第一行三个整数 `r`、`c` 和 `q`。\n\n接下来 `q` 行，每行两个整数 `x` 和 `y`（`1 ≤ x ≤ r, 1 ≤ y ≤ c`）。\n\n## 输出格式\n\n共 `q` 行，每行一个整数，表示对应坐标上的螺旋填数值。\n\n## 数据范围\n\n`1 ≤ r, c ≤ 50`，`1 ≤ q ≤ 20`。\n\n## 样例说明\n\n样例 1：3×3 螺旋矩阵为 [1,2,3; 8,9,4; 7,6,5]，查询 (1,1)=1, (2,2)=9, (3,1)=7。\n\n样例 2：2×4 螺旋矩阵第 1 行为 1 2 3 4，第 2 行为 8 7 6 5。\n\n样例 3：单行矩阵从左到右依次为 1..5。\n\n样例 4：单列矩阵从上到下依次为 1..4。\n",
+  "inputFormatMd": "第一行三个整数 `r`、`c` 和 `q`。\n\n接下来 `q` 行，每行两个整数 `x` 和 `y`（`1 ≤ x ≤ r, 1 ≤ y ≤ c`）。",
+  "outputFormatMd": "共 `q` 行，每行一个整数，表示对应坐标上的螺旋填数值。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    int r, c, q;\n    if (!(cin >> r >> c >> q)) return 0;\n    vector<vector<int>> mat(r, vector<int>(c, 0));\n    int top = 0, bottom = r - 1, left = 0, right = c - 1;\n    int val = 1;\n    while (top <= bottom && left <= right) {\n        for (int j = left; j <= right; j++) mat[top][j] = val++;\n        top++;\n        for (int i = top; i <= bottom; i++) mat[i][right] = val++;\n        right--;\n        if (top <= bottom) {\n            for (int j = right; j >= left; j--) mat[bottom][j] = val++;\n            bottom--;\n        }\n        if (left <= right) {\n            for (int i = bottom; i >= top; i--) mat[i][left] = val++;\n            left++;\n        }\n    }\n    while (q--) {\n        int x, y;\n        cin >> x >> y;\n        cout << mat[x - 1][y - 1] << \"\\n\";\n    }\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "维护上下左右四个边界 `top, bottom, left, right`，每填完一条边就把对应边界往内收缩 1。"
+    },
+    {
+      "level": 2,
+      "contentMd": "填下边前必须先判断 `if (top <= bottom)`，填左边前必须先判断 `if (left <= right)`，否则单行/单列或非方阵中心会被重复覆盖。"
+    },
+    {
+      "level": 3,
+      "contentMd": "查询给出的坐标 `(x, y)` 是 1-based，访问数组时记得写 `mat[x - 1][y - 1]`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：3x3 中心与角落",
+      "visibility": "sample",
+      "stdin": "3 3 3\n1 1\n2 2\n3 1\n",
+      "expectedStdout": "1\n9\n7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：2x4 矩形查询",
+      "visibility": "sample",
+      "stdin": "2 4 4\n1 4\n2 4\n2 1\n2 2\n",
+      "expectedStdout": "4\n5\n8\n7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：1x5 单行",
+      "visibility": "sample",
+      "stdin": "1 5 3\n1 1\n1 3\n1 5\n",
+      "expectedStdout": "1\n3\n5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：4x1 单列",
+      "visibility": "sample",
+      "stdin": "4 1 3\n1 1\n2 1\n4 1\n",
+      "expectedStdout": "1\n2\n4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：1x1 单格",
+      "visibility": "hidden",
+      "stdin": "1 1 1\n1 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：2x2 方阵全查",
+      "visibility": "hidden",
+      "stdin": "2 2 4\n1 1\n1 2\n2 2\n2 1\n",
+      "expectedStdout": "1\n2\n3\n4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：4x4 内圈查询",
+      "visibility": "hidden",
+      "stdin": "4 4 4\n2 2\n2 3\n3 3\n3 2\n",
+      "expectedStdout": "13\n14\n15\n16\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：5x3 竖矩形",
+      "visibility": "hidden",
+      "stdin": "5 3 5\n1 3\n3 2\n4 2\n5 1\n2 1\n",
+      "expectedStdout": "3\n14\n15\n9\n12\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：3x6 横矩形",
+      "visibility": "hidden",
+      "stdin": "3 6 5\n2 2\n2 5\n2 4\n3 1\n1 6\n",
+      "expectedStdout": "15\n18\n17\n13\n6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：6x6 四角与中心",
+      "visibility": "hidden",
+      "stdin": "6 6 6\n1 1\n1 6\n6 6\n6 1\n3 3\n4 3\n",
+      "expectedStdout": "1\n6\n11\n16\n33\n36\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：7x7 奇数中心",
+      "visibility": "hidden",
+      "stdin": "7 7 5\n4 4\n3 4\n4 5\n5 4\n4 3\n",
+      "expectedStdout": "49\n42\n44\n46\n48\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：10x10 随机查询",
+      "visibility": "hidden",
+      "stdin": "10 10 10\n9 3\n8 8\n9 4\n4 7\n5 4\n2 3\n3 3\n1 10\n5 2\n5 10\n",
+      "expectedStdout": "57\n75\n56\n88\n96\n38\n65\n10\n62\n14\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：12x20 横长矩阵",
+      "visibility": "hidden",
+      "stdin": "12 20 12\n12 17\n3 7\n11 18\n10 5\n11 19\n11 2\n11 7\n12 16\n2 8\n8 5\n12 20\n4 19\n",
+      "expectedStdout": "34\n117\n88\n148\n87\n104\n99\n35\n67\n218\n31\n80\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：25x11 竖长矩阵",
+      "visibility": "hidden",
+      "stdin": "25 11 12\n4 5\n23 11\n5 4\n17 4\n5 5\n21 3\n20 3\n4 6\n11 3\n17 6\n14 11\n23 1\n",
+      "expectedStdout": "182\n33\n224\n212\n225\n163\n164\n183\n173\n272\n24\n47\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：30x30 随机 15 查",
+      "visibility": "hidden",
+      "stdin": "30 30 15\n7 10\n30 7\n20 12\n24 19\n8 25\n6 4\n8 21\n9 14\n2 16\n21 4\n5 18\n28 25\n7 15\n3 18\n21 10\n",
+      "expectedStdout": "580\n82\n827\n616\n522\n415\n658\n710\n131\n400\n430\n278\n585\n240\n790\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：1x50 极窄横条",
+      "visibility": "hidden",
+      "stdin": "1 50 10\n1 10\n1 15\n1 45\n1 49\n1 18\n1 14\n1 48\n1 42\n1 44\n1 23\n",
+      "expectedStdout": "10\n15\n45\n49\n18\n14\n48\n42\n44\n23\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：50x1 极窄竖条",
+      "visibility": "hidden",
+      "stdin": "50 1 10\n45 1\n32 1\n4 1\n6 1\n27 1\n38 1\n12 1\n10 1\n14 1\n2 1\n",
+      "expectedStdout": "45\n32\n4\n6\n27\n38\n12\n10\n14\n2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：49x49 奇数满近",
+      "visibility": "hidden",
+      "stdin": "49 49 6\n25 25\n24 24\n26 26\n1 49\n49 1\n49 49\n",
+      "expectedStdout": "2401\n2393\n2397\n49\n145\n97\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：50x37 互质非方阵",
+      "visibility": "hidden",
+      "stdin": "50 37 20\n50 18\n13 19\n31 7\n17 31\n13 26\n3 2\n42 25\n36 21\n22 15\n24 35\n20 16\n39 35\n44 34\n38 6\n23 8\n10 28\n43 27\n18 5\n1 3\n46 32\n",
+      "expectedStdout": "105\n1519\n999\n935\n1446\n332\n1194\n1684\n1704\n386\n1757\n401\n557\n869\n1122\n1261\n1083\n758\n3\n703\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：满规模 50x50",
+      "visibility": "hidden",
+      "stdin": "50 50 20\n6 38\n47 39\n2 50\n28 5\n14 29\n23 23\n22 49\n19 42\n43 1\n43 25\n50 38\n22 35\n19 25\n26 28\n45 25\n12 12\n13 39\n7 23\n29 46\n45 45\n",
+      "expectedStdout": "933\n659\n51\n878\n1940\n2465\n264\n1388\n155\n1293\n111\n2126\n2311\n2473\n999\n1717\n1745\n1073\n802\n979\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

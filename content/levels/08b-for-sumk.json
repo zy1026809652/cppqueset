@@ -1,0 +1,139 @@
+{
+  "slug": "for-sumk",
+  "orderIndex": 6,
+  "unlockAfterSlug": "for-greet",
+  "title": "循环：k 的倍数之和",
+  "section": "基础",
+  "topic": "for 循环",
+  "difficulty": 1,
+  "grade": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n小明在玩收集游戏：从 `1` 到 `n` 的整数里，只收集 `k` 的倍数（例如 `k = 3` 时收集 `3, 6, 9, ...`），请计算并输出这些数的总和。\n\n## 输入格式\n\n一行两个整数 `n` 和 `k`，用空格隔开。\n\n## 输出格式\n\n一行一个整数，表示 `1` 到 `n` 中所有 `k` 的倍数之和。\n\n## 数据范围\n\n`1 ≤ n ≤ 1000`，`1 ≤ k ≤ 1000`。\n\n## 样例说明\n\n样例 1：1..10 中 3 的倍数是 3, 6, 9，和为 18。\n\n样例 2：k > n 时没有倍数，输出 0。\n\n样例 3：k = 1 时就是 1 到 n 的所有数之和。\n",
+  "inputFormatMd": "一行两个整数 `n` 和 `k`，用空格隔开。",
+  "outputFormatMd": "一行一个整数，表示 `1` 到 `n` 中所有 `k` 的倍数之和。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n, k, sum = 0;\n    cin >> n >> k;\n    for (long long i = k; i <= n; i += k) sum += i;\n    cout << sum << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "让循环变量 `i` 从 `k` 开始，每次递增 `k`（`i += k`），直接遍历所有倍数。"
+    },
+    {
+      "level": 2,
+      "contentMd": "当 `k > n` 时循环一次都不执行，初值 `sum = 0` 正好正确。"
+    },
+    {
+      "level": 3,
+      "contentMd": "最大答案为 `k = 1, n = 1000` 时的 `500500`。"
+    }
+  ],
+  "resources": [
+    {
+      "seq": 1,
+      "kind": "oiwiki",
+      "title": "OI Wiki：循环语句",
+      "url": "https://oi-wiki.org/lang/for/",
+      "note": "步进不一定是 1，也可以跳着走"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：常规倍数和",
+      "visibility": "sample",
+      "stdin": "10 3\n",
+      "expectedStdout": "18\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：k 大于 n",
+      "visibility": "sample",
+      "stdin": "5 8\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：k 等于 1",
+      "visibility": "sample",
+      "stdin": "10 1\n",
+      "expectedStdout": "55\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：k 等于 n",
+      "visibility": "hidden",
+      "stdin": "17 17\n",
+      "expectedStdout": "17\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：最小边界",
+      "visibility": "hidden",
+      "stdin": "1 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：刚好整除",
+      "visibility": "hidden",
+      "stdin": "100 25\n",
+      "expectedStdout": "250\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：差 1 少一项",
+      "visibility": "hidden",
+      "stdin": "99 25\n",
+      "expectedStdout": "150\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：随机小值",
+      "visibility": "hidden",
+      "stdin": "104 6\n",
+      "expectedStdout": "918\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机中值",
+      "visibility": "hidden",
+      "stdin": "518 39\n",
+      "expectedStdout": "3549\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机无倍数",
+      "visibility": "hidden",
+      "stdin": "95 442\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：最大 k 与 n",
+      "visibility": "hidden",
+      "stdin": "1000 1000\n",
+      "expectedStdout": "1000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：最大和边界",
+      "visibility": "hidden",
+      "stdin": "1000 1\n",
+      "expectedStdout": "500500\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

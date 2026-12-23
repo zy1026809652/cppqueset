@@ -1,0 +1,143 @@
+{
+  "slug": "branch-season-b",
+  "parentSlug": "branch-season",
+  "partNo": 2,
+  "title": "多分支：闰年与月份天数",
+  "difficulty": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定年份 `year` 和月份 `month`，请输出该月的天数以及该年份是否为闰年标记（闰年 `LEAP`，平年 `COMMON`），两项用空格隔开。\n\n闰年规则：能被 400 整除，或能被 4 整除且不能被 100 整除。\n\n## 输入格式\n\n一行两个整数 `year month`，用空格隔开。\n\n## 输出格式\n\n一行：`天数 LEAP` 或 `天数 COMMON`。\n\n## 数据范围\n\n`1 ≤ year ≤ 9999`，`1 ≤ month ≤ 12`。\n\n## 样例说明\n\n样例 1：2024 是闰年，2 月有 29 天。\n\n样例 2：1900 不是闰年，2 月只有 28 天。\n\n样例 3：2000 是闰年，4 月固定 30 天。\n",
+  "inputFormatMd": "一行两个整数 `year month`，用空格隔开。",
+  "outputFormatMd": "一行：`天数 LEAP` 或 `天数 COMMON`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int y, m;\n    cin >> y >> m;\n    bool leap = (y % 400 == 0) || (y % 4 == 0 && y % 100 != 0);\n    int d;\n    if (m == 2) d = leap ? 29 : 28;\n    else if (m == 4 || m == 6 || m == 9 || m == 11) d = 30;\n    else d = 31;\n    cout << d << ' ' << (leap ? \"LEAP\" : \"COMMON\") << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先算出布尔变量 `leap`，它不仅决定 2 月天数，也决定输出标记。"
+    },
+    {
+      "level": 2,
+      "contentMd": "小月只有 `4, 6, 9, 11` 四个，2 月单独判，其余都是 31 天。"
+    },
+    {
+      "level": 3,
+      "contentMd": "世纪年 1900、2100 不是闰年，但 2000、2400 是闰年。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：闰年 2 月",
+      "visibility": "sample",
+      "stdin": "2024 2\n",
+      "expectedStdout": "29 LEAP\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：世纪平年 2 月",
+      "visibility": "sample",
+      "stdin": "1900 2\n",
+      "expectedStdout": "28 COMMON\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：世纪闰年 4 月",
+      "visibility": "sample",
+      "stdin": "2000 4\n",
+      "expectedStdout": "30 LEAP\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：世纪闰年 2 月",
+      "visibility": "hidden",
+      "stdin": "2000 2\n",
+      "expectedStdout": "29 LEAP\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：普通平年 2 月",
+      "visibility": "hidden",
+      "stdin": "2025 2\n",
+      "expectedStdout": "28 COMMON\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：小月 6 月",
+      "visibility": "hidden",
+      "stdin": "2026 6\n",
+      "expectedStdout": "30 COMMON\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：小月 9 月",
+      "visibility": "hidden",
+      "stdin": "2024 9\n",
+      "expectedStdout": "30 LEAP\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：小月 11 月",
+      "visibility": "hidden",
+      "stdin": "1999 11\n",
+      "expectedStdout": "30 COMMON\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：大月 1 月",
+      "visibility": "hidden",
+      "stdin": "2026 1\n",
+      "expectedStdout": "31 COMMON\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：大月 7 月",
+      "visibility": "hidden",
+      "stdin": "2020 7\n",
+      "expectedStdout": "31 LEAP\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：大月 8 月",
+      "visibility": "hidden",
+      "stdin": "2021 8\n",
+      "expectedStdout": "31 COMMON\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：大月 12 月",
+      "visibility": "hidden",
+      "stdin": "2100 12\n",
+      "expectedStdout": "31 COMMON\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机 1",
+      "visibility": "hidden",
+      "stdin": "1949 5\n",
+      "expectedStdout": "31 COMMON\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：公元 9999 年 2 月",
+      "visibility": "hidden",
+      "stdin": "9999 2\n",
+      "expectedStdout": "28 COMMON\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

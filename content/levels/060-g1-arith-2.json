@@ -1,0 +1,133 @@
+{
+  "slug": "g1-arith-2",
+  "orderIndex": 12,
+  "unlockAfterSlug": "g1-arith-1",
+  "title": "时间与日期计算：分钟累加求时刻",
+  "section": "GESP 1",
+  "topic": "时间与日期计算",
+  "difficulty": 1,
+  "grade": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n一个电子时钟当前显示为 24 小时制的 `h` 时 `m` 分。经过 `d` 分钟后，时钟将显示什么时刻？\n\n请以两位补零的 `HH:MM` 格式输出最终时刻。\n\n## 输入格式\n\n一行三个整数 `h`、`m`、`d`，用空格隔开。\n\n## 输出格式\n\n一行字符串，格式为 `HH:MM`（小时和分钟均不足两位时前补 `0`）。\n\n## 数据范围\n\n`0 ≤ h ≤ 23`，`0 ≤ m ≤ 59`，`0 ≤ d ≤ 10^9`。\n\n## 样例说明\n\n样例 1：23:50 加上 25 分钟跨越午夜，得到 00:15。\n\n样例 2：08:05 加上 0 分钟保持不变，输出 08:05。\n\n样例 3：14:30 加上 1440 分钟（整整 24 小时），回到 14:30。\n",
+  "inputFormatMd": "一行三个整数 `h`、`m`、`d`，用空格隔开。",
+  "outputFormatMd": "一行字符串，格式为 `HH:MM`（小时和分钟均不足两位时前补 `0`）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long h, m, d;\n    cin >> h >> m >> d;\n    long long total = (h * 60 + m + d) % 1440;\n    long long nh = total / 60;\n    long long nm = total % 60;\n    cout << setw(2) << setfill('0') << nh << ':'\n         << setw(2) << setfill('0') << nm << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "一天总共有 `24 × 60 = 1440` 分钟，先把起始时刻转换成分钟总数。"
+    },
+    {
+      "level": 2,
+      "contentMd": "加上 `d` 后对 `1440` 取模，再分别除以 60 和对 60 取模还原小时与分钟。"
+    },
+    {
+      "level": 3,
+      "contentMd": "输出时用 `setw(2) << setfill('0')` 给不足两位的数字前补零。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：跨午夜进位",
+      "visibility": "sample",
+      "stdin": "23 50 25\n",
+      "expectedStdout": "00:15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：零分钟增量",
+      "visibility": "sample",
+      "stdin": "8 5 0\n",
+      "expectedStdout": "08:05\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：整天循环",
+      "visibility": "sample",
+      "stdin": "14 30 1440\n",
+      "expectedStdout": "14:30\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：零点起加一分",
+      "visibility": "hidden",
+      "stdin": "0 0 1\n",
+      "expectedStdout": "00:01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：整点跨小时",
+      "visibility": "hidden",
+      "stdin": "9 59 1\n",
+      "expectedStdout": "10:00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：恰好午夜",
+      "visibility": "hidden",
+      "stdin": "23 0 60\n",
+      "expectedStdout": "00:00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：多日整倍",
+      "visibility": "hidden",
+      "stdin": "5 17 14400\n",
+      "expectedStdout": "05:17\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：补零小时与分钟",
+      "visibility": "hidden",
+      "stdin": "0 0 1445\n",
+      "expectedStdout": "00:05\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机小增量",
+      "visibility": "hidden",
+      "stdin": "22 10 463\n",
+      "expectedStdout": "05:53\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机大增量",
+      "visibility": "hidden",
+      "stdin": "21 55 453621\n",
+      "expectedStdout": "22:16\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：千万级增量",
+      "visibility": "hidden",
+      "stdin": "22 30 159864757\n",
+      "expectedStdout": "03:07\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：十亿分钟边界",
+      "visibility": "hidden",
+      "stdin": "23 59 1000000000\n",
+      "expectedStdout": "10:39\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "arith",
+  "scopeLevel": 1
+}

@@ -1,0 +1,759 @@
+/* 教师后台样式
+ *
+ * 定位：白天在办公室用，浅色、干净、信息密度高。
+ * 跟学生端的像素赛博朋克风刻意反向走 —— 老师要的是「一眼看完一个班」，
+ * 不是氛围。只用系统字体、零图片、零网络请求。
+ */
+
+.admin-scope {
+  --bg: #f3f4f6;
+  --panel: #ffffff;
+  --line: #e2e5e9;
+  --line-strong: #cfd4da;
+  --text: #1c2024;
+  --muted: #6b7280;
+  --accent: #1d6fb8;
+  --accent-soft: #eaf3fb;
+  --ok: #14804a;
+  --ok-soft: #e6f6ec;
+  --warn: #a35c00;
+  --warn-soft: #fdf3e2;
+  --bad: #b42318;
+  --bad-soft: #fdecea;
+  --r-lg: 6px;
+  /* tabular-nums：表格里的数字上下对齐，扫读快很多 */
+  --num: "SF Mono", "Cascadia Mono", Consolas, monospace;
+}
+
+.admin-scope * { box-sizing: border-box; }
+
+/* 必写：本文件里给 #login / .modal / .cards 设了 display，会盖掉浏览器默认的
+ * [hidden] { display: none }，导致「藏起来」的元素其实一直显示（登录框会永远盖住页面）。 */
+.admin-scope [hidden] { display: none !important; }
+
+.admin-scope {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: calc(16px * var(--font-scale))/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.admin-scope h1, .admin-scope h2, .admin-scope h3 { margin: 0; font-weight: 600; }
+.admin-scope h1 { font-size: calc(20px * var(--font-scale)); }
+.admin-scope h2 { font-size: calc(17px * var(--font-scale)); margin-bottom: var(--desk-space-1); }
+.admin-scope h3 { font-size: calc(17px * var(--font-scale)); }
+.admin-scope p { margin: 0 0 var(--desk-space-3); }
+.admin-scope code { font-family: var(--num); font-size: calc(15px * var(--font-scale)); background: #f1f2f4; padding: 1px var(--desk-space-1); border-radius: var(--r-fine); }
+.admin-scope a { color: var(--accent); }
+
+.admin-scope .muted { color: var(--muted); }
+.admin-scope .spacer { flex: 1; }
+/* 不能用 overflow: hidden —— 那会让表头的 position: sticky 失效 */
+.admin-scope .pad0 { padding: 0; }
+.admin-scope .err { color: var(--bad); margin: var(--desk-space-2) 0 0; }
+
+/* ---------- 登录 ---------- */
+
+.admin-scope #login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--desk-space-6);
+}
+
+.admin-scope .login-card {
+  width: 340px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: var(--desk-space-6);
+  box-shadow: 0 12px 32px rgba(20, 25, 35, .08);
+}
+
+.admin-scope .login-card h1 { margin-bottom: var(--desk-space-2); }
+.admin-scope .login-card p.muted { margin-bottom: var(--desk-space-5); font-size: calc(15px * var(--font-scale)); }
+
+.admin-scope label {
+  display: block;
+  font-size: calc(15px * var(--font-scale));
+  color: var(--muted);
+  margin-bottom: var(--desk-space-3);
+}
+
+.admin-scope input, .admin-scope textarea, .admin-scope select {
+  display: block;
+  width: 100%;
+  margin-top: var(--desk-space-1);
+  padding: var(--desk-space-2) var(--desk-space-2);
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  outline: none;
+}
+
+.admin-scope input:focus, .admin-scope textarea:focus, .admin-scope select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(29, 111, 184, .12);
+}
+
+.admin-scope textarea { resize: vertical; font-family: var(--num); font-size: calc(15px * var(--font-scale)); }
+
+/* ---------- 顶栏与状态灯 ---------- */
+
+.admin-scope .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--desk-space-5);
+  height: 46px;
+  padding: 0 var(--desk-space-5);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-scope .brand { font-weight: 600; letter-spacing: .2px; }
+
+.admin-scope .lamps { display: flex; gap: var(--desk-space-4); margin-left: auto; }
+
+.admin-scope .lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--desk-space-2);
+  font-size: calc(15px * var(--font-scale));
+  color: var(--muted);
+  cursor: default;
+}
+
+.admin-scope .lamp i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #c8ccd2;
+  box-shadow: 0 0 0 3px rgba(200, 204, 210, .25);
+}
+
+.admin-scope .lamp.ok i { background: var(--ok); box-shadow: 0 0 0 3px var(--ok-soft); }
+.admin-scope .lamp.bad i { background: var(--bad); box-shadow: 0 0 0 3px var(--bad-soft); }
+.admin-scope .lamp.warn i { background: var(--warn); box-shadow: 0 0 0 3px var(--warn-soft); }
+.admin-scope .lamp.bad { color: var(--bad); }
+.admin-scope .lamp.warn { color: var(--warn); }
+.admin-scope .lamp.ok { color: var(--text); }
+
+.admin-scope .who { display: flex; align-items: center; gap: var(--desk-space-3); font-size: calc(15px * var(--font-scale)); }
+
+/* 红灯展开的说明条：写「你现在该做什么」，不是写错误码 */
+.admin-scope .status-strip {
+  background: var(--warn-soft);
+  border-bottom: 1px solid #f0dcbc;
+  padding: var(--desk-space-2) var(--desk-space-5);
+}
+
+.admin-scope .status-strip .item {
+  display: flex;
+  gap: var(--desk-space-2);
+  font-size: calc(15px * var(--font-scale));
+  color: var(--warn);
+  line-height: 1.55;
+}
+
+.admin-scope .status-strip .item + .item { margin-top: var(--desk-space-1); }
+.admin-scope .status-strip .item b { font-weight: 600; }
+.admin-scope .status-strip .item.bad { color: var(--bad); }
+
+/* ---------- 标签页 ---------- */
+
+.admin-scope .tabs {
+  display: flex;
+  gap: 2px;
+  padding: 0 var(--desk-space-5);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.admin-scope .tabs button {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: var(--desk-space-2) var(--desk-space-4);
+  font: inherit;
+  color: var(--muted);
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+
+.admin-scope .tabs button:hover { color: var(--text); }
+
+.admin-scope .tabs button.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+
+.admin-scope main { max-width: 1360px; margin: 0 auto; padding: var(--desk-space-4) var(--desk-space-5) var(--desk-space-10); }
+
+/* ---------- 通用控件 ---------- */
+
+.admin-scope .toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-space-2);
+  margin-bottom: var(--desk-space-3);
+  flex-wrap: wrap;
+}
+
+.admin-scope .toolbar input[type="search"] { width: 220px; margin: 0; }
+
+.admin-scope .btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--desk-space-2);
+  padding: var(--desk-space-2) var(--desk-space-3);
+  font: inherit;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition: background-color 140ms var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1)),
+    border-color 140ms var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1)),
+    transform var(--apple-press-dur, 90ms) var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+.admin-scope .btn:hover { background: #f7f8fa; border-color: #b9bfc7; }
+.admin-scope .btn:active:not(:disabled) { transform: scale(0.968); }
+.admin-scope .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--desk-selected-text); }
+.admin-scope .btn.primary:hover { background: #1a639f; }
+.admin-scope .btn.danger { color: var(--bad); border-color: #e7c4c0; }
+.admin-scope .btn.danger:hover { background: var(--bad-soft); }
+.admin-scope .btn.sm { padding: 3px var(--desk-space-2); font-size: calc(15px * var(--font-scale)); }
+.admin-scope .btn[disabled] { opacity: .55; cursor: not-allowed; }
+
+.admin-scope .link {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--accent);
+  cursor: pointer;
+}
+.admin-scope .link:hover { text-decoration: underline; }
+
+.admin-scope .seg {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #fff;
+}
+
+.admin-scope .seg button {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: var(--desk-space-2) var(--desk-space-3);
+  font: inherit;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.admin-scope .seg button + button { border-left: 1px solid var(--line); }
+.admin-scope .seg button.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+.admin-scope .card {
+  /* 后台卡片走同一套 iOS 液态玻璃：透 + 高饱和采样 + 顶缘内侧高光 */
+  background: linear-gradient(180deg, rgba(255, 255, 255, .52), rgba(255, 255, 255, .32));
+  -webkit-backdrop-filter: blur(26px) saturate(185%) brightness(1.04);
+  backdrop-filter: blur(26px) saturate(185%) brightness(1.04);
+  border: 1px solid rgba(18, 22, 28, .10);
+  box-shadow:
+    inset 0 1.5px .5px rgba(255, 255, 255, .72),
+    0 12px 36px rgba(16, 24, 40, .13);
+  border-radius: var(--r-sm);
+  padding: var(--desk-space-4);
+  margin-bottom: var(--desk-space-4);
+}
+html[data-theme="dark"] .admin-scope .card {
+  background: linear-gradient(180deg, rgba(30, 34, 52, .44), rgba(14, 16, 28, .30));
+  border-color: rgba(255, 255, 255, .14);
+  box-shadow:
+    inset 0 1.5px .5px rgba(255, 255, 255, .22),
+    0 14px 40px rgba(0, 0, 0, .42);
+}
+
+.admin-scope .hintline {
+  font-size: calc(15px * var(--font-scale));
+  color: var(--muted);
+  margin-top: var(--desk-space-2);
+}
+
+/* 导入格式说明：老师第一次用要看得见，但平时要收起来不占地方 */
+.admin-scope .fmt {
+  margin: var(--desk-space-3) 0;
+  padding: var(--desk-space-2) var(--desk-space-3);
+  background: #fafbfc;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.admin-scope .fmt summary { cursor: pointer; color: var(--accent); font-size: calc(15px * var(--font-scale)); }
+
+.admin-scope .fmt pre {
+  margin: var(--desk-space-3) 0 0;
+  font-family: var(--num);
+  font-size: calc(15px * var(--font-scale));
+  line-height: 1.75;
+  white-space: pre-wrap;
+  color: #33383d;
+}
+
+.admin-scope .fmt p { font-size: calc(15px * var(--font-scale)); }
+
+.admin-scope .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--desk-space-4);
+  margin: var(--desk-space-3) 0;
+}
+
+.admin-scope .form-grid .full { grid-column: 1 / -1; }
+
+/* ---------- 表格 ---------- */
+
+.admin-scope table { width: 100%; border-collapse: collapse; }
+
+/* 表格短字段不折行之后，窄屏可能整体超出卡片 —— 让容器自己横向滚动 */
+.admin-scope #studentTableWrap { overflow-x: auto; }
+
+.admin-scope thead th {
+  position: sticky;
+  top: 46px;
+  z-index: 5;
+  text-align: left;
+  font-weight: 600;
+  font-size: calc(15px * var(--font-scale));
+  color: var(--muted);
+  background: #fafbfc;
+  border-bottom: 1px solid var(--line);
+  padding: var(--desk-space-2) var(--desk-space-3);
+  white-space: nowrap;
+}
+
+.admin-scope thead th.sortable { cursor: pointer; user-select: none; }
+.admin-scope thead th.sortable:hover { color: var(--text); }
+.admin-scope thead th .arrow { color: var(--accent); font-size: calc(13px * var(--font-scale)); margin-left: 3px; }
+
+.admin-scope tbody td {
+  padding: var(--desk-space-2) var(--desk-space-3);
+  border-bottom: 1px solid #f0f1f3;
+  vertical-align: middle;
+  /* 字号 +3 之后「19 分钟前」会被挤成两行，表格里这些都是短字段，不给折行 */
+  white-space: nowrap;
+}
+
+.admin-scope tbody tr:hover { background: #fbfcfd; }
+.admin-scope tbody tr.at-risk td { background: #fffafa; }
+
+.admin-scope td.num, .admin-scope th.num { text-align: right; font-family: var(--num); font-size: calc(15px * var(--font-scale)); }
+.admin-scope td.mono { font-family: var(--num); font-size: calc(15px * var(--font-scale)); }
+
+.admin-scope .group-row td {
+  background: #f7f8fa;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: calc(15px * var(--font-scale));
+  padding: var(--desk-space-1) var(--desk-space-3);
+}
+
+.admin-scope .tag {
+  display: inline-block;
+  padding: 0 var(--desk-space-2);
+  font-size: calc(14px * var(--font-scale));
+  line-height: 18px;
+  border-radius: var(--r-sm);
+  background: #eef0f3;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.admin-scope .tag.ok { background: var(--ok-soft); color: var(--ok); }
+.admin-scope .tag.warn { background: var(--warn-soft); color: var(--warn); }
+.admin-scope .tag.bad { background: var(--bad-soft); color: var(--bad); }
+
+.admin-scope .row-actions { display: flex; gap: var(--desk-space-2); white-space: nowrap; }
+
+/* 通过率小横条：扫一眼就知道哪关断层 */
+.admin-scope .bar {
+  position: relative;
+  width: 74px;
+  height: 6px;
+  background: #eceef1;
+  border-radius: var(--r-fine);
+  overflow: hidden;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: var(--desk-space-2);
+}
+
+.admin-scope .bar > span { position: absolute; inset: 0 auto 0 0; background: var(--ok); }
+.admin-scope .bar.warn > span { background: #d98600; }
+.admin-scope .bar.bad > span { background: var(--bad); }
+
+/* ---------- 卡片视图 ---------- */
+
+.admin-scope .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--desk-space-3);
+  padding: var(--desk-space-3);
+}
+
+.admin-scope .student-card {
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: var(--desk-space-3) var(--desk-space-3);
+  background: #fff;
+}
+
+.admin-scope .student-card.at-risk { border-color: #f0cfcb; background: #fffafa; }
+.admin-scope .student-card .name { font-weight: 600; }
+.admin-scope .student-card .meta { color: var(--muted); font-size: calc(15px * var(--font-scale)); }
+.admin-scope .student-card .acts { display: flex; gap: var(--desk-space-2); margin-top: var(--desk-space-2); flex-wrap: wrap; }
+
+/* ---------- 重置密码提示条 ---------- */
+
+.admin-scope .alert-card {
+  border-color: #f0dcbc;
+  background: var(--warn-soft);
+}
+
+.admin-scope .alert-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--desk-space-2);
+  color: var(--warn);
+}
+
+.admin-scope .reset-list { display: flex; flex-direction: column; gap: var(--desk-space-2); }
+
+.admin-scope .reset-item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--desk-space-3);
+  background: #fff;
+  border: 1px solid #f0dcbc;
+  border-radius: var(--radius);
+  padding: var(--desk-space-2) var(--desk-space-3);
+}
+
+.admin-scope .reset-item .who-name { min-width: 140px; }
+.admin-scope .reset-item .pw {
+  font-family: var(--num);
+  font-size: calc(21px * var(--font-scale));
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  color: var(--bad);
+  user-select: all;
+}
+
+/* ---------- 账号条（打印） ---------- */
+
+.admin-scope .slips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: var(--desk-space-2);
+}
+
+.admin-scope .slip {
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-xs);
+  padding: var(--desk-space-3) var(--desk-space-3);
+  font-size: calc(15px * var(--font-scale));
+  line-height: 1.7;
+}
+
+.admin-scope .slip-h { font-weight: 600; margin-bottom: var(--desk-space-1); }
+.admin-scope .slip-row { display: flex; gap: var(--desk-space-2); }
+.admin-scope .slip-row span { color: var(--muted); min-width: 56px; }
+.admin-scope .slip-row b { font-weight: 600; font-family: var(--num); letter-spacing: .5px; }
+.admin-scope .slip-url { color: var(--muted); margin-top: var(--desk-space-1); word-break: break-all; }
+.admin-scope .slip-tip { color: var(--muted); font-size: calc(14px * var(--font-scale)); }
+
+/* ---------- 弹窗 ---------- */
+
+.admin-scope .modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgba(20, 25, 35, .35);
+  padding: var(--desk-space-5);
+}
+
+.admin-scope .modal-card {
+  width: 380px;
+  max-width: 100%;
+  background: #fff;
+  border-radius: var(--r-sm);
+  padding: var(--desk-space-5);
+  box-shadow: var(--desk-shadow-sheet);
+}
+
+.admin-scope .modal-card h3 { margin-bottom: var(--desk-space-3); }
+.admin-scope .modal-actions { display: flex; justify-content: flex-end; gap: var(--desk-space-2); margin-top: var(--desk-space-4); }
+
+.admin-scope .toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 80;
+  max-width: 320px;
+  padding: var(--desk-space-3) var(--desk-space-4);
+  background: #1c2024;
+  color: var(--desk-selected-text);
+  border-radius: var(--r-sm);
+  font-size: calc(15px * var(--font-scale));
+  box-shadow: var(--desk-shadow-popover);
+}
+
+.admin-scope .toast.bad { background: var(--bad); }
+
+.admin-scope .foot {
+  text-align: center;
+  color: var(--muted);
+  font-size: calc(14px * var(--font-scale));
+  padding: 0 0 var(--desk-space-6);
+}
+
+.admin-scope .empty {
+  padding: var(--desk-space-6);
+  text-align: center;
+  color: var(--muted);
+}
+
+/* ---------- 打印：只留账号条，一刀一条 ---------- */
+
+/* ---------- Apple HIG 细腻层级：柔和多层投影 + 1px 发丝边 ---------- */
+.admin-scope .lamp i { border-radius: 50%; }
+.admin-scope .card {
+  border: 1px solid var(--apple-hairline-color, var(--line));
+  box-shadow: var(--apple-shadow-soft, 0 2px 10px -4px rgba(8, 14, 26, 0.14)),
+    inset 0 1px 0 var(--apple-spec-hi, rgba(255, 255, 255, 0.44));
+}
+.admin-scope .tabs button { border-radius: 0; touch-action: manipulation; }
+.admin-scope .tabs button.active { box-shadow: inset 0 -2px 0 var(--accent); }
+.admin-scope .tag { border-radius: 999px; letter-spacing: 0.014em; font-variant-numeric: tabular-nums; }
+.admin-scope .btn {
+  border-radius: var(--r-xs);
+  box-shadow: var(--apple-shadow-soft, 0 2px 10px -4px rgba(8, 14, 26, 0.14));
+}
+.admin-scope .btn:active:not(:disabled) {
+  transform: scale(0.968);
+  transition: transform var(--apple-press-dur, 90ms) var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1));
+  box-shadow: none;
+}
+.admin-scope .btn.primary {
+  box-shadow: 0 2px 8px -3px rgba(29, 111, 184, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+.admin-scope table thead th { border-bottom-width: 1px; letter-spacing: 0.014em; }
+.admin-scope tbody tr:hover td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
+.admin-scope ::selection { background: #dbe9f7; color: var(--text); }
+
+@media print {
+  @page { margin: 10mm; }
+
+  .admin-scope { background: #fff; }
+  .admin-scope .topbar, .admin-scope .tabs, .admin-scope .foot, .admin-scope .toolbar, .admin-scope #statusStrip, .admin-scope .status-strip, .admin-scope #login, .admin-scope #toast, .admin-scope #modal, .admin-scope .hintline { display: none !important; }
+  .admin-scope main > section { display: none !important; }
+  .admin-scope main > #tab-classes { display: block !important; }
+  .admin-scope #tab-classes > .card { display: none !important; }
+  .admin-scope #tab-classes > #printSection { display: block !important; border: 0; margin: 0; padding: 0; }
+  .admin-scope main { padding: 0; max-width: none; }
+
+  .admin-scope .slips { grid-template-columns: 1fr 1fr; gap: 0; }
+  .admin-scope .slip {
+    border: 1px dashed #999;
+    border-radius: 0;
+    padding: 6mm 5mm;
+    font-size: 11pt;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .admin-scope .slip-row b { font-size: 12pt; }
+}
+
+/* ============================================================
+   需求箱（教师端）
+   ============================================================ */
+/* 对比度修复 2026-12-18 — 角标前景改随语义色的 ink 令牌走：浅主题白字配深红，
+   深主题深字配亮红。原 #D0502A/#FFFCF4 只有 4.2:1，深主题叠加后更会掉到 2:1 以下。 */
+.admin-scope .tab-badge {
+  display: inline-block; min-width: 17px; height: 17px; line-height: 17px;
+  margin-left: var(--desk-space-1); padding: 0 var(--desk-space-1); border-radius: var(--r-full);
+  background: var(--ad-bad, #a8321a); color: var(--ad-bad-ink, #ffffff); font-size: calc(14px * var(--font-scale)); font-weight: 700;
+  text-align: center; vertical-align: 1px;
+}
+.admin-scope .fb-admin-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: var(--desk-space-4); margin-bottom: var(--desk-space-3); flex-wrap: wrap;
+}
+.admin-scope .fb-admin-h { margin: 0 0 3px; font-size: calc(19px * var(--font-scale)); }
+.admin-scope .fb-admin-list { display: flex; flex-direction: column; gap: var(--desk-space-3); }
+.admin-scope .fb-card {
+  border: 1.5px solid var(--line, #2a2a3a); border-radius: var(--r-xs);
+  padding: var(--desk-space-3) var(--desk-space-3); background: var(--panel, #16151f);
+}
+.admin-scope .fb-card:has(button[data-fb-done]) { border-left: 4px solid #F3C24B; }
+.admin-scope .fb-card-top { display: flex; align-items: center; gap: var(--desk-space-2); flex-wrap: wrap; margin-bottom: var(--desk-space-2); }
+.admin-scope .fb-card-top b { font-size: calc(17px * var(--font-scale)); }
+/* 对比度修复 2026-12-18 — 反馈箱 chip 原来是「亮字 + 半透明白底」的暗色皮肤专用写法，
+   浅色模式/浅色皮肤下变成亮底亮字（最低 1.16:1）。改用语义色令牌：
+   文字用足够深的实色，底用同色低透明混合，深浅主题各自落在 --ad-* 令牌上，随背景自动保证对比。 */
+.admin-scope .fb-chip {
+  font-size: calc(14.5px * var(--font-scale)); padding: 1px var(--desk-space-2); border-radius: var(--r-full);
+  background: color-mix(in srgb, var(--ad-muted, #5f6b7a) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ad-muted, #5f6b7a) 28%, transparent);
+  color: var(--ad-ink-2, #3d4653);
+}
+.admin-scope .fb-chip-level {
+  background: color-mix(in srgb, var(--ad-warn, #8a5300) 14%, transparent);
+  border-color: color-mix(in srgb, var(--ad-warn, #8a5300) 42%, transparent);
+  color: var(--ad-warn, #8a5300);
+}
+.admin-scope .fb-chip-feature {
+  background: color-mix(in srgb, var(--ad-accent, #1a5fb4) 14%, transparent);
+  border-color: color-mix(in srgb, var(--ad-accent, #1a5fb4) 42%, transparent);
+  color: var(--ad-accent, #1a5fb4);
+}
+.admin-scope .fb-chip-bug {
+  background: color-mix(in srgb, var(--ad-bad, #a8261b) 14%, transparent);
+  border-color: color-mix(in srgb, var(--ad-bad, #a8261b) 42%, transparent);
+  color: var(--ad-bad, #a8261b);
+}
+.admin-scope .fb-when { margin-left: auto; font-size: calc(15px * var(--font-scale)); color: var(--ad-muted, #5f6b7a); }
+.admin-scope .fb-body { font-size: calc(16.8px * var(--font-scale)); line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+.admin-scope .fb-acts { margin-top: var(--desk-space-2); display: flex; gap: var(--desk-space-2); }
+/* 对比度修复 2026-12-18 — 原 color 默认 #eee（近白）+ 透明底，浅色模式下 1.16:1。
+   改用主题令牌的实色文字与描边，hover 用同色低透明混合。 */
+.admin-scope .btn-mini {
+  font-size: calc(15.5px * var(--font-scale)); padding: var(--desk-space-1) var(--desk-space-3); border-radius: var(--r-xs); cursor: pointer;
+  background: transparent; color: var(--ad-ink, #1c2024);
+  border: 1px solid color-mix(in srgb, var(--ad-ink, #1c2024) 32%, transparent);
+}
+.admin-scope .btn-mini:hover { background: color-mix(in srgb, var(--ad-ink, #1c2024) 8%, transparent); }
+.admin-scope .btn-mini:disabled { opacity: .5; cursor: default; }
+
+/* 新注册标记与危险操作 */
+.admin-scope .tag.new {
+  margin-left: var(--desk-space-2);
+  background: #fdf0c8;
+  color: #7a5a12;
+  border: 1px solid #e3c46a;
+  font-size: calc(13.5px * var(--font-scale));
+  padding: 0 var(--desk-space-1);
+  border-radius: var(--r-fine);
+  vertical-align: 1px;
+}
+.admin-scope .btn.sm.danger[data-act="delete"] { border-color: #e0b4b0; }
+.admin-scope .btn.sm.danger[data-act="delete"]:hover { background: #fdecea; color: #b42318; }
+
+/* ---------- 提交实时流 ---------- */
+.admin-scope .toolbar .spacer { margin-left: auto; }
+.admin-scope .sub-list { display: grid; gap: var(--desk-space-3); }
+.admin-scope .sub-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--r-xs);
+  padding: var(--desk-space-3) var(--desk-space-3);
+}
+.admin-scope .sub-card:hover { border-color: var(--line-strong); }
+.admin-scope .sub-head { display: flex; align-items: center; gap: var(--desk-space-3); flex-wrap: wrap; }
+.admin-scope .sub-time { color: var(--muted); font-size: calc(15px * var(--font-scale)); }
+.admin-scope .sub-who { font-size: calc(16.5px * var(--font-scale)); color: var(--text); display: inline-flex; gap: var(--desk-space-2); align-items: baseline; }
+.admin-scope .sub-who i { font-style: normal; color: var(--muted); font-size: calc(14.5px * var(--font-scale)); font-family: var(--num); }
+.admin-scope .sub-level { font-size: calc(16px * var(--font-scale)); color: var(--text); }
+.admin-scope .sub-len { color: var(--muted); font-size: calc(14.5px * var(--font-scale)); }
+.admin-scope .sub-head .btn { margin-left: auto; }
+.admin-scope .sub-preview {
+  margin: var(--desk-space-2) 0 0; padding: var(--desk-space-2) var(--desk-space-3);
+  background: #f7f8fa; border: 1px solid var(--line); border-radius: var(--r-xs);
+  font-size: calc(15.5px * var(--font-scale)); line-height: 1.6; color: #3a3f45;
+  max-height: 88px; overflow: auto; white-space: pre-wrap;
+}
+.admin-scope .sub-code {
+  margin: var(--desk-space-2) 0 0; padding: var(--desk-space-3) var(--desk-space-3);
+  background: #f7f8fa; border: 1px solid var(--line); border-radius: var(--r-xs);
+  font-size: calc(15.5px * var(--font-scale)); line-height: 1.6; color: #262a2f;
+  max-height: 360px; overflow: auto; white-space: pre;
+}
+
+/* ---------- 班级管理 ---------- */
+.admin-scope .class-new { display: flex; gap: var(--desk-space-2); margin: var(--desk-space-3) 0 var(--desk-space-3); }
+.admin-scope .class-new input { flex: 1; max-width: 320px; }
+.admin-scope .class-list { display: grid; gap: var(--desk-space-2); }
+.admin-scope .class-row {
+  display: flex; align-items: center; gap: var(--desk-space-4);
+  padding: var(--desk-space-2) var(--desk-space-3); border: 1px solid var(--line); border-radius: var(--r-xs);
+  background: #fafbfc;
+}
+.admin-scope .class-row b { min-width: 120px; }
+.admin-scope .class-row .muted { font-size: calc(15px * var(--font-scale)); }
+.admin-scope .class-row .btn { margin-left: auto; }
+
+/* 班级列：看起来像可点的链接 */
+.admin-scope .cohort-link {
+  background: none; border: 0; padding: 0;
+  color: var(--accent); font: inherit; cursor: pointer;
+  border-bottom: 1px dashed rgba(29, 111, 184, .45);
+}
+.admin-scope .cohort-link:hover { color: #0f5a99; border-bottom-style: solid; }
+
+/* ---- 后台字号控件：和主站顶栏那颗 A− / A+ 是同一个习惯 ---- */
+.admin-scope .admin-back { margin-right: var(--desk-space-1); }
+.admin-scope .font-ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 0 var(--desk-space-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--panel);
+}
+.admin-scope .font-ctl button {
+  min-width: 30px;
+  height: 26px;
+  padding: 0 var(--desk-space-2);
+  border: 0;
+  border-radius: var(--r-xs);
+  background: transparent;
+  color: var(--text);
+  font-size: calc(14px * var(--font-scale));
+  font-weight: 700;
+  cursor: pointer;
+}
+.admin-scope .font-ctl button:hover { background: #eef3f8; color: var(--accent); }
+.admin-scope .font-ctl button:disabled { opacity: .35; cursor: not-allowed; }
+.admin-scope .font-ctl [data-font-val] {
+  min-width: 44px;
+  text-align: center;
+  font-size: calc(13px * var(--font-scale));
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 720px) {
+  .admin-scope .font-ctl [data-font-val] { display: none; }
+  .admin-scope .font-ctl { height: 30px; }
+  .admin-scope .font-ctl button { min-width: 26px; height: 24px; }
+}

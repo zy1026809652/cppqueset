@@ -1,0 +1,97 @@
+{
+  "slug": "g7-dijkstra-5-e",
+  "title": "最短路：多源最短路",
+  "statementMd": "## 题目描述\n\n有 n 个路口、m 条双向道路，其中有 k 个路口设有消防站（起点）。每个路口到最近消防站的距离，定义为它到这 k 个起点最短路长度的最小值。\n\n现在想知道：在所有能从某个消防站到达的路口中，离消防站最远的那个路口距离是多少？请输出这个最大距离；若某路口无法从任何起点到达，则忽略它不计。\n\n提示：把 k 个起点同时以距离 0 放入优先队列，跑一次多源 Dijkstra 即可。\n\n## 输入格式\n\n第一行三个整数 n、m、k。第二行 k 个整数，表示 k 个起点的编号。接下来 m 行，每行三个整数 u、v、w，表示一条长度为 w 的双向道路。\n\n## 输出格式\n\n一行一个整数，表示可达路口到最近起点的最大距离。\n\n## 数据范围\n\n- 2 ≤ n ≤ 1000，1 ≤ m ≤ 5000，1 ≤ k ≤ n；\n- 1 ≤ u, v ≤ n，1 ≤ w ≤ 10^6；\n- 答案不超过 10^9（不可达的路口被忽略）。\n\n## 样例说明\n\n样例 1：只有 1 号是起点，链上 1、2、3、4 到它的距离依次是 0、1、2、3，最远的是 4 号点，距离 3，输出 3。\n\n样例 2：起点是 1 和 4。边为 1—2(5)、2—3(1)、3—4(5)。2 号点最近起点是 1（距离 5）；3 号点最近起点是 4（距离 5，若经 2 到 1 则为 6）。最大距离为 5，输出 5。\n\n样例 3：起点是 1 和 5，链 1—2—3—4—5 每条边长 1。各点到最近起点的距离为 0、1、2、1、0，最远的是中间的 3 号点，距离 2，输出 2。\n\n样例 4：只有 2 个点且 1、2 都是起点，它们到最近起点的距离都是 0。虽然两点间有长度 9 的边，但无需绕行，故最大距离为 0，输出 0。\n",
+  "inputFormatMd": "第一行三个整数 n、m、k。第二行 k 个整数，表示 k 个起点的编号。接下来 m 行，每行三个整数 u、v、w，表示一条长度为 w 的双向道路。",
+  "outputFormatMd": "一行一个整数，表示可达路口到最近起点的最大距离。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：单起点链最远为 3",
+      "visibility": "sample",
+      "stdin": "4 3 1\n1\n1 2 1\n2 3 1\n3 4 1\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：双起点最远为 5",
+      "visibility": "sample",
+      "stdin": "4 3 2\n1 4\n1 2 5\n3 4 5\n2 3 1\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：两端是起点中间最远",
+      "visibility": "sample",
+      "stdin": "5 4 2\n1 5\n1 2 1\n2 3 1\n3 4 1\n4 5 1\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：所有点都是起点距离 0",
+      "visibility": "sample",
+      "stdin": "2 1 2\n1 2\n1 2 9\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5",
+      "visibility": "hidden",
+      "stdin": "3 2 1\n2\n1 2 2\n2 3 2\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6",
+      "visibility": "hidden",
+      "stdin": "3 2 2\n1 3\n1 2 1\n2 3 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7",
+      "visibility": "hidden",
+      "stdin": "6 5 1\n1\n1 2 1\n2 3 1\n3 4 1\n4 5 1\n5 6 1\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8",
+      "visibility": "hidden",
+      "stdin": "4 2 2\n2 3\n1 2 1\n3 4 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9",
+      "visibility": "hidden",
+      "stdin": "5 4 1\n1\n1 2 3\n1 3 1\n3 4 1\n4 5 1\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10",
+      "visibility": "hidden",
+      "stdin": "4 4 1\n1\n1 2 1\n2 4 1\n1 3 1\n3 4 1\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){int n,m,k;cin>>n>>m>>k;vector<long long>d(n+1,1e18);priority_queue<pair<int,int>,vector<pair<int,int>>,greater<pair<int,int>>>q;for(int i=0;i<k;i++){int s;cin>>s;d[s]=0;q.push({0,s});}vector<vector<pair<int,int>>>g(n+1);while(m--){int u,v,w;cin>>u>>v>>w;g[u].push_back({v,w});g[v].push_back({u,w});}while(!q.empty()){pair<int,int> _p=q.top();q.pop();int du=_p.first,u=_p.second;if(du>d[u])continue;for(auto &_e:g[u]){int v=_e.first,w=_e.second;if(d[u]+w<d[v]){d[v]=d[u]+w;q.push({d[v],v});}}}long long mx=0;for(int i=1;i<=n;i++)if(d[i]<1e18)mx=max(mx,d[i]);cout<<mx<<endl;return 0;}",
+  "hints": [],
+  "difficulty": 4,
+  "typeId": "dijkstra",
+  "scopeLevel": 7,
+  "parentSlug": "g7-dijkstra-5",
+  "partNo": 5
+}

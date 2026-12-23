@@ -1,0 +1,191 @@
+{
+  "slug": "loop-table-e",
+  "parentSlug": "loop-table",
+  "partNo": 5,
+  "title": "单层循环：乘法表值域区间统计",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n考虑一个 `n × m` 的乘法表，第 `i` 行第 `j` 列的值为 `i × j`（`1 ≤ i ≤ n`，`1 ≤ j ≤ m`）。\n\n给定值域闭区间 `[lo, hi]`，请你高效计算表中值落在 `[lo, hi]` 内的格子数量、这些值的总和，以及其中出现的最小值。若一个格子都没有，输出 `0 0 -1`。\n\n注意 `n, m` 最大可达 `50000`，双重循环枚举全部格子会严重超时，请用**单层循环**逐行推算区间！\n\n## 输入格式\n\n一行四个整数 `n m lo hi`，用空格隔开。\n\n## 输出格式\n\n一行三个整数：`格子数 总和 最小值`（无命中输出 `0 0 -1`）。\n\n## 数据范围\n\n`1 ≤ n, m ≤ 50000`，`1 ≤ lo ≤ hi ≤ 2.5 × 10^9`。\n\n## 样例说明\n\n样例 1：3×3 乘法表中值在 [3,6] 的有 3,4,6,3,6，共 5 格，和 22，最小 3。\n\n样例 2：值域超过最大值 n×m 时输出 `0 0 -1`。\n\n样例 3：单格恰好命中时输出个数 1、该值本身及最小值。\n\n样例 4：大表务必用 O(n) 单层循环与 `long long` 累加。\n",
+  "inputFormatMd": "一行四个整数 `n m lo hi`，用空格隔开。",
+  "outputFormatMd": "一行三个整数：`格子数 总和 最小值`（无命中输出 `0 0 -1`）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n, m, lo, hi;\n    cin >> n >> m >> lo >> hi;\n    long long cnt = 0, sum = 0, mn = -1;\n    for (long long i = 1; i <= n; ++i) {\n        long long jL = (lo + i - 1) / i;\n        long long jR = hi / i;\n        if (jL < 1) jL = 1;\n        if (jR > m) jR = m;\n        if (jL <= jR) {\n            long long k = jR - jL + 1;\n            long long colSum = (jL + jR) * k / 2;\n            cnt += k;\n            sum += i * colSum;\n            long long v = i * jL;\n            if (mn == -1 || v < mn) mn = v;\n        }\n    }\n    cout << cnt << ' ' << sum << ' ' << mn << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "固定行号 `i` 后，`lo ≤ i * j ≤ hi` 等价于 `ceil(lo / i) ≤ j ≤ floor(hi / i)`，与 `[1, m]` 取交集得到本行连续列区间 `[jL, jR]`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "向上取整公式为 `(lo + i - 1) / i`；先算列号和 `colSum = (jL + jR) * k / 2`，再乘 `i` 累加进 `sum`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "最大 `n = m = 50000` 时总和约 `1.56 × 10^18`，恰在 `long long` 范围内；无命中时保持 `mn = -1`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：3×3 常规区间",
+      "visibility": "sample",
+      "stdin": "3 3 3 6\n",
+      "expectedStdout": "5 22 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：超过最大值无解",
+      "visibility": "sample",
+      "stdin": "5 5 26 100\n",
+      "expectedStdout": "0 0 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：单点最小格",
+      "visibility": "sample",
+      "stdin": "1 1 1 1\n",
+      "expectedStdout": "1 1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：10×10 窄区间",
+      "visibility": "sample",
+      "stdin": "10 10 25 30\n",
+      "expectedStdout": "9 255 25\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单行表",
+      "visibility": "hidden",
+      "stdin": "1 50000 100 200\n",
+      "expectedStdout": "101 15150 100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：单列表",
+      "visibility": "hidden",
+      "stdin": "50000 1 100 200\n",
+      "expectedStdout": "101 15150 100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：恰好含素数间隙无解",
+      "visibility": "hidden",
+      "stdin": "10 10 91 99\n",
+      "expectedStdout": "0 0 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：恰好命中最大角",
+      "visibility": "hidden",
+      "stdin": "50000 50000 2500000000 2500000000\n",
+      "expectedStdout": "1 2500000000 2500000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：无解大素数",
+      "visibility": "hidden",
+      "stdin": "100 100 9973 9973\n",
+      "expectedStdout": "0 0 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：非方阵 9×9 表全表",
+      "visibility": "hidden",
+      "stdin": "9 9 1 81\n",
+      "expectedStdout": "81 2025 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机小表",
+      "visibility": "hidden",
+      "stdin": "33 42 320 355\n",
+      "expectedStdout": "54 18130 320\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机中表 1",
+      "visibility": "hidden",
+      "stdin": "452 467 126379 145247\n",
+      "expectedStdout": "8377 1133639921 126380\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机中表 2",
+      "visibility": "hidden",
+      "stdin": "1985 1841 1270700 1293865\n",
+      "expectedStdout": "24296 31153395628 1270700\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：非方阵大表",
+      "visibility": "hidden",
+      "stdin": "1000 50000 100000 200000\n",
+      "expectedStdout": "581901 86868279359 100000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机大表 1",
+      "visibility": "hidden",
+      "stdin": "28235 21941 229391824 231583573\n",
+      "expectedStdout": "2167121 499490881537601 229391824\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机大表 2",
+      "visibility": "hidden",
+      "stdin": "39523 45872 1430648995 1431915411\n",
+      "expectedStdout": "299457 428607349347293 1430649000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：单值多解 120000",
+      "visibility": "hidden",
+      "stdin": "50000 50000 120000 120000\n",
+      "expectedStdout": "66 7920000 120000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：前半大值域",
+      "visibility": "hidden",
+      "stdin": "40000 40000 1 100000000\n",
+      "expectedStdout": "377221594 16363090681033876 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：大表尾段",
+      "visibility": "hidden",
+      "stdin": "50000 50000 2000000000 2500000000\n",
+      "expectedStdout": "53722901 116235404828262409 2000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：全范围极限压测",
+      "visibility": "hidden",
+      "stdin": "50000 50000 1 2500000000\n",
+      "expectedStdout": "2500000000 1562562500625000000 1\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "slug": "g1-arith-3-d",
+  "parentSlug": "g1-arith-3",
+  "partNo": 4,
+  "title": "几何周长与面积：两矩形重叠面积",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n平面上有两个边平行于坐标轴的矩形。每个矩形由其一组对角顶点的坐标 `(x1, y1)` 和 `(x2, y2)` 给出（两个对角点的顺序不固定，可能右上在前、左下在后）。\n\n请你计算这两个矩形的**重叠面积**以及它们覆盖区域的**并集总面积**。如果仅边相接或点相接，重叠面积视为 `0`。\n\n## 输入格式\n\n第一行四个整数 `x1 y1 x2 y2`，表示第一个矩形。\n第二行四个整数 `x3 y3 x4 y4`，表示第二个矩形。\n\n## 输出格式\n\n一行两个整数，分别表示重叠面积和并集总面积，用空格隔开。\n\n## 数据范围\n\n`-10^6 ≤ 所有坐标 ≤ 10^6`，保证两个矩形自身面积均为正数。\n\n## 样例说明\n\n样例 1：重叠区域为 `[1,3]×[1,3]` 面积 4，并集为 `9 + 9 - 4 = 14`。\n\n样例 2：两个矩形完全分离，重叠为 0，并集为两面积之和 8。\n\n样例 3：两个矩形仅在 `x=2` 处共边，重叠仍为 0。\n\n样例 4：小矩形完全在大矩形内部，重叠 4，并集 100。\n",
+  "inputFormatMd": "第一行四个整数 `x1 y1 x2 y2`，表示第一个矩形。\n第二行四个整数 `x3 y3 x4 y4`，表示第二个矩形。",
+  "outputFormatMd": "一行两个整数，分别表示重叠面积和并集总面积，用空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long x1, y1, x2, y2, x3, y3, x4, y4;\n    cin >> x1 >> y1 >> x2 >> y2;\n    cin >> x3 >> y3 >> x4 >> y4;\n    if (x1 > x2) swap(x1, x2);\n    if (y1 > y2) swap(y1, y2);\n    if (x3 > x4) swap(x3, x4);\n    if (y3 > y4) swap(y3, y4);\n    long long area1 = (x2 - x1) * (y2 - y1);\n    long long area2 = (x4 - x3) * (y4 - y3);\n    long long ox = max(0LL, min(x2, x4) - max(x1, x3));\n    long long oy = max(0LL, min(y2, y4) - max(y1, y3));\n    long long inter = ox * oy;\n    long long uni = area1 + area2 - inter;\n    cout << inter << ' ' << uni << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先对每个矩形规范化坐标：确保 `x1 ≤ x2` 且 `y1 ≤ y2`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "重叠宽度为 `max(0, min(x2, x4) - max(x1, x3))`，重叠高度同理。"
+    },
+    {
+      "level": 3,
+      "contentMd": "并集面积满足容斥原理：`面积1 + 面积2 - 重叠面积`，注意使用 `long long`（最大可达 `8×10^12`）。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：部分重叠",
+      "visibility": "sample",
+      "stdin": "0 0 3 3\n1 1 4 4\n",
+      "expectedStdout": "4 14\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：完全分离",
+      "visibility": "sample",
+      "stdin": "0 0 2 2\n5 5 7 7\n",
+      "expectedStdout": "0 8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：仅边相接",
+      "visibility": "sample",
+      "stdin": "0 0 2 3\n2 0 5 3\n",
+      "expectedStdout": "0 15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：完全包含",
+      "visibility": "sample",
+      "stdin": "0 0 10 10\n2 2 4 4\n",
+      "expectedStdout": "4 100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：对角点逆序输入",
+      "visibility": "hidden",
+      "stdin": "4 4 0 0\n6 6 2 2\n",
+      "expectedStdout": "4 28\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：仅角点相接",
+      "visibility": "hidden",
+      "stdin": "0 0 2 2\n2 2 4 4\n",
+      "expectedStdout": "0 8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：完全重合",
+      "visibility": "hidden",
+      "stdin": "-5 -5 5 5\n5 -5 -5 5\n",
+      "expectedStdout": "100 100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：十字交叉重叠",
+      "visibility": "hidden",
+      "stdin": "-5 -1 5 1\n-1 -5 1 5\n",
+      "expectedStdout": "4 36\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：负坐标重叠",
+      "visibility": "hidden",
+      "stdin": "-10 -10 -2 -2\n-6 -6 -1 -1\n",
+      "expectedStdout": "16 73\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：包含且共边",
+      "visibility": "hidden",
+      "stdin": "0 0 10 10\n0 2 5 8\n",
+      "expectedStdout": "30 100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：单宽细条重叠",
+      "visibility": "hidden",
+      "stdin": "0 0 100 1\n50 0 150 1\n",
+      "expectedStdout": "50 150\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机中等一",
+      "visibility": "hidden",
+      "stdin": "-47 0 22 38\n-23 -16 58 68\n",
+      "expectedStdout": "1710 7716\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机中等二",
+      "visibility": "hidden",
+      "stdin": "-183 -449 1059 820\n413 126 754 651\n",
+      "expectedStdout": "179025 1576098\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机逆序大坐标",
+      "visibility": "hidden",
+      "stdin": "8000 9000 -2000 -1000\n5000 -5000 -4000 4000\n",
+      "expectedStdout": "35000000 146000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：超过int面积",
+      "visibility": "hidden",
+      "stdin": "-100000 -100000 100000 100000\n0 0 200000 200000\n",
+      "expectedStdout": "10000000000 70000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：大范围分离",
+      "visibility": "hidden",
+      "stdin": "-1000000 -1000000 -1 -1\n1 1 1000000 1000000\n",
+      "expectedStdout": "0 1999996000002\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：大范围十字",
+      "visibility": "hidden",
+      "stdin": "-1000000 -100 1000000 100\n-100 -1000000 100 1000000\n",
+      "expectedStdout": "40000 799960000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：全坐标极值重合",
+      "visibility": "hidden",
+      "stdin": "-1000000 -1000000 1000000 1000000\n1000000 -1000000 -1000000 1000000\n",
+      "expectedStdout": "4000000000000 4000000000000\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

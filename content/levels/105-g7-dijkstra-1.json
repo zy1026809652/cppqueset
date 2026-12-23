@@ -1,0 +1,104 @@
+{
+  "slug": "g7-dijkstra-1",
+  "title": "GESP 7 · 最短路 1",
+  "statementMd": "## 题目描述\n\n给定一张 n 个点（编号 1 到 n）、m 条边的无向图，每条边有一个正整数边权。请你求出从 1 号点到 n 号点的最短路径长度；如果从 1 号点无法到达 n 号点，输出 -1。\n\n## 输入格式\n\n第一行两个整数 n 和 m，表示点数和边数。\n接下来 m 行，每行三个整数 u、v、w，表示 u 号点与 v 号点之间有一条边权为 w 的无向边。\n\n## 输出格式\n\n输出一行一个整数：1 号点到 n 号点的最短路长度；如果无法到达，输出 -1。\n\n## 数据范围\n\n2 ≤ n ≤ 1000，1 ≤ m ≤ 5000，1 ≤ u, v ≤ n，u ≠ v，1 ≤ w ≤ 100。边权均为正整数，图中可能存在重边，1 号点与 n 号点不一定连通。建议使用堆优化的 Dijkstra 算法或朴素 O(n^2) 的 Dijkstra 算法。\n\n## 样例说明\n\n样例 1：输入 `4 4`，四条边为 1-2(1)、2-4(2)、1-3(5)、3-4(1)。从 1 到 4 有两条路：1→2→4 长度为 1+2=3，1→3→4 长度为 5+1=6，取较短的一条，所以输出 3。\n\n样例 2：输入 `2 1`，只有一条边 1-2(3)。图里只有 1 号和 2 号两个点，从 1 号点直接走到 2 号点距离为 3，所以输出 3。\n\n样例 3：输入 `3 1`，只有一条边 1-2(1)。3 号点没有任何边与 1 号点相连，从 1 号点无法到达 3 号点，所以输出 -1。\n\n样例 4：输入 `4 4`，四条边为 1-2(10)、1-3(1)、3-2(1)、2-4(1)。1 到 2 的直达边权是 10，但绕到 3 再走到 2 只需 1+1=2；因此从 1 到 4 走 1→3→2→4，距离为 1+1+1=3，比走 1-2 的直达边更短，所以输出 3。",
+  "inputFormatMd": "第一行两个整数 n 和 m（2 ≤ n ≤ 1000，1 ≤ m ≤ 5000）；接下来 m 行，每行三个整数 u、v、w（1 ≤ u, v ≤ n，u ≠ v，1 ≤ w ≤ 100），表示一条无向边。",
+  "outputFormatMd": "输出一行一个整数：1 号点到 n 号点的最短距离；若无法到达则输出 -1。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：两条路取较短的一条",
+      "visibility": "sample",
+      "stdin": "4 4\n1 2 1\n2 4 2\n1 3 5\n3 4 1\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：n=2 只有一条边",
+      "visibility": "sample",
+      "stdin": "2 1\n1 2 3\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：1 号到 n 号不可达",
+      "visibility": "sample",
+      "stdin": "3 1\n1 2 1\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：中转比直达更短",
+      "visibility": "sample",
+      "stdin": "4 4\n1 2 10\n1 3 1\n3 2 1\n2 4 1\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "3 2\n1 2 4\n2 3 4\n",
+      "expectedStdout": "8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "5 4\n1 2 2\n2 3 2\n3 4 2\n4 5 2\n",
+      "expectedStdout": "8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "6 9\n1 2 7\n1 3 9\n1 6 14\n2 3 10\n2 4 15\n3 4 11\n3 6 2\n4 5 6\n5 6 9\n",
+      "expectedStdout": "11\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "5 4\n1 2 1\n1 3 1\n1 4 1\n1 5 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "4 2\n1 2 5\n3 4 5\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "3 3\n1 2 100\n2 3 1\n1 3 50\n",
+      "expectedStdout": "50\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){int n,m;cin>>n>>m;vector<vector<pair<int,int>>>g(n+1);while(m--){int u,v,w;cin>>u>>v>>w;g[u].push_back({v,w});g[v].push_back({u,w});}vector<int>d(n+1,1e9);d[1]=0;priority_queue<pair<int,int>,vector<pair<int,int>>,greater<pair<int,int>>>q;q.push({0,1});while(!q.empty()){pair<int,int> _p=q.top();q.pop();int du=_p.first,u=_p.second;if(du>d[u])continue;for(auto &_e:g[u]){int v=_e.first,w=_e.second;if(d[u]+w<d[v]){d[v]=d[u]+w;q.push({d[v],v});}}}cout<<(d[n]>=1e9?-1:d[n])<<endl;return 0;}",
+  "hints": [],
+  "difficulty": 4,
+  "typeId": "dijkstra",
+  "scopeLevel": 7,
+  "orderIndex": 102,
+  "unlockAfterSlug": "dijkstra",
+  "section": "GESP 7",
+  "topic": "最短路",
+  "grade": 7,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "resources": []
+}

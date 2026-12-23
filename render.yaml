@@ -1,0 +1,54 @@
+# Render 免费 Web Service 部署配置
+# 约束：512MB 内存 / 0.1 CPU / 15 分钟无入站流量即休眠；本地文件系统临时，重启即丢。
+# 因此数据放 Neon，判题外包 Judge0，本站只做纯 IO 的 Web 层。
+# 如改用自管云服务器（README 第 5.2 节），本文件可忽略。
+
+services:
+  - type: web
+    name: cpp-quest
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false          # Neon pooled 连接串（主机名带 -pooler）
+      - key: SESSION_SECRET
+        generateValue: true
+      # 判题：Piston 公共实例自 2026-02-15 起白名单制，只能用 Judge0 CE
+      - key: JUDGE_MODE
+        value: judge0
+      - key: JUDGE0_BASE_URL
+        value: https://ce.judge0.com
+      - key: JUDGE0_CPP_LANGUAGE_ID
+        value: "54"
+      - key: JUDGE_REQUEST_TIMEOUT_MS
+        value: "25000"
+      - key: JUDGE_CONCURRENCY
+        value: "2"
+      - key: JUDGE_RPS
+        value: "4"
+      - key: PG_POOL_MAX
+        value: "5"
+      # 首次启动自动创建教师账号；密码不要在仓库里写死
+      - key: BOOTSTRAP_ADMIN_USERNAME
+        value: teacher
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      # 零号 AI 陪练：不填就用本地知识库降级模式，功能不受影响
+      - key: TUTOR_API_KEY
+        sync: false
+      - key: TUTOR_API_BASE
+        value: https://open.bigmodel.cn/api/paas/v4
+      - key: TUTOR_MODEL
+        value: glm-4-flash
+      - key: TUTOR_TIMEOUT_MS
+        value: "20000"
+      - key: TUTOR_RPM
+        value: "12"

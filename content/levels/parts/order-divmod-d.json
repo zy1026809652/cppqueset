@@ -1,0 +1,175 @@
+{
+  "slug": "order-divmod-d",
+  "parentSlug": "order-divmod",
+  "partNo": 4,
+  "title": "整除与取余：钟表跨天时刻推算",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n一个电子钟初始显示第 0 天的 `h:m:s`。经过 `t` 秒之后，电子钟会来到第几天（每天 `86400` 秒）的什么时刻？\n\n请你输出两行：第一行是经过的整天数 `d`（若仍在第 0 天则输出 `0`），第二行是两位补零格式的新时刻 `HH:MM:SS`。\n\n## 输入格式\n\n第一行三个整数 `h m s`。\n第二行一个非负整数 `t`。\n\n## 输出格式\n\n第一行一个整数 `d`。\n第二行按 `HH:MM:SS` 输出新时刻。\n\n## 数据范围\n\n`0 ≤ h ≤ 23`，`0 ≤ m, s ≤ 59`，`0 ≤ t ≤ 10^{12}`。\n\n## 样例说明\n\n样例 1：23:59:50 过 15 秒进入第 1 天的 00:00:05。\n\n样例 2：t=0 时天数和时刻都不变。\n\n样例 3：刚好经过 86400 秒，天数加 1，时刻不变。\n\n样例 4：t 达 10^12 时必须全程使用 `long long`。\n",
+  "inputFormatMd": "第一行三个整数 `h m s`。\n第二行一个非负整数 `t`。",
+  "outputFormatMd": "第一行一个整数 `d`。\n第二行按 `HH:MM:SS` 输出新时刻。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long h, m, s, t;\n    cin >> h >> m >> s >> t;\n    long long total = h * 3600 + m * 60 + s + t;\n    long long days = total / 86400;\n    long long rem = total % 86400;\n    long long hh = rem / 3600;\n    long long mm = (rem % 3600) / 60;\n    long long ss = rem % 60;\n    cout << days << '\\n';\n    cout << setw(2) << setfill('0') << hh << ':'\n         << setw(2) << setfill('0') << mm << ':'\n         << setw(2) << setfill('0') << ss << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "把初始时刻换算成当天已过秒数后加上 `t`，得到总秒数 `total`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "`total / 86400` 是跨过的天数，`total % 86400` 是新一天内的秒数。"
+    },
+    {
+      "level": 3,
+      "contentMd": "`t` 可达 10^12，所有计算变量都要用 `long long`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：跨午夜 15 秒",
+      "visibility": "sample",
+      "stdin": "23 59 50\n15\n",
+      "expectedStdout": "1\n00:00:05\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：经过 0 秒",
+      "visibility": "sample",
+      "stdin": "8 5 9\n0\n",
+      "expectedStdout": "0\n08:05:09\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：恰好一天",
+      "visibility": "sample",
+      "stdin": "12 34 56\n86400\n",
+      "expectedStdout": "1\n12:34:56\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：超长跨度",
+      "visibility": "sample",
+      "stdin": "23 59 59\n1000000000000\n",
+      "expectedStdout": "11574075\n01:46:39\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：零点跨 1 秒",
+      "visibility": "hidden",
+      "stdin": "0 0 0\n1\n",
+      "expectedStdout": "0\n00:00:01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：刚好到午夜",
+      "visibility": "hidden",
+      "stdin": "23 59 59\n1\n",
+      "expectedStdout": "1\n00:00:00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：差 1 秒到午夜",
+      "visibility": "hidden",
+      "stdin": "23 59 0\n59\n",
+      "expectedStdout": "0\n23:59:59\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：刚好 1 小时",
+      "visibility": "hidden",
+      "stdin": "10 20 30\n3600\n",
+      "expectedStdout": "0\n11:20:30\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：刚好 100 天",
+      "visibility": "hidden",
+      "stdin": "0 0 0\n8640000\n",
+      "expectedStdout": "100\n00:00:00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：100 天零 3661 秒",
+      "visibility": "hidden",
+      "stdin": "0 0 0\n8643661\n",
+      "expectedStdout": "100\n01:01:01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机小跨度",
+      "visibility": "hidden",
+      "stdin": "19 30 44\n304\n",
+      "expectedStdout": "0\n19:35:48\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机多天 1",
+      "visibility": "hidden",
+      "stdin": "11 28 37\n137365\n",
+      "expectedStdout": "2\n01:38:02\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机多天 2",
+      "visibility": "hidden",
+      "stdin": "15 59 2\n3503121\n",
+      "expectedStdout": "41\n05:04:23\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：十亿秒级",
+      "visibility": "hidden",
+      "stdin": "0 56 59\n787600120\n",
+      "expectedStdout": "9115\n18:45:39\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：十亿倍大数",
+      "visibility": "hidden",
+      "stdin": "23 36 33\n823193126073\n",
+      "expectedStdout": "9527699\n04:51:06\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：刚好整千亿秒",
+      "visibility": "hidden",
+      "stdin": "1 2 3\n100000000000\n",
+      "expectedStdout": "1157407\n10:48:43\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：全零大跨度",
+      "visibility": "hidden",
+      "stdin": "0 0 0\n999999999999\n",
+      "expectedStdout": "11574074\n01:46:39\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：零点前 1 秒满 10^12",
+      "visibility": "hidden",
+      "stdin": "0 0 0\n1000000000000\n",
+      "expectedStdout": "11574074\n01:46:40\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

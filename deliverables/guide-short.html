@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="docx-page-size" content="A4">
+<title>小铁匠 · C++ 闯关站 一页速览</title>
+<style>
+:root {
+  --color-primary: #0E7490;
+  --color-primary-dark: #155E75;
+  --color-accent: #06B6D4;
+  --color-text: #1E293B;
+  --color-muted: #64748B;
+  --color-border: #CBD5E1;
+  --color-panel: #ECFEFF;
+  --color-cover-bg: #0B1220;
+  --color-cover-text: #E2E8F0;
+  --fs-cover-title: 32pt;
+  --fs-cover-sub: 17pt;
+  --fs-h1: 19pt;
+  --fs-h2: 13.5pt;
+  --fs-h3: 12pt;
+  --fs-body: 12pt;
+  --fs-small: 9.8pt;
+  --ff-heading: "Microsoft YaHei";
+  --ff-body: "Microsoft YaHei";
+  --ff-mono: "Consolas";
+  --spacing-section: 15pt;
+  --spacing-paragraph: 4pt;
+  --page-content-width: 16.6cm;
+}
+@page {
+  margin: 2.1cm 2.0cm 1.9cm 2.2cm;
+  @bottom-center { content: "第 " counter(page) " 页"; font-family: var(--ff-body); font-size: 9pt; color: #64748B; }
+}
+@page cover {
+  margin: 2.1cm 2.0cm 1.9cm 2.2cm;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+@page short {
+  margin: 1.8cm 2.0cm 1.6cm 2.0cm;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: "第 " counter(page) " 页"; font-family: var(--ff-body); font-size: 9pt; color: #64748B; }
+}
+section[role="cover"] { page: cover; }
+section[role="body"] { page: body; }
+@page body {
+  @top-left { content: "小铁匠 · C++ 闯关站"; font-family: var(--ff-body); font-size: 9pt; color: #64748B; }
+  @top-right { content: "使用指南 · 内部资料"; font-family: var(--ff-body); font-size: 9pt; color: #64748B; }
+}
+section[role="short"] { page: short; }
+body {
+  max-width: var(--page-content-width);
+  margin: 0 auto;
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--color-text);
+}
+p {
+  margin: 0 0 var(--spacing-paragraph);
+  text-indent: 2em;
+  text-align: justify;
+  font-size: var(--fs-body);
+  color: var(--color-text);
+}
+section[role="cover"] p { text-indent: 0; text-align: left; }
+h1 {
+  margin: var(--spacing-section) 0 7pt;
+  padding-bottom: 3pt;
+  border-bottom: 1.5pt solid var(--color-primary);
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  text-indent: 0;
+}
+h2 {
+  margin: 12pt 0 4pt;
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  color: var(--color-primary);
+  text-indent: 0;
+}
+h3 {
+  margin: 9pt 0 3pt;
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--color-text);
+  text-indent: 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6pt 0 9pt;
+  font-size: var(--fs-small);
+}
+th {
+  background: var(--color-primary);
+  color: #FFFFFF;
+  border: 0.75pt solid var(--color-border);
+  padding: 3.5pt 5pt;
+  font-family: var(--ff-heading);
+  font-weight: 700;
+  text-align: left;
+  font-size: var(--fs-small);
+}
+td {
+  border: 0.75pt solid var(--color-border);
+  padding: 3.5pt 5pt;
+  vertical-align: top;
+  color: var(--color-text);
+  font-size: var(--fs-small);
+  text-indent: 0;
+}
+td p, th p, li p { text-indent: 0; margin: 0; }
+tbody tr:nth-child(even) td { background: #F8FAFC; }
+ul, ol { margin: 4pt 0 10pt 18pt; padding: 0; }
+li { margin: 2pt 0; font-size: var(--fs-body); text-indent: 0; }
+code {
+  font-family: var(--ff-mono);
+  font-size: 10.5pt;
+  background: #F1F5F9;
+  padding: 0 2pt;
+}
+.callout {
+  margin: 8pt 0 12pt;
+  padding: 7pt 10pt;
+  border-left: 3pt solid var(--color-accent);
+  background: var(--color-panel);
+  text-indent: 0;
+  font-size: var(--fs-small);
+  color: var(--color-primary-dark);
+}
+.cover-band { width: 100%; border-collapse: collapse; margin: 24pt 0 0; }
+.cover-band td {
+  background: var(--color-cover-bg);
+  padding: 46pt 40pt 40pt;
+  border: none;
+}
+.cover-meta { width: 100%; border-collapse: collapse; margin: 22pt 0 0; }
+.cover-meta td { border: none; border-bottom: 0.5pt solid var(--color-border); padding: 7pt 4pt; font-size: 10.5pt; }
+.cover-meta-k { color: var(--color-muted); width: 22%; }
+.cover-meta-v { color: var(--color-text); }
+.cover-kicker {
+  font-family: var(--ff-body);
+  font-size: 11pt;
+  letter-spacing: 3pt;
+  color: #67E8F9;
+  margin-bottom: 18pt;
+}
+.cover-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover-title);
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.3;
+  margin-bottom: 8pt;
+}
+.cover-sub {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover-sub);
+  color: #A5F3FC;
+  margin-bottom: 26pt;
+}
+.cover-note {
+  margin-top: 28pt;
+  font-size: 10pt;
+  color: var(--color-muted);
+  border-top: 0.75pt solid var(--color-border);
+  padding-top: 12pt;
+}
+.toc-page { padding: 36pt 42pt; }
+.toc-title {
+  font-family: var(--ff-heading);
+  font-size: 20pt;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  margin-bottom: 16pt;
+  text-indent: 0;
+}
+.toc-list, .toc-list ol { list-style: none; margin: 0; padding: 0; }
+.toc-list li {
+  margin: 5pt 0;
+  font-size: 11pt;
+  color: var(--color-text);
+  text-indent: 0;
+}
+.toc-list li a { color: var(--color-text); text-decoration: none; }
+.toc-list > li > a { font-weight: 700; color: var(--color-primary-dark); }
+.toc-list ol { margin: 3pt 0 3pt 16pt; }
+.toc-list ol li { font-size: 10.5pt; color: var(--color-muted); margin: 2pt 0; }
+
+.doc-title {
+  font-family: var(--ff-heading);
+  font-size: 24pt;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  text-indent: 0;
+  margin: 0 0 4pt;
+}
+.doc-sub {
+  font-size: 11pt;
+  color: var(--color-muted);
+  text-indent: 0;
+  margin-bottom: 18pt;
+}
+section[role="short"] h1 { font-size: 15pt; margin-top: 7pt; margin-bottom: 4pt; }
+section[role="short"] p { margin-bottom: 3pt; }
+section[role="short"] p, section[role="short"] li { font-size: 11pt; }
+section[role="short"] table { font-size: 9.5pt; }
+section[role="short"] th, section[role="short"] td { font-size: 9.5pt; padding: 2.2pt 4pt; }
+</style>
+</head>
+<body class="short">
+
+<section role="short">
+  <p class="doc-title">小铁匠 · C++ 闯关站 一页速览</p>
+  <p class="doc-sub">给校领导 / 年级组 / 备课组 · 2026-11-23 · http://129.204.5.3</p>
+  <h1 id="section-1">一句话</h1>
+<p>把 C++ 课堂搬进浏览器：学生打开就能读、写、交、改；老师打开就能建班、看代码、导成绩。<strong>零安装、零收作业、当天可用。</strong></p>
+<h1 id="section-2">它解决三个老问题</h1>
+<ul><li><strong>环境难</strong>：机房装编译器、版本不一致，一节课先修半节课电脑；现在浏览器打开即用。</li><li><strong>过程黑</strong>：作业只看结果，不知道卡在哪；现在每个测试点、每次提交、每类错误都留痕。</li><li><strong>管理散</strong>：账号、班级、成绩散在多个表格；现在后台一站式建班、建号、分班、导 CSV。</li></ul>
+<h1 id="section-3">六个优势</h1>
+<table>
+<thead><tr><th>优势</th><th>具体是什么</th></tr></thead>
+<tbody><tr><td>课程成体系</td><td>18 模块、59 篇故事、52 关、104 题、1353 组测试点，铺到图论与 DP</td></tr><tr><td>反馈像老师</td><td>告诉学生走到第几个点、上次差在哪、下一步查什么</td></tr><tr><td>AI 陪练不代写</td><td>零号只讲思路；要答案、要完整代码在入口就被拦下</td></tr><tr><td>老师真省力</td><td>一键建号、5 秒实时提交流、完整源码、一键评语、CSV</td></tr><tr><td>多老师独立</td><td>学生、班级、提交、报告、需求全部按老师隔离</td></tr><tr><td>低成本可运维</td><td>单台 4 核 4G，PostgreSQL + PM2 + Caddy，判题与 AI 用免费额度</td></tr></tbody>
+</table>
+<h1 id="section-4">一页看懂怎么用</h1>
+<p><strong>学生</strong>：登录 → 知识库读一篇 → 地图选关 → 每题 10 组左右的测试点（主关 6 组、第二题 4 组参与判题，其余用于题面对照），写完提交看结果卡（过了几个点、差在哪、要不要看提示）。</p>
+<p><strong>老师</strong>：后台「开班」建班 →「学生」批量建号或分班 →「提交」实时看代码、「学生」导 CSV / 生成评语 →「需求」回复学生。</p>
+<h1 id="section-5">数据与账号</h1>
+<table>
+<thead><tr><th>账号</th><th>昵称</th><th>初始密码</th><th>数据范围</th></tr></thead>
+<tbody><tr><td>teacher</td><td>主账号（管理员）</td><td>15121f4198</td><td>20+ 名学生、1 个班的完整数据</td></tr><tr><td>wang</td><td>王老师</td><td>Cq-wang-2026</td><td>独立后台，初始为空</td></tr><tr><td>li</td><td>李老师</td><td>Cq-li-2026</td><td>独立后台，初始为空</td></tr><tr><td>chen</td><td>陈老师</td><td>Cq-chen-2026</td><td>独立后台，初始为空</td></tr><tr><td>zhao</td><td>赵老师</td><td>Cq-zhao-2026</td><td>独立后台，初始为空</td></tr></tbody>
+</table>
+<p class="callout">&nbsp;&nbsp;<strong>数据隔离</strong>：老师之间学生、班级、提交、报告、需求、导出互不可见；题库共享。主账号含真实数据，本页仅限校内传阅。</p>
+<h1 id="section-6">建议落地路径</h1>
+<ul><li><strong>第 1–2 周 · 试点</strong>：1 个班、1 位老师，按正常课时用；看登录率、每周过关数、备课时长。</li><li><strong>第 3–4 周 · 扩班</strong>：同年级 2–3 个班，各用各的老师账号；看班级通过率与卡点关卡。</li><li><strong>第 2 个月 · 常态化</strong>：进课表或延时服务，作业改用平台；看人均过关数、CE 率、家长反馈。</li></ul>
+<p><strong>安全与运维</strong>：关浏览器即退出；密码哈希、登录限流、CSRF；学生只看自己，老师只看自己的学生；升级前备份。</p>
+</section>
+</body>
+</html>

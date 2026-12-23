@@ -1,0 +1,117 @@
+/* ============================================================================
+ * glasskit.css —— 液态玻璃材质库（样式层）
+ *
+ * 数值依据 docs/glass-lab/ios26-spec.md 的参数表，不要凭感觉再调：
+ *   · 模糊：小控件 blur(var(--blur-sm))，大面板 blur(var(--blur-md))。超过 16px 就退回 2024 年的磨砂玻璃
+ *   · 边缘高光：1px 发丝线，峰值 alpha 0.28（区间 0.15–0.35），只亮上沿，不描整圈
+ *   · clear 变体在亮背景上垫 35% 黑（Apple HIG 明文）
+ *   · 超椭圆半径要补偿：n=4 ×1.84、n=6 ×2.69，否则 44px 的角看起来只有 16px
+ *
+ * 结构：.gk（宿主）> .gk-glass（背景模糊 + 底色 + 内阴影）> 宿主自己的内容
+ * 背景模糊必须画在带圆角的伪层上；直接写在宿主上，模糊区是矩形，四角会露方角。
+ * ========================================================================== */
+
+.gk {
+  --gk-blur: 8px;
+  --gk-sat: 1.4;
+  --gk-fill: 0.22;
+  --gk-tint: #ffffff;
+  --gk-rim: 0.28;
+  --gk-rim-w: 1px;
+  --gk-inner: 0.10;
+  --gk-dim: 0;
+  --gk-radius: var(--r-lg, 18px);
+  --gk-order: var(--curve-order, 3.4);
+  --gk-k: var(--curve-k, 1.77);
+  /* JS 写入：超椭圆半径补偿系数 */
+  --gk-radius-comp: 1;
+
+  position: relative;
+  isolation: isolate;
+  border-radius: calc(var(--gk-radius) * var(--gk-radius-comp));
+  corner-shape: superellipse(var(--gk-k, var(--curve-k, 1.77)));
+}
+html[data-theme="dark"] .gk,
+.gk[data-gk-theme="dark"] { --gk-tint: #0b1220; }
+
+/* 大面板 */
+.gk[data-gk-variant="panel"] { --gk-blur: 14px; --gk-fill: 0.30; --gk-radius: var(--r-xl, 24px); }
+/* clear：更透，靠 dimming 保证可读 */
+.gk[data-gk-variant="clear"] { --gk-blur: 8px; --gk-fill: 0.10; --gk-dim: 0.35; --gk-sat: 1.5; }
+/* 内容层不该是玻璃：只留一圈发丝线 */
+.gk[data-gk-variant="hairline"] { --gk-fill: 0; --gk-blur: 0px; --gk-rim: 0.18; }
+
+.gk-glass {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    linear-gradient(rgba(0, 0, 0, var(--gk-dim)), rgba(0, 0, 0, var(--gk-dim))),
+    color-mix(in srgb, var(--gk-tint) calc(var(--gk-fill) * 100%), transparent);
+  -webkit-backdrop-filter: blur(var(--gk-blur)) saturate(var(--gk-sat));
+  backdrop-filter: blur(var(--gk-blur)) saturate(var(--gk-sat));
+  box-shadow: inset 0 calc(var(--gk-inner) * -40px) calc(var(--gk-inner) * 60px) rgba(0, 0, 0, var(--gk-inner));
+}
+
+/* 边缘高光：1px 发丝线，上沿最亮，往下淡出，底部只留一点点反光 */
+.gk::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: var(--gk-rim-w);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, var(--gk-rim)) 0%,
+    rgba(255, 255, 255, calc(var(--gk-rim) * 0.22)) 38%,
+    rgba(255, 255, 255, 0) 62%,
+    rgba(255, 255, 255, calc(var(--gk-rim) * 0.30)) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+
+/* 跟随指针的镜面高光：位置由 JS 写 --gk-mx / --gk-my */
+.gk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: var(--gk-spec, 0);
+  transition: opacity .25s ease;
+  background: radial-gradient(
+    38% 46% at var(--gk-mx, 50%) var(--gk-my, 0%),
+    rgba(255, 255, 255, .22),
+    rgba(255, 255, 255, 0) 70%
+  );
+}
+
+/* 同心圆角：里层元素的外圆角 = 外层圆角 − 内边距，视觉才不打架 */
+.gk [data-gk-nested] {
+  border-radius: calc(var(--gk-radius) * var(--gk-radius-comp) - var(--gk-inset, 12px));
+}
+
+/* 不支持 corner-shape 的浏览器（Safari 稳定版）自动退回普通圆角 */
+@supports not (corner-shape: superellipse(1.77)) {
+  .gk { border-radius: var(--gk-radius); }
+}
+
+/* 系统要求「减少透明度」或低端机：退回实色，信息一点不少 */
+@media (prefers-reduced-transparency: reduce) {
+  .gk-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--gk-tint) 88%, transparent);
+  }
+}
+html[data-perf="lite"] .gk-glass,
+html[data-perf="static"] .gk-glass { -webkit-backdrop-filter: none; backdrop-filter: none; }
+html[data-fx="off"] .gk::after { opacity: 0 !important; }

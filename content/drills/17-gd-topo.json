@@ -1,0 +1,74 @@
+{
+  "slug": "drill-gd-topo",
+  "title": "拓扑排序：排出字典序最小的先修顺序",
+  "section": "知识配套",
+  "topic": "拓扑排序",
+  "difficulty": 2,
+  "statementMd": "有 n 门课、m 条先修关系。每条 u v 表示 **u 必须在 v 之前修**。请排出一个合法顺序，并且要求**字典序最小**。\n\n做法：先统计每门课的入度（还欠几门先修），入度为 0 的进**小根堆**；每次取编号最小的出来，把它的后继入度减一，减到 0 的再进堆。最后排出的点数不足 n，说明有环。\n\n```\n输入：\n4 3\n1 2\n1 3\n3 4\n\n输出：\n1 2 3 4\n```\n\n1 和 2 都没有先修，但 1 的编号更小，所以先修 1；接着 2 和 3 都解锁，先取 2。\n\n> 知识点：Kahn 拓扑排序 + 小根堆求字典序最小解；排不满 n 个点即有环。",
+  "inputFormatMd": "第一行两个整数 n、m（1 ≤ n ≤ 8，0 ≤ m ≤ 20）。接下来 m 行，每行两个整数 u v（1 ≤ u, v ≤ n），表示 u 是 v 的先修课（u 必须排在 v 前面）。可能存在重边或自环。",
+  "outputFormatMd": "输出一行：字典序最小的合法拓扑序，相邻编号用一个空格隔开。如果关系里存在环（无法排完 n 门课），只输出 -1。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "4 3\n1 2\n1 3\n3 4\n",
+      "expectedStdout": "1 2 3 4\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 4\n5 1\n5 2\n3 4\n4 5\n",
+      "expectedStdout": "3 4 5 1 2\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 0\n",
+      "expectedStdout": "1 2 3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 3\n1 2\n2 3\n3 1\n",
+      "expectedStdout": "-1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2 1\n1 1\n",
+      "expectedStdout": "-1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6 5\n1 3\n2 3\n3 4\n4 5\n5 6\n",
+      "expectedStdout": "1 2 3 4 5 6\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4 4\n1 2\n1 2\n2 3\n3 4\n",
+      "expectedStdout": "1 2 3 4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "8 6\n2 5\n1 4\n4 6\n5 7\n6 8\n3 7\n",
+      "expectedStdout": "1 2 3 4 5 6 7 8\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 4\n1 2\n2 3\n3 2\n4 5\n",
+      "expectedStdout": "-1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "7 6\n7 6\n6 5\n1 2\n2 3\n3 4\n5 4\n",
+      "expectedStdout": "1 2 3 7 6 5 4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <vector>\n#include <queue>\n#include <functional>\nusing namespace std;\n\nconst int MAXN = 105;\nvector<int> g[MAXN];\nint indeg[MAXN];\n\nint main() {\n    int n, m;\n    if (!(cin >> n >> m)) return 0;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        indeg[v]++;\n    }\n\n    priority_queue<int, vector<int>, greater<int> > pq;   // 小根堆\n    for (int i = 1; i <= n; i++)\n        if (indeg[i] == 0) pq.push(i);\n\n    vector<int> ans;\n    while (!pq.empty()) {\n        int u = pq.top(); pq.pop();\n        ans.push_back(u);\n        for (int i = 0; i < (int)g[u].size(); i++) {\n            int v = g[u][i];\n            if (--indeg[v] == 0) pq.push(v);\n        }\n    }\n\n    if ((int)ans.size() != n) { cout << -1 << \"\\n\"; return 0; }\n    for (int i = 0; i < (int)ans.size(); i++) {\n        if (i) cout << \" \";\n        cout << ans[i];\n    }\n    cout << \"\\n\";\n    return 0;\n}\n"
+}

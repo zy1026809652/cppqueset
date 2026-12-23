@@ -1,0 +1,133 @@
+{
+  "slug": "g3-matrix-7",
+  "orderIndex": 51,
+  "unlockAfterSlug": "g3-matrix-6",
+  "title": "函数与递推建模：汉诺塔第 K 步状态",
+  "section": "GESP 3",
+  "topic": "函数与递推建模",
+  "difficulty": 2,
+  "grade": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n经典汉诺塔有三根柱子 `A`、`B`、`C`，最初 `n` 个大小不同的圆盘按从小到大（编号 `1` 到 `n`）叠放在柱子 `A` 上。要将它们全部移动到柱子 `C`（借助 `B`），每次只能移动一个盘且大盘不能压在小盘上。\n\n给定 `n` 与步数编号 `k`（从 `1` 开始计数），请输出：\n1. 完成移动所需的**最少总步数**；\n2. 最优方案的第 `k` 步，格式为 `盘号 源柱 目标柱`。\n\n## 输入格式\n\n一行两个整数 `n` 和 `k`。\n\n## 输出格式\n\n第一行一个整数，表示最少总步数。\n第二行格式为 `disk from to`（`disk` 为 `1~n` 的整数，`from` 和 `to` 为 `A`/`B`/`C`）。\n\n## 数据范围\n\n`1 <= n <= 50`，`1 <= k <= 2^n - 1`。\n\n## 样例说明\n\n样例 1：1 个盘只需 1 步，直接把 1 号盘从 A 移到 C。\n\n样例 2：2 个盘共 3 步，第 2 步是把 2 号盘从 A 移到 C。\n\n样例 3：3 个盘共 7 步，第 3 步是把 1 号盘从 C 移到 B。\n",
+  "inputFormatMd": "一行两个整数 `n` 和 `k`。",
+  "outputFormatMd": "第一行一个整数，表示最少总步数。\n第二行格式为 `disk from to`（`disk` 为 `1~n` 的整数，`from` 和 `to` 为 `A`/`B`/`C`）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvoid findStep(int n, unsigned long long k, char src, char aux, char dst) {\n    unsigned long long half = (1ULL << (n - 1)) - 1ULL;\n    if (k <= half) {\n        findStep(n - 1, k, src, dst, aux);\n    } else if (k == half + 1ULL) {\n        cout << n << ' ' << src << ' ' << dst << '\\n';\n    } else {\n        findStep(n - 1, k - half - 1ULL, aux, src, dst);\n    }\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    unsigned long long k;\n    cin >> n >> k;\n    unsigned long long total = (1ULL << n) - 1ULL;\n    cout << total << '\\n';\n    findStep(n, k, 'A', 'B', 'C');\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "把 `n` 个盘从 `src` 移到 `dst` 最少需要 `2^n - 1` 步，必须用 `unsigned long long` 存储。"
+    },
+    {
+      "level": 2,
+      "contentMd": "设 `half = 2^(n - 1) - 1`：前 `half` 步是把 `n - 1` 个盘从 `src` 移到 `aux`；第 `half + 1` 步是把第 `n` 号盘从 `src` 移到 `dst`；后 `half` 步是把 `n - 1` 个盘从 `aux` 移到 `dst`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "根据 `k` 与 `half + 1` 的大小关系只需进入一侧递归，时间复杂度仅 `O(n)`。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：一盘第一步",
+      "visibility": "sample",
+      "stdin": "1 1\n",
+      "expectedStdout": "1\n1 A C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：二盘第二步",
+      "visibility": "sample",
+      "stdin": "2 2\n",
+      "expectedStdout": "3\n2 A C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：三盘第三步",
+      "visibility": "sample",
+      "stdin": "3 3\n",
+      "expectedStdout": "7\n1 C B\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：三盘最后一步",
+      "visibility": "hidden",
+      "stdin": "3 7\n",
+      "expectedStdout": "7\n1 A C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：四盘中间大盘步",
+      "visibility": "hidden",
+      "stdin": "4 8\n",
+      "expectedStdout": "15\n4 A C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：四盘第十步",
+      "visibility": "hidden",
+      "stdin": "4 10\n",
+      "expectedStdout": "15\n2 B A\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：十盘随机步",
+      "visibility": "hidden",
+      "stdin": "10 452\n",
+      "expectedStdout": "1023\n3 C A\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：二十盘首步",
+      "visibility": "hidden",
+      "stdin": "20 1\n",
+      "expectedStdout": "1048575\n1 A B\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：二十盘末步",
+      "visibility": "hidden",
+      "stdin": "20 1048575\n",
+      "expectedStdout": "1048575\n1 B C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：三十盘大盘步",
+      "visibility": "hidden",
+      "stdin": "30 536870912\n",
+      "expectedStdout": "1073741823\n30 A C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：四十盘随机大步",
+      "visibility": "hidden",
+      "stdin": "40 65564051826\n",
+      "expectedStdout": "1099511627775\n2 C B\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：满规模五十盘最后一步",
+      "visibility": "hidden",
+      "stdin": "50 1125899906842623\n",
+      "expectedStdout": "1125899906842623\n1 B C\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "matrix",
+  "scopeLevel": 3
+}

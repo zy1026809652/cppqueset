@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" font-family="Segoe UI, STKaiti, 楷体, KaiTi">
+  <defs>
+    <filter id="sec-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="18" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect x="3" y="3" width="674" height="294" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4" filter="url(#sec-r)"/>
+  <text x="34" y="40" font-size="19" font-weight="700" fill="#26221C">100 元买 100 只鸡</text>
+  <text x="34" y="62" font-size="12.5" fill="#8A8073">钱要正好花完，鸡要正好 100 只</text>
+
+  <!-- 左：题牌 -->
+  <rect x="26" y="86" width="128" height="180" rx="8" fill="#FDF0C8" stroke="#26221C" stroke-width="2" filter="url(#sec-r)"/>
+  <text x="90" y="120" font-size="14" fill="#8A4030" text-anchor="middle">钱袋</text>
+  <text x="90" y="158" font-size="34" font-weight="700" fill="#26221C" text-anchor="middle">100 元</text>
+  <text x="90" y="192" font-size="13" fill="#57503F" text-anchor="middle">笼子</text>
+  <text x="90" y="222" font-size="26" font-weight="700" fill="#26221C" text-anchor="middle">100 只</text>
+
+  <!-- 中：三种鸡 -->
+  <g filter="url(#sec-r)">
+    <g transform="translate(190,100)">
+      <rect width="150" height="76" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+      <text x="75" y="32" font-size="16" text-anchor="middle" fill="#26221C">公鸡</text>
+      <text x="75" y="58" font-size="15" text-anchor="middle" fill="#D0502A" font-weight="700">5 元 / 只</text>
+    </g>
+    <g transform="translate(190,186)">
+      <rect width="150" height="76" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+      <text x="75" y="32" font-size="16" text-anchor="middle" fill="#26221C">母鸡</text>
+      <text x="75" y="58" font-size="15" text-anchor="middle" fill="#D0502A" font-weight="700">3 元 / 只</text>
+    </g>
+    <g transform="translate(356,100)">
+      <rect width="150" height="76" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+      <text x="75" y="32" font-size="16" text-anchor="middle" fill="#26221C">小鸡</text>
+      <text x="75" y="58" font-size="15" text-anchor="middle" fill="#D0502A" font-weight="700">1 元 / 3 只</text>
+    </g>
+  </g>
+  <text x="431" y="206" font-size="12.5" fill="#57503F">小鸡三只才一块钱 —— 一只算 ⅓ 元</text>
+  <text x="431" y="228" font-size="12.5" fill="#8A4030">直接把小鸡当循环变量，凑整最省事</text>
+
+  <!-- 右：一组可行解 -->
+  <rect x="526" y="86" width="128" height="180" rx="8" fill="#DDEBD8" stroke="#26221C" stroke-width="2" filter="url(#sec-r)"/>
+  <text x="590" y="114" font-size="13" fill="#3F6B43" text-anchor="middle">其中一组买法</text>
+  <g font-size="14.5" fill="#26221C" text-anchor="middle">
+    <text x="590" y="146">公鸡 0 只</text>
+    <text x="590" y="172">母鸡 25 只</text>
+    <text x="590" y="198">小鸡 75 只</text>
+  </g>
+  <text x="590" y="230" font-size="12" fill="#57503F" text-anchor="middle">0×5 + 25×3 + 75÷3</text>
+  <text x="590" y="250" font-size="12" fill="#3F6B43" text-anchor="middle">= 100 元，100 只 ✓</text>
+</svg>

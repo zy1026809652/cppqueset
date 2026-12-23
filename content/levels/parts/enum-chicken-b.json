@@ -1,0 +1,143 @@
+{
+  "slug": "enum-chicken-b",
+  "parentSlug": "enum-chicken",
+  "partNo": 2,
+  "title": "枚举：带下限约束百鸡方案统计",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n在「`N` 元买 `N` 只鸡」（公鸡 5 元、母鸡 3 元、小鸡 1 元 3 只）的基础上，新增最低数量要求：公鸡 `x ≥ minX`、母鸡 `y ≥ minY`、小鸡 `z ≥ minZ`。\n\n请你输出满足条件的方案总数；若方案总数大于 0，再在同一行输出满足条件的最小 `x` 和最大 `x`；若无方案则只输出 `0`。\n\n## 输入格式\n\n一行四个整数 `N minX minY minZ`，用空格隔开。\n\n## 输出格式\n\n无解输出 `0`；有解输出 `方案数 最小x 最大x`。\n\n## 数据范围\n\n`1 ≤ N ≤ 500`，`0 ≤ minX, minY, minZ ≤ N`。\n\n## 样例说明\n\n样例 1：经典 100 元要求每种至少 1 只时，去掉 `0 25 75`，剩 3 组解，x 范围 4..12。\n\n样例 2：下限之和大于 N 时显然无解，输出 0。\n\n样例 3：恰好锁死唯一解时最小 x 与最大 x 相等。\n",
+  "inputFormatMd": "一行四个整数 `N minX minY minZ`，用空格隔开。",
+  "outputFormatMd": "无解输出 `0`；有解输出 `方案数 最小x 最大x`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int N, minX, minY, minZ;\n    cin >> N >> minX >> minY >> minZ;\n    int cnt = 0, firstX = -1, lastX = -1;\n    for (int x = minX; x <= N / 5; ++x) {\n        for (int y = minY; y <= N - x - minZ; ++y) {\n            int z = N - x - y;\n            if (z % 3 != 0) continue;\n            if (5 * x + 3 * y + z / 3 == N) {\n                if (cnt == 0) firstX = x;\n                lastX = x;\n                cnt++;\n            }\n        }\n    }\n    if (cnt == 0) cout << \"0\\n\";\n    else cout << cnt << ' ' << firstX << ' ' << lastX << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "把枚举起点直接设为 `x = minX`、`y = minY`，并要求 `y <= N - x - minZ`，自然保证 `z >= minZ`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "由于 `x` 从小到大枚举，第一次命中就是最小 `x`，最后一次命中就是最大 `x`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "别忘了无解时只输出一个 `0`，不要输出多余的 `-1 -1`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：百鸡各至少一只",
+      "visibility": "sample",
+      "stdin": "100 1 1 1\n",
+      "expectedStdout": "3 4 12\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：下限超总和无解",
+      "visibility": "sample",
+      "stdin": "100 50 40 30\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：锁死单解",
+      "visibility": "sample",
+      "stdin": "100 12 4 84\n",
+      "expectedStdout": "1 12 12\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：零下限百鸡",
+      "visibility": "hidden",
+      "stdin": "100 0 0 0\n",
+      "expectedStdout": "4 0 12\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：差一只无解",
+      "visibility": "hidden",
+      "stdin": "100 13 0 0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：小鸡要求过多",
+      "visibility": "hidden",
+      "stdin": "100 0 0 85\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：最小 N=1",
+      "visibility": "hidden",
+      "stdin": "1 0 0 0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：N=200 各至少 1",
+      "visibility": "hidden",
+      "stdin": "200 1 1 1\n",
+      "expectedStdout": "7 4 28\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：N=300 限制母鸡",
+      "visibility": "hidden",
+      "stdin": "300 5 30 150\n",
+      "expectedStdout": "5 8 24\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：N=400 限制公鸡",
+      "visibility": "hidden",
+      "stdin": "400 30 10 200\n",
+      "expectedStdout": "5 32 48\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机 1",
+      "visibility": "hidden",
+      "stdin": "108 10 7 82\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机 2",
+      "visibility": "hidden",
+      "stdin": "318 16 8 16\n",
+      "expectedStdout": "6 18 38\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：最大 N 无限制",
+      "visibility": "hidden",
+      "stdin": "500 0 0 0\n",
+      "expectedStdout": "18 0 68\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：最大 N 高限制",
+      "visibility": "hidden",
+      "stdin": "500 20 20 350\n",
+      "expectedStdout": "11 20 60\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

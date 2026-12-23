@@ -1,0 +1,411 @@
+{
+  "moduleSlug": "foundation",
+  "variants": [
+    {
+      "slug": "base-convert-float",
+      "title": "0.1 + 0.2 为什么不等于 0.3",
+      "kind": "angle",
+      "hook": "电脑算错了 0.1 + 0.2 —— 不，它算得很对，是你的直觉错了。",
+      "storyMd": "**收银台前的一笔糊涂账**\n\n![0.1 乘 2 永远乘不到整数](/img/knowledge/base-convert-float-fig1.svg)\n\n阿零帮楼下小卖部写了个收银程序：输入两件商品的价格，输出总价。\n\n他测了一下，0.1 加 0.2，屏幕上是 `0.30000000000000004`。\n\n他以为电脑坏了，重启，重装编译器，还是这个数。\n\n**不是电脑坏了**\n\n他去问老师。老师反问他：\"三分之一，用小数能写完吗？\"\n\n阿零说，写不完，0.3333……\n\n\"那你怎么处理它？\"\n\n\"就……写个近似值。\"\n\n老师说，二进制也一样。十进制的 0.1，换成二进制是 0.0001100110011……一直循环下去，永远写不完。计算机只有 64 位来存它，只能在某一位上停下来，存一个最接近的数。\n\n那个数不是 0.1，是\"离 0.1 最近的那个能存下的数\"。\n\n**转折**\n\n阿零忽然明白自己错在哪了：他一直在问\"为什么算错了\"，可程序根本没算错——它老老实实地把两个近似值加起来，得到了另一个近似值。\n\n错的是他的假设：他以为 `0.1` 就是十分之一。在十进制里它是，在二进制里它不是。\n\n**于是他把钱换成了分**\n\n改法很简单：价格一律用整数存，单位是分。10 分加 20 分等于 30 分，输出的时候再除以 100。\n\n整数在计算机里是精确的，只要不溢出，加减乘都是准的。会带误差的只有小数。\n\n他后来还学到一个折中办法：真要比较两个浮点数，别用 `==`，看它们的差是不是小于一个很小的数。\n\n**一句话**\n\n进制不只是写法——它决定了哪些数能被精确表示，哪些数从出生起就只是个近似值。",
+      "conceptMd": "",
+      "codeSample": "#include <iostream>\n#include <iomanip>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    double a = 0.1, b = 0.2;\n    cout << setprecision(17);        // 把藏在最后面的位也打出来\n    cout << a + b << endl;           // 0.30000000000000004\n\n    if (a + b == 0.3) cout << \"相等\" << endl;\n    else cout << \"不相等\" << endl;    // 走这一行\n\n    // 办法一：差值的绝对值小于容差\n    if (fabs(a + b - 0.3) < 1e-9) cout << \"在容差内相等\" << endl;\n\n    // 办法二（更稳）：金额换成整数，单位是分\n    int x = 10, y = 20;\n    cout << fixed << setprecision(2) << (x + y) / 100.0 << \" 元\" << endl;   // 0.30\n    return 0;\n}",
+      "pitfalls": [
+        "用 `==` 比较两个 double，哪怕它们\"应该\"相等，也可能判成不等",
+        "把 0.1 连加 10 次，以为一定得到 1.0（实际可能是 0.9999999999999999）",
+        "用 `float` 存金额，误差比 `double` 更大；金额这类精确量应该用整数（分）"
+      ],
+      "estimatedMinutes": 4,
+      "relatedLevelSlugs": [
+        "base-convert"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜两个小数相加后和 0.3 判等**\n\n读入两个小数 a 和 b，判断 a + b 是不是等于 0.3。这里「等于」指差值的绝对值小于 1e-9。\n\n**输入**：一行两个小数 a、b，用空格隔开（|a|、|b| ≤ 100，小数位数不超过 17 位）。\n**输出**：一行，等于就输出 `相等`，否则输出 `不相等`。\n\n**样例输入**\n```text\n0.1 0.2\n```\n\n**样例输出**\n```text\n相等\n```\n\n**问**：写出这个程序。",
+          "a": "先把「相等」翻译成一句能写进 `if` 的话：不是 `a + b == 0.3`，而是 `fabs(a + b - 0.3) < 1e-9`。`0.1` 和 `0.2` 存进 double 时各自已经是近似值，相加后和 `0.3` 差一个 5.6e-17 左右的尾巴，这个尾巴远小于 1e-9，所以判「相等」。\n\n```cpp\n#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    double a, b;\n    cin >> a >> b;\n    const double EPS = 1e-9;                 // 容差写成一个常量\n    if (fabs(a + b - 0.3) < EPS) cout << \"相等\" << endl;\n    else cout << \"不相等\" << endl;\n    return 0;\n}\n```\n\n坑：把条件写成 `a + b == 0.3`，同一个输入立刻变成「不相等」——不是算错了，是 `==` 要求完全相等。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜0.1 连加 10 次是不是 1.0**\n\n下面这段程序把 0.1 连加 10 次，再用 `==` 和 1.0 比较。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint main() {\n    double sum = 0;\n    for (int i = 0; i < 10; i++) sum += 0.1;\n    cout << (sum == 1.0 ? \"等于 1\" : \"不等于 1\") << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：一行一个字符串。\n\n**问**：它输出什么？为什么连加 10 次反而比一次乘法更不可靠？",
+          "a": "它输出 `不等于 1`。`0.1` 存的是「离 0.1 最近的那个能存下的数」，本来就比 0.1 大一点点；连加 10 次就把这点偏差攒了 10 份，`sum` 落在 0.9999999999999999 上，离 1.0 差了 1.1e-16。`==` 只认完全相等，于是判不等。把 17 位都打出来就能亲眼看见，再换成容差判等就稳了。\n\n```cpp\n#include <iostream>\n#include <iomanip>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    double sum = 0;\n    for (int i = 0; i < 10; i++) sum += 0.1;\n    cout << setprecision(17) << sum << endl;      // 0.9999999999999999\n    cout << (fabs(sum - 1.0) < 1e-9 ? \"在容差内等于 1\" : \"差得远\") << endl;\n    return 0;\n}\n```\n\n坑：以为「10 个 0.1 就是 1.0」，把累积误差忘掉了；循环次数一多，误差只会越攒越大。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜用 == 判断两件商品的总价**\n\n下面这段程序想判断两件商品的价格加起来是不是正好 0.30 元。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint main() {\n    double price = 0.1, fee = 0.2;\n    double total = price + fee;\n    if (total == 0.3) cout << \"正好 0.30 元\" << endl;\n    else cout << \"有误差\" << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：一行一个字符串。\n\n**问**：它输出的是哪一行？指出错在哪（不止一处），并说明应该怎么改。",
+          "a": "它走的是 `有误差` 那一行。错有两处。一是判等：`==` 要求两个 double 完全相等，可 `0.1` 和 `0.2` 存进去时各自已经是近似值，相加后是 0.30000000000000004。二是选型：金额这类精确量本来就不该用浮点存。两处一起改——金额换成整数、单位用分；真要比较小数，就用差值加容差。\n\n```cpp\n#include <iostream>\n#include <iomanip>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    // 改法一：金额用整数存，单位是分\n    int price = 10, fee = 20;\n    cout << fixed << setprecision(2) << (price + fee) / 100.0 << \" 元\" << endl;\n\n    // 改法二：真要用小数，就用 double + 容差\n    double a = 0.1, b = 0.2;\n    if (fabs(a + b - 0.3) < 1e-9) cout << \"在容差内等于 0.3\" << endl;\n    else cout << \"差得远\" << endl;\n    return 0;\n}\n```\n\n坑：只把判等换成容差、金额仍用 double 存，累加次数一多误差还是会露出来；金额优先用整数分。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜价格一律用「分」存**\n\n收银台的价格改用整数存，单位是分。读入两件商品的价格（单位：分），输出总价，单位换回元，保留两位小数。\n\n**输入**：一行两个整数 x、y（0 ≤ x, y ≤ 10⁹），单位是分。\n**输出**：一行一个数，表示总价（单位：元），保留两位小数。\n\n**样例输入**\n```text\n10 20\n```\n\n**样例输出**\n```text\n0.30\n```\n\n**问**：写出这个程序。",
+          "a": "整数的加减是精确的，所以先把两个价格在「分」这个单位下加起来，这一步不会带任何误差。只有最后除以 100.0 换成元时才碰到一次浮点除法，而 `fixed << setprecision(2)` 会把它四舍五入到分，误差被盖住了。累加器用 `long long`，因为两数都可能到 10⁹。\n\n```cpp\n#include <iostream>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n    long long x, y;\n    cin >> x >> y;\n    long long total = x + y;                  // 整数相加，精确\n    cout << fixed << setprecision(2) << total / 100.0 << endl;\n    return 0;\n}\n```\n\n坑：把 `total / 100.0` 写成 `total / 100`，这是整数除法，30 分会输出 0。"
+        }
+      ],
+      "notes": [
+        "要判断两个 double 是否相等，就写 `fabs(a - b) < 1e-9`，不要写 `a == b`。",
+        "要让金额不出误差，就把金额存成整数、单位写成「分」，输出时再 `/ 100.0`。",
+        "要打印 double 藏起来的那几位，就写 `cout << setprecision(17)`，默认只给 6 位。",
+        "要按固定小数位输出金额，就写 `cout << fixed << setprecision(2)`。",
+        "0.1 这类十进制小数在二进制里是无限循环的，double 存的只是最接近的近似值。",
+        "输入可能是 0 分时，`0 / 100.0` 照样输出 `0.00`，不用特判。",
+        "累加次数一多误差会一点点攒起来，`0.1` 连加 10 次得到的不是 `1.0`。",
+        "`float` 只有约 7 位有效数字，存金额比 `double` 更不准，能用 `double` 就不用 `float`。",
+        "交之前用 `0.1 0.2` 走一遍，看 `fabs(a + b - 0.3) < 1e-9` 是不是走「相等」那一支。",
+        "容差别取 `1e-16`，它比 double 本身的误差还细，等于又要求了一次完全相等。",
+        "比较前先想清楚两数有多大：十亿量级的数用 `1e-9` 的绝对容差根本不够细。",
+        "容差写成 `1e-9` 而不是 `0.000000001`，后者容易少数一个零。",
+        "算差值要写 `fabs(a - b)`，别写 `abs(a - b)`，`abs` 是整数版本。",
+        "整数只要不溢出，加减乘都是精确的；会带误差的只有带小数的运算。",
+        "输出金额时先 `fixed` 再 `setprecision(2)`，顺序反了小数位不会固定。",
+        "要十分之一就写 `0.1`，别写 `1 / 10`——那是整数除法，结果是 0。"
+      ]
+    },
+    {
+      "slug": "bit-op-compress",
+      "title": "一个整数装 32 个开关",
+      "kind": "angle",
+      "hook": "20 个开关，真的需要 20 个字节吗？",
+      "storyMd": "**二十个 bool 和四个字节**\n\n![20 个开关压进一个 32 位整数](/img/knowledge/bit-op-compress-fig1.svg)\n\n阿零做了个小背包系统，20 件道具，用 `bool has[20]` 记。\n\n存档要发给服务器，他算了算：20 个 bool，一个字节一个，20 个字节。同桌看了一眼说，4 个字节就够了。\n\n阿零说，一个 int 只能存一个数，怎么可能存 20 件东西。\n\n**转折**\n\n同桌让他在纸上写下一串 32 位：全是 0。\n\n\"这是 0。现在把第 3 位改成 1。\"\n\n阿零改完，同桌问：\"这个数是多少？\"\n\n\"八。\"\n\n\"它同时是不是'我有 3 号道具'这件事？\"\n\n阿零停住了。他一直是把 int 当\"一个数\"看的，从没把它当\"32 个位置\"看。可这两件事本来就是同一件事——第 3 位是 1，这个数的值就多了 8，仅此而已。\n\n一个 int 本来就是 32 个开关，他只是从来没这么用过。\n\n**于是背包变成了一个数**\n\n拿起第 k 件：`mask |= (1 << k)`，把第 k 位拨到 1，别的位不动。\n\n放下第 k 件：`mask &= ~(1 << k)`，只把第 k 位拨回 0。\n\n问有没有：`(mask >> k) & 1`。\n\n**代价**\n\n他兴冲冲地把道具加到 32 件，结果第 31 位出了怪事——`1 << 31` 变成了负数。老师让他把类型换成 `unsigned`，并且写 `1u << 31`。\n\n用一个数当 32 个开关是划算的，但每一位的边界必须自己数清楚，编译器不会替他看着。\n\n**一句话**\n\n状态压缩不是技巧，是换一种看法：int 不是\"一个数\"，是\"一排可以单独拨动的开关\"。",
+      "conceptMd": "",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint main() {\n    unsigned int mask = 0;          // 32 个开关，全关\n    mask |= (1u << 3);              // 拿起 3 号\n    mask |= (1u << 7);              // 拿起 7 号\n    mask ^= (1u << 3);              // 3 号再按一次 -> 放下\n\n    cout << \"背包里有:\";\n    for (int k = 0; k < 32; k++)\n        if ((mask >> k) & 1u) cout << \" \" << k;\n    cout << endl;\n\n    cout << \"7 号在不在: \" << (((mask >> 7) & 1u) ? \"在\" : \"不在\") << endl;\n    cout << \"一个 unsigned 占 \" << sizeof(mask) << \" 字节\" << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "写 `1 << 31` 而不是 `1u << 31`，最高位落进符号位，结果变成负数（有符号左移溢出是未定义行为）",
+        "清位时写成 `mask = ~(1 << k)`，把其它所有位一起清掉了，应该是 `mask &= ~(1 << k)`",
+        "以为 mask 可以直接当下标用，`mask` 是\"哪些位为 1\"，不是\"第几个道具\""
+      ],
+      "estimatedMinutes": 4,
+      "relatedLevelSlugs": [
+        "bit-trick"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜把拿起的道具压进一个整数**\n\n有 32 件道具，编号 0 到 31。用一个 unsigned int 的 32 个二进制位记「这件在不在背包里」。读入 n 次操作，每次给一个编号 k 表示拿起第 k 件，最后输出这个整数的值。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 32）。接下来 n 行，每行一个整数 k（0 ≤ k ≤ 31）。\n**输出**：一行一个整数，表示最终的 mask。\n\n**样例输入**\n```text\n3\n3\n7\n3\n```\n\n**样例输出**\n```text\n136\n```\n\n**问**：写出这个程序。",
+          "a": "mask 从 0 起步，0 的意思是「一件都没有」。每次拿到编号 k，就写 `mask |= (1u << k)`：把第 k 位拨成 1，其它 31 位原样不动。同一个 k 拿两次结果不变，因为那一位已经是 1 了。样例里拿起 3 号和 7 号，mask 就是 8 + 128 = 136。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    unsigned int mask = 0;              // 32 个开关，全关\n    for (int i = 0; i < n; i++) {\n        int k;\n        cin >> k;\n        mask |= (1u << k);              // 把第 k 位拨到 1\n    }\n    cout << mask << endl;\n    return 0;\n}\n```\n\n坑：写 `1 << k` 而不是 `1u << k`，k 到 31 时最高位落进符号位，mask 变成负数。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜第 31 位为什么变成了负数**\n\n下面这段程序想用 `int` 的 32 位当 32 个开关，并且要打开最高的那一位。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint main() {\n    int mask = 0;\n    mask |= (1 << 31);\n    mask |= (1 << 3);\n    cout << mask << endl;\n    cout << ((mask >> 31) & 1) << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：两行，每行一个整数。\n\n**问**：这两行分别输出什么？第 31 位明明打开了，为什么整个数不是正的？该怎么改？",
+          "a": "第一行输出 `-2147483640`，第二行输出 `1`。`1` 是有符号 int，`1 << 31` 把 1 挪进了符号位，值变成 -2147483648，再或上 8 就是 -2147483640。第二行的 `mask >> 31` 对负数是算术右移，符号位被复制下来得到 -1，`& 1` 之后是 1——位看着对，类型却错了。把 mask 和那个 1 都换成无符号的就好。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    unsigned int mask = 0;\n    mask |= (1u << 31);                    // 1u 才是无符号的 1\n    mask |= (1u << 3);\n    cout << mask << endl;                  // 2147483656\n    cout << ((mask >> 31) & 1u) << endl;   // 1\n    return 0;\n}\n```\n\n坑：只把 `1` 改成 `1u` 而 mask 还是 `int`，存进去时照样被解释成负数；两处要一起改。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜想放下 3 号，结果把别的全打开了**\n\n下面这段程序先拿起 3 号和 7 号道具，再想放下 3 号，然后从低位到高位打印所有还在背包里的编号。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint main() {\n    unsigned int mask = 0;\n    mask |= (1u << 3);\n    mask |= (1u << 7);\n    mask = ~(1u << 3);        // 想放下 3 号\n    for (int k = 0; k < 32; k++)\n        if ((mask >> k) & 1u) cout << k << \" \";\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：一行若干个整数，用空格隔开。\n\n**问**：它会打印出哪些编号？错在哪一行、应该怎么改？",
+          "a": "它会把 0、1、2、4、5、6、7、8 …… 一直到 31 全打出来，只少了 3。`~(1u << 3)` 是一个「只有第 3 位是 0、其余 31 位全是 1」的数，直接赋给 mask 就把原来「只有 3 号和 7 号」的记录整个盖掉了。正确写法是把它 `&=` 回原 mask：只清掉第 3 位，其余位和 1 相与保持不变。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    unsigned int mask = 0;\n    mask |= (1u << 3);\n    mask |= (1u << 7);\n    mask &= ~(1u << 3);                // 只清第 3 位，别的位原样留着\n    for (int k = 0; k < 32; k++)\n        if ((mask >> k) & 1u) cout << k << \" \";\n    cout << endl;                      // 只剩 7\n    return 0;\n}\n```\n\n坑：清位写成 `mask = ~(1u << k)`，编译不报错、也不崩，只是背包状态整个变成「全都有」。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜拿起和放下混着来**\n\n还是 32 件道具、编号 0 到 31。这次有 m 个操作：op 等于 1 表示拿起第 k 件，op 等于 2 表示放下第 k 件。做完所有操作后，按编号从小到大输出还带着的道具编号。\n\n**输入**：第一行一个整数 m（1 ≤ m ≤ 10⁵）。接下来 m 行，每行两个整数 op、k（op 是 1 或 2，0 ≤ k ≤ 31）。\n**输出**：一行，把还在背包里的编号从小到大输出，编号之间用一个空格隔开，行末没有多余空格；一件都没有就输出一行 `none`。\n\n**样例输入**\n```text\n4\n1 3\n1 7\n2 3\n1 0\n```\n\n**样例输出**\n```text\n0 7\n```\n\n**问**：写出这个程序。",
+          "a": "拿起用 `mask |= (1u << k)`，放下用 `mask &= ~(1u << k)`，两个操作都只动第 k 位。最后从 k = 0 扫到 31，哪一位是 1 就把 k 打出来——因为是从小到大扫的，输出天然有序。用一个 `first` 标记控制空格，这样行末不会多出一个空格；一个都没有时补一句 `none`。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int m;\n    cin >> m;\n    unsigned int mask = 0;\n    for (int i = 0; i < m; i++) {\n        int op, k;\n        cin >> op >> k;\n        if (op == 1) mask |= (1u << k);        // 拿起\n        else mask &= ~(1u << k);               // 放下\n    }\n    bool first = true;\n    for (int k = 0; k < 32; k++) {\n        if ((mask >> k) & 1u) {\n            if (!first) cout << \" \";\n            cout << k;\n            first = false;\n        }\n    }\n    if (first) cout << \"none\";\n    cout << endl;\n    return 0;\n}\n```\n\n坑：放下时写成 `mask ^= (1u << k)`，那不是放下是「翻转」——本来就带着的会被翻成没有。"
+        }
+      ],
+      "notes": [
+        "要把第 k 位的开关打开，就写 `mask |= (1u << k)`。",
+        "要把第 k 位的开关关掉，就写 `mask &= ~(1u << k)`，别写成 `mask = ~(1u << k)`。",
+        "要问第 k 位是不是 1，就写 `(mask >> k) & 1u`。",
+        "要把一个整数当 32 个开关用，就声明成 `unsigned int`，位移写 `1u << k`。",
+        "最高那一位要写 `1u << 31`，写 `1 << 31` 会落进符号位变成负数。",
+        "清位前先想清楚：`~(1u << k)` 只有第 k 位是 0，必须 `&=` 回原 mask 才对。",
+        "输入的编号 k 可能是 31，先确认 `1u << k` 不会越界，再定循环上界。",
+        "只想改一位时别用 `^`，`mask ^= (1u << k)` 是翻转，开着会变关。",
+        "要从小到大打印所有为 1 的位，就写 `for (int k = 0; k < 32; k++) if ((mask >> k) & 1u)`。",
+        "`mask` 记的是「哪些位为 1」，不是「第几件道具」，不能直接当下标用。",
+        "交之前用 `k = 31` 单独试一遍，看打印出来的是不是负数。",
+        "一个 unsigned int 只占 4 字节，32 个 bool 要占 32 字节，这就是压缩的意义。",
+        "取位时写 `& 1u` 而不是 `& 1`，`1` 是 int，和 unsigned 混着写容易踩坑。",
+        "什么都不做时 mask 保持 0，`0` 就是「一件都没有」，初值别忘写。",
+        "要清空整个 mask 就写 `mask = 0`，别写 `mask &= ~(1u << 32)`，那是未定义行为。",
+        "一个 unsigned 最多装 32 个开关，要 40 个就开两个变量，别硬塞。"
+      ]
+    },
+    {
+      "slug": "enumeration-prune",
+      "title": "枚举为什么要剪枝",
+      "kind": "angle",
+      "hook": "跑了一分钟的循环，加一行 break 就变成 0.2 秒。",
+      "storyMd": "**跑了六十秒的循环**\n\n![看见走不通的路，早点掉头](/img/knowledge/enumeration-prune-fig1.svg)\n\n阿零要数出 1 到 2000 之间有多少组勾股数：a² + b² = c²，a < b < c。\n\n三层循环一写，他去倒了杯水，回来还在跑。又等了一分钟，屏幕上一个字都没有。\n\n他第一反应是死循环，检查了三遍 `i++`，都在。\n\n**转折**\n\n同桌过来看了一眼，说没死，就是慢——2000 的三次方是八十亿，你的电脑一秒算一亿次，也得八十秒。\n\n阿零说那怎么办，总不能少试几个吧，少试就漏了。\n\n同桌说，可以少试，只要你能**确定后面的全都不行**。\n\n**什么叫\"确定全都不行\"**\n\n固定 c 和 a 的时候，b 越大，a² + b² 就越大。这是一个单调的量。\n\n所以当 a² + b² 已经超过 c² 时，b 再往上加只会更大，永远不可能再等于 c²。这一整段 b 都不用试了，可以直接跳出内层循环。\n\n阿零加上一句 `if (s > c * c) break;`，程序零点二秒跑完，答案和跑了六十秒的那次一模一样。\n\n**但 break 是有条件的**\n\n他顺手在别处也加了 break，结果漏了解。\n\n老师让他想清楚：break 的前提是\"后面的都不行\"。如果那个量不是单调的——比如在枚举因子、判断能不能整除——跳过当前这个，不代表后面的也不行，那就只能 `continue`，不能 `break`。\n\n用错了不是慢，是错。\n\n**一句话**\n\n剪枝不是\"少算一点\"，是\"已经知道这一段全是废的，所以整段扔掉\"；敢扔，是因为你能证明后面不会更好。",
+      "conceptMd": "",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n = 2000;\n    long long total = 0;\n    for (int c = 1; c <= n; c++) {\n        for (int a = 1; a < c; a++) {\n            // a 已经大到连 b = a 都超，后面 b 只会更大，整层都不用试\n            if (2 * a * a > c * c) break;\n            for (int b = a; b < c; b++) {\n                int s = a * a + b * b;\n                if (s > c * c) break;      // 单调量：超了就再也不会回来\n                if (s == c * c) total++;\n            }\n        }\n    }\n    cout << \"勾股三元组个数: \" << total << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "在非单调的判定上用 `break`：跳过当前不等于后面都不行，会成片漏解（那种情况只能 `continue`）",
+        "`a * a + b * b` 用 `int` 存，n 到十万量级时溢出成负数，剪枝条件 `s > c*c` 永远不成立",
+        "剪枝条件写成 `s >= c * c` 再 break，把恰好相等的那组解（a²+b²=c²）一起剪掉了"
+      ],
+      "estimatedMinutes": 4,
+      "relatedLevelSlugs": [
+        "enum-chicken"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜数一数有多少组勾股数**\n\n给定 n，数出有多少组正整数 a、b、c 同时满足 a ≤ b < c ≤ n 且 a² + b² = c²。n 到 2000 时三层循环会跑很久，请用剪枝把它压下来。\n\n**输入**：一行一个整数 n（1 ≤ n ≤ 2000）。\n**输出**：一行一个整数，表示组数。\n\n**样例输入**\n```text\n10\n```\n\n**样例输出**\n```text\n2\n```\n\n**问**：写出这个程序。",
+          "a": "剪枝的依据是一个单调量：c 和 a 固定时，b 越大 a² + b² 越大。所以一旦 `a * a + b * b` 超过了 `c * c`，b 再往上加只会更大，这一段 b 整层都不用试了，直接 `break`。外层还能再剪一刀：如果连 b = a 都已经超了（`2 * a * a > c * c`），那 a 更大的情况只会更超，整层 a 都可以停。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    long long total = 0;\n    for (int c = 1; c <= n; c++) {\n        for (int a = 1; a < c; a++) {\n            if (2 * a * a > c * c) break;      // 连 b = a 都超，整层 a 不用试\n            for (int b = a; b < c; b++) {\n                int s = a * a + b * b;\n                if (s > c * c) break;           // 单调量：超了就回不来\n                if (s == c * c) total++;\n            }\n        }\n    }\n    cout << total << endl;\n    return 0;\n}\n```\n\n坑：把剪枝条件写成 `s >= c * c`，刚好相等的那组解会被一起剪掉，答案直接变少。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜剪枝条件多写了一个等号**\n\n下面这段程序数 a ≤ b < c ≤ n 的勾股数个数，只是把剪枝条件写成了 `s >= c * c`。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    int total = 0;\n    for (int c = 1; c <= n; c++)\n        for (int a = 1; a < c; a++)\n            for (int b = a; b < c; b++) {\n                int s = a * a + b * b;\n                if (s >= c * c) break;\n                if (s == c * c) total++;\n            }\n    cout << total << endl;\n    return 0;\n}\n```\n\n**输入**：一行一个整数 `10`。\n**输出**：一行一个整数。\n\n**问**：它输出什么？3-4-5 这组为什么不见了？剪枝条件该怎么写？",
+          "a": "它输出 `0`。c = 5、a = 3、b = 4 时 `s` 正好等于 25，条件 `s >= c * c` 成立，程序在数之前就 `break` 了，后面的 `if (s == c * c)` 根本没机会执行。剪枝只能剪掉「已经超过」的那一段，等于号会把「正好等于」也一起剪掉，所以要写严格大于。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    long long total = 0;\n    for (int c = 1; c <= n; c++)\n        for (int a = 1; a < c; a++) {\n            if (2 * a * a > c * c) break;      // 外层也能剪\n            for (int b = a; b < c; b++) {\n                int s = a * a + b * b;\n                if (s > c * c) break;           // 严格大于才剪\n                if (s == c * c) total++;\n            }\n        }\n    cout << total << endl;      // n = 10 时输出 2\n    return 0;\n}\n```\n\n坑：剪枝改完答案变少了，第一件事就是回去看条件里是不是多了 `=`。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜枚举因数时用 break 漏掉了一半**\n\n下面这段程序想从小到大输出 n 的所有因数。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 1; i <= n; i++) {\n        if (n % i != 0) break;\n        cout << i << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：一行一个整数 `12`。\n**输出**：一行若干个整数，用空格隔开。\n\n**问**：它实际输出什么？错在哪一行、应该改成什么？",
+          "a": "它输出 `1 2 3 4 `。i 从 1 走到 4 都是 12 的因数，输出正常；i = 5 时 `12 % 5 != 0`，`break` 直接跳出了整个循环，6 和 12 再也轮不到。问题在于「是不是因数」不是单调的：5 不是因数，不代表 6 也不是。这里只想跳过当前这一个，应该用 `continue`。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 1; i <= n; i++) {\n        if (n % i != 0) continue;      // 不是因数，只跳过这一个\n        cout << i << \" \";\n    }\n    cout << endl;                      // 12 -> 1 2 3 4 6 12\n    return 0;\n}\n```\n\n坑：`break` 的前提是「后面全都不行」；这个前提不成立时用它，不是慢，是成片漏解。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜有多少组 a、b 满足 a² + b² 不超过 n**\n\n给定 n，数出有多少组正整数 (a, b) 同时满足 a ≤ b 且 a² + b² ≤ n。内层 b 越大 a² + b² 越大，超了就可以整层停掉。\n\n**输入**：一行一个整数 n（1 ≤ n ≤ 10⁵）。\n**输出**：一行一个整数，表示组数。\n\n**样例输入**\n```text\n10\n```\n\n**样例输出**\n```text\n4\n```\n\n**问**：写出这个程序。",
+          "a": "把剪枝直接写进 `for` 的第二个条件里：内层是 `for (int b = a; a * a + b * b <= n; b++)`，一旦超了循环自己就停了，不用在循环体里再写 `break`。外层同理，a 大到 `a * a > n` 时连 b = a 都不满足，也可以停。样例 n = 10 时 (1,1)、(1,2)、(1,3)、(2,2) 这四组满足。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    long long cnt = 0;\n    for (int a = 1; a * a <= n; a++)\n        for (int b = a; a * a + b * b <= n; b++)\n            cnt++;                       // 条件写在 for 里，本身就是剪枝\n    cout << cnt << endl;\n    return 0;\n}\n```\n\n坑：把内层条件写成 `b * b <= n`，忘了加上 `a * a`，数出来的组数会多出一大批。"
+        }
+      ],
+      "notes": [
+        "要剪枝，先找一个随循环变量单调变化的量，超了才敢 `break`。",
+        "「跳过当前这一个」用 `continue`，「后面全都不行」才用 `break`。",
+        "要数 a² + b² = c²，内层就写 `if (s > c * c) break;`，是 `>` 不是 `>=`。",
+        "剪枝条件写成 `s >= c * c` 会把刚好相等的那组解一起剪掉。",
+        "`a * a + b * b` 用 `int` 存，n 到十万量级会溢出成负数，剪枝条件就永远不成立。",
+        "平方和这类量超过 10⁹ 时，累加器直接写 `long long`。",
+        "边界先试 n = 1：循环一次都不进，答案应该是 0，别输出成 1。",
+        "外层也能剪：`if (2 * a * a > c * c) break;`，连 b = a 都超了就不用试。",
+        "枚举因数、判断整除这类判定不是单调的，写 `break` 一定漏解。",
+        "剪枝前后答案必须一样，改完先拿小数据对一遍（比如 n = 10）。",
+        "三层循环 n = 2000 是 80 亿次，不剪枝就是一分钟起步。",
+        "把剪枝写进 `for` 的第二段（`for (b = a; a*a + b*b <= n; b++)`）比在体内 `break` 更省事。",
+        "交之前用 `n = 10` 走一遍，看 `3 4 5` 和 `6 8 10` 这两组有没有被数进去。",
+        "计数变量初值写 `long long total = 0;`，别用 `int` 装大答案。",
+        "剪枝只改速度、不改答案；一旦改了答案，说明剪掉的那一段其实还有解。",
+        "别把两个词写混：`break` 是出整层，`continue` 只跳到下一轮。"
+      ]
+    },
+    {
+      "slug": "simulation-timeline",
+      "title": "模拟题最容易错在哪",
+      "kind": "angle",
+      "hook": "样例全过，三个点 WA——错在第 0 秒。",
+      "storyMd": "**样例全过，三个点 WA**\n\n![漏了中间那一步，样例测不出来](/img/knowledge/simulation-timeline-fig1.svg)\n\n阿零写红绿灯模拟：一个周期 90 秒，绿 30 秒、黄 5 秒、红 55 秒。给一个时刻 t，问是什么颜色。\n\n他写 `int p = t % 90;`，然后 `p < 30` 绿、`p < 35` 黄、其余红。样例三个全对，提交，三个测试点 WA。\n\n他把错的那几个点抄下来：输入 25，他输出\"绿\"，标答\"黄\"；输入 30，他输出\"黄\"，标答\"红\"。\n\n**转折**\n\n他以为是边界的问题，改成 `p <= 30`，错得更多了。\n\n老师让他先别改条件，回答一个问题：\"题目有没有说，第 0 秒的时候，绿灯刚开始亮？\"\n\n阿零回去看题面，最后一行写着：第 0 秒时，绿灯已经亮了 5 秒。\n\n他默认了\"周期从绿灯开头算\"，可题目给的起点不是周期开头。他的 `p` 从一开始就偏了 5 秒。输入 12 那组，两个人恰好都落在绿区，把偏移遮住了。\n\n**修法**\n\n把时间轴挪一下：`p = (5 + t) % 90`。先对齐到\"周期内的第几秒\"，再判颜色。\n\n改完他顺手把边界也定死了：区间一律左闭右开，`[0,30)` 绿、`[30,35)` 黄、`[35,90)` 红。这样第 30 秒归黄，不会两处都判，也不会两处都不判。\n\n**他后来总结出两条**\n\n模拟题拿到手，第一件事不是写循环，是把\"第 0 时刻的状态\"抄在纸上。所有偏移都从这儿来。\n\n第二件事是把每个区间的开闭写清楚。样例踩不到边界，WA 通常就藏在那儿。\n\n**一句话**\n\n模拟题不难在算法，难在你以为题目和你想的是同一个起点。",
+      "conceptMd": "",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int offset, t;\n    cin >> offset >> t;          // offset: 第 0 秒时绿灯已经亮了多久\n    int phase = (offset + t) % 90;   // 先把时间轴对齐到周期内\n    if (phase < 0) phase += 90;      // C++ 里负数取模结果是负的\n\n    if (phase < 30)       cout << \"绿\" << endl;\n    else if (phase < 35)  cout << \"黄\" << endl;\n    else                  cout << \"红\" << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "忽略题目给的初始相位，直接 `t % 90`，整条时间轴平移，样例也看不出来",
+        "边界开闭混用（第 30 秒既算绿又算黄），样例踩不到，测试点专挑边界",
+        "对负的时刻取模，C++ 里 `-5 % 90` 得 -5 而不是 85，得先加一个周期"
+      ],
+      "estimatedMinutes": 4,
+      "relatedLevelSlugs": [
+        "simulate-queue"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜带初始相位的红绿灯**\n\n一个红绿灯的周期是 90 秒：绿 30 秒、黄 5 秒、红 55 秒，区间一律左闭右开。题目说明第 0 秒时绿灯已经亮了 offset 秒。给定时刻 t，问此刻是什么颜色。\n\n**输入**：一行两个整数 offset、t（0 ≤ offset < 90，-10⁹ ≤ t ≤ 10⁹）。\n**输出**：一行，输出 `绿`、`黄` 或 `红` 之一。\n\n**样例输入**\n```text\n5 25\n```\n\n**样例输出**\n```text\n黄\n```\n\n**问**：写出这个程序。",
+          "a": "第一件事不是写循环，是把「第 0 秒」对齐：第 0 秒时绿灯已经亮了 offset 秒，所以时刻 t 落在周期里的第 `(offset + t) % 90` 秒。区间一律左闭右开：`phase < 30` 是绿、`phase < 35` 是黄、其余是红，这样第 30 秒只会落进黄，不会两处都判。样例 offset = 5、t = 25 时 phase = 30，输出黄。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    const int T = 90;                  // 周期长度\n    int offset, t;\n    cin >> offset >> t;\n    int phase = (offset + t) % T;       // 先把时间轴对齐到周期内\n    if (phase < 0) phase += T;          // C++ 里负数取模结果还是负的\n\n    if (phase < 30)      cout << \"绿\" << endl;\n    else if (phase < 35) cout << \"黄\" << endl;\n    else                 cout << \"红\" << endl;\n    return 0;\n}\n```\n\n坑：直接写 `t % 90` 忘了加 offset，整条时间轴平移了 5 秒，样例刚好踩不出来。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜时刻是负数时颜色判错了**\n\n下面这段程序处理带初始相位的红绿灯，周期 90 秒，绿 30 秒、黄 5 秒、红 55 秒。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint main() {\n    int offset, t;\n    cin >> offset >> t;\n    int phase = (offset + t) % 90;\n    if (phase < 30) cout << \"绿\" << endl;\n    else if (phase < 35) cout << \"黄\" << endl;\n    else cout << \"红\" << endl;\n    return 0;\n}\n```\n\n**输入**：一行两个整数 `0 -5`。\n**输出**：一行一个颜色。\n\n**问**：它输出什么？正确应该输出什么？少了哪一行？",
+          "a": "它输出 `绿`，正确应该输出 `红`。C++ 里 `-5 % 90` 的结果是 `-5` 而不是 85，`phase` 成了负数，于是 `-5 < 30` 成立，误判成绿。时刻 -5 秒其实是上一个周期的第 85 秒，落在红区。取模之后补一句 `if (phase < 0) phase += T;` 就对了。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    const int T = 90;\n    int offset, t;\n    cin >> offset >> t;\n    int phase = (offset + t) % T;\n    if (phase < 0) phase += T;          // 少了这一行，负时刻全判错\n\n    if (phase < 30)      cout << \"绿\" << endl;\n    else if (phase < 35) cout << \"黄\" << endl;\n    else                 cout << \"红\" << endl;\n    return 0;\n}\n```\n\n坑：只测非负时刻，负数取模这一行永远不会暴露；题目写了 t 可以为负就得先想到它。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜时间轴从第 0 秒算起，样例全过**\n\n下面这段程序读入 offset（第 0 秒时绿灯已经亮了多久）和时刻 t，判断颜色。周期 90 秒，绿 30 秒、黄 5 秒、红 55 秒。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint main() {\n    int offset, t;\n    cin >> offset >> t;\n    int p = t % 90;\n    if (p < 30) cout << \"绿\" << endl;\n    else if (p < 35) cout << \"黄\" << endl;\n    else cout << \"红\" << endl;\n    return 0;\n}\n```\n\n**输入**：一行两个整数 `5 25`。\n**输出**：一行一个颜色。\n\n**问**：它输出什么？正确应该输出什么？错在哪一行、怎么改？",
+          "a": "它输出 `绿`，正确应该输出 `黄`。`offset` 读进来了却一行都没用，`p = t % 90` 假设周期从第 0 秒的绿灯开头算起，可题面给的起点是「绿灯已经亮了 5 秒」。把 5 秒补回去，`(5 + 25) % 90 = 30`，落在黄区。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    const int T = 90;\n    int offset, t;\n    cin >> offset >> t;\n    int p = (offset + t) % T;            // 加上 offset，时间轴才对齐\n    if (p < 0) p += T;\n    if (p < 30)      cout << \"绿\" << endl;\n    else if (p < 35) cout << \"黄\" << endl;\n    else            cout << \"红\" << endl;\n    return 0;\n}\n```\n\n坑：读进来一个变量却不用，编译器不会提醒你；模拟题里「读进来没用到」往往就是 bug 所在。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜一次回答多个时刻**\n\n同一个红绿灯：周期 90 秒，绿 30 秒、黄 5 秒、红 55 秒，区间左闭右开，第 0 秒时绿灯已经亮了 offset 秒。这次有 q 个时刻要回答。\n\n**输入**：第一行两个整数 offset、q（0 ≤ offset < 90，1 ≤ q ≤ 10⁵）。接下来 q 行，每行一个整数 t（-10⁹ ≤ t ≤ 10⁹）。\n**输出**：共 q 行，每行输出 `绿`、`黄` 或 `红` 之一。\n\n**样例输入**\n```text\n5 3\n25\n12\n90\n```\n\n**样例输出**\n```text\n黄\n绿\n绿\n```\n\n**问**：写出这个程序。",
+          "a": "把「读一个 t、算出 phase、判颜色、打印」整段包进 `for (int i = 0; i < q; i++)` 里就行，每个时刻各算各的，偏移量 offset 只在循环外面读一次。样例：t = 25 时 phase = 30 是黄；t = 12 时 phase = 17 是绿；t = 90 时 phase = 95 % 90 = 5 是绿。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    const int T = 90;\n    int offset, q;\n    cin >> offset >> q;\n    for (int i = 0; i < q; i++) {\n        int t;\n        cin >> t;\n        int phase = (offset + t) % T;\n        if (phase < 0) phase += T;\n        if (phase < 30)      cout << \"绿\" << endl;\n        else if (phase < 35) cout << \"黄\" << endl;\n        else                 cout << \"红\" << endl;\n    }\n    return 0;\n}\n```\n\n坑：把 `cin >> offset` 也写进循环里，第二次循环就读不到时刻了——offset 只该读一次。"
+        }
+      ],
+      "notes": [
+        "拿到模拟题，先把「第 0 秒时每个量是多少」抄在纸上，所有偏移都从这儿来。",
+        "要把时刻对到周期内，就写 `phase = (offset + t) % T`，别只写 `t % T`。",
+        "C++ 里 `-5 % 90` 得 -5，取模后必须补 `if (phase < 0) phase += T;`。",
+        "区间一律写成左闭右开：`phase < 30`、`phase < 35`、其余，别用 `<=`。",
+        "判颜色用 `if / else if / else` 串起来，同一秒只落进一个分支。",
+        "题面给的初态不是「周期从绿灯开头算」，offset 必须读进来并用上。",
+        "边界先试 t = 0 和 t = T - 1，看各自落进哪个区间。",
+        "样例踩不到边界时，自己造一组恰好落在 30、35 上的时刻再走一遍。",
+        "一次回答多个时刻，就把「读 t、算 phase、判颜色」包进 `for (int i = 0; i < q; i++)`。",
+        "输出 q 行就是循环里每轮 `cout << ... << endl`，别在循环外多打一行。",
+        "`t` 可能到 10⁹，先确认 `offset + t` 不会溢出 `int`，不放心就用 `long long`。",
+        "周期长度写成 `const int T = 90;`，改题面时只改一处。",
+        "别把绿的条件写成 `p <= 30`，第 30 秒会同时落进绿和黄。",
+        "读进来却没用到的变量要立刻回头查，模拟题里它往往就是 bug。",
+        "交之前用 `offset = 5` 配 `t = 12`、`t = 25` 各走一遍，看偏移有没有被吃进周期。",
+        "判断条件里的数字要和题面的区间一一对上，别凭记忆写。"
+      ]
+    },
+    {
+      "slug": "struct-sort-together",
+      "title": "排序时为什么要带名字走",
+      "kind": "angle",
+      "hook": "分数排好了，名字还在原地。",
+      "storyMd": "**名字和分数对不上**\n\n![名字和分数要用一根绳绑住](/img/knowledge/struct-sort-together-fig1.svg)\n\n阿零要给班里排名。他没学结构体，用了两个数组：`string name[50]` 和 `int score[50]`。\n\n读进来，用冒泡排序按分数从高到低排。跑完输出第一名：阿零 95。可 95 分是小林的。\n\n**第一次修**\n\n他发现问题了：他只交换了 score，没交换 name。分数排好了，名字还在原地。\n\n于是他在交换的地方补了一行，把 name 也换一下。跑一遍，对了。\n\n**转折**\n\n第二次，他嫌冒泡慢，换成了 `sort(score, score + n, greater<int>())`。\n\n分数一秒排好。他看着两个数组发愁：名字怎么办？\n\n他想到一个\"聪明\"的办法：`sort` 不能同时排两个数组，那他再对 name 排一次不就行了。\n\n排完，名字按字典序排好了，分数按大小排好了。两张表都整齐，但**对应关系彻底没了**。\n\n阿零这才明白自己错在哪：排序的本质是**移动元素**。每移动一次，元素就换了个位置。两个数组分开排，等于让它们各自走了一遍不同的路线，走完再想对上，已经没有任何线索。\n\n对应关系不是\"排序之后再修\"的东西，它必须在排序的过程中一直绑着。\n\n**绑在一起的交换**\n\n用结构体之后，他交换的东西从\"一个分数\"变成了\"一个人\"：`swap(v[i], v[i+1])`。\n\n分数跟着名字一起走，想拆都拆不开。他甚至不需要记得\"要同时交换两个数组\"，因为这个错误根本表达不出来。\n\n**一句话**\n\n平行数组的问题不是麻烦，是它把\"这两样东西属于同一个对象\"这件事，交给了你的记性。",
+      "conceptMd": "",
+      "codeSample": "#include <iostream>\n#include <string>\n#include <algorithm>\n#include <functional>\nusing namespace std;\n\nstruct Student { string name; int score; };\n\nint main() {\n    // 错误示范：两个数组各自排序，对应关系直接丢失\n    string names[3] = {\"阿零\", \"小林\", \"阿远\"};\n    int scores[3] = {88, 95, 70};\n    sort(scores, scores + 3, greater<int>());     // 分数排好了\n    cout << \"错误示范: \" << names[0] << \" \" << scores[0] << endl;   // 阿零 95\n\n    // 正确做法：名字和分数捆成一个人，交换时一起走\n    Student v[3] = {{\"阿零\", 88}, {\"小林\", 95}, {\"阿远\", 70}};\n    sort(v, v + 3, [](const Student& a, const Student& b) {\n        return a.score > b.score;\n    });\n    for (int i = 0; i < 3; i++)\n        cout << v[i].name << \" \" << v[i].score << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "只对分数数组排序，忘了名字，输出时每个名字都配着别人的分数",
+        "以为\"再把名字数组单独排一次\"能恢复对应关系——排序会破坏元素原有的对应，分开排之后再也换不回来",
+        "比较函数写 `return a.score >= b.score;`，相等时也返回 true，`sort` 可能越界崩溃"
+      ],
+      "estimatedMinutes": 4,
+      "relatedLevelSlugs": [
+        "struct-sort"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜按分数从高到低排名**\n\n读入 n 个学生的姓名和分数，把名字和分数捆成一个结构体，按分数从高到低排序后输出。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 100）。接下来 n 行，每行一个不含空格的姓名和一个整数分数，用空格隔开（0 ≤ 分数 ≤ 100）。\n**输出**：共 n 行，每行一个姓名和一个分数，用一个空格隔开，按分数从高到低。\n\n**样例输入**\n```text\n3\nalice 88\nbob 95\ncarol 70\n```\n\n**样例输出**\n```text\nbob 95\nalice 88\ncarol 70\n```\n\n**问**：写出这个程序。",
+          "a": "排序的本质是移动元素。名字和分数必须捆成一个元素，这样 `sort` 每移动一次，名字和分数就一起换位置，想拆都拆不开。比较函数只看分数：分数高的排前面，所以写 `return a.score > b.score;`。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <algorithm>\nusing namespace std;\n\nstruct Student {\n    string name;\n    int score;\n};\n\nint main() {\n    int n;\n    cin >> n;\n    Student v[100];\n    for (int i = 0; i < n; i++) cin >> v[i].name >> v[i].score;\n    sort(v, v + n, [](const Student& a, const Student& b) {\n        return a.score > b.score;          // 分数高的在前\n    });\n    for (int i = 0; i < n; i++)\n        cout << v[i].name << \" \" << v[i].score << endl;\n    return 0;\n}\n```\n\n坑：用两个平行数组、只排分数那个，输出时每个名字都会配着别人的分数。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜两个学生分数一样时**\n\n下面这段程序按分数从高到低排 n 个学生，比较函数写的是 `a.score >= b.score`。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <algorithm>\nusing namespace std;\n\nstruct Student {\n    string name;\n    int score;\n};\n\nint main() {\n    int n;\n    cin >> n;\n    Student v[100];\n    for (int i = 0; i < n; i++) cin >> v[i].name >> v[i].score;\n    sort(v, v + n, [](const Student& a, const Student& b) {\n        return a.score >= b.score;\n    });\n    for (int i = 0; i < n; i++)\n        cout << v[i].name << \" \" << v[i].score << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 `3`，接下来三行分别是 `alice 88`、`bob 88`、`carol 70`。\n**输出**：共 3 行，每行一个姓名和一个分数。\n\n**问**：分数相等的这两个学生，程序可能输出什么、可能发生什么？比较函数该怎么写？",
+          "a": "alice 和 bob 分数都是 88，比较函数对它们返回 true，同时 `a` 和 `b` 互换后又返回一次 true——这违反 `sort` 要求的「严格小于」。结果不可预期：可能顺序错乱，也可能 `sort` 在内部越过数组边界读写、直接崩溃。比较函数在两元素相等时必须返回 false，把 `>=` 改成 `>` 就好。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <algorithm>\nusing namespace std;\n\nstruct Student {\n    string name;\n    int score;\n};\n\nint main() {\n    int n;\n    cin >> n;\n    Student v[100];\n    for (int i = 0; i < n; i++) cin >> v[i].name >> v[i].score;\n    sort(v, v + n, [](const Student& a, const Student& b) {\n        return a.score > b.score;           // 相等时必须返回 false\n    });\n    for (int i = 0; i < n; i++)\n        cout << v[i].name << \" \" << v[i].score << endl;\n    return 0;\n}\n```\n\n坑：只有出现相等元素时才炸，样例里分数全不同就完全看不出问题。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜分数排好了，名字还在原地**\n\n下面这段程序用两个平行数组存姓名和分数，只对分数数组排序。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <algorithm>\n#include <functional>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    string name[100];\n    int score[100];\n    for (int i = 0; i < n; i++) cin >> name[i] >> score[i];\n    sort(score, score + n, greater<int>());\n    for (int i = 0; i < n; i++)\n        cout << name[i] << \" \" << score[i] << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 `3`，接下来三行分别是 `alice 88`、`bob 95`、`carol 70`。\n**输出**：共 3 行，每行一个姓名和一个分数。\n\n**问**：它输出什么？错在哪、应该怎么改才能让名字和分数始终对应？",
+          "a": "它输出 `alice 95`、`bob 88`、`carol 70`：分数数组被排成了 95、88、70，名字数组却一行都没动，于是 alice 配上了 bob 的 95。对应关系必须在排序过程中一直绑着，所以要把名字和分数放进同一个结构体，让 `sort` 交换的是「一个人」而不是「一个数」。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <algorithm>\nusing namespace std;\n\nstruct Student {\n    string name;\n    int score;\n};\n\nint main() {\n    int n;\n    cin >> n;\n    Student v[100];\n    for (int i = 0; i < n; i++) cin >> v[i].name >> v[i].score;\n    sort(v, v + n, [](const Student& a, const Student& b) {\n        return a.score > b.score;\n    });\n    for (int i = 0; i < n; i++)\n        cout << v[i].name << \" \" << v[i].score << endl;\n    return 0;\n}\n```\n\n坑：想「再把名字数组单独排一次」来补救——两个数组各走各的路线，排完就再也没有线索能对上了。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜分数相同按姓名字典序**\n\n还是给 n 个学生排名：分数高的排前面，分数相同时按姓名的字典序从小到大排。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 100）。接下来 n 行，每行一个不含空格的姓名和一个整数分数，用空格隔开。\n**输出**：共 n 行，每行一个姓名和一个分数，用一个空格隔开。\n\n**样例输入**\n```text\n4\nalice 88\nbob 95\ncarol 88\ndave 70\n```\n\n**样例输出**\n```text\nbob 95\nalice 88\ncarol 88\ndave 70\n```\n\n**问**：写出这个程序。",
+          "a": "比较函数里先比第一关键字：分数不相等就直接比分数；相等才去看第二关键字，用 `a.name < b.name` 让姓名字典序小的排前面。注意第二关键字必须用严格小于，`alice` 和 `carol` 分数相同，`alice` 字典序更小所以排前。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <algorithm>\nusing namespace std;\n\nstruct Student {\n    string name;\n    int score;\n};\n\nint main() {\n    int n;\n    cin >> n;\n    Student v[100];\n    for (int i = 0; i < n; i++) cin >> v[i].name >> v[i].score;\n    sort(v, v + n, [](const Student& a, const Student& b) {\n        if (a.score != b.score) return a.score > b.score;   // 第一关键字\n        return a.name < b.name;                            // 第二关键字\n    });\n    for (int i = 0; i < n; i++)\n        cout << v[i].name << \" \" << v[i].score << endl;\n    return 0;\n}\n```\n\n坑：第二关键字写成 `a.name <= b.name`，相等时又返回 true，`sort` 一样可能越界崩溃。"
+        }
+      ],
+      "notes": [
+        "要让两样东西排序时一起动，就写一个 `struct` 把它们捆成一个元素。",
+        "对结构体数组排序，就写 `sort(v, v + n, [](const Student& a, const Student& b){ ... })`。",
+        "降序的比较函数写 `return a.score > b.score;`，别写 `>=`。",
+        "比较函数在两元素相等时必须返回 false，写 `>=` 可能让 `sort` 越界崩溃。",
+        "要「先按分数降序、再按姓名升序」，就写 `if (a.score != b.score) return a.score > b.score; return a.name < b.name;`。",
+        "别把两个平行数组各自排一次序，排完对应关系就再也找不回来了。",
+        "只排分数数组不排名字数组，输出时每个名字都会配着别人的分数。",
+        "交换时能写 `swap(v[i], v[i + 1])` 就别手写三行临时变量，结构体一起换。",
+        "边界先试两个分数相同的学生，看比较函数在相等时返回的是不是 false。",
+        "`sort` 要 `#include <algorithm>`，`greater<int>()` 还要 `#include <functional>`。",
+        "结构体数组按题目上限开，`Student v[100]` 对应 n ≤ 100。",
+        "读不含空格的姓名用 `cin >> v[i].name`，名字里有空格才需要 `getline`。",
+        "输出按行来：`cout << v[i].name << \" \" << v[i].score << endl;`，一行一个人。",
+        "交之前用样例走一遍，看第一名是不是分数最高的那个名字。",
+        "对应关系必须在排序过程中一直绑着，不是排完再修的东西。",
+        "比较函数的参数习惯写成 `const Student&`，不拷贝结构体，也防止手滑改掉原值。"
+      ]
+    },
+    {
+      "slug": "matrix-transpose-axis",
+      "title": "为什么转置不是\"把每一行倒过来\"",
+      "kind": "angle",
+      "hook": "把每一行倒过来，那不是转置。",
+      "storyMd": "**一次画错的转置**\n\n![转置是沿对角线翻，不是左右翻](/img/knowledge/matrix-transpose-axis-fig1.svg)\n\n阿零要转置一个 3×3 的方阵，原矩阵是：\n\n```\n1 2 3\n4 5 6\n7 8 9\n```\n\n他写了个循环，把每一行倒过来，得到：\n\n```\n3 2 1\n6 5 4\n9 8 7\n```\n\n**转折**\n\n老师让他把原矩阵的坐标写出来：1 在 (0,0)，2 在 (0,1)，4 在 (1,0)。\n\n转置后的矩阵里，2 跑到了 (1,0)，4 跑到了 (0,1)。\n\n\"看出来了吗？2 和 4 换了位置。\"\n\n阿零这才发现，转置是**沿着主对角线翻**——对角线上的 1、5、9 一动不动，2 和 4 互换，3 和 7 互换，6 和 8 互换。而他做的那个\"每行倒过来\"，是沿着**竖中线**翻：1 和 3 换了位置，对角线整个散架。\n\n两件事长得像，翻的轴完全不同。\n\n**第二次错**\n\n方阵上，他图省事，直接在原数组里交换：`swap(a[i][j], a[j][i])`。3×3 对了。\n\n然后拿一个 3 行 2 列的矩阵去试，程序崩了。\n\n可 3×2 转置完是 2×3，形状变了，原数组装不下——`a[2][0]` 已经出界。\n\n改成 `b[j][i] = a[i][j]` 才对：原地交换只在**方阵**上成立，一般情况必须开新数组，行列数还要和原来对调。\n\n**他后来记的办法**\n\n判断一个变换，别背名字，取三个点算一下：左上、右上、左下。\n\n转置：右上角去左下角。水平镜像：去左上角。旋转 90°：去右下角。\n\n三个点，三种答案，不会混。\n\n**一句话**\n\n转置不是\"把行倒过来\"，是\"行列互换\"——所有把这两个动作搞混的错误，画一遍坐标就现原形了。",
+      "conceptMd": "",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint main() {\n    const int N = 3, M = 2;              // 原矩阵 3 行 2 列\n    int a[N][M] = {{1, 2}, {3, 4}, {5, 6}};\n    int b[M][N];                          // 转置后 2 行 3 列，形状变了\n\n    for (int i = 0; i < N; i++)\n        for (int j = 0; j < M; j++)\n            b[j][i] = a[i][j];            // 行列互换，两个下标别写反\n\n    for (int i = 0; i < M; i++) {\n        for (int j = 0; j < N; j++) cout << b[i][j] << \" \";\n        cout << endl;\n    }\n    return 0;\n}",
+      "pitfalls": [
+        "把转置写成\"每行倒序\"，那是对竖中线的镜像，主对角线会被打乱",
+        "对非方阵原地交换 `swap(a[i][j], a[j][i])`，转置后形状变了，必然越界",
+        "写成 `b[i][j] = a[i][j]`（忘了换下标），那只是复制，输出和原矩阵一模一样"
+      ],
+      "estimatedMinutes": 4,
+      "relatedLevelSlugs": [
+        "matrix-transpose"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜输出一个矩阵的转置**\n\n读入一个 n 行 m 列的矩阵，输出它的转置：转置后是 m 行 n 列，第 i 行第 j 列的数等于原矩阵第 j 行第 i 列。\n\n**输入**：第一行两个整数 n、m（1 ≤ n, m ≤ 100）。接下来 n 行，每行 m 个整数，用空格隔开（绝对值不超过 10⁹）。\n**输出**：共 m 行，每行 n 个整数，用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n3 2\n1 2\n3 4\n5 6\n```\n\n**样例输出**\n```text\n1 3 5\n2 4 6\n```\n\n**问**：写出这个程序。",
+          "a": "转置是行列互换，所以打印时外层走原来的列、内层走原来的行：第 j 行第 i 个位置放 `a[i][j]`。样例里原矩阵第 0 列是 1、3、5，它就成了转置后的第 0 行。行末空格用 `if (i) cout << \" \";` 控制。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    int a[100][100];\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++) cin >> a[i][j];\n\n    for (int j = 0; j < m; j++) {          // 外层走列，它变成转置后的行\n        for (int i = 0; i < n; i++) {\n            if (i) cout << \" \";\n            cout << a[i][j];               // 两个下标互换\n        }\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n坑：外层还按 `n` 行、内层还按 `m` 列去打印，3×2 的矩阵会打出 3 行 2 列，形状根本没变。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜3 行 2 列的矩阵能原地转置吗**\n\n下面这段程序对 3 行 2 列的矩阵做原地转置：每个位置都和 `a[j][i]` 交换一次。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    const int N = 3, M = 2;\n    int a[N][M] = {{1, 2}, {3, 4}, {5, 6}};\n    for (int i = 0; i < N; i++)\n        for (int j = 0; j < M; j++)\n            swap(a[i][j], a[j][i]);\n    for (int i = 0; i < N; i++) {\n        for (int j = 0; j < M; j++) cout << a[i][j] << \" \";\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n**输入**：没有输入，矩阵写死在代码里。\n**输出**：共 3 行，每行 2 个整数。\n\n**问**：这段程序会发生什么？哪一次下标访问出了界？非方阵转置该怎么写？",
+          "a": "i = 2、j = 0 时要访问 `a[0][2]`，可数组每行只有 M = 2 列，下标 2 已经出界；i = 2、j = 1 时的 `a[1][2]` 同样出界。读到的都是数组外面的内存，输出是垃圾值，严重时直接崩。原因是 3×2 转置后是 2×3，形状变了，原数组装不下。正确做法是另开一个 `b[M][N]`，写 `b[j][i] = a[i][j]`。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    const int N = 3, M = 2;              // 原矩阵 3 行 2 列\n    int a[N][M] = {{1, 2}, {3, 4}, {5, 6}};\n    int b[M][N];                          // 转置后 2 行 3 列，形状对调\n\n    for (int i = 0; i < N; i++)\n        for (int j = 0; j < M; j++)\n            b[j][i] = a[i][j];            // 行列互换\n\n    for (int i = 0; i < M; i++) {\n        for (int j = 0; j < N; j++) {\n            if (j) cout << \" \";\n            cout << b[i][j];\n        }\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n坑：方阵上原地交换是对的，所以只测方阵就永远发现不了；拿一个非方阵试一次是必须的。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜下标忘了互换，输出和输入一样**\n\n下面这段程序读入一个 n 行 m 列的矩阵，想输出它的转置。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    int a[100][100], b[100][100];\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++) cin >> a[i][j];\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++)\n            b[i][j] = a[i][j];\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++) {\n            if (j) cout << \" \";\n            cout << b[i][j];\n        }\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 `3 2`，接下来三行分别是 `1 2`、`3 4`、`5 6`。\n**输出**：共 3 行，每行 2 个整数。\n\n**问**：它输出什么？错在哪一行、怎么改才是真正的转置？",
+          "a": "它原样输出 `1 2`、`3 4`、`5 6`，和输入一模一样。`b[i][j] = a[i][j]` 只是复制，两个下标没有互换。转置要写 `b[j][i] = a[i][j]`；同时输出循环的外层要按 m 行、内层按 n 列，形状才跟着变过来。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    int a[100][100], b[100][100];\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++) cin >> a[i][j];\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++)\n            b[j][i] = a[i][j];            // 只有这一行的两个下标对调\n    for (int i = 0; i < m; i++) {         // 转置后是 m 行 n 列\n        for (int j = 0; j < n; j++) {\n            if (j) cout << \" \";\n            cout << b[i][j];\n        }\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n坑：方阵上忘了换下标，输出看起来「像那么回事」，因为复制出来的矩阵和原矩阵一样整齐。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜把每一行左右倒过来**\n\n读入一个 n 行 m 列的矩阵，把每一行左右倒过来（水平镜像）后输出，注意这不是转置。\n\n**输入**：第一行两个整数 n、m（1 ≤ n, m ≤ 100）。接下来 n 行，每行 m 个整数，用空格隔开。\n**输出**：共 n 行，每行 m 个整数，用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n2 3\n1 2 3\n4 5 6\n```\n\n**样例输出**\n```text\n3 2 1\n6 5 4\n```\n\n**问**：写出这个程序。",
+          "a": "水平镜像是「行不动、列从右往左」，所以外层还是 `i` 从 0 到 n - 1，内层改成 `j` 从 m - 1 递减到 0。转置和它的区别就在这：转置是行列互换（右上角去左下角），镜像是同一行里左右翻（右上角去左上角）。取三个点各算一次落点就不会混。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    int a[100][100];\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++) cin >> a[i][j];\n\n    for (int i = 0; i < n; i++) {              // 行不动\n        for (int j = m - 1; j >= 0; j--) {     // 列从右往左\n            if (j != m - 1) cout << \" \";\n            cout << a[i][j];\n        }\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n坑：把这个当成转置交上去，形状对（还是 n 行 m 列），但内容全错，样例不仔细看根本发现不了。"
+        }
+      ],
+      "notes": [
+        "要转置，就写 `b[j][i] = a[i][j]`，两个下标必须互换。",
+        "转置后形状变了：新矩阵是 m 行 n 列，新数组按 `b[M][N]` 开。",
+        "原地交换 `swap(a[i][j], a[j][i])` 只在方阵上成立，非方阵必然越界。",
+        "「把每一行倒过来」是水平镜像，沿竖中线翻，主对角线会被打乱。",
+        "转置是沿主对角线翻：右上角的数跑到左下角，对角线上的数不动。",
+        "判断一个变换对不对，取左上、右上、左下三个点各算一次落点。",
+        "忘了换下标写成 `b[i][j] = a[i][j]` 只是复制，输出和输入一模一样。",
+        "输出转置时外层循环走 `m` 行、内层走 `n` 列，别还按原来的行列数打印。",
+        "每行末尾别多打空格：先判 `if (j) cout << \" \";` 再输出这个数。",
+        "水平镜像就写 `for (int j = m - 1; j >= 0; j--) cout << a[i][j];`，行下标不变。",
+        "边界先试 1 行 1 列：转置后还是它自己，循环一次就完。",
+        "边界再试 1 行 3 列：转置后是 3 行 1 列，形状对不上就说明行列数写反了。",
+        "数组按题目上限开 `int a[100][100]`，别按 n、m 的实际值去开变长数组。",
+        "交之前用 3×2 的矩阵走一遍，看输出是不是 2 行 3 列。",
+        "旋转 90° 和转置也不是一回事：旋转 90° 后右上角去右下角。",
+        "行列数从输入读进来就分别存成 `n` 和 `m`，别混用同一个变量。"
+      ]
+    },
+    {
+      "slug": "math-func-float-eq",
+      "title": "浮点数比较为什么不能用 ==",
+      "kind": "angle",
+      "hook": "根号二乘根号二，为什么不等于二？",
+      "storyMd": "**根号二乘根号二**\n\n![判等不用 ==，用误差带](/img/knowledge/math-func-float-eq-fig1.svg)\n\n阿零写了个小程序验证勾股定理。他让程序算 `sqrt(2.0) * sqrt(2.0)`，然后跟 2 比。\n\n屏幕上打出两个字：不等。\n\n他改成输出具体数值，还特意 `setprecision(17)`：\n\n```\n2.0000000000000004\n```\n\n他用计算器算了一遍，计算器说等于 2。\n\n**转折**\n\n老师问他：\"计算器显示几位？\"\n\n\"十位。\"\n\n\"那第十一位它给你看了吗？\"\n\n阿零明白了。计算器不是算得准，是**没给他看**。程序把 17 位全打出来了，于是那个藏在最后面的 4 露了出来。\n\n`sqrt(2)` 存的是 1.4142135623730951，这是离根号二最近的那个能存下的数。它平方之后，误差被放大了一点点，落在最后一位上。\n\n不是这次算错了，是**每一次浮点运算都可能带进来一个极小的误差**，而 `==` 要求的是完全相等。\n\n**于是不能再用等号**\n\n他改成看差值的绝对值：`fabs(x * x - 2.0) < 1e-9`。\n\n相差不到十亿分之一就算相等。这一次，程序说了\"等\"。\n\n**但容差不是随便取的**\n\n阿零一开始把容差写成 `1e-16`，比这 4.4e-16 的误差还小，结果还是不等——他等于又要求了一次完全相等。\n\n后来他发现，比较十亿量级的数时，用 `1e-9` 的绝对容差，等于要求精确到小数点后第十八位，根本做不到。那种情况要看**相对误差**：差值除以规模。\n\n**一句话**\n\n浮点数不是\"不准的数\"，是\"带着一位不确定数字的数\"；跟它打交道，问的从来不是\"相不相等\"，是\"差得够不够小\"。",
+      "conceptMd": "",
+      "codeSample": "#include <iostream>\n#include <cmath>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n    double x = sqrt(2.0);\n    cout << setprecision(17);\n    cout << \"sqrt(2)   = \" << x << endl;\n    cout << \"sqrt(2)^2 = \" << x * x << endl;\n    cout << \"x*x == 2  ? \" << (x * x == 2.0 ? \"true\" : \"false\") << endl;   // false\n\n    // 正确姿势：差值的绝对值小于一个很小的容差\n    const double EPS = 1e-9;\n    cout << \"fabs(x*x-2) < EPS ? \"\n         << (fabs(x * x - 2.0) < EPS ? \"true\" : \"false\") << endl;        // true\n    return 0;\n}",
+      "pitfalls": [
+        "直接用 `==` 比较两个浮点数，哪怕它们在数学上相等",
+        "容差取成 `1e-16` 甚至更小，比误差本身还细，等于又要求完全相等",
+        "把 `fabs` 写成 `abs`：`abs` 是整数版本，传 double 会先被截断成整数再取绝对值"
+      ],
+      "estimatedMinutes": 4,
+      "relatedLevelSlugs": [
+        "math-func"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜判断 x 的平方是不是 2**\n\n读入一个实数 x，判断 x * x 是不是等于 2。这里「等于」指差值的绝对值小于 1e-9。\n\n**输入**：一行一个实数 x（|x| ≤ 10⁶）。\n**输出**：一行，等于就输出 `相等`，否则输出 `不相等`。\n\n**样例输入**\n```text\n1.4142135623730951\n```\n\n**样例输出**\n```text\n相等\n```\n\n**问**：写出这个程序。",
+          "a": "先看差值：`fabs(x * x - 2.0)`。`1.4142135623730951` 是 double 能存下的最接近根号二的数，平方之后落在 2.0000000000000004 上，差值约 4.4e-16，远小于 1e-9，所以判「相等」。判断写成差值和容差比，而不是 `==`。\n\n```cpp\n#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    double x;\n    cin >> x;\n    const double EPS = 1e-9;\n    if (fabs(x * x - 2.0) < EPS) cout << \"相等\" << endl;\n    else cout << \"不相等\" << endl;\n    return 0;\n}\n```\n\n坑：把条件写成 `x * x == 2.0`，同一个输入立刻变成「不相等」——不是算错，是 `==` 要求完全相等。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜容差取得比误差还小**\n\n下面这段程序想判断 sqrt(2) 的平方是不是等于 2，容差写的是 1e-16。\n\n```cpp\n#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    double x = sqrt(2.0);\n    const double EPS = 1e-16;\n    if (fabs(x * x - 2.0) < EPS) cout << \"相等\" << endl;\n    else cout << \"不相等\" << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：一行一个字符串。\n\n**问**：它输出什么？容差已经小到 1e-16 了，为什么还是不等？容差该取多大？",
+          "a": "它输出 `不相等`。`sqrt(2.0)` 存的是 1.4142135623730951，平方后是 2.0000000000000004，差值约 4.4e-16；容差 1e-16 比这个误差还小，条件不成立。把 17 位打出来就能看见误差有多大。容差要取在「比误差大、比真正的差别小」的位置，1e-9 合适。\n\n```cpp\n#include <iostream>\n#include <cmath>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n    double x = sqrt(2.0);\n    cout << setprecision(17);\n    cout << \"x*x - 2 = \" << x * x - 2.0 << endl;    // 约 4.44e-16\n    const double EPS = 1e-9;\n    cout << (fabs(x * x - 2.0) < EPS ? \"相等\" : \"不相等\") << endl;\n    return 0;\n}\n```\n\n坑：容差不是越小越好；取成 1e-16 等于又要求了一次完全相等，`fabs` 就白写了。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜用 == 判断 sqrt(2) 的平方**\n\n下面这段程序想验证：sqrt(2) 乘 sqrt(2) 是不是等于 2。\n\n```cpp\n#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    double x = sqrt(2.0);\n    if (x * x == 2.0) cout << \"相等\" << endl;\n    else cout << \"不相等\" << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：一行一个字符串。\n\n**问**：它输出什么？错在哪一行、应该怎么改？",
+          "a": "它输出 `不相等`。`sqrt(2.0)` 存的是离根号二最近的那个能存下的数，平方后误差被放大了一点点，落在最后一位上；而 `==` 要求两个 double 完全相等。改成比较差值：`|x * x - 2.0| < 1e-9` 才是在问「差得够不够小」。\n\n```cpp\n#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    double x = sqrt(2.0);\n    const double EPS = 1e-9;\n    if (fabs(x * x - 2.0) < EPS) cout << \"相等\" << endl;\n    else cout << \"不相等\" << endl;\n    return 0;\n}\n```\n\n坑：计算器只显示十位，所以「看起来」是精确的；程序把 17 位全打出来，误差就藏不住了。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜大数之间的相等要看相对误差**\n\n读入两个实数 a 和 b，判断它们是不是「足够接近」。差值小于 1e-9 算相等；两数很大时，差值小于 1e-9 乘以较大者的绝对值也算相等。\n\n**输入**：一行两个实数 a、b，用空格隔开（|a|、|b| ≤ 10¹²）。\n**输出**：一行，够接近就输出 `相等`，否则输出 `不相等`。\n\n**样例输入**\n```text\n1000000000.1 1000000000.2\n```\n\n**样例输出**\n```text\n相等\n```\n\n**问**：写出这个程序。",
+          "a": "绝对容差 1e-9 对十亿量级的数等于要求精确到小数点后第十八位，做不到。所以再补一条：拿差值和「1e-9 乘以两数绝对值的较大者」比。样例里差值约 0.1，规模约 10⁹，1e-9 乘规模约 1，0.1 < 1，判「相等」。两条里有一条成立就算够接近。\n\n```cpp\n#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    double a, b;\n    cin >> a >> b;\n    const double EPS = 1e-9;\n    double diff = fabs(a - b);\n    double scale = fabs(a) > fabs(b) ? fabs(a) : fabs(b);   // 取较大者的规模\n    if (diff < EPS || diff < EPS * scale) cout << \"相等\" << endl;\n    else cout << \"不相等\" << endl;\n    return 0;\n}\n```\n\n坑：两数都很小（接近 0）时相对误差的阈值也接近 0，这时反而要靠绝对容差那一支兜底。"
+        }
+      ],
+      "notes": [
+        "要比较两个 double 是否相等，就写 `fabs(a - b) < EPS`，不要写 `a == b`。",
+        "`EPS` 写成 `1e-9`，别写成 `1e-16`，后者比 double 自身的误差还细。",
+        "要打印 double 的全部有效位，就写 `cout << setprecision(17)`，默认只给 6 位。",
+        "取绝对值要写 `fabs(...)`，`abs` 是整数版本，传 double 会先被截成整数。",
+        "`sqrt(2.0)` 存的是 1.4142135623730951，不是数学上的根号二。",
+        "每一次浮点运算都可能带进一个极小的误差，而 `==` 要求的是完全相等。",
+        "边界先试两个完全相同的输入，差值是 0，肯定判「相等」。",
+        "边界再试 `x = 0`：差值等于 2，远大于容差，必须判「不相等」。",
+        "比较十亿量级的数时绝对容差 1e-9 太严，要看相对误差：差值除以规模。",
+        "相对误差写成 `diff < 1e-9 * scale`，`scale` 取两数绝对值的较大者。",
+        "交之前用 `1.4142135623730951` 走一遍，看 `fabs(x*x - 2) < 1e-9` 是不是走「相等」。",
+        "容差大小要和数的规模匹配：小数用 1e-9，大数要乘上规模。",
+        "判断前先把差值算出来存进变量，别在条件里重复写一长串算式。",
+        "`const double EPS = 1e-9;` 写成常量，改容差只改一处。",
+        "计算器只显示十位所以看起来精确，程序打 17 位才把误差露出来。",
+        "浮点数不是「不准的数」，是「带着一位不确定数字的数」，要问的是差得够不够小。"
+      ]
+    }
+  ]
+}

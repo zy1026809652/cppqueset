@@ -1,0 +1,143 @@
+{
+  "slug": "function-prime-b",
+  "parentSlug": "function-prime",
+  "partNo": 2,
+  "title": "函数：找最小的质因数",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n请编写一个函数 `long long minPrimeFactor(long long n)`，返回大于 1 的整数 `n` 的最小质因数。\n\n如果 `n` 本身就是质数，那么它的最小质因数就是它自己。\n\n## 输入格式\n\n一行一个整数 `n`。\n\n## 输出格式\n\n一行一个整数，表示 `n` 的最小质因数。\n\n## 数据范围\n\n`2 <= n <= 10^10`。\n\n## 样例说明\n\n样例 1：`2` 是质数，最小质因数是 `2`。\n\n样例 2：`15 = 3 × 5`，最小质因数是 `3`。\n\n样例 3：`49 = 7 × 7`，最小质因数是 `7`。\n",
+  "inputFormatMd": "一行一个整数 `n`。",
+  "outputFormatMd": "一行一个整数，表示 `n` 的最小质因数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long minPrimeFactor(long long n) {\n    if (n % 2 == 0) return 2;\n    for (long long i = 3; i * i <= n; i += 2) {\n        if (n % i == 0) return i;\n    }\n    return n;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    long long n;\n    cin >> n;\n    cout << minPrimeFactor(n) << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "从 `2` 开始从小到大试除，第一个能整除 `n` 的数一定是质数。"
+    },
+    {
+      "level": 2,
+      "contentMd": "如果一直试到 `i * i > n` 都没有找到因子，说明 `n` 本身是质数，直接返回 `n`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "由于 `n` 可达 `10^10`，必须使用 `long long` 读入和计算 `i * i`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：最小输入 2",
+      "visibility": "sample",
+      "stdin": "2\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：小合数 15",
+      "visibility": "sample",
+      "stdin": "15\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：质数平方 49",
+      "visibility": "sample",
+      "stdin": "49\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：小质数 29",
+      "visibility": "hidden",
+      "stdin": "29\n",
+      "expectedStdout": "29\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：偶数合数 100",
+      "visibility": "hidden",
+      "stdin": "100\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：2 的高次幂",
+      "visibility": "hidden",
+      "stdin": "1048576\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：3 与大质数之积",
+      "visibility": "hidden",
+      "stdin": "99993\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：三因子合数",
+      "visibility": "hidden",
+      "stdin": "1001\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：大质数平方",
+      "visibility": "hidden",
+      "stdin": "9998200081\n",
+      "expectedStdout": "99991\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：中等质数",
+      "visibility": "hidden",
+      "stdin": "1299709\n",
+      "expectedStdout": "1299709\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机奇数乘积",
+      "visibility": "hidden",
+      "stdin": "22283734\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：接近 10^9 质数",
+      "visibility": "hidden",
+      "stdin": "99999989\n",
+      "expectedStdout": "99999989\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：超大双质数积",
+      "visibility": "hidden",
+      "stdin": "9999978709\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：最大范围内质数",
+      "visibility": "hidden",
+      "stdin": "9999999967\n",
+      "expectedStdout": "9999999967\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

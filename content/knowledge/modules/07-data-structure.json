@@ -1,0 +1,439 @@
+{
+  "slug": "data-structure",
+  "orderIndex": 7,
+  "title": "结构的力量",
+  "summary": "栈、队列、并查集：管住顺序与关系",
+  "points": [
+    {
+      "slug": "stack",
+      "orderIndex": 1,
+      "title": "栈：最后进来的先出去",
+      "hook": "最后进来的，最先出去。",
+      "storyMd": "### 一、食堂的餐盘\n\n中午十二点十分，三号窗口前的人已经拐了两个弯。阿零端着不锈钢餐盘，盘里剩了半个狮子头和一堆不肯入味的青菜，跟着人流慢慢往回收处挪。\n\n回收处是一张不锈钢长台，台子上横着一根铁杆。台子后面站着个穿蓝围裙的阿姨，动作快得像流水线上的一只手：接过盘子，手腕一翻，盘子就落进摞子里，然后头也不抬地喊一句\"下一个\"，声音平得像在数数。\n\n阿零注意到那摞盘子。它已经摞了三十多个，高得快赶上他的胸口，边缘对得不算齐，歪出去一点点，像一叠洗过的扑克牌。阿姨每次都是把新盘子往最上面一放，要收走的时候也从最上面拿。整摞盘子从头到尾只动最顶上那一个，底下那三十几个像被谁用胶水粘住了。\n\n他忽然有点好奇：要是有人想抽中间那个呢？\n\n轮到他了。他把盘子递过去，鬼使神差地伸手去够摞子中间——那层他盯了很久的、露出一个尖角的盘子。指尖刚勾住边，整摞盘子\"哗\"地往一边倒，碗筷互相撞出一串脆响，最上面那几个直接滑到台面上转了两圈。\n\n阿姨手一伸，全拦住了，眼皮都没抬：\"从上面拿。底下那个你想拿，得先把上面的都搬走。\"\n\n阿零\"哦\"了一声，脸有点热，快步走了。\n\n走出食堂的时候他还在想那摞盘子：要拿到第三个，必须先挪开上面两个。这不是食堂的规矩，是物理上的没办法——上面那两个正压着它。你手再快也没用，它就在底下，谁也变不出来。\n\n那天下午他还想起几件差不多的事。上学期发新书，一摞书抱进来，老师从最上面一本一本地发，于是摞在最顶上那本，反而最先到人手里；教室后面堆的作业本，老师批完一摞往桌上一放，第二天从最上面拿，于是最早交的那本，要等到最后才被发回来。\n\n这些事他一件都没往\"知识\"上想。食堂的盘子、发书的顺序、作业本的方向——它们太日常了，日常到根本没人会给它起个名字。他甚至觉得，能被写进课本的东西，怎么也得是那种一眼看不出门道的。\n\n![图 1：一摞餐盘，只有一个地方能动——最上面那个](/img/knowledge/stack-fig1.svg?v=3)\n\n### 二、阿零的疑问\n\n真正让他把这两件事连起来的，是周三下午的信息课。\n\n老师在投影上放了一张图：几个方框竖着叠在一起，最上面那个旁边标着 top，底下一行小字写着\"后进先出\"。标题四个大字——栈（stack）。\n\n阿零的第一反应是：高级货。\n\n在他的分类里，数据结构是分层的。数组是基础，谁都会；链表算进阶，得画箭头；栈、队列、树、图，一层比一层玄。凡是名字后面跟着个英文括号的，都被他归进\"厉害但用不上\"那一格。他甚至隐约觉得，栈应该是存在内存某个神秘角落、由操作系统亲自打理的东西，跟食堂里那摞沾着油水的脏盘子八竿子打不着。\n\n然后老师说了第二句话：\"栈就跟你家厨房那摞碗一样，新的放上面，用的时候也从上面拿。\"\n\n阿零愣住了。\n\n他脑子里\"咔\"地一下，把中午那摞盘子搬到了投影上。三十个盘子，只能碰最上面一个，想拿第三个就得先把上面两个挪走——这不就是投影上那张图吗。top 指着最上面那个，push 是往上放一个，pop 是从上面拿走一个，连阿姨那句\"从上面拿\"，翻译过来就是\"只能在栈顶操作\"。\n\n然后他有点失望。\n\n就这么点事？一个数组，加一个变量记住\"现在摞到第几个了\"，不就完了？他在草稿纸边上随手写了两行：一个装盘子的数组，一个叫 top 的下标，push 就是往后放一个、top 加一，pop 就是 top 减一。加起来不超过十行。\n\n下课铃响的时候他还在想：这也配叫数据结构？他同桌正在刷题，他凑过去，用那种刚发现了一个秘密的语气说：\"我觉得栈特别简单，就是一个数组加一个下标。\"\n\n同桌头都没抬，笔尖还在动：\"那你能用它做什么？\"\n\n阿零张了张嘴，没说出来。\n\n他发现自己只知道它长什么样，不知道它能干什么。这两件事在他脑子里一直是同一件，今天第一次裂开了。\n\n他不服气，追着老师问了一句：\"那它到底难在哪儿？\"\n\n老师想了想，说：\"你今晚回去写一个，写完你就知道难在哪儿了。\"\n\n阿零觉得这话等于没说。写个数组加下标，能难到哪儿去。\n\n### 三、第一个坑\n\n晚上他决定认真写一遍。写完了拿去给同桌看，让同桌知道这不只是嘴上说说。\n\n他写了个结构体，装盘子的数组叫 plates，记位置的下标叫 trayTop，初值 -1 表示一个盘子都没有。\n\n```cpp\nstruct PlateStack {\n    int plates[100];\n    int trayTop = -1;             // 最上面那个盘子的位置，-1 就是空\n\n    void push(int plate) {\n        plates[++trayTop] = plate;   // 先把 top 抬一格，再放盘子\n    }\n    int pop() {\n        return plates[trayTop--];    // 拿走最上面那个，别把整摞端走\n    }\n    int peek() {\n        return pop();                // ← 问题出在这里\n    }\n};\n```\n\n然后他在 main 里这么用：\n\n```cpp\nPlateStack s;\nfor (int i = 1; i <= 3; i++) s.push(i);\n\nwhile (s.size() > 0) {\n    cout << \"看一眼：\" << s.peek() << \"\\n\";\n}\n```\n\n他原本期待看到三行 `3`。因为栈顶一直是那个 3，看多少次都该是 3。\n\n实际输出是 `3`、`2`、`1`，然后循环停了。而且如果他在循环里再写一句 `peek()`，出来的就是一串莫名其妙的负数。\n\n他盯着屏幕看了很久，先怀疑数组越界，又怀疑 trayTop 的初值写错了，把 -1 改成 0，全错；改成 1，更错；把 push 里的 `++trayTop` 挪到后面，程序开始稳定地输出 0。\n\n他加了几行调试输出，在 push 和 pop 里各打一句，顺便把 trayTop 也打出来。屏幕立刻变成一长串：\"push 完 top=0\"、\"看一个是 3，top=1\"、\"push 完 top=1\"……他这才看见，每看一次，top 就往上蹦一格。可他还是没往 peek 上想，因为在他眼里 peek 根本不值得看：一行代码，能有什么错。\n\n十一点半，他实在扛不住了，把代码发给同桌。同桌看了不到十秒，回过来一句：\"你 peek 里调 pop，是想看一眼，还是想把它吃掉？\"\n\n阿零把脸凑近屏幕，把那一行看了三遍，才承认自己真的漏了。\n\n他当时的想法其实很自然：反正都是\"取最上面那个\"，pop 都写好了，复用一下怎么了。他没意识到\"看一眼\"和\"拿走\"根本是两件事——pop 会把 trayTop 减一，盘子是真的从摞子里消失了。他每看一眼，整摞盘子就矮一层。\n\n那一刻他有点想笑，又有点想砸键盘。他防了一整晚的数组越界，结果坑在一个他觉得\"这还用写吗\"的地方。\n\n改完他顺手在纸上记了一条：top 可以指\"栈顶那个盘子\"（空的时候是 -1），也可以指\"下一个空位\"（空的时候是 0）。两种约定都对，但一个程序里只能用一种。他今晚之所以改来改去越改越乱，就是因为脑子里两种约定同时在跑。\n\n测试全绿了。他关掉窗口，忽然又空落落的：他写的所有测试，都是往里塞几个数，再倒着拿出来。倒着输出，一个 for 循环也能干。\n\n临睡前他翻出前一天的草稿，上面还写着\"push 就是往后放一个、top 加一，pop 就是 top 减一\"，一行都没写错。错的不是他不懂栈，是他写 peek 的时候手比脑子快。\n\n![图 2：一个数组加一个 top 下标，push 之后 top 往上挪一格](/img/knowledge/stack-fig2.svg?v=3)\n\n### 四、类比不够用了\n\n周末他打游戏，打到一半，被自己的技能卡住了。\n\n那是个动作游戏，每个技能都有前摇、判定、后摇。他按了一下 Q，人物抬手要放火球，火球还没飞出去，他手快又补了一下 E，冰锥。\n\n屏幕上出现了件怪事：冰锥先落地，火球后炸。\n\n他一开始以为是网卡。后来把技能说明翻出来看，才发现这是设计好的：火球抬手的时候，人物处于\"正在做一件事\"的状态，这时候按 E，E 不会顶掉火球，而是插进去，先把 E 整段做完，再回头把火球剩下的后摇补完。所以看起来是后按的那个先结算。\n\n他心里咯噔一下：这不就是栈吗。\n\n后放的技能先结算，先按的火球被压在下面，等冰锥收完才轮到它。顺序一点没差。\n\n但紧接着他发现，食堂那摞盘子解释不了这件事。\n\n盘子是死物。放上去一个，它就在那儿，安安静静，不会\"没做完\"。可技能是\"没做完\"的——火球抬手到一半，它是悬着的，它欠着一个后摇，欠着一次伤害判定。这个东西没法用盘子表示，因为盘子不欠任何东西。\n\n他试着硬套：把火球当一个盘子压在底下，冰锥压在上面，冰锥拿走了，火球还在。这个画面是对的，但它只说了\"顺序是这样\"，没说\"为什么非得这个顺序\"。盘子必须从上面拿，是因为上面那个压着它；技能必须后进先出，是因为前一个还没完，它在等。\n\n一个是物理上压着，一个是逻辑上欠着。\n\n阿零第一次意识到，类比能把你带到门口，但推不开门。他以前一直以为\"想通了类比\"就等于\"懂了\"，今天才发现中间还差一层：盘子那个画面里，没有任何东西在\"等待\"。\n\n那天晚上他故意写了个死递归，让函数自己调自己。程序跑了不到一秒就崩了，黑窗口里刷出一大段英文，最后一行是 `stack overflow`。\n\n他把那段输出往上翻，发现一行一行长得几乎一模一样，只是后面跟的数字不一样。那些函数名他一个都不认识，但他认出了那个形状：一叠，越堆越高，堆到装不下了，就整个塌掉。\n\n跟食堂那摞盘子一个形状。\n\n### 五、换个角度：栈是\"记住从哪来的\"\n\n后来他花了两个晚上，把\"函数调用栈\"这件事想明白了一半。想明白的那一半，让他对栈的看法整个翻了过来。\n\n他以前觉得栈里装的是\"东西\"——盘子、数字、括号。其实栈里装的是\"我停在哪儿\"。\n\n拿函数调用说吧。程序从 main 开始跑，跑到一行调用 f()，它不能跳过去就不管：得记住 f 结束之后从哪一行接着走，还得把 f 要用的局部变量存好。于是它把这一整套\"我在这儿、我欠一个返回\"打包成一小块，压到栈上，然后才跳进 f。f 里又调用 g，同样再压一块。\n\ng 最先跑完。跑完的时候它不用问任何人\"我该回哪儿\"——栈顶那一块就写着答案。弹掉，回到 f；f 跑完，再弹掉，回到 main。\n\n这就是它必须后进先出的原因。不是谁规定的，是因为最后压进去的那一层，才是此刻唯一\"没还完\"的那一层。前面那些全在等它。\n\n他兴冲冲地给同桌讲这套说法，讲到一半卡住了。他说\"栈里存的是函数\"，同桌问了一句：\"那局部变量存哪儿？\"\n\n他答不上来。回去又翻了半小时，才把话说圆：那一小块里既有\"回到哪一行\"，也有\"这一层自己的变量\"，两样东西打包在一起，才算一层。\n\n![图 3：main 调 f、f 调 g，g 先返回，一层一层往下掉](/img/knowledge/stack-fig3.svg?v=3)\n\n同样的形状，他后来又撞见了三次。\n\n一次是递归。他写斐波那契，函数自己调自己，当时觉得这玩意儿肯定要炸，结果跑得好好的。现在他知道为什么了：每进一层递归，栈上就多一格，每格记着\"我这层算到哪儿了、还欠一个加法\"。算到最底下开始往回返，就一层层把欠的还掉，还完才轮到最外面那层收尾。\n\n一次是括号匹配——就是他最早写崩的那个题。栈里压的其实不是括号，是\"我还欠一个右括号\"。读到左括号就记一笔，读到右括号就把最近那笔划掉；划不掉，就是不合法。`([)]` 走到 `)` 的时候，最近那笔欠的是 `]`，对不上，当场判死。\n\n还有一次是他天天在用却没想过的：Ctrl+Z。每改一次就往栈里塞一条\"我刚做了什么\"，按一次撤销就从最上面拿一条出来反着做一遍；所以撤销永远只撤最近那一步，想撤三步以前，得把中间两步也一起撤掉。\n\n撞见这三次之后，他终于把话说清楚了：栈不是\"先进后出\"这句口诀，栈是\"记住从哪来的\"。它把没做完的事按先后压起来，做完一件弹一件，永远知道下一步该回哪儿。\n\n堆盘子是并列的，谁压着谁全看物理。栈里的东西是有因果的，先进去的那个，正在等后进去的那个。\n\n### 六、回到代码\n\n想明白之后他重写了一遍，这回不叫 PlateStack 了，就叫 TrayStack，一摞盘子。\n\n```cpp\nbool empty() const { return trayTop < 0; }        // 空不空，一句话的事\n\nint top() const { return plates[trayTop]; }       // 只看，不拿走\nint pop() { return plates[trayTop--]; }           // 拿走最上面那个\n\n// 用法：\ns.push(1); s.push(2); s.push(3);\ncout << s.top();     // 3，盘子还在摞上\ncout << s.pop();     // 3，这回真拿走了\ncout << s.top();     // 2 —— top 和 pop 就差在这里\n```\n\n跑出来是 `3`、`3`、`2`、`1`。第一行的 3 是看，后面三个是拿。这一回他盯了很久，因为 peek 和 pop 终于是两个函数了。\n\n他没急着高兴，又把同一段逻辑用 `std::stack` 重写了一遍，两边输出对照，一模一样，才敢相信自己的版本没藏着别的毛病。顺手他还试了摞满的情况：连着 push 九次，第九次返回 false，程序没崩。上一晚他根本没写这个判断——往满的摞子上再压一个，压到的就是隔壁家的盘子了。\n\n然后是那个真正让他栽过的题：给一段字符串，判断括号配不配对。这回他不用结构体，就用两个变量，把最要紧的东西摊开。\n\n```cpp\nbool bracketsOk(const string& line) {\n    char waiting[200];        // 压着「我还欠的右括号」\n    int trayTop = -1;\n\n    for (char c : line) {\n        if (c == '(') waiting[++trayTop] = ')';\n        else if (c == '[') waiting[++trayTop] = ']';\n        else if (c == '{') waiting[++trayTop] = '}';\n        else if (c == ')' || c == ']' || c == '}') {\n            if (trayTop < 0) return false;           // 右括号先来，谁欠它？\n            if (waiting[trayTop] != c) return false; // 最近欠的不是它\n            trayTop--;                               // 这一笔还清了\n        }\n    }\n    return trayTop < 0;       // 还有欠着没还的，也不行\n}\n```\n\n（完整能跑的版本放在下面详情页的代码区，那里有 main 和四组测试。）\n\n四行输出，两行合法两行不合法，最后那个 `(()` 是左括号多了。他特意把它留着，因为这就是他最早写崩的那一类：数量看着差不多，结构其实不对。\n\n写的时候他犹豫过：栈里到底该压左括号，还是压\"欠的那个右括号\"？两种都能做，压左括号就在弹出时反过来比一遍。他选了后者，因为这样弹出来不用再翻译——栈顶写着什么，就是现在必须看到的那个字符，对不上直接判死。\n\n他还试过把 `if (trayTop < 0) return false;` 那一行注释掉，然后输入一个 `)`。程序没崩，直接返回了\"合法\"。因为 trayTop 是 -1，`waiting[-1]` 读到的是数组前面那块不知道谁的记忆，里面恰好是个 `)`。这种错比崩溃难受多了：它不吭声，还给你一个看起来挺像样的答案。\n\n![图 4：四个字符依次进出栈，走完栈正好空](/img/knowledge/stack-fig4.svg?v=3)\n\n写完他把窗口摆在那儿看了一会儿，忽然觉得这几十行比\"后进先出\"四个字有分量得多。\n\n因为这几十行背后站着一个具体的动作：一件没做完的事被压住，另一件插进来，后来那件先了结，才轮到前面那个。食堂的盘子、游戏的技能、函数的返回、撤销的每一步，全是同一个动作换了个外壳。\n\n栈其实不难。难的是你得先碰上一件\"没做完、还欠着\"的事，才会想到它。\n\n阿零关掉编辑器，下楼去食堂。路过回收处，那摞盘子还在，比中午高了一倍。阿姨还是只碰最上面那一个。\n\n他这次没伸手。",
+      "conceptMd": "**栈（stack）**：只允许在**一端**插入和删除的线性结构，后进先出（LIFO）。\n\n- 三个操作：`push`（压栈）、`top`（看栈顶）、`pop`（弹栈），都在栈顶进行，O(1)\n- 典型用途：括号匹配、表达式求值、函数调用栈、DFS、撤销\n- **必须判空**：栈空时 `top()` / `pop()` 是未定义行为，通常直接崩溃\n- 与队列相反：栈在同一端进出，队列一端进、另一端出",
+      "codeSample": "#include <iostream>\n#include <string>\n#include <stack>\nusing namespace std;\n\nint main() {\n    string s = \"{[()]}\";        // 可以改成 ([)] 试试\n    stack<char> st;\n    bool ok = true;\n\n    for (int i = 0; i < (int)s.size() && ok; i++) {\n        char c = s[i];\n        if (c == '(' || c == '[' || c == '{') {\n            st.push(c);                     // 左括号压栈\n        } else {\n            if (st.empty()) { ok = false; break; }   // 栈空：没有对应的左括号\n            char t = st.top();\n            st.pop();                       // 最近打开的那个\n            if ((c == ')' && t != '(') ||\n                (c == ']' && t != '[') ||\n                (c == '}' && t != '{')) ok = false;\n        }\n    }\n    if (!st.empty()) ok = false;            // 左括号多出来也不行\n\n    cout << (ok ? \"合法\" : \"不合法\") << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "只用计数器统计左右括号个数，遇到 ([)] 这种交叉的串会误判为合法",
+        "不判栈空就直接取栈顶，碰到以右括号开头的串当场崩溃",
+        "循环结束后忘了检查栈是否为空，(() 这种左括号多的串被判成合法"
+      ],
+      "estimatedMinutes": 15,
+      "relatedLevelSlugs": [
+        "drill-ds-bracket",
+        "drill-ds-dsu",
+        "drill-ds-josephus",
+        "drill-ds-next-greater"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜模拟一个栈的操作序列**\n\n给定 m 条操作，模拟一个栈：`push x` 把 x 压栈，`pop` 弹出栈顶并输出被弹出的数，`top` 只输出栈顶不弹出，`size` 输出当前栈里的元素个数。\n\n**输入**：第一行一个整数 m（1 ≤ m ≤ 10⁵）。接下来 m 行，每行一条操作，格式是 `push x`（x 为整数）、`pop`、`top`、`size` 之一。\n**输出**：每条 pop、top、size 操作输出一行一个整数，按操作出现的顺序输出。\n\n**样例输入**\n```text\n8\npush 3\npush 5\ntop\npop\ntop\npush 9\ntop\nsize\n```\n\n**样例输出**\n```text\n5\n5\n3\n9\n2\n```\n\n**问**：写出这个程序。",
+          "a": "栈只在顶上动：压栈是「先放再抬」，出栈是「先降再取」。把 top 定成「下一个空位」，空栈时它就是 0，判空和取栈顶都只要看这一个数。题目要区分 top 和 pop：前者只读 st[top-1]，后者会真的把 top 减一。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint st[100005], top = 0;          // top 指向「下一个空位」，空栈时 top == 0\n\nvoid push(int x) { st[top++] = x; }\nint pop() { return st[--top]; }\nint getTop() { return st[top - 1]; }\n\nint main() {\n    int m;\n    cin >> m;\n    for (int i = 0; i < m; i++) {\n        string op;\n        cin >> op;\n        if (op == \"push\") { int x; cin >> x; push(x); }\n        else if (op == \"pop\") cout << pop() << endl;\n        else if (op == \"top\") cout << getTop() << endl;\n        else cout << top << endl;              // size\n    }\n    return 0;\n}\n```\n\n坑：`top` 只能有一种约定，写了「指向下一个空位」就别再用 `-1` 表示空，两套混着写，第一次 pop 就少取一格。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜对空栈执行 pop 和 top**\n\n下面这段程序模拟一个栈，输入里故意出现了对空栈的 `pop` 和 `top`。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint st[100005], top = 0;\n\nint main() {\n    int m;\n    cin >> m;\n    for (int i = 0; i < m; i++) {\n        string op;\n        cin >> op;\n        if (op == \"push\") {\n            int x;\n            cin >> x;\n            st[top++] = x;\n        } else if (op == \"pop\" || op == \"top\") {\n            if (top == 0) {\n                cout << \"empty\" << endl;\n            } else if (op == \"pop\") {\n                cout << st[--top] << endl;\n            } else {\n                cout << st[top - 1] << endl;\n            }\n        }\n    }\n    return 0;\n}\n```\n\n**输入**：第一行 m = 5，接下来 5 行依次是 `pop`、`push 7`、`pop`、`pop`、`top`。\n**输出**：每条 pop 或 top 操作输出一行。\n\n**问**：这段程序一共输出几行、每行是什么？它是怎么避免对空栈取下标的？",
+          "a": "空栈时 top == 0，栈顶根本不存在。凡是「取栈顶」「弹栈」的动作，前面都要先问一句 top 是不是 0；为 0 就输出 empty 并跳过，为 0 还去读 st[top-1] 就是 st[-1]。判断语句要写在取下标之前，别指望事后补救。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint st[100005], top = 0;\n\nint main() {\n    int m;\n    cin >> m;\n    for (int i = 0; i < m; i++) {\n        string op;\n        cin >> op;\n        if (op == \"push\") {\n            int x;\n            cin >> x;\n            st[top++] = x;\n        } else if (op == \"pop\" || op == \"top\") {\n            if (top == 0) {                    // 先判空，再去碰栈顶\n                cout << \"empty\" << endl;\n            } else if (op == \"pop\") {\n                cout << st[--top] << endl;     // 拿走，top 减一\n            } else {\n                cout << st[top - 1] << endl;    // 只看，top 不动\n            }\n        }\n    }\n    return 0;\n}\n```\n\n坑：把判空写成 `if (st[top - 1])` 是没用的——它先读了越界的内存，再判真假，读的时候就已经错了。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜peek 顺手把栈顶拿走了**\n\n下面这段栈代码本想让 `peek()` 只看一眼栈顶，然后连续打印三次，期望输出三个 3。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint st[100], top = 0;\n\nvoid push(int x) { st[top++] = x; }\nint pop() { return st[--top]; }\n\nint peek() { return pop(); }\n\nint main() {\n    for (int i = 1; i <= 3; i++) push(i);\n    for (int k = 0; k < 3; k++) cout << peek() << \"\\n\";\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：三行，每行一个整数。\n\n**问**：它实际会输出什么？错在哪一行、应该怎么改？",
+          "a": "先跑一遍就知道：输出是三行 3、2、1，每看一眼栈就矮一层。`peek` 里调了 `pop`，而 pop 会把 top 减一、把盘子真的从栈上拿走——「看一眼」和「拿走」是两件事，不能互相复用。修正的办法是让 peek 只读 `st[top - 1]`，一行都不改 top。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint st[100], top = 0;\n\nvoid push(int x) { st[top++] = x; }\nint pop() { return st[--top]; }\n\nint peek() { return st[top - 1]; }   // 看一眼：只取下标，top 不动\n\nint main() {\n    for (int i = 1; i <= 3; i++) push(i);\n    for (int k = 0; k < 3; k++) cout << peek() << \"\\n\";\n    cout << \"pop 拿走的是 \" << pop() << \"\\n\";\n    return 0;\n}\n```\n\n坑：写 peek 时手比脑子快，看见「取栈顶」就顺手复制 pop 的实现；改完要专门为 top 和 pop 各写一组测试，看连看三次栈是不是一点没变。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜判断括号串是否配平**\n\n给定 T 个括号串，括号有 ()、[]、{} 三种。判断每个串是否配平：每个左括号都要由同类的右括号按正确的嵌套顺序闭合。配平输出 YES，否则输出 NO。\n\n**输入**：第一行一个整数 T（1 ≤ T ≤ 10⁵）。接下来 T 行，每行一个只含这六种括号字符的字符串，长度不超过 10⁵。\n**输出**：T 行，每行 YES 或 NO。\n\n**样例输入**\n```text\n4\n([]{})\n([)]\n(()\n()\n```\n\n**样例输出**\n```text\nYES\nNO\nNO\nYES\n```\n\n**问**：用栈写出这个程序。",
+          "a": "栈里压的不是左括号本身，而是「我欠的那个右括号」：读到 ( 就压 )，读到 [ 就压 ]。这样读到右括号时，栈顶写的就是此刻必须出现的字符，直接比就行。两种放法都对，但压「欠的括号」省掉了弹出来之后再翻译一遍。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int T;\n    cin >> T;\n    while (T--) {\n        string s;\n        cin >> s;\n        char wait[100005];      // 栈里存「我还欠的那个右括号」\n        int top = 0;\n        bool ok = true;\n        for (char c : s) {\n            if (c == '(') wait[top++] = ')';\n            else if (c == '[') wait[top++] = ']';\n            else if (c == '{') wait[top++] = '}';\n            else {\n                if (top == 0 || wait[top - 1] != c) { ok = false; break; }\n                top--;                                  // 还清一笔\n            }\n        }\n        if (top != 0) ok = false;                       // 还有没还的\n        cout << (ok ? \"YES\" : \"NO\") << endl;\n    }\n    return 0;\n}\n```\n\n坑：循环结束必须再查一次 top == 0；`(()` 的括号数量看着差不多，可左括号多了一个，只看「有没有对不上」是查不出来的。"
+        }
+      ],
+      "notes": [
+        "栈只在一头动：压栈写 `st[top++] = x`，出栈写 `st[--top]`，别在中间插。",
+        "`top` 定成「下一个空位」，空栈时 `top == 0`，判空就写这一句。",
+        "也可以让 `top` 指向栈顶、空栈时是 -1，但一个程序里只能用一种。",
+        "只看栈顶不拿走，写 `st[top - 1]`；写成 `st[--top]` 就成了 pop。",
+        "取栈顶、弹栈之前先判 `top > 0`，否则 `st[-1]` 读到的是别人的内存。",
+        "题目要求空栈时输出 empty，就照这个约定写，别让程序崩在中间。",
+        "括号匹配时栈里存「欠的那个右括号」，弹出时不用再翻译一遍。",
+        "读到右括号而栈已空，当场判不合法，直接 break，别继续往下走。",
+        "整个串走完还要查 `top == 0`，左括号多的串全靠这一步抓出来。",
+        "三种括号写三条 if 压栈，最后用 else 处理右括号，别把左括号也吞进去。",
+        "模拟栈的数组开 `n + 5` 格，压满那次刚好够，不要正好开 n 格。",
+        "只想统计括号个数不够用，`([)]` 交叉的串会被误判成合法。",
+        "输出前先问自己：这道题要的是「看一眼」还是「拿走」。",
+        "交之前拿 8 行 push/pop/top/size 那组样例走一遍，看 pop 后 top 是不是小了一格。",
+        "一个栈里到底存字符、存下标、还是存「欠的括号」，选定了就别中途换。",
+        "循环条件写成 `while (!empty())`，少一个感叹号就是死循环。"
+      ]
+    },
+    {
+      "slug": "queue",
+      "orderIndex": 2,
+      "title": "队列：先进来的先出去",
+      "hook": "队列就是食堂里那条队：新来的只能站队尾，打完的从队头走，中间不许插队。",
+      "storyMd": "> **外号：食堂里那条队 · 性格：认死理、先来后到**\n\n阿零端着空盘子站到队尾。前面的人打完一份就走，后面的人各往前挪一步，轮到他时窗口刚好空出来。没人喊口令，队伍自己往前走。\n\n他后来才明白，这道题的全部答案都在这条队里：新来的只能站队尾，打完的只能从队头走，中间谁也不能插。\n\n![queue 的规矩：队尾进、队头出，整条队伍往前挪](/img/knowledge/queue-fig1.svg)\n\n## 先把「队列」翻成人话\n\n队列是一条「只许两头动」的线：一头进，另一头出，中间不开洞。两个名字要记牢——队尾（back）负责进，队头（front）负责出。\n\n生活里到处是队列：食堂打饭、打印机排队、BFS 从起点一层层往外扩，都是同一件事——先到的先处理，后来的排最后。\n\n- **只从队尾进**：`push(x)` 把新元素接到最后一格，前面的人一个都不用挪。\n- **只从队头出**：`pop()` 把队头那个拿走，下一位自动补上队头的位置。\n- **谁先进谁先办**：这叫先进先出（FIFO）。栈刚好相反，最后进来的先出去，方向弄反就全错。\n\n所以队列不是某种容器，是「先来先办事」这条秩序；队头往前走一格，队伍不用搬家。\n\n实现上它只要两个下标：`head` 指队头，`tail` 指队尾后面那格。入队是 `q[tail++] = x`，出队是 `q[head++]`，两个下标只往右走，谁也不回头。\n\n## 例题：报数，数到 3 的出列\n\n> **输入**：n 个人围成一圈，从 1 号开始报数，数到 3 的人出列，下一个人重新从 1 数起。\n> **输出**：出列顺序，以及最后剩下的那个人。\n\n### 思路（先想人话，再想代码）\n\n1. 人怎么做？所有人先站成一队，队头报数；报的不是 3，就离开队头走到队尾，队伍像传送带一样转。\n2. 报的正好是 3，这个人直接走人，不回队尾。转一圈少一个，直到只剩一个人。\n3. 于是只需要两个动作：从队头取一个，或者把它塞回队尾——一个下标都不用算。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint q[200005], head = 0, tail = 0;\nint main() {\n    int n = 6;\n    for (int i = 1; i <= n; i++) q[tail++] = i;      // 全员入队\n    int cnt = 0;\n    while (tail - head > 1) {\n        int x = q[head++];                           // 队头出队\n        if (++cnt == 3) { cout << x << \" \"; cnt = 0; }   // 数到 3 就走人\n        else q[tail++] = x;                          // 没数到，回队尾\n    }\n    cout << \"剩下 \" << q[head];                      // 队里唯一的那个人\n}\n```\n\n*队伍自己转，下标一个都不用算。*\n\n复杂度：每个人最多进队、出队各一次，转圈的总次数不超过 2n，总时间 **O(n)**；数组要留 2n 个格子，空间 **O(n)**。\n\n## 三个翻车现场\n\n**翻车一：拿 vector 当队列。** 每次取完队头就 `erase(v.begin())`，后面所有人往前挪一格。n 是十万时，挪队伍比报数本身慢几十倍。其实队头只是「往前走一格」，用一个 `head` 下标就够，出队是 O(1)，一步不用挪。\n\n**翻车二：空了还取队头。** `front()` / `pop()` 之前必须 `empty()` 判一下，空队列取队头是未定义行为，程序可能崩，也可能读到脏数据。\n\n**翻车三：把队列当栈用。** 队列先进先出、栈后进先出，方向反了 BFS 就变成 DFS，求出来的路不再是最短的。动手前先问自己：要的是「先来先办」，还是「后来的先办」。\n\n## 速查卡\n\n- `queue<int> q;` —— 建一条空队\n- `q.push(x)` —— 从队尾进去\n- `q.front()` —— 看一眼队头，不拿走\n- `q.back()` —— 看一眼队尾，最后进来的那个\n- `q.pop()` —— 队头出去（不返回它）\n- `q.empty()` / `q.size()` —— 判空、问人数\n- 数组模拟：`q[tail++] = x` 进，`x = q[head++]` 出\n- `head == tail` —— 下标追平了，队伍是空的",
+      "conceptMd": "**队列（queue）**：只允许**队尾进、队头出**的线性结构，先进先出（FIFO）。\n\n- 操作：`push` 入队尾、`front` 看队头、`pop` 出队头\n- 数组模拟用 `head` / `tail` 下标，出队只移动 `head`；`erase(begin())` 是 O(n)\n- 用途：BFS、按序处理任务、滑动窗口\n- 空队列取队头是未定义行为，必须先判空\n- 与栈相反：栈后进先出，队列先进先出",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\n// 报数游戏：n 个人围成一圈，数到 k 的人出列（用队列模拟转圈）\nint main() {\n    const int N = 1000005;      // 要开得够大：每个人可能被反复塞回队尾\n    static int q[N];\n    int head = 0, tail = 0;     // 队列里有效元素是 q[head .. tail-1]\n\n    int n = 6, k = 3;\n    for (int i = 1; i <= n; i++) q[tail++] = i;   // 全部入队（队尾插入）\n\n    int cnt = 0;\n    cout << \"出列顺序：\";\n    while (tail - head > 1) {          // 只剩一个人时停止\n        int x = q[head++];             // 队头出队\n        cnt++;\n        if (cnt == k) {                // 数到 k，这个人出列\n            cout << x << \" \";\n            cnt = 0;\n        } else {\n            q[tail++] = x;             // 没数到，回到队尾继续排队\n        }\n    }\n    cout << \"\\n幸存者：\" << q[head] << endl;   // 3 6 4 2 5 出列，幸存 1\n    return 0;\n}",
+      "pitfalls": [
+        "用 vector 当队列，每次 erase(begin()) 把整个数组往前挪，n 大了直接超时",
+        "不判空就取队头，队列空了还继续取，程序崩溃或读到脏数据",
+        "把队列当成先进后出去用（那是栈），BFS 求出来的路径就不再是最短的"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-ds-bracket",
+        "drill-ds-dsu",
+        "drill-ds-josephus",
+        "drill-ds-next-greater"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜n 个人围成一圈报数出列**\n\nn 个人围成一圈，编号 1 到 n。从 1 号开始报数，数到 k 的人出列；出列后下一个人重新从 1 数起。输出出列顺序，以及最后剩下的那个人。\n\n**输入**：一行两个整数 n、k（1 ≤ n, k ≤ 10⁵）。\n**输出**：第一行按出列先后输出出列者的编号，数之间用一个空格隔开，行末没有多余空格（如果没有人出列，这一行不输出）；第二行输出 `剩下 x`，x 是最后留下的人。\n\n**样例输入**\n```text\n6 3\n```\n\n**样例输出**\n```text\n3 6 4 2 5\n剩下 1\n```\n\n**问**：用队列写出这个程序。",
+          "a": "报数不需要算下标，只需要两个动作：队头取一个出来；没数到 k 就把它塞回队尾。整条队伍像传送带一样自己转，出列的人不再回队尾。循环到队伍只剩一个人为止，剩下的那个自然就是答案。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint q[200005], head = 0, tail = 0;      // head 是队头，tail 是队尾后面那格\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 1; i <= n; i++) q[tail++] = i;     // 全员站进队伍\n\n    int cnt = 0;\n    bool first = true;\n    while (tail - head > 1) {                        // 还剩不止一个人\n        int x = q[head++];                           // 队头出队\n        if (++cnt == k) {\n            if (!first) cout << \" \";\n            cout << x;                               // 数到了 k，走人\n            first = false;\n            cnt = 0;\n        } else {\n            q[tail++] = x;                           // 没数到，回队尾\n        }\n    }\n    if (!first) cout << endl;\n    cout << \"剩下 \" << q[head] << endl;\n    return 0;\n}\n```\n\n坑：数组要留 2n 格；每个人在出列前会被反复塞回队尾，按 n 格开一定会写穿。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜只有一个人时的报数**\n\n下面这段报数程序，输入是 n = 1、k = 3：只有一个人，永远数不到 3。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint q[200005], head = 0, tail = 0;\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 1; i <= n; i++) q[tail++] = i;\n\n    int cnt = 0;\n    bool first = true;\n    while (tail - head > 1) {\n        int x = q[head++];\n        if (++cnt == k) {\n            if (!first) cout << \" \";\n            cout << x;\n            first = false;\n            cnt = 0;\n        } else {\n            q[tail++] = x;\n        }\n    }\n    if (!first) cout << endl;\n    cout << \"剩下 \" << q[head] << endl;\n    return 0;\n}\n```\n\n**输入**：一行两个整数 `1 3`。\n**输出**：按程序实际输出。\n\n**问**：这段程序一共输出几行、每行是什么？会不会多出一个空行或多余空格？",
+          "a": "n = 1 时 while 一次都不进，队里那个人就是答案。出列顺序那一行有可能是空的，所以要用 first 记号：一个都没出列就不打这一行，也不打它的换行。顺着这个思路想，n = 2、k = 1 会输出 `1` 再加一行「剩下 2」，也不会多出空格。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint q[200005], head = 0, tail = 0;\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 1; i <= n; i++) q[tail++] = i;\n\n    int cnt = 0;\n    bool first = true;\n    while (tail - head > 1) {\n        int x = q[head++];\n        if (++cnt == k) {\n            if (!first) cout << \" \";\n            cout << x;\n            first = false;\n            cnt = 0;\n        } else {\n            q[tail++] = x;\n        }\n    }\n    if (!first) cout << endl;        // 一个人都没出列时不要先打空行\n    cout << \"剩下 \" << q[head] << endl;\n    return 0;\n}\n```\n\n坑：把 `cout << endl;` 无条件写在外面，n = 1 时会先吐一个空行，样例比对直接判错。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜队列的循环条件多了一个等号**\n\n下面这段代码把 1、2、3、4 依次入队再全部出队，作者以为会打印 `1 2 3 4`。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint q[10], head = 0, tail = 0;\n\nint main() {\n    for (int i = 1; i <= 4; i++) q[tail++] = i;\n    while (head <= tail) cout << q[head++] << \" \";\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：一行，数字之间用一个空格隔开。\n\n**问**：它实际会多打出什么？循环条件错在哪、应该怎么改？",
+          "a": "head 和 tail 是「队头」和「队尾后面那格」：入队是 q[tail++] = x，出队是 x = q[head++]。所以队列里元素个数是 tail - head，队伍空的那一刻 head 正好等于 tail。循环条件写成 head <= tail，等于空队列时还会再取一格 q[4]，那是数组里没写过的 0。正确的条件是 head < tail。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint q[10], head = 0, tail = 0;\n\nint main() {\n    for (int i = 1; i <= 4; i++) q[tail++] = i;\n    while (head < tail) {                  // head 追平 tail 就是空了\n        cout << q[head++];\n        if (head < tail) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：`head <= tail` 和 `head < tail` 只差一个等号，多出来的那一次取的是一个从来没入过队的格子。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜单窗口叫号**\n\n模拟一个排队窗口。`arrive x` 表示编号 x 的人来排队，`serve` 表示叫队头的人去窗口；队伍里没人时输出 `idle`。\n\n**输入**：第一行一个整数 m（1 ≤ m ≤ 10⁵）。接下来 m 行，每行是 `arrive x`（x 为整数编号）或 `serve`。\n**输出**：每条 serve 操作输出一行：被叫到的人的编号，队伍空时输出 `idle`。\n\n**样例输入**\n```text\n7\narrive 3\narrive 8\nserve\narrive 5\nserve\nserve\nserve\n```\n\n**样例输出**\n```text\n3\n8\n5\nidle\n```\n\n**问**：用队列写出这个程序。",
+          "a": "这就是一条真实的队列：来的人只能接在队尾，叫号只能从队头取，中间不许插队。两次叫号之间来了新人，他必须排在还在等的人后面，所以「先来先办」这条秩序由 head/tail 自然保证，不需要额外排序。队头撞上队尾说明队里没人，输出 idle 即可。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint q[100005], head = 0, tail = 0;\n\nint main() {\n    int m;\n    cin >> m;\n    for (int i = 0; i < m; i++) {\n        string op;\n        cin >> op;\n        if (op == \"arrive\") {\n            int id;\n            cin >> id;\n            q[tail++] = id;              // 新来的站队尾\n        } else {\n            if (head == tail) cout << \"idle\" << endl;   // 没人可叫\n            else cout << q[head++] << endl;             // 从队头走\n        }\n    }\n    return 0;\n}\n```\n\n坑：叫号前忘了判 `head == tail`，空队列上取 q[head] 会拿到上一次出队留下的旧编号。"
+        }
+      ],
+      "notes": [
+        "数组模拟队列：`q[tail++] = x` 进，`x = q[head++]` 出，两个下标只往右走。",
+        "判空写 `head == tail`；循环条件是 `head < tail`，多一个等号就多取一格。",
+        "队列数组开 `2n + 5` 格，报数题里每个人会重新入队好几次。",
+        "报数题里「没数到」要把人塞回队尾，写 `q[tail++] = x`，不是丢掉。",
+        "计数清零 `cnt = 0` 写在出列那一支里，别放到循环末尾。",
+        "只剩一个人时循环条件写 `tail - head > 1`，写 `>= 1` 会把最后的人也报出去。",
+        "输出用 first 记号控空格，最后一个数后面不要多打空格。",
+        "一个都没出列时不要先打换行，否则 n = 1 会多一行空行。",
+        "「先来先办」用队列，「后来的先办」才是栈，方向反了结果全错。",
+        "出队前先判空，空队列取队头是未定义行为，可能崩也可能拿到脏数据。",
+        "别用 vector 的 `erase(begin())` 当出队，那是每次 O(n) 的整体搬家。",
+        "head 和 tail 初值都写 0，别一个写 -1 一个写 0，追平条件就对不上了。",
+        "队列里存编号还是存值先定死，叫号题存编号更好查、更好打印。",
+        "十万人级的队列数组开在全局，放 main 里会爆栈。",
+        "交之前用 n = 1 那组走一遍，确认没有多出来的空行和空格。",
+        "模拟题把「进」「出」各自的触发条件写成两行 if，别挤在一个表达式里。"
+      ]
+    },
+    {
+      "slug": "dsu",
+      "orderIndex": 3,
+      "title": "并查集：找朋友的朋友",
+      "hook": "并查集就是朋友圈：朋友的朋友也算一伙，两个圈子各找一个老大，一根认一根就并成了一家。",
+      "storyMd": "> **外号：朋友圈 · 性格：只认老大、不问出身**\n\n班里不断有人宣布「我和他是朋友」，朋友的朋友也算一伙。老师问：到现在为止，一共几伙人？\n\n阿零的做法是给每个人记一个「圈子编号」，一合并就把整个圈子的人编号全改一遍。十个人的时候很快，十万人时跑了二十秒。\n\n老师只说了一句：你不用知道谁属于哪个圈，你只要知道每个人的老大是谁。\n\n![dsu 的合并：两个圈子各找一个根，一根认另一根，就成了一个圈](/img/knowledge/dsu-fig1.svg)\n\n## 先把「并查集」翻成人话\n\n并查集管的是「谁和谁是一伙」，它只做两件事：把两伙并成一伙、问两个人是不是一伙。\n\n- **一人一个老大**：`father[x]` 记 x 的直接上级，也就是「我归谁管」。\n- **找根**：顺着上级一路往上问，问到「自己就是自己的老大」的那个人，他就是这个圈子的根。\n- **合并只改一根线**：让 a 的根改认 b 的根当老大，两伙立刻变成一伙，其他人一个都不用动。\n\n初始化时务必让 `father[i] = i`：每个人先自立门户，否则所有人一出生就连在一起了。\n\n两个操作的代价不一样：合并只是改一个指针，很便宜；查询要顺着链子往上爬，所以优化全落在查询上——路径压缩就是为它准备的。\n\n## 例题：最后还剩几伙人\n\n> **输入**：n 个人、m 条消息，每条消息是「a 和 b 是朋友」。\n> **输出**：全部消息处理完，一共有几个朋友圈。\n\n### 思路（先想人话，再想代码）\n\n1. 人怎么做？先让每个人自己一伙；每听说一对朋友，就看两人是不是已经同伙。\n2. 不同伙就并成一伙——只让一边的根认另一边的根，别去改全班的编号。\n3. 最后数一遍「自己就是自己老大」的人有几个，就是几伙。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint father[100005];\nint findRoot(int x) {\n    if (father[x] == x) return x;              // 自己管自己，是根\n    return father[x] = findRoot(father[x]);    // 路径压缩：顺手挂到根上\n}\nint main() {\n    int n = 5, m = 3;\n    for (int i = 1; i <= n; i++) father[i] = i;     // 各自自立门户\n    int e[3][2] = {{1, 2}, {3, 4}, {2, 3}};\n    for (int i = 0; i < m; i++) {\n        int ra = findRoot(e[i][0]), rb = findRoot(e[i][1]);\n        if (ra != rb) father[ra] = rb;         // 一根认另一根，合并完成\n    }\n    int groups = 0;\n    for (int i = 1; i <= n; i++) if (father[i] == i) groups++;\n    cout << groups << endl;                    // 2\n}\n```\n\n*合并动的是一根线，不是一整个班。*\n\n复杂度：路径压缩后 `find` 均摊接近 O(1)，m 次操作总共 **O((n+m)·α(n))**，当成 O(n+m) 看就行；只有刻意造出一条长链时，才会慢到这个上界。\n\n## 三个翻车现场\n\n**翻车一：father 全初始化成 0。** 所有人的根都成了 0，问谁都说「是一伙的」。并查集的起点必须是每个人管自己。\n\n**翻车二：合并写成 `father[a] = b`。** 这会让 a 直接挂到 b 身上，可 b 未必是根，两个根的关系就此写坏，后面 find 会走进死胡同。正确写法是 `father[find(a)] = find(b)`。\n\n**翻车三：不做路径压缩。** 1 认 2、2 认 3、3 认 4……链子越接越长，每次查询都要爬 O(n) 层，数据一大直接超时。压不压缩，代码只差一行，代价差一个量级。\n\n## 速查卡\n\n- `father[i] = i` —— 初始化，一人一伙\n- `find(x)` —— 顺着上级找到根\n- `father[x] = find(father[x])` —— 路径压缩，查一次就挂到根上\n- 压缩写在 find 里最省事：`return father[x] = find(father[x]);`\n- `father[find(a)] = find(b)` —— 合并两伙（只改一个根）\n- `find(a) == find(b)` —— 问是不是一伙\n- 数根：`father[i] == i` 的有几个，就有几伙",
+      "conceptMd": "**并查集（DSU）**：维护不相交集合，支持「合并」与「查询是否同集合」。\n\n- `father[x]` 指向父结点；`father[x] == x` 表示 x 是根\n- `find(x)` 沿父亲链找根；合并即 `father[find(a)] = find(b)`\n- **路径压缩**：`father[x] = find(father[x])`，均摊接近 O(1)\n- 初始化 `father[i] = i`，全设 0 会让所有人同根",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nint father[MAXN];\n\n// 找根：自己就是自己的老大，那它就是根；否则顺着父亲一路往上找\nint findRoot(int x) {\n    if (father[x] == x) return x;\n    return father[x] = findRoot(father[x]);   // 路径压缩：把路上的点直接挂到根上\n}\n\nvoid unite(int a, int b) {\n    int ra = findRoot(a), rb = findRoot(b);\n    if (ra != rb) father[ra] = rb;            // 只改一个指针：a 的根认 b 的根当老大\n}\n\nint main() {\n    int n = 5;\n    for (int i = 1; i <= n; i++) father[i] = i;   // 初始：每个人自己是自己的老大\n\n    unite(1, 2);\n    unite(3, 4);\n    unite(2, 3);                                  // 1-2-3-4 连成一组\n\n    cout << (findRoot(1) == findRoot(4) ? \"YES\" : \"NO\") << endl;   // YES\n    cout << (findRoot(1) == findRoot(5) ? \"YES\" : \"NO\") << endl;   // NO\n    return 0;\n}",
+      "pitfalls": [
+        "father 全部初始化为 0，所有人的根都是 0，问谁都说在同一个圈子",
+        "合并写成 father[a] = b 而不是 father[find(a)] = find(b)，把两个根的关系写坏",
+        "不做路径压缩，合并成一条长链后每次查询都要爬 O(n) 层，大数据超时"
+      ],
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": [
+        "drill-ds-bracket",
+        "drill-ds-dsu",
+        "drill-ds-josephus",
+        "drill-ds-next-greater"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜朋友的朋友算一伙**\n\nn 个人、m 条消息，每条消息说「a 和 b 是朋友」，朋友的朋友也算同一伙。输出最后一共有几伙人。\n\n**输入**：第一行两个整数 n、m（1 ≤ n, m ≤ 10⁵）。接下来 m 行，每行两个整数 a、b（1 ≤ a, b ≤ n）。\n**输出**：一行一个整数，表示最后一共有几伙。\n\n**样例输入**\n```text\n5 3\n1 2\n3 4\n2 3\n```\n\n**样例输出**\n```text\n2\n```\n\n**问**：用并查集写出这个程序。",
+          "a": "每人先自成一家：father[i] = i。听说 a 和 b 是朋友，就分别找到两人的根，若两个根不同，让一个根认另一个根当老大，两伙立刻合成一伙，其他人一个都不用动。最后数「father[i] == i」的有几个，就是还剩几伙。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint father[100005];\n\nint findRoot(int x) {\n    if (father[x] == x) return x;                 // 自己管自己，就是根\n    return father[x] = findRoot(father[x]);       // 路径压缩：顺手挂到根上\n}\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++) father[i] = i;    // 一人一伙\n\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;\n        int ra = findRoot(a), rb = findRoot(b);\n        if (ra != rb) father[ra] = rb;             // 一根认另一根\n    }\n\n    int groups = 0;\n    for (int i = 1; i <= n; i++)\n        if (father[i] == i) groups++;               // 自己还是自己老大的，就是一伙的头\n    cout << groups << endl;\n    return 0;\n}\n```\n\n坑：合并写 `father[a] = b` 会绕过错根这一步，把 b 底下的整条链挂错地方，后面 find 就走进死胡同。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜自己跟自己做朋友、消息重复**\n\n下面这段并查集程序读入的消息里，既有「a 和 a 是朋友」，也有同一对朋友重复出现的情况。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint father[100005];\n\nint findRoot(int x) {\n    if (father[x] == x) return x;\n    return father[x] = findRoot(father[x]);\n}\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++) father[i] = i;\n\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;\n        int ra = findRoot(a), rb = findRoot(b);\n        if (ra != rb) father[ra] = rb;\n    }\n\n    int groups = 0;\n    for (int i = 1; i <= n; i++) if (father[i] == i) groups++;\n    cout << groups << endl;\n    return 0;\n}\n```\n\n**输入**：第一行 `4 4`，接下来 4 行依次是 `1 1`、`2 3`、`3 2`、`1 2`。\n**输出**：一行一个整数。\n\n**问**：这段程序输出几？自环和重复的消息有没有把伙数算错？",
+          "a": "1 1 这种消息找到的两个根本来就相同，`if (ra != rb)` 直接跳过它，一个人也不会被多算一伙。2 3 和 3 2 是同一对朋友，第二次合并时两个根已经一样，同样跳过。所以处理自环和重复边不需要额外写判断，只要合并前比一次根。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint father[100005];\n\nint findRoot(int x) {\n    if (father[x] == x) return x;\n    return father[x] = findRoot(father[x]);\n}\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++) father[i] = i;\n\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;\n        int ra = findRoot(a), rb = findRoot(b);\n        if (ra != rb) father[ra] = rb;      // a == b 或重复的边，这里自动跳过\n    }\n\n    int groups = 0;\n    for (int i = 1; i <= n; i++) if (father[i] == i) groups++;\n    cout << groups << endl;\n    return 0;\n}\n```\n\n坑：合并时不比根、直接 `father[a] = b`，自环那一条会把 a 自己挂到外面，最后数根就少数一伙。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜并查集的初始化和合并都写错了**\n\n下面这段代码用 2 条消息把 1-2、3-4 连起来，作者预期最后有 2 伙，实际输出是 0。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint father[100];\n\nint findRoot(int x) {\n    if (father[x] == x) return x;\n    return father[x] = findRoot(father[x]);\n}\n\nint main() {\n    int n = 4, m = 2;\n    for (int i = 1; i <= n; i++) father[i] = 0;\n    int e[2][2] = {{1, 2}, {3, 4}};\n    for (int i = 0; i < m; i++) father[e[i][0]] = e[i][1];\n\n    int groups = 0;\n    for (int i = 1; i <= n; i++) if (father[i] == i) groups++;\n    cout << groups << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了（n = 4、m = 2，边是 1-2 和 3-4）。\n**输出**：一行一个整数。\n\n**问**：两个问题分别出在哪两行？各应该怎么改？",
+          "a": "第一个问题是初始化：father 全写成 0，所有人的根都变成了 0，问谁都说「跟 0 是一伙的」，可 0 号人根本不存在。第二个问题是合并：直接写 father[a] = b，b 未必是根，两个根的关系就此写坏。两处一起改才能让答案变回 2：每人 father[i] = i，合并只动 `father[findRoot(a)] = findRoot(b)`。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint father[100];\n\nint findRoot(int x) {\n    if (father[x] == x) return x;\n    return father[x] = findRoot(father[x]);\n}\n\nint main() {\n    int n = 4, m = 2;\n    for (int i = 1; i <= n; i++) father[i] = i;            // 每人先自立门户\n    int e[2][2] = {{1, 2}, {3, 4}};\n    for (int i = 0; i < m; i++) {\n        int ra = findRoot(e[i][0]), rb = findRoot(e[i][1]);\n        if (ra != rb) father[ra] = rb;                     // 只改两个根的关系\n    }\n\n    int groups = 0;\n    for (int i = 1; i <= n; i++) if (father[i] == i) groups++;\n    cout << groups << endl;\n    return 0;\n}\n```\n\n坑：初始化写 0 的程序在小数据上常常「看起来能跑」，因为大家恰好都连到同一个不存在的 0 号点上。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜回答「这两人是不是一伙」**\n\n先读 n 个人和 m 条朋友消息，再读 q 个询问，每个询问给 a、b，问这两人现在是不是同一伙。\n\n**输入**：第一行三个整数 n、m、q（1 ≤ n, m, q ≤ 10⁵）。接下来 m 行，每行两个整数 a、b，表示 a 和 b 是朋友；再接下来 q 行，每行两个整数 a、b，表示一个询问。\n**输出**：q 行，每行 yes 或 no。\n\n**样例输入**\n```text\n5 3 3\n1 2\n3 4\n2 3\n1 4\n1 5\n2 3\n```\n\n**样例输出**\n```text\nyes\nno\nyes\n```\n\n**问**：用并查集写出这个程序。",
+          "a": "把所有消息合并完，再回答询问。判断同伙不要比 father[a] 和 father[b]，它们是「直接上级」，两个同伙的人上级可能不同；要比的是各自的根：findRoot(a) == findRoot(b)。合并阶段一次也没改过的点，根还是它自己，查询照样正确。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint father[100005];\n\nint findRoot(int x) {\n    if (father[x] == x) return x;\n    return father[x] = findRoot(father[x]);\n}\n\nint main() {\n    int n, m, q;\n    cin >> n >> m >> q;\n    for (int i = 1; i <= n; i++) father[i] = i;\n\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;\n        int ra = findRoot(a), rb = findRoot(b);\n        if (ra != rb) father[ra] = rb;\n    }\n\n    for (int i = 0; i < q; i++) {\n        int a, b;\n        cin >> a >> b;\n        cout << (findRoot(a) == findRoot(b) ? \"yes\" : \"no\") << endl;\n    }\n    return 0;\n}\n```\n\n坑：查询写成 `father[a] == father[b]`，1 和 4 的上级都不一定是根，同伙的人会被判成 no。"
+        }
+      ],
+      "notes": [
+        "初始化必须写 `father[i] = i`，从 1 到 n 一个不落，写成 0 全图连成一片。",
+        "合并写 `father[findRoot(a)] = findRoot(b)`，只改两个根之间的关系。",
+        "`find` 里带路径压缩：`return father[x] = findRoot(father[x]);` 就一行。",
+        "`find` 的出口是 `father[x] == x`，先判它，再写递归调用。",
+        "数伙数就数 `father[i] == i` 的个数，压缩后每伙只有一个这样的点。",
+        "判断同伙写 `findRoot(a) == findRoot(b)`，别直接比 father 数组。",
+        "a == b 的消息不用特判，两个根本来就相同，`ra != rb` 会自动跳过。",
+        "重复的边再合并一次不会错，但也改变不了结果。",
+        "father 开 `n + 5` 格，编号 1..n 就别让数组刚好只有 n 格。",
+        "`find` 递归的深度就是链长，靠路径压缩把它压到常数级。",
+        "输入可能一条消息都没有，这时伙数就是 n，不要输出 0。",
+        "多组测试数据每组都要重新 `father[i] = i`，不然上一组的关系还在。",
+        "合并时任选一个根当爸，答案不受影响，不必纠结谁挂谁。",
+        "路径压缩只写在 `find` 里，别在合并处手写 `father[x] = root`。",
+        "交之前用 5 个人 3 条消息那组手推一遍，看输出是不是 2。",
+        "数组和递归都开在全局，十万人规模的并查集放 main 里会爆栈。"
+      ]
+    },
+    {
+      "slug": "monotonic-stack",
+      "orderIndex": 4,
+      "title": "单调栈：比我矮的都先出局",
+      "kind": "concept",
+      "hook": "往右看第一个比自己高的——栈里只留还没等到答案、且一个比一个矮的人。",
+      "storyMd": "### 一、合影的排队\n\n运动会结束要拍合影，老师把二十个人排成一排，按身高从左到右站好，还提了个怪要求：每个人都要说出手里那根小旗子该往右传给谁——**右边第一个比他高的人**。\n\n阿零的做法很直接：第一个人站起来，往右一格一格看，看到比他高的就记下位置；第二个人再从头看一遍。二十个人还行，两个人就开始冒汗；要是全校两千人，他算了算，得比两百万次。\n\n老师拿了一沓卡片，从队伍最左边开始走：卡片摞在手里，一张一张往上加。来一个新人，只要他比手上最上面那张写的人高，那最上面那张的答案就是他了，抽出来写个位置扔进盒子；一直抽到手上那张比他高，再把他自己写一张放上去。\n\n阿零盯着那沓卡片看了半天：手上这摞从下往上一张比一张矮，所以才叫「单调」。每个人被放上去一次、抽下来一次，整队走一遍就完事。\n\n### 二、翻成人话\n\n- 要问的东西有名字：**右边第一个比我大的数**，习惯叫「下一个更大元素」。左边、更小，都是同一套办法换个方向。\n- 栈里放的是「还在等答案的人」，而且从栈底到栈顶一个比一个矮——这条规矩是整件事的关键，破了就得先修它。\n- 新人来了：只要他比栈顶那个人高，栈顶的答案当场就是他的下标，记下来、弹掉；一直弹到栈顶比他高（或者栈空了），再把自己压进去继续等。\n- 每人最多进栈一次、出栈一次，所以总共 O(n)；两层循环的暴力是 O(n²)，两千人就是四百万次。\n\n### 三、最小例题：右边第一个更高的\n\n> **输入**：n 个人的身高。\n> **输出**：每个人右边第一个比他高的人的下标（从 0 起），没有输出 -1。\n\n```cpp\nint st[100005], top = 0;                  // 栈里存的是下标\nfor (int i = 0; i < n; i++) {\n    while (top > 0 && a[st[top - 1]] < a[i]) {\n        ans[st[top - 1]] = i;             // 栈顶那个人等到答案了\n        top--;                            // 他已经不用再等，出栈\n    }\n    st[top++] = i;                        // 自己进栈继续等\n}\n// 循环结束后栈里剩下的人，右边都没有比他高的\n```\n\n走一遍 150 160 140 170：第一个 150 进栈；160 来了，比 150 高，150 的答案记成 1，弹出的弹出、压入 160；140 比 160 矮，进栈；170 来了，先弹 140（答案 3），再弹 160（答案 3），栈空了才把 170 压进去。最后只剩 170 一个人，他右边没人比他高。\n\n### 四、三个翻车现场\n\n**翻车一：忘了判空。** while 里直接写 a[st[top-1]] < a[i]，top 减到 0 之后还去取 st[-1]，读到的是一块野内存，结果时对时错。条件必须是 top > 0 放在前面，先判空再取值。\n\n**翻车二：栈里存值不存下标。** 只存身高，答案要输出「第几个人」时就对不上号了，还得回头再找一遍。存下标，身高用 a[st[...]] 随时取，两样都不丢。\n\n**翻车三：比较写成小于等于。** 两个一样高的人互相顶掉，答案会跳过一个位置。题目问的是「更高」，一样高不算，所以写严格小于；要是题目问「不低于」，才换成小于等于。\n\n### 五、速查卡\n\n- 单调栈 = 栈内元素保持单调，专门求「第一个更大 / 更小」\n- 栈里存下标，值用 a[st[...]] 取\n- 新元素更大 —— 弹栈并当场记答案\n- 先判 top > 0，再去取栈顶\n- 每个元素进出各一次 —— O(n)\n- 扫完还在栈里的 —— 没有答案，记得补 -1\n- 求更小就把比较方向反过来\n- 栈内「一个比一个矮」这条规矩不能破",
+      "conceptMd": "**单调栈（monotonic stack）**：栈内元素保持单调（递增或递减）的栈，用于线性时间求「左边 / 右边第一个更大（更小）的元素」。\n\n- 求「右边第一个更大」：从左往右扫，栈存下标，栈内对应值递减\n- 新元素比栈顶大 → 栈顶的答案就是它，弹栈并记录，直到栈顶更大或栈空\n- 每个元素进出栈各一次，总时间 O(n)，空间 O(n)\n- 存下标而非值，才能记录答案位置，也便于随时取值\n- 扫描结束后仍在栈中的元素没有答案（常输出 -1）\n- 变体：求下一个更小（比较方向相反）、柱状图最大矩形、接雨水",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a[8] = {150, 160, 140, 170, 155, 165, 145, 175};\n    int n = 8;\n    int ans[8];                               // 每个人的答案下标\n    for (int i = 0; i < n; i++) ans[i] = -1;  // 先默认「右边没有更高的」\n\n    int st[100005], top = 0;                  // 栈里存下标\n    for (int i = 0; i < n; i++) {\n        while (top > 0 && a[st[top - 1]] < a[i]) {\n            ans[st[top - 1]] = i;             // 栈顶那个人等到答案了\n            top--;                            // 弹出，他不用再等\n        }\n        st[top++] = i;                        // 自己进栈继续等\n    }\n\n    for (int i = 0; i < n; i++)\n        cout << a[i] << \" -> \" << ans[i] << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "while 里没先判 top > 0 就取 st[top-1]，栈空后读到栈外内存，答案时对时错",
+        "栈里只存身高不存下标，输出「第几个人」时对不上号，还得回头重找一遍",
+        "比较写成小于等于，两个一样高的人互相顶掉，答案会错位一格"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-ds-bracket",
+        "drill-ds-dsu",
+        "drill-ds-josephus",
+        "drill-ds-next-greater"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜右边第一个更高的人**\n\n给出 n 个人的身高，下标从 0 开始。对每个人，输出他右边第一个比他高的人的下标；右边没有更高的人就输出 -1。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数，表示每个人的身高。\n**输出**：一行 n 个整数，第 i 个数是下标 i 的人右边第一个更高者的下标，数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n4\n150 160 140 170\n```\n\n**样例输出**\n```text\n1 3 3 -1\n```\n\n**问**：用单调栈写出这个程序。",
+          "a": "栈里只放「还在等答案的人」，而且从栈底到栈顶一个比一个矮。新人来时，凡是比他矮的栈顶都已经等到答案了，当场把 i 记给他、弹出去；一直弹到栈顶比他高或栈空，再把自己压进去。栈里存下标不存身高，答案要的正是下标。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005], st[100005], ans[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    int top = 0;\n    for (int i = 0; i < n; i++) {\n        while (top > 0 && a[st[top - 1]] < a[i]) {    // 栈顶比我矮，他等到答案了\n            ans[st[top - 1]] = i;\n            top--;                                    // 记完答案就出栈\n        }\n        st[top++] = i;                                // 我自己进栈继续等\n    }\n    while (top > 0) {                                 // 栈里剩下的人右边没人比他高\n        ans[st[top - 1]] = -1;\n        top--;\n    }\n\n    for (int i = 0; i < n; i++) {\n        cout << ans[i];\n        if (i < n - 1) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：while 里必须先写 `top > 0` 再取 `st[top - 1]`，两个条件换个位置就是读栈外内存。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜身高全都一样**\n\n下面这段单调栈程序问的是「右边第一个比它更高的人」，一样高不算更高。输入里 5 个人的身高完全相同。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005], st[100005], ans[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) { cin >> a[i]; ans[i] = -1; }\n\n    int top = 0;\n    for (int i = 0; i < n; i++) {\n        while (top > 0 && a[st[top - 1]] < a[i]) {\n            ans[st[top - 1]] = i;\n            top--;\n        }\n        st[top++] = i;\n    }\n\n    for (int i = 0; i < n; i++) {\n        cout << ans[i];\n        if (i < n - 1) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：第一行 `5`，第二行 `5 5 5 5 5`（下标从 0 开始）。\n**输出**：一行 5 个整数。\n\n**问**：这段程序输出什么？为什么一样高的人不会互相成为别人的答案？",
+          "a": "比较用严格小于 a[st[top-1]] < a[i]，一样高的人不会被弹出去，所以谁都没等到答案。这也是把 ans 先全部赋成 -1 的好处：栈里剩下的、从没被记过的，直接就是 -1，不用再单独处理。若题目改问「不低于」，才把比较换成小于等于。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005], st[100005], ans[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) { cin >> a[i]; ans[i] = -1; }\n\n    int top = 0;\n    for (int i = 0; i < n; i++) {\n        while (top > 0 && a[st[top - 1]] < a[i]) {   // 严格小于：一样高不算更高\n            ans[st[top - 1]] = i;\n            top--;\n        }\n        st[top++] = i;\n    }\n\n    for (int i = 0; i < n; i++) {\n        cout << ans[i];\n        if (i < n - 1) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：比较写成 `<=`，一样高的两个人会互相顶掉，答案整体错位一格。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜比较符号让一样高的人互相顶掉**\n\n身高是 `2 2 1`（下标从 0 开始），问的是「右边第一个更高的人」。下面这段代码的输出和正确答案不一致。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100], st[100], ans[100];\n\nint main() {\n    int n = 3;\n    a[0] = 2; a[1] = 2; a[2] = 1;\n    int top = 0;\n    for (int i = 0; i < n; i++) {\n        ans[i] = -1;\n        while (top > 0 && a[st[top - 1]] <= a[i]) {\n            ans[st[top - 1]] = i;\n            top--;\n        }\n        st[top++] = i;\n    }\n    for (int i = 0; i < n; i++) cout << ans[i] << \" \";\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了（n = 3，身高 2 2 1）。\n**输出**：一行 3 个整数，每个数后面跟一个空格。\n\n**问**：错在哪一行的哪个符号？正确应该怎么比？",
+          "a": "问题在 while 的比较符号：写成 a[st[top-1]] <= a[i]，第 2 个人（下标 1，身高也是 2）来时，下标 0 那个同样高的人被当成「等到答案」弹了出去，答案被记成 1。可题目问的是「更高」，一样高不算，所以这里必须是严格小于。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100], st[100], ans[100];\n\nint main() {\n    int n = 3;\n    a[0] = 2; a[1] = 2; a[2] = 1;\n    int top = 0;\n    for (int i = 0; i < n; i++) {\n        ans[i] = -1;\n        while (top > 0 && a[st[top - 1]] < a[i]) {   // 只有严格更高才算出答案\n            ans[st[top - 1]] = i;\n            top--;\n        }\n        st[top++] = i;\n    }\n    for (int i = 0; i < n; i++) cout << ans[i] << \" \";\n    cout << endl;\n    return 0;\n}\n```\n\n坑：小于和小于等于只差一个字符，判题数据里只要有一对相等的身高就会暴露，自己造一条全是等值的数据当自测。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜每日温度**\n\n给出 n 天的气温。对每一天，输出还要等几天才会遇到更暖的一天；之后再也没有更暖的一天就输出 0。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数，表示每天的气温。\n**输出**：一行 n 个整数，第 i 个数表示第 i 天还要等几天，数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n8\n73 74 75 71 69 72 76 73\n```\n\n**样例输出**\n```text\n1 1 4 2 1 1 0 0\n```\n\n**问**：用单调栈写出这个程序。",
+          "a": "要找的还是「右边第一个比我大的」，只是答案从下标换成了距离。栈的做法一个字都不用改：栈顶那天等到更暖的日子时，答案写 i - st[top-1]；扫完还留在栈里的，答案写 0。注意这两处都要改，只改一处会出现一半对一半错。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint t[100005], st[100005], ans[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> t[i];\n\n    int top = 0;\n    for (int i = 0; i < n; i++) {\n        while (top > 0 && t[st[top - 1]] < t[i]) {\n            ans[st[top - 1]] = i - st[top - 1];      // 等的是天数，不是下标\n            top--;\n        }\n        st[top++] = i;\n    }\n    while (top > 0) { ans[st[top - 1]] = 0; top--; } // 后面没有更高的\n\n    for (int i = 0; i < n; i++) {\n        cout << ans[i];\n        if (i < n - 1) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：把答案写成 `ans[st[top-1]] = i`，输出的是下标而不是天数，样例里 4 和 2 全变成错的。"
+        }
+      ],
+      "notes": [
+        "单调栈里存下标不存值，答案要下标、身高用 `a[st[...]]` 现取。",
+        "while 条件先写 `top > 0`，再写比较，顺序反了就是读栈外内存。",
+        "求「第一个更大」用严格小于，相等不算；问「不低于」才用小于等于。",
+        "弹出时立刻记答案：`ans[st[top-1]] = i`，然后 `top--`。",
+        "ans 数组一开始全填 -1，扫完还在栈里的人不用再特殊处理。",
+        "扫完栈里剩下的人，右边都没有比他高的，答案就是 -1。",
+        "求「第一个更小」把比较方向反过来，其余代码原样照抄。",
+        "求「左边第一个更大」把 for 改成从 n-1 往 0 走，答案仍在 i 上。",
+        "每日温度这类问距离的题，答案是 `i - st[top-1]`，不是 i。",
+        "栈开 `n + 5` 格就够；每个元素最多进一次、出一次。",
+        "读入从 0 开始编号时，输出也从 0 开始，别顺手加 1。",
+        "数据全是等值时答案是全 -1，拿这组当自测最省事。",
+        "总进出次数是 2n，O(n) 级别，十万人也不会超时。",
+        "取栈顶是 `st[top-1]`，写成 `st[top]` 取到的是空位。",
+        "输出用 `if (i < n-1) cout << \" \";` 控空格，行尾别多打。",
+        "交之前用 150 160 140 170 走一遍，看第一个 150 的答案是不是 1。"
+      ]
+    },
+    {
+      "slug": "linked-list",
+      "orderIndex": 5,
+      "title": "链表：不用整体搬家的排法",
+      "hook": "数组插一个人，后面全体挪一步；链表只改两根线，谁都不用动。",
+      "kind": "concept",
+      "storyMd": "### 一、插进来的转学生\n\n班里五十个人，座位按学号排，阿零手里有一张数组：第 0 格是 1 号，第 1 格是 2 号……一目了然，问「第 20 个是谁」，一算就到。\n\n开学第三周转来一个学生，学号卡在 2 号和 3 号之间，得插在第三排。阿零从第 4 个座位开始，让每个人往后挪一格——挪到第四十八个的时候，后排已经乱成一锅粥，还有两个人搬着凳子站在过道里等。\n\n同桌从铅笔盒里抽出一叠小纸条：每张纸条写一个人的名字，再写「下一个人坐在几排几号」，纸条塞在那个人的抽屉里。要插队，只要改两张纸条：前一个人改成指向新同学，新同学指向原来那个。全班一个人都不用起身。\n\n阿零试着从第一张纸条开始找第 20 个，一张一张往下翻，翻了十九次才到。他忽然明白这两样东西的脾气完全不同：座位表问谁在哪，一算就到；纸条问谁在哪，得从头翻。\n\n### 二、翻成人话\n\n- 数组是一排连着的座位：靠下标一步跳到任意一个，但中间插一个人，后面全体要挪。\n- 链表是一串纸条：每个**结点**存「我的数据」和「下一个结点在哪」。插入、删除只改两根线，不用搬家。\n- 代价落在「找」上：链表没有下标，找第 k 个必须从头一个个走，O(n)；数组是 O(1)。\n- 怎么选：常常按下标随机访问、只在末尾增删 → 数组或 vector；频繁在中间插入删除、总量不定 → 链表。\n- 链表最后一个结点的 next 是空指针，遍历靠它停；访问 p->next->val 之前，必须先确认 p->next 不是空。\n\n### 三、最小例题：建三条纸条，再插一条\n\n> **要求**：用链表存 1、2、3，把 9 插在 2 后面，最后从头打印。\n\n```cpp\nstruct Node { int val; Node *next; };\n\nNode *head = new Node{1, nullptr};\nhead->next = new Node{2, nullptr};\nhead->next->next = new Node{3, nullptr};\n\nNode *p = head->next;                       // 站在 2 号结点上\np->next = new Node{9, p->next};             // 9 先接住原来的 3，2 再指向 9\n\nfor (Node *q = head; q != nullptr; q = q->next)\n    cout << q->val << \" \";                  // 1 2 9 3\n```\n\n走一遍：head 指 1，1 的 next 指 2，2 的 next 指 3。插入时新建 9，让 9 的 next 接住原来的 3，再把 2 的 next 改成 9。两条线一改，1 2 9 3，谁都没挪窝。顺序绝不能反：先接住后面，再改前面，否则 3 就丢了。\n\n### 四、三个翻车现场\n\n**翻车一：先改前再改后。** 写成 p->next = new Node{9, nullptr} 之后再想把 3 接上，可你手里已经没有 3 的地址了，整条后半截丢掉，还漏了内存。正确顺序是「新结点先接住后面，再让前面指向新结点」。\n\n**翻车二：拿空指针去取 next。** 走到最后一个结点时 q->next 是空，q 挪过去就成了空。循环条件必须写 q != nullptr；要判断「有没有下一个」，也得先看指针是不是空，再去取它的成员。\n\n**翻车三：在链表上按下标循环。** 写 for (int i = 0; i < k; i++) p = p->next 找第 k 个，看着像数组，其实每走一步都在跳内存。链表题要么一次遍历到底，要么两个指针（快慢指针）同时走，别反复从头数。\n\n### 五、速查卡\n\n- 结点 = 数据 + 指向下一个的指针\n- 数组按下标 O(1)，链表找第 k 个 O(n)\n- 链表插入 / 删除 O(1)，前提是已经站在那个位置\n- 插入顺序 —— 新结点先接住后面，再改前面\n- 遍历到空指针为止，条件写 q != nullptr\n- 访问 p->next->val 前，先判 p->next 是不是空\n- 中间频繁插删、规模不定 —— 想链表\n- new 出来的结点，最后记得 delete",
+      "conceptMd": "**链表（linked list）**：由结点串成的线性结构，每个结点存放数据和指向下一个结点的指针，内存不必连续。\n\n- 单链表结点：struct Node { int val; Node *next; }，末尾 next 为空指针\n- 访问第 k 个 O(n)（必须从头走）；数组是 O(1)\n- 已知位置时插入 / 删除 O(1)，只需修改指针\n- 插入顺序：新结点先接住后继，再让前驱指向新结点，否则丢失后半段\n- 取舍：频繁按下标访问选数组 / vector；频繁中间插删、规模不定选链表\n- 常见错：遍历条件写 q->next != nullptr 漏掉最后一个结点；不判空就取 next",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nstruct Node {\n    int val;\n    Node *next;\n};\n\nint main() {\n    // 头插法建表：依次插入 1、2、3，链表变成 3 → 2 → 1\n    Node *head = nullptr;\n    for (int i = 1; i <= 3; i++) head = new Node{i, head};\n\n    // 把 9 插在 2 后面\n    Node *p = head;\n    while (p != nullptr && p->val != 2) p = p->next;\n    if (p != nullptr) p->next = new Node{9, p->next};\n\n    for (Node *q = head; q != nullptr; q = q->next)\n        cout << q->val << \" \";              // 3 2 9 1\n    cout << endl;\n\n    while (head != nullptr) {               // 逐个释放，避免内存泄漏\n        Node *t = head;\n        head = head->next;\n        delete t;\n    }\n    return 0;\n}",
+      "pitfalls": [
+        "插入时先改前驱的 next 再找后继，后半段链表连同地址一起丢失，还漏了内存",
+        "遍历条件写成 q->next != nullptr，最后一个结点永远打印不出来",
+        "在链表上按下标反复从头数第 k 个，每走一步都在跳内存，应一次遍历或者用快慢指针"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-ds-bracket",
+        "drill-ds-dsu",
+        "drill-ds-josephus",
+        "drill-ds-next-greater"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜在链表中间插一个结点**\n\n用链表存 1、2、3，再把 9 插在 2 的后面，最后从头到尾打印整条链。\n\n**输入**：没有输入，代码里写死了。\n**输出**：一行，按链表顺序输出所有值，数字之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n（程序不读任何输入）\n```\n\n**样例输出**\n```text\n1 2 9 3\n```\n\n**问**：写出这个程序，注意新结点要先接住原来的后继。",
+          "a": "每个结点只存两样：自己的值，和下一个结点的地址。插入时先新建结点，让它接住 p 后面那一串（p->next），再把 p->next 改成新结点。两条线一改，后面的人一个都不用挪。顺序不能反：先改前面，后面那串的地址就没人记得了。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nstruct Node {\n    int val;\n    Node *next;\n};\n\nint main() {\n    Node *head = new Node{1, nullptr};\n    head->next = new Node{2, nullptr};\n    head->next->next = new Node{3, nullptr};\n\n    Node *p = head->next;                       // 站在 2 号结点上\n    p->next = new Node{9, p->next};             // 新结点先接住原来的 3\n\n    for (Node *q = head; q != nullptr; q = q->next) {\n        cout << q->val;\n        if (q->next != nullptr) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：写成 `p->next = new Node{9, nullptr}`，然后想再补 3 已经不可能——3 的地址在你改指针那一刻就丢了。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜把链表删空**\n\n下面这段程序读入 n 个整数建成链表，再把所有值为 x 的结点删掉，最后打印链表；链表被删空时输出 `empty`。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nstruct Node { int val; Node *next; };\n\nint main() {\n    int n, x;\n    cin >> n;\n    Node *head = nullptr, *tail = nullptr;\n    for (int i = 0; i < n; i++) {\n        int v;\n        cin >> v;\n        Node *node = new Node{v, nullptr};\n        if (head == nullptr) head = tail = node;\n        else { tail->next = node; tail = node; }\n    }\n    cin >> x;\n    while (head != nullptr && head->val == x) {\n        Node *old = head;\n        head = head->next;\n        delete old;\n    }\n    for (Node *p = head; p != nullptr && p->next != nullptr; ) {\n        if (p->next->val == x) {\n            Node *old = p->next;\n            p->next = old->next;\n            delete old;\n        } else {\n            p = p->next;\n        }\n    }\n    if (head == nullptr) { cout << \"empty\" << endl; return 0; }\n    for (Node *q = head; q != nullptr; q = q->next) {\n        cout << q->val;\n        if (q->next != nullptr) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：第一行 `1`，第二行 `7`，第三行 `7`（n = 1，链表里只有一个 7，要删的 x 也是 7）。\n**输出**：一行。\n\n**问**：这段程序输出什么？删头结点和删中间结点在这段代码里是怎么分别处理的？",
+          "a": "删头结点和删中间结点不是一回事：头结点没有前驱，只能把 head 往后挪一格，再 delete 掉旧头。中间结点要站在前驱上，把 p->next 跨过去。n = 1 且值正好等于 x 时，删完 head 变成空指针，遍历前必须先判空，否则拿空指针取 val。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nstruct Node {\n    int val;\n    Node *next;\n};\n\nint main() {\n    int n, x;\n    cin >> n;\n    Node *head = nullptr, *tail = nullptr;\n    for (int i = 0; i < n; i++) {\n        int v;\n        cin >> v;\n        Node *node = new Node{v, nullptr};\n        if (head == nullptr) head = tail = node;   // 空链表：新结点既是头也是尾\n        else { tail->next = node; tail = node; }\n    }\n    cin >> x;\n\n    while (head != nullptr && head->val == x) {    // 头结点要单独处理\n        Node *old = head;\n        head = head->next;\n        delete old;\n    }\n    for (Node *p = head; p != nullptr && p->next != nullptr; ) {\n        if (p->next->val == x) {\n            Node *old = p->next;\n            p->next = old->next;                   // 跨过它\n            delete old;\n        } else {\n            p = p->next;\n        }\n    }\n\n    if (head == nullptr) { cout << \"empty\" << endl; return 0; }\n    for (Node *q = head; q != nullptr; q = q->next) {\n        cout << q->val;\n        if (q->next != nullptr) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：删完头结点还继续用旧 head 遍历，读的是已经 delete 掉的那块内存。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜插入时把后继弄丢了**\n\n下面这段代码想在 1 2 3 的中间插一个 9，期望打印 `1 2 9 3`，实际打印 `1 2 9`。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nstruct Node { int val; Node *next; };\n\nint main() {\n    Node *head = new Node{1, nullptr};\n    head->next = new Node{2, nullptr};\n    head->next->next = new Node{3, nullptr};\n\n    Node *p = head->next;\n    p->next = new Node{9, nullptr};\n\n    for (Node *q = head; q != nullptr; q = q->next) cout << q->val << \" \";\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：一行，每个值后面跟一个空格。\n\n**问**：3 为什么不见了？那一行应该怎么改？",
+          "a": "p->next = new Node{9, nullptr} 这一句先执行，p->next 原来存着的 3 的地址当场被覆盖，程序里再没有任何变量记得 3 在哪。9 的 next 又是 nullptr，所以链表在 9 那里就断了——3 不是被删掉，是彻底找不到了。正确写法是让新结点先把后继接住：`p->next = new Node{9, p->next};`。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nstruct Node { int val; Node *next; };\n\nint main() {\n    Node *head = new Node{1, nullptr};\n    head->next = new Node{2, nullptr};\n    head->next->next = new Node{3, nullptr};\n\n    Node *p = head->next;                   // 站在 2 号结点上\n    p->next = new Node{9, p->next};         // 9 先接住 3，2 再指向 9\n\n    for (Node *q = head; q != nullptr; q = q->next) {\n        cout << q->val;\n        if (q->next != nullptr) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：在纸上画的箭头没问题，写代码时却先把前面改掉；记住口诀「新结点先接后，前驱再去指新」。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜反转链表**\n\n输入 n 个整数建成链表，把整条链反转后从头打印。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数，按顺序表示链表上各结点的值。\n**输出**：一行，反转后链表上的所有值，数字之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n5\n1 2 3 4 5\n```\n\n**样例输出**\n```text\n5 4 3 2 1\n```\n\n**问**：写出这个程序。",
+          "a": "反转只要三个指针：prev 是已经掉好头的那一截，cur 是当前结点。每轮先把 cur->next 存进 nxt，再把 cur->next 指向 prev，然后两个指针一起往前走。走完 cur 是空，新的头是 prev——不是 cur，这一步最容易写反。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nstruct Node { int val; Node *next; };\n\nint main() {\n    int n;\n    cin >> n;\n    Node *head = nullptr, *tail = nullptr;\n    for (int i = 0; i < n; i++) {\n        int v;\n        cin >> v;\n        Node *node = new Node{v, nullptr};\n        if (head == nullptr) head = tail = node;\n        else { tail->next = node; tail = node; }\n    }\n\n    Node *prev = nullptr, *cur = head;\n    while (cur != nullptr) {\n        Node *nxt = cur->next;      // 先记住后面那个，否则改完就找不回来了\n        cur->next = prev;           // 掉头\n        prev = cur;\n        cur = nxt;\n    }\n    head = prev;                    // 新的头是原来的尾巴\n\n    for (Node *q = head; q != nullptr; q = q->next) {\n        cout << q->val;\n        if (q->next != nullptr) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：不先存 nxt 就改 cur->next，剩下半条链立刻丢失，输出只剩一个数。"
+        }
+      ],
+      "notes": [
+        "插入固定顺序：新结点先接住后继 `p->next`，再让前驱指向新结点。",
+        "新建结点一行写清：`new Node{v, p->next}`，值和后继一起给。",
+        "遍历条件写 `q != nullptr`，写成 `q->next != nullptr` 会漏掉最后一个。",
+        "访问 `p->next->val` 之前，先确认 `p->next` 不是空指针。",
+        "删头结点要单独处理：`head = head->next`，再把旧头 delete。",
+        "删中间结点必须站在前驱上，用 `p->next = p->next->next` 跨过去。",
+        "删除前先把要删的地址存下来，delete 之后不能再碰它。",
+        "链表找第 k 个只能从头走 k 步，没有下标可用。",
+        "反转用 prev、cur、nxt 三个指针，每轮先存 nxt 再改 cur->next。",
+        "反转结束返回 prev，此时 cur 已经是空指针。",
+        "删空之后 head 是空指针，遍历前先判空，输出 empty。",
+        "输入 n = 0 时链表一开始就是空的，别进遍历。",
+        "删除不存在的值时链表应当原样输出，一次也不该改。",
+        "输出用空格分隔，最后一个数后面不要多打空格。",
+        "交之前画一遍 1 2 3 插 9，确认输出是 1 2 9 3 不是 1 2 9。",
+        "`new` 出来的结点用完要 `delete`，题目里能省，但要知道它会漏内存。"
+      ]
+    },
+    {
+      "slug": "deque",
+      "orderIndex": 6,
+      "title": "双端队列：两头都能进出的队",
+      "hook": "队列只开一头进一头出，双端队列把两头都打开，前后都能塞也能拿。",
+      "kind": "concept",
+      "storyMd": "### 一、前后门都开的公交车\n\n阿零每天坐 12 路。老式公交车只有前门能上、后门能下，队伍就得排成一条：前面的人上了，后面的才能动。这就是他学过的队列。\n\n后来换了新车，前后门都能上、都能下。早高峰时司机喊一句「后面也能上」，人群立刻从两头散开又聚拢：有人从后门上，有人从前门下，秩序居然还在。\n\n阿零盯着那两扇门看了一会儿：这不就是把「一头进一头出」的规矩松开了一半？可松得很有分寸——中间的车窗还是不能爬。前端、后端都能进出，中间不许动，它就还能管住顺序。\n\n回家他写了个小程序：判断一行字是不是回文。他左右各伸一根手指，从两头往中间比，比到碰头就算通过。写完发现，这两根手指其实一直在同一个框子的两端，那个框子就是这种「两头都能进出」的结构。\n\n### 二、翻成人话\n\n- **双端队列**（deque）就是两头都开门的队列：push_back、push_front、pop_back、pop_front，四个动作都是 O(1)。\n- 它把栈和队列都包了：只在一头进出就是栈，一头进另一头出就是队列。\n- 用数组模拟要「转圈」：head 一直往左减，很快就减成 -1，得用取模把下标绕回数组末尾，这样才不会越界。\n- 它的用处是「两头都要动」的题：两端比较（回文）、滑动窗口求最大值（单调队列）、撤销加重做（历史两头都要能走）。\n\n### 三、最小例题：用两头判断回文\n\n> **输入**：一个字符串。\n> **输出**：是不是回文（正着念反着念一样）。\n\n```cpp\ndeque<char> dq;\nfor (char c : s) dq.push_back(c);\nbool ok = true;\nwhile (dq.size() > 1) {\n    if (dq.front() != dq.back()) { ok = false; break; }\n    dq.pop_front();                 // 左边吐一个\n    dq.pop_back();                  // 右边吐一个\n}\n```\n\n走一遍 abcba：前 a 后 a 一样，两边各吐一个；剩 bcb，前 b 后 b 一样，再各吐一个；剩 c，长度是 1，循环停，判为回文。换成 abca：前 a 后 a 一样，吐完剩 bc，前 b 后 c 不一样，当场判否——不用把整串走完。\n\n### 四、三个翻车现场\n\n**翻车一：用 vector 在头部插删。** v.insert(v.begin(), x) 和 v.erase(v.begin()) 要把后面所有元素整体挪一格，一次就是 O(n)。头部操作频繁就该换 deque，或者自己写环形数组。\n\n**翻车二：空的时候取两头。** front() 和 back() 在空容器上是未定义行为，可能崩溃，也可能返回一个垃圾值。用之前先看 !dq.empty()，或者干脆把长度写进循环条件。\n\n**翻车三：手写环形数组忘了取模。** head 往左移写成 head--，移到 -1 就越界。正确写法是 head = (head - 1 + N) % N，加 N 是为了不让负数取模之后还是负数。\n\n### 五、速查卡\n\n- deque 是两头都能进出的队列\n- push_back / push_front —— 两头进，O(1)\n- pop_back / pop_front —— 两头出，O(1)\n- front() / back() —— 看两头，不拿走\n- 只在一头进出 —— 退化成栈\n- 一头进另一头出 —— 退化成队列\n- 环形数组 —— head = (head - 1 + N) % N\n- 空容器别取两头",
+      "conceptMd": "**双端队列（deque）**：两端都支持插入和删除的线性结构。\n\n- 四个操作 push_back / push_front / pop_back / pop_front 均为 O(1)\n- 退化关系：只在一端进出即栈；一端进、另一端出即队列\n- std::deque 由多段连续内存拼成，两头扩容不用整体搬家；vector 头部插入是 O(n)\n- 数组模拟需环形（取模）以避免下标越界：head = (head - 1 + N) % N\n- 典型用途：两端比较（回文）、单调队列求滑动窗口最值、撤销 / 重做\n- 常见错：空容器调用 front / back、环形下标不取模导致越界",
+      "codeSample": "#include <iostream>\n#include <string>\n#include <deque>\nusing namespace std;\n\nint main() {\n    string s = \"abcba\";              // 改成 abca 试试\n    deque<char> dq;\n    for (char c : s) dq.push_back(c);\n\n    bool ok = true;\n    while (dq.size() > 1) {\n        if (dq.front() != dq.back()) {   // 两头不一样，当场判否\n            ok = false;\n            break;\n        }\n        dq.pop_front();                  // 左边吐一个\n        dq.pop_back();                   // 右边吐一个\n    }\n\n    cout << s << (ok ? \" 是回文\" : \" 不是回文\") << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "用 vector 在头部 insert / erase，后面所有元素整体挪动，一次就是 O(n)",
+        "空 deque 上调用 front() 或 back()，属于未定义行为，可能崩溃也可能拿到垃圾值",
+        "手写环形数组时写 head-- 直接往左移，移到 -1 就越界，应写成 (head - 1 + N) % N"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-ds-bracket",
+        "drill-ds-dsu",
+        "drill-ds-josephus",
+        "drill-ds-next-greater"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜判断字符串是不是回文**\n\n读入一个字符串，判断它正着念和反着念是否一样（回文）：是输出 yes，不是输出 no。\n\n**输入**：一行一个只含小写字母的字符串，长度 1 到 10⁵。\n**输出**：一行，yes 或 no。\n\n**样例输入**\n```text\nabcba\n```\n\n**样例输出**\n```text\nyes\n```\n\n**问**：用双端队列写出这个程序。",
+          "a": "双端队列两头都能动：整串压进去，然后左右各取一个比一次，一样就把两头都弹掉，往中间收。只要还有两个字符以上就继续比。长度是 1 或 2 时循环自然结束，不需要额外特判。\n\n```cpp\n#include <iostream>\n#include <deque>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n    deque<char> dq;\n    for (char c : s) dq.push_back(c);      // 整串塞进双端队列\n\n    bool ok = true;\n    while (dq.size() > 1) {                // 剩一个或零个就停\n        if (dq.front() != dq.back()) { ok = false; break; }\n        dq.pop_front();                    // 左边吐一个\n        dq.pop_back();                     // 右边吐一个\n    }\n    cout << (ok ? \"yes\" : \"no\") << endl;\n    return 0;\n}\n```\n\n坑：循环条件拿 `!dq.empty()` 顶上，长度为奇数时会在空容器上再弹一次，那是未定义行为。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜双端队列被弹空之后**\n\n下面这段程序支持四种操作：`push_front x`、`push_back x`、`pop_front`、`pop_back`。出队时输出被弹出的元素，队列空了输出 `empty`。\n\n```cpp\n#include <iostream>\n#include <deque>\n#include <string>\nusing namespace std;\n\nint main() {\n    int m;\n    cin >> m;\n    deque<int> dq;\n    for (int i = 0; i < m; i++) {\n        string op;\n        cin >> op;\n        if (op == \"push_back\") { int x; cin >> x; dq.push_back(x); }\n        else if (op == \"push_front\") { int x; cin >> x; dq.push_front(x); }\n        else if (op == \"pop_front\") {\n            if (dq.empty()) cout << \"empty\" << endl;\n            else { cout << dq.front() << endl; dq.pop_front(); }\n        } else {\n            if (dq.empty()) cout << \"empty\" << endl;\n            else { cout << dq.back() << endl; dq.pop_back(); }\n        }\n    }\n    return 0;\n}\n```\n\n**输入**：第一行 m = 6，接下来 6 行依次是 `push_back 3`、`push_front 1`、`pop_front`、`pop_back`、`pop_front`、`pop_back`。\n**输出**：每条 pop 操作输出一行。\n\n**问**：这段程序一共输出几行、每行是什么？",
+          "a": "两端进出都是 O(1)，但要输出的元素得先看一眼再弹：`dq.front()` 只读，`dq.pop_front()` 才真的拿走。空队列上取两头是未定义行为，所以每次出队前都要问一句空没空，空了就打 empty。\n\n```cpp\n#include <iostream>\n#include <deque>\n#include <string>\nusing namespace std;\n\nint main() {\n    int m;\n    cin >> m;\n    deque<int> dq;\n    for (int i = 0; i < m; i++) {\n        string op;\n        cin >> op;\n        if (op == \"push_back\") { int x; cin >> x; dq.push_back(x); }\n        else if (op == \"push_front\") { int x; cin >> x; dq.push_front(x); }\n        else if (op == \"pop_front\") {\n            if (dq.empty()) cout << \"empty\" << endl;   // 两头都一样，先判空\n            else { cout << dq.front() << endl; dq.pop_front(); }\n        } else {\n            if (dq.empty()) cout << \"empty\" << endl;\n            else { cout << dq.back() << endl; dq.pop_back(); }\n        }\n    }\n    return 0;\n}\n```\n\n坑：`pop_front()` 不返回被删的元素，先 `cout << front()` 再 pop，两步的顺序不能颠倒。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜先弹再比，最外层那一对被跳过了**\n\n字符串是 `abbc`，正确结果是 no，下面这段却输出 yes。问题出在循环里两步的先后顺序上。\n\n```cpp\n#include <iostream>\n#include <deque>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s = \"abbc\";\n    deque<char> dq;\n    for (char c : s) dq.push_back(c);\n\n    bool ok = true;\n    while (dq.size() > 1) {\n        dq.pop_front();\n        dq.pop_back();\n        if (dq.front() != dq.back()) ok = false;\n    }\n    cout << (ok ? \"yes\" : \"no\") << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了（字符串是 abbc）。\n**输出**：一行，yes 或 no。\n\n**问**：错在哪两步的顺序？应该怎么改？",
+          "a": "它把「弹」写在了「比」前面：每一轮先扔掉了最外层的两个字符，再去比下一层。等比的永远不是这一轮该比的那一对，最外层 a 和 c 不同这件事被整个跳过了。正确顺序是先用 front() 和 back() 比，一样再各弹一个，不一样立刻判否并 break。\n\n```cpp\n#include <iostream>\n#include <deque>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s = \"abbc\";\n    deque<char> dq;\n    for (char c : s) dq.push_back(c);\n\n    bool ok = true;\n    while (dq.size() > 1) {\n        if (dq.front() != dq.back()) { ok = false; break; }   // 先比两头\n        dq.pop_front();                                       // 再各弹一个\n        dq.pop_back();\n    }\n    cout << (ok ? \"yes\" : \"no\") << endl;\n    return 0;\n}\n```\n\n坑：改完把 pop 换成 push 试一次，如果结果跟着变，说明你把比较的对象搞混了。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜滑动窗口最大值**\n\n给出 n 个数和窗口大小 k，窗口从最左边开始每次右移一格，输出每个窗口里的最大值。\n\n**输入**：第一行两个整数 n、k（1 ≤ k ≤ n ≤ 10⁵）。第二行 n 个整数。\n**输出**：一行 n − k + 1 个整数，依次是每个窗口的最大值，数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n8 3\n1 3 -1 -3 5 3 6 7\n```\n\n**样例输出**\n```text\n3 3 5 5 6 7\n```\n\n**问**：用单调双端队列写出这个程序。",
+          "a": "队列里存下标，并且保证队列里的值是单调递减的：新数进队前，把队尾所有比它小的都弹掉——它们不可能再当最大值了。队头就是当前窗口的最大值；如果队头下标已经滑出窗口（小于等于 i - k），就从前面弹掉。每个下标进出各一次，总共 O(n)。\n\n```cpp\n#include <iostream>\n#include <deque>\nusing namespace std;\n\nint a[100005], st[100005];\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    deque<int> dq;                          // 存下标，队头是当前窗口的最大值\n    int top = 0;\n    for (int i = 0; i < n; i++) {\n        while (!dq.empty() && a[dq.back()] <= a[i]) dq.pop_back();  // 比我小的都没用了\n        dq.push_back(i);\n        if (dq.front() <= i - k) dq.pop_front();                    // 已经滑出窗口\n        if (i >= k - 1) st[top++] = a[dq.front()];\n    }\n\n    for (int i = 0; i < top; i++) {\n        cout << st[i];\n        if (i < top - 1) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：把队头弹出条件写成 `dq.front() < i - k`，刚好差一个边界，滑出窗口的那个最大值会多留一轮。"
+        }
+      ],
+      "notes": [
+        "`deque<int> dq;` 建空队列，两端进出都是 O(1)。",
+        "队尾进 `push_back`，队头进 `push_front`，两个名字别写混。",
+        "看两头用 `front()`、`back()`，它们只读，不删除任何元素。",
+        "`pop_front()` 和 `pop_back()` 都不返回被删的值，要先看再弹。",
+        "取两头之前先 `!dq.empty()`，空容器上取是未定义行为。",
+        "判回文的循环条件写 `dq.size() > 1`，写 `!empty()` 会多弹一次。",
+        "比完一次再各弹一个：先 `pop_front()` 后 `pop_back()`，顺序别颠倒。",
+        "用 vector 在头部 insert/erase 是 O(n)，头部频繁操作换 deque。",
+        "手写环形数组，head 往左移要写 `(head - 1 + N) % N`。",
+        "取模前先加 N，负数直接取模结果还是负数，下标会跑到界外。",
+        "滑动窗口最大值用 deque 存下标，队头就是窗口最大值。",
+        "新元素进队前，先弹掉队尾所有比它小的，队列才保持单调。",
+        "队头滑出窗口的判断是 `dq.front() <= i - k`，别忘了等号。",
+        "只在两头动、中间不许插，这条规矩破了就不是双端队列。",
+        "读单词用 `cin >> s`，遇到空格就停；要读整行得用 getline。",
+        "交之前用 abca 走一遍，看是不是第二轮就判 no。"
+      ]
+    },
+    {
+      "slug": "binary-heap",
+      "orderIndex": 7,
+      "title": "堆：永远把最急的那个放上面",
+      "hook": "不用把所有人排好队，只要保证最急的那个随时能被一把抓出来。",
+      "kind": "concept",
+      "storyMd": "### 一、分诊台那盏灯\n\n校医院只有一位医生。流感那周，门口排了一队人，先来的先看——这就是队列，阿零懂。\n\n可护士长改了规矩：不是先来先看，是「谁最急谁先看」。一个发烧三十九度八的初二学生刚进门，就被直接叫了进去；排在第一位的、只是来开张假条的男生，只好继续坐着。\n\n阿零想帮忙写个程序叫号：每来一个病人，就把紧急程度记进去；每次叫号，都要立刻找出最急的那个。他先想到排序——可病人一直在来，每来一个就重排一次，护士长等不了；又想到每次扫一遍数组找最大，一百个人还行，可到了三千人就慢得能听见风扇声。\n\n护士长指了指墙上的白板：不用把所有人排成一排，你只要保证一件事——最急的那个永远在最上面。谁进来，就往上挤一挤；叫走一个，就让最后那个人顶上，再往下沉一沉。阿零照着写了一晚上，第一次交上去还是错：他忘了两个孩子里要先挑大的那个再比。\n\n### 二、翻成人话\n\n- **堆**是一棵「完全二叉树」：除了最后一层，上面每层都长满，最后一层靠左填。它可以用数组存，不用真的画树——从 1 开始编号，i 的两个孩子是 2i 和 2i+1，父亲是 i/2。\n- 大根堆只守一条规矩：每个父亲都不小于自己的孩子。所以最大值一定在 h[1]，随手就能拿。\n- 进来一个：先放到数组末尾，然后一路跟父亲比，比父亲大就换上去（上浮）。出去一个：把末尾搬到根，再跟更大的那个孩子比，比孩子小就换下去（下沉）。\n- 进出各 O(log n)，取最大 O(1)。它不保证整个数组有序——只保证「最急的永远在最前面」。\n\n### 三、最小例题：手写一个大根堆\n\n> **要求**：支持 push(x) 和 popMax()，每次 popMax 取出当前最大值。\n\n```cpp\nint h[100005], sz = 0;                    // 下标从 1 开始\nvoid push(int x) {\n    h[++sz] = x;                          // 先放末尾\n    for (int i = sz; i > 1 && h[i] > h[i / 2]; i /= 2)\n        swap(h[i], h[i / 2]);             // 比父亲大就往上浮\n}\nint popMax() {\n    int top = h[1];\n    h[1] = h[sz--];                       // 末尾搬到根\n    for (int i = 1; ; ) {\n        int big = i, L = 2 * i, R = 2 * i + 1;\n        if (L <= sz && h[L] > h[big]) big = L;\n        if (R <= sz && h[R] > h[big]) big = R;\n        if (big == i) break;\n        swap(h[i], h[big]); i = big;      // 和更大的孩子换\n    }\n    return top;\n}\n```\n\n走一遍：push 3、9、5。3 放 1 号；9 放 2 号，比父亲 3 大，换上去，堆成为 9 3；5 放 3 号，比父亲 9 小，不动。此时 h[1] 是 9、h[2] 是 3、h[3] 是 5。popMax 取走 9，末尾的 5 搬到根，唯一的孩子是 3，5 比 3 大不用沉——结果 5 3，最大值换成了 5。\n\n### 四、三个翻车现场\n\n**翻车一：下标从 0 开始还套 2i。** 从 0 编号时孩子是 2i+1、2i+2，父亲是 (i-1)/2。用 1 号编号的老公式，父子关系全错，堆序怎么调都调不好。要么从 1 开始存，要么把公式换掉。\n\n**翻车二：下沉只跟左孩子比。** 右孩子比左孩子大时，根换给了左孩子，右孩子仍比新根大，堆序当场破掉。必须先把两个孩子里大的挑出来，再拿它跟父亲比。\n\n**翻车三：把堆当有序数组。** 有人 pop 完发现 h[1] 是最大值，就直接 for 一遍数组当结果输出，得到的是一堆看起来乱七八糟的数。堆只保证父子关系，要整体有序得一格格 pop 出来。\n\n### 五、速查卡\n\n- 堆 = 完全二叉树 + 父子有序，用数组存\n- 从 1 编号 —— 孩子 2i、2i+1，父亲 i/2\n- 大根堆 —— 父亲不小于孩子，h[1] 是最大值\n- 进 —— 放末尾，往上浮\n- 出 —— 末尾搬到根，往下沉\n- push / pop 都 O(log n)，取最值 O(1)\n- 堆不保证整体有序，别直接遍历当答案\n- priority_queue 默认就是大根堆",
+      "conceptMd": "**二叉堆（binary heap）**：用完全二叉树维护父子偏序关系的数据结构，通常用数组存储，根结点即最值。\n\n- 数组表示：i 的孩子是 2i、2i+1，父亲是 i/2（从 1 开始编号）\n- 大根堆：每个结点不小于孩子，h[1] 为最大值；小根堆反之\n- push：放到末尾后**上浮**，O(log n)\n- pop：末尾元素搬到根后**下沉**，O(log n)\n- 取最值 O(1)；自底向上建堆可做到 O(n)\n- 只保证父子偏序，不保证整体有序；需要全序应连续 pop\n- 应用：优先队列、Top-K、Dijkstra；C++ 的 priority_queue 默认大根堆",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint h[100005], sz = 0;                        // 大根堆，下标从 1 开始\n\nvoid push(int x) {\n    h[++sz] = x;                              // 先放到末尾\n    for (int i = sz; i > 1 && h[i] > h[i / 2]; i /= 2)\n        swap(h[i], h[i / 2]);                 // 比父亲大就往上浮\n}\n\nint popMax() {\n    int top = h[1];\n    h[1] = h[sz--];                           // 末尾搬到根\n    for (int i = 1; ; ) {\n        int big = i, L = 2 * i, R = 2 * i + 1;\n        if (L <= sz && h[L] > h[big]) big = L;\n        if (R <= sz && h[R] > h[big]) big = R;\n        if (big == i) break;\n        swap(h[i], h[big]);\n        i = big;                              // 继续往下沉\n    }\n    return top;\n}\n\nint main() {\n    int a[6] = {3, 9, 5, 1, 7, 4};\n    for (int i = 0; i < 6; i++) push(a[i]);\n    while (sz > 0) cout << popMax() << \" \";   // 9 7 5 4 3 1\n    cout << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "下标从 0 开始却沿用 2i / 2i+1 的公式，父子关系全错，堆序怎么调都不对",
+        "下沉时只跟左孩子比，右孩子更大时堆序被破坏，应先挑出两个孩子里较大的再比",
+        "把堆当有序数组，直接遍历 h 当排序结果输出，得到的是一堆没有顺序的数"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-ds-bracket",
+        "drill-ds-dsu",
+        "drill-ds-josephus",
+        "drill-ds-next-greater"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜手写大根堆**\n\n手写一个大根堆：读入 n 个数依次压入堆，然后反复取出当前最大值，直到堆空。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数。\n**输出**：一行 n 个整数，按取出的先后顺序输出（也就是从大到小），数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n6\n3 9 5 1 7 2\n```\n\n**样例输出**\n```text\n9 7 5 3 2 1\n```\n\n**问**：写出这个程序。",
+          "a": "堆用数组从 1 号开始存：i 的两个孩子是 2i 和 2i+1，父亲是 i/2。压入就是放到末尾，再一路跟父亲比，比父亲大就换上去；弹出就是把末尾搬到根，再跟两个孩子里更大的那个比，比它小就换下去。它只保证父子有序，所以一个个 pop 出来刚好是从大到小。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint h[100005], sz = 0;                 // 从 1 号开始存，sz 是元素个数\n\nvoid push(int x) {\n    h[++sz] = x;                       // 先放末尾\n    for (int i = sz; i > 1 && h[i] > h[i / 2]; i /= 2)\n        swap(h[i], h[i / 2]);          // 比父亲大就往上浮\n}\n\nint popMax() {\n    int best = h[1];\n    h[1] = h[sz--];                    // 末尾搬到根\n    for (int i = 1; ; ) {\n        int big = i, L = 2 * i, R = 2 * i + 1;\n        if (L <= sz && h[L] > h[big]) big = L;\n        if (R <= sz && h[R] > h[big]) big = R;   // 两个孩子都要比\n        if (big == i) break;\n        swap(h[i], h[big]);\n        i = big;\n    }\n    return best;\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) { int x; cin >> x; push(x); }\n    while (sz > 0) {\n        cout << popMax();\n        if (sz > 0) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：数组从 0 号开始存却还在用 2i、2i+1 这套公式，父子关系全错，堆怎么调都调不好。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜对空堆取最大值**\n\n下面这段程序支持两种操作：`push x` 压入一个数，`popMax` 取出当前最大值并输出；堆是空的时候输出 `empty`。输入里既有对空堆的 `popMax`，也有两个相同的值。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint h[100005], sz = 0;\n\nvoid push(int x) {\n    h[++sz] = x;\n    for (int i = sz; i > 1 && h[i] > h[i / 2]; i /= 2) swap(h[i], h[i / 2]);\n}\n\nvoid siftDown() {\n    for (int i = 1; ; ) {\n        int big = i, L = 2 * i, R = 2 * i + 1;\n        if (L <= sz && h[L] > h[big]) big = L;\n        if (R <= sz && h[R] > h[big]) big = R;\n        if (big == i) break;\n        swap(h[i], h[big]);\n        i = big;\n    }\n}\n\nint popMax() {\n    int best = h[1];\n    h[1] = h[sz--];\n    siftDown();\n    return best;\n}\n\nint main() {\n    int m;\n    cin >> m;\n    for (int i = 0; i < m; i++) {\n        string op;\n        cin >> op;\n        if (op == \"push\") { int x; cin >> x; push(x); }\n        else if (sz == 0) cout << \"empty\" << endl;\n        else cout << popMax() << endl;\n    }\n    return 0;\n}\n```\n\n**输入**：第一行 m = 5，接下来 5 行依次是 `popMax`、`push 4`、`push 4`、`popMax`、`popMax`。\n**输出**：每条 popMax 操作输出一行。\n\n**问**：这段程序一共输出几行、每行是什么？",
+          "a": "空堆时 sz == 0，h[1] 里什么都没有。所以 popMax 之前必须先判 sz：为 0 就输出 empty。两个 4 压进去，先后弹出都是 4，堆不需要去重——它只保证堆顶最大，重复的值各占一个格子。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint h[100005], sz = 0;\n\nvoid push(int x) {\n    h[++sz] = x;\n    for (int i = sz; i > 1 && h[i] > h[i / 2]; i /= 2) swap(h[i], h[i / 2]);\n}\n\nvoid siftDown() {\n    for (int i = 1; ; ) {\n        int big = i, L = 2 * i, R = 2 * i + 1;\n        if (L <= sz && h[L] > h[big]) big = L;\n        if (R <= sz && h[R] > h[big]) big = R;\n        if (big == i) break;\n        swap(h[i], h[big]);\n        i = big;\n    }\n}\n\nint popMax() {\n    int best = h[1];\n    h[1] = h[sz--];\n    siftDown();\n    return best;\n}\n\nint main() {\n    int m;\n    cin >> m;\n    for (int i = 0; i < m; i++) {\n        string op;\n        cin >> op;\n        if (op == \"push\") { int x; cin >> x; push(x); }\n        else if (sz == 0) cout << \"empty\" << endl;   // 空堆先判，别取 h[1]\n        else cout << popMax() << endl;\n    }\n    return 0;\n}\n```\n\n坑：把判空写在 popMax 里面返回 -1，题目要的是 empty；而且 -1 和真实数据混在输出里，判题无法区分。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜下沉时只看左孩子**\n\n把 10、4、8、3、2、7 压进大根堆，再连续取两次最大值，正确答案是 `10 8`，下面这段却输出 `10 7`。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint h[20], sz = 0;\n\nvoid push(int x) {\n    h[++sz] = x;\n    for (int i = sz; i > 1 && h[i] > h[i / 2]; i /= 2) swap(h[i], h[i / 2]);\n}\n\nint popMax() {\n    int best = h[1];\n    h[1] = h[sz--];\n    for (int i = 1; 2 * i <= sz; ) {\n        int L = 2 * i;\n        if (h[L] > h[i]) { swap(h[i], h[L]); i = L; }\n        else break;\n    }\n    return best;\n}\n\nint main() {\n    int a[6] = {10, 4, 8, 3, 2, 7};\n    for (int i = 0; i < 6; i++) push(a[i]);\n    int first = popMax(), second = popMax();\n    cout << first << \" \" << second << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了（依次压入 10、4、8、3、2、7）。\n**输出**：一行两个整数，中间一个空格。\n\n**问**：第二次取最大值为什么错了？下沉那段应该怎么改？",
+          "a": "下沉时只拿左孩子跟自己比，右孩子根本没被考虑。第二次弹出时末尾的 7 搬到根上，它的左孩子是 4、右孩子是 8，代码看完左孩子就 break 了，8 明明更大却留在下面，堆序当场破掉，堆顶于是停在 7。修正的办法是先比较两个孩子，挑出大的那个，再拿它跟父亲比。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint h[20], sz = 0;\n\nvoid push(int x) {\n    h[++sz] = x;\n    for (int i = sz; i > 1 && h[i] > h[i / 2]; i /= 2) swap(h[i], h[i / 2]);\n}\n\nint popMax() {\n    int best = h[1];\n    h[1] = h[sz--];\n    for (int i = 1; ; ) {\n        int big = i, L = 2 * i, R = 2 * i + 1;\n        if (L <= sz && h[L] > h[big]) big = L;\n        if (R <= sz && h[R] > h[big]) big = R;   // 先挑出大的孩子\n        if (big == i) break;\n        swap(h[i], h[big]);\n        i = big;\n    }\n    return best;\n}\n\nint main() {\n    int a[6] = {10, 4, 8, 3, 2, 7};\n    for (int i = 0; i < 6; i++) push(a[i]);\n    int first = popMax(), second = popMax();   // 分两句，别把两个调用塞进一个输出流\n    cout << first << \" \" << second << endl;\n    return 0;\n}\n```\n\n坑：只有右孩子更大时才会暴露，所以拿一组「左小右大」的数据自测，别只用单调递增的数据。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜求最大的 k 个数**\n\n给出 n 个数，求其中最大的 k 个，按从大到小输出。\n\n**输入**：第一行两个整数 n、k（1 ≤ k ≤ n ≤ 10⁵）。第二行 n 个整数。\n**输出**：一行 k 个整数，从大到小，数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n8 3\n5 1 9 3 7 2 8 6\n```\n\n**样例输出**\n```text\n9 8 7\n```\n\n**问**：用一个大小为 k 的小根堆写出这个程序。",
+          "a": "不用把 n 个数全排一遍：维护一个大小为 k 的小根堆，堆顶是「目前第 k 名」的门槛。新数比门槛大就顶替它沉下去，比门槛小直接丢掉。扫完之后堆里正好是最大的 k 个，一个个弹出是从小到大，倒着打印就是降序。小根堆只是把比较符号全反过来，位置公式一个都不变。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint h[100005], sz = 0;                // 这是一个小根堆，堆顶是「门槛」\n\nvoid pushMin(int x) {\n    h[++sz] = x;\n    for (int i = sz; i > 1 && h[i] < h[i / 2]; i /= 2) swap(h[i], h[i / 2]);\n}\n\nvoid siftDown() {\n    for (int i = 1; ; ) {\n        int small = i, L = 2 * i, R = 2 * i + 1;\n        if (L <= sz && h[L] < h[small]) small = L;\n        if (R <= sz && h[R] < h[small]) small = R;\n        if (small == i) break;\n        swap(h[i], h[small]);\n        i = small;\n    }\n}\n\nint popMin() {\n    int best = h[1];\n    h[1] = h[sz--];\n    siftDown();\n    return best;\n}\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        if (sz < k) pushMin(x);\n        else if (x > h[1]) { h[1] = x; siftDown(); }   // 比门槛大才进来\n    }\n\n    int ans[100005], cnt = sz;                              // sz 会被 pop 改成 0，先存个数\n    for (int i = cnt - 1; i >= 0; i--) ans[i] = popMin();    // 最小的一路往前填\n    for (int i = 0; i < cnt; i++) {                          // 填完正好是降序\n        cout << ans[i];\n        if (i < cnt - 1) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：顶替堆顶后忘了下沉，新进来的数留在根上不动，堆顶就不再是最小值，后面的判断全错。"
+        }
+      ],
+      "notes": [
+        "堆用数组从 1 号开始存，孩子是 2i、2i+1，父亲是 i/2。",
+        "从 0 号开始存就要换成 2i+1、2i+2 和 (i-1)/2，两套公式不能混。",
+        "压入：放末尾 `h[++sz]`，再一路跟父亲比，比父亲大就 swap。",
+        "弹出：先存 `h[1]`，把 `h[sz]` 搬到根，sz 减一，再下沉。",
+        "下沉必须先挑出两个孩子里大的那个，再跟它比。",
+        "取孩子前要判 `L <= sz`、`R <= sz`，越界会读到旧数据。",
+        "大根堆的 `h[1]` 就是最大值，取最值不用循环。",
+        "堆不保证整体有序，要排序就一个个 pop 出来。",
+        "取前 k 大就维护一个大小为 k 的小根堆，堆顶是门槛。",
+        "小根堆把比较符号全反过来，位置公式一个都不改。",
+        "空堆 pop 前先判 `sz == 0`，按题目要求输出 empty。",
+        "数组开 `n + 5` 格，压 n 次刚好够用。",
+        "上浮的循环条件是 `i > 1`，到根就停，别写 `i >= 1`。",
+        "下沉的结束条件是 `big == i`，说明比两个孩子都不小。",
+        "sz 既是元素个数，也是最后一个元素的下标，别另开一个变量。",
+        "交之前用 3 9 5 走一遍，看 h[1] 是不是 9、h[2] 是不是 3。"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="s1-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="33" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <marker id="s1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2E7C9E"/>
+    </marker>
+    <pattern id="s1-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#s1-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <text x="34" y="44" font-family="Segoe UI, STKaiti, 楷体" font-size="14.5" fill="#26221C">一个窗口，五个人：轮到谁、等到几秒，全靠那块表</text>
+  <text x="34" y="66" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#8A8073">每来一个人：先看表（他的开始时刻），再把表往前拨他花的秒数</text>
+
+  <g filter="url(#s1-r)">
+    <circle cx="76" cy="104" r="15" fill="#7FB4C9" stroke="#26221C" stroke-width="2.2"/>
+    <circle cx="71" cy="101" r="2" fill="#26221C"/><circle cx="81" cy="101" r="2" fill="#26221C"/>
+    <path d="M71 110 q5 4 10 0" fill="none" stroke="#26221C" stroke-width="1.6" stroke-linecap="round"/>
+
+    <circle cx="132" cy="104" r="15" fill="#F3C24B" stroke="#26221C" stroke-width="2.2"/>
+    <circle cx="127" cy="101" r="2" fill="#26221C"/><circle cx="137" cy="101" r="2" fill="#26221C"/>
+    <path d="M127 111 q5 3 10 0" fill="none" stroke="#26221C" stroke-width="1.6" stroke-linecap="round"/>
+
+    <circle cx="188" cy="104" r="15" fill="#DE8194" stroke="#26221C" stroke-width="2.2"/>
+    <circle cx="183" cy="101" r="2" fill="#26221C"/><circle cx="193" cy="101" r="2" fill="#26221C"/>
+    <path d="M183 110 q5 4 10 0" fill="none" stroke="#26221C" stroke-width="1.6" stroke-linecap="round"/>
+
+    <circle cx="244" cy="104" r="15" fill="#A9C48A" stroke="#26221C" stroke-width="2.2"/>
+    <circle cx="239" cy="101" r="2" fill="#26221C"/><circle cx="249" cy="101" r="2" fill="#26221C"/>
+    <path d="M239 111 q5 3 10 0" fill="none" stroke="#26221C" stroke-width="1.6" stroke-linecap="round"/>
+
+    <circle cx="300" cy="104" r="15" fill="#8676AE" stroke="#26221C" stroke-width="2.2"/>
+    <circle cx="295" cy="101" r="2" fill="#26221C"/><circle cx="305" cy="101" r="2" fill="#26221C"/>
+    <path d="M295 110 q5 4 10 0" fill="none" stroke="#26221C" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <g filter="url(#s1-r)" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#57503F" text-anchor="middle">
+    <text x="76" y="134">2 秒</text>
+    <text x="132" y="134">3 秒</text>
+    <text x="188" y="134">4 秒</text>
+    <text x="244" y="134">1 秒</text>
+    <text x="300" y="134">5 秒</text>
+  </g>
+
+  <g filter="url(#s1-r)">
+    <rect x="372" y="80" width="104" height="54" rx="6" fill="#D6E9F0" stroke="#26221C" stroke-width="2.2"/>
+    <path d="M372 112 H476" stroke="#26221C" stroke-width="1.6"/>
+    <path d="M394 100 q16 -14 32 0" fill="none" stroke="#2E7C9E" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="424" cy="98" r="9" fill="#FBF6EC" stroke="#26221C" stroke-width="1.6"/>
+    <text x="424" y="150" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#3A5F70" text-anchor="middle">一个窗口</text>
+    <path d="M320 106 H360" stroke="#2E7C9E" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#s1-a)"/>
+  </g>
+
+  <g filter="url(#s1-r)">
+    <text x="34" y="172" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A8073">时刻表（秒）</text>
+    <path d="M44 214 H604" stroke="#26221C" stroke-width="1.8"/>
+
+    <rect x="44" y="196" width="72" height="14" rx="3" fill="#7FB4C9" stroke="#26221C" stroke-width="1.4"/>
+    <rect x="116" y="196" width="108" height="14" rx="3" fill="#F3C24B" stroke="#26221C" stroke-width="1.4"/>
+    <rect x="224" y="196" width="144" height="14" rx="3" fill="#DE8194" stroke="#26221C" stroke-width="1.4"/>
+    <rect x="368" y="196" width="36" height="14" rx="3" fill="#A9C48A" stroke="#26221C" stroke-width="1.4"/>
+    <rect x="404" y="196" width="180" height="14" rx="3" fill="#B9A8D6" stroke="#26221C" stroke-width="1.4"/>
+
+    <g stroke="#26221C" stroke-width="1.4">
+      <path d="M44 190 v10"/><path d="M116 190 v10"/><path d="M224 190 v10"/>
+      <path d="M368 190 v10"/><path d="M404 190 v10"/><path d="M584 190 v10"/>
+    </g>
+    <g font-family="Consolas,monospace" font-size="11" fill="#26221C" text-anchor="middle">
+      <text x="44" y="230">0</text><text x="116" y="230">2</text><text x="224" y="230">5</text>
+      <text x="368" y="230">9</text><text x="404" y="230">10</text><text x="584" y="230">15</text>
+    </g>
+    <g font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#26221C" opacity=".8" text-anchor="middle">
+      <text x="80" y="206">①</text><text x="170" y="206">②</text><text x="296" y="206">③</text>
+      <text x="386" y="206">④</text><text x="494" y="206">⑤</text>
+    </g>
+  </g>
+
+  <g filter="url(#s1-r)">
+    <rect x="612" y="182" width="42" height="34" rx="5" fill="#FDF0C8" stroke="#26221C" stroke-width="1.8"/>
+    <text x="633" y="196" font-family="Consolas,monospace" font-size="9.5" fill="#8A3B1E" text-anchor="middle">now</text>
+    <text x="633" y="210" font-family="Consolas,monospace" font-size="12" fill="#D0502A" text-anchor="middle">15</text>
+  </g>
+
+  <g filter="url(#s1-r)">
+    <path d="M34 238 H648" stroke="#26221C" stroke-width="1.2" stroke-dasharray="7 6" opacity=".22"/>
+    <text x="34" y="254" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#26221C">三个人的答案：0、2、5 —— 不是 0、2、3。第三个人前面站着两个人，两个都得打完。</text>
+    <text x="34" y="272" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#2E7C9E">表只有一个，它记的是前面所有人耗时的总和，不是上一个人花了多久。</text>
+  </g>
+</svg>

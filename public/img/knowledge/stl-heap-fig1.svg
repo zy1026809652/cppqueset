@@ -1,0 +1,104 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="hp-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.034" numOctaves="3" seed="19" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="hp-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".2"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#hp-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#hp-r)">
+    <text x="34" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">分诊台不看谁先来，只看谁最急</text>
+    <text x="430" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#8A8073">叫号屏 · 只显示一个人</text>
+  </g>
+
+  <!-- 地面 -->
+  <g filter="url(#hp-r)">
+    <path d="M30 220 h368" stroke="#8A8073" stroke-width="1.8" opacity=".5" stroke-linecap="round"/>
+  </g>
+
+  <!-- 候诊椅 1：5 -->
+  <g filter="url(#hp-r)">
+    <rect x="52" y="150" width="9" height="54" rx="3" fill="#E4D8BE" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="52" y="196" width="52" height="10" rx="3" fill="#E4D8BE" stroke="#26221C" stroke-width="1.8"/>
+    <path d="M56 206 v14 M100 206 v14" stroke="#26221C" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="61" y="110" width="34" height="22" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <circle cx="78" cy="152" r="12.5" fill="#7FB4C9" stroke="#26221C" stroke-width="2"/>
+    <rect x="66" y="166" width="24" height="30" rx="8" fill="#7FB4C9" stroke="#26221C" stroke-width="2"/>
+    <circle cx="74" cy="150" r="1.7" fill="#26221C"/><circle cx="82" cy="150" r="1.7" fill="#26221C"/>
+    <path d="M74 158 q4 3 8 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="78" y="126" text-anchor="middle" font-family="Consolas, monospace" font-size="14" fill="#2E7C9E">5</text>
+  </g>
+
+  <!-- 候诊椅 2：8 -->
+  <g filter="url(#hp-r)">
+    <rect x="146" y="150" width="9" height="54" rx="3" fill="#E4D8BE" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="146" y="196" width="52" height="10" rx="3" fill="#E4D8BE" stroke="#26221C" stroke-width="1.8"/>
+    <path d="M150 206 v14 M194 206 v14" stroke="#26221C" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="155" y="110" width="34" height="22" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <circle cx="172" cy="152" r="12.5" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <rect x="160" y="166" width="24" height="30" rx="8" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <circle cx="168" cy="150" r="1.7" fill="#26221C"/><circle cx="176" cy="150" r="1.7" fill="#26221C"/>
+    <path d="M168 158 q4 2 8 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="172" y="126" text-anchor="middle" font-family="Consolas, monospace" font-size="14" fill="#2E7C9E">8</text>
+  </g>
+
+  <!-- 候诊椅 3：2 —— 最急 -->
+  <g filter="url(#hp-r)">
+    <rect x="240" y="150" width="9" height="54" rx="3" fill="#E4D8BE" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="240" y="196" width="52" height="10" rx="3" fill="#E4D8BE" stroke="#26221C" stroke-width="1.8"/>
+    <path d="M244 206 v14 M288 206 v14" stroke="#26221C" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="232" y="106" width="68" height="118" rx="10" fill="none" stroke="#D0502A" stroke-width="1.8" stroke-dasharray="5 4" opacity=".85"/>
+    <rect x="249" y="110" width="34" height="22" rx="4" fill="#FDF0C8" stroke="#D0502A" stroke-width="2.2"/>
+    <circle cx="266" cy="152" r="12.5" fill="#DE8194" stroke="#26221C" stroke-width="2"/>
+    <rect x="254" y="166" width="24" height="30" rx="8" fill="#DE8194" stroke="#26221C" stroke-width="2"/>
+    <circle cx="262" cy="150" r="1.7" fill="#26221C"/><circle cx="270" cy="150" r="1.7" fill="#26221C"/>
+    <path d="M262 158 q4 3 8 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="266" y="126" text-anchor="middle" font-family="Consolas, monospace" font-size="14" fill="#D0502A" font-weight="bold">2</text>
+    <text x="266" y="100" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#D0502A" paint-order="stroke" stroke="#FBF6EC" stroke-width="4">最急</text>
+  </g>
+
+  <!-- 候诊椅 4：7 -->
+  <g filter="url(#hp-r)">
+    <rect x="334" y="150" width="9" height="54" rx="3" fill="#E4D8BE" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="334" y="196" width="52" height="10" rx="3" fill="#E4D8BE" stroke="#26221C" stroke-width="1.8"/>
+    <path d="M338 206 v14 M382 206 v14" stroke="#26221C" stroke-width="2.2" stroke-linecap="round"/>
+    <rect x="343" y="110" width="34" height="22" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <circle cx="360" cy="152" r="12.5" fill="#A9C48A" stroke="#26221C" stroke-width="2"/>
+    <rect x="348" y="166" width="24" height="30" rx="8" fill="#A9C48A" stroke="#26221C" stroke-width="2"/>
+    <circle cx="356" cy="150" r="1.7" fill="#26221C"/><circle cx="364" cy="150" r="1.7" fill="#26221C"/>
+    <path d="M356 158 q4 2 8 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+    <text x="360" y="126" text-anchor="middle" font-family="Consolas, monospace" font-size="14" fill="#2E7C9E">7</text>
+  </g>
+
+  <!-- 先叫它 -->
+  <g filter="url(#hp-r)">
+    <path d="M306 118 q56 -30 104 -22" stroke="#D0502A" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M412 90 l14 6 l-13 8 z" fill="#D0502A"/>
+    <text x="330" y="88" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A4030">先叫它</text>
+  </g>
+
+  <!-- 叫号屏 -->
+  <g filter="url(#hp-r)">
+    <rect x="430" y="88" width="218" height="146" rx="10" fill="#FFFCF4" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="442" y="100" width="194" height="80" rx="4" fill="#DCEBF3" stroke="#26221C" stroke-width="1.8"/>
+    <text x="454" y="120" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#3F6E82">现在就诊</text>
+    <text x="628" y="120" text-anchor="end" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#3F6E82" opacity=".75">急诊 · 3 号诊室</text>
+    <text x="539" y="168" text-anchor="middle" font-family="Consolas, monospace" font-size="42" font-weight="bold" fill="#D0502A">2</text>
+    <text x="454" y="206" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">下一位：5</text>
+    <rect x="576" y="192" width="60" height="20" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.4"/>
+    <text x="606" y="206" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#3F6B43">还在等 3 个</text>
+  </g>
+
+  <g filter="url(#hp-r)">
+    <text x="34" y="252" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#57503F">四把椅子挂着 5、8、2、7，屏幕只喊最小的 2 —— 谁先坐下不算数，谁最急才算。</text>
+    <text x="34" y="278" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#8A8073">小根堆就这一条规矩：push 塞进去，top 看最急的，pop 叫走它，剩下的自己往上顶。</text>
+  </g>
+</svg>

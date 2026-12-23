@@ -1,0 +1,175 @@
+{
+  "slug": "g2-array-basic-4-d",
+  "parentSlug": "g2-array-basic-4",
+  "partNo": 4,
+  "title": "字符串解析与清洗：提取字符串内整数求和",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一行包含字母、数字、空格和标点符号的字符串。请你把其中每一段**连续的数字字符**（`'0'~'9'`）提取出来看作一个非负整数（允许前导零，例如 `007` 视为 `7`；注意符号 `-` 只是普通分隔符，不代表负号）。\n\n请你输出共提取出了多少个整数，以及它们的总和。如果没有任何数字，输出 `0 0`。\n\n## 输入格式\n\n一行字符串 `s`（仅包含可打印 ASCII 字符与空格）。\n\n## 输出格式\n\n一行两个整数，分别是提取出的整数个数和它们的总和，用空格隔开。\n\n## 数据范围\n\n`1 ≤ |s| ≤ 2000`，保证每个提取出的整数不超过 `10^{12}`。\n\n## 样例说明\n\n样例 1：提取出 12、34 和 5，共 3 个数，和为 51。\n\n样例 2：前导零去掉后为 7 和 0，共 2 个数，和为 7。\n\n样例 3：减号不作为负号，提取出 10 和 20，共 2 个数，和为 30。\n\n样例 4：字符串中没有数字，输出 0 0。\n",
+  "inputFormatMd": "一行字符串 `s`（仅包含可打印 ASCII 字符与空格）。",
+  "outputFormatMd": "一行两个整数，分别是提取出的整数个数和它们的总和，用空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    string s;\n    if (!getline(cin, s)) {\n        cout << \"0 0\\n\";\n        return 0;\n    }\n    if (!s.empty() && s.back() == '\\r') s.pop_back();\n    int cnt = 0;\n    long long sum = 0, cur = 0;\n    bool inNum = false;\n    for (size_t i = 0; i <= s.size(); i++) {\n        if (i < s.size() && s[i] >= '0' && s[i] <= '9') {\n            cur = cur * 10 + (s[i] - '0');\n            inNum = true;\n        } else if (inNum) {\n            cnt++;\n            sum += cur;\n            cur = 0;\n            inNum = false;\n        }\n    }\n    cout << cnt << \" \" << sum << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用 `bool inNum` 标记当前是否正在解析一段连续数字，这样就能正确把单独出现的 `0` 或 `000` 也统计为一个整数。"
+    },
+    {
+      "level": 2,
+      "contentMd": "每读入一个数字字符，执行 `cur = cur * 10 + (s[i] - '0')`；遇到非数字或行尾且 `inNum` 为真时结算并重置。"
+    },
+    {
+      "level": 3,
+      "contentMd": "单个整数最大可达 `10^{12}`，请对 `cur` 和 `sum` 都使用 `long long`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：字母分隔多整数",
+      "visibility": "sample",
+      "stdin": "abc12def34g5\n",
+      "expectedStdout": "3 51\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：含前导零与独立零",
+      "visibility": "sample",
+      "stdin": "id=007, err=000\n",
+      "expectedStdout": "2 7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：减号视为分隔符",
+      "visibility": "sample",
+      "stdin": "a-10-20b\n",
+      "expectedStdout": "2 30\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：完全不含数字",
+      "visibility": "sample",
+      "stdin": "hello world!@#\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单个零",
+      "visibility": "hidden",
+      "stdin": "0\n",
+      "expectedStdout": "1 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：纯数字一整串",
+      "visibility": "hidden",
+      "stdin": "987654321012\n",
+      "expectedStdout": "1 987654321012\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：多个独立零",
+      "visibility": "hidden",
+      "stdin": "0 0a0b0!0\n",
+      "expectedStdout": "5 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：数字紧贴开头与结尾",
+      "visibility": "hidden",
+      "stdin": "123xyz456\n",
+      "expectedStdout": "2 579\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：10^12 级多整数相加",
+      "visibility": "hidden",
+      "stdin": "a1000000000000b1000000000000c1000000000000\n",
+      "expectedStdout": "3 3000000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：标点与小数点切分",
+      "visibility": "hidden",
+      "stdin": "pi=3.14159, e=2.71828\n",
+      "expectedStdout": "4 85992\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：含前导零大数",
+      "visibility": "hidden",
+      "stdin": "000000000099x0000000001\n",
+      "expectedStdout": "2 100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机 20 整数混合",
+      "visibility": "hidden",
+      "stdin": "de3596c,,3122f7672b;e708c8032,bf4535 8337,b;285:3127e5368a7122cc;6409c7154cb;8194;,1525f 1083db5098:914 f:8136;5883\n",
+      "expectedStdout": "20 96300\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：交替单数字",
+      "visibility": "hidden",
+      "stdin": "0 1B2-3 4-5-6B7-8 9-0a1a2 3a4 5-6 7 8 9-0-1B2a3a4B5B6 7 8 9-0B1-2a3-4 5a6a7B8 9a0-1-2 3B4-5-6-7 8a9a0B1 2B3-4B5B6-7-8 9a0B1a2B3a4 5a6a7a8 9a0-1B2 3B4-5-6 7B8-9 0a1-2-3B4a5B6-7 8a9a0 1B2a3a4-5B6-7-8-9 \n",
+      "expectedStdout": "100 450\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：长无数字夹末尾数字",
+      "visibility": "hidden",
+      "stdin": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx42\n",
+      "expectedStdout": "1 42\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：大量随机大整数",
+      "visibility": "hidden",
+      "stdin": "480269059_879546296z703535144|555727893|754531904|922693621|188014543|462482913|924005819 886623208 351208317|350095349|835921647|140449724 398355912z823591361_30956375|326128310z77577519z343800356|600805068 724900872|778457298_674807955_797491397|589058280_560347513_323441447z203784011|371724597z143724689_93954108 503565292 540937688|103370660_550001531z394033181|696280029 409948934_282419854 \n",
+      "expectedStdout": "40 19778569674\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：长串前导零大段",
+      "visibility": "hidden",
+      "stdin": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000012345z00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000067890\n",
+      "expectedStdout": "2 80235\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：满规模多段数字",
+      "visibility": "hidden",
+      "stdin": "698466c ,223587ac841587YaX104318Z a867028Y642364Z864621Yc705690 XX46357XZ200755ZZY397298,753597ZZ587444XcZ890384cX797827Y363240YYX790610 X575843Z,133212Yc450027b 119491bZ625232Zca259291 196504Y694672XY,29884a10795Zab410717YZ933095,,215567Z  791639X,439132acX815202ab60179Zb901739Zca781496ac371538,a975445X b911569Ya779825cY285217 YZ105673c Z401531XX888093c341201Z372158X 590337b902623a, 947568a220094 513015c Z214670ccc154283Y611244,b595547aY 856044 851111bYc124861Y742617Z Z958125Y131151XZ976365Ya562035a877884ca586999Z Y181632cb714837Za757446X c680513,525164,487652ZX832891X,,792574YX652095,X369659Y387050,709508YZ960270ab474711X558871ba521477a 774332,a 600641  107453b727036  Z840422a,233356,462277X972356 a722863Z648738,,X986091a ,915018 ,Z6270bX,960401Y573942YYZ36717b Z984418cZ339386X80829bb,882963ba535411bcZ203367ZX583675Y36109ac384981Y,784980ZZ306557Xc,590763Y365688b862323Y359152 251453ca659054Y a825925X175520b587397Zaa236369XbZ616297   869587Xa976017Y  164705,245284cX 430199Ya429347  955295a181092bX553470Y684799,,358172ZZ 542760a 735395bc784933,Y935515bX718365,ab583819cb635650,583330XZ401090b524053 a385050bYZ71536c840004,20372cYX994530a354785X27959c343246b,349207, X8580Yb670003cX490435Y Z212999Z780883Z595934 ba218707aX,31154 c151654,Z656739 Yc696461Z,326970,c119801cb,385667,c132446,,808991,b620292Yc343050b 823994Z943817cbZ146121a,194896c,Z706861a,489499X 562986a947889  244699,337747 Y393620X71522X219277Y Y164631X b203952X 144878aXX110299b287172b822892Xcc487250b,X185121YaY410809ca438953bc238545Za801251Yb208010cc 947908,ab967583XbY885440Z,50526,b930762ZYX802954,69639cY\n",
+      "expectedStdout": "200 103066428\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：极端纯零串",
+      "visibility": "hidden",
+      "stdin": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001\n",
+      "expectedStdout": "2 1\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

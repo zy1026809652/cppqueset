@@ -1,0 +1,159 @@
+{
+  "slug": "g1-arith-7-c",
+  "parentSlug": "g1-arith-7",
+  "partNo": 3,
+  "title": "嵌套循环与图形打印：空心菱形星号阵",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个正奇数 `n` 和一个可见字符 `ch`。请打印一个高度为 `n`、宽度为 `n` 的空心菱形：菱形边界位置打印 `ch`，内部和左侧留空用空格填充，**行末不要输出多余空格**。\n\n## 输入格式\n\n一行一个正奇数 `n` 和一个可见字符 `ch`，用空格隔开。\n\n## 输出格式\n\n共 `n` 行，构成对称空心菱形。\n\n## 数据范围\n\n`1 ≤ n ≤ 29`，保证 `n` 为奇数。\n\n## 样例说明\n\n样例 1：`n = 1` 时仅输出一个 `*`。\n\n样例 2：`n = 3` 时打印 3 行小空心菱形。\n\n样例 3：`n = 5` 时上下对称，中间行两个 `#` 之间有 3 个空格。\n\n样例 4：`n = 7` 时中心距离边界为 3。\n",
+  "inputFormatMd": "一行一个正奇数 `n` 和一个可见字符 `ch`，用空格隔开。",
+  "outputFormatMd": "共 `n` 行，构成对称空心菱形。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    char ch;\n    cin >> n >> ch;\n    int mid = n / 2;\n    for (int i = 0; i < n; i++) {\n        int dist = abs(i - mid);\n        for (int s = 0; s < dist; s++) cout << ' ';\n        cout << ch;\n        int inner = n - 2 * dist - 2;\n        if (inner >= 0) {\n            for (int s = 0; s < inner; s++) cout << ' ';\n            cout << ch;\n        }\n        cout << '\\n';\n    }\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "设中心行号 `mid = n / 2`（从 `0` 开始），第 `i` 行到中心行的距离为 `dist = abs(i - mid)`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "每行前导空格恰好为 `dist` 个，先输出左边界字符 `ch`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "中间空格数为 `inner = n - 2 * dist - 2`；当 `inner >= 0` 时打印这些空格和右边界字符 `ch`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：最小单字符",
+      "visibility": "sample",
+      "stdin": "1 *\n",
+      "expectedStdout": "*\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：3阶空心菱形",
+      "visibility": "sample",
+      "stdin": "3 *\n",
+      "expectedStdout": "*\n* *\n *\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：5阶空心菱形",
+      "visibility": "sample",
+      "stdin": "5 #\n",
+      "expectedStdout": "#\n # #\n#   #\n # #\n  #\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：7阶空心菱形",
+      "visibility": "sample",
+      "stdin": "7 @\n",
+      "expectedStdout": "@\n  @ @\n @   @\n@     @\n @   @\n  @ @\n   @\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：9阶字母菱形",
+      "visibility": "hidden",
+      "stdin": "9 O\n",
+      "expectedStdout": "O\n   O O\n  O   O\n O     O\nO       O\n O     O\n  O   O\n   O O\n    O\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：11阶加号菱形",
+      "visibility": "hidden",
+      "stdin": "11 +\n",
+      "expectedStdout": "+\n    + +\n   +   +\n  +     +\n +       +\n+         +\n +       +\n  +     +\n   +   +\n    + +\n     +\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：13阶井号菱形",
+      "visibility": "hidden",
+      "stdin": "13 #\n",
+      "expectedStdout": "#\n     # #\n    #   #\n   #     #\n  #       #\n #         #\n#           #\n #         #\n  #       #\n   #     #\n    #   #\n     # #\n      #\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：15阶星号菱形",
+      "visibility": "hidden",
+      "stdin": "15 *\n",
+      "expectedStdout": "*\n      * *\n     *   *\n    *     *\n   *       *\n  *         *\n *           *\n*             *\n *           *\n  *         *\n   *       *\n    *     *\n     *   *\n      * *\n       *\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：17阶字符菱形",
+      "visibility": "hidden",
+      "stdin": "17 X\n",
+      "expectedStdout": "X\n       X X\n      X   X\n     X     X\n    X       X\n   X         X\n  X           X\n X             X\nX               X\n X             X\n  X           X\n   X         X\n    X       X\n     X     X\n      X   X\n       X X\n        X\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：19阶字符菱形",
+      "visibility": "hidden",
+      "stdin": "19 A\n",
+      "expectedStdout": "A\n        A A\n       A   A\n      A     A\n     A       A\n    A         A\n   A           A\n  A             A\n A               A\nA                 A\n A               A\n  A             A\n   A           A\n    A         A\n     A       A\n      A     A\n       A   A\n        A A\n         A\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：21阶字符菱形",
+      "visibility": "hidden",
+      "stdin": "21 $\n",
+      "expectedStdout": "$\n         $ $\n        $   $\n       $     $\n      $       $\n     $         $\n    $           $\n   $             $\n  $               $\n $                 $\n$                   $\n $                 $\n  $               $\n   $             $\n    $           $\n     $         $\n      $       $\n       $     $\n        $   $\n         $ $\n          $\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：23阶字符菱形",
+      "visibility": "hidden",
+      "stdin": "23 %\n",
+      "expectedStdout": "%\n          % %\n         %   %\n        %     %\n       %       %\n      %         %\n     %           %\n    %             %\n   %               %\n  %                 %\n %                   %\n%                     %\n %                   %\n  %                 %\n   %               %\n    %             %\n     %           %\n      %         %\n       %       %\n        %     %\n         %   %\n          % %\n           %\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：25阶字符菱形",
+      "visibility": "hidden",
+      "stdin": "25 &\n",
+      "expectedStdout": "&\n           & &\n          &   &\n         &     &\n        &       &\n       &         &\n      &           &\n     &             &\n    &               &\n   &                 &\n  &                   &\n &                     &\n&                       &\n &                     &\n  &                   &\n   &                 &\n    &               &\n     &             &\n      &           &\n       &         &\n        &       &\n         &     &\n          &   &\n           & &\n            &\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：27阶字符菱形",
+      "visibility": "hidden",
+      "stdin": "27 =\n",
+      "expectedStdout": "=\n            = =\n           =   =\n          =     =\n         =       =\n        =         =\n       =           =\n      =             =\n     =               =\n    =                 =\n   =                   =\n  =                     =\n =                       =\n=                         =\n =                       =\n  =                     =\n   =                   =\n    =                 =\n     =               =\n      =             =\n       =           =\n        =         =\n         =       =\n          =     =\n           =   =\n            = =\n             =\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：29阶星号满阶",
+      "visibility": "hidden",
+      "stdin": "29 *\n",
+      "expectedStdout": "*\n             * *\n            *   *\n           *     *\n          *       *\n         *         *\n        *           *\n       *             *\n      *               *\n     *                 *\n    *                   *\n   *                     *\n  *                       *\n *                         *\n*                           *\n *                         *\n  *                       *\n   *                     *\n    *                   *\n     *                 *\n      *               *\n       *             *\n        *           *\n         *         *\n          *       *\n           *     *\n            *   *\n             * *\n              *\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：29阶字母满阶",
+      "visibility": "hidden",
+      "stdin": "29 Z\n",
+      "expectedStdout": "Z\n             Z Z\n            Z   Z\n           Z     Z\n          Z       Z\n         Z         Z\n        Z           Z\n       Z             Z\n      Z               Z\n     Z                 Z\n    Z                   Z\n   Z                     Z\n  Z                       Z\n Z                         Z\nZ                           Z\n Z                         Z\n  Z                       Z\n   Z                     Z\n    Z                   Z\n     Z                 Z\n      Z               Z\n       Z             Z\n        Z           Z\n         Z         Z\n          Z       Z\n           Z     Z\n            Z   Z\n             Z Z\n              Z\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

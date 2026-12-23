@@ -1,0 +1,159 @@
+{
+  "slug": "fast-pow-c",
+  "parentSlug": "fast-pow",
+  "partNo": 3,
+  "title": "数论：两个幂加起来取模",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定五个整数 `a b c d p`，请计算 `(a^b + c^d) mod p` 的值（约定 `0^0 = 1`）。指数 `b` 和 `d` 可高达 `10^{18}`。\n\n## 输入格式\n\n一行五个整数 `a b c d p`。\n\n## 输出格式\n\n一行一个整数，表示 `(a^b + c^d) mod p`。\n\n## 数据范围\n\n0 ≤ a, c ≤ 10^9，0 ≤ b, d ≤ 10^{18}，1 ≤ p ≤ 10^9 + 9。\n\n## 样例说明\n\n样例 1（小幂相加）：输入 `2 3 3 2 100`，按题意计算得到输出 `17`。\n\n样例 2（零次幂混合）：输入 `5 0 0 10 1000000007`，按题意计算得到输出 `1`。\n\n样例 3（模数为1边界）：输入 `12 34 56 78 1`，按题意计算得到输出 `0`。\n\n样例 4（两项都是0^0）：输入 `0 0 0 0 1000000007`，按题意计算得到输出 `2`。\n",
+  "inputFormatMd": "一行五个整数 `a b c d p`。",
+  "outputFormatMd": "一行一个整数，表示 `(a^b + c^d) mod p`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long qpow(long long a, long long b, long long p) {\n    long long ans = 1 % p;\n    a %= p;\n    while (b > 0) {\n        if (b & 1) ans = ans * a % p;\n        a = a * a % p;\n        b >>= 1;\n    }\n    return ans;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    long long a, b, c, d, p;\n    cin >> a >> b >> c >> d >> p;\n    long long res = (qpow(a, b, p) + qpow(c, d, p)) % p;\n    cout << res << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "把快速幂封装成一个可复用的函数 `qpow(base, exp, mod)`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "根据同余加法性质：`(x + y) mod p = ((x mod p) + (y mod p)) mod p`，分别算出两项后再相加取模。"
+    },
+    {
+      "level": 3,
+      "contentMd": "同样记得特判 `1 % p` 以处理 `p = 1` 的情况，且所有参数使用 `long long`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：小幂相加",
+      "visibility": "sample",
+      "stdin": "2 3 3 2 100\n",
+      "expectedStdout": "17\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：零次幂混合",
+      "visibility": "sample",
+      "stdin": "5 0 0 10 1000000007\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：模数为1边界",
+      "visibility": "sample",
+      "stdin": "12 34 56 78 1\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：两项都是0^0",
+      "visibility": "sample",
+      "stdin": "0 0 0 0 1000000007\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：大指数费马",
+      "visibility": "hidden",
+      "stdin": "2 1000000006 3 1000000006 1000000007\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：相加恰超模数",
+      "visibility": "hidden",
+      "stdin": "1000000006 1 1000000006 1 1000000007\n",
+      "expectedStdout": "1000000005\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：极大指数1",
+      "visibility": "hidden",
+      "stdin": "2 1000000000000000000 5 999999999999999999 1000000007\n",
+      "expectedStdout": "903699562\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：极大指数2",
+      "visibility": "hidden",
+      "stdin": "1000000000 1000000000000000000 999999999 1000000000000000000 998244353\n",
+      "expectedStdout": "289833735\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：大幂随机1",
+      "visibility": "hidden",
+      "stdin": "826997377 402173193566450938 562053632 446600735214983298 99999989\n",
+      "expectedStdout": "22314166\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：大幂随机2",
+      "visibility": "hidden",
+      "stdin": "810464237 370060939707478071 781442443 826379945450090644 1000000007\n",
+      "expectedStdout": "329868632\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：大幂随机3",
+      "visibility": "hidden",
+      "stdin": "306091544 793790358486322110 452909704 581424465138801597 1000000007\n",
+      "expectedStdout": "986521339\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：大幂随机4",
+      "visibility": "hidden",
+      "stdin": "96856717 937455636215562438 577394715 499122534650228838 1000000009\n",
+      "expectedStdout": "121234464\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：大幂随机5",
+      "visibility": "hidden",
+      "stdin": "662970676 297247943197400411 595278500 312811025951161978 99999989\n",
+      "expectedStdout": "19118428\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：大幂随机6",
+      "visibility": "hidden",
+      "stdin": "787042151 610800542080766206 775167291 270541580407709102 1000000007\n",
+      "expectedStdout": "930300072\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：大幂随机7",
+      "visibility": "hidden",
+      "stdin": "583593401 532070359003293828 587982037 635706581129335309 100000000\n",
+      "expectedStdout": "41862278\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：大幂随机8",
+      "visibility": "hidden",
+      "stdin": "711997467 779008910827064024 171506896 274564673761021237 998244353\n",
+      "expectedStdout": "545814644\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

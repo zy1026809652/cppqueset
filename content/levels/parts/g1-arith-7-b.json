@@ -1,0 +1,143 @@
+{
+  "slug": "g1-arith-7-b",
+  "parentSlug": "g1-arith-7",
+  "partNo": 2,
+  "title": "嵌套循环与图形打印：对称数字金字塔",
+  "difficulty": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定正整数 `n`，请打印一个 `n` 行的对称数字金字塔。\n\n第 `i` 行（`1 ≤ i ≤ n`）的组成规则如下：\n1. 先输出 `n - i` 个空格；\n2. 再依次输出 `1` 到 `i` 的升序数字；\n3. 紧接着输出 `i - 1` 到 `1` 的降序数字。\n\n数字之间不加空格，行末不要有多余空格。\n\n## 输入格式\n\n一行一个正整数 `n`。\n\n## 输出格式\n\n共 `n` 行，构成对称数字金字塔。\n\n## 数据范围\n\n`1 ≤ n ≤ 9`。\n\n## 样例说明\n\n样例 1：1 行时仅输出 `1`。\n\n样例 2：3 行金字塔依次为 `  1`、` 121`、`12321`。\n\n样例 3：4 行金字塔居中对齐，数字先增后减。\n",
+  "inputFormatMd": "一行一个正整数 `n`。",
+  "outputFormatMd": "共 `n` 行，构成对称数字金字塔。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 1; i <= n; i++) {\n        for (int s = 0; s < n - i; s++) cout << ' ';\n        for (int j = 1; j <= i; j++) cout << j;\n        for (int j = i - 1; j >= 1; j--) cout << j;\n        cout << '\\n';\n    }\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "把每一行拆成三段连续的小循环：前导空格、`1..i` 升序、`i-1..1` 降序。"
+    },
+    {
+      "level": 2,
+      "contentMd": "第 `1` 行的降序循环 `for (int j = 0; j >= 1; j--)` 不会执行，自然只打印 `1`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "前导空格数量为 `n - i`，确保金字塔中心列严格对齐。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：单行边界",
+      "visibility": "sample",
+      "stdin": "1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：三行金字塔",
+      "visibility": "sample",
+      "stdin": "3\n",
+      "expectedStdout": "1\n 121\n12321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：四行金字塔",
+      "visibility": "sample",
+      "stdin": "4\n",
+      "expectedStdout": "1\n  121\n 12321\n1234321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：两行金字塔",
+      "visibility": "hidden",
+      "stdin": "2\n",
+      "expectedStdout": "1\n121\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：五行金字塔",
+      "visibility": "hidden",
+      "stdin": "5\n",
+      "expectedStdout": "1\n   121\n  12321\n 1234321\n123454321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：六行金字塔",
+      "visibility": "hidden",
+      "stdin": "6\n",
+      "expectedStdout": "1\n    121\n   12321\n  1234321\n 123454321\n12345654321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：七行金字塔",
+      "visibility": "hidden",
+      "stdin": "7\n",
+      "expectedStdout": "1\n     121\n    12321\n   1234321\n  123454321\n 12345654321\n1234567654321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：八行金字塔",
+      "visibility": "hidden",
+      "stdin": "8\n",
+      "expectedStdout": "1\n      121\n     12321\n    1234321\n   123454321\n  12345654321\n 1234567654321\n123456787654321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：九行满层",
+      "visibility": "hidden",
+      "stdin": "9\n",
+      "expectedStdout": "1\n       121\n      12321\n     1234321\n    123454321\n   12345654321\n  1234567654321\n 123456787654321\n12345678987654321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：空格格式检验一",
+      "visibility": "hidden",
+      "stdin": " 5\n",
+      "expectedStdout": "1\n   121\n  12321\n 1234321\n123454321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：空格格式检验二",
+      "visibility": "hidden",
+      "stdin": " 7 \n",
+      "expectedStdout": "1\n     121\n    12321\n   1234321\n  123454321\n 12345654321\n1234567654321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：前导零数字输入",
+      "visibility": "hidden",
+      "stdin": "03\n",
+      "expectedStdout": "1\n 121\n12321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：前导零边界输入",
+      "visibility": "hidden",
+      "stdin": "08\n",
+      "expectedStdout": "1\n      121\n     12321\n    1234321\n   123454321\n  12345654321\n 1234567654321\n123456787654321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：带换行最大层",
+      "visibility": "hidden",
+      "stdin": "09\n",
+      "expectedStdout": "1\n       121\n      12321\n     1234321\n    123454321\n   12345654321\n  1234567654321\n 123456787654321\n12345678987654321\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

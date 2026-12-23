@@ -1,0 +1,104 @@
+{
+  "slug": "g8-bitmask-4",
+  "title": "GESP 8 · 位运算与状压 4",
+  "statementMd": "## 题目描述\n\n给定 n 个整数 a_1, a_2, …, a_n，请你统计有多少个非空子集，其元素之和是偶数。\n\n注意：子集按所选元素的下标区分。即使两个数数值相同，选第一个和选第二个也视为不同的子集。例如数组 `2 2` 中，选第 1 个 2 和选第 2 个 2 是两个不同的子集，而同时选两个 2 组成的子集和为 4，也是偶数。\n\n## 输入格式\n\n第一行一个整数 n。\n第二行 n 个整数 a_1, a_2, …, a_n，相邻两数之间用一个空格隔开。\n\n## 输出格式\n\n输出一行一个整数，表示元素之和为偶数的非空子集个数。\n\n## 数据范围\n\n1 ≤ n ≤ 20，1 ≤ a_i ≤ 1000。非空子集共有 2^n − 1 个，请用位运算枚举子集或按奇偶性统计。\n\n## 样例说明\n\n样例 1：输入 `2` 和数组 `1 2`。非空子集共有 3 个：{1} 的和为 1（奇）、{2} 的和为 2（偶）、{1,2} 的和为 1+2=3（奇）。和为偶数的只有 {2} 这 1 个，所以输出 1。\n\n样例 2：输入 `1` 和数组 `4`。n=1，唯一的非空子集是 {4}，和为 4 是偶数，所以输出 1。\n\n样例 3：输入 `3` 和数组 `1 2 3`。7 个非空子集中，和为偶数的有：{2}（和为 2）、{1,3}（和为 4）、{1,2,3}（和为 6），共 3 个，所以输出 3。\n\n样例 4：输入 `3` 和数组 `2 2 2`。三个数都是偶数，任取非空子集的和都是偶数；非空子集共有 2^3−1=7 个（三个单元素子集、三个任选两个的子集、一个全选子集），所以输出 7。",
+  "inputFormatMd": "第一行一个整数 n（1 ≤ n ≤ 20）；第二行 n 个整数 a_i（1 ≤ a_i ≤ 1000），用空格隔开。",
+  "outputFormatMd": "输出一行一个整数，表示元素之和为偶数的非空子集个数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：只有子集 {2} 和为偶数",
+      "visibility": "sample",
+      "stdin": "2\n1 2\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：n=1 的单个偶数",
+      "visibility": "sample",
+      "stdin": "1\n4\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：全奇数，须选两个奇数",
+      "visibility": "sample",
+      "stdin": "3\n1 2 3\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：全偶数，非空子集全满足",
+      "visibility": "sample",
+      "stdin": "3\n2 2 2\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "2\n1 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "3\n1 3 5\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "3\n2 4 6\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "4\n1 2 3 4\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "2\n7 8\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "3\n10 20 30\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){int n;cin>>n;vector<int>a(n);for(int&x:a)cin>>x;long long c=0;for(int s=1;s<(1<<n);s++){int t=0;for(int i=0;i<n;i++)if((s>>i)&1)t+=a[i];if(t%2==0)c++;}cout<<c<<endl;return 0;}",
+  "hints": [],
+  "difficulty": 5,
+  "typeId": "bitmask",
+  "scopeLevel": 8,
+  "orderIndex": 114,
+  "unlockAfterSlug": "g8-bitmask-3",
+  "section": "GESP 8",
+  "topic": "位运算与状压",
+  "grade": 8,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "resources": []
+}

@@ -1,0 +1,97 @@
+{
+  "slug": "g8-bitmask-1-c",
+  "title": "数论：gcd 与 lcm",
+  "statementMd": "## 题目描述\n\n给定两个正整数 a 和 b，求它们的最大公约数（gcd）和最小公倍数（lcm），用空格隔开输出。\n\n回忆一下：gcd 可以用辗转相除法（欧几里得算法）求出；又因为 a × b = gcd(a,b) × lcm(a,b)，可以先算 gcd，再用 a / gcd × b 得到 lcm。先除后乘可以避免中间结果溢出。\n\n## 输入格式\n\n一行两个正整数 a 和 b。\n\n## 输出格式\n\n一行两个整数，依次是 gcd(a,b) 和 lcm(a,b)。\n\n## 数据范围\n\n- 1 ≤ a, b ≤ 10^6；\n- lcm 最大可达 a × b ≤ 10^12，需要用 long long 保存。\n\n## 样例说明\n\n样例 1：12 和 18 的最大公约数是 6；最小公倍数为 12/6×18=36，所以输出 `6 36`。\n\n样例 2：7 和 5 互质，最大公约数是 1；最小公倍数为 7×5=35，输出 `1 35`。\n\n样例 3：100 和 75 都能被 25 整除且没有更大的公约数，故 gcd=25；lcm=100/25×75=300，输出 `25 300`。\n\n样例 4：34 正好是 17 的 2 倍，此时最大公约数就是较小的 17，最小公倍数就是较大的 34，输出 `17 34`。\n",
+  "inputFormatMd": "一行两个正整数 a 和 b。",
+  "outputFormatMd": "一行两个整数，依次是 gcd(a,b) 和 lcm(a,b)。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：12 与 18",
+      "visibility": "sample",
+      "stdin": "12 18\n",
+      "expectedStdout": "6 36\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：互质的 7 与 5",
+      "visibility": "sample",
+      "stdin": "7 5\n",
+      "expectedStdout": "1 35\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：100 与 75",
+      "visibility": "sample",
+      "stdin": "100 75\n",
+      "expectedStdout": "25 300\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：17 与 34 是倍数关系",
+      "visibility": "sample",
+      "stdin": "17 34\n",
+      "expectedStdout": "17 34\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5",
+      "visibility": "hidden",
+      "stdin": "1 1\n",
+      "expectedStdout": "1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6",
+      "visibility": "hidden",
+      "stdin": "36 24\n",
+      "expectedStdout": "12 72\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7",
+      "visibility": "hidden",
+      "stdin": "999 27\n",
+      "expectedStdout": "27 999\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8",
+      "visibility": "hidden",
+      "stdin": "64 48\n",
+      "expectedStdout": "16 192\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9",
+      "visibility": "hidden",
+      "stdin": "2 3\n",
+      "expectedStdout": "1 6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10",
+      "visibility": "hidden",
+      "stdin": "1000000 999999\n",
+      "expectedStdout": "1 999999000000\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long g(long long a,long long b){return b?g(b,a%b):a;}\nint main(){long long a,b;cin>>a>>b;long long t=g(a,b);cout<<t<<\" \"<<a/t*b<<endl;return 0;}",
+  "hints": [],
+  "difficulty": 5,
+  "typeId": "number-theory",
+  "scopeLevel": 8,
+  "parentSlug": "g8-bitmask-1",
+  "partNo": 3
+}

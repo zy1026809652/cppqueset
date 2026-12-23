@@ -1,0 +1,133 @@
+{
+  "slug": "g2-array-basic-5",
+  "orderIndex": 30,
+  "unlockAfterSlug": "g2-array-basic-4",
+  "title": "子串匹配与编辑：子序列顺序判定",
+  "section": "GESP 2",
+  "topic": "子串匹配与编辑",
+  "difficulty": 2,
+  "grade": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定两个仅由小写英文字母组成的非空字符串 `s` 和 `t`。\n\n判断 `s` 是否是 `t` 的**子序列**——即是否可以通过从 `t` 中删除零个或多个字符（不改变剩余字符的相对顺序）得到 `s`。如果是，输出 `YES`；否则输出 `NO`。\n\n## 输入格式\n\n第一行一个非空字符串 `s`。\n\n第二行一个非空字符串 `t`。\n\n## 输出格式\n\n一行字符串，`YES` 或 `NO`。\n\n## 数据范围\n\n`1 ≤ |s|, |t| ≤ 2000`。\n\n## 样例说明\n\n样例 1：在 ahbgdc 中依次找到 a(0), b(2), c(5)，因此输出 YES。\n\n样例 2：x 不在 t 中，输出 NO。\n\n样例 3：两串完全相等也是子序列，输出 YES。\n",
+  "inputFormatMd": "第一行一个非空字符串 `s`。\n\n第二行一个非空字符串 `t`。",
+  "outputFormatMd": "一行字符串，`YES` 或 `NO`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    string s, t;\n    if (!(cin >> s >> t)) return 0;\n    size_t i = 0, j = 0;\n    while (i < s.size() && j < t.size()) {\n        if (s[i] == t[j]) i++;\n        j++;\n    }\n    cout << (i == s.size() ? \"YES\\n\" : \"NO\\n\");\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "双指针贪心：指针 `i` 指向 `s`，指针 `j` 指向 `t`。只要 `s[i] == t[j]` 就让 `i` 前进一步；无论是否相等 `j` 都前进一步。"
+    },
+    {
+      "level": 2,
+      "contentMd": "循环结束后，若 `i == s.size()`，说明 `s` 的每个字符都按顺序匹配成功。"
+    },
+    {
+      "level": 3,
+      "contentMd": "如果 `|s| > |t|`，循环结束后 `i` 必然小于 `s.size()`，自然输出 `NO`。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：合法子序列",
+      "visibility": "sample",
+      "stdin": "abc\nahbgdc\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：含缺失字符",
+      "visibility": "sample",
+      "stdin": "axc\nahbgdc\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：两串完全相同",
+      "visibility": "sample",
+      "stdin": "gesp\ngesp\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：s 比 t 长",
+      "visibility": "hidden",
+      "stdin": "abcd\nabc\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：顺序颠倒",
+      "visibility": "hidden",
+      "stdin": "cba\nabcdefg\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：重复字符数量不足",
+      "visibility": "hidden",
+      "stdin": "aaa\naabaa\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：重复字符数量足够",
+      "visibility": "hidden",
+      "stdin": "aaa\nabababa\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：单字符匹配",
+      "visibility": "hidden",
+      "stdin": "z\naaaaz\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：单字符不匹配",
+      "visibility": "hidden",
+      "stdin": "z\naaaay\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：中等构造是子序列",
+      "visibility": "hidden",
+      "stdin": "accccccdcdabacccdccaabcdbcdadbbdbcabcdbdbbcdbbbdcbacbbdaaccdabacc\nacacdcdcbbacacccbcddcbaabddaabaaabdcdccadaabaddabbbcbcaccacadacbbbbcdadbcdddcbccdbacdcbbbbddbdccdaabcaaadbdcaacbbcddbdddaaadddabbacdbababdaaadacaacccbaccdadbaacbddaadbcdccabccdccdadbadaadbdbabaaaccccc\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：中等随机长串改末位失败",
+      "visibility": "hidden",
+      "stdin": "cedbebcdbcadabedcdeecdcaebedacacbbccebdbbbdebcbdcbcbdedacbbbeadadceebeebcacccdbdabbcabaccceecabeabbaacbdcacdcbz\neaeddceeadbcebebeccbceedcbedbccdddabbcecbbbcaddceedbcaababbbcccabbbeadccaaacdbdaccdaccdeedabdccacddceeacacedebbbeaebccddaecbbaeccaaebdaacceeabbccaebcdbddcdcceabddbdabbbdcbebaedccbddeeeeddbdcbdbebcaddbdeccbecbdcecaddabbedacceabbcbbdbedbbacadddaacedaaadadcbabcdcddcecdceeeaeeaeccdbedbbbebaabcebeaeaebbccdbcbebaaaeddccedadcdbcccaceccbdaccaecdecbceabecaedcdbeeeacebabaebacbbcbabbbaabadcaccbecbdaebcedabedbcadbacbceaabdcccbebdddcdbcbdecccdabacbeaaaacccedbcecbbedeaeacaaaeaababacaaaeaaecdcabedeecacaabbdacb\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：满规模恰好成功",
+      "visibility": "hidden",
+      "stdin": "oykttxhrzqisxdlgwxmiofqndtozyyzrkoliwdsvjmkyzvpbgduddqojekqjwcmwcgxpfjothfyvacypvgspxasnhvopmfngfjipgjnpytdyrlcljhdrhyofhlyzyzanekagesarlgvpdnyzmrllzizkfmbdirftjoxccwzvssopbxwzgdjuuatxszburpgourxjxmktvyihwfzqltgszscatwrjjtblxepmrgmtxmlilyulpibojqygktbvcyclkqjjjwfxzwrzzijqoysgdphjdzctevnimmlukekeiarikrkewdkywfbnxurtxqoglxdhqymideoxgnkhrhyrlkljvsncnilnnqkuhnbaecczfntovnseiuhixukmuuesvcxjextittoeesbjnqxvzmonqxppmpamdczsisichkopcfbqjemexbgqpqemcfirdengotrylroufxlnelccekvmpmtyrpymvwunpgqcvmbjbhilfvwoolviihmaybyqyxhgxrwkklemmiwjiuaixabdzbofqvfpbnqsmqrzjqzhodahaltrilrdzowpfcmoyoxpjerbxpwvlgrxovveuffneqyrfthvvbhyaudmmhkxembmbsukvpteyfqzaqoiotfymqdhknexxnnhyznftrcnqtmeotbtjyqfubossaisoabhxuuthmejldegobgvwysqxunisycpdqouvqjowpwyurnmsnyypxcfeqlqlzluffnjaurdfhzpvfegrpjtlvtdbgiauayvlqczwwqfanhkikudpysbqdnoqmoykxuvxvtwqpxmpzsztqwycjzdnwcolmmgdgbiqfvrcajehauyxvjytiajujdpnkhvlowcijzxspolagwhaicctyzjuyhnbikfrloybfhvahphatkjlyxsdlxvjhoivjsbyyuxlsnivgiscwoqxq\noyqmkfpttjxhrzyqisxkdqglgwxgfmavyiomhfqjpilnodtozpyoycbzrkqmowlniwdsavvpjmkdylkzvrzzpbkygdaeeudkdnqojedkfqerjwcpmwpcgehgnixxkpsfjegoptkhjwihsudfbtyvrpulachqcyzpvgslifpxaeasnhvopfsiqkuumfnfginyafjgtxipeomgjjnpygetdwgbnyyydrydlcllclgjhzdvneshlhrhydnrbuoqfyqhqlidyzzgevyvzantziekangffneslbatqrlgvhyqpdnyzmroullimazzizzksbfmbuiidpchiftrsftqvjnoxccwtcwzhivqgpsdsuswtaconpbxtwoyzibogkdtmjuuawtdxfsznxbpunrlpgoiaquctrxjxmmektvyihqwfzqletmqgbuswhzsbcatwrjwdhjtobhoalxgtepmrgmtxmonlcizlaxyultospeuimdbojqywwyagaukscpftbvidczyecchlkqzljsjtjuwfxaspzuswriewzzxijpquoiyfrsggdelpnhjidzafctevptnimekbmblupkvcffqedsekyfeiarizlkdwrkbhjezwgdkyhwjfdvcbnxurgtxtqodgpljvixqdkhqeymidheqoigcoaxgnkhjvrhtwyxgzrmlesklmjvsncnislnngqkcjuphknzzbuyjaewccxzzfsyfntoyevfnseiuhixffsukmuupjehsityvvcaxjdpdepkxtidtvkittoavejchvelrfjsbjubfneqtxxvskezumkpofnsqnxrpdpmpamzfhdlcofjyzszspoxifiyasichekopdcnfbqajejmmefxbgouqffdhqpgzbmiqepqmvcpcfigrlwdengojotbhlrylhrqerdrralokugkfzxbldnepilcafcettztkvmpmfmtylropymvwunbmlpgdqctvpmjbmzjbhilyfvrwoolvliihmaypbikyqyxhgxzxrwkkllczgaemjbjfumqjoiyskgwjiuaxixwgsaibdzubofzoqgvyoqvfiophpobwbpqvbnurnqqoafmsmjyghoqrztjqzhaeixdovdtakhjallmtrkilavrwtfdzbjowmrpilfcimooygokxjtdgpjchkexraobwxxjypfpvrxkpvbwabpvrqlmkkhrgrxuoqvevgeufufnnecdqyrftqaghvvbhzecylaudmbmdhkxebbmcbmbsavqukduoivjpteyfbqzwaqmsoisipotnwfyuemqtdhknpyexedcyxbeuxunqnehwywzmnfzudtjrcqnqtcmecoptbtnsjlaqymqkbfuboucsswpaisotapbhuxpuutghmjbehjldegobghevwoyahxfysqxbmuniswycnpjdqougvqjdoqwmpwtwersjgyejnouorbqnnfdmnsmnyyapvxgxcmfeqzrlqbglzlufdrffenjhareuurdafhtzptvoixvffzeegfrpjlltdlhljvowtsdbgltiabyztuvayvlgrqeoebzcbzwwqefdanhkiquekxudnpyysbqdnovqmoyxkznxuvvxvhtwesrcqpwxmaicdpnzsztlqwycouvjzvvdnwczqconzalmlmnfnigedgbriiqvftvuerrecgajehaxuxtyxivjfyoytiaojanrugjbhedpnykkxhvlopwrwuvlciinjzmnxqtsbpfeolwagxwhaicrccbdxspputyzaktjzuyuzehbhnbikfrzloyhbfhhidvkafhaphatukrjilyhfxsvqsadslxmvicjnhoifvnpojsrbzuyhyuxlpsqqnivgwqzncishcwosqmxqtlq\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "array-basic",
+  "scopeLevel": 2
+}

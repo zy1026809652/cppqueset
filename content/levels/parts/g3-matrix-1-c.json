@@ -1,0 +1,159 @@
+{
+  "slug": "g3-matrix-1-c",
+  "parentSlug": "g3-matrix-1",
+  "partNo": 3,
+  "title": "编码与进制拓展：格雷码第 k 项",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n格雷码（Gray Code）是一种相邻两个编码之间**恰好只有一个二进制位不同**的编码序列。\n\n给定二进制位宽 `n` 与从 `0` 开始的下标 `k`，请你直接计算并输出 `n` 位格雷码序列的第 `k` 项，不足 `n` 位时在左侧补 `0`。\n\n## 输入格式\n\n一行两个整数 `n` 和 `k`。\n\n## 输出格式\n\n一行一个长度为 `n` 的 `01` 字符串，表示第 `k` 项 `n` 位格雷码。\n\n## 数据范围\n\n`1 <= n <= 60`，`0 <= k < 2^n`。\n\n## 样例说明\n\n样例 1：第 `0` 项 `3` 位格雷码是 `000`。\n\n样例 2：第 `1` 项与第 `0` 项仅最低位不同，为 `001`。\n\n样例 3：`n = 3, k = 5` 时，`5 ^ (5 >> 1) = 7`，补齐 3 位输出 `111`。\n\n样例 4：`n = 4, k = 10` 时，`10 ^ 5 = 15`，对应 `1111`。\n",
+  "inputFormatMd": "一行两个整数 `n` 和 `k`。",
+  "outputFormatMd": "一行一个长度为 `n` 的 `01` 字符串，表示第 `k` 项 `n` 位格雷码。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    unsigned long long k;\n    cin >> n >> k;\n    unsigned long long g = k ^ (k >> 1);\n    for (int i = n - 1; i >= 0; --i) {\n        cout << ((g >> i) & 1ULL);\n    }\n    cout << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "格雷码的第 `k` 项有简洁的位运算通项公式：`g(k) = k ^ (k >> 1)`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "当 `n` 高达 `60` 时，`k` 会超过 32 位范围，必须使用 `unsigned long long`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "输出时从第 `n - 1` 位到第 `0` 位依次提取 `(g >> i) & 1ULL`，即可自动完成前导补零。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：三位第 0 项",
+      "visibility": "sample",
+      "stdin": "3 0\n",
+      "expectedStdout": "000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：三位第 1 项",
+      "visibility": "sample",
+      "stdin": "3 1\n",
+      "expectedStdout": "001\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：三位第 5 项",
+      "visibility": "sample",
+      "stdin": "3 5\n",
+      "expectedStdout": "111\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：四位第 10 项",
+      "visibility": "sample",
+      "stdin": "4 10\n",
+      "expectedStdout": "1111\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：最小位宽 1 第 0 项",
+      "visibility": "hidden",
+      "stdin": "1 0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：最小位宽 1 第 1 项",
+      "visibility": "hidden",
+      "stdin": "1 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：四位末项",
+      "visibility": "hidden",
+      "stdin": "4 15\n",
+      "expectedStdout": "1000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：八位随机项",
+      "visibility": "hidden",
+      "stdin": "8 145\n",
+      "expectedStdout": "11011001\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：十位边界 511",
+      "visibility": "hidden",
+      "stdin": "10 511\n",
+      "expectedStdout": "0100000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：十位边界 512",
+      "visibility": "hidden",
+      "stdin": "10 512\n",
+      "expectedStdout": "1100000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：十六位随机项",
+      "visibility": "hidden",
+      "stdin": "16 14793\n",
+      "expectedStdout": "0010010100101101\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：三十二位中间值",
+      "visibility": "hidden",
+      "stdin": "32 2147483648\n",
+      "expectedStdout": "11000000000000000000000000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：四十位随机大数",
+      "visibility": "hidden",
+      "stdin": "40 698780166609\n",
+      "expectedStdout": "1111001111101011110011101011110100111001\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：五十位末项前一项",
+      "visibility": "hidden",
+      "stdin": "50 1125899906842622\n",
+      "expectedStdout": "10000000000000000000000000000000000000000000000001\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：六十位中间值 2^59",
+      "visibility": "hidden",
+      "stdin": "60 576460752303423488\n",
+      "expectedStdout": "110000000000000000000000000000000000000000000000000000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：六十位最大下标 2^60-1",
+      "visibility": "hidden",
+      "stdin": "60 1152921504606846975\n",
+      "expectedStdout": "100000000000000000000000000000000000000000000000000000000000\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" font-family="Segoe UI, STKaiti, 楷体, KaiTi">
+  <defs>
+    <filter id="mta-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="35" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect x="3" y="3" width="674" height="294" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4" filter="url(#mta-r)"/>
+  <text x="34" y="40" font-size="19" font-weight="700" fill="#26221C">一次画错的转置</text>
+  <text x="34" y="62" font-size="12.5" fill="#8A8073">转置不是「左右翻」，是「沿对角线翻」—— 轴别找错</text>
+
+  <!-- 左：错误画法（左右翻） -->
+  <g filter="url(#mta-r)">
+    <rect x="46" y="86" width="130" height="118" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <g font-size="16" fill="#26221C" text-anchor="middle" font-weight="700">
+      <text x="80" y="126">1</text><text x="125" y="126">2</text><text x="170" y="126">3</text>
+      <text x="80" y="170">4</text><text x="125" y="170">5</text><text x="170" y="170">6</text>
+    </g>
+    <text x="111" y="232" font-size="12.5" fill="#57503F" text-anchor="middle">原矩阵</text>
+    <path d="M 186 145 L 260 145" stroke="#D0502A" stroke-width="2.6"/>
+    <polygon points="266,145 256,140 256,150" fill="#D0502A"/>
+    <rect x="276" y="86" width="130" height="118" rx="8" fill="#FFFCF4" stroke="#D0502A" stroke-width="2.6" stroke-dasharray="7 4"/>
+    <g font-size="16" fill="#D0502A" text-anchor="middle" font-weight="700">
+      <text x="310" y="126">3</text><text x="355" y="126">2</text><text x="400" y="126">1</text>
+      <text x="310" y="170">6</text><text x="355" y="170">5</text><text x="400" y="170">4</text>
+    </g>
+    <text x="341" y="232" font-size="12.5" fill="#D0502A" text-anchor="middle">✗ 左右翻是镜像，不是转置</text>
+  </g>
+
+  <!-- 右：正确画法（对角线翻） -->
+  <g filter="url(#mta-r)">
+    <rect x="470" y="70" width="120" height="148" rx="8" fill="#DDEBD8" stroke="#26221C" stroke-width="2"/>
+    <line x1="478" y1="212" x2="582" y2="78" stroke="#3F6B43" stroke-width="1.8" stroke-dasharray="6 4"/>
+    <g font-size="16" fill="#26221C" text-anchor="middle" font-weight="700">
+      <text x="505" y="112">1</text><text x="555" y="112">4</text>
+      <text x="505" y="150">2</text><text x="555" y="150">5</text>
+      <text x="505" y="188">3</text><text x="555" y="188">6</text>
+    </g>
+    <text x="530" y="244" font-size="12.5" fill="#3F6B43" text-anchor="middle">✓ 沿对角线一翻</text>
+    <text x="530" y="266" font-size="12.5" fill="#57503F" text-anchor="middle">1 还在对角线上，2 和 4 换家</text>
+  </g>
+</svg>

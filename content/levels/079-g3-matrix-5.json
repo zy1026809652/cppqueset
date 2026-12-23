@@ -1,0 +1,133 @@
+{
+  "slug": "g3-matrix-5",
+  "orderIndex": 49,
+  "unlockAfterSlug": "g3-matrix-4",
+  "title": "数论与整除拓展：区间因数最多之数",
+  "section": "GESP 3",
+  "topic": "数论与整除拓展",
+  "difficulty": 2,
+  "grade": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定闭区间 `[L, R]`，请找出区间内**正因数个数最多**的整数 `x`，并输出 `x` 和它的正因数个数 `d(x)`。\n\n如果有多个数的正因数个数并列最多，请输出其中**最小**的那个 `x`。\n\n## 输入格式\n\n一行两个整数 `L` 和 `R`。\n\n## 输出格式\n\n一行两个整数 `x` 和 `d(x)`，用空格分隔。\n\n## 数据范围\n\n`1 <= L <= R <= 10^5`，`R - L <= 50000`。\n\n## 样例说明\n\n样例 1：区间 `[1, 6]` 中 `6` 有 4 个正因数（1, 2, 3, 6），输出 `6 4`。\n\n样例 2：`[10, 12]` 中 `12` 有 6 个正因数，输出 `12 6`。\n\n样例 3：单点 `1` 只有 1 个正因数，输出 `1 1`。\n",
+  "inputFormatMd": "一行两个整数 `L` 和 `R`。",
+  "outputFormatMd": "一行两个整数 `x` 和 `d(x)`，用空格分隔。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int L, R;\n    cin >> L >> R;\n    vector<int> divCnt(R + 1, 0);\n    for (int i = 1; i <= R; ++i) {\n        for (int j = i; j <= R; j += i) {\n            divCnt[j]++;\n        }\n    }\n    int bestX = L, bestD = divCnt[L];\n    for (int x = L + 1; x <= R; ++x) {\n        if (divCnt[x] > bestD) {\n            bestD = divCnt[x];\n            bestX = x;\n        }\n    }\n    cout << bestX << ' ' << bestD << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用倍数筛法预处理 `1 ~ R` 每个数的因数个数：外层枚举因数 `i`，内层将其所有倍数 `j = i, 2i, ...` 的计数加 `1`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "该筛法的时间复杂度仅为 `O(R log R)`，`R = 10^5` 时运算不到 120 万次。"
+    },
+    {
+      "level": 3,
+      "contentMd": "比较时使用严格大于 `divCnt[x] > bestD`，即可在并列时自然保留最小的 `x`。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：区间一到六",
+      "visibility": "sample",
+      "stdin": "1 6\n",
+      "expectedStdout": "6 4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：区间十到十二",
+      "visibility": "sample",
+      "stdin": "10 12\n",
+      "expectedStdout": "12 6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：单点一",
+      "visibility": "sample",
+      "stdin": "1 1\n",
+      "expectedStdout": "1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：并列取小 6 与 8",
+      "visibility": "hidden",
+      "stdin": "6 10\n",
+      "expectedStdout": "6 4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单点高合成数 720",
+      "visibility": "hidden",
+      "stdin": "720 720\n",
+      "expectedStdout": "720 30\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：区间一到一百",
+      "visibility": "hidden",
+      "stdin": "1 100\n",
+      "expectedStdout": "60 12\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：纯大质数附近",
+      "visibility": "hidden",
+      "stdin": "991 999\n",
+      "expectedStdout": "992 12\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：区间五百到一千",
+      "visibility": "hidden",
+      "stdin": "500 1000\n",
+      "expectedStdout": "840 32\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：区间一千到五千",
+      "visibility": "hidden",
+      "stdin": "1000 5000\n",
+      "expectedStdout": "2520 48\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机大区间",
+      "visibility": "hidden",
+      "stdin": "23756 41558\n",
+      "expectedStdout": "27720 96\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：含 83160 最大值区间",
+      "visibility": "hidden",
+      "stdin": "50000 100000\n",
+      "expectedStdout": "83160 128\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：区间 83161 到 100000",
+      "visibility": "hidden",
+      "stdin": "83161 100000\n",
+      "expectedStdout": "98280 128\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "matrix",
+  "scopeLevel": 3
+}

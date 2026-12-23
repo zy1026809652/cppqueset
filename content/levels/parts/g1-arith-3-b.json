@@ -1,0 +1,143 @@
+{
+  "slug": "g1-arith-3-b",
+  "parentSlug": "g1-arith-3",
+  "partNo": 2,
+  "title": "几何周长与面积：三角形类型判定",
+  "difficulty": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定三条正整数线段的长度 `a`、`b`、`c`（不保证有序）。\n\n首先判断它们能否围成一个面积为正的三角形：若不能，仅输出一行 `INVALID`。\n\n若能围成三角形，请输出两行：\n- 第一行按角度分类：`RIGHT`（直角）、`ACUTE`（锐角）或 `OBTUSE`（钝角）；\n- 第二行按边长分类：`EQUILATERAL`（等边）、`ISOSCELES`（等腰但非等边）或 `SCALENE`（三边不等）。\n\n## 输入格式\n\n一行三个正整数 `a`、`b`、`c`，用空格隔开。\n\n## 输出格式\n\n无法围成三角形时输出 `INVALID`；否则按题意输出两行大写英文标签。\n\n## 数据范围\n\n`1 ≤ a, b, c ≤ 10000`。\n\n## 样例说明\n\n样例 1：3、4、5 满足 `3² + 4² = 5²`，为直角且三边不等。\n\n样例 2：1、2、3 满足 `1 + 2 = 3`，退化为线段，不能构成三角形。\n\n样例 3：5、5、5 三边相等，必为锐角等边三角形。\n",
+  "inputFormatMd": "一行三个正整数 `a`、`b`、`c`，用空格隔开。",
+  "outputFormatMd": "无法围成三角形时输出 `INVALID`；否则按题意输出两行大写英文标签。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long s[3];\n    cin >> s[0] >> s[1] >> s[2];\n    sort(s, s + 3);\n    long long a = s[0], b = s[1], c = s[2];\n    if (a + b <= c) {\n        cout << \"INVALID\\n\";\n        return 0;\n    }\n    long long lhs = a * a + b * b;\n    long long rhs = c * c;\n    if (lhs == rhs) cout << \"RIGHT\\n\";\n    else if (lhs > rhs) cout << \"ACUTE\\n\";\n    else cout << \"OBTUSE\\n\";\n\n    if (a == b && b == c) cout << \"EQUILATERAL\\n\";\n    else if (a == b || b == c) cout << \"ISOSCELES\\n\";\n    else cout << \"SCALENE\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先将三条边排序为 `a ≤ b ≤ c`，这样只需检查 `a + b <= c` 即可判定能否成三角形。"
+    },
+    {
+      "level": 2,
+      "contentMd": "利用勾股定理推论比较 `a² + b²` 与 `c²` 的大小：相等为直角，大于为锐角，小于为钝角。"
+    },
+    {
+      "level": 3,
+      "contentMd": "等边三角形要先于等腰三角形判断，以免误输出 `ISOSCELES`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：勾三股四弦五",
+      "visibility": "sample",
+      "stdin": "3 4 5\n",
+      "expectedStdout": "RIGHT\nSCALENE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：退化共线",
+      "visibility": "sample",
+      "stdin": "1 2 3\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：等边三角形",
+      "visibility": "sample",
+      "stdin": "5 5 5\n",
+      "expectedStdout": "ACUTE\nEQUILATERAL\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：乱序直角三角形",
+      "visibility": "hidden",
+      "stdin": "13 5 12\n",
+      "expectedStdout": "RIGHT\nSCALENE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：明显无法成三角",
+      "visibility": "hidden",
+      "stdin": "2 10 3\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：锐角等腰",
+      "visibility": "hidden",
+      "stdin": "5 5 6\n",
+      "expectedStdout": "ACUTE\nISOSCELES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：钝角等腰",
+      "visibility": "hidden",
+      "stdin": "5 5 9\n",
+      "expectedStdout": "OBTUSE\nISOSCELES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：锐角不等边",
+      "visibility": "hidden",
+      "stdin": "7 8 9\n",
+      "expectedStdout": "ACUTE\nSCALENE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：钝角不等边",
+      "visibility": "hidden",
+      "stdin": "4 5 8\n",
+      "expectedStdout": "OBTUSE\nSCALENE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：最小等边",
+      "visibility": "hidden",
+      "stdin": "1 1 1\n",
+      "expectedStdout": "ACUTE\nEQUILATERAL\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：较大直角勾股",
+      "visibility": "hidden",
+      "stdin": "6000 8000 10000\n",
+      "expectedStdout": "RIGHT\nSCALENE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机边长一",
+      "visibility": "hidden",
+      "stdin": "265 164 386\n",
+      "expectedStdout": "OBTUSE\nSCALENE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：极大锐角等腰",
+      "visibility": "hidden",
+      "stdin": "9999 9999 1\n",
+      "expectedStdout": "ACUTE\nISOSCELES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：极大等边边界",
+      "visibility": "hidden",
+      "stdin": "10000 10000 10000\n",
+      "expectedStdout": "ACUTE\nEQUILATERAL\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "cpp-quest",
+  "version": "1.0.0",
+  "private": true,
+  "description": "C++ 闯关式概念练习站 —— 面向少儿编程课堂",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22.0.0 <23"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --env-file=.env --watch src/server.js",
+    "smoke": "node --env-file=.env scripts/smoke-test.js",
+    "check": "node scripts/seed-check.js && node scripts/check-solvers.js",
+    "backup:db": "node scripts/backup-db.js",
+    "vault:list": "node scripts/vault-restore.js --list",
+    "vault:stats": "node scripts/vault-restore.js --stats"
+  },
+  "dependencies": {
+    "compression": "^1.7.5",
+    "cookie": "^0.7.2",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}

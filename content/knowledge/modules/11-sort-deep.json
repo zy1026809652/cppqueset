@@ -1,0 +1,443 @@
+{
+  "slug": "sort-deep",
+  "module": "sort-deep",
+  "orderIndex": 11,
+  "title": "排序的另一面：三种性格、快排内幕与复杂度",
+  "summary": "冒泡选择插入的三张面孔、std::sort 里面的 introsort、以及一眼估出会不会超时",
+  "points": [
+    {
+      "slug": "sort-three",
+      "orderIndex": 1,
+      "title": "三种排序，三种性格",
+      "hook": "三种排序都是 O(n²)：冒泡一直在换，选择一直在扫，插入一直在挪——同样的慢，脾气完全不同。",
+      "storyMd": "> **外号：三个整理书摞的人 · 性格：一个手最累、一个眼最累、一个看运气**\n\n阿零要把一摞书按厚度排好，一连换了三种理法。\n\n第一种只认相邻两本：挨着比一下，后面薄就换过来，换完往右挪一格。一趟走完，最厚的被挤到最右边。第二种先不动手，扫一遍记住最薄那本在哪，扫完才抽出来放到最前面。第三种像往书立里塞书：厚的往右让一格，再插进空当。\n\n晚上他数了数手酸的次数：三双手的脾气完全不同。\n\n![三个人整理同一摞书：冒泡挨着换、选择整轮挑一本、插入往书立里塞](/img/knowledge/sort-three-fig1.svg)\n\n## 先把「基础排序」翻成人话\n\n三种都是 O(n²)——n 翻倍，时间约翻四倍。但「都是四倍」不等于「一样笨」，差别只在：代价花在哪种动作、稳不稳定。\n\n- **冒泡**：只会「相邻两个反了就换」。比较 n(n-1)/2 次，最坏时交换也有这么多；数据有序也得比完全程。稳定。\n- **选择**：每轮只换一次，最多 n-1 次，手最省；比较一次没少，还是 n(n-1)/2 次。隔老远换一手，相等元素的先后被打乱，不稳定。\n- **插入**：始终握着「前面这一段已经排好」。数据本来有序只比 n-1 次，是 O(n)；完全逆序约 n²/2 次。稳定。\n\n一句话记住谁在替谁买单：**冒泡把代价押在交换上，选择押在扫描上，插入押在数据的初始顺序上。**\n\n## 例题：同一摞书，三双手各理一遍\n\n> **输入**：n（不超过 1000）和 n 个整数。\n> **输出**：三行「排法名 + 比较次数 + 搬动次数 + 排好结果」。\n\n### 思路（先想人话，再想代码）\n\n1. 三个人要理同一摞书，得先复印三份——每换一种排法把原数组拷回去。\n2. 每次比较、每次写入都让计数器加一，「手累」才变成数字。\n3. 三种排法写成三个函数，交给同一个 `run` 调用。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint src[1005], a[1005], n, c, m;\n\nvoid bubble() {\n    for (int i = 0; i < n - 1; i++)\n        for (int j = 0; j < n - 1 - i; j++, c++)\n            if (a[j] > a[j + 1]) swap(a[j], a[j + 1]), m += 3;\n}\nvoid selectSort() {\n    for (int i = 0; i < n - 1; i++) {\n        int p = i;\n        for (int j = i + 1; j < n; j++, c++)\n            if (a[j] < a[p]) p = j;\n        if (p != i) swap(a[i], a[p]), m += 3;\n    }\n}\nvoid insertion() {\n    for (int i = 1; i < n; i++) {\n        int key = a[i], j = i - 1;\n        while (j >= 0) { c++; if (a[j] <= key) break; a[j + 1] = a[j]; m++; j--; }\n        a[j + 1] = key; m++;\n    }\n}\nvoid run(const char *name, void f()) {\n    for (int i = 0; i < n; i++) a[i] = src[i];   // 每人一份复印件\n    c = m = 0; f();\n    cout << name << \"：比 \" << c << \" 搬 \" << m << endl;\n    for (int i = 0; i < n; i++) cout << a[i] << \" \";\n    cout << endl;\n}\nint main() {\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> src[i];\n    run(\"冒泡\", bubble);\n    run(\"选择\", selectSort);\n    run(\"插入\", insertion);\n}\n```\n\n*同一组数，三双手搬的次数差得很远。*\n\n复杂度：三种都是 **O(n²)** 次比较、**O(1)** 空间——都在原数组上换，不另开地。\n\n## 三个翻车现场\n\n**翻车一：内层上界写成 `j < n - 1`。** 循环体要访问 `a[j+1]`，j 走到 n-1 就越界。上界得是 `n - 1 - i`，右边那截早排好了。\n\n**翻车二：把 `>` 写成 `>=`。** 相等的两个也会被换，原来在前面的跑到后面。结果看着没错，稳定性没了。选择排序更彻底：结构上就不稳定。\n\n**翻车三：以为选择「换得少所以更快」。** 数据近乎有序时，插入只比 n-1 次就收工，选择照样扫满全程。省下的手，补不回多花的眼。\n\n## 速查卡\n\n- `if (a[j] > a[j+1]) swap(a[j], a[j+1]);` —— 冒泡的全身家当，`>` 不能改成 `>=`\n- `int p = i; ... if (a[j] < a[p]) p = j;` —— 选择：先记下标，最后换\n- `while (j >= 0 && a[j] > key) { a[j+1] = a[j]; j--; }` —— 插入：让位，再插进去\n- 三者都 O(n²)：n 上万就换 `sort`；稳定的是冒泡和插入，选择不稳定",
+      "conceptMd": "**三种基础排序都是 O(n²)**，差别在「代价花在哪」：\n\n- **冒泡**：反复比较相邻两个，逆序就交换。比较 n(n-1)/2 次，最坏交换次数同样多；用 `>` 才交换，所以**稳定**。\n- **选择**：每趟扫出最小值的下标，只交换一次。交换最多 n-1 次，比较仍是 n(n-1)/2 次；长距离交换会打乱相等元素，**不稳定**。\n- **插入**：维护前缀有序，把当前元素往前挪到该在的位置。最好 O(n)（已有序），最坏 O(n²)，**稳定**。\n- 稳定性 = 相等元素保持原有相对顺序。冒泡、插入稳定；选择、快排、堆排不稳定；归并、`stable_sort` 稳定。\n- 三者只适合 n ≤ 几千；n 到 10⁵ 要换归并或快排（O(n log n)）。\n- `std::sort` 在区间小到十几个元素时，收尾用的就是插入排序——常数小、不递归。",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint src[8] = {5, 2, 9, 1, 5, 6, 3, 8};   // 同一副\"牌\"，三种理法各来一遍\nint a[8];\nlong long cmpCnt, moveCnt;\n\nvoid bubbleSort(int n) {\n    for (int i = 0; i < n - 1; i++)\n        for (int j = 0; j < n - 1 - i; j++) {\n            cmpCnt++;\n            if (a[j] > a[j + 1]) {                 // 严格大于才换，相等不动\n                int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t;\n                moveCnt += 3;                      // 一次交换 = 三次写入\n            }\n        }\n}\n\nvoid selectionSort(int n) {\n    for (int i = 0; i < n - 1; i++) {\n        int p = i;\n        for (int j = i + 1; j < n; j++) {\n            cmpCnt++;\n            if (a[j] < a[p]) p = j;                // 只记下标，不急着换\n        }\n        if (p != i) {\n            int t = a[i]; a[i] = a[p]; a[p] = t;\n            moveCnt += 3;\n        }\n    }\n}\n\nvoid insertionSort(int n) {\n    for (int i = 1; i < n; i++) {\n        int key = a[i], j = i - 1;\n        while (j >= 0) {\n            cmpCnt++;\n            if (a[j] <= key) break;                // 等于就停，所以稳定\n            a[j + 1] = a[j];\n            moveCnt++;\n            j--;\n        }\n        a[j + 1] = key;\n        moveCnt++;\n    }\n}\n\nvoid report(const char *name, void (*f)(int), int n) {\n    for (int i = 0; i < n; i++) a[i] = src[i];\n    cmpCnt = moveCnt = 0;\n    f(n);\n    cout << name << \"：比较 \" << cmpCnt << \" 次，写入 \" << moveCnt << \" 次，结果 \";\n    for (int i = 0; i < n; i++) cout << a[i] << (i + 1 == n ? '\\n' : ' ');\n}\n\nint main() {\n    report(\"冒泡\", bubbleSort, 8);\n    report(\"选择\", selectionSort, 8);\n    report(\"插入\", insertionSort, 8);\n    return 0;\n}",
+      "pitfalls": [
+        "冒泡内层上界写成 `j < n - 1`，访问 `a[j+1]` 时越界，有时不报错只是答案乱",
+        "比较写成 `>=`，相等元素也被交换，排序变成不稳定（本题只比数值，所以发现不了）",
+        "以为选择排序「交换少所以更快」，在近乎有序的数据上它反而比插入排序慢得多"
+      ],
+      "estimatedMinutes": 8,
+      "relatedLevelSlugs": [
+        "drill-sortd-discretize",
+        "drill-sortd-inversion",
+        "drill-sortd-kth",
+        "drill-sortd-stable"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜冒泡排一遍，顺手数两笔账**\n\n用冒泡排序把这 n 个数按升序排好，同时数出排序过程中做了多少次比较、多少次交换。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 1000）。第二行 n 个整数，可以有重复。\n**输出**：第一行排好序的 n 个数，从升序排列，数与数之间一个空格；第二行两个整数「比较次数 交换次数」，中间一个空格。相等的两个数不交换。\n\n**样例输入**\n```text\n5\n5 2 9 1 5\n```\n\n**样例输出**\n```text\n1 2 5 5 9\n10 5\n```\n\n**问**：写出这个程序。",
+          "a": "冒泡只认相邻两个：内层上界写成 `n - 1 - i`，后面 i 个已经就位，不用再比。比较一律用 `>` 而不是 `>=`，相等不动，同值元素的先后才保得住。计数器跟着比较那一行走，`swap` 一次记一次。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    int cmp = 0, swp = 0;\n    for (int i = 0; i < n - 1; i++) {\n        for (int j = 0; j < n - 1 - i; j++) {   // 后面 i 个已就位\n            cmp++;\n            if (a[j] > a[j + 1]) {              // 用 > ，相等不动\n                swap(a[j], a[j + 1]);\n                swp++;\n            }\n        }\n    }\n\n    for (int i = 0; i < n; i++) cout << a[i] << (i + 1 == n ? '\\n' : ' ');\n    cout << cmp << \" \" << swp << endl;\n    return 0;\n}\n```\n\n输入 `5` 和 `5 2 9 1 5`，程序输出：\n\n```\n1 2 5 5 9\n10 5\n```\n\n坑：内层上界写成 `j < n - 1` 虽然不越界，但每一轮都多比 i 次，第二行的比较次数就和题面对不上。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜n 是 0 和 1 的时候**\n\n下面程序用插入排序把读进来的 n 个数按升序排好再输出。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    if (n == 0) { cout << \"EMPTY\" << endl; return 0; }\n\n    for (int i = 1; i < n; i++) {\n        int key = a[i], j = i - 1;\n        while (j >= 0 && a[j] > key) {\n            a[j + 1] = a[j];\n            j--;\n        }\n        a[j + 1] = key;\n    }\n\n    for (int i = 0; i < n; i++) cout << a[i] << (i + 1 == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数（可能是负数）。这道题有两组边界数据：第一组是 `0`（n = 0，后面没有数）；第二组是 `1` 和 `-5`。\n**输出**：n = 0 时程序只输出一行一个单词；n ≥ 1 时输出一行排好序的 n 个数，用空格隔开。\n\n**问**：这两组数据下程序分别输出什么？为什么 n = 0 要单独拦一道，不拦会打出什么？",
+          "a": "插入排序要维护「前面这段已经有序」，靠的是把当前数往前挪：`while (j >= 0 && a[j] > key)` 里 `j >= 0` 必须写在前面，`&&` 从左往右判，j 到 −1 时根本不会去读 `a[-1]`。n = 0 得单独拦一道：不拦的话外层 `i < n - 1` 一次都不进，最后那行输出会打出一个空行，和题面要求的 `EMPTY` 不符。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    if (n == 0) { cout << \"EMPTY\" << endl; return 0; }   // 先拦住空格子\n\n    for (int i = 1; i < n; i++) {\n        int key = a[i], j = i - 1;\n        while (j >= 0 && a[j] > key) {                   // 先判 j，再读 a[j]\n            a[j + 1] = a[j];\n            j--;\n        }\n        a[j + 1] = key;\n    }\n\n    for (int i = 0; i < n; i++) cout << a[i] << (i + 1 == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\nn = 0 时输出：\n\n```\nEMPTY\n```\n\n把输入换成 `1` 和 `-5`，插入循环一次都不进，直接输出：\n\n```\n-5\n```\n\n坑：`while (a[j] > key && j >= 0)` 把 `a[j]` 写在前面，j 变成 −1 的那一下就会先读 `a[-1]`，越界读到什么全看运气。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜选择排序少了一个数**\n\n下面这段选择排序想按升序排好这 n 个数，但排完之后数组里少了一个数。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    for (int i = 0; i < n - 1; i++) {\n        int p = i;\n        for (int j = i + 1; j < n; j++)\n            if (a[j] < a[p]) p = j;\n        a[i] = a[p];          // 这一行\n    }\n\n    for (int i = 0; i < n; i++) cout << a[i] << (i + 1 == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数。这道题喂的数据是 `3` 和 `3 1 2`。\n**输出**：程序打印一行 n 个整数，用空格隔开，行末没有多余空格。\n\n**问**：程序会输出什么？指出错的那一行，说明错在哪，并把它改成正确的写法。",
+          "a": "这一行只写了一次赋值：`a[i]` 原来的值被 `a[p]` 盖掉，`a[p]` 却原封不动，两个格子里装的是同一个数，另一个数就此消失。走一遍 `3 1 2`：第一轮 `p` 指到下标 1，`a[0]` 被改成 1，数组变成 `1 1 2`；第二轮 `p` 就在 1 上，什么也没做。输出 `1 1 2`，那个 3 再也找不回来。交换要三只手，用 `swap` 最省事。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    for (int i = 0; i < n - 1; i++) {\n        int p = i;\n        for (int j = i + 1; j < n; j++)\n            if (a[j] < a[p]) p = j;\n        if (p != i) swap(a[i], a[p]);   // 三只手，不是一只手\n    }\n\n    for (int i = 0; i < n; i++) cout << a[i] << (i + 1 == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n改好之后，同样的输入输出：\n\n```\n1 2 3\n```\n\n坑：选择排序「每轮只换一次」说的是 `swap` 一次，不是赋值一次；少写一半，数据就丢了。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜量一量谁在替谁买单**\n\n给出一组**已经升序**的数，分别用冒泡排序和插入排序处理一遍，数出各自的比较次数和搬动次数（每往数组里写一次算一次搬动，一次 swap 算 3 次）。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 1000）。第二行 n 个已经按升序排好的整数。\n**输出**：两行。第一行是「冒泡 比较次数 搬动次数」，第二行是「插入 比较次数 搬动次数」，每项之间一个空格。\n\n**样例输入**\n```text\n5\n1 3 5 7 9\n```\n\n**样例输出**\n```text\n冒泡 10 0\n插入 4 4\n```\n\n**问**：写出这个程序。",
+          "a": "数据本来就有序，冒泡也收不了工——它没有「这一趟没换过就停」的开关，必须把 n−1 轮走完，比较次数固定是 n(n−1)/2。插入排序每轮只比一次就 `break`（第一次比就发现 `a[j] <= key`），比较 n−1 次，搬动是每轮把 key 写回去的那一下。这就是「冒泡把代价押在交换上，插入押在初始顺序上」的实测。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint src[1005], a[1005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> src[i];\n\n    int cmp = 0, mov = 0;\n    for (int i = 0; i < n; i++) a[i] = src[i];      // 每人一份复印件\n    for (int i = 0; i < n - 1; i++)\n        for (int j = 0; j < n - 1 - i; j++) {\n            cmp++;\n            if (a[j] > a[j + 1]) { swap(a[j], a[j + 1]); mov += 3; }\n        }\n    cout << \"冒泡 \" << cmp << \" \" << mov << endl;\n\n    cmp = 0; mov = 0;\n    for (int i = 0; i < n; i++) a[i] = src[i];\n    for (int i = 1; i < n; i++) {\n        int key = a[i], j = i - 1;\n        while (j >= 0) {\n            cmp++;\n            if (a[j] <= key) break;                 // 有序时第一次就比较完\n            a[j + 1] = a[j];\n            mov++;\n            j--;\n        }\n        a[j + 1] = key;\n        mov++;\n    }\n    cout << \"插入 \" << cmp << \" \" << mov << endl;\n    return 0;\n}\n```\n\n输入 `5` 和 `1 3 5 7 9`，输出：\n\n```\n冒泡 10 0\n插入 4 4\n```\n\n坑：两组统计共用 `cmp`、`mov`，第二组之前不归零，插入排序的数字会叠在冒泡的头上。"
+        }
+      ],
+      "notes": [
+        "冒泡内层写 `j < n - 1 - i`：后面 i 个已经就位，再比就是白比。",
+        "比较用 `a[j] > a[j+1]`，写成 `>=` 让相等元素也换位，排序就不稳定了。",
+        "选择排序整轮只记下标 `p`，扫完才 `swap` 一次，交换最多 n−1 次。",
+        "选择排序外层写 `i < n - 1`，最后一个元素不必再挑一遍。",
+        "插入排序的 while 把 `j >= 0` 放最前，`&&` 从左往右判，才不会读 `a[-1]`。",
+        "插入排序 `a[j] <= key` 就 break，等于也停，同值元素的先后才不乱。",
+        "数据已有序时插入排序只比 n−1 次，是 O(n)，不是 O(n²)。",
+        "三种排法的比较次数都是 n(n−1)/2，差别在谁搬得多。",
+        "n ≤ 1000 用这三种都行；n 到 10⁵ 直接 `sort`，别硬等。",
+        "冒泡想提前收工得加 `bool changed`，一趟没换就 break。",
+        "三份数据要对比，先备份进 `src`，每轮开头 `a[i] = src[i]` 拷回去。",
+        "一次 `swap` 记 3 次搬动（temp、a[j]、a[j+1] 各写一次），账才对得上。",
+        "先统一升序还是降序：写成 `a[j] > a[j+1]` 是升序，改 `<` 就是降序。",
+        "n = 0 时排序循环一次都不进，要先输出 `EMPTY` 再 return。",
+        "n = 1 时外层 `i < n-1` 不进循环，直接输出原数，不用特判。",
+        "输出用 `(i + 1 == n ? '\\n' : ' ')`，行末不会多一个空格。",
+        "交之前拿 `5 / 5 2 9 1 5` 走一遍：结果是 `1 2 5 5 9`，比较 10 次。"
+      ]
+    },
+    {
+      "slug": "quick-sort-inside",
+      "orderIndex": 2,
+      "title": "sort 里面到底在干什么",
+      "hook": "快排只会分堆：挑一张当标杆，小的往左、大的往右，剩下的交给两堆自己重复。",
+      "storyMd": "> **外号：只负责分堆的人 · 性格：分完就撒手，剩下交给两堆自己**\n\n阿零拿一副牌，请同桌随便洗。他抽出最后一张当标杆：「比这张小的放我左手，大的放右手。」\n\n分完，牌变成三份：左手一堆、标杆一张、右手一堆。标杆这张从此不用再动——左边全比它小，右边全比它大，它已经在最终位置上了。\n\n他把左手那堆递给同桌：照刚才的规矩再来一遍。右手那堆自己接着分。分到每堆只剩一张，整副牌就齐了。**快排从头到尾只干这一件事：分堆。**\n\n![一张枢轴把牌分成左右两堆，剩下的交给两堆各自重复同样的动作](/img/knowledge/quick-sort-inside-fig1.svg)\n\n## 先把「划分」翻成人话\n\n快排的骨架只有两步：挑一个**枢轴**，把区间重排成「小的在左、大的在右」；再让左右两段各自递归。\n\n- **枢轴归位**：划分一结束，它左边全不大于它、右边全不小于它，这辈子不用再挪——一趟划分至少让一个元素永久落位。\n- **对半分才划算**：每层划分总共 O(n)，层数决定成败。对半分是 log n 层，总代价 O(n log n)。\n- **分成 0 和 n-1 就完了**：层数变成 n，总代价 n+(n-1)+…+1 = O(n²)。已经有序的数组配「永远取最后一个当枢轴」，刀刀都是这种最烂的分法。\n\n## 例题：分完堆，顺便量一量递归有多深\n\n> **输入**：n（不超过 1000）和 n 个整数。\n> **输出**：第一行排好的数列，第二行递归达到的最大深度。\n\n### 思路（先想人话，再想代码）\n\n1. 划分用一个 `i` 记住「不大于枢轴区」的右边界，`j` 从左扫到右，碰到小的就换进这个区。\n2. 扫完把枢轴换到 `i+1`，它的位置就定死了；左右两段各自递归。\n3. 递归时多带一个「当前深度」，每进一层跟最大值比一下——数据一变整齐，数字立刻露馅。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint a[1005], deep;\n\nint part(int l, int r) {\n    int p = a[r], i = l - 1;                // 末尾当枢轴，i 是「小区」右边界\n    for (int j = l; j < r; j++)\n        if (a[j] <= p) swap(a[++i], a[j]);  // 小的换进小区\n    swap(a[i + 1], a[r]);                   // 枢轴归位\n    return i + 1;\n}\nvoid qs(int l, int r, int d) {\n    if (l >= r) return;\n    if (d > deep) deep = d;\n    int m = part(l, r);\n    qs(l, m - 1, d + 1);\n    qs(m + 1, r, d + 1);\n}\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    qs(0, n - 1, 1);\n    for (int i = 0; i < n; i++) cout << a[i] << \" \";\n    cout << endl << deep << endl;\n}\n```\n\n*输入 1 2 3 4 5，深度涨到 4——每层只切掉一张；打乱成 3 1 5 2 4，只要 3 层。*\n\n复杂度：平均 **O(n log n)**，最坏 **O(n²)**；空间只有递归栈，平均 O(log n)，退化时 O(n)。\n\n顺带一句：上面这种只有一个边界的写法叫 Lomuto 划分，好背不易错；还有更快的 Hoare 划分，但边界容易写反。\n\n## 三个翻车现场\n\n**翻车一：只赌一种枢轴。** 取最后一个又不随机化，遇到已排好的数据就是 n 层递归，一万个数能把栈撑爆——本地不崩，评测机上直接段错误。随机选枢轴或三数取中，能把坏数据变成小概率事件。\n\n**翻车二：比较器写成 `<=`。** `sort` 要求严格弱序，`<=` 会让「相等」也返回真，排序算法认为两个元素互相小于对方，可能越界崩溃。这不是库的 bug。\n\n**翻车三：以为 `sort` 稳定。** 划分时元素成段搬家，相等元素的顺序保不住。要稳就用 `stable_sort`，它底层是归并。\n\n## 速查卡\n\n- `int p = a[r], i = l - 1;` —— 末尾取枢轴，`i` 是「小区」右边界\n- `if (a[j] <= p) swap(a[++i], a[j]);` —— 小的换进小区\n- `swap(a[i+1], a[r]); return i + 1;` —— 枢轴归位，返回最终下标\n- 平均 O(n log n)，最坏 O(n²)，不稳定，空间 O(log n)\n- `std::sort` = 快排为主 + 太深转堆排 + 小区间用插入（introsort）",
+      "conceptMd": "**快速排序**：选一个枢轴，把区间划分成「不大于枢轴」和「不小于枢轴」两段，再分别递归。\n\n- 一次划分 O(段长)，枢轴归位后**永远不用再动**\n- 平均 / 期望 O(n log n)；最坏 O(n²)：每次划分都极不均匀，典型是已排序数组 + 取端点当枢轴\n- 改进：随机枢轴、三数取中，把最坏情况变成小概率事件\n- 原地排序，额外空间是递归栈（平均 O(log n)，退化时 O(n)，可能爆栈）\n- **不稳定**。`std::sort` 是 introsort：快排 + 深度超限转堆排 + 小区间插入排序，最坏 O(n log n)\n- 要稳定用 `stable_sort`（归并）；比较函数必须是严格弱序，用 `<` 别用 `<=`",
+      "codeSample": "#include <iostream>\n#include <algorithm>\n#include <vector>\nusing namespace std;\n\n// 手写快排：划分 + 分治\nint partition(int a[], int l, int r) {\n    int pivot = a[r];                 // 这里取最右边，有序数据会退化成最坏情况\n    int i = l - 1;                    // i 左边全是 <= pivot 的元素\n    for (int j = l; j < r; j++)\n        if (a[j] <= pivot) swap(a[++i], a[j]);\n    swap(a[i + 1], a[r]);             // 枢轴归位，以后不用再动\n    return i + 1;\n}\n\nvoid quickSort(int a[], int l, int r) {\n    if (l >= r) return;\n    int p = partition(a, l, r);\n    quickSort(a, l, p - 1);\n    quickSort(a, p + 1, r);\n}\n\nstruct Student {\n    int id;\n    int score;\n};\n\n// std::sort 的比较函数：必须是严格弱序，用 < 不用 <=\nbool byScoreThenId(const Student &x, const Student &y) {\n    if (x.score != y.score) return x.score > y.score;\n    return x.id < y.id;\n}\n\nint main() {\n    int a[7] = {4, 7, 2, 9, 1, 8, 3};\n    quickSort(a, 0, 6);\n    cout << \"手写快排：\";\n    for (int i = 0; i < 7; i++) cout << a[i] << ' ';\n    cout << endl;\n\n    vector<Student> v = {{3, 90}, {1, 95}, {5, 90}, {2, 95}};\n    sort(v.begin(), v.end(), byScoreThenId);   // 左闭右开\n    cout << \"std::sort 按成绩：\";\n    for (int i = 0; i < (int)v.size(); i++)\n        cout << v[i].id << \"号(\" << v[i].score << \") \";\n    cout << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "取最后一个元素当枢轴又没随机化，遇到已排序数据退化 O(n²)，还可能递归太深爆栈",
+        "比较函数写成 `<=`，破坏严格弱序，`std::sort` 可能越界崩溃",
+        "以为 `std::sort` 稳定，多关键字排序只写了第一关键字，同分记录顺序每次都不同"
+      ],
+      "estimatedMinutes": 10,
+      "relatedLevelSlugs": [
+        "drill-sortd-discretize",
+        "drill-sortd-inversion",
+        "drill-sortd-kth",
+        "drill-sortd-stable"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜分堆 + 数一数递归有多深**\n\n自己写一个快速排序把这 n 个数按升序排好，并输出这次快排达到的最大递归深度（根的那次划分算第 1 层，空区间不算）。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 1000）。第二行 n 个整数，可以有重复。\n**输出**：第一行排好序的 n 个数，升序，数与数之间一个空格；第二行一个整数，表示最大递归深度。\n\n**样例输入**\n```text\n5\n1 2 3 4 5\n```\n\n**样例输出**\n```text\n1 2 3 4 5\n4\n```\n\n**问**：写出这个程序。",
+          "a": "划分只做一件事：挑末尾当枢轴 `p`，`i` 记「不大于 p 的那一段」的右边界，`j` 从左扫到右，遇到 `<= p` 就换进这段。扫完把枢轴换到 `i + 1`，它的位置就定死了，以后不用再动。递归时多带一个深度 `d`，进每个非空区间前跟 `deep` 比一下。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005], deep;\n\nint part(int l, int r) {\n    int p = a[r], i = l - 1;                 // 末尾当枢轴\n    for (int j = l; j < r; j++)\n        if (a[j] <= p) swap(a[++i], a[j]);   // 小的换进小区\n    swap(a[i + 1], a[r]);                    // 枢轴归位\n    return i + 1;\n}\n\nvoid qs(int l, int r, int d) {\n    if (l >= r) return;                      // 空段或单元素，不算一层\n    if (d > deep) deep = d;\n    int m = part(l, r);\n    qs(l, m - 1, d + 1);\n    qs(m + 1, r, d + 1);\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    qs(0, n - 1, 1);\n    for (int i = 0; i < n; i++) cout << a[i] << (i + 1 == n ? '\\n' : ' ');\n    cout << deep << endl;\n    return 0;\n}\n```\n\n输入 `5` 和 `1 2 3 4 5`，输出：\n\n```\n1 2 3 4 5\n4\n```\n\n坑：`part` 里 `i` 从 `l - 1` 起、最后写 `swap(a[i + 1], a[r])`；写成 `i = l` 再 `swap(a[i], a[r])` 会把枢轴自己换出去，丢一个元素。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜全是同一个数**\n\n下面程序对这 n 个数做快速排序（末尾元素当枢轴），只输出这次排序达到的最大递归深度。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005], deep;\n\nint part(int l, int r) {\n    int p = a[r], i = l - 1;\n    for (int j = l; j < r; j++)\n        if (a[j] <= p) swap(a[++i], a[j]);\n    swap(a[i + 1], a[r]);\n    return i + 1;\n}\n\nvoid qs(int l, int r, int d) {\n    if (l >= r) return;\n    if (d > deep) deep = d;\n    int m = part(l, r);\n    qs(l, m - 1, d + 1);\n    qs(m + 1, r, d + 1);\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    qs(0, n - 1, 1);\n    cout << deep << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数。这道题的边界数据是 `5` 和 `7 7 7 7 7`，另外再想一想 n = 1 时会怎样。\n**输出**：程序只输出一行一个整数。\n\n**问**：喂这组数据程序会输出几？为什么全是同一个数时递归会这么深？n = 1 时又该输出几？",
+          "a": "`a[j] <= p` 在这组数据上永远成立，小区一路吞到 `r - 1`，右边永远是空的——每层只削掉枢轴一个元素，5 个数就压出 4 层，深度是 n−1。元素全相等时划分帮不上忙，这就是「分堆分不出两堆」的退化情形。n = 1 时 `qs` 第一句 `l >= r` 直接返回，一次划分都没有，深度停在 0。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005], deep;\n\nint part(int l, int r) {\n    int p = a[r], i = l - 1;\n    for (int j = l; j < r; j++)\n        if (a[j] <= p) swap(a[++i], a[j]);\n    swap(a[i + 1], a[r]);\n    return i + 1;\n}\n\nvoid qs(int l, int r, int d) {\n    if (l >= r) return;\n    if (d > deep) deep = d;\n    int m = part(l, r);\n    qs(l, m - 1, d + 1);\n    qs(m + 1, r, d + 1);\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    qs(0, n - 1, 1);\n    cout << deep << endl;\n    return 0;\n}\n```\n\n输入 `5` 和 `7 7 7 7 7`，输出：\n\n```\n4\n```\n\n坑：把「深度」初始化成 1，n = 1 时会输出 1，可实际上一次划分都没发生；用 0 起算才对。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜递归停不下来的那一行**\n\n下面这段快速排序的递归区间写错了。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005];\n\nint part(int l, int r) {\n    int p = a[r], i = l - 1;\n    for (int j = l; j < r; j++)\n        if (a[j] <= p) swap(a[++i], a[j]);\n    swap(a[i + 1], a[r]);\n    return i + 1;\n}\n\nvoid qs(int l, int r) {\n    if (l >= r) return;\n    int m = part(l, r);\n    qs(l, m);              // 这一行\n    qs(m + 1, r);\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    qs(0, n - 1);\n    for (int i = 0; i < n; i++) cout << a[i] << (i + 1 == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数。这道题喂的数据是 `3` 和 `3 1 2`。\n**输出**：程序本来应该打印一行排好序的 n 个数，用空格隔开。\n\n**问**：喂这组数据时程序会怎样（能正常结束吗、会打印什么）？指出错的那一行，说明错在哪，并把它改对。",
+          "a": "`m` 是枢轴落位的下标，左段应该是 `[l, m - 1]`。写成 `qs(l, m)` 之后左段永远把枢轴包在里面，可枢轴再怎么划分都不会动，区间一点没缩小——每一层都在原地再分一次，栈一层层压上去。程序一个字符都不输出，最后异常终止（本地多半显示「程序已停止工作」）。把 `m` 改成 `m - 1` 就好，右段必须是 `m + 1`，两边都不能带枢轴。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005];\n\nint part(int l, int r) {\n    int p = a[r], i = l - 1;\n    for (int j = l; j < r; j++)\n        if (a[j] <= p) swap(a[++i], a[j]);\n    swap(a[i + 1], a[r]);\n    return i + 1;\n}\n\nvoid qs(int l, int r) {\n    if (l >= r) return;\n    int m = part(l, r);       // 枢轴归位\n    qs(l, m - 1);             // 左段到 m-1 为止\n    qs(m + 1, r);             // 右段从 m+1 起\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    qs(0, n - 1);\n    for (int i = 0; i < n; i++) cout << a[i] << (i + 1 == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n改好之后，同样的输入输出：\n\n```\n1 2 3\n```\n\n坑：区间缩不小时程序不会报错，只会一直递归到栈满——「不输出也不退出」的题，先怀疑递归区间没变。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜换一种挑枢轴的办法**\n\n对同一个**已经升序**的数组，分别用「永远取末尾当枢轴」和「三数取中当枢轴」做快速排序，输出各自的最大递归深度。三数取中 = 比较 a[l]、a[mid]、a[r]，把中位数换到末尾再划分。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 1000）。第二行 n 个已经按升序排好的整数。\n**输出**：两行。第一行是「末尾枢轴 深度」，第二行是「三数取中 深度」，中间一个空格。\n\n**样例输入**\n```text\n8\n1 2 3 4 5 6 7 8\n```\n\n**样例输出**\n```text\n末尾枢轴 7\n三数取中 3\n```\n\n**问**：写出这个程序。",
+          "a": "升序数组配「永远取末尾」，每次划分出来是「n−1 个 + 空」，深度就是 n−1 层。三数取中每次把中位数换到末尾，划分大致对半，层数掉到 log₂n 那一档。两段代码只差挑枢轴的三行，递归部分完全一样——这也是为什么「快排怕有序数据」不是算法本身的问题，而是枢轴选得太死。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005], b[1005];\n\nint part(int x[], int l, int r) {\n    int p = x[r], i = l - 1;\n    for (int j = l; j < r; j++)\n        if (x[j] <= p) swap(x[++i], x[j]);\n    swap(x[i + 1], x[r]);\n    return i + 1;\n}\n\nvoid qsLast(int x[], int l, int r, int d, int &deep) {\n    if (l >= r) return;\n    if (d > deep) deep = d;\n    int m = part(x, l, r);\n    qsLast(x, l, m - 1, d + 1, deep);\n    qsLast(x, m + 1, r, d + 1, deep);\n}\n\nvoid qsMid(int x[], int l, int r, int d, int &deep) {\n    if (l >= r) return;\n    if (d > deep) deep = d;\n    int mid = (l + r) / 2;\n    if (x[mid] < x[l]) swap(x[mid], x[l]);   // 三行比较，把中位数逼到 mid\n    if (x[r] < x[l]) swap(x[r], x[l]);\n    if (x[r] < x[mid]) swap(x[r], x[mid]);\n    swap(x[mid], x[r]);                      // 中位数请到末尾当枢轴\n    int m = part(x, l, r);\n    qsMid(x, l, m - 1, d + 1, deep);\n    qsMid(x, m + 1, r, d + 1, deep);\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) { cin >> a[i]; b[i] = a[i]; }\n    int d1 = 0, d2 = 0;\n    qsLast(a, 0, n - 1, 1, d1);\n    qsMid(b, 0, n - 1, 1, d2);\n    cout << \"末尾枢轴 \" << d1 << endl;\n    cout << \"三数取中 \" << d2 << endl;\n    return 0;\n}\n```\n\n输入 `8` 和 `1 2 3 4 5 6 7 8`，输出：\n\n```\n末尾枢轴 7\n三数取中 3\n```\n\n坑：三数取中比较完必须把中位数换到末尾，`part` 才认它；直接让 `part` 读 `a[r]`，取到的还是原来那个最大值。"
+        }
+      ],
+      "notes": [
+        "划分的目标只有一个：让枢轴左边的都不大于它、右边都不小于它。",
+        "枢轴归位后返回 `i + 1`，那个位置这辈子不用再动。",
+        "小区右边界 `i` 从 `l - 1` 起，写 `i = l` 会把自己换丢一个。",
+        "左段递归 `qs(l, m - 1)`，右段 `qs(m + 1, r)`，两边都不能带枢轴。",
+        "`if (l >= r) return;` 是唯一的出口，少了它栈会一路压到底。",
+        "快排不稳：元素成段搬家，相等元素的先后保不住，要稳用 `stable_sort`。",
+        "平均 O(n log n)、最坏 O(n²)；已排序数组 + 末尾枢轴就是最坏那条路。",
+        "每层划分总共扫 O(n)，层数决定总代价，所以「分得均不均」才是关键。",
+        "全相同的数组退化成 n−1 层，因为 `<=` 让小区吞下整段。",
+        "三数取中：比三次，把 `a[l]`、`a[mid]`、`a[r]` 的中位数换到末尾。",
+        "递归深度只统计非空区间，n = 1 时深度是 0。",
+        "`sort` 的比较器必须是严格弱序，用 `<`，写 `<=` 可能越界崩溃。",
+        "`std::sort` 不稳定：多关键字排序必须把第二关键字写进比较器。",
+        "想边排边知道深度，就把深度当参数往下传，别用全局变量当返回值。",
+        "本地测三组：已升序、全相同、随机，深度差得最明显。",
+        "区间只剩两三个元素时，手写快排不再划算，`sort` 收尾用的是插入排序。",
+        "递归区间写成 `qs(l, m)` 不报错，只是永远不缩小区间，最后栈溢出。"
+      ]
+    },
+    {
+      "slug": "complexity",
+      "orderIndex": 3,
+      "title": "复杂度：一眼看出会不会超时",
+      "hook": "一亿次运算大约一秒——有了这把尺子，写完之前就知道会不会超时。",
+      "storyMd": "> **外号：一把时间尺 · 性格：只算翻倍，不算秒**\n\n评测机一秒能做多少事？大概一亿次简单运算。这个数字不精确——换台机器、开不开优化，差三五倍都正常——但它足够当尺子：估出来的次数比一亿大很多，基本就悬；比一千万小，基本就稳。\n\n有了这把尺，很多人是交上去超时了才知道怕。其实写完之前就能量一量：先看清 n 有多大，再看自己的循环是什么形状，最后才动手。\n\n![一秒的预算：O(n²) 只够 n=10⁴，O(n log n) 能到 10⁷，O(n) 能到 10⁸](/img/knowledge/complexity-fig1.svg)\n\n## 先把「复杂度」翻成人话\n\n复杂度不回答「几秒」，只回答一件事：**数据翻倍，时间大概翻几倍。**\n\n- **O(1)**：按下标取数、加减乘除。n 翻倍，时间不变。\n- **O(n)**：扫一遍、读入、输出。n 翻倍，时间翻倍；一秒能扫一亿个。\n- **O(n log n)**：排序、归并、分治。n 从一万到两万，时间约 2.2 倍；一秒能做一千万次上下。\n- **O(n²)**：两层枚举所有元素对。n 翻倍，时间四倍；一秒只够一万个。\n- **底数不用纠结**：log₂n 和 log₁₀n 只差三倍多，算同一类；要看的只是「次数随 n 涨得慢」。\n\n关键在后两行。它们只差一个 log，n = 10⁵ 时却差出一个数量级：n log n 约 1.7×10⁶ 次，n² 是 10¹⁰ 次。前者几毫秒，后者一百秒。\n\n## 例题：十万个数，有没有重样\n\n> **输入**：n（不超过 10⁵）和 n 个整数。\n> **输出**：有重复输出 `YES`，全不相同输出 `NO`。\n\n### 思路（先想人话，再想代码）\n\n1. 最直白的两层循环：每两个数比一次，n = 10⁵ 时是 5×10⁹ 次——按尺子算，几十秒起步，必超时。\n2. 换个想法：排好序以后，重复的数一定挨在一起，只看相邻两个就够了。\n3. `sort` 是 O(n log n)，10⁵ 规模约 1.7×10⁶ 次，几毫秒；再加一遍 O(n) 扫描，稳过。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\nint a[100005];\nint main() {\n    ios::sync_with_stdio(false);        // 十万次读入，这一行能省半秒\n    cin.tie(0);\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    sort(a, a + n);                     // O(n log n)：把「比任意两个」降成「只比邻居」\n    for (int i = 1; i < n; i++)\n        if (a[i] == a[i - 1]) {         // 排好序后，重复的必然相邻\n            cout << \"YES\" << endl;\n            return 0;\n        }\n    cout << \"NO\" << endl;\n}\n```\n\n*先花 n log n 把顺序买下来，之后每次「有没有」都只要看一眼邻居。*\n\n复杂度：排序 **O(n log n)**，扫描 O(n)，总共 **O(n log n)**；数组 O(n) 空间。\n\n反过来看：n 只有一千时，两层循环也就 10⁶ 次、一毫秒，为它写 `sort` 反而绕远。照 n 的量级挑解法，不看哪个更高级。\n\n## 三个翻车现场\n\n**翻车一：数 for 的层数当复杂度。** 内层固定跑 10 次的循环，看着是两层，其实是 O(n)。要看「一共执行多少次」，不是数花括号。\n\n**翻车二：n = 10⁵ 还写两层枚举。** 样例小、跑得飞快，交上去 10¹⁰ 次运算，稳稳超时。写完先估一遍，再按回车。\n\n**翻车三：复杂度对了，常数和内存翻车。** `cin` 没关同步，一百万次输入能从 0.1 秒拖到 0.6 秒；递归太深爆栈；数组开太大 MLE。趋势靠复杂度，生死靠常数。\n\n## 速查卡\n\n- 一秒 ≈ **10⁸** 次简单运算；估出来超这个量级就危险\n- 一层 `for` → O(n)；`i *= 2` → O(log n)；两层都到 n → O(n²)\n- n = 10³ 随便写 n²；n = 10⁴ n² 刚好一秒；n ≥ 10⁵ 必须 O(n log n)\n- `ios::sync_with_stdio(false); cin.tie(0);` —— 省下几千万次函数调用\n- n 很小时 O(n²) 常比 O(n log n) 快——插入排序常数小、不递归\n- 复杂度看趋势，常数看小数据；`sort` 收尾用的就是插入排序",
+      "conceptMd": "**时间复杂度**：描述运算次数随数据规模 n 增长的趋势，不是精确秒数。\n\n- 常见量级：O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ)\n- 经验法则：评测机 1 秒约 10⁸ 次简单运算；n = 10⁵ 时 n² = 10¹⁰ 必然超时，n log n ≈ 1.7×10⁶ 很安全\n- 估法：看每层循环实际执行多少次，不是数几层 `for`；`i *= 2`、`x /= 2` 是 O(log n)\n- O(n²) 的实际上限约 n ≤ 5000；n 到 10⁵ 必须想 O(n log n) 或 O(n)\n- 复杂度之外还有常数（`cin` 同步）、内存、最坏情况；n 很小时 O(n²) 常数更小反而更快",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nlong long nLinear, nLogLinear, nSquare;\n\nvoid countLinear(int n) {\n    for (int i = 0; i < n; i++) nLinear++;          // 一层：O(n)\n}\n\nvoid countLogLinear(int n) {\n    for (int i = 0; i < n; i++)                     // 内层每轮减半：O(n log n)\n        for (int j = 1; j <= n; j *= 2) nLogLinear++;\n}\n\nvoid countSquare(int n) {\n    for (int i = 0; i < n; i++)                     // 两层都跟 n 有关：O(n²)\n        for (int j = 0; j < n; j++) nSquare++;\n}\n\nint main() {\n    int sizes[2] = {1000, 2000};\n    for (int k = 0; k < 2; k++) {\n        int n = sizes[k];\n        nLinear = nLogLinear = nSquare = 0;\n        countLinear(n);\n        countLogLinear(n);\n        countSquare(n);\n        cout << \"n = \" << n\n             << \"  O(n) 执行 \" << nLinear\n             << \" 次, O(n log n) 执行 \" << nLogLinear\n             << \" 次, O(n²) 执行 \" << nSquare << \" 次\" << endl;\n    }\n\n    // 按 1 亿次/秒估算 n = 100000 时的耗时\n    long long n = 100000;\n    cout << \"n = 100000 时：n log n ≈ \" << n * 17\n         << \" 次（毫秒级）, n² = \" << n * n << \" 次（约 \" << n * n / 100000000 << \" 秒）\" << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "只按 for 的层数估复杂度，把内层固定跑 10 次的循环当成 O(n²)",
+        "n = 10⁵ 还写两层枚举，10¹⁰ 次运算必然超时，样例却能过",
+        "复杂度算对了却忽略 `cin` 没关同步、递归太深爆栈、数组开太大 MLE 这些常数与内存问题"
+      ],
+      "estimatedMinutes": 8,
+      "relatedLevelSlugs": [
+        "drill-sortd-discretize",
+        "drill-sortd-inversion",
+        "drill-sortd-kth",
+        "drill-sortd-stable"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜十万个数里有没有重样**\n\n读入 n 个整数，判断其中有没有两个数相等。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数。\n**输出**：一行一个单词：有重复输出 `YES`，全部互不相同输出 `NO`。\n\n**样例输入**\n```text\n5\n4 1 9 1 3\n```\n\n**样例输出**\n```text\nYES\n```\n\n**问**：写出这个程序，要求在 n = 10⁵ 时也能在一秒内跑完。",
+          "a": "最直白的写法是两层循环比每一对，n = 10⁵ 时是 5×10⁹ 次，按一秒一亿次算也要五十秒，必超时。换个想法：排好序以后，相等的数一定挨在一起，只看相邻两个就够了。`sort` 默认按升序排（本题只判有无重复，升序降序都不影响结果），代价 O(n log n)，十万个数约 1.7×10⁶ 次，毫秒级。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005];\n\nint main() {\n    ios::sync_with_stdio(false);        // 十万次读入，这一行能省半秒\n    cin.tie(0);\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    sort(a, a + n);                     // O(n log n)\n    for (int i = 1; i < n; i++)\n        if (a[i] == a[i - 1]) {         // 排好序后重复的必然相邻\n            cout << \"YES\" << endl;\n            return 0;\n        }\n    cout << \"NO\" << endl;\n    return 0;\n}\n```\n\n输入 `5` 和 `4 1 9 1 3`，输出：\n\n```\nYES\n```\n\n坑：内层从 `i + 1` 起写两层循环只是把 10¹⁰ 折成 5×10⁹，一样五十秒，别以为除个二就够用了。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜n 是 0 或 1**\n\n下面程序读入 n 个整数，判断其中有没有两个数相等。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    if (n <= 1) { cout << \"NO\" << endl; return 0; }\n\n    sort(a, a + n);\n    for (int i = 1; i < n; i++)\n        if (a[i] == a[i - 1]) { cout << \"YES\" << endl; return 0; }\n    cout << \"NO\" << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数。这道题有两组边界数据：第一组是 `0`（n = 0）；第二组是 `1` 和 `7`。\n**输出**：程序只输出一行一个单词：有重复是 `YES`，否则是 `NO`。\n\n**问**：这两组数据下程序分别输出什么？为什么判相邻两个数的循环必须从 i = 1 开始？",
+          "a": "判断相邻的两个数，循环必须从 `i = 1` 起、并且 `n` 至少是 2，否则第一次就摸到 `a[-1]`。n = 0 和 n = 1 都不可能重复，直接提前返回最省事：一行 `if (n <= 1) { cout << \"NO\"; return 0; }` 就把越界挡在外面。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    if (n <= 1) { cout << \"NO\" << endl; return 0; }   // 0 个、1 个数不可能重样\n\n    sort(a, a + n);\n    for (int i = 1; i < n; i++)                        // 从 1 起，才读得到 a[i-1]\n        if (a[i] == a[i - 1]) { cout << \"YES\" << endl; return 0; }\n    cout << \"NO\" << endl;\n    return 0;\n}\n```\n\nn = 0 时输出：\n\n```\nNO\n```\n\n换成 `1` 和 `7`，同样输出：\n\n```\nNO\n```\n\n坑：`for (int i = 0; i < n; i++) if (a[i] == a[i-1])` 从 0 起，第一次就读 `a[-1]`，越界读到的值碰巧等于 `a[0]` 就会误报 YES。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜先算一算要等多久**\n\n下面这段也在判断有没有重复的数，写法是最直白的双重循环。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005];\n\nbool hasDup(int a[], int n) {\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < n; j++)\n            if (i != j && a[i] == a[j]) return true;\n    return false;\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    cout << (hasDup(a, n) ? \"YES\" : \"NO\") << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数。这道题要估的是 n = 100000 的情形。\n**输出**：程序输出一行一个单词：有重复是 `YES`，否则是 `NO`。\n\n**问**：n = 100000 时它大约要做多少次比较？按一秒 10⁸ 次估算要跑多久？指出问题出在写法上，并把它改成能在一秒内跑完的程序。",
+          "a": "两个下标都从 0 跑到 n−1，总共 n² = 10¹⁰ 次比较，按 10⁸ 次/秒算是一百秒，而评测机通常只给一秒。把内层改成 `j = i + 1` 只砍掉一半，5×10⁹ 次、五十秒，还是过不去——这不是常数问题，是量级问题，必须换思路：先排序，再只看相邻两个。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    sort(a, a + n);                        // 1.7×10⁶ 次，毫秒级\n    for (int i = 1; i < n; i++)\n        if (a[i] == a[i - 1]) { cout << \"YES\" << endl; return 0; }\n    cout << \"NO\" << endl;\n    return 0;\n}\n```\n\n同样的输入，改完之后输出：\n\n```\nYES\n```\n\n坑：`i != j` 这一判让比较次数永远是 n²，剪枝只少一半；估复杂度时看的是「执行了多少次」，不是「提前返回过几次」。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜拿尺子量四种写法**\n\n给定 n，分别估算 O(n)、O(n log n)、O(n²)、O(n³) 四种做法要执行多少次、折合多少秒，并数出一共有几种会超时。n log₂n 一律按 20n 估；秒数 = 次数 ÷ 10⁸，保留 3 位小数；秒数大于 1 算超时。\n\n**输入**：一行一个整数 n（1 ≤ n ≤ 10⁵）。\n**输出**：四行，每行是「量级 次数 秒数」，中间各一个空格；最后一行是「超时 个数」。\n\n**样例输入**\n```text\n100000\n```\n\n**样例输出**\n```text\nO(n) 100000 0.001\nO(n log n) 2000000 0.020\nO(n^2) 10000000000 100.000\nO(n^3) 1000000000000000 10000000.000\n超时 2 个\n```\n\n**问**：写出这个程序。",
+          "a": "四种量级各算一次公式，不做循环——这题练的就是「写完之前先量一量」。n = 10⁵ 时：O(n) 是十万次、O(n log n) 约两百万次，都是毫秒级；O(n²) 是一百亿次、一百秒；O(n³) 直接十的十五次方。次数全用 `long long`，`n * n * n` 在 n = 10⁵ 时是 10¹⁵，`int` 早就爆了。\n\n```cpp\n#include <iostream>\n#include <iomanip>\nusing namespace std;\n\nint main() {\n    long long n;\n    cin >> n;\n\n    long long cnt[4];\n    cnt[0] = n;                     // O(n)\n    cnt[1] = n * 20;                // O(n log n)，log₂n 按 20 估\n    cnt[2] = n * n;                 // O(n²)\n    cnt[3] = n * n * n;             // O(n³)\n\n    const char *name[4] = {\"O(n)\", \"O(n log n)\", \"O(n^2)\", \"O(n^3)\"};\n    int over = 0;\n    for (int i = 0; i < 4; i++) {\n        double sec = (double)cnt[i] / 1e8;\n        if (sec > 1.0) over++;\n        cout << name[i] << \" \" << cnt[i] << \" \"\n             << fixed << setprecision(3) << sec << endl;\n    }\n    cout << \"超时 \" << over << \" 个\" << endl;\n    return 0;\n}\n```\n\n输入 `100000`，输出：\n\n```\nO(n) 100000 0.001\nO(n log n) 2000000 0.020\nO(n^2) 10000000000 100.000\nO(n^3) 1000000000000000 10000000.000\n超时 2 个\n```\n\n坑：`cnt` 写成 `int`，`n * n` 就已经是 10¹⁰，溢出成负数，后面所有估算全作废。"
+        }
+      ],
+      "notes": [
+        "一秒约 10⁸ 次简单运算，估出来的次数比这大一个量级就危险。",
+        "n = 10⁵ 时 n² 是 10¹⁰ 次，必超时；n log n 约 1.7×10⁶ 次，稳过。",
+        "估复杂度数的是「一共执行多少次」，不是「有几层 for」。",
+        "`i *= 2`、`x /= 2` 那种循环跑 log₂n 次，别当成 n 次。",
+        "内层固定跑 10 次的循环，整体还是 O(n)，不是 O(n²)。",
+        "O(n²) 的实际安全上限约 n ≤ 5000，再大就得换 O(n log n)。",
+        "排序是 O(n log n)，能把「比任意两个」降成「只比邻居」。",
+        "判重先排序再比 `a[i]` 和 `a[i-1]`，循环从 `i = 1` 起。",
+        "判重前先拦 `n <= 1`，否则第一次就摸到 `a[-1]`。",
+        "`ios::sync_with_stdio(false); cin.tie(0);` 十万次读入能省半秒。",
+        "累加次数用 `long long`，n² 在 n = 10⁵ 时已经超出 int。",
+        "底数不用纠结，log₂n 和 log₁₀n 只差三倍，算同一类。",
+        "n 只有一千时两层循环也就 10⁶ 次，为它写 `sort` 反而绕远。",
+        "复杂度对了还要看常数：递归太深爆栈、数组开太大 MLE。",
+        "写完先估一遍次数，再按回车，别等评测机告诉你超时。",
+        "交之前拿 n = 1000 和 n = 100000 各走一遍，看次数差多少倍。"
+      ]
+    },
+    {
+      "slug": "merge-sort-inner",
+      "orderIndex": 4,
+      "title": "归并排序：拆到只剩一个，再两两合回来",
+      "kind": "concept",
+      "hook": "快排先分堆再撒手，归并反过来：先一路拆到最小，再把两摞排好的合回一摞。",
+      "storyMd": "> **外号：两摞号码布的合页工 · 性格：先拆到底，再一张一张比着合**\n\n### 一、检录处的两摞号码布\n\n运动会检录处，阿零面前是两摞已经按身高排好的号码布：一摞是甲班，一摞是乙班。老师让他把两摞合成一摞，仍然按身高。\n\n他看了一眼两个最上面的号码：甲班那个矮一点，就抽出来放桌上；再看两个新的最上面，还是抽矮的那个。一摞抽空，另一摞剩下的直接整摞叠上去。二十张号码布，他每抽一张只比了一次——合并两个有序段，快得不像在排序。\n\n晚上他对着一个乱序的数组发愣：整摞本来就乱，怎么办？他忽然想通：**乱的一摞也能先劈成两半，只要两半各自排好，就能用刚才那手合并。** 那两半怎么排好？再劈，再合，一直劈到每摞只剩一张——一张牌天然有序，剩下的全是合并。\n\n砍到不能再砍，再一层一层合回来，一副乱牌就齐了。整个过程只做两件事：劈半、合并。\n\n### 二、翻成人话\n\n- **归并 = 劈半 + 合并**：把区间从中间劈开，两半各自排好，再合成一段。劈到只剩一个元素，它天然有序，递归就到底了。\n- **合并只要比两个头**：两段都有序时，各自最左边那个就是本段最小的；比一下，小的先出列，它的指针后移一格。合一次只花 O(段长)。\n- **层数 log n，每层总共 O(n)**：n 个数劈 log₂n 层，每层所有合并加起来正好扫过 n 个元素，所以稳 O(n log n)，不看数据脸色。\n- **稳定，但要额外空间**：合并时遇到相等先取左边那段，相对顺序不变；代价是一个和原数组一样大的临时数组。\n\n### 三、最小例题：把 n 个数排好\n\n> **输入**：n（不超过 10⁵）和 n 个整数。\n> **输出**：从小到大排好的一行。\n\n1. `ms(l, r)` 负责把 `a[l..r]` 排好：先算中点 m，左右两半各递归一次。\n2. 两半都有序后，用 `i`、`j` 各指一段的开头，谁小就把谁抄进临时数组 `tmp`。\n3. 抄完把 `tmp` 的成果搬回 `a[l..r]`，上一层才有得用。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint a[100005], tmp[100005];\n\nvoid ms(int l, int r) {\n    if (l >= r) return;                    // 只剩一个，天然有序\n    int m = (l + r) / 2;\n    ms(l, m); ms(m + 1, r);                // 两半各自排好\n    int i = l, j = m + 1, k = l;\n    while (i <= m && j <= r)               // 谁小先抄谁\n        tmp[k++] = (a[i] <= a[j]) ? a[i++] : a[j++];\n    while (i <= m) tmp[k++] = a[i++];      // 左边剩下的\n    while (j <= r) tmp[k++] = a[j++];      // 右边剩下的\n    for (int t = l; t <= r; t++) a[t] = tmp[t];   // 搬回去\n}\nint main() {\n    int n; cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    ms(0, n - 1);\n    for (int i = 0; i < n; i++) cout << a[i] << \" \";\n    cout << endl;\n}\n```\n\n走一遍 `5 3 8 1`：劈成 `5 3` 和 `8 1`，各自排成 `3 5`、`1 8`；合的时候比 3 和 1，抄 1，再比 3 和 8，抄 3……得到 `1 3 5 8`。\n\n### 四、三个翻车现场\n\n**翻车一：比较写成 `a[i] < a[j]`。** 数值照样排对，稳定却没了——同分两个人的先后被换，题目要求\"同分按原顺序\"时，样例里往往没有同分，你查一晚上也查不出来。\n\n**翻车二：合并完忘了把 `tmp` 搬回 `a`。** 上一层合并读的还是老数据，输出呈现\"大体有序、局部打结\"的怪样子。\n\n**翻车三：循环边界写 `i < m`。** 左段最后一个元素永远合不进去，n 是偶数时特别容易漏，而结果只错一两个数，看起来像\"差不多对\"。\n\n### 五、速查卡\n\n- 归并三步：劈半、递归两半、合并两个有序段\n- 递归出口 `l >= r`；一个元素天然有序\n- 合并比较用 `<=`，稳定性就靠这个等号\n- 层数 log₂n，每层 O(n) → O(n log n)，好坏数据一个样\n- 要 O(n) 临时数组；快排原地但最坏 O(n²)\n- `std::stable_sort` 内部就是归并，要稳又不想手写直接用它\n- 递归深度约 log n，十万个数也只有十几层，不爆栈",
+      "conceptMd": "**归并排序（merge sort）**：把区间对半拆开，分别递归排好，再线性合并两个有序段。\n\n- 递归出口是区间只剩一个元素；合并时两个游标各指一段开头，每次取较小者\n- 时间恒为 O(n log n)：共 log₂n 层，每层所有合并合计扫过 n 个元素\n- **稳定**：相等时先取左段元素，相对顺序不变\n- 需要 O(n) 辅助数组，不能原地；递归栈 O(log n)\n- 与快排分工：快排平均更快、原地，但最坏 O(n²) 且不稳定\n- `std::stable_sort` 通常用归并实现；`std::sort` 不稳定",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nstruct Node { int score; int id; };     // 同分时 id 小的应排前面\nNode a[12], tmp[12];\n\nvoid mergeSort(int l, int r) {\n    if (l >= r) return;\n    int m = (l + r) / 2;\n    mergeSort(l, m);\n    mergeSort(m + 1, r);\n    int i = l, j = m + 1, k = l;\n    while (i <= m && j <= r) {\n        if (a[i].score <= a[j].score) tmp[k++] = a[i++];   // <= 才稳定\n        else tmp[k++] = a[j++];\n    }\n    while (i <= m) tmp[k++] = a[i++];\n    while (j <= r) tmp[k++] = a[j++];\n    for (int t = l; t <= r; t++) a[t] = tmp[t];\n}\n\nint main() {\n    int n;\n    cin >> n;                            // 输入 n 和 n 个分数\n    for (int i = 0; i < n; i++) {\n        cin >> a[i].score;\n        a[i].id = i + 1;                 // 记录原始先后\n    }\n    mergeSort(0, n - 1);\n    for (int i = 0; i < n; i++)\n        cout << a[i].score << \"(\" << a[i].id << \") \";\n    cout << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "合并比较写成 `a[i] < a[j]`，漏掉等号，稳定排序变成不稳定，同分元素顺序被换",
+        "合并完忘记把临时数组搬回原数组，上一层读到旧数据，结果局部乱序",
+        "合并循环边界写成 `i < m` 或 `j < r`，最后一段的末尾元素被漏掉"
+      ],
+      "estimatedMinutes": 8,
+      "relatedLevelSlugs": [
+        "drill-sortd-discretize",
+        "drill-sortd-inversion",
+        "drill-sortd-kth",
+        "drill-sortd-stable"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜先拆到底，再两两合回来**\n\n用归并排序把这 n 个数按从小到大排好。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数。\n**输出**：一行 n 个整数，从小到大排列，数与数之间一个空格，行末没有多余空格。\n\n**样例输入**\n```text\n5\n5 3 8 1 9\n```\n\n**样例输出**\n```text\n1 3 5 8 9\n```\n\n**问**：写出这个程序，要求用归并排序（自己写递归拆分和合并），不要用 sort。",
+          "a": "归并只做两件事：劈半、合并。`ms(l, r)` 先把 `[l, r]` 从中间劈开，左右两半各自排好；两半都有序以后，用 `i`、`j` 各指一段的开头，谁小就先抄进 `tmp`；相等时先抄左段（写成 `<=`），同值元素的先后就不会变。递归出口是 `l >= r`——只剩一个元素时它天然有序。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005], tmp[100005];\n\nvoid ms(int l, int r) {\n    if (l >= r) return;                       // 只剩一个，天然有序\n    int m = (l + r) / 2;\n    ms(l, m);\n    ms(m + 1, r);\n    int i = l, j = m + 1, k = l;\n    while (i <= m && j <= r)                  // 谁小先抄谁\n        tmp[k++] = (a[i] <= a[j]) ? a[i++] : a[j++];\n    while (i <= m) tmp[k++] = a[i++];         // 左边剩下的\n    while (j <= r) tmp[k++] = a[j++];         // 右边剩下的\n    for (int t = l; t <= r; t++) a[t] = tmp[t];   // 搬回去\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    ms(0, n - 1);\n    for (int i = 0; i < n; i++) cout << a[i] << (i + 1 == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n输入 `5` 和 `5 3 8 1 9`，输出：\n\n```\n1 3 5 8 9\n```\n\n坑：合并循环写成 `i < m` 或 `j < r`，每段最后一个元素永远合不进去，结果只错一两个数，看起来像「差不多对」。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜分数全一样，顺序不能乱**\n\n下面程序读入 n 行「分数 编号」，用归并排序按分数升序排好再输出。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint s[100005], id[100005];\nint ts[100005], tid[100005];\n\nvoid ms(int l, int r) {\n    if (l >= r) return;\n    int m = (l + r) / 2;\n    ms(l, m);\n    ms(m + 1, r);\n    int i = l, j = m + 1, k = l;\n    while (i <= m && j <= r) {\n        if (s[i] <= s[j]) { ts[k] = s[i]; tid[k] = id[i]; i++; }\n        else              { ts[k] = s[j]; tid[k] = id[j]; j++; }\n        k++;\n    }\n    while (i <= m) { ts[k] = s[i]; tid[k] = id[i]; i++; k++; }\n    while (j <= r) { ts[k] = s[j]; tid[k] = id[j]; j++; k++; }\n    for (int t = l; t <= r; t++) { s[t] = ts[t]; id[t] = tid[t]; }\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> s[i] >> id[i];\n    ms(0, n - 1);\n    for (int i = 0; i < n; i++) cout << s[i] << \" \" << id[i] << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，接下来 n 行，每行两个整数「分数 编号」，编号按输入顺序递增。这道题喂的边界数据是：\n```text\n4\n90 1\n90 2\n90 3\n90 4\n```\n**输出**：程序输出 n 行，每行两个整数「分数 编号」，中间一个空格。\n\n**问**：在这组数据下程序会输出什么？如果合并时把 `s[i] <= s[j]` 改成 `s[i] < s[j]`，输出会变吗？",
+          "a": "分数全一样时，整题只剩一个问题：合并两个相等元素时先取哪一边。归并里写 `a[i] <= a[j]` 就先取左段，左段本来在前，先后顺序自然保住；写成 `<` 就会先取右段，同分的编号被打乱——数据全相等时这个错法一眼就露馅。两段数组要一起搬：`s` 和 `id` 各搬一次，少搬一个编号就对不上人。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint s[100005], id[100005];\nint ts[100005], tid[100005];\n\nvoid ms(int l, int r) {\n    if (l >= r) return;\n    int m = (l + r) / 2;\n    ms(l, m);\n    ms(m + 1, r);\n    int i = l, j = m + 1, k = l;\n    while (i <= m && j <= r) {\n        if (s[i] <= s[j]) { ts[k] = s[i]; tid[k] = id[i]; i++; }   // <= 才稳定\n        else              { ts[k] = s[j]; tid[k] = id[j]; j++; }\n        k++;\n    }\n    while (i <= m) { ts[k] = s[i]; tid[k] = id[i]; i++; k++; }\n    while (j <= r) { ts[k] = s[j]; tid[k] = id[j]; j++; k++; }\n    for (int t = l; t <= r; t++) { s[t] = ts[t]; id[t] = tid[t]; }\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> s[i] >> id[i];\n    ms(0, n - 1);\n    for (int i = 0; i < n; i++) cout << s[i] << \" \" << id[i] << endl;\n    return 0;\n}\n```\n\n输入 `4` 行 `90 1 / 90 2 / 90 3 / 90 4`，输出：\n\n```\n90 1\n90 2\n90 3\n90 4\n```\n\n坑：只搬 `s` 忘了搬 `id`，分数排对了、编号留在原地，输出的是「90 1 / 90 2 …」这种看起来完全正常的错答案。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜草稿纸上的成绩没搬回来**\n\n下面这段归并排序的合并步骤少了最后一句。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005], tmp[100005];\n\nvoid ms(int l, int r) {\n    if (l >= r) return;\n    int m = (l + r) / 2;\n    ms(l, m); ms(m + 1, r);\n    int i = l, j = m + 1, k = l;\n    while (i <= m && j <= r) tmp[k++] = (a[i] <= a[j]) ? a[i++] : a[j++];\n    while (i <= m) tmp[k++] = a[i++];\n    while (j <= r) tmp[k++] = a[j++];\n    // 这里少一行\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    ms(0, n - 1);\n    for (int i = 0; i < n; i++) cout << a[i] << (i + 1 == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数。这道题喂的数据是 `4` 和 `5 3 8 1`。\n**输出**：程序打印一行 n 个整数，用空格隔开，行末没有多余空格。\n\n**问**：程序会输出什么？漏的是哪一步？把它补上，并说明必须搬回哪一段。",
+          "a": "`tmp` 只是草稿纸，合并的结果全写在它上面；少了最后那句「搬回去」，原数组 `a` 从头到尾一个数都没动过。所以输出还是 `5 3 8 1`，排了半天等于没排。递归的上一层也要靠 `a` 读到有序的两段，所以这一句不能省，而且必须搬整个 `[l, r]`，不能只搬一半。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005], tmp[100005];\n\nvoid ms(int l, int r) {\n    if (l >= r) return;\n    int m = (l + r) / 2;\n    ms(l, m); ms(m + 1, r);\n    int i = l, j = m + 1, k = l;\n    while (i <= m && j <= r) tmp[k++] = (a[i] <= a[j]) ? a[i++] : a[j++];\n    while (i <= m) tmp[k++] = a[i++];\n    while (j <= r) tmp[k++] = a[j++];\n    for (int t = l; t <= r; t++) a[t] = tmp[t];   // 缺的就是这一行\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    ms(0, n - 1);\n    for (int i = 0; i < n; i++) cout << a[i] << (i + 1 == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n补上这一行后，同样的输入输出：\n\n```\n1 3 5 8\n```\n\n坑：搬回时写 `for (int t = 0; t < n; t++)` 会把别段的草稿也搬进来，看着「大体有序、局部打结」，最难查。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜两摞号码布合成一摞**\n\n给出两段各自已经升序的数，把它们合并成一段升序的数，并输出合并过程中做了多少次比较。\n\n**输入**：第一行两个整数 n、m（1 ≤ n, m ≤ 10⁵）。第二行 n 个升序整数，第三行 m 个升序整数。\n**输出**：第一行合并后的升序数列，数与数之间一个空格，行末没有多余空格；第二行一个整数，表示合并时比较了多少次。\n\n**样例输入**\n```text\n3 3\n1 4 9\n2 3 10\n```\n\n**样例输出**\n```text\n1 2 3 4 9 10\n5\n```\n\n**问**：写出这个程序。",
+          "a": "这就是归并里那一段合并，单独拿出来用：两个游标各指一段开头，比较一次、抄一个、指针后移；哪一摞先空，另一摞剩下的整段接上，不用再比。每抄一个最多比一次，所以总比较次数不会超过 n + m − 1，时间 O(n + m)。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005], b[100005], c[200005];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    for (int i = 0; i < m; i++) cin >> b[i];\n\n    int i = 0, j = 0, k = 0, cmp = 0;\n    while (i < n && j < m) {\n        cmp++;\n        if (a[i] <= b[j]) c[k++] = a[i++];   // <= 保住相等时的先后\n        else c[k++] = b[j++];\n    }\n    while (i < n) c[k++] = a[i++];\n    while (j < m) c[k++] = b[j++];\n\n    for (int t = 0; t < k; t++) cout << c[t] << (t + 1 == k ? '\\n' : ' ');\n    cout << cmp << endl;\n    return 0;\n}\n```\n\n输入 `3 3`、`1 4 9`、`2 3 10`，输出：\n\n```\n1 2 3 4 9 10\n5\n```\n\n坑：剩下那两段用 `for` 直接接上就行，别再拿它们比——剩下的一定比对面已经抄完的都大，比了也白比。"
+        }
+      ],
+      "notes": [
+        "归并三步：劈半、两半各自排好、线性合并，缺一步都不成。",
+        "递归出口 `l >= r`：只剩一个元素时天然有序。",
+        "中点写 `(l + r) / 2`，两半是 `[l, m]` 和 `[m + 1, r]`，不能重叠。",
+        "合并时 `a[i] <= a[j]` 先取左边，等号就是稳定性的来源。",
+        "`while (i <= m && j <= r)` 的边界都要带等号，否则漏掉每段最后一个。",
+        "合完必须 `for (t = l; t <= r; t++) a[t] = tmp[t];` 搬回原数组。",
+        "临时数组开成和原数组一样大，别在递归里反复开。",
+        "时间恒为 O(n log n)，不看数据脸色；快排最坏会掉到 O(n²)。",
+        "稳定 + O(n) 额外空间，是归并跟快排分工的关键差别。",
+        "两个字段一起排，`tmp` 也要开两份，`id` 少搬一个就全错。",
+        "合并两段有序数据是归并的核心，双指针各走一趟就够。",
+        "剩下那段不用再比，直接接上，比较次数不超过 n + m − 1。",
+        "n = 0 时 `ms(0, -1)` 第一句就返回，什么都不输出。",
+        "n = 1 时同样直接返回，输出原数。",
+        "数组开到 10⁵ 用全局定义，放函数里会爆栈。",
+        "交之前拿 `5 3 8 1` 走一遍：先合成 `3 5`、`1 8`，再合成 `1 3 5 8`。"
+      ]
+    },
+    {
+      "slug": "sort-stability",
+      "orderIndex": 5,
+      "title": "稳定性：同分的两个人，谁站前面",
+      "kind": "concept",
+      "hook": "两个 90 分，谁先交谁在后？只有稳定的排序答得上来。",
+      "storyMd": "> **外号：成绩单的守序员 · 性格：分数一样就翻旧账，先来的永远排前面**\n\n### 一、名次莫名互换的那次月考\n\n月考出分，阿零把名字按交卷顺序抄在纸上，再用选择排序按分数从高到低理了一遍，贴到墙上。第二天两个 90 分的同学找上门：上次甲在乙前面，这次怎么反了？\n\n老师问：你用什么排的？阿零说选择排序。老师说它**不稳定**——为了少换几次，它会把远处的元素直接扔到最前面，同分的人谁先谁后就保不住了。\n\n阿零试了三种补救。第一种，在比较函数里加一条\"分数相同就比交卷序号\"，让任意两个人都不相等。第二种，直接换成 `stable_sort`。第三种最有意思：先按次要关键字（交卷顺序）排一遍，再用稳定排序按主关键字（分数）排一遍——两次稳定排序叠起来，等于一次多关键字排序。\n\n他把三种都跑了一晚上，结果一致。也终于明白：稳定性不是玄学，是\"相等的时候别乱动\"这一条纪律。\n\n### 二、翻成人话\n\n- **稳定 = 相等元素不打乱原有先后**：排序前甲在乙前面，排完甲还在乙前面。\n- **稳的**：冒泡、插入、归并、`stable_sort`；**不稳的**：选择、快排、堆排、`sort`。\n- **修法一（最省心）**：比较函数里补上第二关键字，让\"相等\"根本不存在。\n- **修法二**：手上只有稳定排序时，从最次要的关键字开始，倒着排回去。\n- 稳定不是白给的：`stable_sort` 要额外 O(n) 空间，常数也比 `sort` 大。\n\n### 三、最小例题：成绩榜\n\n> **输入**：n，接着 n 行「姓名 分数」，输入顺序就是交卷顺序。\n> **输出**：按分数从高到低，同分保持交卷顺序。\n\n1. 数据读进 vector，结构体只存姓名和分数。\n2. 用 `stable_sort`，比较函数只写分数：`x.score > y.score`。\n3. 相等时 `stable_sort` 保证不换位，交卷顺序自然保住。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <string>\n#include <algorithm>\nusing namespace std;\nstruct Stu { string name; int score; };\nint main() {\n    int n; cin >> n;\n    vector<Stu> v(n);\n    for (int i = 0; i < n; i++) cin >> v[i].name >> v[i].score;\n    stable_sort(v.begin(), v.end(),\n        [](const Stu &x, const Stu &y) { return x.score > y.score; });\n    for (int i = 0; i < n; i++)\n        cout << v[i].name << \" \" << v[i].score << endl;\n}\n```\n\n走一遍 `A 90 / B 85 / C 90`：输出 A、C、B。换成 `sort` 多半也是这样，但标准不作任何承诺，换台评测机就可能变成 C、A——**碰巧对，不等于对**。\n\n### 四、三个翻车现场\n\n**翻车一：以为 `sort` 顺便稳定。** 它对相等元素的顺序不作承诺，同一份数据本机对、评测机错，最难查。\n\n**翻车二：比较器写成 `return x.score >= y.score;`。** 相等时两边都\"不小于\"对方，排序算法认为它们互相小于，可能读到区间外，直接运行错误。\n\n**翻车三：用\"先排次要、再排主要\"这招，第二次却顺手写了 `sort`。** 第一遍的劳动全部作废，同分顺序又乱，还找不到原因。\n\n### 五、速查卡\n\n- 稳定性：相等元素保持排序前的相对顺序\n- 稳：冒泡 / 插入 / 归并 / `stable_sort`；不稳：选择 / 快排 / 堆排 / `sort`\n- 多关键字最省心：比较函数一次写全，全程用 `<`\n- 比较函数返回 true 的含义：x 必须排在 y 前面\n- `>=`、`<=` 都会破坏严格弱序，可能崩溃\n- `stable_sort` 慢一点、多占 O(n) 空间，题目不要求就别用\n- 要不要稳定，看题目有没有\"相同值按原顺序\"这句话",
+      "conceptMd": "**稳定性（stability）**：排序后，任意两个相等元素仍保持排序前的相对先后。\n\n- 稳定：冒泡、插入、归并、`std::stable_sort`；不稳定：选择、快排、堆排、`std::sort`\n- 典型需求：按分数排、同分按交卷顺序，正是不稳定排序翻车的地方\n- 解法一：比较函数写全所有关键字，且满足严格弱序——相等返回 false\n- 解法二：从最次要关键字开始依次调用稳定排序，最后排主关键字\n- 代价：`stable_sort` 一般要 O(n) 额外空间，常数大于 `sort`\n- 题目对相等元素顺序无要求时，不必付这个代价",
+      "codeSample": "#include <iostream>\n#include <vector>\n#include <string>\n#include <algorithm>\nusing namespace std;\n\nstruct Stu { string name; int score; int order; };\n\nint main() {\n    int n;\n    cin >> n;\n    vector<Stu> v(n);\n    for (int i = 0; i < n; i++) {\n        cin >> v[i].name >> v[i].score;\n        v[i].order = i;                        // 交卷序号，越小越早\n    }\n\n    // 办法一：stable_sort，比较函数只写分数\n    vector<Stu> a = v;\n    stable_sort(a.begin(), a.end(),\n        [](const Stu &x, const Stu &y) { return x.score > y.score; });\n\n    // 办法二：sort，把同分的情况也写死\n    vector<Stu> b = v;\n    sort(b.begin(), b.end(), [](const Stu &x, const Stu &y) {\n        if (x.score != y.score) return x.score > y.score;\n        return x.order < y.order;\n    });\n\n    for (int i = 0; i < n; i++)\n        cout << a[i].name << \" \" << a[i].score\n             << \" | \" << b[i].name << \" \" << b[i].score << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "以为 `std::sort` 稳定，多关键字只写了第一关键字，同分记录顺序随编译器变化",
+        "比较函数用 `>=` 或 `<=`，相等时也返回真，破坏严格弱序，`sort` 可能越界崩溃",
+        "用\"先排次要关键字、再排主要关键字\"的办法，第二次却用了不稳定排序，前一遍白排"
+      ],
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": [
+        "drill-sortd-discretize",
+        "drill-sortd-inversion",
+        "drill-sortd-kth",
+        "drill-sortd-stable"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜成绩榜，同分保持交卷顺序**\n\n读入 n 个学生的姓名和分数，按分数从高到低排出一张榜；分数相同的两个人，保持输入时的先后顺序。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。接下来 n 行，每行一个姓名和一个整数分数，中间一个空格；输入顺序就是交卷顺序。\n**输出**：n 行，每行「姓名 分数」，中间一个空格；整体按分数从高到低排列。\n\n**样例输入**\n```text\n3\nA 90\nB 85\nC 90\n```\n\n**样例输出**\n```text\nA 90\nC 90\nB 85\n```\n\n**问**：写出这个程序。",
+          "a": "`stable_sort` 保证相等元素不打乱原有先后，所以比较器里只管分数：`return x.score > y.score;`（降序用 `>`）。相等时它返回 false，`stable_sort` 就把先来那个留在前面——这正是题目要的「同分看交卷顺序」。用 `sort` 也能碰巧对，但标准不作任何承诺。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nstruct Stu { string name; int score; };\n\nint main() {\n    int n;\n    cin >> n;\n    vector<Stu> v(n);\n    for (int i = 0; i < n; i++) cin >> v[i].name >> v[i].score;\n\n    stable_sort(v.begin(), v.end(),\n        [](const Stu &x, const Stu &y) { return x.score > y.score; });\n\n    for (int i = 0; i < n; i++) cout << v[i].name << \" \" << v[i].score << endl;\n    return 0;\n}\n```\n\n输入 `3` 和 `A 90 / B 85 / C 90`，输出：\n\n```\nA 90\nC 90\nB 85\n```\n\n坑：比较器写成 `x.score >= y.score`，相等时两边都返回 true，破坏严格弱序，`stable_sort` 可能读到区间外直接崩。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜所有人分数一样**\n\n下面程序读入 n 个学生的姓名和分数，按分数降序排好后输出名单，并在最后一行判断顺序有没有被排序打乱。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nstruct Stu { string name; int score; };\n\nint main() {\n    int n;\n    cin >> n;\n    vector<Stu> v(n);\n    vector<string> raw(n);\n    for (int i = 0; i < n; i++) {\n        cin >> v[i].name >> v[i].score;\n        raw[i] = v[i].name;\n    }\n\n    stable_sort(v.begin(), v.end(),\n        [](const Stu &x, const Stu &y) { return x.score > y.score; });\n\n    for (int i = 0; i < n; i++) cout << v[i].name << \" \" << v[i].score << endl;\n\n    bool ok = true;\n    for (int i = 0; i < n; i++)\n        if (v[i].name != raw[i]) ok = false;\n    cout << (ok ? 1 : 0) << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，接下来 n 行，每行一个姓名和一个整数分数。这道题喂的边界数据是：\n```text\n4\nA 90\nB 90\nC 90\nD 90\n```\n**输出**：先输出 n 行「姓名 分数」，每行中间一个空格；最后再输出一行一个整数，1 表示顺序没被打乱，0 表示被打乱了。\n\n**问**：在这组数据下程序会输出什么？最后一行是几？为什么分数全相等时排序什么都不会动？",
+          "a": "分数全相等时，比较器对任何两个都返回 false，排序算法认定「谁都不该排在谁前面」，`stable_sort` 于是原样不动——输出跟输入一模一样。程序自己比对一遍最省事：把排好的名字跟原始名单逐个对，全一样就打 `1`。这也顺带说明了稳定性到底检查什么：不是值对不对，是先来后到的次序有没有变。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nstruct Stu { string name; int score; };\n\nint main() {\n    int n;\n    cin >> n;\n    vector<Stu> v(n);\n    vector<string> raw(n);\n    for (int i = 0; i < n; i++) {\n        cin >> v[i].name >> v[i].score;\n        raw[i] = v[i].name;                       // 记下原始先后\n    }\n\n    stable_sort(v.begin(), v.end(),\n        [](const Stu &x, const Stu &y) { return x.score > y.score; });\n\n    for (int i = 0; i < n; i++) cout << v[i].name << \" \" << v[i].score << endl;\n\n    bool ok = true;\n    for (int i = 0; i < n; i++)\n        if (v[i].name != raw[i]) ok = false;       // 逐位对一遍\n    cout << (ok ? 1 : 0) << endl;\n    return 0;\n}\n```\n\n输入 4 个 90 分的 `A / B / C / D`，输出：\n\n```\nA 90\nB 90\nC 90\nD 90\n1\n```\n\n坑：检查顺序时拿 `v[i].score` 比没用——同一个分数怎么比都一样，要比的是姓名或者原始下标。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜同分的人排反了**\n\n下面程序想按「分数高的在前，同分时交卷序号小的在前」排序，但同分的人排反了。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nstruct Stu { string name; int score; int order; };\n\nbool cmp(const Stu &x, const Stu &y) {\n    if (x.score != y.score) return x.score > y.score;\n    return x.order > y.order;        // 这一行\n}\n\nint main() {\n    int n;\n    cin >> n;\n    vector<Stu> v(n);\n    for (int i = 0; i < n; i++) cin >> v[i].name >> v[i].score >> v[i].order;\n    sort(v.begin(), v.end(), cmp);\n    for (int i = 0; i < n; i++)\n        cout << v[i].name << \" \" << v[i].score << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，接下来 n 行，每行三个内容「姓名 分数 交卷序号」，中间空格隔开。这道题喂的数据是：\n```text\n3\nA 90 1\nB 90 2\nC 90 3\n```\n**输出**：程序输出 n 行，每行「姓名 分数」，中间一个空格。\n\n**问**：程序会输出什么？指出错的那一行，说明错在哪，并把它改成符合题意的写法。",
+          "a": "三个分数相同，比较器每次都落到第二行；`x.order > y.order` 的意思是「序号大的排前面」，也就是后交的在前，跟题意正好反过来。输入序号 1、2、3，输出变成 `C 90 / B 90 / A 90`。把 `>` 改成 `<` 就好——次要关键字方向写错，编译器不会提醒你，因为 `>` 本身也是合法的严格弱序。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nstruct Stu { string name; int score; int order; };\n\nbool cmp(const Stu &x, const Stu &y) {\n    if (x.score != y.score) return x.score > y.score;   // 主关键字：分数降序\n    return x.order < y.order;                            // 次关键字：序号升序\n}\n\nint main() {\n    int n;\n    cin >> n;\n    vector<Stu> v(n);\n    for (int i = 0; i < n; i++) cin >> v[i].name >> v[i].score >> v[i].order;\n    sort(v.begin(), v.end(), cmp);\n    for (int i = 0; i < n; i++)\n        cout << v[i].name << \" \" << v[i].score << endl;\n    return 0;\n}\n```\n\n改好之后，同样的输入输出：\n\n```\nA 90\nB 90\nC 90\n```\n\n坑：次要关键字的方向要跟题面一句一句对，「同分按交卷早的在前」是序号升序，写成 `>` 就整段反过来。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜两种办法排同一个榜**\n\n用两种办法给同一批学生排榜：办法一是比较器一次写全（分数降序、同分姓名升序）；办法二是先按姓名升序做一次稳定排序，再按分数降序做一次稳定排序。输出两遍结果并判断是否一致。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。接下来 n 行，每行一个姓名和一个整数分数。\n**输出**：前两行各输出 n 个姓名，用空格隔开，行末没有多余空格，第一行是办法一的结果，第二行是办法二的结果；第三行输出 `SAME` 或 `DIFF`。\n\n**样例输入**\n```text\n4\nB 90\nA 95\nC 90\nD 85\n```\n\n**样例输出**\n```text\nA B C D\nA B C D\nSAME\n```\n\n**问**：写出这个程序。",
+          "a": "办法二靠的是「稳定排序可以一层层叠」：先按次要关键字排一遍，再用稳定排序按主关键字排一遍，主关键字相同的那些保持着上一遍的顺序，等于一次多关键字排序。所以两行结果必须一模一样——不一样就说明其中有一次用了不稳定的 `sort`。注意两次都得是 `stable_sort`，第二次写成 `sort`，第一遍白排。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nstruct Stu { string name; int score; };\n\nint main() {\n    int n;\n    cin >> n;\n    vector<Stu> v(n);\n    for (int i = 0; i < n; i++) cin >> v[i].name >> v[i].score;\n\n    vector<Stu> a = v, b = v;\n\n    sort(a.begin(), a.end(), [](const Stu &x, const Stu &y) {\n        if (x.score != y.score) return x.score > y.score;   // 分数降序\n        return x.name < y.name;                             // 同分姓名升序\n    });\n\n    stable_sort(b.begin(), b.end(),\n        [](const Stu &x, const Stu &y) { return x.name < y.name; });     // 先次要\n    stable_sort(b.begin(), b.end(),\n        [](const Stu &x, const Stu &y) { return x.score > y.score; });   // 再主要\n\n    for (int i = 0; i < n; i++) cout << a[i].name << (i + 1 == n ? '\\n' : ' ');\n    for (int i = 0; i < n; i++) cout << b[i].name << (i + 1 == n ? '\\n' : ' ');\n\n    bool same = true;\n    for (int i = 0; i < n; i++) if (a[i].name != b[i].name) same = false;\n    cout << (same ? \"SAME\" : \"DIFF\") << endl;\n    return 0;\n}\n```\n\n输入 `4` 和 `B 90 / A 95 / C 90 / D 85`，输出：\n\n```\nA B C D\nA B C D\nSAME\n```\n\n坑：两次排序的先后不能颠倒——必须从最次要的关键字开始排，先按分数排再按姓名排，分数那一遍就作废了。"
+        }
+      ],
+      "notes": [
+        "稳定 = 相等元素排序后仍保持排序前的先后顺序。",
+        "稳的：冒泡、插入、归并、`stable_sort`；不稳：选择、快排、堆排、`sort`。",
+        "比较器里只写主关键字时，稳定性全靠 `stable_sort` 兜底。",
+        "多关键字最省心：一个比较器写全，相等时返回 false。",
+        "`return x.a > y.a;` 是降序，`return x.a < y.a;` 是升序，别混。",
+        "比较器用 `>=`、`<=` 会让相等也对，破坏严格弱序，可能崩。",
+        "两次稳定排序叠加法：从最次要的关键字排到主要关键字。",
+        "叠加法里第二次写成 `sort`，第一遍的劳动全部作废。",
+        "`stable_sort` 要 O(n) 额外空间、常数比 `sort` 大，题目不要求就别用。",
+        "要不要稳定，看题面有没有「相同值按原顺序」这句话。",
+        "原始顺序要留着，就在读入时存一份姓名或下标。",
+        "检查顺序对不对，比姓名比下标，别比分数。",
+        "同分情况在样例里常常没有，自己造一组全相同的数据测。",
+        "排序前把 `v` 拷两份 `a`、`b`，两种办法才能各排各的。",
+        "比较器返回 true 的含义：x 必须排在 y 前面。",
+        "`sort` 同一份数据在本机对、评测机错，多半就是稳定性出了问题。",
+        "姓名比大小按字典序，`string` 直接 `x.name < y.name` 就行。"
+      ]
+    },
+    {
+      "slug": "kth-smallest",
+      "orderIndex": 6,
+      "title": "第 k 小：不用全排，也能挑出那一个",
+      "kind": "concept",
+      "hook": "十万人里只想知道第 3 名，全场排一遍太亏——每次扔掉一半才划算。",
+      "storyMd": "> **外号：只追问一半的考官 · 性格：问完一句就扔掉半个考场**\n\n### 一、一千张纸条里的第十名\n\n班主任把一千张写着分数的纸条摊在桌上，让阿零找出第 10 高的分数。阿零 `sort` 一遍再数，两分钟搞定。\n\n老师问：如果有一千万张呢？阿零愣住。老师提醒他想想快排的划分：随便抽一张当标杆，比它小的放左边、大的放右边，然后数一数左边有几张。\n\n\"数出来是 9 张，那这张就是第 10 小。多于 9 张，答案在左边那堆；少于 9 张，答案在右边，而且名次要减去左边那些。\"老师说，\"**每次你只需要钻进一堆，另一堆连看都不用看。**\"\n\n阿零算了一下：第一次比 n 次，第二次 n/2，第三次 n/4……加起来不到 2n。这就是快速选择。后来他知道，标准库早就把它做成了 `nth_element`，一行就能调用。\n\n### 二、翻成人话\n\n- **划分能定名次**：一趟划分之后，枢轴左边全比它小，它排第几当场就能算出来。\n- **只递归答案那一半**：另一半不用排，这就是它比完整快排快的原因。\n- **平均 O(n)**：n + n/2 + n/4 + … ≈ 2n；最坏 O(n²)，发生在每次只切掉一个元素时。\n- **库函数**：`nth_element(a, a + k - 1, a + n)`，平均 O(n)，只保证第 k 个位置正确。\n- 数组会被打乱、顺序不稳定；要前 k 个还有序，得再排一次。\n\n### 三、最小例题：第 k 小\n\n> **输入**：n、k（1 ≤ k ≤ n）和 n 个整数。\n> **输出**：第 k 小的数。\n\n1. 把数据读进数组。\n2. 调用 `nth_element`，第二个参数指向下标 `k - 1`。\n3. 这时 `a[k - 1]` 就是第 k 小，直接输出。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\nint a[100005];\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    nth_element(a, a + k - 1, a + n);   // 平均 O(n)\n    cout << a[k - 1] << endl;\n}\n```\n\n走一遍 `5 2 / 7 1 9 3 5`：排好是 `1 3 5 7 9`，第 2 小是 3。调用之后 `a[1]` 一定是 3，但 `a[0]` 和 `a[2]` 谁在前谁在后不保证。\n\n### 四、三个翻车现场\n\n**翻车一：把 k 当下标用 `a[k]`。** 第 k 小在排好序的数组里下标是 k−1，差一位；k = 1 时输出的是第二名，样例还经常正好对。\n\n**翻车二：以为 `nth_element` 之后数组有序。** 接着拿后面的元素做二分或求中位数，结论全错——它只保证一个位置是对的。\n\n**翻车三：自己写快速选择还固定取最右当枢轴。** 遇到已排好的数据每次只切掉一个，退化 O(n²)，一千万数据直接超时甚至爆栈。\n\n### 五、速查卡\n\n- 第 k 小 = 升序下标 k−1；第 k 大 = 升序下标 n−k\n- `nth_element(first, first + k - 1, last)`，平均 O(n)\n- 只要一个值 → `nth_element`；要整体有序 → `sort`\n- 求中位数：`nth_element(a, a + n / 2, a + n)`\n- 快速选择 = 快排的划分，只递归含答案的那一半\n- 平均 O(n)、最坏 O(n²)；随机枢轴或三数取中能避开最坏\n- 它会打乱数组，之后还要用原顺序就先复制一份",
+      "conceptMd": "**快速选择（quickselect）**：借快排的划分，只递归含答案的那一半，求第 k 小。\n\n- 划分后枢轴归位，名次 = 左段长度 + 1；与 k 比较决定往哪边递归\n- 平均 O(n)：n + n/2 + n/4 + … < 2n；最坏 O(n²)，发生在划分极不均匀时\n- 原地、不稳定，会打乱输入；空间是递归栈，平均 O(log n)\n- `std::nth_element` 平均 O(n)，保证下标 k−1 处是第 k 小，其余顺序未定义\n- 应用：中位数、前 k 小、（再排一次）前 k 个有序\n- 只关心名次时，不必付 O(n log n) 的代价",
+      "codeSample": "#include <iostream>\n#include <algorithm>\n#include <vector>\nusing namespace std;\n\nint a[100005];\n\n// 在 a[l..r] 里找第 k 小（k 从 1 起）\nint quickSelect(int l, int r, int k) {\n    int p = a[r], i = l;                 // 取最右当枢轴\n    for (int j = l; j < r; j++)\n        if (a[j] < p) swap(a[i++], a[j]);\n    swap(a[i], a[r]);                    // 枢轴归位到下标 i\n    int rank = i - l + 1;                // 它是本段的第几名\n    if (rank == k) return a[i];\n    if (rank > k) return quickSelect(l, i - 1, k);\n    return quickSelect(i + 1, r, k - rank);\n}\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    vector<int> v(a, a + n);\n    int x = quickSelect(0, n - 1, k);\n    nth_element(v.begin(), v.begin() + k - 1, v.end());\n    cout << x << \" \" << v[k - 1] << endl;      // 两个答案必须一致\n    return 0;\n}",
+      "pitfalls": [
+        "把 k 直接当下标用 `a[k]`，第 k 小其实是下标 k-1，整体错一位",
+        "以为 `nth_element` 之后数组有序，后面继续按有序数组使用，结论全错",
+        "自己写快速选择时固定取端点当枢轴，有序数据退化成 O(n²) 甚至爆栈"
+      ],
+      "estimatedMinutes": 7,
+      "relatedLevelSlugs": [
+        "drill-sortd-discretize",
+        "drill-sortd-inversion",
+        "drill-sortd-kth",
+        "drill-sortd-stable"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜只要第 k 小那一个**\n\n读入 n 个整数，输出其中第 k 小的那个数（按升序排好后从 1 数起的第 k 个）。\n\n**输入**：第一行两个整数 n、k（1 ≤ k ≤ n ≤ 10⁵）。第二行 n 个整数。\n**输出**：一行一个整数，即第 k 小的数。\n\n**样例输入**\n```text\n5 2\n7 1 9 3 5\n```\n\n**样例输出**\n```text\n3\n```\n\n**问**：写出这个程序，要求用 nth_element，不要整体排序。",
+          "a": "`nth_element` 借的是快排的划分：平均 O(n) 就能把「第 k 小」那个位置钉住，其余元素的顺序它不管。第二个参数是**指向上标 k−1 的迭代器**，不是 k——下标 0 是第 1 小，这个偏移是这类题最常错的地方。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005];\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    nth_element(a, a + k - 1, a + n);   // 平均 O(n)\n    cout << a[k - 1] << endl;           // 第 k 小在下标 k-1\n    return 0;\n}\n```\n\n输入 `5 2` 和 `7 1 9 3 5`，输出：\n\n```\n3\n```\n\n坑：调用完之后 `a[k-1]` 一定对，但 `a[0]` 到 `a[k-2]` 谁在前谁在后完全没保证，别顺手拿它当有序数组用。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜第 1 小、第 k 大、负数**\n\n下面程序读入 n 个整数，输出其中的第 k 小和第 k 大。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005], b[100005];\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 0; i < n; i++) { cin >> a[i]; b[i] = a[i]; }\n\n    nth_element(a, a + k - 1, a + n);\n    nth_element(b, b + n - k, b + n);\n    cout << a[k - 1] << \" \" << b[n - k] << endl;\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、k（1 ≤ k ≤ n），第二行 n 个整数，可以有重复、可以是负数。这道题喂的边界数据是 `4 1` 和 `5 -3 5 0`。\n**输出**：程序输出一行两个整数，中间一个空格，先是第 k 小，再是第 k 大。\n\n**问**：在这组数据下程序会输出什么？第 k 小和第 k 大各自对应升序数组里的哪个下标？",
+          "a": "第 k 小在升序里是下标 k−1；第 k 大在升序里是下标 n−k（第 1 大就是最后一个）。两次都在**自己的副本**上做，否则第一遍已经把数组打乱，第二遍算出来的位置就不可信了。k = 1 时两个答案分别是全局最小和全局最大，正好把这套下标公式两边都试了一遍。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005], b[100005];\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 0; i < n; i++) { cin >> a[i]; b[i] = a[i]; }\n\n    nth_element(a, a + k - 1, a + n);   // 第 k 小\n    nth_element(b, b + n - k, b + n);   // 第 k 大\n    cout << a[k - 1] << \" \" << b[n - k] << endl;\n    return 0;\n}\n```\n\n输入 `4 1` 和 `5 -3 5 0`，输出：\n\n```\n-3 5\n```\n\n坑：第 k 大写成下标 `k`；k = 1 时拿到的是第 2 小，样例小的时候还经常看起来正常。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜差了一位**\n\n下面程序想输出这 n 个数里的第 2 小。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005];\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    nth_element(a, a + k, a + n);\n    cout << a[k] << endl;\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、k，第二行 n 个整数。这道题喂的数据是 `5 2` 和 `7 1 9 3 5`。\n**输出**：程序输出一行一个整数。\n\n**问**：程序实际输出的是什么？指出错的两处，说明错在哪，并把它们都改对。",
+          "a": "两处一起错了位：`nth_element` 的第二个参数指向 `k`，钉住的是下标 k，也就是第 k+1 小（这里是第 3 小，值 5）；`a[k]` 读的也是同一格，所以自洽地输出 `5`。第 2 小其实是 3。两处都要减一：第二个参数传 `a + k - 1`，输出读 `a[k - 1]`，错一处也会露馅，但两处一起错反而「看起来对」。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005];\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    nth_element(a, a + k - 1, a + n);   // 钉住下标 k-1\n    cout << a[k - 1] << endl;\n    return 0;\n}\n```\n\n改好之后，同样的输入输出：\n\n```\n3\n```\n\n坑：`k` 是「第几个」，`a + k - 1` 才是「第几个对应的地址」，题面里的 k 从 1 起，数组下标从 0 起。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜第 k 小，顺手数它出现了几次**\n\n读入 n 个整数，找出第 k 小的数，并输出它在数组里一共出现了几次（重复的值各占一个名次）。\n\n**输入**：第一行两个整数 n、k（1 ≤ k ≤ n ≤ 10⁵）。第二行 n 个整数，可以有重复。\n**输出**：一行两个内容「第 k 小的值 它出现的次数」，中间一个空格。\n\n**样例输入**\n```text\n6 4\n5 1 5 2 5 3\n```\n\n**样例输出**\n```text\n5 3\n```\n\n**问**：写出这个程序。",
+          "a": "挑出第 k 小还是 `nth_element` 那一行。要数次数却不能接着用二分——`nth_element` 之后只有下标 k−1 那一格是确定的，左右都乱着，`lower_bound` 找不到边界。最稳的办法是拿到值以后再扫一遍整个数组，O(n) 数个数，总复杂度仍是 O(n)。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005];\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    nth_element(a, a + k - 1, a + n);\n    int val = a[k - 1];                 // 先把这个值抄下来\n\n    int cnt = 0;\n    for (int i = 0; i < n; i++)\n        if (a[i] == val) cnt++;         // 打乱了也能数，只是慢一趟\n    cout << val << \" \" << cnt << endl;\n    return 0;\n}\n```\n\n输入 `6 4` 和 `5 1 5 2 5 3`，输出：\n\n```\n5 3\n```\n\n坑：先 `nth_element` 再想 `upper_bound(begin, end, val)` 数个数，会得到一个偏小的数字——数组没排好，二分的前提不成立。"
+        }
+      ],
+      "notes": [
+        "第 k 小 = 升序下标 k−1；第 k 大 = 升序下标 n−k。",
+        "`nth_element(a, a + k - 1, a + n)`，平均 O(n)，只钉住一个位置。",
+        "想同时要第 k 小和第 k 大，拷两份数组各做一次。",
+        "`nth_element` 会打乱数组，之后还要用原顺序就先复制一份。",
+        "`nth_element` 之后不能当有序数组用，二分和相邻比较都不成立。",
+        "要数某个值出现几次，拿值扫一遍数组，O(n) 最稳。",
+        "手写快速选择：划分完数左段长度 `rank = i - l + 1`。",
+        "`rank == k` 就是答案，`rank > k` 往左找，`rank < k` 往右找 `k - rank`。",
+        "快速选择平均 O(n)：n + n/2 + n/4 ≈ 2n，只递归含答案那一半。",
+        "固定取端点当枢轴，有序数据会退化成 O(n²)，甚至爆栈。",
+        "求中位数：`nth_element(a, a + n/2, a + n)`，再读 `a[n/2]`。",
+        "只要一个值就用 `nth_element`，要整体有序才用 `sort`。",
+        "输入保证 1 ≤ k ≤ n，但自己测边界时 k = 1 和 k = n 都要走一遍。",
+        "数组开到 10⁵ 放全局，别放函数里。",
+        "重复值各占一个名次，`5 5 5` 的第 1 小和第 3 小都是 5。",
+        "交之前拿 `5 2 / 7 1 9 3 5` 走一遍：排好是 `1 3 5 7 9`，第 2 小是 3。"
+      ]
+    },
+    {
+      "slug": "discretization",
+      "orderIndex": 7,
+      "title": "离散化：把一亿个数字压成几万个名次",
+      "kind": "concept",
+      "hook": "数的范围大到数组开不下，可你只关心谁大谁小——先排名，再拿名次当下标。",
+      "storyMd": "> **外号：只发名次不发奖品的裁判 · 性格：不管数值多大，只报第几名**\n\n### 一、开不下的那个桶\n\n阿零要做\"每个学号段有多少人\"的统计。学号从 1 到 10⁹，他想开一个十亿大的数组当桶，编译器直接报内存不足。\n\n老师让他换个角度：真正出现过的学号只有 n 个（n ≤ 10⁵），**具体数值不重要，重要的是它们之间的大小关系**。\n\n阿零把所有出现过的学号排好，再去掉重复，得到一张\"名次表\"：最小的算第 1 名，第二小算第 2 名……原来那个上亿的学号，现在变成了一个不超过 n 的小整数。查询时用二分在名次表里找它排第几就行。\n\n之后想拿它当下标做什么都行——桶、前缀和、树状数组，全都装得下了。他唯一要记住的是：名次表里没有\"原来的数\"，需要输出原值时，得自己另存一份。\n\n### 二、翻成人话\n\n- **离散化 = 排序 + 去重 + 二分查名次**，把稀疏的大数值压成 1..m 的密集下标，m ≤ n。\n- **只保留相对大小**：离散化后能比较、能当下标，但原始数值丢了。\n- **三步固定动作**：复制一份排序 → `unique` 去重 → `lower_bound` 找位置（+1 换成 1 起）。\n- **相同的数必须映射到同名次**，所以要先 `unique`；不去重就会出现名次空洞。\n- 复杂度 O(n log n)，之后每次查询 O(log n)。\n\n### 三、最小例题：给每个数发名次\n\n> **输入**：n（不超过 10⁵）和 n 个整数（可到 10⁹）。\n> **输出**：每个数离散化后的名次，1 起，相同数名次相同。\n\n1. 把 `a` 拷进 `b`，只排 `b`，原数组留着输出。\n2. `unique` 去重，返回值减去首指针就是不同值的个数 m。\n3. 对每个 `a[i]` 做 `lower_bound`，得到的下标加一就是名次。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\nint a[100005], b[100005];\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    for (int i = 0; i < n; i++) b[i] = a[i];   // 拷一份再排\n    sort(b, b + n);\n    int m = unique(b, b + n) - b;              // 去重后的个数\n    for (int i = 0; i < n; i++) {\n        int id = lower_bound(b, b + m, a[i]) - b + 1;\n        cout << a[i] << \"->\" << id << \" \";\n    }\n    cout << endl;\n}\n```\n\n走一遍 `100 5 100 7`：`b` 排好并去重成 `5 7 100`；名次是 100→3、5→1、100→3、7→2。两个 100 拿到同一个名次。\n\n### 四、三个翻车现场\n\n**翻车一：直接在原数组上排序。** 原数组顺序没了，再想按输入顺序输出原值，只能重读一遍。\n\n**翻车二：忘了 `unique` 返回的是新长度。** 它只是把重复元素挪到后面，并不真的缩短数组；还按 n 去 `lower_bound`，会查到被挪走的垃圾区。\n\n**翻车三：名次 0 起、1 起混用。** 离散化时 +1 了，后面区间又按 0 起写，整体差一位，前缀和、差分全偏。\n\n### 五、速查卡\n\n- 三步：`sort` → `unique` → `lower_bound`\n- `unique` 返回去重后的尾指针，新长度 = 返回值 − 首指针\n- 名次 = `lower_bound(...) − b + 1`\n- 只关心相对大小就能离散化；要原值就留备份\n- m ≤ n，之后数组按 m 开，别按原值域开\n- 按值域做桶、前缀和、树状数组之前，常常先离散化\n- O(n log n)，十万数据毫秒级",
+      "conceptMd": "**离散化（discretization）**：把取值稀疏、范围很大的数列映射成 1..m 的密集名次，只保留大小关系。\n\n- 步骤：复制原数组 → 排序 → `unique` 去重得 m → 每个原值用 `lower_bound` 求名次（下标 +1）\n- 相等元素映射到同一名次，名次间的相对大小与原值一致\n- 代价：O(n log n) 预处理、O(log n) 单次查询；丢失具体数值\n- 用途：值域过大开不了数组时，把\"值\"变成\"下标\"，再用桶、前缀和、树状数组\n- 名次从 0 还是 1 起必须全篇统一，差一位是最常见的错误",
+      "codeSample": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[12] = {100, 5, 100, 7, 3, 5, 42, 7};\nint b[12];\nint cnt[12];                          // 用名次当桶\n\nint main() {\n    int n = 8;\n    for (int i = 0; i < n; i++) b[i] = a[i];\n    sort(b, b + n);\n    int m = unique(b, b + n) - b;      // 不同值的个数\n\n    for (int i = 0; i < n; i++) {\n        int id = lower_bound(b, b + m, a[i]) - b + 1;   // 名次 1..m\n        cout << a[i] << \"->\" << id << \" \";\n        cnt[id]++;                     // 之后就能按下标统计\n    }\n    cout << endl;\n\n    cout << \"名次表：\";\n    for (int i = 0; i < m; i++) cout << b[i] << \" \";\n    cout << endl;\n    for (int i = 1; i <= m; i++)\n        cout << \"第\" << i << \"小(\" << b[i - 1] << \")出现 \" << cnt[i] << \" 次\" << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "直接对原数组排序，之后无法按输入顺序输出，原始数值也丢了",
+        "`unique` 之后没拿返回值当新长度，仍按 n 二分查找，会查到被挪到后面的重复元素区",
+        "名次从 0 起和从 1 起混用，离散化后的下标与后续区间边界整体差一位"
+      ],
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": [
+        "drill-sortd-discretize",
+        "drill-sortd-inversion",
+        "drill-sortd-kth",
+        "drill-sortd-stable"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜给每个数发一个名次**\n\n读入 n 个整数，按输入顺序输出每个数的名次：名次从 1 开始，数值小的名次小，数值相同的两个数拿同一个名次。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数，数值可到 10⁹。\n**输出**：一行 n 个整数，第 i 个是第 i 个输入的数的名次，数与数之间一个空格，行末没有多余空格。\n\n**样例输入**\n```text\n4\n100 5 100 7\n```\n\n**样例输出**\n```text\n3 1 3 2\n```\n\n**问**：写出这个程序。",
+          "a": "三步固定动作：把原数组拷一份到 `b` 并排序；`unique` 去重，返回值减去首地址就是不同值的个数 m；对每个 `a[i]` 用 `lower_bound` 在 `b[0..m-1]` 里找位置，下标加一就是名次。名次只是「第几小」，原始数值别再指望从名次里反推。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005], b[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    for (int i = 0; i < n; i++) b[i] = a[i];   // 拷一份再排，原顺序留着\n    sort(b, b + n);\n    int m = unique(b, b + n) - b;              // 去重后的个数\n\n    for (int i = 0; i < n; i++) {\n        int id = lower_bound(b, b + m, a[i]) - b + 1;   // 名次 1..m\n        cout << id << (i + 1 == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n输入 `4` 和 `100 5 100 7`，输出：\n\n```\n3 1 3 2\n```\n\n坑：`unique` 只把重复的挪到后面，不真的缩短数组；二分要用新长度 m，还用 n 就会查进被挪走的重复区。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜全部一样、只有一个、数值最大**\n\n下面程序对读进来的 n 个数做离散化，按输入顺序输出每个数的名次。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005], b[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    for (int i = 0; i < n; i++) b[i] = a[i];\n    sort(b, b + n);\n    int m = unique(b, b + n) - b;\n\n    for (int i = 0; i < n; i++) {\n        int id = lower_bound(b, b + m, a[i]) - b + 1;\n        cout << id << (i + 1 == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n（可能是 1），第二行 n 个整数，数值可到 10⁹。这道题喂的边界数据是 `3` 和 `1000000000 1000000000 1000000000`。\n**输出**：一行 n 个整数，是每个数的名次，用空格隔开，行末没有多余空格。\n\n**问**：在这组数据下程序会输出什么？为什么数值到 10⁹ 也照样能用一个很小的数组存名次？",
+          "a": "全部相同的时候 `unique` 之后只剩一个值，m = 1，每个数都查到同一个位置，名次全是 1——这说明「1..m 里没有空洞」。数值多大都不影响：`lower_bound` 只比大小，10⁹ 和 3 在名次表里同样只占一格，数组按 m 开就够，不必按值域开。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005], b[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    for (int i = 0; i < n; i++) b[i] = a[i];\n    sort(b, b + n);\n    int m = unique(b, b + n) - b;   // 全部相同 -> m = 1\n\n    for (int i = 0; i < n; i++) {\n        int id = lower_bound(b, b + m, a[i]) - b + 1;\n        cout << id << (i + 1 == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n输入 `3` 个 `1000000000`，输出：\n\n```\n1 1 1\n```\n\n坑：`lower_bound` 的右边界写成 `b + n` 而不是 `b + m`，去重后名次表只有前半段有效，后半段是旧数据的影子。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜名次中间空了一格**\n\n下面程序想给每个数发名次，但名次表没有去重。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005], b[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    for (int i = 0; i < n; i++) b[i] = a[i];\n    sort(b, b + n);\n    int m = n;                                   // 没去重\n    for (int i = 0; i < n; i++)\n        cout << lower_bound(b, b + m, a[i]) - b + 1 << (i + 1 == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数。这道题喂的数据是 `5` 和 `3 1 3 1 3`。\n**输出**：一行 n 个整数，是每个数的名次，用空格隔开，行末没有多余空格。\n\n**问**：程序输出的名次是什么？名次表哪里不对？加一句什么能把它修好？",
+          "a": "没去重时名次表是 `1 1 3 3 3`，`lower_bound` 找 3 落在下标 2，名次算成 3；找 1 落在下标 0，名次 1。输出 `3 1 3 1 3`——数值大小没错，但名次 2 根本没人用，表里空了一格。后面如果拿名次当桶（`cnt[id]++`），m 会虚高、统计和前缀和全对不上。加一句 `unique` 就好。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005], b[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    for (int i = 0; i < n; i++) b[i] = a[i];\n    sort(b, b + n);\n    int m = unique(b, b + n) - b;              // 去重，名次才连续\n\n    for (int i = 0; i < n; i++)\n        cout << lower_bound(b, b + m, a[i]) - b + 1 << (i + 1 == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n改好之后，同样的输入输出：\n\n```\n2 1 2 1 2\n```\n\n坑：`unique` 的返回值一定要接住；`unique(b, b + n);` 单独写一行，数组没变短，后面还是拿 n 在查。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜离散化之后当桶用**\n\n读入 n 个整数，统计每个不同的数出现了几次，按数值从小到大输出。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数，数值可到 10⁹。\n**输出**：每个出现过的数输出一行，一行两个整数「值 次数」，中间一个空格；行按数值从小到大排列。\n\n**样例输入**\n```text\n6\n100 5 100 7 5 100\n```\n\n**样例输出**\n```text\n5 2\n7 1\n100 3\n```\n\n**问**：写出这个程序，要求先离散化再用名次当下标开桶。",
+          "a": "离散化真正的好处在这里：原来值域是 10⁹，开不了桶；压成 1..m 的名次以后，`cnt[id]` 直接就能当桶用。统计完从名次 1 走到 m，`b[id-1]` 就是这一格对应的原值——名次表本身就是「原值升序」的清单，所以天然是按值从小到大输出。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[100005], b[100005], cnt[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    for (int i = 0; i < n; i++) b[i] = a[i];\n    sort(b, b + n);\n    int m = unique(b, b + n) - b;\n\n    for (int i = 0; i < n; i++) {\n        int id = lower_bound(b, b + m, a[i]) - b + 1;   // 名次当桶的下标\n        cnt[id]++;\n    }\n    for (int id = 1; id <= m; id++)\n        cout << b[id - 1] << \" \" << cnt[id] << endl;    // 名次 i 对应 b[i-1]\n    return 0;\n}\n```\n\n输入 `6` 和 `100 5 100 7 5 100`，输出：\n\n```\n5 2\n7 1\n100 3\n```\n\n坑：输出原值写成 `b[id]`，整体错一格：第 1 名打出的是第 2 小的值，最后一个名次还会读到 m 以外的位置。"
+        }
+      ],
+      "notes": [
+        "离散化三步：拷贝排序、`unique` 去重、`lower_bound` 查名次。",
+        "名次 = `lower_bound(b, b + m, x) - b + 1`，加一才是 1 起。",
+        "`unique` 返回去重后的尾指针，新长度 = 返回值 − 首地址。",
+        "`unique` 不缩短数组，二分边界必须用新长度 m。",
+        "相同数值必须映射到同一个名次，所以一定要去重。",
+        "排序前先拷一份到 `b`，原数组留着按输入顺序输出。",
+        "离散化只保留大小关系，原值丢了，要输出原值就存备份。",
+        "按名次开数组：m ≤ n，别再按值域 10⁹ 开。",
+        "名次 i 对应的原值是 `b[i - 1]`，别写成 `b[i]`。",
+        "名次从 0 起还是 1 起，全篇统一，差一位后面全偏。",
+        "拿名次当桶之前，先确认 m 是「不同值的个数」。",
+        "n = 1 时 m = 1，名次是 1，不用特判。",
+        "全部相同的数组，所有名次都是 1，这是检验空洞的最快样例。",
+        "数值可到 10⁹ 也不怕，`lower_bound` 只比大小不建桶。",
+        "复杂度 O(n log n)，十万数据毫秒级。",
+        "交之前拿 `100 5 100 7` 走一遍：名次应是 `3 1 3 2`。"
+      ]
+    }
+  ]
+}

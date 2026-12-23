@@ -1,0 +1,175 @@
+{
+  "slug": "g3-matrix-7-d",
+  "parentSlug": "g3-matrix-7",
+  "partNo": 4,
+  "title": "函数与递推建模：约瑟夫问题公式",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n`n` 个人围成一个圈，按顺时针从 `1` 到 `n` 编号。从 `1` 号开始报数，每次报到 `m` 的人出列，然后从下一位重新从 `1` 开始报数，直到只剩下最后一人。\n\n由于 `n` 可达 `10^6`，直接用数组或链表模拟可能会超时，请使用 `O(n)` 数学递推公式输出最后幸存者的原始编号（从 `1` 开始）。\n\n## 输入格式\n\n一行两个正整数 `n` 和 `m`。\n\n## 输出格式\n\n一行一个正整数，表示最后留下来的人的编号。\n\n## 数据范围\n\n`1 <= n <= 10^6`，`1 <= m <= 10^6`。\n\n## 样例说明\n\n样例 1：5 人每报到 2 出列，依次出列 `2, 4, 1, 5`，最后剩 `3`。\n\n样例 2：7 人每报到 3 出列，最后幸存者编号是 `4`。\n\n样例 3：只有 1 人时无论 `m` 多大，幸存者一定是 `1`。\n\n样例 4：`m = 1` 时依次出列 `1, 2, ..., n - 1`，最后剩 `10`。\n",
+  "inputFormatMd": "一行两个正整数 `n` 和 `m`。",
+  "outputFormatMd": "一行一个正整数，表示最后留下来的人的编号。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, m;\n    cin >> n >> m;\n    long long ans = 0;\n    for (int i = 2; i <= n; ++i) {\n        ans = (ans + m) % i;\n    }\n    cout << (ans + 1) << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先把编号改成从 `0` 开始，记 `f(i)` 为 `i` 个人、步长 `m` 时的幸存者下标。"
+    },
+    {
+      "level": 2,
+      "contentMd": "当人数从 `i - 1` 增加到 `i` 时，出列一人后的坐标偏移恰好为 `m`，因此 `f(i) = (f(i - 1) + m) % i`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "初始 `f(1) = 0`，循环递推到 `n` 后输出 `f(n) + 1` 转回 `1`-based 编号即可。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：五人报二",
+      "visibility": "sample",
+      "stdin": "5 2\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：七人报三",
+      "visibility": "sample",
+      "stdin": "7 3\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：单人特判",
+      "visibility": "sample",
+      "stdin": "1 5\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：步长为一",
+      "visibility": "sample",
+      "stdin": "10 1\n",
+      "expectedStdout": "10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：大步长超过人数",
+      "visibility": "hidden",
+      "stdin": "6 100\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：十人报四",
+      "visibility": "hidden",
+      "stdin": "10 4\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：经典四十一人报三",
+      "visibility": "hidden",
+      "stdin": "41 3\n",
+      "expectedStdout": "31\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：步长等于人数",
+      "visibility": "hidden",
+      "stdin": "15 15\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：百人随机步长",
+      "visibility": "hidden",
+      "stdin": "100 430\n",
+      "expectedStdout": "8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：千人随机步长",
+      "visibility": "hidden",
+      "stdin": "1000 1768\n",
+      "expectedStdout": "521\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：一万人大步长",
+      "visibility": "hidden",
+      "stdin": "10000 15759\n",
+      "expectedStdout": "9945\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：五万人报一",
+      "visibility": "hidden",
+      "stdin": "50000 1\n",
+      "expectedStdout": "50000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：十万人随机",
+      "visibility": "hidden",
+      "stdin": "100000 287207\n",
+      "expectedStdout": "52104\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：三十万人步长二",
+      "visibility": "hidden",
+      "stdin": "300000 2\n",
+      "expectedStdout": "75713\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：五十万人随机",
+      "visibility": "hidden",
+      "stdin": "500000 217438\n",
+      "expectedStdout": "250752\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：八十万人大步长",
+      "visibility": "hidden",
+      "stdin": "800000 847786\n",
+      "expectedStdout": "117339\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：百万规模步长三",
+      "visibility": "hidden",
+      "stdin": "1000000 3\n",
+      "expectedStdout": "637798\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：满规模百万双极限",
+      "visibility": "hidden",
+      "stdin": "1000000 1000000\n",
+      "expectedStdout": "485401\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

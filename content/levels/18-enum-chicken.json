@@ -1,0 +1,146 @@
+{
+  "slug": "enum-chicken",
+  "orderIndex": 21,
+  "unlockAfterSlug": "string-palindrome",
+  "title": "枚举：百钱百鸡",
+  "section": "拓展",
+  "topic": "枚举",
+  "difficulty": 2,
+  "grade": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n《张丘建算经》名题推广：公鸡 `5` 元一只，母鸡 `3` 元一只，小鸡 `1` 元 `3` 只。给定整数 `N`，要求用恰好 `N` 元买恰好 `N` 只鸡（三种鸡数量均为非负整数）。\n\n请按公鸡数量 `x` 从小到大的顺序输出所有方案，每行三个整数 `x y z`（分别表示公鸡、母鸡、小鸡）。如果没有任何方案，输出 `NONE`。\n\n## 输入格式\n\n一行一个整数 `N`。\n\n## 输出格式\n\n每行输出一组解 `x y z`；若无解则输出 `NONE`。\n\n## 数据范围\n\n`1 ≤ N ≤ 200`。\n\n## 样例说明\n\n样例 1：经典的百钱百鸡共有 4 组解。\n\n样例 2：N=10 时没有任何非负整数解，输出 `NONE`。\n\n样例 3：注意小鸡数量 `z` 必须是 `3` 的倍数，否则花钱数不是整数。\n",
+  "inputFormatMd": "一行一个整数 `N`。",
+  "outputFormatMd": "每行输出一组解 `x y z`；若无解则输出 `NONE`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int N;\n    cin >> N;\n    bool found = false;\n    for (int x = 0; x <= N / 5; ++x) {\n        for (int y = 0; y <= (N - x); ++y) {\n            int z = N - x - y;\n            if (z % 3 != 0) continue;\n            if (5 * x + 3 * y + z / 3 == N) {\n                cout << x << ' ' << y << ' ' << z << '\\n';\n                found = true;\n            }\n        }\n    }\n    if (!found) cout << \"NONE\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "只需枚举公鸡 `x` 和母鸡 `y`，小鸡自动由 `z = N - x - y` 确定。"
+    },
+    {
+      "level": 2,
+      "contentMd": "判断钱数前必须先确认 `z % 3 == 0`，避免整数除法 `z / 3` 截断余数产生假解。"
+    },
+    {
+      "level": 3,
+      "contentMd": "用布尔标记 `found` 记录是否找到解，无解时输出 `NONE`。"
+    }
+  ],
+  "resources": [
+    {
+      "seq": 1,
+      "kind": "oiwiki",
+      "title": "OI Wiki：枚举",
+      "url": "https://oi-wiki.org/basic/enumerate/",
+      "note": "枚举的思想、如何减少不必要的枚举量"
+    },
+    {
+      "seq": 2,
+      "kind": "luogu",
+      "title": "P1036 选数",
+      "url": "https://www.luogu.com.cn/problem/P1036",
+      "note": "枚举组合的入门题，体会「一层层试」的过程"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典 N = 100",
+      "visibility": "sample",
+      "stdin": "100\n",
+      "expectedStdout": "0 25 75\n4 18 78\n8 11 81\n12 4 84\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：无解 N = 10",
+      "visibility": "sample",
+      "stdin": "10\n",
+      "expectedStdout": "NONE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：单解最小正例 N = 12",
+      "visibility": "sample",
+      "stdin": "12\n",
+      "expectedStdout": "0 3 9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：最小边界 N = 1",
+      "visibility": "hidden",
+      "stdin": "1\n",
+      "expectedStdout": "NONE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：N = 25 恰好 1 解",
+      "visibility": "hidden",
+      "stdin": "25\n",
+      "expectedStdout": "3 1 21\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：N = 50",
+      "visibility": "hidden",
+      "stdin": "50\n",
+      "expectedStdout": "2 9 39\n6 2 42\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：N = 75",
+      "visibility": "hidden",
+      "stdin": "75\n",
+      "expectedStdout": "1 17 57\n5 10 60\n9 3 63\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：N = 101 无解",
+      "visibility": "hidden",
+      "stdin": "101\n",
+      "expectedStdout": "3 20 78\n7 13 81\n11 6 84\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：N = 150",
+      "visibility": "hidden",
+      "stdin": "150\n",
+      "expectedStdout": "2 34 114\n6 27 117\n10 20 120\n14 13 123\n18 6 126\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机 1",
+      "visibility": "hidden",
+      "stdin": "139\n",
+      "expectedStdout": "1 33 105\n5 26 108\n9 19 111\n13 12 114\n17 5 117\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：N = 199",
+      "visibility": "hidden",
+      "stdin": "199\n",
+      "expectedStdout": "1 48 150\n5 41 153\n9 34 156\n13 27 159\n17 20 162\n21 13 165\n25 6 168\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：最大 N = 200",
+      "visibility": "hidden",
+      "stdin": "200\n",
+      "expectedStdout": "0 50 150\n4 43 153\n8 36 156\n12 29 159\n16 22 162\n20 15 165\n24 8 168\n28 1 171\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

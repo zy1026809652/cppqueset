@@ -1,0 +1,133 @@
+{
+  "slug": "g1-arith-7",
+  "orderIndex": 17,
+  "unlockAfterSlug": "g1-arith-6",
+  "title": "嵌套循环与图形打印：实心矩形边框",
+  "section": "GESP 1",
+  "topic": "嵌套循环与图形打印",
+  "difficulty": 1,
+  "grade": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定行数 `r`、列数 `c` 以及两个非空白字符 `border` 和 `fill`。请你打印一个 `r` 行 `c` 列的矩形：最外圈边框位置（第一行、最后一行、第一列、最后一列）输出字符 `border`，其余内部位置输出字符 `fill`。\n\n## 输入格式\n\n一行依次为两个正整数 `r`、`c` 和两个可见字符 `border`、`fill`，用空格隔开。\n\n## 输出格式\n\n共 `r` 行，每行 `c` 个字符，无行末多余空格。\n\n## 数据范围\n\n`1 ≤ r, c ≤ 30`。\n\n## 样例说明\n\n样例 1：4 行 5 列的矩形，外框为 `#`，内部填 `.`。\n\n样例 2：3 行 3 列，外框为 `*`，中心为 `o`。\n\n样例 3：1 行 4 列全部位于边界，全部输出 `+`。\n",
+  "inputFormatMd": "一行依次为两个正整数 `r`、`c` 和两个可见字符 `border`、`fill`，用空格隔开。",
+  "outputFormatMd": "共 `r` 行，每行 `c` 个字符，无行末多余空格。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int r, c;\n    char border, fill;\n    cin >> r >> c >> border >> fill;\n    for (int i = 1; i <= r; i++) {\n        for (int j = 1; j <= c; j++) {\n            if (i == 1 || i == r || j == 1 || j == c) cout << border;\n            else cout << fill;\n        }\n        cout << '\\n';\n    }\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用两层 `for` 循环，外层枚举第 `i` 行（`1..r`），内层枚举第 `j` 列（`1..c`）。"
+    },
+    {
+      "level": 2,
+      "contentMd": "当 `i == 1 || i == r || j == 1 || j == c` 时打印边框字符 `border`，否则打印填充字符 `fill`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "当 `r == 1` 或 `c == 1` 时所有格子都是边界，上述条件自然成立。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：4x5常规矩形",
+      "visibility": "sample",
+      "stdin": "4 5 # .\n",
+      "expectedStdout": "#####\n#...#\n#...#\n#####\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：3x3小方框",
+      "visibility": "sample",
+      "stdin": "3 3 * o\n",
+      "expectedStdout": "***\n*o*\n***\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：单行横条",
+      "visibility": "sample",
+      "stdin": "1 4 + -\n",
+      "expectedStdout": "++++\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：单格边界",
+      "visibility": "hidden",
+      "stdin": "1 1 @ #\n",
+      "expectedStdout": "@\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单列竖条",
+      "visibility": "hidden",
+      "stdin": "5 1 X .\n",
+      "expectedStdout": "X\nX\nX\nX\nX\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：2x2无内部",
+      "visibility": "hidden",
+      "stdin": "2 2 A B\n",
+      "expectedStdout": "AA\nAA\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：内外同字符",
+      "visibility": "hidden",
+      "stdin": "4 4 $ $\n",
+      "expectedStdout": "$$$$\n$$$$\n$$$$\n$$$$\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：扁长矩形",
+      "visibility": "hidden",
+      "stdin": "3 15 = _\n",
+      "expectedStdout": "===============\n=_____________=\n===============\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：瘦高矩形",
+      "visibility": "hidden",
+      "stdin": "12 3 | .\n",
+      "expectedStdout": "|||\n|.|\n|.|\n|.|\n|.|\n|.|\n|.|\n|.|\n|.|\n|.|\n|.|\n|||\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机中矩形",
+      "visibility": "hidden",
+      "stdin": "11 15 # O\n",
+      "expectedStdout": "###############\n#OOOOOOOOOOOOO#\n#OOOOOOOOOOOOO#\n#OOOOOOOOOOOOO#\n#OOOOOOOOOOOOO#\n#OOOOOOOOOOOOO#\n#OOOOOOOOOOOOO#\n#OOOOOOOOOOOOO#\n#OOOOOOOOOOOOO#\n#OOOOOOOOOOOOO#\n###############\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机大矩形",
+      "visibility": "hidden",
+      "stdin": "24 23 % .\n",
+      "expectedStdout": "%%%%%%%%%%%%%%%%%%%%%%%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%.....................%\n%%%%%%%%%%%%%%%%%%%%%%%\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：满额30x30压测",
+      "visibility": "hidden",
+      "stdin": "30 30 * -\n",
+      "expectedStdout": "******************************\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n*----------------------------*\n******************************\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "arith",
+  "scopeLevel": 1
+}

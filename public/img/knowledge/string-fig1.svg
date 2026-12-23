@@ -1,0 +1,84 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="st-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.031" numOctaves="3" seed="17" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="st-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".2"/>
+    </pattern>
+    <linearGradient id="st-g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFCF4"/><stop offset="1" stop-color="#F3E7D2"/>
+    </linearGradient>
+  </defs>
+
+  <g filter="url(#st-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#st-r)">
+    <text x="30" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="13.5" fill="#57503F">一串珠子：一颗刻一个字符，绳子末尾挂块 &#39;\0&#39; 小牌子</text>
+  </g>
+
+  <!-- 绳子 -->
+  <g filter="url(#st-r)">
+    <path d="M30 150 q30 -14 60 0 q60 26 120 0 q60 -26 120 0 q60 26 120 0 q40 -18 78 0"
+          fill="none" stroke="#8A6A18" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
+  </g>
+
+  <!-- 五颗珠子 -->
+  <g filter="url(#st-r)">
+    <circle cx="90" cy="150" r="35" fill="#DE8194" stroke="#26221C" stroke-width="2.3"/>
+    <circle cx="180" cy="150" r="35" fill="#F3C24B" stroke="#26221C" stroke-width="2.3"/>
+    <circle cx="270" cy="150" r="35" fill="#A9C48A" stroke="#26221C" stroke-width="2.3"/>
+    <circle cx="360" cy="150" r="35" fill="#7FB4C9" stroke="#26221C" stroke-width="2.3"/>
+    <circle cx="450" cy="150" r="35" fill="#B9A8D6" stroke="#26221C" stroke-width="2.3"/>
+
+    <g fill="#FFFCF4" opacity=".42">
+      <ellipse cx="78" cy="135" rx="11" ry="7" transform="rotate(-28 78 135)"/>
+      <ellipse cx="168" cy="135" rx="11" ry="7" transform="rotate(-28 168 135)"/>
+      <ellipse cx="258" cy="135" rx="11" ry="7" transform="rotate(-28 258 135)"/>
+      <ellipse cx="348" cy="135" rx="11" ry="7" transform="rotate(-28 348 135)"/>
+      <ellipse cx="438" cy="135" rx="11" ry="7" transform="rotate(-28 438 135)"/>
+    </g>
+
+    <g font-family="Consolas,monospace" font-size="30" fill="#26221C" text-anchor="middle">
+      <text x="90" y="161">a</text><text x="180" y="161">b</text><text x="270" y="161">c</text>
+      <text x="360" y="161">b</text><text x="450" y="161">a</text>
+    </g>
+  </g>
+
+  <!-- 下标 -->
+  <g filter="url(#st-r)">
+    <g stroke="#26221C" stroke-width="1.2" opacity=".4">
+      <path d="M90 188 v8"/><path d="M180 188 v8"/><path d="M270 188 v8"/><path d="M360 188 v8"/><path d="M450 188 v8"/>
+    </g>
+    <g font-family="Consolas,monospace" font-size="12" fill="#8A3B1E" text-anchor="middle">
+      <text x="90" y="212">0</text><text x="180" y="212">1</text><text x="270" y="212">2</text>
+      <text x="360" y="212">3</text><text x="450" y="212">4</text>
+    </g>
+    <text x="270" y="232" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#57503F" text-anchor="middle">s[i]：第 i 颗，从 0 起</text>
+  </g>
+
+  <!-- \0 挂牌 -->
+  <g filter="url(#st-r)">
+    <path d="M486 148 q26 -12 44 -4" fill="none" stroke="#8A6A18" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+    <path d="M528 116 h74 q8 0 8 8 v58 q0 8 -8 8 h-74 q-8 0 -8 -8 v-58 q0 -8 8 -8 z"
+          fill="url(#st-g)" stroke="#26221C" stroke-width="2.2"/>
+    <circle cx="536" cy="130" r="4" fill="#FBF6EC" stroke="#26221C" stroke-width="1.6"/>
+    <text x="565" y="162" font-family="Consolas,monospace" font-size="19" fill="#8A3B1E" text-anchor="middle">&#39;\0&#39;</text>
+    <text x="565" y="181" font-family="Segoe UI, STKaiti, 楷体" font-size="10" fill="#8A8073" text-anchor="middle">不数它</text>
+  </g>
+
+  <!-- size 标注 -->
+  <g filter="url(#st-r)">
+    <text x="270" y="72" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#2E7C9E" text-anchor="middle">s.size() = 5 颗（数珠子，不数牌子）</text>
+  </g>
+
+  <!-- 底部 -->
+  <g filter="url(#st-r)">
+    <text x="30" y="259" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">空格也是一颗珠子：cin &gt;&gt; 一遇到空格就停手，后面的珠子全丢了。</text>
+    <text x="30" y="280" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#8A8073">最后一颗是 s[s.size() - 1]；s.size() 给的是颗数，不是最后一颗的号。</text>
+  </g>
+</svg>

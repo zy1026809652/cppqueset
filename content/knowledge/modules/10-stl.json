@@ -1,0 +1,727 @@
+{
+  "slug": "stl",
+  "orderIndex": 10,
+  "title": "STL：别人替你想好的容器",
+  "summary": "从 vector、set、map 三个老面孔，到 deque、stack、list、unordered_map / unordered_set 五个新盒子，再到 sort、pair、string：能借的都不自己写",
+  "points": [
+    {
+      "slug": "stl-vector",
+      "orderIndex": 1,
+      "title": "vector：会自己长大的数组",
+      "hook": "vector 就是一排会自己加座位的连号座：满了整排搬进更大的教室，座号一个不变。",
+      "storyMd": "> **外号：会自己长大的队伍 · 性格：爱搬家、记性好、编号从 0 起**\n\nvector 就是一排会自己加座位的连号座。你只管往最后一个位置坐下；座位不够，它就把整排搬进更大的教室。所以你从来不用管长度——搬家的事它自己扛。\n\n![vector 的搬家现场：满了就整排搬进更大的房间，老座位号一个不变](/img/knowledge/stl-vector-fig1.svg)\n\n## 先把「动态数组」翻成人话\n\n普通数组 `int a[10]` 是一进门就说好「我们班只有十个人」，第十一个同学来了只能站门外；`vector<int> a` 是「先来多少算多少，满了我换个大房间」。\n\n这句话里有三个关键词，逐个拆：\n\n- **连号**：座位一个挨一个，`a[0]`、`a[1]` 按号直接找人，不用从头数。\n- **会自动加座**：`push_back` 塞一个人进去，座位不够它自己去换教室。\n- **搬家不换号**：搬完家，原来的 0 号还是 0 号，你记的座号全部不作废。\n\n## 例题：给全班的成绩算一算\n\n> **输入**：n 和 n 个成绩（0~100）。\n> **输出**：平均分、最高分、最低分，再按原顺序输出所有低于平均分的成绩。\n\n### 思路（先想人话，再想代码）\n\n1. 人怎么做？把成绩单从头看一遍，边看边记：几个人、总分、最高、最低。\n2. 记完才知道平均分——所以「谁低于平均」必须再走一遍，数据得留着。\n3. 所以要开一个 vector 把数存下来，而不是读一个丢一个。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\nint main() {\n    int n, x, sum = 0, mx = -1, mn = 101;\n    cin >> n;\n    vector<int> s;                 // 先空着，来一个塞一个\n    for (int i = 0; i < n; i++) {\n        cin >> x;\n        s.push_back(x);            // 存下来，第二遍还要用\n        sum += x;\n        if (x > mx) mx = x;\n        if (x < mn) mn = x;\n    }\n    double avg = (double)sum / n;  // 不加 double 就是整除\n    cout << avg << endl << mx << \" \" << mn << endl;\n    for (int i = 0; i < n; i++)\n        if (s[i] < avg) cout << s[i] << \" \";\n}\n```\n\n*四本账并行记，最后才结算。*\n\n复杂度：读入 O(n)，第二遍 O(n)，总共 **O(n)**；存 n 个数要 O(n) 空间。\n\n## 什么时候该用它\n\n- **数据要存下来、还要回头再看**——一遍读不完的题，基本都要 vector。\n- **元素个数事先不知道**——不确定 n 多大，数组开多少都不放心。\n- **要按下标随机访问**——`a[i]` 一步到位。\n- 反过来：只在两端进出、不按下标访问，用 `queue` / `stack` 更贴切；要按值查找，用 `set` / `map`。\n\n## 三个翻车现场\n\n**翻车一：`v[n]` 越界。** 刚声明的 `vector<int> v;` 里一个位置都没有，`v[0]` 是非法访问。要么先 `v.resize(n)`，要么用 `push_back` 一个个塞。\n\n**翻车二：`insert` 之后旧下标全废。** 在中间插一个元素，后面所有人的座位号往后挪一位——之前存的 `&v[i]` 会失效。\n\n**翻车三：`v.size() - 1` 出事。** `size()` 是无符号数，空 vector 上 `v.size() - 1` 会变成一个巨大的正数。老老实实先 `int n = v.size();`。\n\n## 课后练手\n\n读 n 个数，再读 m 次「在第 k 个数前面插一个 x」，最后按顺序输出全部数字。这就是 **31 关「vector：往队伍中间插人」**。\n\n## 速查卡\n\n- `vector<int> v;` —— 建一个空的\n- `v.push_back(x)` —— 尾巴加一个\n- `v.size()` —— 现在有几个\n- `v[i]` —— 第 i 个（从 0 起）\n- `v.insert(v.begin() + k, x)` —— 在第 k 个前面插一个\n- `v.erase(v.begin() + k)` —— 删掉第 k 个\n- `v.clear()` —— 全清空",
+      "conceptMd": "**vector**：`<vector>` 里的动态数组，长度可在运行时增长。\n\n- `push_back(x)` 尾部追加，均摊 O(1)；容量不足时申请两倍空间并整体搬迁\n- `size()` 返回当前元素个数（无符号类型，空容器时 `size() - 1` 会变成巨大正数）\n- `v[i]` 不检查越界；`v.at(i)` 越界抛 `out_of_range`\n- `insert(v.begin() + k, x)` 在下标 k 处插入，O(n)——位置靠后元素要整体后移\n- `erase(v.begin() + k)` 删除，同样 O(n)\n- `empty()` 判断是否为空，比 `size() == 0` 语义更清楚",
+      "codeSample": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> tray;                 // 空托盘，一个位置都没占\n\n    for (int i = 1; i <= 5; i++)\n        tray.push_back(i * 10);       // 10 20 30 40 50，长度自动增长\n\n    tray.insert(tray.begin() + 2, 99);   // 挤到第 3 个位置前面：10 20 99 30 40 50\n    tray.erase(tray.begin());            // 端走第一个：20 99 30 40 50\n\n    cout << \"现在有 \" << tray.size() << \" 个\" << endl;\n\n    for (size_t i = 0; i < tray.size(); i++) {   // i 用 size_t，避免无符号比较警告\n        if (i) cout << ' ';\n        cout << tray[i];\n    }\n    cout << endl;\n\n    cout << \"第 2 个是 \" << tray.at(1) << endl;  // at 会检查越界，调试时更安全\n    return 0;\n}",
+      "pitfalls": [
+        "写 for (int i = 0; i <= v.size() - 1; i++) 遍历空 vector，size() - 1 变成巨大正数，循环跑飞",
+        "用 v[pos] = val 想「插入」，实际是覆盖，长度不变，后面的人全丢了",
+        "insert 的参数写成 v.begin() + pos，差一，插到了目标位置后面一位",
+        "以为 insert 是 O(1)：它只是代码短，中间插入仍要整体搬移，复杂度 O(n)"
+      ],
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": [
+        "drill-stl-heap",
+        "drill-stl-map",
+        "drill-stl-pair",
+        "drill-stl-sort"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜把读进来的 n 个数倒着输出**\n\n读入 n 个整数，按它们读进来的相反顺序输出。\n\n**输入**：第一行一个整数 n（0 ≤ n ≤ 10⁵）。第二行 n 个整数，取值在 -10⁹ 到 10⁹ 之间。\n**输出**：一行 n 个整数，数与数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n5\n1 2 3 4 5\n```\n\n**样例输出**\n```text\n5 4 3 2 1\n```\n\n**问**：写出这个程序。",
+          "a": "不知道长度时先把数一个个 `push_back` 进 vector，长度它自己管。倒着输出就是从 `size() - 1` 往下走到 0，起点那一步要先把 `size()` 转成 int，否则无符号数减 1 会绕成一个巨大的正数。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    vector<int> v;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        v.push_back(x);                      // 长度自动增长\n    }\n    for (int i = (int)v.size() - 1; i >= 0; i--) {   // 先转 int 再减 1\n        if (i != (int)v.size() - 1) cout << \" \";\n        cout << v[i];\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：起点写成 `v.size() - 1` 不给 `(int)`，n = 0 时得到 18446744073709551615，循环条件恒真、直接越界。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜一个数都没有时输出什么**\n\n下面程序读入 n 个整数，输出其中最大的一个；一个数都没有时输出 `empty`。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    vector<int> v;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        v.push_back(x);\n    }\n    if (v.empty()) {\n        cout << \"empty\" << endl;\n        return 0;\n    }\n    int best = v[0];\n    for (int i = 1; i < (int)v.size(); i++)\n        if (v[i] > best) best = v[i];\n    cout << best << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，后面跟 n 个整数。这道题的边界数据是 `0`，也就是 n = 0、后面一个数都没有。\n**输出**：程序只打印一行：要么是最大的那个数，要么是一个单词。\n\n**问**：在这组数据下程序会打印什么？如果把 `if (v.empty())` 那几行删掉，再喂这组数据会怎样？",
+          "a": "刚声明的 vector 里一个位置都没有，`v[0]` 是访问不存在的座位，`v.size() - 1` 是个天文数字。所以第一件事是判 `v.empty()` 并提前返回，判过之后 `v[0]` 才真的有东西。最大值初值取 `v[0]`，不是 0——全是负数时用 0 当初值会把答案吃掉。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    vector<int> v;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        v.push_back(x);\n    }\n    if (v.empty()) {                 // 空的话一个位置都没有，先挡住\n        cout << \"empty\" << endl;\n        return 0;\n    }\n    int best = v[0];\n    for (int i = 1; i < (int)v.size(); i++)\n        if (v[i] > best) best = v[i];\n    cout << best << endl;\n    return 0;\n}\n```\n\n坑：顺序写反、先取 `v[0]` 再判空，n = 0 时读到的是一块不属于你的内存，输出随机数或者直接崩。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜想把所有 2 删掉却没删干净**\n\n下面程序想把数组里所有的 2 都删掉，但结果没删干净。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\nint main() {\n    vector<int> v = {1, 2, 2, 2, 3};\n    int x = 2;\n    for (int i = 0; i < (int)v.size(); i++) {\n        if (v[i] == x) v.erase(v.begin() + i);\n    }\n    for (int i = 0; i < (int)v.size(); i++) {\n        if (i) cout << \" \";\n        cout << v[i];\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，数组在代码里写死了，是 `{1, 2, 2, 2, 3}`。\n**输出**：程序把剩下的数用空格隔开打印成一行，行末没有多余空格。\n\n**问**：指出程序里错的那一行，说明错在哪，并把它改成正确的写法。",
+          "a": "`erase` 删掉一位之后，后面的元素整体往前补一格，紧跟着的那个 2 被挪到了刚才的位置上；可循环的 `i++` 照常加一，正好跳过了它。修法是删掉之后原地不动、重新看这一位：`i++` 只在「没删」的时候执行。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\nint main() {\n    vector<int> v = {1, 2, 2, 2, 3};\n    int x = 2;\n    for (int i = 0; i < (int)v.size(); ) {       // 这里故意不写 i++\n        if (v[i] == x) v.erase(v.begin() + i);   // 删完留在原位再看一次\n        else i++;\n    }\n    for (int i = 0; i < (int)v.size(); i++) {\n        if (i) cout << \" \";\n        cout << v[i];\n    }\n    cout << endl;                                 // 1 3\n    return 0;\n}\n```\n\n坑：数据里一旦出现连续两个相同值，就会漏删一个；只有一个的目标值时程序完全正确，很难发现。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜按位置插入和删除**\n\n先用 n 个整数把序列建起来，再做 m 次操作：`1 k x` 表示在下标 k 的位置前面插入 x，`2 k` 表示删掉下标 k 上的那个数（下标都从 0 开始）。做完所有操作后，把序列里的数按顺序输出。\n\n**输入**：第一行一个整数 n（0 ≤ n ≤ 1000）。第二行 n 个整数。第三行一个整数 m（0 ≤ m ≤ 1000）。接下来 m 行，每行是一条操作，保证下标合法。\n**输出**：一行，把最终序列里的数用空格隔开输出，行末没有多余空格。\n\n**样例输入**\n```text\n3\n10 20 30\n2\n1 1 15\n2 0\n```\n\n**样例输出**\n```text\n15 20 30\n```\n\n**问**：写出这个程序。",
+          "a": "插入和删除都只认下标，所以要先把数按顺序装进 vector。`v.insert(v.begin() + k, x)` 把 x 挤到第 k 个位置前面，后面的元素自动后移；`v.erase(v.begin() + k)` 删掉第 k 个，后面的自动补上。两个操作都只改容器，不用自己搬数据。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    vector<int> v;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        v.push_back(x);\n    }\n    int m;\n    cin >> m;\n    for (int i = 0; i < m; i++) {\n        int op, k;\n        cin >> op >> k;\n        if (op == 1) {\n            int x;\n            cin >> x;\n            v.insert(v.begin() + k, x);   // 插到第 k 个前面\n        } else {\n            v.erase(v.begin() + k);       // 删掉第 k 个\n        }\n    }\n    for (int i = 0; i < (int)v.size(); i++) {\n        if (i) cout << \" \";\n        cout << v[i];\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：`insert` 之后，之前记下的所有下标都往后挪了一位；先存了下标再来插入，就会插错位置。"
+        }
+      ],
+      "notes": [
+        "长度不确定就 `vector<int> v;` 然后 `v.push_back(x)`，别提前猜一个数组大小。",
+        "`v.insert(v.begin() + k, x)` 是插到第 k 个**前面**，不是后面。",
+        "`v.erase(v.begin() + k)` 删第 k 个，后面的元素自动往前补一格。",
+        "要用下标倒着走，写 `for (int i = (int)v.size() - 1; i >= 0; i--)`，先转 int。",
+        "动手取 `v[0]` 之前先判 `v.empty()`，空 vector 里一个位置都没有。",
+        "空 vector 上算 `v.size() - 1` 会绕成一个巨大的正数，别拿它当循环上界。",
+        "求最大值时初值写 `v[0]`，写 0 在全负数数据上会得到错误答案。",
+        "边删边遍历时，删完不要 `i++`，否则紧跟着的那个元素会被跳过。",
+        "`v.size()` 是无符号数，和 `int i` 比较会有警告，统一写 `(int)v.size()`。",
+        "要清空用 `v.clear()`，它不是重新开一个容器，容量还会留着。",
+        "vector 声明成 `vector<int> v(n)` 就有 n 个 0，这时可以直接 `v[i] = x`。",
+        "输出时用 `if (i) cout << \" \";` 控制空格，避免行尾多空格。",
+        "下标从 0 起：第 k 个数是 `v[k]`，对应的迭代器是 `v.begin() + k`。",
+        "要在函数里改变长度，参数写 `vector<int> &v`；只读就写 `const vector<int> &v`。",
+        "自测拿 n = 0 跑一次，看程序是不是一行都不输出、而不是崩掉。",
+        "插入/删除后再遍历，循环上界要重新取 `v.size()`，不能用插入前的 n。"
+      ]
+    },
+    {
+      "slug": "stl-heap",
+      "orderIndex": 2,
+      "title": "优先队列：永远先拿最小的",
+      "hook": "它不排队，它按病情插队——叫号屏上永远是最急的那个。",
+      "storyMd": "> **外号：急诊分诊台的叫号屏 · 性格：只认谁最急，不认谁先来**\n\n挂完号坐在候诊厅，你会发现叫号屏从不按挂号顺序喊人。刚来的那位疼得脸发白，护士看一眼就把他挪到最前面。屏幕亮一下，念的是他心里那个数，跟谁先坐下、来了多久毫无关系。\n\n![分诊台的候诊椅与叫号屏：四把椅子挂着 5、8、2、7，屏幕只喊最小的 2](/img/knowledge/stl-heap-fig1.svg)\n\n## 先把「优先队列」翻成人话\n\n它名字里带着「队列」，脾气却是反的：队列讲先来后到，优先队列讲谁急谁先。你往里放东西，它自己盯着谁最急；你伸手要，它就把最急的那个递给你。\n\n三个动作，各管一件事：\n\n- **push**：谁来了就往候诊区一坐，坐哪不看来得早晚，看病情轻重。\n- **top**：叫号屏上永远只显示一个人——当下最急的那个。它只是被显示，还没被叫走。\n- **pop**：叫走一个，屏幕上立刻换成剩下里最急的，你不用自己去找。\n\n记住一句话：**它不保证其他人有序，只保证顶上那个一定最急。** 想看全体排序，它帮不了你；想反复问「谁最急」，它一步到位。\n\nC++ 里它默认是「最不急的先出」——`priority_queue<int>` 是大根堆，想要小的先出得换成 `greater<int>`，两个尖括号之间留个空格写成 `> >`，别写成右移。\n\n## 例题：合并果子\n\n> **输入**：n，然后 n 堆果子的重量。\n> **输出**：全部合并成一堆所需的最小总体力（每次合并的花费 = 两堆重量之和）。\n\n### 思路（先想人话，再想代码）\n\n1. 人怎么做？每轮扫一眼，把最轻的两堆倒在一起，花费记进总账。\n2. 难点不在合并，在「新堆要回去继续被挑」——它可能比很多老堆都轻，每轮都得重新排位置。\n3. 所以要的不是排一次序，而是一个「塞进去、随时能取最小、还能再塞回去」的容器。三件事它全包。\n\n```cpp\n#include <iostream>\n#include <queue>\n#include <vector>\nusing namespace std;\nint main() {\n    int n, x;\n    cin >> n;\n    priority_queue<int, vector<int>, greater<int> > q;  // 小根堆：最轻的在顶上\n    for (int i = 0; i < n; i++) {\n        cin >> x;\n        q.push(x);\n    }\n    long long total = 0;                 // 总代价会很大，用 int 会溢出\n    while (q.size() > 1) {\n        int a = q.top(); q.pop();        // 最轻的一堆\n        int b = q.top(); q.pop();        // 第二轻的\n        total += a + b;\n        q.push(a + b);                   // 新堆放回候诊区，继续参战\n    }\n    cout << total << endl;\n}\n```\n\n*先叫最轻的两堆，合完再送回候诊区重新排队。*\n\n复杂度：n 个堆各进出一次，每次 O(log n)，总共 **O(n log n)**；存 n 个数要 O(n) 空间。\n\n## 三个翻车现场\n\n**翻车一：默认是大根堆。** `priority_queue<int>` 的 `top()` 给的是最大值，题目要最小，方向从第一行就反了，样例还常常蒙对。要最小的先出，老老实实写三个参数。\n\n**翻车二：只 `top()` 不 `pop()`。** 屏幕上看一眼不等于把人叫走了。不 pop，循环里永远拿到同一个数，最轻那堆被反复合并。\n\n**翻车三：总代价用 `int` 累加。** 一万堆果子时总代价到 1.3×10⁹，离 `int` 上限只差一点，规模再大就翻成负数——换 `long long`。\n\n## 速查卡\n\n- `priority_queue<int> q;` —— 大根堆，`top()` 给最大值\n- `priority_queue<int, vector<int>, greater<int> > q;` —— 小根堆\n- `q.push(x)` —— 塞一个进来，O(log n)\n- `q.top()` —— 只看最急的那个，不拿走\n- `q.pop()` —— 叫走最急的那个，O(log n)\n- `q.size()` / `q.empty()` —— 还有几个 / 空没空\n- `while (q.size() > 1)` —— 合并类题的标准循环条件\n",
+      "conceptMd": "**priority_queue**：`<queue>` 里的堆容器，`top()` 永远是当前优先级最高的元素。\n\n- 默认 `priority_queue<int>` 是**大根堆**，`top()` 给最大值\n- 小根堆写法：`priority_queue<int, vector<int>, greater<int> > q`\n- `push(x)` / `pop()` 均 O(log n)，`top()` O(1)\n- `top()` 只读不删，`pop()` 只删不返回——取一个值要两步配合\n- 只暴露堆顶，不能按下标访问，也不支持遍历删除\n- 适用场景：反复取最值、且中途还会插入新元素（合并果子、Dijkstra、合并链表）",
+      "codeSample": "#include <iostream>\n#include <queue>\n#include <vector>\nusing namespace std;\n\nint main() {\n    // 小根堆：三个参数分别是元素类型、底层容器、比较方式\n    priority_queue<int, vector<int>, greater<int> > q;\n    int fruits[5] = {9, 3, 7, 1, 5};\n    for (int i = 0; i < 5; i++) q.push(fruits[i]);\n\n    long long total = 0;\n    while (q.size() > 1) {\n        int a = q.top(); q.pop();        // 最轻的一堆\n        int b = q.top(); q.pop();        // 第二轻的\n        total += a + b;                  // 累加代价，用 long long\n        q.push(a + b);                   // 新堆放回去\n    }\n    cout << \"最小总代价 \" << total << endl;   // 1+3=4, 4+5=9, 7+9=16, 9+16=25 -> 54\n    return 0;\n}",
+      "pitfalls": [
+        "以为 priority_queue<int> 是小根堆，top() 拿到最大值，整题方向反了",
+        "只写 q.top() 忘了 q.pop()，循环里一直取同一个数",
+        "把 `> >` 写成 `>>`，在 C++11 之前的编译器上被当成右移运算符，编译报错",
+        "总代价用 int 累加，10000 堆时到 1.3×10⁹，接近上限，稍大规模就溢出成负数"
+      ],
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": [
+        "drill-stl-heap",
+        "drill-stl-map",
+        "drill-stl-pair",
+        "drill-stl-sort"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜用优先队列把数从小到大输出**\n\n读入 n 个整数，把它们按从小到大的顺序输出。\n\n**输入**：第一行一个整数 n（0 ≤ n ≤ 10⁵）。第二行 n 个整数，取值在 -10⁹ 到 10⁹ 之间。\n**输出**：一行 n 个整数，从小到大排列，数与数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n5\n9 3 7 1 5\n```\n\n**样例输出**\n```text\n1 3 5 7 9\n```\n\n**问**：写出这个程序，要求用优先队列（priority_queue）来做。",
+          "a": "默认的 `priority_queue<int>` 是大根堆，顶上永远是最大值，弹出来是「从大到小」。要从小到大，就把三个模板参数写全：元素类型、底层容器、比较方式 `greater<int>`，后两个尖括号之间留个空格，免得被当成右移。然后反复 `top()` 取值、`pop()` 扔掉。\n\n```cpp\n#include <iostream>\n#include <queue>\n#include <vector>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    priority_queue<int, vector<int>, greater<int> > q;   // 小根堆\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        q.push(x);\n    }\n    bool first = true;\n    while (!q.empty()) {\n        if (!first) cout << \" \";\n        first = false;\n        cout << q.top();\n        q.pop();                          // 看完要拿走，否则一直是同一个\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：只写 `priority_queue<int> q;` 拿到的是最大值，输出正好反成从大到小。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜堆里一个数都没有时输出什么**\n\n下面程序读入 n 个整数，输出其中最小的那个；一个数都没有时输出 `empty`。\n\n```cpp\n#include <iostream>\n#include <queue>\n#include <vector>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    priority_queue<int, vector<int>, greater<int> > q;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        q.push(x);\n    }\n    if (q.empty()) {\n        cout << \"empty\" << endl;\n        return 0;\n    }\n    cout << q.top() << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，后面跟 n 个整数。这道题的边界数据是 `0`，也就是 n = 0、后面一个数都没有。\n**输出**：程序只打印一行：要么是最小的那个数，要么是一个单词。\n\n**问**：在这组数据下程序会打印什么？为什么取 `q.top()` 之前必须先判 `q.empty()`？",
+          "a": "空堆上 `top()` 取不到东西——它不是返回 0，是未定义行为，可能读到垃圾值也可能直接崩。所以取之前必须 `q.empty()` 挡住。非空时小根堆的 `top()` 就是最小值，取完记得 `pop()`，不然下一次还是它。\n\n```cpp\n#include <iostream>\n#include <queue>\n#include <vector>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    priority_queue<int, vector<int>, greater<int> > q;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        q.push(x);\n    }\n    if (q.empty()) {                    // 空堆不能 top()\n        cout << \"empty\" << endl;\n        return 0;\n    }\n    cout << q.top() << endl;\n    return 0;\n}\n```\n\n坑：把 `q.empty()` 判断放到 `q.top()` 后面，n = 0 时读到的是未初始化的内存。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜想取最小的两个数相加，结果取成了最大的**\n\n下面程序想取出读进来的数里最小的两个，把它们加起来输出。\n\n```cpp\n#include <iostream>\n#include <queue>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    priority_queue<int> q;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        q.push(x);\n    }\n    int a = q.top(); q.pop();\n    int b = q.top(); q.pop();\n    cout << a + b << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数。这道题喂的数据是 n = 5，第二行是 `9 3 7 1 5`。\n**输出**：程序只打印一行一个整数。\n\n**问**：指出程序里错的那一行，说明错在哪，并把它改成能真正取到最小两个数的写法。",
+          "a": "`priority_queue<int>` 不写后两个参数时是大根堆，`top()` 给的是最大值，所以取到的是 9 和 7，加起来 16。要最小的先出来，必须写明 `priority_queue<int, vector<int>, greater<int> >`。方向错了不会报错，只是「最大」被当成「最小」在用。\n\n```cpp\n#include <iostream>\n#include <queue>\n#include <vector>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    priority_queue<int, vector<int>, greater<int> > q;   // 小根堆\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        q.push(x);\n    }\n    int a = q.top(); q.pop();   // 最小\n    int b = q.top(); q.pop();   // 次小\n    cout << a + b << endl;      // 1 + 3 = 4\n    return 0;\n}\n```\n\n坑：样例里如果恰好最大值和最小值加起来凑巧对，就会误以为写对了；先用 `9 3 7 1 5` 这种数据看第一项取到谁。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜最小的 k 个数之和**\n\n读入 n 个整数，求其中最小的 k 个数之和。\n\n**输入**：第一行两个整数 n、k（1 ≤ k ≤ n ≤ 10⁵）。第二行 n 个整数，取值在 -10⁹ 到 10⁹ 之间。\n**输出**：一行一个整数，表示最小的 k 个数之和（注意总和可能超出 int）。\n\n**样例输入**\n```text\n5 3\n9 3 7 1 5\n```\n\n**样例输出**\n```text\n9\n```\n\n**问**：写出这个程序。",
+          "a": "如果先排序再取前 k 个，等于把用不上的也排了一遍。小根堆正好相反：把数全丢进去，然后弹 k 次，每次弹出的都是当下最小的，累加起来就是答案。累加器用 `long long`，k 到 10⁵、每个数到 10⁹ 时总和会超出 int。\n\n```cpp\n#include <iostream>\n#include <queue>\n#include <vector>\nusing namespace std;\nint main() {\n    int n, k;\n    cin >> n >> k;\n    priority_queue<int, vector<int>, greater<int> > q;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        q.push(x);\n    }\n    long long sum = 0;\n    for (int i = 0; i < k; i++) {\n        sum += q.top();\n        q.pop();                       // 取一个走一个\n    }\n    cout << sum << endl;\n    return 0;\n}\n```\n\n坑：循环里只 `top()` 不 `pop()`，k 次拿到的都是同一个最小值，答案会被算小。"
+        }
+      ],
+      "notes": [
+        "要最小的先出来，写 `priority_queue<int, vector<int>, greater<int> > q;`，三个参数一个都不能少。",
+        "后两个尖括号之间要留空格写成 `> >`，连写 `>>` 在旧标准里会被当成右移。",
+        "`q.top()` 只是看一眼，`q.pop()` 才把它拿走；循环里两个都要有。",
+        "默认的 `priority_queue<int>` 是大根堆，取最大值用它，取最小值一定要换参数。",
+        "空堆上调用 `top()` 是未定义行为，取之前先 `q.empty()`。",
+        "合并类题目写 `while (q.size() > 1)`：每次取两个、合一个塞回去，最后剩一堆。",
+        "合并代价、累加和一律用 `long long`，10⁵ 堆时总和会超过 2.1×10⁹。",
+        "堆不保证其他元素有序，只保证顶上那个最大/最小，别指望它输出全序。",
+        "要按结构体排序，得自己写 `operator<`，写反了就是「大的先出」。",
+        "堆里存 pair 时先比 `first`，把要排序的键放在 `first` 上。",
+        "`q.push(x)` 和 `q.pop()` 都是 O(log n)，n 个元素总共 O(n log n)。",
+        "取前 k 个最优值只需要弹 k 次，别把整个堆都弹空。",
+        "想反复取最小值又随时能插入新值，就用小根堆，不要每次都重新排序。",
+        "输入可能是 0 个数，输出前先判空，避免 `top()` 在没有元素的堆上执行。",
+        "自测用全正数看第一项是不是最小值，再用全负数跑一次确认没写死初值。",
+        "取完 k 次之后堆里还有元素是正常的，题目只要和，不要再清空它。"
+      ]
+    },
+    {
+      "slug": "stl-map",
+      "orderIndex": 3,
+      "title": "map：给每个东西贴上标签",
+      "hook": "查一个词，翻到它，解释就在旁边——而且整本词典早就按字母排好了。",
+      "storyMd": "> **外号：一本永远按字母排好的词典 · 性格：报了词就翻到，顺手把顺序也理好**\n\n词典没有「第几页」这回事。你说一个词，手直接就翻到那一页，不用从 A 开始一页页找。翻到之后看到两样东西：词本身，和它后面那段解释。而且不管你按什么顺序往里贴词条，整本永远按字母站着。\n\n![词典的一页：左边是词，右边是解释，词条按字典序从上往下排](/img/knowledge/stl-map-fig1.svg)\n\n## 先把「键值表」翻成人话\n\nmap 把「按名字找东西」这件事做成了地基，不用每题自己搭。\n\n- **key（词）**：你要查的那个东西。一本词典里不会有两个一模一样的词。\n- **value（解释）**：那个词对应的内容，存什么由你定，次数、姓名、分数都行。\n- **天生有序**：词条不按你贴进去的顺序站，按 key 的大小站。所以从头念一遍就是字典序。\n- **`m[k]` 这一下**：先找 key；没有就先建一条空记录（值默认 0），再把这条记录递给你改。\n\n最后一条是它最像魔法的地方。`cnt[w]++` 一行，把「查一下」和「记一笔」并成了一步：没有就建，有了就加一，不用你写 if。\n\n再说清 key 为什么要能比大小：它靠一次接一次的比较决定往树的哪边走，给它一个没法比较的类型，它连位置都放不下去。\n\n还有个别扭之处：字典序不是长度序。`aa` 排在 `b` 前面，因为逐字符比到第二个字母就分出胜负了。\n\n不用它行不行？也行：开两个平行数组，一个放词、一个放次数，查的时候从头比到尾。一万个词平均要比五千次，map 十几次就够——这就是「有序」两个字的价钱。\n\n## 例题：统计每个词出现了几次\n\n> **输入**：若干个单词，用空格或换行隔开。\n> **输出**：每个不同的单词和它的出现次数，按字典序每行一个。\n\n### 思路（先想人话，再想代码）\n\n1. 人怎么做？拿张纸，来一个词就在纸上找，有就画一道，没有就在末尾添一条。\n2. 但纸上的顺序不能乱，最后要按字典序交卷——所以从一开始就该按字母插。\n3. 找、记、排其实是同一件事：每次插入都按 key 比大小放位置。map 一个人全干了。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <map>\nusing namespace std;\nint main() {\n    map<string, int> cnt;               // 键是单词，值是次数\n    string w;\n    while (cin >> w)\n        cnt[w]++;                       // 没见过就先建一条（值 0），再加一\n    for (map<string, int>::iterator it = cnt.begin(); it != cnt.end(); ++it)\n        cout << it->first << ' ' << it->second << '\\n';   // 出来就是字典序\n}\n```\n\n*key 是词，value 是解释；本子自己按字母站着。*\n\n复杂度：n 个词，每次查找插入 O(log n)，总共 **O(n log n)**；有 m 个不同的词就占 O(m) 空间。\n\n## 三个翻车现场\n\n**翻车一：拿 `m[k] = 1` 当计数。** 同一个词第二次出现，次数又被改回 1，重复的词永远只算一次——要写 `m[k]++`。\n\n**翻车二：拿 `unordered_map` 做要字典序的题。** 统计全对，行序是乱的，判题直接 WA。要顺序就用 `map`。\n\n**翻车三：只想查却用了 `m[k]`。** 没这个 key 它也会建一条、填 0，`size()` 悄悄变大，后面统计「几个不同的词」全错。只查不建，用 `find`。\n\n## 速查卡\n\n- `map<string, int> m;` —— 键 string，值 int\n- `m[k]++` —— 没有就建（值 0），有就加一\n- `m.find(k) != m.end()` —— 只想查，不想建\n- `it->first` / `it->second` —— 键 / 值\n- `for (it = m.begin(); it != m.end(); ++it)` —— 一遍就是字典序\n- `m.size()` —— 有几个不同的 key\n- `m.erase(k)` —— 删掉这个词条\n",
+      "conceptMd": "**map**：`<map>` 里的有序键值表，按 key 自动排序，key 唯一。\n\n- 查找 / 插入 / 删除均 O(log n)，底层是平衡二叉搜索树\n- `m[k]` 不存在时会**插入**一条（value 默认 0）并返回引用，所以 `m[k]++` 就能计数\n- 遍历 `begin()` 到 `end()` 得到按 key 升序的序列\n- 元素是 `pair`：`it->first` 是 key，`it->second` 是 value\n- `find(k)` 找不到返回 `end()`；只想查询不想插入时用它，不要用 `[]`\n- `unordered_map` 平均 O(1)，但**遍历顺序不确定**，需要有序输出时必须用 `map`",
+      "codeSample": "#include <iostream>\n#include <string>\n#include <map>\nusing namespace std;\n\nint main() {\n    string words[7] = {\"pear\", \"apple\", \"pear\", \"fig\", \"apple\", \"pear\", \"fig\"};\n\n    map<string, int> cnt;                 // 键是单词，值是次数，键自动有序\n    for (int i = 0; i < 7; i++)\n        cnt[words[i]]++;                  // 没见过就插入一条（值为 0），再加一\n\n    // 遍历顺序就是字典序，不需要再排序\n    for (map<string, int>::iterator it = cnt.begin(); it != cnt.end(); ++it)\n        cout << it->first << ' ' << it->second << '\\n';\n\n    cout << \"一共 \" << cnt.size() << \" 个不同的单词\" << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "用 m[k] = 1 计数，第二次出现时把次数重置成 1，重复的词永远只算一次",
+        "拿 unordered_map 做按字典序输出的题，统计全对但行序乱，判题 WA",
+        "以为 map 按长度排序，其实 \"aa\" 排在 \"b\" 前面——字典序不是长度序",
+        "只想查询却用了 m[k]，结果表里凭空多出若干计数为 0 的键，size() 变大"
+      ],
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": [
+        "drill-stl-heap",
+        "drill-stl-map",
+        "drill-stl-pair",
+        "drill-stl-sort"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜统计每个数出现了几次**\n\n读入 n 个整数，统计每个数出现的次数，并按数值从小到大输出。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数。\n**输出**：每个不同的数输出一行，一行两个整数「数 次数」，中间一个空格；行按数值从小到大排列。\n\n**样例输入**\n```text\n5\n3 1 3 2 3\n```\n\n**样例输出**\n```text\n1 1\n2 1\n3 3\n```\n\n**问**：写出这个程序，要求用 map 统计。",
+          "a": "`cnt[x]++` 一行同时干两件事：没有这个 key 就先建一条（值默认 0），有了就加一。统计完不用再排序，因为 map 的 key 天生按大小站好，从头遍历一遍就是升序。`it->first` 是数，`it->second` 是次数。\n\n```cpp\n#include <iostream>\n#include <map>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    map<int, int> cnt;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        cnt[x]++;                      // 没有就建（值 0），有就加一\n    }\n    for (map<int, int>::iterator it = cnt.begin(); it != cnt.end(); ++it)\n        cout << it->first << \" \" << it->second << endl;\n    return 0;\n}\n```\n\n坑：把 `cnt[x]++` 写成 `cnt[x] = 1`，同一个数出现几次都只记成 1。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜一个词条都没有时输出什么**\n\n下面程序读入 n 个整数，输出出现次数最多的数以及它的次数；一个数都没有时输出 `none`。\n\n```cpp\n#include <iostream>\n#include <map>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    map<int, int> cnt;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        cnt[x]++;\n    }\n    if (cnt.empty()) {\n        cout << \"none\" << endl;\n        return 0;\n    }\n    int bestVal = 0, bestCnt = 0;\n    for (map<int, int>::iterator it = cnt.begin(); it != cnt.end(); ++it) {\n        if (it->second > bestCnt) {\n            bestCnt = it->second;\n            bestVal = it->first;\n        }\n    }\n    cout << bestVal << \" \" << bestCnt << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，后面跟 n 个整数。这道题的边界数据是 `0`，也就是 n = 0、后面一个数都没有。\n**输出**：程序只打印一行：要么是「数 次数」两个整数，要么是一个单词。\n\n**问**：在这组数据下程序会打印什么？为什么不能一上来就写 `cnt.begin()->first`？",
+          "a": "n = 0 时一个词条都没有，`begin()` 就等于 `end()`，直接拿 `it->first` 解引用 `end()` 会崩。所以先判 `cnt.empty()`。非空时挑众数：因为遍历是升序，用「严格大于才换」就能在次数相同的情况下留下数值更小的那个。\n\n```cpp\n#include <iostream>\n#include <map>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    map<int, int> cnt;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        cnt[x]++;\n    }\n    if (cnt.empty()) {                 // 没有词条，begin() == end()\n        cout << \"none\" << endl;\n        return 0;\n    }\n    int bestVal = 0, bestCnt = 0;\n    for (map<int, int>::iterator it = cnt.begin(); it != cnt.end(); ++it) {\n        if (it->second > bestCnt) {    // 严格大于，平手留小的\n            bestCnt = it->second;\n            bestVal = it->first;\n        }\n    }\n    cout << bestVal << \" \" << bestCnt << endl;\n    return 0;\n}\n```\n\n坑：把 `>` 写成 `>=`，次数相同时后面的数会顶掉前面的，输出就不再是「数值小的那个」。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜每个数都只被记成出现 1 次**\n\n下面程序想统计每个数出现了几次，但不管一个数出现多少次，输出里它都只算 1 次。\n\n```cpp\n#include <iostream>\n#include <map>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    map<int, int> cnt;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        cnt[x] = 1;\n    }\n    for (map<int, int>::iterator it = cnt.begin(); it != cnt.end(); ++it)\n        cout << it->first << \" \" << it->second << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数。这道题喂的数据是 n = 5，第二行是 `3 1 3 2 3`。\n**输出**：每个不同的数输出一行，一行两个整数「数 次数」，中间一个空格；行按数值从小到大排列。\n\n**问**：指出程序里错的那一行，说明错在哪，并把它改成正确的计数写法。",
+          "a": "`cnt[x] = 1` 是赋值，每遇到一次都把次数改回 1，前面数过的全被抹掉。计数要用自增 `cnt[x]++`：它先把原来的值取出来加一，再写回去。这也是 map 最常用的那一行，写错方向就变成「只记有没有，不记几次」。\n\n```cpp\n#include <iostream>\n#include <map>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    map<int, int> cnt;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        cnt[x]++;                      // 自增，不是赋值\n    }\n    for (map<int, int>::iterator it = cnt.begin(); it != cnt.end(); ++it)\n        cout << it->first << \" \" << it->second << endl;\n    return 0;\n}\n```\n\n坑：数据里每个数只出现一次时两种写法结果一样，必须用有重复的样例才测得出来。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜出现次数最多的单词**\n\n读入若干个单词，输出出现次数最多的那个单词以及它的次数。\n\n**输入**：一行若干个单词，单词之间用空格隔开，每个单词只由小写字母组成，单词个数不超过 10⁵。读到这一行结束为止。\n**输出**：一行两个内容：出现次数最多的单词和它的次数，中间一个空格；次数相同时取字典序最小的那个单词。\n\n**样例输入**\n```text\npear apple pear fig apple pear\n```\n\n**样例输出**\n```text\npear 3\n```\n\n**问**：写出这个程序。",
+          "a": "单词是字符串，所以 key 用 `string`，`while (cin >> w)` 一直读到文件结束，靠 `cnt[w]++` 一行统计。挑冠军时同样利用「map 遍历就是字典序」这一点：只在次数严格更大时换人，平手就保留先遇到的（也就是字典序更小的）。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <map>\nusing namespace std;\nint main() {\n    map<string, int> cnt;\n    string w;\n    while (cin >> w) cnt[w]++;         // 读到没有词为止\n    string bestWord;\n    int bestCnt = 0;\n    for (map<string, int>::iterator it = cnt.begin(); it != cnt.end(); ++it) {\n        if (it->second > bestCnt) {    // 严格大于，平手留字典序小的\n            bestCnt = it->second;\n            bestWord = it->first;\n        }\n    }\n    cout << bestWord << \" \" << bestCnt << endl;\n    return 0;\n}\n```\n\n坑：用 `cin >> w` 读单词不能用 `getline`，getline 会把整行当一个词，统计结果全错。"
+        }
+      ],
+      "notes": [
+        "计数就写 `cnt[x]++`，没有这个 key 会先建一条值为 0 的记录，再自增。",
+        "只想查不想建，用 `m.find(k) != m.end()`，别用 `m[k]`。",
+        "`m[k]` 在没有 key 时会插入一条空记录，`size()` 会悄悄变大，统计「几种」时最容易错。",
+        "遍历写 `for (map<K, V>::iterator it = m.begin(); it != m.end(); ++it)`，`it->first` 是键。",
+        "map 的遍历顺序就是 key 的升序（string 就是字典序），不用再排一次。",
+        "挑众数只在次数严格更大时换人，平手保留先遇到的，这样结果自动是字典序最小的。",
+        "要按出现次数排序输出，得把 map 的内容转存到 vector 再 sort，map 本身排不了值。",
+        "`m.size()` 是不同 key 的个数，不是所有元素的个数。",
+        "删词条用 `m.erase(k)`，删之前可以 `m.count(k)` 确认它在不在。",
+        "`it->first` 是 const，改不了；要换键只能删掉旧的、插入新的。",
+        "题目要求按字典序输出就一定不能用 `unordered_map`，它顺序不定。",
+        "统计单词用 `while (cin >> w)`，一次读一个词，空格和换行都会被自动跳过。",
+        "n 可能是 0，取 `begin()` 之前先判 `m.empty()`，空表上解引用会崩。",
+        "map 的每次查找/插入是 O(log n)，n 个元素总共 O(n log n)，10⁵ 完全够。",
+        "自测用「有重复、有并列第一」的数据，才能同时测出计数和字典序两条规则。",
+        "需要同时按下标数字的顺序输出时，map<int, int> 直接遍历就够，不必再排序。"
+      ]
+    },
+    {
+      "slug": "stl-sort",
+      "orderIndex": 4,
+      "title": "sort：一行排完，还能自己定规矩",
+      "kind": "concept",
+      "hook": "默认从小到大；想换规矩，就写个「谁该在前面」的函数交给它。",
+      "storyMd": "### 一、四十行冒泡，两行 sort\n\n> **外号：把规矩写成一句话 · 性格：只认「谁该站前面」**\n\n阿零做成绩榜：分数从高到低，同分按学号从小到大。\n\n他手写冒泡，把两个条件揉进一个 if：先比分数，分数相同再比学号。改第一次，同分的两个人在结果里忽前忽后，同一份数据跑三遍跑出三个样；改第二次，他在 if 里加了一句「相等就不换」，边界一错，两个同分的人被反复交换，程序卡在死循环里，屏幕上一个字都不出；改第三次，学号那半段又忘了带上，分数是排对了，同分的顺序还是乱的。\n\n他在纸上画了半小时交换过程，箭头画得密密麻麻，纸角都戳破了，还是没想明白哪里不对。\n\n同桌过来，看了一眼题目，写了一个函数：分高的返回 true，分数相同就比学号。然后加一句 `sort(s, s + n, cmp);`。两行。\n\n阿零盯着看了很久，问：那我那四十行呢？同桌说：留着吧，考试可能让你手写冒泡；但做题的时候，你只需要把「谁该排在前面」讲清楚，剩下的它自己会做。\n\n### 二、把「sort 和比较函数」翻成人话\n\n- **两个参数**：`sort(v.begin(), v.end())` 排整个容器。区间左闭右开，`end()` 指的那个位置本身不参与排序。\n- **第三个参数**：一个比较函数。`cmp(a, b)` 返回 `true`，意思是「a 应该排在 b 前面」。\n- **多关键字**：先比主键，相等再比次键，用 `if` 一层层往下写，最后一层直接返回结果。\n- **严格弱序**：两个元素相等时必须返回 `false`。写成 `>=` 或 `<=`，等于告诉它「我该在我自己前面」，排序内部一比较就自相矛盾，轻则顺序错乱，重则越界崩溃。\n\n### 三、最小例题：成绩榜\n\n> **输入**：n 个学生的姓名和分数。\n> **输出**：分数从高到低；分数相同按姓名字典序从小到大。每行「姓名 分数」。\n\n```cpp\nstruct Stu { string name; int score; };\n\nbool cmp(const Stu &a, const Stu &b) {\n    if (a.score != b.score) return a.score > b.score;  // 高分在前\n    return a.name < b.name;                            // 同分按名字\n}\n\nsort(s, s + n, cmp);\n```\n\n走一遍：张三 90、李四 95、王五 90，三个人的下标是 0、1、2。李四分数最高排第一；张三和王五同分，进第二行比姓名，wang 在 zhang 前面，于是顺序是李四、王五、张三。\n\n注意这两个 `if` 的先后：先问分数是否相同，不同就让分数直接决出胜负；只有分数相同，才轮到姓名上场。顺序换过来，就成了「先按名字排，名字一样才看分数」。\n\n### 四、三个翻车现场\n\n**翻车一：cmp 里写了等号。** `return a.score >= b.score;` 让相等的一对互相「应该排在前面」，排序内部认为顺序矛盾，运行时可能直接下标越界，报一串跟你的代码毫无关系的错。\n\n**翻车二：区间少写一格。** `sort(v.begin(), v.end() - 1)` 让最后一个元素不参与排序，它原地不动。数组看起来「几乎排好了」，这种错最难发现。\n\n**翻车三：多关键字顺序写反。** 先写 `if (a.name < b.name) return true;`，只要名字不同就直接按名字排了，分数根本没参与比较。主键必须放在最前面判断。\n\n### 五、速查卡\n\n- `sort(v.begin(), v.end())` 升序\n- 降序：`sort(v.begin(), v.end(), greater<int>())`\n- 自定义：`sort(..., cmp)`，cmp 返回 true 表示 a 排前面\n- 相等必须返回 false，绝不写 `>=`\n- 多关键字：主键 → 次键 → 再相等再往下\n- 结构体参数用 `const T &`，少拷贝一份\n- 要求相等元素保持原顺序，用 `stable_sort`",
+      "conceptMd": "**sort**：`<algorithm>` 中的排序函数，平均复杂度 O(n log n)，把区间 `[first, last)` 排成升序。\n\n- `sort(begin, end)` 默认用 `<` 比较；`sort(begin, end, cmp)` 使用自定义比较器\n- `cmp(a, b)` 返回 `true` 表示 a 应排在 b 之前，必须满足**严格弱序**：`cmp(x, x)` 为 false\n- 多关键字排序在 cmp 中按主键、次键依次判断\n- 比较器写成 `>=` 或 `<=` 会破坏严格弱序，可能引发越界访问\n- 需要相等元素保持原始相对顺序时用 `stable_sort`，代价是额外的空间",
+      "codeSample": "#include <iostream>\n#include <string>\n#include <algorithm>\nusing namespace std;\n\nstruct Stu {\n    string name;\n    int score;\n};\n\nbool cmp(const Stu &a, const Stu &b) {\n    if (a.score != b.score) return a.score > b.score;   // 分数高的在前\n    return a.name < b.name;                             // 同分按姓名字典序\n}\n\nint main() {\n    Stu s[3] = {{\"zhang\", 90}, {\"li\", 95}, {\"wang\", 90}};\n\n    sort(s, s + 3, cmp);\n\n    for (int i = 0; i < 3; i++)\n        cout << s[i].name << \" \" << s[i].score << endl;\n    // li 95 / wang 90 / zhang 90\n    return 0;\n}",
+      "pitfalls": [
+        "cmp 里写成 return a.score >= b.score，相等元素也返回 true，破坏严格弱序，运行时可能下标越界崩溃",
+        "sort(v.begin(), v.end() - 1) 少排最后一个元素，数组看似有序实则末位没动",
+        "多关键字比较顺序写反：先判了姓名，名字不同就直接返回，分数完全没参与比较"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-stl-heap",
+        "drill-stl-map",
+        "drill-stl-pair",
+        "drill-stl-sort"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜把这 n 个数从小到大排好**\n\n读入 n 个整数，把它们按从小到大排好再输出。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数。\n**输出**：一行 n 个整数，从小到大排列，数与数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n5\n3 1 4 1 5\n```\n\n**样例输出**\n```text\n1 1 3 4 5\n```\n\n**问**：写出这个程序，要求用 sort。",
+          "a": "`sort(v.begin(), v.end())` 排整个容器，区间是左闭右开的：`end()` 指的位置本身不参与排序。默认比较就是从小到大，一个比较函数都不用写。排完再遍历输出，重复的值自然挨在一起。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    vector<int> v;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        v.push_back(x);\n    }\n    sort(v.begin(), v.end());          // 左闭右开，end() 不参与\n    for (int i = 0; i < (int)v.size(); i++) {\n        if (i) cout << \" \";\n        cout << v[i];\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：把区间写成 `sort(v.begin(), v.end() - 1)`，最后一个元素原地不动，看起来「几乎排好了」。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜分数相同的两个人谁在前**\n\n下面程序读入 n 个学生的姓名和分数，按分数从高到低输出姓名；分数相同时要保持输入时的先后顺序。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Stu {\n    string name;\n    int score;\n};\nbool cmp(const Stu &a, const Stu &b) {\n    return a.score > b.score;\n}\nint main() {\n    int n;\n    cin >> n;\n    vector<Stu> v;\n    for (int i = 0; i < n; i++) {\n        Stu t;\n        cin >> t.name >> t.score;\n        v.push_back(t);\n    }\n    stable_sort(v.begin(), v.end(), cmp);\n    for (int i = 0; i < n; i++) {\n        if (i) cout << \" \";\n        cout << v[i].name;\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，接下来 n 行，每行一个姓名和一个整数分数，中间空格隔开。这道题喂的边界数据是：\n```text\n4\na 90\nb 95\nc 90\nd 95\n```\n**输出**：程序打印一行，把姓名用空格隔开输出，行末没有多余空格。\n\n**问**：在这组数据下程序会打印什么？两组同分的人（b 与 d、a 与 c）各自是按什么顺序出来的？",
+          "a": "两名 95 分的先后、两名 90 分的先后，正是「相等」这个边界。普通 `sort` 不保证相等元素的相对顺序，所以这里要用 `stable_sort`；比较函数只写 `a.score > b.score`，相等时返回 false，把「谁在前」交给稳定性去决定。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Stu {\n    string name;\n    int score;\n};\nbool cmp(const Stu &a, const Stu &b) {\n    return a.score > b.score;          // 相等返回 false，交给稳定排序\n}\nint main() {\n    int n;\n    cin >> n;\n    vector<Stu> v;\n    for (int i = 0; i < n; i++) {\n        Stu t;\n        cin >> t.name >> t.score;\n        v.push_back(t);\n    }\n    stable_sort(v.begin(), v.end(), cmp);\n    for (int i = 0; i < n; i++) {\n        if (i) cout << \" \";\n        cout << v[i].name;\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：cmp 写成 `a.score >= b.score` 会破坏严格弱序，相等的一对互相「该在前」，排序内部可能越界崩溃。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜最后一个数没被排进去**\n\n下面程序想把数组里的 4 个数从小到大排好，但输出里有一个数还留在原来的位置。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint main() {\n    vector<int> v = {5, 3, 1, 4};\n    sort(v.begin(), v.end() - 1);\n    for (int i = 0; i < (int)v.size(); i++) {\n        if (i) cout << \" \";\n        cout << v[i];\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，数组在代码里写死了，是 `{5, 3, 1, 4}`。\n**输出**：程序打印一行，把 4 个数用空格隔开输出，行末没有多余空格。\n\n**问**：指出程序里错的那一行，说明错在哪，并把它改成能排全部元素的写法。",
+          "a": "`end()` 指向最后一个元素**之后**的位置，`end() - 1` 指向的正是最后一个元素本身，而 sort 的右端点是开区间，所以 4 被排除在排序范围之外，原地不动。前三个排好成了 1 3 5，接上没动的 4 就是 `1 3 5 4`。写 `end()` 才是排全部。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint main() {\n    vector<int> v = {5, 3, 1, 4};\n    sort(v.begin(), v.end());          // 右端点写 end()，不是 end() - 1\n    for (int i = 0; i < (int)v.size(); i++) {\n        if (i) cout << \" \";\n        cout << v[i];\n    }\n    cout << endl;                      // 1 3 4 5\n    return 0;\n}\n```\n\n坑：这种错只丢一个元素，输出看起来「差一点点」，比彻底乱掉更难发现。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜按分数排名，同分并列**\n\n读入 n 个学生的姓名和分数，按分数从高到低排名并输出；分数相同的人名次相同，名次按「前面有多少人分数比我高，再加一」来定，所以会出现跳号（1、2、2、4）。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 1000）。接下来 n 行，每行一个姓名和一个整数分数，中间空格隔开。\n**输出**：n 行，每行三个内容「名次 姓名 分数」，中间各一个空格；先按分数从高到低排，分数相同的两个人按姓名的字典序从小到大排。\n\n**样例输入**\n```text\n4\na 95\nb 90\nc 90\nd 80\n```\n\n**样例输出**\n```text\n1 a 95\n2 b 90\n2 c 90\n4 d 80\n```\n\n**问**：写出这个程序。",
+          "a": "先按「分数降序、同分姓名升序」排好，再边走边定名次：只有和上一个人分数不同，名次才更新成当前下标加一（跳号就来自这里）；分数相同就沿用上一个名次。名次不是计数器，是「前面有多少人比我高，再加一」。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nstruct Stu {\n    string name;\n    int score;\n};\nbool cmp(const Stu &a, const Stu &b) {\n    if (a.score != b.score) return a.score > b.score;\n    return a.name < b.name;\n}\nint main() {\n    int n;\n    cin >> n;\n    vector<Stu> v;\n    for (int i = 0; i < n; i++) {\n        Stu t;\n        cin >> t.name >> t.score;\n        v.push_back(t);\n    }\n    sort(v.begin(), v.end(), cmp);\n    int rank = 0;\n    for (int i = 0; i < n; i++) {\n        if (i == 0 || v[i].score != v[i - 1].score) rank = i + 1;   // 跳号\n        cout << rank << \" \" << v[i].name << \" \" << v[i].score << endl;\n    }\n    return 0;\n}\n```\n\n坑：把 `rank = i + 1` 换成 `rank++`，同分的人会拿到 1、2、3，名次不再并列也不跳号。"
+        }
+      ],
+      "notes": [
+        "升序就写 `sort(v.begin(), v.end())`，右端点一定是 `end()`，不是 `end() - 1`。",
+        "降序写 `sort(v.begin(), v.end(), greater<int>())`，不用自己写 cmp。",
+        "自定义规则写 `bool cmp(const T &a, const T &b)`，返回 true 表示 a 应该排在前面。",
+        "cmp 里两个元素相等时必须返回 false，出现 `>=`、`<=` 就可能崩。",
+        "多关键字：先比主键，主键相同再比次键，最后一层直接 return。",
+        "要相等元素保持原顺序，用 `stable_sort`，`sort` 不保证这一点。",
+        "结构体参数写 `const T &`，省一次拷贝，也防止 cmp 里误改数据。",
+        "排序区间左闭右开，`sort(v.begin(), v.begin() + n)` 排前 n 个。",
+        "排完再用 `unique` 去重前，必须先排好序，否则重复的挨不到一起。",
+        "名次并列时写 `if (i == 0 || v[i].score != v[i-1].score) rank = i + 1;`，跳过并列位。",
+        "cmp 里只能用 `<`、`>` 和 `!=`，把 `==` 写进分支判断是可以的。",
+        "排 n 个数是 O(n log n)，10⁵ 完全够用，不用手写排序。",
+        "n 可能为 1，`sort` 对单元素区间也安全，不用特判。",
+        "要按字符串排，`string` 自带 `<`，按字典序比，`aa` 排在 `b` 前面。",
+        "自测造一份「有两个同分」的数据，看输出顺序是不是题目要求的那个。",
+        "cmp 写错方向（把 `>` 写成 `<`）不会报错，只会整体反序，交前拿样例看一眼首尾。"
+      ]
+    },
+    {
+      "slug": "stl-pair",
+      "orderIndex": 5,
+      "title": "pair：把两个值绑成一份带走",
+      "kind": "concept",
+      "hook": "两个值总一起出现，就用 pair 打包；它还自带比较规则，先比第一个。",
+      "storyMd": "### 一、两个数组，人和成绩对不上\n\n> **外号：一份打包 · 性格：要么一起动，要么都不动**\n\n运动会记成绩，阿零开了两个数组：`id[]` 存选手编号，`score[]` 存成绩，同一个下标就是同一个人。\n\n排完序他去打印前三名。第一行写着「3 号，9 秒 8」，他记得 3 号跑的是 12 秒，当场怀疑计时器坏了。教练过来看了一眼说：名单没问题，3 号确实跑了 9 秒 8。他翻开原始记录本，跑 9 秒 8 的那个是 7 号——号码一个都没错，成绩也一个都没错，只是配错了对。\n\n查了十分钟才发现：排序交换的时候他只换了 `score`，没换 `id`。补上第二行 swap，又漏了同分时的处理，两个人被换了半天位置，最后连他自己都分不清谁是谁。\n\n同桌看了说：这两个数组本来就该是同一个东西，你为什么要把它劈成两半？拆开以后，任何一次交换都得记得改两个地方，早晚会漏。他写了个 `vector<pair<int,int> >`，一个格子装编号和成绩，`sort` 一遍，两个值一起走，一次都不会错位。\n\n阿零盯着那个 `first`、`second` 看了半天：原来两个值可以绑成一份，走哪儿都一起。\n\n### 二、把「pair」翻成人话\n\n- **一份两个值**：`pair<A, B>` 里装两样东西，用 `.first` 和 `.second` 取出来，两个值的类型可以不同。\n- **怎么造**：`make_pair(a, b)`，或者 C++11 起直接写 `{a, b}`。\n- **自带比较**：两个 pair 比大小，先比 `first`，相等再比 `second`，这就是字典序。所以 `vector<pair<int,int>>` 直接 sort，天然是「先第一关键字，再第二关键字」。\n- **它在哪都出现**：`map` 的每个元素就是 `pair<const Key, Value>`，遍历时 `it->first` 是键，`it->second` 是值；函数要返回两个值时也常打包成 pair。\n- **取值不是复制**：`p.first` 就是那个成员本身，可以直接赋值 `p.first = 5`，跟改一个普通变量没有区别。\n- **它的边界**：字段到三个、或者每个字段有业务含义时，pair 就不好读了，换成 `struct` 更清楚。\n\n### 三、最小例题：坐标排序\n\n> **输入**：n 个点的坐标 (x, y)。\n> **输出**：按 x 从小到大输出；x 相同按 y 从小到大。\n\n```cpp\nvector<pair<int, int> > p;\nfor (int i = 0; i < n; i++) {\n    int x, y;\n    cin >> x >> y;\n    p.push_back(make_pair(x, y));\n}\nsort(p.begin(), p.end());        // 自带比较，正是题目要的顺序\nfor (int i = 0; i < n; i++)\n    cout << p[i].first << \" \" << p[i].second << endl;\n```\n\n走一遍 `(3,1) (1,5) (1,2)`：先比 x，两个 1 排到前面；它们 x 相同，再比 y，2 在 5 前面。输出 `(1,2) (1,5) (3,1)`。\n\n这里一行 cmp 都没写，是因为题目要的顺序正好就是 pair 自带的字典序。要换成「按 x+y 排」，就得自己动手写比较函数了。\n\n另外注意：pair 里的两个值有先后之分，`(1, 2)` 和 `(2, 1)` 是完全不同的两个东西，排序结果的差别就来自这个先后。所以 `make_pair(id, score)` 和 `make_pair(score, id)` 千万别写反。\n\n### 四、三个翻车现场\n\n**翻车一：平行数组只换一半。** 两个数组分别看都合法，合起来却错位。这种错不会崩溃，只让答案整体偏一位，查起来极费劲。要么绑成 pair，要么绑成结构体。\n\n**翻车二：以为 pair 会按「和」比。** 想让点按 x+y 排序，直接 sort 得到的是字典序，跟和毫无关系，必须自己写 cmp。\n\n**翻车三：想改 map 里的键。** `it->first` 是 `const`，`it->first = 5` 编译不过。要换键只能先 erase，再 insert 一条新的。\n\n### 五、速查卡\n\n- `pair<int,int> p = make_pair(1, 2);`\n- `p.first` / `p.second`\n- `sort` 直接按字典序：先 first 后 second\n- 别的规则自己写 cmp\n- `vector<pair<int,int> >` 常用来存边、存坐标、存「值 + 编号」\n- map 的元素类型就是 `pair<const K, V>`",
+      "conceptMd": "**pair**：`<utility>` 中的二元组模板，把两个任意类型的值绑成一个整体。\n\n- 成员：`first`、`second`；构造用 `make_pair(a, b)` 或 `{a, b}`\n- 内置比较运算符按**字典序**：先比 `first`，相等再比 `second`\n- 因此 `vector<pair<int,int>>` 可直接 sort，等价于按第一关键字、第二关键字排序\n- 是 `map` / `set` 的元素类型（`pair<const K, V>`），也是常见函数返回多值的方式\n- 需要三个及以上字段，或字段有业务含义时，改用 `struct` 更清楚",
+      "codeSample": "#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    vector<pair<int, int> > p;\n    p.push_back(make_pair(3, 1));\n    p.push_back(make_pair(1, 5));\n    p.push_back(make_pair(1, 2));\n    p.push_back(make_pair(2, 4));\n\n    sort(p.begin(), p.end());     // 先比 first，first 相同再比 second\n\n    for (int i = 0; i < (int)p.size(); i++)\n        cout << \"(\" << p[i].first << \",\" << p[i].second << \") \";\n    cout << endl;\n    // (1,2) (1,5) (2,4) (3,1)\n    return 0;\n}",
+      "pitfalls": [
+        "两个平行数组排序时只 swap 了一边，另一个数组没跟着动，数据整体错位",
+        "想按 x+y 排序却直接 sort(pair)，实际得到的是字典序，与两数之和无关",
+        "在 map 里改 it->first，编译报错：pair 的 first 是 const，换键只能删了重插"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-stl-heap",
+        "drill-stl-map",
+        "drill-stl-pair",
+        "drill-stl-sort"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜把平面上的点按坐标排好**\n\n读入 n 个点的坐标，按 x 从小到大排序；x 相同时按 y 从小到大。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。接下来 n 行，每行两个整数 x、y。\n**输出**：n 行，每行一个点的两个坐标，中间一个空格；整体按 x 升序、x 相同按 y 升序。\n\n**样例输入**\n```text\n3\n3 1\n1 5\n1 2\n```\n\n**样例输出**\n```text\n1 2\n1 5\n3 1\n```\n\n**问**：写出这个程序，要求把 x、y 打包成 pair 再排序。",
+          "a": "两个值总是一起出现，就用 `pair<int, int>` 打包：`.first` 放 x、`.second` 放 y。pair 自带比较规则，先比 first，相等再比 second，正好是题目要的两级顺序，所以直接 `sort` 就行，一行 cmp 都不用写。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    vector<pair<int, int> > p;\n    for (int i = 0; i < n; i++) {\n        int x, y;\n        cin >> x >> y;\n        p.push_back(make_pair(x, y));\n    }\n    sort(p.begin(), p.end());          // 先比 first，再比 second\n    for (int i = 0; i < n; i++)\n        cout << p[i].first << \" \" << p[i].second << endl;\n    return 0;\n}\n```\n\n坑：`make_pair(x, y)` 的两个参数写反就变成「先比 y」，排序结果完全不同，而且不报错。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜值相同的两个数谁排在前面**\n\n下面程序读入 n 个整数，按值从小到大输出它们原来所在位置的下标（从 1 开始）；值相同时下标小的在前。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    vector<pair<int, int> > p;\n    for (int i = 1; i <= n; i++) {\n        int x;\n        cin >> x;\n        p.push_back(make_pair(x, i));\n    }\n    sort(p.begin(), p.end());\n    for (int i = 0; i < n; i++) {\n        if (i) cout << \" \";\n        cout << p[i].second;\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数。这道题喂的边界数据是：\n```text\n4\n5 3 5 3\n```\n**输出**：程序打印一行，把 n 个下标用空格隔开输出，行末没有多余空格。\n\n**问**：在这组数据下程序会打印什么？两个 5 和两个 3 各自是哪个下标先出来？",
+          "a": "这里的关键是「值相同」时谁在前：位置 1 和 3 都是 5，必须让下标 1 先出来。把值放进 `first`、原下标放进 `second`，pair 自带比较就会先比值、值相等再比下标——这正好等于「稳定的按值排序」，不用额外的稳定性。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    vector<pair<int, int> > p;\n    for (int i = 1; i <= n; i++) {\n        int x;\n        cin >> x;\n        p.push_back(make_pair(x, i));      // first 是值，second 是原下标\n    }\n    sort(p.begin(), p.end());\n    for (int i = 0; i < n; i++) {\n        if (i) cout << \" \";\n        cout << p[i].second;\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：把 `make_pair(x, i)` 写成 `make_pair(i, x)`，排的就是下标，输出的是一串 1 2 3 4。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜想按 x + y 排序，实际排的却是 x**\n\n下面程序想把三个点按 x + y 从小到大排好，但排出来的顺序不对。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint main() {\n    vector<pair<int, int> > p;\n    p.push_back(make_pair(1, 9));\n    p.push_back(make_pair(2, 8));\n    p.push_back(make_pair(3, 1));\n    sort(p.begin(), p.end());\n    for (int i = 0; i < (int)p.size(); i++)\n        cout << p[i].first << \" \" << p[i].second << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，三个点在代码里写死了，是 (1, 9)、(2, 8)、(3, 1)。\n**输出**：程序打印三行，每行一个点的两个坐标，中间一个空格。\n\n**问**：指出程序里错的那一行，说明错在哪，并把它改成真正按 x + y 从小到大排序的写法。",
+          "a": "pair 自带的比较是「先比 first，first 相同再比 second」，跟和一点关系都没有。想让 x + y 小的排前面，必须自己写比较函数，把两个坐标加起来再比。题目换了规则，就不能再靠默认比较。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nbool cmp(const pair<int, int> &a, const pair<int, int> &b) {\n    return a.first + a.second < b.first + b.second;   // 比和，不是比 first\n}\nint main() {\n    vector<pair<int, int> > p;\n    p.push_back(make_pair(1, 9));\n    p.push_back(make_pair(2, 8));\n    p.push_back(make_pair(3, 1));\n    sort(p.begin(), p.end(), cmp);\n    for (int i = 0; i < (int)p.size(); i++)\n        cout << p[i].first << \" \" << p[i].second << endl;\n    return 0;\n}\n```\n\n坑：样例数据的 first 恰好和答案顺序一致，看一眼输出就以为对了；换一组 (2,1) 立刻暴露。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜最小的 k 个数原来在下标几**\n\n读入 n 个整数，找出其中最小的 k 个数，输出它们原来所在位置的下标（从 1 开始），按值从小到大排列。\n\n**输入**：第一行两个整数 n、k（1 ≤ k ≤ n ≤ 10⁵）。第二行 n 个整数；值相同时下标小的排在前面。\n**输出**：一行 k 个整数，是这 k 个数的原始下标，用空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n5 2\n9 3 7 1 5\n```\n\n**样例输出**\n```text\n4 2\n```\n\n**问**：写出这个程序。",
+          "a": "要「挑最小的 k 个」又得记住它们原来在哪，就把值和下标打包成 pair：first 是值、second 是下标。排完序前 k 个就是答案，按下标读出来即可。如果只存值不存下标，排完就再也找不回原来的位置了。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint main() {\n    int n, k;\n    cin >> n >> k;\n    vector<pair<int, int> > p;\n    for (int i = 1; i <= n; i++) {\n        int x;\n        cin >> x;\n        p.push_back(make_pair(x, i));\n    }\n    sort(p.begin(), p.end());\n    for (int i = 0; i < k; i++) {\n        if (i) cout << \" \";\n        cout << p[i].second;           // 只输出下标\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：下标从 1 起还是从 0 起必须在读入时就定死，循环从 1 起、输出减一这种混用最常出错。"
+        }
+      ],
+      "notes": [
+        "造一个 pair 写 `make_pair(x, y)`，C++11 也可以直接 `{x, y}`。",
+        "取成员用 `p.first`、`p.second`，它们就是那个值本身，可以直接赋值。",
+        "两个 pair 比大小：先比 first，first 相等再比 second，就是字典序。",
+        "想让默认 sort 排对，把「排序依据」放进 first，别放错位置。",
+        "需要「值 + 原下标」时就在 second 存下标，这样值相同时按下标稳定排列。",
+        "默认 sort 只按 first/second 比，要按和、按差、按别的规则，必须自己写 cmp。",
+        "`vector<pair<int,int> >` 的两个尖括号之间要留空格，别写成 `>>`。",
+        "输出时用 `p[i].first`，写成 `p.first` 是编译错误（p 是容器不是元素）。",
+        "map 里的每个元素就是 `pair<const K, V>`，所以 `it->first` 是键、`it->second` 是值。",
+        "要存三个以上有含义的字段，用 struct 比嵌套 pair 好读。",
+        "下标从 1 起就在 `make_pair(x, i)` 时从 1 开始循环，别事后加减。",
+        "想要「值相同保持输入顺序」，把下标放 second 就够了，不用 stable_sort。",
+        "排坐标时别自己写 cmp，默认比较就是「先 x 后 y」，正是常见的坐标顺序。",
+        "`p.size()` 是无符号数，倒着遍历前先 `(int)p.size() - 1`。",
+        "自测造两个 first 相同、second 不同的数据，看输出顺序对不对。",
+        "pair 里的两个值有先后之分，`(1,2)` 和 `(2,1)` 完全不同，别凭手感写。"
+      ]
+    },
+    {
+      "slug": "stl-set",
+      "orderIndex": 6,
+      "title": "set：自动去重，还替你排好队",
+      "kind": "concept",
+      "hook": "东西扔进去，重复的自己消失，剩下的永远按大小站好。",
+      "storyMd": "### 一、十万个人，查了三分钟\n\n> **外号：点名册 · 性格：重复的不收，收下的排队站好**\n\n阿零要统计「今天有多少个不同的人来过机房」。他开了个大数组，每来一个人，就从第一个查到最后，看这个人记过没有。\n\n几十个人的时候很快。把测试数据换成十万条记录，程序转了三分钟，屏幕上一个字都没出。他以为卡死了，其实只是每来一个人都要从头扫一遍：十万条记录乘上十万次比较，一百亿次。\n\n同桌看了一眼，写了个 `set<int> s;`，来一个人就 `s.insert(id);`，最后输出 `s.size()`。三行。\n\n阿零不服：那重复来的人怎么办？同桌说：重复的它自己就不收。他又问：那我想知道谁来过呢？同桌说：从头念一遍，它自己按大小排好了。\n\n换完再跑，十万条一秒不到。数字还比他手算的小——原来他那份旧名单里，同一个人换了一次座位，就被算成了两个人。后来他把那三十多行扫描全删了，剩下的三行反而谁都读得懂。\n\n### 二、把「set」翻成人话\n\n- **有序 + 去重**：往里放东西，重复的自动不收，剩下的按大小站好。底层是平衡树，插入、查找、删除都是 O(log n)。\n- **为什么快**：数组判重要从头扫一遍，n 个人就是 n²；平衡树每下一层砍掉一半，n 个人只要 n log n。\n- **insert 会回话**：返回 `pair<iterator, bool>`，`second` 为 `true` 表示这次真的插进去了，`false` 表示原来就有。\n- **查存在**：`count(x)` 返回 0 或 1；`find(x)` 找到返回迭代器，找不到返回 `end()`。\n- **unordered_set**：只去重不排序，平均 O(1)，但遍历顺序不确定，需要有序输出时不能用它。\n- **元素是 const**：`*it = x` 编译不过，要改只能先删再插。\n\n### 三、最小例题：去重并排序\n\n> **输入**：n 个整数（可能有重复）。\n> **输出**：第一行输出去重后从小到大的结果，第二行输出不同整数的个数。\n\n```cpp\nset<int> s;\nfor (int i = 0; i < n; i++) {\n    int x;\n    cin >> x;\n    s.insert(x);              // 重复的插不进去，也不报错\n}\nfor (set<int>::iterator it = s.begin(); it != s.end(); ++it)\n    cout << *it << \" \";\ncout << endl << s.size() << endl;\n```\n\n走一遍 `3 1 3 2 1`：3 进去；1 进去；第二个 3 被拒；2 进去；第二个 1 被拒。遍历输出 `1 2 3`，`size()` 是 3。\n\n注意 insert 不会因为重复而报错，它只是安静地不插。所以想判断「这次算不算新的人」，要接住它的返回值，别用 `size()` 前后相减。\n\n还有一点：遍历 set 拿到的就是升序，想再排一次序纯属多余，题目要「从小到大输出」时直接念就行。\n\n### 四、三个翻车现场\n\n**翻车一：拿 set 存自定义结构体。** 没写 `operator<`，编译器不知道该按什么排，报一屏几百行的模板错误，第一行往往看不出跟你的代码有关。\n\n**翻车二：想原地修改元素。** `*it = 5` 编译不过，因为 set 里的元素是 `const`，改了会破坏内部排序。要改就 `erase` 掉再 `insert` 新的。\n\n**翻车三：要按输入顺序输出去重结果。** set 出来永远是从小到大，顺序全变。这种情况用 `unordered_set` 判重，再用 vector 按原顺序收集。\n\n### 五、速查卡\n\n- `set<int> s;` 有序去重；`unordered_set<int>` 只去重\n- `s.insert(x)`：返回值的 `.second` 告诉你是否新增\n- `s.count(x)` / `s.find(x)` 查存在\n- `s.erase(x)` 删；`s.size()` 有几个不同的\n- 从 `begin()` 到 `end()` 就是升序\n- 自定义类型要进 set，必须提供 `operator<`",
+      "conceptMd": "**set**：`<set>` 中的有序集合，元素唯一且按值自动升序排列，底层通常是平衡二叉搜索树。\n\n- 插入 / 删除 / 查找均为 O(log n)；`unordered_set` 平均 O(1)，但遍历无序\n- `insert(x)` 返回 `pair<iterator, bool>`，bool 表示是否为新元素\n- `count(x)` 返回 0 或 1；`find(x)` 未命中返回 `end()`\n- 元素为 `const`，不能通过迭代器修改；修改需先 `erase` 再 `insert`\n- 自定义类型必须提供严格弱序的 `operator<`，否则无法编译\n- `multiset` 允许重复元素，是 set 的多重版本",
+      "codeSample": "#include <iostream>\n#include <set>\nusing namespace std;\n\nint main() {\n    int a[7] = {3, 1, 3, 2, 1, 5, 2};\n    set<int> s;\n\n    for (int i = 0; i < 7; i++) {\n        pair<set<int>::iterator, bool> r = s.insert(a[i]);\n        cout << \"插入 \" << a[i] << (r.second ? \"：新增\" : \"：已存在\") << endl;\n    }\n\n    cout << \"不同数字共 \" << s.size() << \" 个：\";\n    for (set<int>::iterator it = s.begin(); it != s.end(); ++it)\n        cout << *it << \" \";\n    cout << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "用 set 存自定义结构体却没写 operator<，编译时报一屏几百行的模板错误",
+        "试图写 *it = x 修改元素，编译失败：set 的元素是 const，只能删除后重新插入",
+        "需要按输入顺序输出去重结果时用 set，输出顺序被改成了升序，与题目要求不符"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-stl-heap",
+        "drill-stl-map",
+        "drill-stl-pair",
+        "drill-stl-sort"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜去重后从小到大输出，并数一数有几个不同的数**\n\n读入 n 个整数（可能有重复），把不同的数从小到大输出，并输出一共有多少个不同的数。\n\n**输入**：第一行一个整数 n（0 ≤ n ≤ 10⁵）。第二行 n 个整数。\n**输出**：第一行把去重后的数从小到大输出，用空格隔开，行末没有多余空格；第二行一个整数，表示不同整数的个数。\n\n**样例输入**\n```text\n5\n3 1 3 2 1\n```\n\n**样例输出**\n```text\n1 2 3\n3\n```\n\n**问**：写出这个程序，要求用 set。",
+          "a": "set 干两件事：重复的不收，收下的按大小站好。所以 `insert` 不需要判重、遍历也不需要排序。`insert` 遇到已存在的值不会报错，只是安静地不插；从 `begin()` 念到 `end()`，念出来天然是升序。\n\n```cpp\n#include <iostream>\n#include <set>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    set<int> s;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        s.insert(x);                   // 重复的插不进去，也不报错\n    }\n    bool first = true;\n    for (set<int>::iterator it = s.begin(); it != s.end(); ++it) {\n        if (!first) cout << \" \";\n        first = false;\n        cout << *it;                   // 取元素用 *\n    }\n    cout << endl;\n    cout << s.size() << endl;          // 不同整数的个数\n    return 0;\n}\n```\n\n坑：输出时写成 `it` 而不是 `*it`，编译器会报一大串模板错误，别慌，先看那行。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜集合是空的时候判断存在**\n\n下面程序先读入 n 和 x，再读入 n 个整数，判断 x 是否在这 n 个数里出现过：出现过输出 `yes`，没出现过输出 `no`。\n\n```cpp\n#include <iostream>\n#include <set>\nusing namespace std;\nint main() {\n    int n, x;\n    cin >> n >> x;\n    set<int> s;\n    for (int i = 0; i < n; i++) {\n        int y;\n        cin >> y;\n        s.insert(y);\n    }\n    cout << (s.count(x) ? \"yes\" : \"no\") << endl;\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n 和 x，后面跟 n 个整数。这道题的边界数据是 `0 5`，也就是 n = 0、x = 5、后面一个数都没有。\n**输出**：程序只打印一行一个单词。\n\n**问**：在这组数据下程序会打印什么？为什么判断存在只能用 `count` 或 `find`，不能写 `*s.begin()`？",
+          "a": "n = 0 时 set 是空的，`count(x)` 老老实实返回 0，正好是我们要的答案——但前提是别去解引用 `begin()`。判存在永远用 `count` 或 `find`，不要先取第一个元素再比，空容器里第一个元素根本不存在。\n\n```cpp\n#include <iostream>\n#include <set>\nusing namespace std;\nint main() {\n    int n, x;\n    cin >> n >> x;\n    set<int> s;\n    for (int i = 0; i < n; i++) {\n        int y;\n        cin >> y;\n        s.insert(y);\n    }\n    cout << (s.count(x) ? \"yes\" : \"no\") << endl;   // 空表里 count 也是 0\n    return 0;\n}\n```\n\n坑：把判断写成 `*s.begin() == x`，n = 0 时 `begin() == end()`，解引用会崩。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜想数新来了几个人，结果数成了总人数**\n\n下面程序想统计读进来的 n 个数里「第一次出现」的数有几个，但它数出来的是 n。\n\n```cpp\n#include <iostream>\n#include <set>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    set<int> s;\n    int added = 0;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        s.insert(x);\n        if (s.count(x) == 1) added++;\n    }\n    cout << added << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数。这道题喂的数据是 n = 5，第二行是 `3 1 3 2 1`（正确答案应该是 3）。\n**输出**：程序只打印一行一个整数。\n\n**问**：指出程序里错的那一行，说明错在哪，并把它改成能正确统计「第一次出现」的写法。",
+          "a": "插入之后这个 key 一定在 set 里，所以 `count(x) == 1` 每次都成立，`added` 就变成了「一共读了几个人」。要判断这次是不是新增，必须接住 `insert` 的返回值：它返回 `pair<iterator, bool>`，`second` 为 true 才表示真的插进去了。\n\n```cpp\n#include <iostream>\n#include <set>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    set<int> s;\n    int added = 0;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        pair<set<int>::iterator, bool> r = s.insert(x);\n        if (r.second) added++;         // second 为真才算新增\n    }\n    cout << added << endl;             // 3\n    return 0;\n}\n```\n\n坑：用 `s.size()` 前后相减也是错的：两次取值都在 insert 之后，差永远是 0。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜两行数的交集**\n\n给出两行数，输出同时出现在这两行里的数。\n\n**输入**：第一行一个整数 n，第二行 n 个整数；第三行一个整数 m，第四行 m 个整数（1 ≤ n, m ≤ 10⁵）。\n**输出**：一行，把同时出现在两行里的数从小到大输出，用空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n3\n1 2 3\n3\n3 4 5\n```\n\n**样例输出**\n```text\n3\n```\n\n**问**：写出这个程序。",
+          "a": "两边都先塞进 set，自动去重又排好序。然后遍历其中一边，用 `count` 去另一边问「你也有吗」，有就输出。因为遍历本身就是升序，结果天然有序，不用再排。这样比双重循环快得多：n 个数 × log m，而不是 n × m。\n\n```cpp\n#include <iostream>\n#include <set>\nusing namespace std;\nint main() {\n    int n, m;\n    cin >> n;\n    set<int> a;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        a.insert(x);\n    }\n    cin >> m;\n    set<int> b;\n    for (int i = 0; i < m; i++) {\n        int x;\n        cin >> x;\n        b.insert(x);\n    }\n    bool first = true;\n    for (set<int>::iterator it = a.begin(); it != a.end(); ++it)\n        if (b.count(*it)) {                 // b 里也有\n            if (!first) cout << \" \";\n            first = false;\n            cout << *it;\n        }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：遍历前忘了去重就会把同一个数输出两遍；用 vector + 双重循环找交集，10⁵ 规模下会超时。"
+        }
+      ],
+      "notes": [
+        "要「去重 + 从小到大」，直接 `set<int> s;` 加 `s.insert(x)`，两件事一步到位。",
+        "判断是否新增，接住 `insert` 的返回值：`if (s.insert(x).second) added++;`。",
+        "判存在用 `s.count(x)`（返回 0 或 1）或 `s.find(x) != s.end()`。",
+        "遍历 set 写 `for (set<int>::iterator it = s.begin(); it != s.end(); ++it)`，取元素用 `*it`。",
+        "set 里的元素是 const，`*it = 5` 编译不过；要改只能先 erase 再 insert。",
+        "从 `begin()` 到 `end()` 就是升序，题目要「从小到大输出」时不用再排序。",
+        "`s.size()` 是不同元素的个数，重复的压根没进去。",
+        "要按输入顺序输出去重结果，set 做不到，得用 `unordered_set` 判重再按序收集。",
+        "`unordered_set` 只去重不排序，需要有序输出时不能用它。",
+        "自定义结构体放进 set 必须提供 `operator<`，否则报一屏模板错误。",
+        "删一个用 `s.erase(x)`，删到末尾用 `s.erase(it)`，两种重载别混。",
+        "判存在之前先想清楚空容器的情况：`count` 在空 set 上安全，解引用 `begin()` 不安全。",
+        "求交集就遍历小的那一边，用 `count` 去大的那边查，复杂度是 n log m。",
+        "set 的插入、查找、删除都是 O(log n)，n 个元素总共 O(n log n)。",
+        "要「最多出现次数」「前 k 大」这类问题，别用 set 硬扛，换 map 或优先队列。",
+        "自测用「有重复、有负数」的数据，看输出是不是既去重又按数值升序。"
+      ]
+    },
+    {
+      "slug": "stl-string",
+      "orderIndex": 7,
+      "title": "string：不只是一串字符，它自带工具箱",
+      "kind": "concept",
+      "hook": "拼接、截取、查找、转数字，string 自己就会，不用你写循环。",
+      "storyMd": "### 一、名字里有个空格\n\n> **外号：自带工具箱的串 · 性格：能自己干的，绝不让你写循环**\n\n阿零要读一行「姓名 分数」，拆成两半。\n\n他用 char 数组一个字符一个字符地读，读到空格就记下位置，再把前半段复制到另一个数组，末尾手动补 `\\0`。三十多行，中间有两处下标 `+1`、`-1`，他自己也说不清为什么，反正样例过了。\n\n换成 `Li Ming 90`，程序输出 `Li` 和 `ing 90`。名字里有个空格，他那个「第一个空格」把名字切成了两截，后面全跟着错位。他盯着那两处 `+1` 看了很久，越看越不确定该加还是该减。\n\n他试过把「第一个空格」改成「最后一个空格」，结果手动复制的那个循环又要跟着改三处，改完还是错的。\n\n同桌用三行：`getline` 读整行，`rfind` 找最后一个空格，`substr` 切两段，`stoi` 转数字。\n\n阿零问：那名字要是一个字、三个字呢？同桌说：找最后一个空格，跟名字几个字没关系。他又问：那分数带小数呢？同桌说：那就 `stod`。\n\n阿零看着那三行，忽然觉得自己那三十行像是在用锤子拧螺丝，力气全花错了地方。\n\n### 二、把「string 的常用操作」翻成人话\n\n- **它会长**：`s += t` 拼接，`s.size()` 拿长度，不用提前定大小，也不用自己管结尾那个 `\\0`。\n- **读整行**：`getline(cin, line)` 一直读到换行，空格保留；`cin >> s` 遇到空白就停，只给你第一段。\n- **切一段**：`s.substr(pos, len)` 从下标 pos 起取 len 个字符，len 省略就一路取到末尾。\n- **找一找**：`s.find(t)` 返回第一次出现的下标，找不到返回 `string::npos`；`rfind` 从右往左找。\n- **和数字互转**：`to_string(x)` 把数字变成串，`stoi` / `stoll` / `stod` 把串变成数字。\n- **下标从 0 起**：`s[0]` 是第一个字符，`s[s.size() - 1]` 才是最后一个，跟数组一个规矩。\n\n### 三、最小例题：拆一行\n\n> **输入**：一行「姓名 分数」，姓名可能带空格，分数是整数。\n> **输出**：姓名，以及分数加一之后的值。\n\n```cpp\nstring line;\ngetline(cin, line);\nint p = line.rfind(\" \");            // 最后一个空格的位置\nstring name = line.substr(0, p);    // 从 0 起取 p 个字符\nint score = stoi(line.substr(p + 1));\ncout << name << \" \" << score + 1 << endl;\n```\n\n走一遍 `Li Ming 90`：`rfind` 找到下标 7 那个空格；`substr(0, 7)` 得到 `Li Ming`；`substr(8)` 从空格后面一路取到底，得到 `90`，转成 90；输出 `Li Ming 91`。\n\n这里用 `rfind` 而不是 `find`，就是在赌「名字里可能有空格，分数前面那个空格一定在最后」。想清楚了这一句，切分位置就不用再算下标了。顺带记一句：`substr` 只负责复制，原串一个字都没动。\n\n### 四、三个翻车现场\n\n**翻车一：用 `cin >> s` 读整行。** 它遇到空格就停，`Li Ming 90` 只读到 `Li`，剩下的还留在缓冲区，下一次读会读到 `Ming`，后面的输入全乱，而且每个变量都慢了一拍。\n\n**翻车二：把 substr 的第二个参数当结束下标。** `substr(2, 5)` 不是「从 2 到 5」，是「从 2 起取 5 个字符」，切出来的长度总是差一截。\n\n**翻车三：cin 和 getline 混用。** 先 `cin >> n`，回车还留在缓冲区，紧接着的 `getline` 立刻读到这个空行，拿到一个空串。中间补一句 `cin.ignore()`。\n\n### 五、速查卡\n\n- `getline(cin, s)` 读整行；`cin >> s` 遇空白停\n- `s.size()` / `s.length()` 都是长度\n- `s.substr(pos, len)` 从 pos 起取 len 个\n- `s.find(t)` 找不到返回 `string::npos`\n- `s += t` 拼接；`s[i]` 取单个字符\n- `to_string(x)` / `stoi(s)` 数字与串互转\n- `s.c_str()` 拿到 C 风格字符串，交给需要 `const char*` 的函数\n- `s.empty()` 判断空串",
+      "conceptMd": "**string**：`<string>` 中的可变长字符序列，自动管理内存，不需要手动处理结束符。\n\n- `size()` / `length()` 返回字符个数；`+`、`+=` 拼接；`s[i]` 下标访问（从 0 起）\n- `getline(cin, s)` 读入整行并保留空格；`cin >> s` 遇空白即停止\n- `substr(pos, len)` 从 pos 起取 len 个字符，len 越界时自动截到末尾\n- `find` / `rfind` 返回下标，未找到返回 `string::npos`\n- 转换：`to_string(x)`；`stoi` / `stoll` / `stod` 把字符串转为数字",
+      "codeSample": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string line = \"Li Ming 90\";\n\n    int p = line.rfind(\" \");                  // 从右往左找空格\n    string name = line.substr(0, p);          // 从 0 起取 p 个字符\n    int score = stoi(line.substr(p + 1));     // 剩下的部分转成整数\n\n    cout << \"姓名：\" << name << endl;\n    cout << \"分数：\" << score << \"，加一分是 \" << score + 1 << endl;\n    cout << \"姓名长度：\" << name.size() << endl;\n\n    if (line.find(\"Wang\") == string::npos)\n        cout << \"这一行里没有 Wang\" << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "用 cin >> s 读含空格的一整行，只拿到第一个词，剩余内容留在缓冲区继续被误读",
+        "把 substr(pos, len) 的第二个参数当成结束下标，切出的子串长度总是偏短",
+        "cin >> n 之后直接 getline，先读到残留的换行符，得到一个空串"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-stl-heap",
+        "drill-stl-map",
+        "drill-stl-pair",
+        "drill-stl-sort"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜读一整行（含空格）并输出它的长度**\n\n读入一行文字（中间可能有空格），输出这行内容和它的长度。\n\n**输入**：一行文字，长度不超过 1000 个字符，中间可能有空格。\n**输出**：一行，先是这行文字的原样内容，然后一个空格，再是它的字符个数。\n\n**样例输入**\n```text\nLi Ming\n```\n\n**样例输出**\n```text\nLi Ming 7\n```\n\n**问**：写出这个程序。",
+          "a": "要读整行含空格的内容，必须用 `getline(cin, line)`：`cin >> s` 遇到空格就停，只会给你第一段。`getline` 一直读到换行为止，空格全都留着；长度用 `line.size()`，它不算结尾那个换行。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string line;\n    getline(cin, line);               // 读到换行为止，空格保留\n    cout << line << \" \" << line.size() << endl;\n    return 0;\n}\n```\n\n坑：把 `getline` 换成 `cin >> line`，`Li Ming` 只会读到 `Li`，长度变成 2。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜空行和连续多个空格**\n\n下面程序读入一行文字，输出其中单词的个数；单词之间用空格分隔。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string line;\n    getline(cin, line);\n    int cnt = 0;\n    int i = 0;\n    while (i < (int)line.size()) {\n        while (i < (int)line.size() && line[i] == ' ') i++;\n        if (i < (int)line.size()) {\n            cnt++;\n            while (i < (int)line.size() && line[i] != ' ') i++;\n        }\n    }\n    cout << cnt << endl;\n    return 0;\n}\n```\n\n**输入**：一行文字。这道题有两组边界数据：第一组是一个空行；第二组是 `a  bb c`（a 和 bb 之间有两个空格）。\n**输出**：每组数据输出一行一个整数。\n\n**问**：这两组数据下程序分别会输出几？为什么只用 `line[i] != ' '` 来计数会多数出一个？",
+          "a": "连续空格和首尾空格是这道题的全部难点。做法是两步走：先把空格一路跳过，如果这时已经到行尾就结束；否则这就是一个单词的开头，计数加一，再把非空格一路走过。这样「两个空格之间」不会被当成一个空单词。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string line;\n    getline(cin, line);\n    int cnt = 0;\n    int i = 0;\n    while (i < (int)line.size()) {\n        while (i < (int)line.size() && line[i] == ' ') i++;   // 跳过空格\n        if (i < (int)line.size()) {\n            cnt++;\n            while (i < (int)line.size() && line[i] != ' ') i++;   // 走完这个词\n        }\n    }\n    cout << cnt << endl;\n    return 0;\n}\n```\n\n坑：只判 `line[i] != ' '` 就计数，连续两个空格会被算成两个空单词，`a  bb c` 会数出 4。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜读完数字再读一行，读到的却是空串**\n\n下面程序想先读一个数 n，再读一整行名字，把名字用方括号包起来输出，但输出里方括号是空的。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    string name;\n    getline(cin, name);\n    cout << \"[\" << name << \"]\" << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行一行文字。这道题喂的数据是：\n```text\n3\nhello world\n```\n**输出**：程序打印一行，形如 `[名字]`。\n\n**问**：指出程序里错在哪（缺了哪一步），说明原因，并把它改成能正确读到这一行文字的写法。",
+          "a": "`cin >> n` 只把 3 读走，后面那个回车还留在缓冲区里。紧接着的 `getline` 一看到回车就以为「这一行结束了」，于是拿到一个空串。修法是在 `cin >> n` 之后补一句 `cin.ignore()`，把那个回车吃掉，再 `getline`。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    int n;\n    cin >> n;\n    cin.ignore();                     // 吃掉 n 后面那个回车\n    string name;\n    getline(cin, name);\n    cout << \"[\" << name << \"]\" << endl;   // [hello world]\n    return 0;\n}\n```\n\n坑：`cin >>` 和 `getline` 混用几乎必然踩这个坑，只要前面用过 `>>`，`getline` 前就补 `cin.ignore()`。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜把 a+b 这样的算式算出来**\n\n读入一行形如 `a+b` 的算式，求出 a + b。\n\n**输入**：一行，形如 `a+b`，a 和 b 都是 0 到 10⁶ 之间的整数，a、b 和加号之间都没有空格。\n**输出**：一行一个整数，表示 a + b。\n\n**样例输入**\n```text\n12+34\n```\n\n**样例输出**\n```text\n46\n```\n\n**问**：写出这个程序。",
+          "a": "`find` 返回 `+` 第一次出现的下标，`substr(0, p)` 切出前半段，`substr(p + 1)` 一路取到末尾，两段分别用 `stoi` 转成整数再相加。切分、转数字都不用自己写循环，string 自带的工具箱里全有。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string line;\n    getline(cin, line);\n    int p = line.find('+');               // 第一个加号的位置\n    int a = stoi(line.substr(0, p));      // 从 0 起取 p 个字符\n    int b = stoi(line.substr(p + 1));     // 加号后面一路取到底\n    cout << a + b << endl;\n    return 0;\n}\n```\n\n坑：`substr(pos, len)` 的第二个参数是长度不是结束下标，`substr(2, 5)` 是从 2 起取 5 个字符。"
+        }
+      ],
+      "notes": [
+        "读整行含空格的内容用 `getline(cin, s)`，`cin >> s` 遇到空格就停。",
+        "前面用过 `cin >>` 再 `getline`，中间必须补一句 `cin.ignore()`。",
+        "`s.substr(pos, len)` 从 pos 起取 len 个字符，第二个参数是长度不是结束下标。",
+        "`s.substr(pos)` 只有一个参数时，一路取到末尾。",
+        "找子串用 `s.find(t)`，找不到返回 `string::npos`，判断时写 `== string::npos`。",
+        "要从右往左找用 `s.rfind(t)`，取「最后一个空格」就靠它。",
+        "数字变字符串用 `to_string(x)`，字符串变数字用 `stoi`；小数用 `stod`。",
+        "`s.size()` 和 `s.length()` 完全等价，长度不含结尾的 `\\0`。",
+        "`s[i]` 从 0 起，最后一个字符是 `s[s.size() - 1]`；空串上取这个是越界。",
+        "拼接用 `s += t`，`s = s + t` 也能用，但多拷贝一次。",
+        "判断空串用 `s.empty()`，别写 `s == \"\"`，前者更快也更清楚。",
+        "统计单词个数要「跳空格 → 计数 → 走完单词」两步一轮，否则连续空格会多数。",
+        "`line.size()` 是无符号数，和 `int i` 比较要写 `(int)line.size()`。",
+        "字符是数字编号，判字符用 `c == ' '`，判数字用 `c >= '0' && c <= '9'`。",
+        "要一位位处理，写 `for (int i = 0; i < (int)s.size(); i++)`，和数组一样。",
+        "自测拿空行、连续空格、首尾空格三种输入各跑一次，看词数对不对。"
+      ]
+    },
+    {
+      "slug": "stl-deque",
+      "orderIndex": 8,
+      "title": "deque：两头都能塞的羽毛球筒",
+      "hook": "队头也要进人的时候，vector 会让全队往后退；deque 只是往左边加挂一节。",
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": [],
+      "storyMd": "> **外号：双端队列 · 性格：两头都快、中间照样慢、没有「总容量」这个概念**\n\n羽毛球筒两头都有盖子。你从这头塞一个球进去，也能从那头塞——中间那几个球只是被挤了挤，谁都没挪窝。`deque`（念 \"dek\"，全名 double-ended queue）就是这个筒：前面插、后面插、前面拔、后面拔，一样快。\n\n## 先想一个 vector 做不到的场面\n\n食堂窗口排队。普通同学站队尾，VIP 直接站到窗口前。用 `vector` 的话，每来一个 VIP，`insert(v.begin(), name)` 都要把已有的几十个人整体往后挪一格；来 n 个人就是 n² 次搬运。\n\n`deque` 的做法是：往左加挂一节车厢，别人原地不动。\n\n## 三个关键词\n\n- **两头快**：`push_front` / `push_back` / `pop_front` / `pop_back` 都是 O(1)。\n- **分段存**：内存不是一整块，而是一节节车厢 + 一张「车厢目录表」。所以按下标取 `d[i]` 要先翻目录再进车厢，比 `vector` 多一步。\n- **中间照样慢**：`d.insert(d.begin() + 500, x)` 仍然要把后面的人挨个挪，O(n)。两头快 ≠ 到处快。\n\n## 它长这样\n\n```cpp\n#include <deque>\ndeque<int> d;          // 空筒\nd.push_back(3);        // 队尾塞 → 3\nd.push_front(1);       // 队头塞 → 1 3\nd.push_back(5);        // 1 3 5\ncout << d.front();     // 1\ncout << d.back();      // 5\nd.pop_front();         // 3 5\n```\n\n## 和 vector 比，差在哪\n\n| 事情 | vector | deque |\n|---|---|---|\n| 尾部塞 | 快（满了才搬一次家） | 快（满了往右加挂一节） |\n| 队头塞 | 慢，全体后移 | 快 |\n| 按下标取 | 一步 | 两步（先目录后车厢） |\n| 中间插 | O(n) | O(n) |\n| 预留容量 | `reserve` 可以 | **没有** `reserve` / `capacity` |\n\n最后一行是新手最常踩的：`deque` 是分段长的，它连「总共能装多少」都没有，写 `d.reserve(100)` 直接编译报错。",
+      "conceptMd": "**deque**：`<deque>` 里的双端队列，两头插入删除都是 O(1)。\n\n- `push_front(x)` / `push_back(x)`：队头 / 队尾插入，O(1)\n- `pop_front()` / `pop_back()`：队头 / 队尾删除，O(1)；**调用前必须判空**\n- `front()` / `back()`：读两头，不删除；空容器上调用是未定义行为\n- `d[i]`：随机访问，O(1) 但要「先翻目录再进车厢」，比 vector 多一步\n- `insert` / `erase` 中间位置：O(n)，和 vector 一样要挪\n- 没有 `capacity()` / `reserve()`：内存分段，没有「总容量」这个概念\n- 迭代器比 vector 复杂（记着「第几节车厢 + 车厢内第几格」），`push_front` 后旧迭代器可能失效",
+      "codeSample": "#include <iostream>\n#include <deque>\n#include <string>\nusing namespace std;\n\nint main() {\n    deque<string> line;                 // 一条两头都能进人的队\n\n    line.push_back(\"小王\");              // 普通同学：队尾\n    line.push_back(\"小李\");\n    line.push_front(\"校长\");              // VIP：直接站到窗口前\n\n    cout << \"队头是 \" << line.front() << endl;   // 校长\n    cout << \"队尾是 \" << line.back() << endl;    // 小李\n    cout << \"一共 \" << line.size() << \" 人\" << endl;\n\n    while (!line.empty()) {              // 从队头一个个打饭\n        cout << line.front() << \" \";\n        line.pop_front();\n    }\n    cout << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "写 d.reserve(100) 想预留空间：deque 没有 reserve / capacity，直接编译报错",
+        "以为两头快就等于到处快：d.insert(d.begin() + 500, x) 照样 O(n)，后面的人全要挪",
+        "空 deque 上调用 front() / back() / pop_front()：未定义行为，可能崩也可能给垃圾值",
+        "以为 d[i] 和 v[i] 一样快：它要先翻目录再进车厢，一百万次循环里差距就出来了"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜两头交替取数**\n\n读入 n 个整数放进 deque，然后先从队尾取一个、再从队头取一个，交替取出，直到取完。输出取出的顺序。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 1000）。第二行 n 个整数，用空格隔开。\n**输出**：一行 n 个整数，就是取出的顺序，数与数之间一个空格，行末没有多余空格。\n\n**样例输入**\n```text\n5\n1 2 3 4 5\n```\n\n**样例输出**\n```text\n5 1 4 2 3\n```\n\n**问**：写出这个程序。",
+          "a": "思路：两头交替，就老老实实交替调用 `back()` 和 `front()`，每取一个就把它从那一头弹掉；用 `turn` 记录这一轮该取哪头。\n\n```cpp\n#include <iostream>\n#include <deque>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    deque<int> d;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        d.push_back(x);\n    }\n\n    bool fromBack = true;                  // 先取队尾\n    for (int i = 0; i < n; i++) {\n        if (fromBack) {                    // 取队尾\n            cout << d.back();\n            d.pop_back();\n        } else {                           // 取队头\n            cout << d.front();\n            d.pop_front();\n        }\n        if (i + 1 < n) cout << \" \";        // 行末不留空格\n        fromBack = !fromBack;\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：取之前不用判空，但循环次数必须是「取之前」的 n——`d.size()` 会随着 pop 变小，拿它当循环条件会少取一半。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜空筒子还想拿最上面那个**\n\n下面这段程序没有任何输入，直接在一个空 deque 上取队头。\n\n```cpp\n#include <iostream>\n#include <deque>\nusing namespace std;\n\nint main() {\n    deque<int> d;\n    cout << d.front() << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：程序本意是输出队头那个数。\n\n**问**：这段程序运行会发生什么？为什么？应该怎么改？",
+          "a": "它不会输出 0，也不会乖乖报错——`front()` 只是把内部指针指向的那个位置读出来，空的时候那个位置根本没有元素，属于**未定义行为**：可能打印一个垃圾值，可能直接崩，也可能在你电脑上看着正常、换个环境就炸。\n\n正确写法是先问一句「有没有」：\n\n```cpp\nif (!d.empty()) cout << d.front() << endl;\nelse cout << \"空的\" << endl;\n```\n\n坑：`empty()` 是 O(1) 的一句判断，能挡掉这一类崩溃；`front()`、`back()`、`pop_front()`、`pop_back()` 四个都要先判空。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜给 deque 预留容量**\n\n同学想让 deque 提前开好空间，写了下面这段：\n\n```cpp\n#include <iostream>\n#include <deque>\nusing namespace std;\n\nint main() {\n    deque<int> d;\n    d.reserve(100);          // 想预留 100 个位置\n    d.push_back(1);\n    cout << d.size() << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：程序本意是输出 deque 里元素的个数。\n\n**问**：这段代码能编译吗？问题出在哪一行？应该怎么改？",
+          "a": "编译不过。`deque` 是**分段**长的（一节节车厢），它没有「总共能装多少」这个概念，所以既没有 `capacity()`，也没有 `reserve()`——这两样是 `vector` 才有的。\n\n改法：直接删掉 `d.reserve(100);` 这一行。deque 自己会按需加挂车厢，不需要你提前预订。\n\n```cpp\ndeque<int> d;\n// d.reserve(100);   ← 删掉这一行\nd.push_back(1);\ncout << d.size() << endl;   // 1\n```\n\n坑：把 vector 的习惯照搬到 deque 上，最容易犯的就是 `reserve` 和 `capacity`；判空、取大小（`empty` / `size`）这两样才是两者都有的。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜窗口里的最大值**\n\n给 n 个整数和一个窗口大小 k。一个宽度为 k 的框从左往右滑过这排数，每滑一格输出框里最大的那个数。\n\n**输入**：第一行两个整数 n、k（1 ≤ k ≤ n ≤ 10⁵）。第二行 n 个整数，每个都在 -10⁹ 到 10⁹ 之间。\n**输出**：一行 n-k+1 个整数，依次是每个窗口的最大值，空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n6 3\n3 1 4 1 5 2\n```\n\n**样例输出**\n```text\n4 4 5 5\n```\n\n**问**：写出这个程序（每个窗口都扫一遍会超时）。",
+          "a": "思路：维护一个「下标队列」，让队列里对应的值从队头到队尾**递减**。新数进来前，把队尾比它小的全弹掉——又小又老，永远没机会当最大值了；队头滑出窗口就弹掉。这样每个下标最多进出各一次，总共 O(n)。\n\n```cpp\n#include <iostream>\n#include <deque>\nusing namespace std;\n\nconst int MAXN = 100005;\nint a[MAXN];\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    deque<int> q;                          // 存下标，对应的值从大到小\n    for (int i = 1; i <= n; i++) {\n        while (!q.empty() && a[q.back()] <= a[i]) q.pop_back();\n        q.push_back(i);\n        if (q.front() <= i - k) q.pop_front();   // 队头已经滑出窗口\n        if (i >= k) {\n            cout << a[q.front()];\n            if (i < n) cout << \" \";\n        }\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：队列里存的是**下标**不是数值——存数值就判断不出队头有没有滑出窗口。"
+        }
+      ],
+      "notes": [
+        "要在队头插人，就用 `deque` 的 `push_front`，别用 `vector` 的 `insert(begin())`。",
+        "两头取数：队头 `front()` + `pop_front()`，队尾 `back()` + `pop_back()`。",
+        "取之前先 `if (!d.empty())`，空容器上取队头是未定义行为。",
+        "`deque` 没有 `reserve()` 和 `capacity()`，写了编译不过。",
+        "`d[i]` 能用，但比 `vector` 多一步（先目录后车厢），能顺着走就别死磕下标。",
+        "在中间插人仍然是 O(n)，两头快不代表到处快。",
+        "循环次数要在 pop 之前定好，别拿随时变小的 `size()` 当条件。",
+        "输出一串数时用「不是最后一个才打空格」的写法，行末不留空格。",
+        "滑动窗口最值用单调队列：新数进来前，把队尾比它小的全弹掉。",
+        "单调队列里存**下标**，才能判断队头是否滑出窗口。",
+        "队列为空时 `q.front()` 不能调用，弹之前先判空。",
+        "`deque` 也有 `clear()`，但循环 pop 更适合边取边处理。",
+        "既有队头插入又有队尾插入，就选 `deque`；只在尾巴加，`vector` 更省。",
+        "按位置随机访问多、又要两头插，才值得用 `deque`；只按下标读，`vector` 更快。",
+        "`deque` 的迭代器在 `push_front` 后可能失效，别长期保存。",
+        "写模拟题时，队列里存「名字」还是「下标」，取决于后面要不要按位置找人。"
+      ]
+    },
+    {
+      "slug": "stl-unordered-map",
+      "orderIndex": 9,
+      "title": "unordered_map：算一下就知道在哪",
+      "hook": "map 是翻花名册（比大小），unordered_map 是快递柜（算柜号）——十七步和一步的差别。",
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": [],
+      "storyMd": "> **外号：哈希表 · 性格：一步定位、不排队、翻脸不认顺序**\n\n小区门口那排快递柜你一定见过。快递员把包裹塞进某个格子，你收到一串取件码；到楼下，你不用从 01 号一路翻到 100 号，看一眼码，直接冲到 07 号柜。\n\n`unordered_map` 就是这排柜子：你给它一个 **key**（比如「张三」），它算一下，直接告诉你东西在哪个格子。\n\n## 和 map 的差别，一句话\n\n`map` 是**翻**花名册：按学号排好，找人就翻中间问「大了还是小了」，十万人最多问 17 次。\n`unordered_map` 是**算**柜号：不排队，算一次走一步。\n\n十七步和一步的差别，就是「树」和「桶」的差别。\n\n## 代价是什么\n\n**它没有顺序。** 你让它按 key 从小到大报一遍，它做不到——只能一格一格开柜门，报出来的顺序看着像随机数。想排序？把东西全掏进 `vector`，交给 `sort`。\n\n| 事情 | map | unordered_map |\n|---|---|---|\n| 查一个 key | O(log n)，十万条约 17 次 | 平均 O(1)，约 1 次 |\n| 顺序 | 永远按 key 升序 | 没有顺序，看桶号 |\n| 范围查询 | `lower_bound` 好用 | 用不了，只能一个个翻 |\n\n## ⚠️ 最危险的一行：`um[key]`\n\n```cpp\nunordered_map<string, int> um;\nif (um[\"小明\"] == 0) {        // 小明不在，也会当场给他造一个 0\n    cout << \"没来过\";\n}\n```\n\n这一下不只是「读」：key 不存在时它**新建**一个，值默认 0，`size` 悄悄加一。判断「在不在」请用 `count` 或 `find`：\n\n```cpp\nif (um.count(\"小明\")) { /* 真的来过 */ }\n```\n\n## 它怎么做到一步到位\n\n1. key 丢进哈希函数，得到一个整数；\n2. 整数对桶数取余，余数是几就进几号桶；\n3. 桶里若挂了不止一个，再挨个比对 key。\n\n所以「一步到位」严格说是「**一步到桶**」：桶里只挂一个人，才是一步；两个 key 撞进同一个桶，就得顺着链子找。桶太满（负载因子到 0.7）它会翻倍重排，叫 rehash——**所有迭代器当场作废**。",
+      "conceptMd": "**unordered_map**：`<unordered_map>` 里的哈希表，存 key → value，平均 O(1) 查找，**完全无序**。\n\n- `um[key] = v`：没有就新建、有就覆盖；**读 `um[key]` 也会新建**，这是最常见的坑\n- `um.count(key)`：返回 0 或 1，判断「在不在」最省事\n- `um.find(key)`：返回迭代器，找不到返回 `end()`\n- `for (auto &p : um)`：遍历顺序按桶号来，不保证任何顺序\n- `um.erase(key)`：删除一个 key\n- `um.reserve(n)`：预留桶数，减少 rehash（遍历中插入前尤其该做）\n- rehash 之后所有迭代器失效；key 必须是可哈希的（int、string 等）",
+      "codeSample": "#include <iostream>\n#include <unordered_map>\n#include <string>\nusing namespace std;\n\nint main() {\n    unordered_map<string, int> bag;       // 名字 → 几颗糖\n\n    bag[\"小明\"] += 3;                      // 没有就新建，值为 0，再加 3\n    bag[\"小红\"] += 5;\n    bag[\"小明\"] += 2;                      // 同一个 key，累加到 5\n\n    cout << \"小明有 \" << bag[\"小明\"] << \" 颗\" << endl;\n    cout << \"一共有 \" << bag.size() << \" 个人\" << endl;\n\n    // 判断「在不在」用 count，别用 bag[name]（会凭空造一个）\n    cout << \"小刚在不在：\" << (bag.count(\"小刚\") ? \"在\" : \"不在\") << endl;\n\n    for (auto &p : bag) {                  // 顺序不保证，别指望它排队\n        cout << p.first << \" = \" << p.second << endl;\n    }\n    return 0;\n}",
+      "pitfalls": [
+        "用 um[key] 判断存在：key 不在时会新建一个值为 0 的项，size 悄悄加一",
+        "指望它按 key 顺序遍历：顺序由桶号和插入历史决定，换编译器还会变",
+        "rehash 之后还握着旧迭代器：桶一翻倍，所有元素搬家，旧迭代器全部作废",
+        "把值可能是 0 的计数用 [] 读出来判空：分不清「不存在」和「存在但为 0」"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜两数之和**\n\n在 n 个整数里找两个**不同位置**的数，使它们的和等于 t，输出这两个下标（小的在前）。保证有解。\n\n**输入**：第一行两个整数 n、t（2 ≤ n ≤ 10⁵，-10⁹ ≤ t ≤ 10⁹）。第二行 n 个整数，每个在 -10⁹ 到 10⁹ 之间。\n**输出**：一行两个整数 i、j（i < j），表示 a[i] + a[j] = t，中间一个空格。\n\n**样例输入**\n```text\n5 9\n2 11 7 15 4\n```\n\n**样例输出**\n```text\n0 2\n```\n\n**问**：写出这个程序（两层循环会超时）。",
+          "a": "思路：站在第 i 个数前，问自己「我缺一个 t - a[i] 的搭档」。走过一个数就把它记进柜子（数 → 下标），要用时算一下取出来。只记**前面**走过的数，既不会用同一个数两次，也保证下标小的先出现。\n\n```cpp\n#include <iostream>\n#include <unordered_map>\nusing namespace std;\n\nint main() {\n    int n;\n    long long t;\n    cin >> n >> t;\n\n    unordered_map<long long, int> pos;     // 数 → 下标\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        long long need = t - x;            // 我缺的那个搭档\n        if (pos.count(need)) {             // 判断在不在，用 count\n            cout << pos[need] << \" \" << i << endl;\n            return 0;\n        }\n        pos[x] = i;                        // 把自己记进柜子\n    }\n    return 0;\n}\n```\n\n坑：这里值就是下标，用 `pos[need]` 读是安全的——但前提是先 `count` 过；直接读会凭空建项。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜读一下也会多一个人**\n\n下面这段程序没有任何输入，注意最后一行做了什么。\n\n```cpp\n#include <iostream>\n#include <unordered_map>\n#include <string>\nusing namespace std;\n\nint main() {\n    unordered_map<string, int> um;\n    um[\"a\"] = 1;\n    um[\"a\"] = 2;              // 同一个 key 再插一次\n    um[\"b\"] = 3;\n    um[\"c\"];                  // 只是「读一下」\n    cout << um.size() << \" \" << um[\"a\"] << \" \" << um[\"c\"] << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：一行，三个用空格隔开的整数。\n\n**问**：输出是什么？为什么 `um[\"c\"];` 这一行会改变结果？",
+          "a": "输出是 `3 2 0`。\n\n- `um[\"a\"] = 1` 再 `um[\"a\"] = 2`：同一个 key 只占一格，值被覆盖成 2；\n- 此时有 a、b 两格；\n- `um[\"c\"];` 看着像「读」，但 `operator[]` 的语义是「**没有就建一个**」，于是 c 被建出来，值默认 0，size 变成 3；\n- 最后一行读 `um[\"c\"]` 拿到 0。\n\n坑：判断「在不在」永远用 `count` 或 `find`；只要写了 `um[key]`，就要做好「它可能凭空多一项」的准备。\n\n```cpp\nif (um.count(\"c\")) {          // 只查，不建\n    cout << um[\"c\"] << endl;  // 确认存在后再读才安全\n}\n```"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜用 [] 判断名字来没来过**\n\n同学要统计谁来过，写了这样一段：\n\n```cpp\n#include <iostream>\n#include <unordered_map>\n#include <string>\nusing namespace std;\n\nint main() {\n    unordered_map<string, int> seen;\n    string name = \"小明\";\n\n    if (seen[name] == 0) {          // 想判断「没来过」\n        cout << name << \" 没来过\" << endl;\n    }\n    cout << \"记录数：\" << seen.size() << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：程序本意是先报「没来过」，再报记录数。\n\n**问**：这段代码的输出是什么？它在逻辑上错在哪？应该怎么写？",
+          "a": "输出是：\n\n```text\n小明 没来过\n记录数：1\n```\n\n明明没来过，记录数却是 1——因为 `seen[name]` 在 key 不存在时会**新建**一项，值默认 0，于是判断成立、size 也加了 1。这就是拿 `[]` 当「查询」用。\n\n正确写法：\n\n```cpp\nif (seen.count(name) == 0) {     // 或在 seen.find(name) == seen.end()\n    cout << name << \" 没来过\" << endl;\n}\n```\n\n坑：就算值不可能是 0，`[]` 也不是查询——它是「读写一体」；只有 `count` / `find` 才是只读。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜谁出现得最多**\n\n读入 n 个整数，输出出现最多的次数，以及所有达到这个次数的数（从小到大，并列的全要）。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数，每个在 -10⁹ 到 10⁹ 之间。\n**输出**：第一行一个整数，表示最多的出现次数；第二行若干整数，是所有达到这个次数的数，从小到大，空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n5\n4 7 4 7 2\n```\n\n**样例输出**\n```text\n2\n4 7\n```\n\n**问**：写出这个程序。",
+          "a": "思路：柜子只管记账（数 → 次数），顺便记下最高纪录；挑人时再遍历柜子，把次数等于纪录的 key 抓进 `vector`，最后 `sort` 一下——柜子自己不会排队，排队交给 `vector`。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <unordered_map>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n\n    unordered_map<long long, int> cnt;\n    int best = 0;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        int c = ++cnt[x];                  // 记账：这一下是安全的，本来就要建\n        if (c > best) best = c;\n    }\n\n    vector<long long> win;\n    for (auto &p : cnt) {\n        if (p.second == best) win.push_back(p.first);\n    }\n    sort(win.begin(), win.end());          // 无序的柜子，排一下才好交卷\n\n    cout << best << endl;\n    for (size_t i = 0; i < win.size(); i++) {\n        if (i) cout << \" \";\n        cout << win[i];\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：并列的赢家可能不止一个；输出顺序要靠 `sort`，不是靠柜子。"
+        }
+      ],
+      "notes": [
+        "只关心「key 对应什么」、不关心顺序，就用 `unordered_map`。",
+        "要按 key 从小到大遍历，用 `map`，不是这个。",
+        "判断在不在用 `count(key)`，别用 `um[key]`。",
+        "`um[key]` 在 key 不存在时会新建一项，值默认 0，`size` 会加一。",
+        "计数场景 `++cnt[x]` 是安全的，因为本来就要建。",
+        "要顺序就倒进 `vector` 再 `sort`，别指望它自己排队。",
+        "遍历时 `p.first` 是 key，`p.second` 是值。",
+        "rehash 会让所有迭代器失效，遍历中别插元素。",
+        "预计元素多，先 `reserve` 一下，减少 rehash。",
+        "「我缺什么」型问题：先算 `t - x`，再去柜子里查。",
+        "只把走过的数记进柜子，天然避免同一个数用两次。",
+        "key 可以是 string，`um[name]` 一样能用。",
+        "值可能很大用 `long long`，别用 int 装 10⁹ 以上的累加。",
+        "并列结果要全部输出，挑人时用 `==best`，不是 `>best`。",
+        "无序容器遍历顺序不是随机的，但也不是你能依赖的——每次跑都可能不同。",
+        "想边遍历边删，用 `it = um.erase(it)`，别删完还 `++it`。"
+      ]
+    },
+    {
+      "slug": "stl-unordered-set",
+      "orderIndex": 10,
+      "title": "unordered_set：只记「来过没有」",
+      "hook": "它不排顺序、不存值、不让你改元素，只回答一个问题：在不在。",
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [],
+      "storyMd": "> **外号：哈希集合 · 性格：查得飞快、完全不排队、元素不许改**\n\n运动会那天，门口摆一张签到表。你走过去报个名字，志愿者查一下，盖一个红章——「已签到」。他不管你排第几，也不管你是第几个来的，只关心一件事：**你来过没有**。\n\n`unordered_set` 就是这张表：只存「谁来过」，不存别的，也不排队。\n\n## 和 set、和 unordered_map 的关系\n\n- `set`：自动去重，**还替你排好队**（按大小）。\n- `unordered_set`：自动去重，**但不排队**——插入时不用找位置，算个桶号扔进去就行。\n- `unordered_map`：存 key → value 两样；`unordered_set` 只存 key 一样，所以更瘦。\n\n## 一句话记住它\n\n它只回答一个问题：**在不在**。查得飞快（平均 O(1)），代价是「乱」——遍历顺序没承诺。\n\n```cpp\n#include <unordered_set>\nunordered_set<int> seen;\nseen.insert(7);\nseen.insert(7);          // 插十次 size 还是 1\ncout << seen.count(7);   // 1\ncout << seen.count(9);   // 0\n```\n\n## 什么时候用它\n\n- 查重：这堆数里有没有重复？\n- 判在不在：这个词出现过没有？\n- 统计有几种：`size()` 就是答案。\n- 求交集：两边都有的元素。\n\n**只要题干里出现「按顺序」「第几个」「比它小的最大那个」，就不该用它**——那是 `set` 的活。\n\n## 两个硬限制\n\n1. **元素不能改**。`*it = 5` 编译不过：它在表里的位置是按值算出来的，改了值就再也找不到它。要改只能 `erase` 掉再 `insert` 新的。\n2. **遍历顺序不可依赖**。今天跑出来是 A B C，明天加两个元素就变了，这不是 bug。",
+      "conceptMd": "**unordered_set**：`<unordered_set>` 里的哈希集合，元素不重复、平均 O(1) 查找、**完全无序**。\n\n- `insert(x)`：插入，重复元素插不进去（size 不变），平均 O(1)\n- `count(x)`：返回 0 或 1，判断「在不在」\n- `find(x)`：返回迭代器，找不到返回 `end()`\n- `erase(x)`：按值删除；`erase(it)` 按迭代器删除，返回下一个迭代器\n- `size()`：不同元素的个数（天然去重）\n- 元素是 const 的，不能 `*it = ...`\n- 遍历顺序不保证；要顺序必须倒进 `vector` 再 `sort`",
+      "codeSample": "#include <iostream>\n#include <unordered_set>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    int a[] = {5, 3, 5, 8, 3, 1};\n\n    unordered_set<int> s;\n    for (int x : a) s.insert(x);           // 重复的插不进去\n\n    cout << \"不同的一共 \" << s.size() << \" 个\" << endl;   // 4\n    cout << \"8 在不在：\" << (s.count(8) ? \"在\" : \"不在\") << endl;\n\n    vector<int> v(s.begin(), s.end());     // 要顺序，先倒进 vector\n    sort(v.begin(), v.end());\n    for (int x : v) cout << x << \" \";\n    cout << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "想按顺序遍历：顺序由桶号决定，加了元素就变，要顺序必须倒进 vector 再 sort",
+        "用 *it = 5 改元素：元素是 const 的，编译不通过；只能 erase 再 insert",
+        "拿 size() 当「插入次数」：重复元素插不进去，size 只数不同元素",
+        "边遍历边 insert 触发 rehash：迭代器全部失效，遍历会崩"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜数一数有几种**\n\n读入 n 个整数，输出其中**不同数字**的个数。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数，每个在 -10⁹ 到 10⁹ 之间。\n**输出**：一行一个整数，表示不同数字的个数。\n\n**样例输入**\n```text\n6\n1 2 2 3 3 3\n```\n\n**样例输出**\n```text\n3\n```\n\n**问**：写出这个程序。",
+          "a": "思路：往集合里塞，重复的自然进不去，最后 `size()` 就是不同数字的个数。一趟读完就出结果，不用两两比较。\n\n```cpp\n#include <iostream>\n#include <unordered_set>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n\n    unordered_set<long long> s;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        s.insert(x);                 // 重复的插不进去\n    }\n\n    cout << s.size() << endl;\n    return 0;\n}\n```\n\n坑：`size()` 是无符号数，直接输出没问题；但要拿它参与减法（比如 `n - s.size()`），先转成 `int`。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜同一个名字签三次**\n\n下面这段程序没有输入，注意它插了几次、插了几个不同的值。\n\n```cpp\n#include <iostream>\n#include <unordered_set>\nusing namespace std;\n\nint main() {\n    unordered_set<int> s;\n    for (int i = 0; i < 3; i++) {\n        s.insert(7);\n    }\n    s.insert(9);\n    cout << s.size() << \" \" << s.count(7) << \" \" << s.count(8) << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：一行，三个用空格隔开的整数。\n\n**问**：输出是什么？为什么插了三次 7，size 却不是 3？",
+          "a": "输出是 `2 1 0`。\n\n集合的规则是「同一个值只留一份」：三次 `insert(7)` 只有第一次真正插进去，后两次什么也没发生；再加上 9，一共两个不同元素，所以 `size()` 是 2。`count(7)` 是 1（在），`count(8)` 是 0（不在）。\n\n坑：`size()` 数的是**不同元素**，不是插入次数；想统计「插了多少次」得自己开个计数器。\n\n```cpp\nint times = 0;                       // 插入次数\nfor (int i = 0; i < 3; i++) {\n    s.insert(7);\n    times++;\n}\ncout << times << \" \" << s.size();    // 3 1\n```"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜指望它按顺序排队**\n\n同学想按从小到大输出，写了这样一段：\n\n```cpp\n#include <iostream>\n#include <unordered_set>\nusing namespace std;\n\nint main() {\n    unordered_set<int> s;\n    s.insert(3);\n    s.insert(1);\n    s.insert(2);\n\n    for (int x : s) cout << x << \" \";\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：程序本意是按 1 2 3 的顺序输出。\n\n**问**：这段代码的输出一定是 1 2 3 吗？为什么？要保证顺序应该怎么写？",
+          "a": "不一定。`unordered_set` 按哈希桶存放，遍历顺序由桶号和插入历史决定，和数值大小无关——这台机器上可能凑巧是 1 2 3，换个环境、多加两个元素就变了。**顺序从来没有承诺**。\n\n要保证从小到大：\n\n```cpp\nvector<int> v(s.begin(), s.end());\nsort(v.begin(), v.end());\nfor (int x : v) cout << x << \" \";\n```\n\n或者一开始就用 `set`（它自动按大小排）。\n\n坑：题干里出现「按顺序输出」，就不该选 `unordered_set`；它只答应你「查得快」。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜是不是全都不一样**\n\n读入 n 个数，判断它们是不是两两不同：是输出 `yes`，否则输出 `no`。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数。\n**输出**：一行，`yes` 或 `no`。\n\n**样例输入**\n```text\n4\n1 2 3 4\n```\n\n**样例输出**\n```text\nyes\n```\n\n**问**：写出这个程序。",
+          "a": "思路：往集合里塞，塞完看 `size()` 还等不等于 n——少了就说明有重复。\n\n```cpp\n#include <iostream>\n#include <unordered_set>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n\n    unordered_set<long long> s;\n    bool dup = false;\n    for (int i = 0; i < n; i++) {\n        long long x;\n        cin >> x;\n        if (!s.insert(x).second) dup = true;   // 插不进去 = 之前就有\n    }\n\n    cout << (dup ? \"no\" : \"yes\") << endl;\n    return 0;\n}\n```\n\n坑：也可以在最后比较 `s.size() == (size_t)n`；两种都行，但边读边判能早点知道答案，不必等读完。"
+        }
+      ],
+      "notes": [
+        "只关心「在不在」，用 `unordered_set`；要顺序，用 `set`。",
+        "插入用 `insert`，重复的插不进去，`size` 不变。",
+        "判断在不在用 `count(x)`，返回 0 或 1。",
+        "`size()` 数的是不同元素，不是插入次数。",
+        "元素是 const 的，`*it = x` 编译不过。",
+        "要改元素只能 `erase` 旧的再 `insert` 新的。",
+        "要按顺序输出，先倒进 `vector` 再 `sort`。",
+        "遍历顺序不可依赖，别拿它写逻辑。",
+        "`s.insert(x).second` 是 bool：true 表示真的插进去了。",
+        "判两两不同：看 `size()` 是否等于 n，或边插边看 `.second`。",
+        "边遍历边插会触发 rehash，迭代器失效，别这么干。",
+        "求交集：把一个集合的元素逐个到另一个里 `count`。",
+        "去重后还要保留原顺序：用 `vector` + `unordered_set` 配合。",
+        "元素类型要可哈希，int、long long、string 都可以。",
+        "值域很大（10⁹）也能用，哈希表不要求连续。",
+        "`erase(it)` 返回下一个迭代器，循环里用它接住。"
+      ]
+    },
+    {
+      "slug": "stl-stack",
+      "orderIndex": 11,
+      "title": "stack：一摞盘子，只能动最上面",
+      "hook": "最后进来的，第一个出去——括号匹配、撤销键、浏览器后退，背后都是这一摞盘子。",
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": [],
+      "storyMd": "> **外号：栈 · 性格：只认最新那一个、不许遍历、三步都 O(1)**\n\nstack 就是食堂那摞盘子。你只能从最上面拿，也只能往最上面放。想拿最底下那个？可以，先把上面二十个全搬走。\n\n它管一件特别朴素的事：**最后发生的事，最先被处理**。你按 Ctrl+Z，撤销的永远是你刚打完的那一笔；浏览器点后退，回的是你上一个页面；函数 a 调用 b、b 调用 c，c 算完才轮到 b——这三处背后站着的都是同一摞盘子。\n\n## 一句话记住它\n\n最后进来的，第一个出去。四个字母：**LIFO**（Last In, First Out）。\n\n```cpp\n#include <stack>\nstack<int> s;\ns.push(1);        // 盘子 1 放上去\ns.push(2);        // 盘子 2 压在 1 上面\ncout << s.top();  // 2 —— 只看得见最上面那个\ns.pop();          // 把 2 拿走\ncout << s.top();  // 1\n```\n\n## 它小得有点过分\n\n- **只能碰栈顶**：`push` / `pop` / `top`，三个动作全在顶上，都是 O(1)。\n- **不许遍历**：`for (auto x : s)` 编译不过，它连 `begin()` 都没有。\n- **没有下标**：`s[0]` 不存在。\n- **可以存重复值**：压两个 7 进去它就存两个。\n\n接口窄不是缺点，是替你挡掉一半错误：既然只能动顶上，就不会有「从中间抽一个」这种乱子。\n\n## 为什么它值一章\n\n因为有一类问题天生就是「后来的先处理」：\n\n- 括号匹配：最后打开的那个括号，必须最先闭上。\n- 撤销：最后一步操作，最先被撤销。\n- 进制转换：除基取余，余数是从低位到高位出来的，倒着输出正好用栈。\n\n## 空栈是所有事故的源头\n\n`top()` 和 `pop()` 在空栈上**不是返回 0，是未定义行为**。规矩只有一句：\n\n```cpp\nif (!s.empty()) {\n    cout << s.top();\n    s.pop();\n}\n```\n\n## 和 queue 的分工\n\n- 排队打饭：先来先走 → `queue`\n- 一摞盘子：后来先走 → `stack`\n- 两头都能进出 → `deque`\n\n选之前只问一句：**谁先出去？**",
+      "conceptMd": "**stack**：`<stack>` 里的后进先出容器（LIFO），只允许操作栈顶。\n\n- `push(x)`：压栈，O(1)\n- `pop()`：弹出栈顶，O(1)；**空栈调用是未定义行为**\n- `top()`：读栈顶但不弹出；空栈调用同样未定义\n- `size()`：元素个数，**无符号**，空栈时 `size() - 1` 会变成极大正数\n- `empty()`：判空，动栈顶之前必须先问\n- 没有 `begin()` / `end()`：不能遍历，也不能下标访问\n- 底层默认用 `deque` 实现，但对外只暴露栈顶这一条缝",
+      "codeSample": "#include <iostream>\n#include <stack>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s = \"(())()\";\n    stack<char> st;\n    bool ok = true;\n\n    for (char c : s) {\n        if (c == '(') {\n            st.push(c);                 // 左括号：记下来\n        } else {\n            if (st.empty()) {           // 右括号来了，却没有对应的左括号\n                ok = false;\n                break;\n            }\n            st.pop();                   // 配对成功，把左括号消掉\n        }\n    }\n    if (!st.empty()) ok = false;        // 还有没闭上的左括号\n\n    cout << (ok ? \"合法\" : \"不合法\") << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "空栈直接 top() / pop()：不是返回 0，是未定义行为，可能崩也可能给垃圾值",
+        "想 for (auto x : s) 遍历：stack 没有 begin/end，编译不过",
+        "用 while (s.size() - 1 >= 0) 当循环条件：size() 是无符号数，空栈时减一变成极大正数，死循环",
+        "括号匹配结束时忘了检查栈是否清空：(() 会被误判成合法"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜括号配不配**\n\n给一串只含 `(` 和 `)` 的字符串，判断括号是否合法：每个左括号都要有一个更晚出现的右括号跟它配对，且不能有落单的右括号。\n\n**输入**：一行字符串，长度不超过 10000，只包含 `(` 和 `)`。\n**输出**：合法输出 `yes`，否则输出 `no`，占一行。\n\n**样例输入**\n```text\n(()())\n```\n\n**样例输出**\n```text\nyes\n```\n\n**问**：用栈写出这个程序。",
+          "a": "思路：左括号压栈；右括号来了就必须从栈里消掉一个左括号——栈空说明这个右括号落单，直接判不合法。全部扫完后栈必须是空的，否则还有左括号没闭上。\n\n```cpp\n#include <iostream>\n#include <stack>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n\n    stack<char> st;\n    bool ok = true;\n    for (char c : s) {\n        if (c == '(') {\n            st.push(c);\n        } else {\n            if (st.empty()) {              // 右括号没有对应的左括号\n                ok = false;\n                break;\n            }\n            st.pop();\n        }\n    }\n    if (!st.empty()) ok = false;           // 还有左括号没闭上\n\n    cout << (ok ? \"yes\" : \"no\") << endl;\n    return 0;\n}\n```\n\n坑：最后那句 `if (!st.empty())` 不能省——`(()` 扫完栈里还剩一个左括号，但它中途一次都没出错。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜空盘子堆上拿盘子**\n\n下面这段程序没有任何输入，直接在一个空栈上读栈顶。\n\n```cpp\n#include <iostream>\n#include <stack>\nusing namespace std;\n\nint main() {\n    stack<int> s;\n    cout << s.top() << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：程序本意是输出栈顶那个数。\n\n**问**：这段程序运行会发生什么？为什么？应该怎么改？",
+          "a": "不会输出 0，也不会乖乖报错。空栈的 `top()` 是**未定义行为**：它只是去读「栈顶指针」指向的位置，而那个位置什么都没有——可能打印垃圾值，可能直接崩，也可能在你机器上凑巧没事。\n\n正确写法：\n\n```cpp\nif (!s.empty()) cout << s.top() << endl;\nelse cout << \"空栈\" << endl;\n```\n\n坑：`top()` 和 `pop()` 是这类事故的双胞胎，两个都要先判空；`size() == 0` 也能判，但 `empty()` 语义更清楚。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜用 size() - 1 当循环条件**\n\n同学想「只要栈里还有东西就一直弹」，写成了这样：\n\n```cpp\n#include <iostream>\n#include <stack>\nusing namespace std;\n\nint main() {\n    stack<int> s;\n    s.push(1);\n    s.push(2);\n\n    while (s.size() - 1 >= 0) {\n        cout << s.top() << \" \";\n        s.pop();\n    }\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：程序本意是把栈里的数从顶到底打印出来。\n\n**问**：这段代码有什么问题？为什么？应该怎么写？",
+          "a": "问题在循环条件。`size()` 返回的是**无符号整数**：栈空时 `size()` 是 0，`0 - 1` 不会变成 -1，而是回绕成一个极大正数（18446744073709551615）。于是 `>= 0` 永远成立，循环停不下来；而且栈空之后还在 `pop()`，又踩进未定义行为。\n\n正确写法：\n\n```cpp\nwhile (!s.empty()) {\n    cout << s.top() << \" \";\n    s.pop();\n}\n```\n\n坑：所有「无符号数减一」的判断都危险；判断容器空不空，永远优先用 `empty()`。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜十进制转二进制**\n\n给一个正整数 n，把它转成二进制输出（不允许用 `bitset`，也不允许先存进数组再倒着打）。\n\n**输入**：一行一个整数 n（1 ≤ n ≤ 10⁹）。\n**输出**：一行，n 的二进制表示，没有前导零。\n\n**样例输入**\n```text\n10\n```\n\n**样例输出**\n```text\n1010\n```\n\n**问**：用栈写出这个程序。",
+          "a": "思路：除 2 取余，余数是从**低位到高位**出来的，正好压进栈里；全部除完后一个个弹出来，就是高位到低位。\n\n```cpp\n#include <iostream>\n#include <stack>\nusing namespace std;\n\nint main() {\n    long long n;\n    cin >> n;\n\n    stack<int> bits;\n    while (n > 0) {\n        bits.push((int)(n % 2));      // 余数入栈（低位先来）\n        n /= 2;\n    }\n\n    while (!bits.empty()) {           // 弹出来就是高位到低位\n        cout << bits.top();\n        bits.pop();\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：n 要用 `long long`（10⁹ 还行，但同类题经常给到 10¹⁸）；另外 n 为 0 时循环一次都不进，输出空行——本题保证 n ≥ 1。"
+        }
+      ],
+      "notes": [
+        "要「后来的先处理」，就用 `stack`；要「先来先走」，用 `queue`。",
+        "`push` 压栈、`top()` 看顶（不弹）、`pop()` 弹栈，三个动作都在顶上。",
+        "动栈顶之前先 `if (!s.empty())`，空栈 `top()` 是未定义行为。",
+        "`stack` 不能遍历，`for (auto x : s)` 编译不过。",
+        "`stack` 没有下标，`s[0]` 不存在。",
+        "判断空用 `empty()`，别写 `size() == 0`，更别写 `size() - 1 >= 0`。",
+        "`size()` 是无符号数，减一会回绕成极大值，循环容易跑飞。",
+        "括号匹配：左括号压栈，右括号弹栈，栈空说明落单。",
+        "括号匹配扫完必须检查栈空，否则 `(()` 会漏判。",
+        "进制转换：除基取余，余数入栈，弹出来就是高位到低位。",
+        "栈里可以存重复值，压两个 7 就存两个。",
+        "要边压边记录「历史最大层数」，就在每次 push 后拿 `size()` 更新。",
+        "两个栈可以拼一个队列：一个负责进，一个负责出，出栈空了再整批倒过去。",
+        "递归的本质就是栈；递归太深会爆栈，能改成手动栈就别硬递归。",
+        "`stack` 默认底层是 `deque`，但它只暴露栈顶，不要指望按下标访问。",
+        "输出一串数时，用「不是最后一个才打空格」避免行末多空格。"
+      ]
+    },
+    {
+      "slug": "stl-list",
+      "orderIndex": 12,
+      "title": "list：手拉手的一队人，插队只松两只手",
+      "hook": "插入删除只改几根手指，一秒搞定；可要走到那个位置，只能一个个数过去。",
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": [],
+      "storyMd": "> **外号：双向链表 · 性格：插队最快、找人最慢、没有下标**\n\nlist 是一队手拉手的同学。每个人只认识左右两个人：想插个人进来，让这两位松手、把新人接上就行；想有人先走，让左右两边直接拉上也就完了。但你要找第 5 个人？对不起，只能从第一个开始一个个数。\n\n## 和 vector 的差别，说穿了就是「住法」\n\n- `vector` 是一排**连号座位**：所有人挨着坐，你报个号就能直接找到人。\n- `list` 是各自**散住**：每个人手里攥着前后两人的门牌号，找人得顺着门牌一家家敲。\n\n所以 `vector` 擅长「按号找人」，`list` 擅长「中途插队」。\n\n## 一句话记住它\n\n**插入、删除只改几根手指（O(1)），但前提是你已经站在那个位置；走到那个位置要 O(n)。**\n\n```cpp\n#include <list>\nlist<int> l = {1, 2, 3};\nauto it = l.begin();\n++it;                 // 走到 2\nl.insert(it, 9);      // 在 2 前面插入 9 → 1 9 2 3\nl.erase(it);          // 删掉 2 → 1 9 3\n```\n\n## 三个坏消息，先说清楚\n\n1. **没有下标**：`l[3]` 编译不过，`it + 3` 也不行——它的迭代器只能 `++` / `--`，不能跳。\n2. **不能随机访问**：想取第 4 个，只能 `advance(it, 3)`，代价是走 3 步。\n3. **每个节点多背两个指针**：内存翻倍，节点散在堆上，遍历时频繁跳内存。数据量大又主要是遍历，`vector` 往往更快。\n\n## 那它什么时候划算\n\n你已经**拿着迭代器**，还要在它旁边反复插入、删除——比如约瑟夫环、维护一个不断有人进出中间位置的队伍。这时候 `vector` 每次都要整体搬家，`list` 只改指针。\n\n还有一个彩蛋：`splice` 能把另一个链表的一段整块剪过来，一个元素都不复制。",
+      "conceptMd": "**list**：`<list>` 里的双向链表，任意位置插入删除 O(1)，但定位 O(n)。\n\n- `push_back` / `push_front` / `pop_back` / `pop_front`：两头操作，O(1)\n- `insert(it, x)`：在迭代器 it **前面**插入，O(1)\n- `erase(it)`：删除 it 指向的元素，**返回下一个迭代器**\n- `find(l.begin(), l.end(), x)`：按值查找，O(n)\n- `advance(it, k)`：把迭代器移动 k 步，O(k)\n- 没有 `operator[]`，没有随机访问迭代器，不能 `it + 3`\n- 每个节点存两个指针（前驱 + 后继），内存开销比 vector 大",
+      "codeSample": "#include <iostream>\n#include <list>\n#include <string>\nusing namespace std;\n\nint main() {\n    list<string> line = {\"小明\", \"小红\", \"小刚\"};\n\n    auto it = line.begin();\n    ++it;                                   // 走到「小红」\n    line.insert(it, \"插队的人\");             // 插到小红前面\n    // 现在：小明 插队的人 小红 小刚\n\n    it = line.begin();\n    ++it;\n    it = line.erase(it);                    // 删掉「插队的人」，接住下一个\n\n    for (auto &name : line) cout << name << \" \";\n    cout << endl;                           // 小明 小红 小刚\n    return 0;\n}",
+      "pitfalls": [
+        "写 l[3] 或 it + 3：list 没有下标、也不是随机访问迭代器，编译不过",
+        "erase(it) 之后还 ++it：it 指向的节点已经没了，再 ++ 是野指针，正确写法是 it = erase(it)",
+        "以为 list 一定比 vector 快：每个节点多两个指针、内存翻倍，纯遍历时 vector 更快",
+        "以为「插到第 k 个」是 O(1)：找位置要走 k 步，整体仍是 O(n)"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜插到某人后面**\n\n读入一队名字，再读两个名字 a、b，把 b 插到 a 的后面，输出新队伍。如果 a 不在队里，就原样输出。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 1000）。第二行 n 个名字，用空格隔开（只含字母）。第三行两个名字 a、b。\n**输出**：一行 n 或 n+1 个名字，按队伍顺序，空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n4\nalice bob carol dave\nbob xiaoming\n```\n\n**样例输出**\n```text\nalice bob xiaoming carol dave\n```\n\n**问**：用 list 写出这个程序。",
+          "a": "思路：先用 `find` 找到 a 的位置；找到后把迭代器往后挪一格（`++it`），在那一格**前面**插入 b——正好就是 a 的后面。a 不存在就什么都不做。\n\n```cpp\n#include <iostream>\n#include <list>\n#include <string>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n\n    list<string> line;\n    for (int i = 0; i < n; i++) {\n        string name;\n        cin >> name;\n        line.push_back(name);\n    }\n\n    string a, b;\n    cin >> a >> b;\n\n    auto it = find(line.begin(), line.end(), a);\n    if (it != line.end()) {\n        ++it;                       // 走到 a 的后面那一格\n        line.insert(it, b);         // 在它前面插入 = 插到 a 后面\n    }\n\n    bool first = true;\n    for (auto &name : line) {\n        if (!first) cout << \" \";\n        cout << name;\n        first = false;\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：`insert(it, x)` 是插在 it **前面**；想插到 a 后面必须先 `++it`，写反了就插到 a 前面去了。注意 a 是最后一个时 `++it` 正好到 `end()`，插在 `end()` 前面就是追加，仍然正确。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜想按下标取第 4 个**\n\n同学按 vector 的习惯写了这段：\n\n```cpp\n#include <iostream>\n#include <list>\nusing namespace std;\n\nint main() {\n    list<int> l = {1, 2, 3, 4};\n    cout << l[3] << endl;        // 想输出第 4 个\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：程序本意是输出 4。\n\n**问**：这段代码能编译吗？为什么？要取第 4 个元素应该怎么写？",
+          "a": "编译不过。`list` 是链表，节点散在内存各处，没有「起点 + 下标 × 格宽」这种算法，所以它**没有** `operator[]`，也没有随机访问迭代器——`l[3]` 和 `it + 3` 都不合法。\n\n正确写法是「从头走 3 步」：\n\n```cpp\nauto it = l.begin();\nadvance(it, 3);          // 走 3 步，到第 4 个\ncout << *it << endl;\n```\n\n坑：`advance` 是 O(k)，不是 O(1)；如果代码里频繁「取第 k 个」，说明你其实该用 `vector`。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜删完还用旧迭代器**\n\n同学想把链表里的偶数全删掉，写成了这样：\n\n```cpp\n#include <iostream>\n#include <list>\nusing namespace std;\n\nint main() {\n    list<int> l = {1, 2, 3, 4, 5, 6};\n\n    for (auto it = l.begin(); it != l.end(); ++it) {\n        if (*it % 2 == 0) {\n            l.erase(it);          // 删掉偶数\n        }\n    }\n\n    for (int x : l) cout << x << \" \";\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了。\n**输出**：程序本意是输出 1 3 5。\n\n**问**：这段代码错在哪？为什么？应该怎么写？",
+          "a": "错在 `erase(it)` 之后又执行了循环的 `++it`。`erase` 会把 it 指向的那个节点销毁，此时 it 已经失效；再 `++it` 就是在野指针上走一步，属于未定义行为——可能崩，可能跳过一个元素，也可能看着没事。\n\n正确写法是用 `erase` 的返回值接住下一个位置，并且**跳过** for 里的 `++it`：\n\n```cpp\nfor (auto it = l.begin(); it != l.end(); ) {\n    if (*it % 2 == 0) it = l.erase(it);   // erase 返回下一个\n    else ++it;                            // 没删才手动前进\n}\n```\n\n坑：所有容器的 `erase` 都会让被删元素的迭代器失效；链表只是「其它迭代器不受影响」，被删的那个照样作废。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜约瑟夫环**\n\nn 个人围成一圈，编号 1 到 n。从 1 号开始报数，报到 m 的人出列；下一个人重新从 1 开始报，直到所有人出列。输出出列顺序。\n\n**输入**：一行两个整数 n、m（1 ≤ n ≤ 1000，1 ≤ m ≤ 1000）。\n**输出**：一行 n 个整数，是出列顺序，空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n5 3\n```\n\n**样例输出**\n```text\n3 1 5 2 4\n```\n\n**问**：用 list 写出这个程序。",
+          "a": "思路：把 1..n 放进 list，用一个迭代器绕圈走：每报一个数就 `++it`，走到末尾就绕回开头；数到 m 就输出并 `erase`，用返回值接着走。因为 `erase` 返回的就是下一个人，正好接着报 1。\n\n```cpp\n#include <iostream>\n#include <list>\nusing namespace std;\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n\n    list<int> ring;\n    for (int i = 1; i <= n; i++) ring.push_back(i);\n\n    auto it = ring.begin();\n    bool first = true;\n    while (!ring.empty()) {\n        for (int k = 1; k < m; k++) {       // 走 m-1 步，停在要出列的人身上\n            ++it;\n            if (it == ring.end()) it = ring.begin();\n        }\n        if (!first) cout << \" \";\n        cout << *it;\n        first = false;\n        it = ring.erase(it);                // 删掉，接住下一个人\n        if (it == ring.end()) it = ring.begin();\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：`erase` 返回的可能是 `end()`（删的是最后一个），必须马上绕回 `begin()`；另外 m = 1 时内层循环一次都不走，直接删当前这个人，这也是对的。"
+        }
+      ],
+      "notes": [
+        "要在中间反复插入删除、而且已经拿着迭代器，才用 `list`。",
+        "`list` 没有下标，`l[3]` 编译不过。",
+        "取第 k 个只能用 `advance(it, k)`，代价 O(k)。",
+        "`insert(it, x)` 插在 it 前面，插到某人后面要先 `++it`。",
+        "`erase(it)` 让 it 失效，必须用 `it = l.erase(it)` 接住下一个。",
+        "循环里删元素时，for 的第三个表达式别再 `++it`。",
+        "`find` 是 O(n)，别在循环里反复 find。",
+        "`splice` 可以整段搬移，不复制元素。",
+        "每个节点多存两个指针，内存比 vector 大。",
+        "纯遍历、按下标访问多，`vector` 比 `list` 快。",
+        "约瑟夫环：迭代器走到 `end()` 要绕回 `begin()`。",
+        "`erase` 返回 `end()` 时也要绕回开头。",
+        "两头插入删除用 `push_front` / `pop_front`，也是 O(1)。",
+        "`list` 的迭代器只有 `++` / `--`，不能 `it + 3`。",
+        "输出一串名字时，用「不是第一个才打空格」避免行末空格。",
+        "数据量小（几千）时，`list` 和 `vector` 都能过，别为选型纠结太久。"
+      ]
+    }
+  ]
+}

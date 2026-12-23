@@ -1,0 +1,146 @@
+{
+  "slug": "function-prime",
+  "orderIndex": 34,
+  "unlockAfterSlug": "g2-array-basic-8",
+  "title": "函数：判断质数",
+  "section": "基础",
+  "topic": "函数",
+  "difficulty": 2,
+  "grade": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n密码学里到处都要用到质数。质数是指大于 1 且只能被 1 和它本身整除的整数，例如 2、3、5、7、11。\n\n请把判断质数的逻辑封装成一个函数 `bool isPrime(long long n)`：是质数返回 `true`，否则返回 `false`。主函数读入整数 `n`，根据返回值输出 `YES` 或 `NO`。\n\n## 输入格式\n\n一行一个整数 `n`。\n\n## 输出格式\n\n如果 `n` 是质数输出 `YES`，否则输出 `NO`。\n\n## 数据范围\n\n`1 <= n <= 10^9`。\n\n## 样例说明\n\n样例 1：`2` 是最小的质数，输出 `YES`。\n\n样例 2：`1` 不是质数也不是合数，输出 `NO`。\n\n样例 3：`9` 能被 `3` 整除，不是质数，输出 `NO`。\n",
+  "inputFormatMd": "一行一个整数 `n`。",
+  "outputFormatMd": "如果 `n` 是质数输出 `YES`，否则输出 `NO`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isPrime(long long n) {\n    if (n < 2) return false;\n    if (n == 2) return true;\n    if (n % 2 == 0) return false;\n    for (long long i = 3; i * i <= n; i += 2) {\n        if (n % i == 0) return false;\n    }\n    return true;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    long long n;\n    cin >> n;\n    cout << (isPrime(n) ? \"YES\" : \"NO\") << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "特别注意 `n < 2`（例如 `n = 1`）不是质数，要直接返回 `false`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "试除只需要检查到 `i * i <= n`，循环变量使用 `long long` 防止平方溢出。"
+    },
+    {
+      "level": 3,
+      "contentMd": "先特判偶数 `n % 2 == 0`，之后每次 `i += 2` 可以减少一半试除次数。"
+    }
+  ],
+  "resources": [
+    {
+      "seq": 1,
+      "kind": "luogu",
+      "title": "P3383 【模板】线性筛素数",
+      "url": "https://www.luogu.com.cn/problem/P3383",
+      "note": "批量判断质数的高效做法，可以对照单个数试除"
+    },
+    {
+      "seq": 2,
+      "kind": "oiwiki",
+      "title": "OI Wiki：筛法",
+      "url": "https://oi-wiki.org/math/sieve/",
+      "note": "从试除法到埃氏筛、线性筛"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：最小质数 2",
+      "visibility": "sample",
+      "stdin": "2\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：边界值 1",
+      "visibility": "sample",
+      "stdin": "1\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：最小奇合数 9",
+      "visibility": "sample",
+      "stdin": "9\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：小质数 17",
+      "visibility": "hidden",
+      "stdin": "17\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：小偶数 4",
+      "visibility": "hidden",
+      "stdin": "4\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：卡迈克尔数 561",
+      "visibility": "hidden",
+      "stdin": "561\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：大质数平方 9409",
+      "visibility": "hidden",
+      "stdin": "9409\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：中等质数",
+      "visibility": "hidden",
+      "stdin": "104729\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：中等合数",
+      "visibility": "hidden",
+      "stdin": "99221\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机大奇数",
+      "visibility": "hidden",
+      "stdin": "97647607\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：最大范围内质数",
+      "visibility": "hidden",
+      "stdin": "999999937\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：最大合数 10^9",
+      "visibility": "hidden",
+      "stdin": "1000000000\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,1698 @@
+[
+  {
+    "pid": "B3838",
+    "title": "[GESP202306 一级] 时间规划",
+    "session": "2023-06",
+    "grade": 1,
+    "name": "时间规划",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3838.json"
+  },
+  {
+    "pid": "B3839",
+    "title": "[GESP202306 一级] 累计相加",
+    "session": "2023-06",
+    "grade": 1,
+    "name": "累计相加",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3839.json"
+  },
+  {
+    "pid": "B3840",
+    "title": "[GESP202306 二级] 找素数",
+    "session": "2023-06",
+    "grade": 2,
+    "name": "找素数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3840.json"
+  },
+  {
+    "pid": "B3841",
+    "title": "[GESP202306 二级] 自幂数判断",
+    "session": "2023-06",
+    "grade": 2,
+    "name": "自幂数判断",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3841.json"
+  },
+  {
+    "pid": "B3842",
+    "title": "[GESP202306 三级] 春游",
+    "session": "2023-06",
+    "grade": 3,
+    "name": "春游",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3842.json"
+  },
+  {
+    "pid": "B3843",
+    "title": "[GESP202306 三级] 密码合规",
+    "session": "2023-06",
+    "grade": 3,
+    "name": "密码合规",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3843.json"
+  },
+  {
+    "pid": "B3850",
+    "title": "[GESP202306 四级] 幸运数",
+    "session": "2023-06",
+    "grade": 4,
+    "name": "幸运数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3850.json"
+  },
+  {
+    "pid": "B3851",
+    "title": "[GESP202306 四级] 图像压缩",
+    "session": "2023-06",
+    "grade": 4,
+    "name": "图像压缩",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3851.json"
+  },
+  {
+    "pid": "B3863",
+    "title": "[GESP202309 一级] 买文具",
+    "session": "2023-09",
+    "grade": 1,
+    "name": "买文具",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3863.json"
+  },
+  {
+    "pid": "B3864",
+    "title": "[GESP202309 一级] 小明的幸运数",
+    "session": "2023-09",
+    "grade": 1,
+    "name": "小明的幸运数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3864.json"
+  },
+  {
+    "pid": "B3865",
+    "title": "[GESP202309 二级] 小杨的 X 字矩阵",
+    "session": "2023-09",
+    "grade": 2,
+    "name": "小杨的 X 字矩阵",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3865.json"
+  },
+  {
+    "pid": "B3866",
+    "title": "[GESP202309 二级] 数字黑洞",
+    "session": "2023-09",
+    "grade": 2,
+    "name": "数字黑洞",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3866.json"
+  },
+  {
+    "pid": "B3867",
+    "title": "[GESP202309 三级] 小杨的储蓄",
+    "session": "2023-09",
+    "grade": 3,
+    "name": "小杨的储蓄",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3867.json"
+  },
+  {
+    "pid": "B3868",
+    "title": "[GESP202309 三级] 进制判断",
+    "session": "2023-09",
+    "grade": 3,
+    "name": "进制判断",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3868.json"
+  },
+  {
+    "pid": "B3869",
+    "title": "[GESP202309 四级] 进制转换",
+    "session": "2023-09",
+    "grade": 4,
+    "name": "进制转换",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3869.json"
+  },
+  {
+    "pid": "B3870",
+    "title": "[GESP202309 四级] 变长编码",
+    "session": "2023-09",
+    "grade": 4,
+    "name": "变长编码",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3870.json"
+  },
+  {
+    "pid": "B3871",
+    "title": "[GESP202309 五级] 因数分解",
+    "session": "2023-09",
+    "grade": 5,
+    "name": "因数分解",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3871.json"
+  },
+  {
+    "pid": "B3872",
+    "title": "[GESP202309 五级] 巧夺大奖",
+    "session": "2023-09",
+    "grade": 5,
+    "name": "巧夺大奖",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3872.json"
+  },
+  {
+    "pid": "B3873",
+    "title": "[GESP202309 六级] 小杨买饮料",
+    "session": "2023-09",
+    "grade": 6,
+    "name": "小杨买饮料",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3873.json"
+  },
+  {
+    "pid": "B3874",
+    "title": "[GESP202309 六级] 小杨的握手问题",
+    "session": "2023-09",
+    "grade": 6,
+    "name": "小杨的握手问题",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3874.json"
+  },
+  {
+    "pid": "B3921",
+    "title": "[GESP202312 一级] 小杨的考试",
+    "session": "2023-12",
+    "grade": 1,
+    "name": "小杨的考试",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3921.json"
+  },
+  {
+    "pid": "B3922",
+    "title": "[GESP202312 一级] 小杨报数",
+    "session": "2023-12",
+    "grade": 1,
+    "name": "小杨报数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3922.json"
+  },
+  {
+    "pid": "B3923",
+    "title": "[GESP202312 二级] 小杨做题",
+    "session": "2023-12",
+    "grade": 2,
+    "name": "小杨做题",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3923.json"
+  },
+  {
+    "pid": "B3924",
+    "title": "[GESP202312 二级] 小杨的 H 字矩阵",
+    "session": "2023-12",
+    "grade": 2,
+    "name": "小杨的 H 字矩阵",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3924.json"
+  },
+  {
+    "pid": "B3925",
+    "title": "[GESP202312 三级] 小猫分鱼",
+    "session": "2023-12",
+    "grade": 3,
+    "name": "小猫分鱼",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3925.json"
+  },
+  {
+    "pid": "B3926",
+    "title": "[GESP202312 三级] 单位转换",
+    "session": "2023-12",
+    "grade": 3,
+    "name": "单位转换",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3926.json"
+  },
+  {
+    "pid": "B3927",
+    "title": "[GESP202312 四级] 小杨的字典",
+    "session": "2023-12",
+    "grade": 4,
+    "name": "小杨的字典",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3927.json"
+  },
+  {
+    "pid": "B3928",
+    "title": "[GESP202312 四级] 田忌赛马",
+    "session": "2023-12",
+    "grade": 4,
+    "name": "田忌赛马",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3928.json"
+  },
+  {
+    "pid": "B3929",
+    "title": "[GESP202312 五级] 小杨的幸运数",
+    "session": "2023-12",
+    "grade": 5,
+    "name": "小杨的幸运数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3929.json"
+  },
+  {
+    "pid": "B3930",
+    "title": "[GESP202312 五级] 烹饪问题",
+    "session": "2023-12",
+    "grade": 5,
+    "name": "烹饪问题",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3930.json"
+  },
+  {
+    "pid": "P10108",
+    "title": "[GESP202312 六级] 闯关游戏",
+    "session": "2023-12",
+    "grade": 6,
+    "name": "闯关游戏",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10108.json"
+  },
+  {
+    "pid": "P10109",
+    "title": "[GESP202312 六级] 工作沟通",
+    "session": "2023-12",
+    "grade": 6,
+    "name": "工作沟通",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10109.json"
+  },
+  {
+    "pid": "P10110",
+    "title": "[GESP202312 七级] 商品交易",
+    "session": "2023-12",
+    "grade": 7,
+    "name": "商品交易",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10110.json"
+  },
+  {
+    "pid": "P10111",
+    "title": "[GESP202312 七级] 纸牌游戏",
+    "session": "2023-12",
+    "grade": 7,
+    "name": "纸牌游戏",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10111.json"
+  },
+  {
+    "pid": "P10112",
+    "title": "[GESP202312 八级] 奖品分配",
+    "session": "2023-12",
+    "grade": 8,
+    "name": "奖品分配",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10112.json"
+  },
+  {
+    "pid": "P10113",
+    "title": "[GESP202312 八级] 大量的工作沟通",
+    "session": "2023-12",
+    "grade": 8,
+    "name": "大量的工作沟通",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10113.json"
+  },
+  {
+    "pid": "B3952",
+    "title": "[GESP202403 一级] 小杨买书",
+    "session": "2024-03",
+    "grade": 1,
+    "name": "小杨买书",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3952.json"
+  },
+  {
+    "pid": "B3953",
+    "title": "[GESP202403 一级] 找因数",
+    "session": "2024-03",
+    "grade": 1,
+    "name": "找因数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3953.json"
+  },
+  {
+    "pid": "B3954",
+    "title": "[GESP202403 二级] 乘法问题",
+    "session": "2024-03",
+    "grade": 2,
+    "name": "乘法问题",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3954.json"
+  },
+  {
+    "pid": "B3955",
+    "title": "[GESP202403 二级] 小杨的日字矩阵",
+    "session": "2024-03",
+    "grade": 2,
+    "name": "小杨的日字矩阵",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3955.json"
+  },
+  {
+    "pid": "B3956",
+    "title": "[GESP202403 三级] 字母求和",
+    "session": "2024-03",
+    "grade": 3,
+    "name": "字母求和",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3956.json"
+  },
+  {
+    "pid": "B3957",
+    "title": "[GESP202403 三级] 完全平方数",
+    "session": "2024-03",
+    "grade": 3,
+    "name": "完全平方数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3957.json"
+  },
+  {
+    "pid": "B3958",
+    "title": "[GESP202403 四级] 相似字符串",
+    "session": "2024-03",
+    "grade": 4,
+    "name": "相似字符串",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3958.json"
+  },
+  {
+    "pid": "B3959",
+    "title": "[GESP202403 四级] 做题",
+    "session": "2024-03",
+    "grade": 4,
+    "name": "做题",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3959.json"
+  },
+  {
+    "pid": "B3968",
+    "title": "[GESP202403 五级] 成绩排序",
+    "session": "2024-03",
+    "grade": 5,
+    "name": "成绩排序",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3968.json"
+  },
+  {
+    "pid": "B3969",
+    "title": "[GESP202403 五级] B-smooth 数",
+    "session": "2024-03",
+    "grade": 5,
+    "name": "B-smooth 数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B3969.json"
+  },
+  {
+    "pid": "P10376",
+    "title": "[GESP202403 六级] 游戏",
+    "session": "2024-03",
+    "grade": 6,
+    "name": "游戏",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10376.json"
+  },
+  {
+    "pid": "P10377",
+    "title": "[GESP202403 六级] 好斗的牛",
+    "session": "2024-03",
+    "grade": 6,
+    "name": "好斗的牛",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10377.json"
+  },
+  {
+    "pid": "P10378",
+    "title": "[GESP202403 七级] 交流问题",
+    "session": "2024-03",
+    "grade": 7,
+    "name": "交流问题",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10378.json"
+  },
+  {
+    "pid": "P10379",
+    "title": "[GESP202403 七级] 俄罗斯方块",
+    "session": "2024-03",
+    "grade": 7,
+    "name": "俄罗斯方块",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10379.json"
+  },
+  {
+    "pid": "P10263",
+    "title": "[GESP202403 八级] 公倍数问题",
+    "session": "2024-03",
+    "grade": 8,
+    "name": "公倍数问题",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10263.json"
+  },
+  {
+    "pid": "P10264",
+    "title": "[GESP202403 八级] 接竹竿",
+    "session": "2024-03",
+    "grade": 8,
+    "name": "接竹竿",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10264.json"
+  },
+  {
+    "pid": "B4000",
+    "title": "[GESP202406 一级] 休息时间",
+    "session": "2024-06",
+    "grade": 1,
+    "name": "休息时间",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4000.json"
+  },
+  {
+    "pid": "B4001",
+    "title": "[GESP202406 一级] 立方数",
+    "session": "2024-06",
+    "grade": 1,
+    "name": "立方数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4001.json"
+  },
+  {
+    "pid": "B4002",
+    "title": "[GESP202406 二级] 平方之和",
+    "session": "2024-06",
+    "grade": 2,
+    "name": "平方之和",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4002.json"
+  },
+  {
+    "pid": "B4007",
+    "title": "[GESP202406 二级] 计数",
+    "session": "2024-06",
+    "grade": 2,
+    "name": "计数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4007.json"
+  },
+  {
+    "pid": "B4003",
+    "title": "[GESP202406 三级] 移位",
+    "session": "2024-06",
+    "grade": 3,
+    "name": "移位",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4003.json"
+  },
+  {
+    "pid": "B4004",
+    "title": "[GESP202406 三级] 寻找倍数",
+    "session": "2024-06",
+    "grade": 3,
+    "name": "寻找倍数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4004.json"
+  },
+  {
+    "pid": "B4005",
+    "title": "[GESP202406 四级] 黑白方块",
+    "session": "2024-06",
+    "grade": 4,
+    "name": "黑白方块",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4005.json"
+  },
+  {
+    "pid": "B4006",
+    "title": "[GESP202406 四级] 宝箱",
+    "session": "2024-06",
+    "grade": 4,
+    "name": "宝箱",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4006.json"
+  },
+  {
+    "pid": "P10719",
+    "title": "[GESP202406 五级] 黑白格",
+    "session": "2024-06",
+    "grade": 5,
+    "name": "黑白格",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10719.json"
+  },
+  {
+    "pid": "P10720",
+    "title": "[GESP202406 五级] 小杨的幸运数字",
+    "session": "2024-06",
+    "grade": 5,
+    "name": "小杨的幸运数字",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10720.json"
+  },
+  {
+    "pid": "P10721",
+    "title": "[GESP202406 六级] 计算得分",
+    "session": "2024-06",
+    "grade": 6,
+    "name": "计算得分",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10721.json"
+  },
+  {
+    "pid": "P10722",
+    "title": "[GESP202406 六级] 二叉树",
+    "session": "2024-06",
+    "grade": 6,
+    "name": "二叉树",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10722.json"
+  },
+  {
+    "pid": "P10723",
+    "title": "[GESP202406 七级] 黑白翻转",
+    "session": "2024-06",
+    "grade": 7,
+    "name": "黑白翻转",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10723.json"
+  },
+  {
+    "pid": "P10724",
+    "title": "[GESP202406 七级] 区间乘积",
+    "session": "2024-06",
+    "grade": 7,
+    "name": "区间乘积",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10724.json"
+  },
+  {
+    "pid": "P10725",
+    "title": "[GESP202406 八级] 最远点对",
+    "session": "2024-06",
+    "grade": 8,
+    "name": "最远点对",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10725.json"
+  },
+  {
+    "pid": "P10726",
+    "title": "[GESP202406 八级] 空间跳跃",
+    "session": "2024-06",
+    "grade": 8,
+    "name": "空间跳跃",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P10726.json"
+  },
+  {
+    "pid": "B4034",
+    "title": "[GESP202409 一级] 小杨购物",
+    "session": "2024-09",
+    "grade": 1,
+    "name": "小杨购物",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4034.json"
+  },
+  {
+    "pid": "B4035",
+    "title": "[GESP202409 一级] 美丽数字",
+    "session": "2024-09",
+    "grade": 1,
+    "name": "美丽数字",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4035.json"
+  },
+  {
+    "pid": "B4036",
+    "title": "[GESP202409 二级] 数位之和",
+    "session": "2024-09",
+    "grade": 2,
+    "name": "数位之和",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4036.json"
+  },
+  {
+    "pid": "B4037",
+    "title": "[GESP202409 二级] 小杨的 N 字矩阵",
+    "session": "2024-09",
+    "grade": 2,
+    "name": "小杨的 N 字矩阵",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4037.json"
+  },
+  {
+    "pid": "B4038",
+    "title": "[GESP202409 三级] 平衡序列",
+    "session": "2024-09",
+    "grade": 3,
+    "name": "平衡序列",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4038.json"
+  },
+  {
+    "pid": "B4039",
+    "title": "[GESP202409 三级] 回文拼接",
+    "session": "2024-09",
+    "grade": 3,
+    "name": "回文拼接",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4039.json"
+  },
+  {
+    "pid": "B4040",
+    "title": "[GESP202409 四级] 黑白方块",
+    "session": "2024-09",
+    "grade": 4,
+    "name": "黑白方块",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4040.json"
+  },
+  {
+    "pid": "B4041",
+    "title": "[GESP202409 四级] 区间排序",
+    "session": "2024-09",
+    "grade": 4,
+    "name": "区间排序",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4041.json"
+  },
+  {
+    "pid": "B4050",
+    "title": "[GESP202409 五级] 挑战怪物",
+    "session": "2024-09",
+    "grade": 5,
+    "name": "挑战怪物",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4050.json"
+  },
+  {
+    "pid": "B4051",
+    "title": "[GESP202409 五级] 小杨的武器",
+    "session": "2024-09",
+    "grade": 5,
+    "name": "小杨的武器",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4051.json"
+  },
+  {
+    "pid": "P11246",
+    "title": "[GESP202409 六级] 小杨和整数拆分",
+    "session": "2024-09",
+    "grade": 6,
+    "name": "小杨和整数拆分",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11246.json"
+  },
+  {
+    "pid": "P11247",
+    "title": "[GESP202409 六级] 算法学习",
+    "session": "2024-09",
+    "grade": 6,
+    "name": "算法学习",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11247.json"
+  },
+  {
+    "pid": "P11248",
+    "title": "[GESP202409 七级] 矩阵移动",
+    "session": "2024-09",
+    "grade": 7,
+    "name": "矩阵移动",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11248.json"
+  },
+  {
+    "pid": "P11249",
+    "title": "[GESP202409 七级] 小杨寻宝",
+    "session": "2024-09",
+    "grade": 7,
+    "name": "小杨寻宝",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11249.json"
+  },
+  {
+    "pid": "P11250",
+    "title": "[GESP202409 八级] 手套配对",
+    "session": "2024-09",
+    "grade": 8,
+    "name": "手套配对",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11250.json"
+  },
+  {
+    "pid": "P11251",
+    "title": "[GESP202409 八级] 美丽路径",
+    "session": "2024-09",
+    "grade": 8,
+    "name": "美丽路径",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11251.json"
+  },
+  {
+    "pid": "B4062",
+    "title": "[GESP202412 一级] 温度转换",
+    "session": "2024-12",
+    "grade": 1,
+    "name": "温度转换",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4062.json"
+  },
+  {
+    "pid": "B4063",
+    "title": "[GESP202412 一级] 奇数和偶数",
+    "session": "2024-12",
+    "grade": 1,
+    "name": "奇数和偶数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4063.json"
+  },
+  {
+    "pid": "B4064",
+    "title": "[GESP202412 二级] 寻找数字",
+    "session": "2024-12",
+    "grade": 2,
+    "name": "寻找数字",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4064.json"
+  },
+  {
+    "pid": "B4065",
+    "title": "[GESP202412 二级] 数位和",
+    "session": "2024-12",
+    "grade": 2,
+    "name": "数位和",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4065.json"
+  },
+  {
+    "pid": "B4066",
+    "title": "[GESP202412 三级] 数字替换",
+    "session": "2024-12",
+    "grade": 3,
+    "name": "数字替换",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4066.json"
+  },
+  {
+    "pid": "B4067",
+    "title": "[GESP202412 三级] 打印数字",
+    "session": "2024-12",
+    "grade": 3,
+    "name": "打印数字",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4067.json"
+  },
+  {
+    "pid": "B4068",
+    "title": "[GESP202412 四级] Recamán",
+    "session": "2024-12",
+    "grade": 4,
+    "name": "Recamán",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4068.json"
+  },
+  {
+    "pid": "B4069",
+    "title": "[GESP202412 四级] 字符排序",
+    "session": "2024-12",
+    "grade": 4,
+    "name": "字符排序",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4069.json"
+  },
+  {
+    "pid": "B4070",
+    "title": "[GESP202412 五级] 奇妙数字",
+    "session": "2024-12",
+    "grade": 5,
+    "name": "奇妙数字",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4070.json"
+  },
+  {
+    "pid": "B4071",
+    "title": "[GESP202412 五级] 武器强化",
+    "session": "2024-12",
+    "grade": 5,
+    "name": "武器强化",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4071.json"
+  },
+  {
+    "pid": "P11375",
+    "title": "[GESP202412 六级] 树上游走",
+    "session": "2024-12",
+    "grade": 6,
+    "name": "树上游走",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11375.json"
+  },
+  {
+    "pid": "P11376",
+    "title": "[GESP202412 六级] 运送物资",
+    "session": "2024-12",
+    "grade": 6,
+    "name": "运送物资",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11376.json"
+  },
+  {
+    "pid": "P11377",
+    "title": "[GESP202412 七级] 武器购买",
+    "session": "2024-12",
+    "grade": 7,
+    "name": "武器购买",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11377.json"
+  },
+  {
+    "pid": "P11378",
+    "title": "[GESP202412 七级] 燃烧",
+    "session": "2024-12",
+    "grade": 7,
+    "name": "燃烧",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11378.json"
+  },
+  {
+    "pid": "P11379",
+    "title": "[GESP202412 八级] 树上移动",
+    "session": "2024-12",
+    "grade": 8,
+    "name": "树上移动",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11379.json"
+  },
+  {
+    "pid": "P11380",
+    "title": "[GESP202412 八级] 排队",
+    "session": "2024-12",
+    "grade": 8,
+    "name": "排队",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11380.json"
+  },
+  {
+    "pid": "B4257",
+    "title": "[GESP202503 一级] 图书馆里的老鼠",
+    "session": "2025-03",
+    "grade": 1,
+    "name": "图书馆里的老鼠",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4257.json"
+  },
+  {
+    "pid": "B4258",
+    "title": "[GESP202503 一级] 四舍五入",
+    "session": "2025-03",
+    "grade": 1,
+    "name": "四舍五入",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4258.json"
+  },
+  {
+    "pid": "B4259",
+    "title": "[GESP202503 二级] 等差矩阵",
+    "session": "2025-03",
+    "grade": 2,
+    "name": "等差矩阵",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4259.json"
+  },
+  {
+    "pid": "B4260",
+    "title": "[GESP202503 二级] 时间跨越",
+    "session": "2025-03",
+    "grade": 2,
+    "name": "时间跨越",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4260.json"
+  },
+  {
+    "pid": "B4261",
+    "title": "[GESP202503 三级] 2025",
+    "session": "2025-03",
+    "grade": 3,
+    "name": "2025",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4261.json"
+  },
+  {
+    "pid": "B4262",
+    "title": "[GESP202503 三级] 词频统计",
+    "session": "2025-03",
+    "grade": 3,
+    "name": "词频统计",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4262.json"
+  },
+  {
+    "pid": "B4263",
+    "title": "[GESP202503 四级] 荒地开垦",
+    "session": "2025-03",
+    "grade": 4,
+    "name": "荒地开垦",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4263.json"
+  },
+  {
+    "pid": "B4264",
+    "title": "[GESP202503 四级] 二阶矩阵",
+    "session": "2025-03",
+    "grade": 4,
+    "name": "二阶矩阵",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4264.json"
+  },
+  {
+    "pid": "P11960",
+    "title": "[GESP202503 五级] 平均分配",
+    "session": "2025-03",
+    "grade": 5,
+    "name": "平均分配",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11960.json"
+  },
+  {
+    "pid": "P11961",
+    "title": "[GESP202503 五级] 原根判断",
+    "session": "2025-03",
+    "grade": 5,
+    "name": "原根判断",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11961.json"
+  },
+  {
+    "pid": "P11962",
+    "title": "[GESP202503 六级] 树上漫步",
+    "session": "2025-03",
+    "grade": 6,
+    "name": "树上漫步",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11962.json"
+  },
+  {
+    "pid": "P11963",
+    "title": "[GESP202503 六级] 环线",
+    "session": "2025-03",
+    "grade": 6,
+    "name": "环线",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11963.json"
+  },
+  {
+    "pid": "P11964",
+    "title": "[GESP202503 七级] 图上移动",
+    "session": "2025-03",
+    "grade": 7,
+    "name": "图上移动",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11964.json"
+  },
+  {
+    "pid": "P11965",
+    "title": "[GESP202503 七级] 等价消除",
+    "session": "2025-03",
+    "grade": 7,
+    "name": "等价消除",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11965.json"
+  },
+  {
+    "pid": "P11966",
+    "title": "[GESP202503 八级] 上学",
+    "session": "2025-03",
+    "grade": 8,
+    "name": "上学",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11966.json"
+  },
+  {
+    "pid": "P11967",
+    "title": "[GESP202503 八级] 割裂",
+    "session": "2025-03",
+    "grade": 8,
+    "name": "割裂",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P11967.json"
+  },
+  {
+    "pid": "B4354",
+    "title": "[GESP202506 一级] 假期阅读",
+    "session": "2025-06",
+    "grade": 1,
+    "name": "假期阅读",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4354.json"
+  },
+  {
+    "pid": "B4355",
+    "title": "[GESP202506 一级] 值日",
+    "session": "2025-06",
+    "grade": 1,
+    "name": "值日",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4355.json"
+  },
+  {
+    "pid": "B4356",
+    "title": "[GESP202506 二级] 数三角形",
+    "session": "2025-06",
+    "grade": 2,
+    "name": "数三角形",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4356.json"
+  },
+  {
+    "pid": "B4357",
+    "title": "[GESP202506 二级] 幂和数",
+    "session": "2025-06",
+    "grade": 2,
+    "name": "幂和数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4357.json"
+  },
+  {
+    "pid": "B4358",
+    "title": "[GESP202506 三级] 奇偶校验",
+    "session": "2025-06",
+    "grade": 3,
+    "name": "奇偶校验",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4358.json"
+  },
+  {
+    "pid": "B4359",
+    "title": "[GESP202506 三级] 分糖果",
+    "session": "2025-06",
+    "grade": 3,
+    "name": "分糖果",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4359.json"
+  },
+  {
+    "pid": "B4360",
+    "title": "[GESP202506 四级] 画布裁剪",
+    "session": "2025-06",
+    "grade": 4,
+    "name": "画布裁剪",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4360.json"
+  },
+  {
+    "pid": "B4361",
+    "title": "[GESP202506 四级] 排序",
+    "session": "2025-06",
+    "grade": 4,
+    "name": "排序",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4361.json"
+  },
+  {
+    "pid": "P13013",
+    "title": "[GESP202506 五级] 奖品兑换",
+    "session": "2025-06",
+    "grade": 5,
+    "name": "奖品兑换",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P13013.json"
+  },
+  {
+    "pid": "P13014",
+    "title": "[GESP202506 五级] 最大公因数",
+    "session": "2025-06",
+    "grade": 5,
+    "name": "最大公因数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P13014.json"
+  },
+  {
+    "pid": "P13015",
+    "title": "[GESP202506 六级] 学习小组",
+    "session": "2025-06",
+    "grade": 6,
+    "name": "学习小组",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P13015.json"
+  },
+  {
+    "pid": "P13016",
+    "title": "[GESP202506 六级] 最大因数",
+    "session": "2025-06",
+    "grade": 6,
+    "name": "最大因数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P13016.json"
+  },
+  {
+    "pid": "P13017",
+    "title": "[GESP202506 七级] 线图",
+    "session": "2025-06",
+    "grade": 7,
+    "name": "线图",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P13017.json"
+  },
+  {
+    "pid": "P13018",
+    "title": "[GESP202506 七级] 调味平衡",
+    "session": "2025-06",
+    "grade": 7,
+    "name": "调味平衡",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P13018.json"
+  },
+  {
+    "pid": "P13019",
+    "title": "[GESP202506 八级] 树上旅行",
+    "session": "2025-06",
+    "grade": 8,
+    "name": "树上旅行",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P13019.json"
+  },
+  {
+    "pid": "P13020",
+    "title": "[GESP202506 八级] 遍历计数",
+    "session": "2025-06",
+    "grade": 8,
+    "name": "遍历计数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P13020.json"
+  },
+  {
+    "pid": "B4409",
+    "title": "[GESP202509 一级] 商店折扣",
+    "session": "2025-09",
+    "grade": 1,
+    "name": "商店折扣",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4409.json"
+  },
+  {
+    "pid": "B4410",
+    "title": "[GESP202509 一级] 金字塔",
+    "session": "2025-09",
+    "grade": 1,
+    "name": "金字塔",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4410.json"
+  },
+  {
+    "pid": "B4411",
+    "title": "[GESP202509 二级] 优美的数字",
+    "session": "2025-09",
+    "grade": 2,
+    "name": "优美的数字",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4411.json"
+  },
+  {
+    "pid": "B4412",
+    "title": "[GESP202509 二级] 菱形",
+    "session": "2025-09",
+    "grade": 2,
+    "name": "菱形",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4412.json"
+  },
+  {
+    "pid": "B4413",
+    "title": "[GESP202509 三级] 数组清零",
+    "session": "2025-09",
+    "grade": 3,
+    "name": "数组清零",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4413.json"
+  },
+  {
+    "pid": "B4414",
+    "title": "[GESP202509 三级] 日历制作",
+    "session": "2025-09",
+    "grade": 3,
+    "name": "日历制作",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4414.json"
+  },
+  {
+    "pid": "B4415",
+    "title": "[GESP202509 四级] 排兵布阵",
+    "session": "2025-09",
+    "grade": 4,
+    "name": "排兵布阵",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4415.json"
+  },
+  {
+    "pid": "B4416",
+    "title": "[GESP202509 四级] 最长连续段",
+    "session": "2025-09",
+    "grade": 4,
+    "name": "最长连续段",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4416.json"
+  },
+  {
+    "pid": "P14073",
+    "title": "[GESP202509 五级] 数字选取",
+    "session": "2025-09",
+    "grade": 5,
+    "name": "数字选取",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14073.json"
+  },
+  {
+    "pid": "P14074",
+    "title": "[GESP202509 五级] 有趣的数字和",
+    "session": "2025-09",
+    "grade": 5,
+    "name": "有趣的数字和",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14074.json"
+  },
+  {
+    "pid": "P14075",
+    "title": "[GESP202509 六级] 划分字符串",
+    "session": "2025-09",
+    "grade": 6,
+    "name": "划分字符串",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14075.json"
+  },
+  {
+    "pid": "P14076",
+    "title": "[GESP202509 六级] 货物运输",
+    "session": "2025-09",
+    "grade": 6,
+    "name": "货物运输",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14076.json"
+  },
+  {
+    "pid": "P14077",
+    "title": "[GESP202509 七级] 连通图",
+    "session": "2025-09",
+    "grade": 7,
+    "name": "连通图",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14077.json"
+  },
+  {
+    "pid": "P14078",
+    "title": "[GESP202509 七级] 金币收集",
+    "session": "2025-09",
+    "grade": 7,
+    "name": "金币收集",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14078.json"
+  },
+  {
+    "pid": "P14079",
+    "title": "[GESP202509 八级] 最短距离",
+    "session": "2025-09",
+    "grade": 8,
+    "name": "最短距离",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14079.json"
+  },
+  {
+    "pid": "P14080",
+    "title": "[GESP202509 八级] 最小生成树",
+    "session": "2025-09",
+    "grade": 8,
+    "name": "最小生成树",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14080.json"
+  },
+  {
+    "pid": "B4445",
+    "title": "[GESP202512 一级] 小杨的爱心快递",
+    "session": "2025-12",
+    "grade": 1,
+    "name": "小杨的爱心快递",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4445.json"
+  },
+  {
+    "pid": "B4446",
+    "title": "[GESP202512 一级] 手机电量显示",
+    "session": "2025-12",
+    "grade": 1,
+    "name": "手机电量显示",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4446.json"
+  },
+  {
+    "pid": "B4447",
+    "title": "[GESP202512 二级] 环保能量球",
+    "session": "2025-12",
+    "grade": 2,
+    "name": "环保能量球",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4447.json"
+  },
+  {
+    "pid": "B4448",
+    "title": "[GESP202512 二级] 黄金格",
+    "session": "2025-12",
+    "grade": 2,
+    "name": "黄金格",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4448.json"
+  },
+  {
+    "pid": "B4449",
+    "title": "[GESP202512 三级] 密码强度",
+    "session": "2025-12",
+    "grade": 3,
+    "name": "密码强度",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4449.json"
+  },
+  {
+    "pid": "B4450",
+    "title": "[GESP202512 三级] 小杨的智慧购物",
+    "session": "2025-12",
+    "grade": 3,
+    "name": "小杨的智慧购物",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4450.json"
+  },
+  {
+    "pid": "B4451",
+    "title": "[GESP202512 四级] 建造",
+    "session": "2025-12",
+    "grade": 4,
+    "name": "建造",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4451.json"
+  },
+  {
+    "pid": "B4452",
+    "title": "[GESP202512 四级] 优先购买",
+    "session": "2025-12",
+    "grade": 4,
+    "name": "优先购买",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4452.json"
+  },
+  {
+    "pid": "P14917",
+    "title": "[GESP202512 五级] 数字移动",
+    "session": "2025-12",
+    "grade": 5,
+    "name": "数字移动",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14917.json"
+  },
+  {
+    "pid": "P14918",
+    "title": "[GESP202512 五级] 相等序列",
+    "session": "2025-12",
+    "grade": 5,
+    "name": "相等序列",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14918.json"
+  },
+  {
+    "pid": "P14919",
+    "title": "[GESP202512 六级] 路径覆盖",
+    "session": "2025-12",
+    "grade": 6,
+    "name": "路径覆盖",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14919.json"
+  },
+  {
+    "pid": "P14920",
+    "title": "[GESP202512 六级] 道具商店",
+    "session": "2025-12",
+    "grade": 6,
+    "name": "道具商店",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14920.json"
+  },
+  {
+    "pid": "P14921",
+    "title": "[GESP202512 七级] 城市规划",
+    "session": "2025-12",
+    "grade": 7,
+    "name": "城市规划",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14921.json"
+  },
+  {
+    "pid": "P14922",
+    "title": "[GESP202512 七级] 学习小组",
+    "session": "2025-12",
+    "grade": 7,
+    "name": "学习小组",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14922.json"
+  },
+  {
+    "pid": "P14923",
+    "title": "[GESP202512 八级] 猫和老鼠",
+    "session": "2025-12",
+    "grade": 8,
+    "name": "猫和老鼠",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14923.json"
+  },
+  {
+    "pid": "P14924",
+    "title": "[GESP202512 八级] 宝石项链",
+    "session": "2025-12",
+    "grade": 8,
+    "name": "宝石项链",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P14924.json"
+  },
+  {
+    "pid": "B4495",
+    "title": "[GESP202603 一级] 交朋友",
+    "session": "2026-03",
+    "grade": 1,
+    "name": "交朋友",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4495.json"
+  },
+  {
+    "pid": "B4496",
+    "title": "[GESP202603 一级] 数字替换",
+    "session": "2026-03",
+    "grade": 1,
+    "name": "数字替换",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4496.json"
+  },
+  {
+    "pid": "B4497",
+    "title": "[GESP202603 二级] 数数",
+    "session": "2026-03",
+    "grade": 2,
+    "name": "数数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4497.json"
+  },
+  {
+    "pid": "B4498",
+    "title": "[GESP202603 二级] 画画",
+    "session": "2026-03",
+    "grade": 2,
+    "name": "画画",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4498.json"
+  },
+  {
+    "pid": "B4499",
+    "title": "[GESP202603 三级] 二进制回文串",
+    "session": "2026-03",
+    "grade": 3,
+    "name": "二进制回文串",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4499.json"
+  },
+  {
+    "pid": "B4500",
+    "title": "[GESP202603 三级] 凯撒密码",
+    "session": "2026-03",
+    "grade": 3,
+    "name": "凯撒密码",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4500.json"
+  },
+  {
+    "pid": "B4501",
+    "title": "[GESP202603 四级] 山之谷",
+    "session": "2026-03",
+    "grade": 4,
+    "name": "山之谷",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4501.json"
+  },
+  {
+    "pid": "B4502",
+    "title": "[GESP202603 四级] 礼盒排序",
+    "session": "2026-03",
+    "grade": 4,
+    "name": "礼盒排序",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4502.json"
+  },
+  {
+    "pid": "P15798",
+    "title": "[GESP202603 五级] 有限不循环小数",
+    "session": "2026-03",
+    "grade": 5,
+    "name": "有限不循环小数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P15798.json"
+  },
+  {
+    "pid": "P15799",
+    "title": "[GESP202603 五级] 找数",
+    "session": "2026-03",
+    "grade": 5,
+    "name": "找数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P15799.json"
+  },
+  {
+    "pid": "P15800",
+    "title": "[GESP202603 六级] 选数",
+    "session": "2026-03",
+    "grade": 6,
+    "name": "选数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P15800.json"
+  },
+  {
+    "pid": "P15801",
+    "title": "[GESP202603 六级] 完全二叉树",
+    "session": "2026-03",
+    "grade": 6,
+    "name": "完全二叉树",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P15801.json"
+  },
+  {
+    "pid": "P15802",
+    "title": "[GESP202603 七级] 拆分",
+    "session": "2026-03",
+    "grade": 7,
+    "name": "拆分",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P15802.json"
+  },
+  {
+    "pid": "P15803",
+    "title": "[GESP202603 七级] 物流网络",
+    "session": "2026-03",
+    "grade": 7,
+    "name": "物流网络",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P15803.json"
+  },
+  {
+    "pid": "P15804",
+    "title": "[GESP202603 八级] 消息查找",
+    "session": "2026-03",
+    "grade": 8,
+    "name": "消息查找",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P15804.json"
+  },
+  {
+    "pid": "P15805",
+    "title": "[GESP202603 八级] 子图最短路",
+    "session": "2026-03",
+    "grade": 8,
+    "name": "子图最短路",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P15805.json"
+  },
+  {
+    "pid": "B4551",
+    "title": "[GESP202606 一级] 去旅行",
+    "session": "2026-06",
+    "grade": 1,
+    "name": "去旅行",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4551.json"
+  },
+  {
+    "pid": "B4552",
+    "title": "[GESP202606 一级] 交税",
+    "session": "2026-06",
+    "grade": 1,
+    "name": "交税",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4552.json"
+  },
+  {
+    "pid": "B4553",
+    "title": "[GESP202606 二级] 完全平方数计数",
+    "session": "2026-06",
+    "grade": 2,
+    "name": "完全平方数计数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4553.json"
+  },
+  {
+    "pid": "B4554",
+    "title": "[GESP202606 二级] 菱形",
+    "session": "2026-06",
+    "grade": 2,
+    "name": "菱形",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4554.json"
+  },
+  {
+    "pid": "B4555",
+    "title": "[GESP202606 三级] 加密",
+    "session": "2026-06",
+    "grade": 3,
+    "name": "加密",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4555.json"
+  },
+  {
+    "pid": "B4556",
+    "title": "[GESP202606 三级] 字符转换",
+    "session": "2026-06",
+    "grade": 3,
+    "name": "字符转换",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4556.json"
+  },
+  {
+    "pid": "B4557",
+    "title": "[GESP202606 四级] 扫雷",
+    "session": "2026-06",
+    "grade": 4,
+    "name": "扫雷",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4557.json"
+  },
+  {
+    "pid": "B4558",
+    "title": "[GESP202606 四级] 身高体重指数",
+    "session": "2026-06",
+    "grade": 4,
+    "name": "身高体重指数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4558.json"
+  },
+  {
+    "pid": "P17010",
+    "title": "[GESP202606 五级] 排排坐",
+    "session": "2026-06",
+    "grade": 5,
+    "name": "排排坐",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17010.json"
+  },
+  {
+    "pid": "P17011",
+    "title": "[GESP202606 五级] 晚宴",
+    "session": "2026-06",
+    "grade": 5,
+    "name": "晚宴",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17011.json"
+  },
+  {
+    "pid": "P17012",
+    "title": "[GESP202606 六级] 条形蛋糕",
+    "session": "2026-06",
+    "grade": 6,
+    "name": "条形蛋糕",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17012.json"
+  },
+  {
+    "pid": "P17013",
+    "title": "[GESP202606 六级] 满二叉树",
+    "session": "2026-06",
+    "grade": 6,
+    "name": "满二叉树",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17013.json"
+  },
+  {
+    "pid": "P17014",
+    "title": "[GESP202606 七级] 染色",
+    "session": "2026-06",
+    "grade": 7,
+    "name": "染色",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17014.json"
+  },
+  {
+    "pid": "P17015",
+    "title": "[GESP202606 七级] 消消乐",
+    "session": "2026-06",
+    "grade": 7,
+    "name": "消消乐",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17015.json"
+  },
+  {
+    "pid": "P17016",
+    "title": "[GESP202606 八级] 线网建设",
+    "session": "2026-06",
+    "grade": 8,
+    "name": "线网建设",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17016.json"
+  },
+  {
+    "pid": "P17017",
+    "title": "[GESP202606 八级] 堆石子",
+    "session": "2026-06",
+    "grade": 8,
+    "name": "堆石子",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17017.json"
+  },
+  {
+    "pid": "B4573",
+    "title": "[GESP202609 一级] 新龟兔赛跑",
+    "session": "2026-09",
+    "grade": 1,
+    "name": "新龟兔赛跑",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4573.json"
+  },
+  {
+    "pid": "B4574",
+    "title": "[GESP202609 一级] 棋盘上的奖赏",
+    "session": "2026-09",
+    "grade": 1,
+    "name": "棋盘上的奖赏",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4574.json"
+  },
+  {
+    "pid": "B4575",
+    "title": "[GESP202609 二级] 直角三角形",
+    "session": "2026-09",
+    "grade": 2,
+    "name": "直角三角形",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4575.json"
+  },
+  {
+    "pid": "B4576",
+    "title": "[GESP202609 二级] 字符变换",
+    "session": "2026-09",
+    "grade": 2,
+    "name": "字符变换",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4576.json"
+  },
+  {
+    "pid": "B4577",
+    "title": "[GESP202609 三级] 公共二进制位",
+    "session": "2026-09",
+    "grade": 3,
+    "name": "公共二进制位",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4577.json"
+  },
+  {
+    "pid": "B4578",
+    "title": "[GESP202609 三级] 分割字符串",
+    "session": "2026-09",
+    "grade": 3,
+    "name": "分割字符串",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4578.json"
+  },
+  {
+    "pid": "B4579",
+    "title": "[GESP202609 四级] 新汉诺塔",
+    "session": "2026-09",
+    "grade": 4,
+    "name": "新汉诺塔",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4579.json"
+  },
+  {
+    "pid": "B4580",
+    "title": "[GESP202609 四级] 有序网格",
+    "session": "2026-09",
+    "grade": 4,
+    "name": "有序网格",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\B4580.json"
+  },
+  {
+    "pid": "P17455",
+    "title": "[GESP202609 五级] 哥德巴赫猜想",
+    "session": "2026-09",
+    "grade": 5,
+    "name": "哥德巴赫猜想",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17455.json"
+  },
+  {
+    "pid": "P17456",
+    "title": "[GESP202609 五级] 饮品调制",
+    "session": "2026-09",
+    "grade": 5,
+    "name": "饮品调制",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17456.json"
+  },
+  {
+    "pid": "P17457",
+    "title": "[GESP202609 六级] 数组划分",
+    "session": "2026-09",
+    "grade": 6,
+    "name": "数组划分",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17457.json"
+  },
+  {
+    "pid": "P17458",
+    "title": "[GESP202609 六级] 分树规划",
+    "session": "2026-09",
+    "grade": 6,
+    "name": "分树规划",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17458.json"
+  },
+  {
+    "pid": "P17459",
+    "title": "[GESP202609 七级] 必经之路",
+    "session": "2026-09",
+    "grade": 7,
+    "name": "必经之路",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17459.json"
+  },
+  {
+    "pid": "P17460",
+    "title": "[GESP202609 七级] 括号序列",
+    "session": "2026-09",
+    "grade": 7,
+    "name": "括号序列",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17460.json"
+  },
+  {
+    "pid": "P17461",
+    "title": "[GESP202609 八级] 生成树计数",
+    "session": "2026-09",
+    "grade": 8,
+    "name": "生成树计数",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17461.json"
+  },
+  {
+    "pid": "P17462",
+    "title": "[GESP202609 八级] 末班车",
+    "session": "2026-09",
+    "grade": 8,
+    "name": "末班车",
+    "file": "C:\\Users\\10268\\WorkBuddy\\2026-11-20-18-42-32\\cpp-quest\\content\\gesp\\raw\\P17462.json"
+  }
+]

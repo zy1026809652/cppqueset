@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-perf="balanced">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="C++ 闯关练习 —— 一课一关，逐关点亮">
+  <title>小铁匠少儿编程 · C++ 闯关</title>
+  <!-- 首屏只有这一个样式表；CodeMirror 的 CSS 等进到关卡页才由 editor.js 动态插入 -->
+  <script src="/js/theme-boot.js"></script>
+  <link rel="stylesheet" href="/css/tokens.css?v=20261205g">
+  <link rel="stylesheet" href="/css/app.css?v=20261205g">
+  <!-- 液态玻璃外观：只覆盖视觉，不影响结构 -->
+  <link rel="stylesheet" href="/css/glass.css">
+  <!-- 赛博朋克 × 液态玻璃融合层：霓虹 / 字体 / 动效规范 -->
+  <link rel="stylesheet" href="/css/cyberglass.css">
+  <!-- 高级感收敛层：单一强调色、单色发丝边、墨色主按钮 -->
+  <link rel="stylesheet" href="/css/ideas-progress.css">
+  <link rel="stylesheet" href="/css/ideas-kb.css">
+  <!-- 赛博朋克皮肤：叠加层，不改组件结构 -->
+  <link rel="stylesheet" href="/css/cyber.css">
+  <!-- 高级感收敛层必须最后加载，否则被组件样式表覆盖 -->
+  <link rel="stylesheet" href="/css/glasskit.css?v=20261205g">
+  <link rel="stylesheet" href="/css/premium.css?v=20261205g">
+  <!-- 全站连续曲率圆角（多次贝塞尔 / 超椭圆），必须在圆角定义之后 -->
+  <link rel="stylesheet" href="/css/squircle.css">
+  <!-- 自研 WebGL2 液态玻璃：画布层与接管标记 -->
+  <link rel="stylesheet" href="/css/liquid-glass.css">
+  <link rel="stylesheet" href="/css/glass-dock.css?v=20261205f">
+  <!-- macOS 开关动画：形体先到、高光延迟 70ms、阴影延迟 40ms -->
+  <link rel="stylesheet" href="/css/desktop-motion.css">
+</head>
+<body>
+  <!-- 慢网遮罩：首次加载或网络较慢时，遮罩负责说清楚「在等什么」，避免学生反复点提交 -->
+  <div id="veil" class="veil" hidden>
+    <div class="veil-box panel">
+      <p class="veil-title">正在连接服务器</p>
+      <p class="veil-sub" id="veil-sub">网络有点慢，请不要关闭页面</p>
+      <div class="veil-bar"><i></i></div>
+    </div>
+  </div>
+
+  <header class="topbar" id="topbar" hidden data-glass data-gk-adaptive="1" data-gk-radius="26" data-gk-order="3.4">
+    <a class="brand" href="#/knowledge" aria-label="回到知识库">
+      <img class="brand-mark" src="/img/brand-mark.png" alt="" aria-hidden="true" width="35" height="30">
+      <span class="brand-text">小铁匠<b>少儿编程</b></span>
+    </a>
+
+    <nav class="nav" aria-label="主导航">
+      <a href="#/knowledge" data-nav="knowledge">知识库</a>
+      <a href="#/map" data-nav="map">关卡地图</a>
+      <a href="#/gesp" data-nav="gesp">考级刷题</a>
+      <a href="#/progress" data-nav="progress">我的进度</a>
+      <a href="#/admin" id="nav-admin" hidden>教师后台</a>
+    </nav>
+
+    <div class="topbar-tools">
+      <button type="button" class="icon-btn" id="btn-sound" aria-pressed="true" title="音效开关">
+        <svg class="ico ico-sound-on" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <rect x="1" y="6" width="2" height="4" fill="currentColor"></rect>
+          <rect x="3" y="4" width="2" height="8" fill="currentColor"></rect>
+          <rect x="5" y="3" width="2" height="10" fill="currentColor"></rect>
+          <rect x="9" y="5" width="1" height="2" fill="currentColor"></rect>
+          <rect x="10" y="6" width="1" height="4" fill="currentColor"></rect>
+          <rect x="9" y="9" width="1" height="2" fill="currentColor"></rect>
+          <rect x="12" y="4" width="1" height="8" fill="currentColor"></rect>
+        </svg>
+        <svg class="ico ico-sound-off" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <rect x="1" y="6" width="2" height="4" fill="currentColor"></rect>
+          <rect x="3" y="4" width="2" height="8" fill="currentColor"></rect>
+          <rect x="5" y="3" width="2" height="10" fill="currentColor"></rect>
+          <rect x="9" y="4" width="2" height="2" fill="currentColor"></rect>
+          <rect x="11" y="6" width="2" height="2" fill="currentColor"></rect>
+          <rect x="13" y="8" width="2" height="2" fill="currentColor"></rect>
+          <rect x="11" y="10" width="2" height="2" fill="currentColor"></rect>
+          <rect x="9" y="12" width="2" height="2" fill="currentColor"></rect>
+        </svg>
+              <span class="tool-label">音效</span>
+      </button>
+
+      <button type="button" class="icon-btn" id="btn-vol" aria-pressed="false" title="音效：响（点击切到轻）" aria-label="切换音效音量档位，当前：响">
+              <b class="ico-letter" aria-hidden="true">♪</b>
+              <span class="tool-label">轻音</span>
+      </button>
+      <div class="font-ctl" id="font-ctl" role="group" aria-label="全局字号，可加可减">
+        <button type="button" data-font-step="-1" title="缩小全局字号" aria-label="缩小全局字号">A−</button>
+        <span class="font-ctl-val mono" data-font-val aria-live="polite">99%</span>
+        <button type="button" data-font-step="1" title="放大全局字号" aria-label="放大全局字号">A+</button>
+      </div>
+      <button type="button" class="icon-btn" id="btn-theme" title="切换深色 / 浅色">
+        <svg class="ico ico-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <rect x="6" y="1" width="4" height="1" fill="currentColor"></rect>
+          <rect x="4" y="2" width="4" height="1" fill="currentColor"></rect>
+          <rect x="3" y="3" width="3" height="4" fill="currentColor"></rect>
+          <rect x="2" y="7" width="2" height="4" fill="currentColor"></rect>
+          <rect x="3" y="11" width="4" height="2" fill="currentColor"></rect>
+          <rect x="7" y="13" width="5" height="2" fill="currentColor"></rect>
+          <rect x="11" y="2" width="2" height="2" fill="currentColor"></rect>
+          <rect x="13" y="4" width="1" height="2" fill="currentColor"></rect>
+        </svg>
+        <svg class="ico ico-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <rect x="7" y="0" width="2" height="2" fill="currentColor"></rect>
+          <rect x="7" y="14" width="2" height="2" fill="currentColor"></rect>
+          <rect x="0" y="7" width="2" height="2" fill="currentColor"></rect>
+          <rect x="14" y="7" width="2" height="2" fill="currentColor"></rect>
+          <rect x="5" y="5" width="6" height="6" fill="currentColor"></rect>
+          <rect x="2" y="2" width="2" height="2" fill="currentColor"></rect>
+          <rect x="12" y="2" width="2" height="2" fill="currentColor"></rect>
+          <rect x="2" y="12" width="2" height="2" fill="currentColor"></rect>
+          <rect x="12" y="12" width="2" height="2" fill="currentColor"></rect>
+        </svg>
+              <span class="tool-label">主题</span>
+      </button>
+
+      <span class="user-chip" id="user-chip" hidden></span>
+      <button type="button" class="btn btn-ghost btn-sm" id="btn-logout" hidden>退出</button>
+
+      <button type="button" class="shop-cta" id="btn-customize" title="积分商城" aria-label="打开积分商城">
+        <span class="shop-cta-burst" aria-hidden="true"></span>
+        <svg class="shop-cta-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M4 8.5h16l-1.2 10.2a2 2 0 0 1-2 1.8H7.2a2 2 0 0 1-2-1.8L4 8.5Z"
+                fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M8.4 8.5a3.6 3.6 0 0 1 7.2 0" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M9.5 13.2h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="shop-cta-text">
+          <b>积分商城</b>
+          <i><span id="shop-balance">0</span> 分</i>
+        </span>
+        <span class="shop-cta-spark" aria-hidden="true">✦</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="view" class="view" tabindex="-1"></main>
+
+  <div id="banners" class="banners" role="status" aria-live="polite"></div>
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <!-- 启动占位：app.js 首次渲染后移除。避免白屏，也让首屏 JS 更小 -->
+  <div id="boot" class="boot">
+    <p class="boot-line">正在唤醒服务器，稍等一下，你的东西都还在<span class="dots"><i>.</i><i>.</i><i>.</i></span></p>
+  </div>
+
+  <!-- 黑洞光标（积分商城 200 分）：需要先把页面拍成位图才能做引力透镜 -->
+  <script src="/vendor/html2canvas.min.js"></script>
+  <!-- 自研 WebGL2 液态玻璃：双 Pass FBO + SDF 边缘折射 + 13-tap 高斯 + 色散 -->
+  <script src="/js/liquid-glass.js?v=20261205g"></script>
+  <!-- 底部液态玻璃 Dock：液滴融合 + 折射 + 双高光 -->
+  <script src="/js/glass-dock.js?v=20261205g"></script>
+  <script src="/js/poop.js"></script>
+  <script src="/js/vacuum.js"></script>
+  <script src="/js/blackhole.js"></script>
+  <!-- 特效注册桥：鼠标/拖尾/零号 三类效果的挂载收口（先于各特效脚本） -->
+  <script src="/js/fx-bridge.js"></script>
+  <script src="/js/fx/cursor/index.js"></script>
+  <script src="/js/fx/trail/index.js"></script>
+  <script src="/js/fx/tutor/index.js"></script>
+  <script src="/js/fx/cursor/wave2/index.js"></script>
+  <script src="/js/fx/trail/wave2/index.js"></script>
+  <script src="/js/fx/tutor/wave2/index.js"></script>
+  <script type="module" src="/js/app.js?v=20261205g"></script>
+  <!-- 列表动效（开源 @formkit/auto-animate） -->
+  <script type="module" src="/js/ui-motion.js"></script>
+  <!-- 赛博特效：粒子/故障闪烁，降级自动关闭 -->
+  <script type="module" src="/js/cyber.js"></script>
+  <!-- 需求箱浮层：登录后右下角常驻，未登录自动隐藏 -->
+  <script type="module" src="/js/feedback.js"></script>
+</body>
+</html>

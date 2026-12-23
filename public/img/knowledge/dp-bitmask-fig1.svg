@@ -1,0 +1,90 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="bm-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="37" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.1" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="bm-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#D0502A" stroke-width="1.4" opacity=".45"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#bm-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#bm-r)">
+    <text x="34" y="36" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">一行 10 个格子 = 10 个开关 = 0 到 1023 之间的一个整数</text>
+  </g>
+
+  <!-- 每个格子的价码 -->
+  <g filter="url(#bm-r)" font-family="Consolas,monospace" font-size="9" fill="#8A8073" text-anchor="middle">
+    <text x="64" y="52">512</text><text x="106" y="52">256</text><text x="148" y="52">128</text>
+    <text x="190" y="52">64</text><text x="232" y="52">32</text><text x="274" y="52">16</text>
+    <text x="316" y="52">8</text><text x="358" y="52">4</text><text x="400" y="52">2</text>
+    <text x="442" y="52">1</text>
+  </g>
+
+  <!-- 十个格子 -->
+  <g filter="url(#bm-r)">
+    <rect x="44" y="58" width="40" height="46" rx="4" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <rect x="86" y="58" width="40" height="46" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6" opacity=".9"/>
+    <rect x="128" y="58" width="40" height="46" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6" opacity=".9"/>
+    <rect x="170" y="58" width="40" height="46" rx="4" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <rect x="212" y="58" width="40" height="46" rx="4" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <rect x="254" y="58" width="40" height="46" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6" opacity=".9"/>
+    <rect x="296" y="58" width="40" height="46" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6" opacity=".9"/>
+    <rect x="338" y="58" width="40" height="46" rx="4" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <rect x="380" y="58" width="40" height="46" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6" opacity=".9"/>
+    <rect x="422" y="58" width="40" height="46" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6" opacity=".9"/>
+  </g>
+
+  <!-- 坐着的监督员（小皇冠） -->
+  <g filter="url(#bm-r)" fill="#D0502A" stroke="#26221C" stroke-width="1.2">
+    <path d="M55 82 v-8 l5 4 l4 -7 l4 7 l5 -4 v8 z"/>
+    <path d="M181 82 v-8 l5 4 l4 -7 l4 7 l5 -4 v8 z"/>
+    <path d="M223 82 v-8 l5 4 l4 -7 l4 7 l5 -4 v8 z"/>
+    <path d="M349 82 v-8 l5 4 l4 -7 l4 7 l5 -4 v8 z"/>
+  </g>
+
+  <!-- 二进制位 -->
+  <g filter="url(#bm-r)" font-family="Consolas,monospace" font-size="11" fill="#8A5A12" text-anchor="middle">
+    <text x="64" y="120">1</text><text x="106" y="120" fill="#B8AE9C">0</text><text x="148" y="120" fill="#B8AE9C">0</text>
+    <text x="190" y="120">1</text><text x="232" y="120">1</text><text x="274" y="120" fill="#B8AE9C">0</text>
+    <text x="316" y="120" fill="#B8AE9C">0</text><text x="358" y="120">1</text><text x="400" y="120" fill="#B8AE9C">0</text>
+    <text x="442" y="120" fill="#B8AE9C">0</text>
+  </g>
+
+  <!-- 号码牌 -->
+  <g filter="url(#bm-r)">
+    <path d="M466 92 h10" stroke="#26221C" stroke-width="2"/>
+    <rect x="476" y="62" width="176" height="58" rx="7" fill="#D6E9F0" stroke="#26221C" stroke-width="2"/>
+    <text x="488" y="90" font-family="Consolas,monospace" font-size="19" fill="#2E5F73">= 616</text>
+    <text x="488" y="110" font-family="Segoe UI, STKaiti, 楷体" font-size="10" fill="#2E5F73">1024 种摆法里的第 616 种</text>
+  </g>
+
+  <g filter="url(#bm-r)">
+    <text x="34" y="146" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#57503F">每行 2 的 10 次方 = 1024 种摆法；可下一行要跟它配对，一轮就是 1024 乘 1024：</text>
+  </g>
+
+  <!-- 三档代价 -->
+  <g filter="url(#bm-r)">
+    <text x="34" y="176" font-family="Consolas,monospace" font-size="11.5" fill="#3F6B43">n=10</text>
+    <rect x="92" y="164" width="90" height="18" rx="3" fill="#A9C48A" stroke="#26221C" stroke-width="1.6"/>
+    <text x="190" y="177" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#3F6B43">1024 × 1024 ≈ 100 万次，一秒过</text>
+
+    <text x="34" y="208" font-family="Consolas,monospace" font-size="11.5" fill="#8A5A12">n=15</text>
+    <rect x="92" y="196" width="200" height="18" rx="3" fill="#F3C24B" stroke="#26221C" stroke-width="1.6"/>
+    <text x="300" y="209" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A5A12">32768 × 32768 ≈ 10 亿次，一行就卡住</text>
+
+    <text x="34" y="240" font-family="Consolas,monospace" font-size="11.5" fill="#8A4030">n=20</text>
+    <rect x="92" y="228" width="320" height="18" rx="3" fill="url(#bm-hatch)" stroke="#D0502A" stroke-width="1.8"/>
+    <text x="420" y="241" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A4030">100 万 × 100 万 = 1 万亿次，别想了</text>
+  </g>
+
+  <g filter="url(#bm-r)">
+    <path d="M34 256 h600" stroke="#26221C" stroke-width="1" stroke-dasharray="6 6" opacity=".26"/>
+    <text x="34" y="280" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#57503F">「n 不超过 10」不是要背的数字：是 4 的 n 次方这条曲线，在 10 这里还没翻过十亿那堵墙。</text>
+  </g>
+</svg>

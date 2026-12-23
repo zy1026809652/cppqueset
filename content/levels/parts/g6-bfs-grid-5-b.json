@@ -1,0 +1,143 @@
+{
+  "slug": "g6-bfs-grid-5-b",
+  "parentSlug": "g6-bfs-grid-5",
+  "partNo": 2,
+  "title": "线性与状态机 DP：字符串最少编辑距离",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定两个仅含小写英文字母的字符串 `A` 和 `B`。你可以对字符串 `A` 执行以下三种操作，每次操作代价均为 `1`：\n1. 在任意位置**插入**一个字符；\n2. **删除**任意一个字符；\n3. 将任意一个字符**替换**为另一个字符。\n\n请用动态规划求出将 `A` 变换为 `B` 所需的**最少操作次数**。\n\n## 输入格式\n\n第一行一个字符串 `A`。\n\n第二行一个字符串 `B`。\n\n## 输出格式\n\n输出一个整数，表示最少编辑距离。\n\n## 数据范围\n\n`1 ≤ |A|, |B| ≤ 500`。\n\n## 样例说明\n\n样例 1：`horse -> rorse -> rose -> ros`，共 3 次操作。\n\n样例 2：两字符串完全相同，编辑距离为 0。\n\n样例 3：经典用例 `intention -> execution` 最少需要 5 次编辑操作。\n",
+  "inputFormatMd": "第一行一个字符串 `A`。\n\n第二行一个字符串 `B`。",
+  "outputFormatMd": "输出一个整数，表示最少编辑距离。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    string A, B;\n    if (!(cin >> A >> B)) return 0;\n    int n = (int)A.size(), m = (int)B.size();\n    vector<int> prev(m + 1), cur(m + 1);\n    for (int j = 0; j <= m; ++j) prev[j] = j;\n    for (int i = 1; i <= n; ++i) {\n        cur[0] = i;\n        for (int j = 1; j <= m; ++j) {\n            if (A[i - 1] == B[j - 1]) cur[j] = prev[j - 1];\n            else cur[j] = min(prev[j - 1], min(prev[j], cur[j - 1])) + 1;\n        }\n        prev.swap(cur);\n    }\n    cout << prev[m] << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "定义 `dp[i][j]` 为把 `A` 的前 `i` 个字符变成 `B` 的前 `j` 个字符的最少操作次数。"
+    },
+    {
+      "level": 2,
+      "contentMd": "边界：`dp[i][0] = i`（全删），`dp[0][j] = j`（全插）。"
+    },
+    {
+      "level": 3,
+      "contentMd": "若 `A[i-1] == B[j-1]` 则 `dp[i][j] = dp[i-1][j-1]`；否则取替换、删除、插入三者最小值加 1（可用滚动数组省空间）。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典 horse 到 ros",
+      "visibility": "sample",
+      "stdin": "horse\nros\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：完全相同串",
+      "visibility": "sample",
+      "stdin": "algorithm\nalgorithm\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：经典 intention 转换",
+      "visibility": "sample",
+      "stdin": "intention\nexecution\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：单字符替换",
+      "visibility": "hidden",
+      "stdin": "a\nb\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：完全无公共字符",
+      "visibility": "hidden",
+      "stdin": "aaaa\nbbbb\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：长度悬殊纯插入",
+      "visibility": "hidden",
+      "stdin": "a\nabcdefghij\n",
+      "expectedStdout": "9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：反转字符串",
+      "visibility": "hidden",
+      "stdin": "abcdefg\ngfedcba\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：20x25 小字母表",
+      "visibility": "hidden",
+      "stdin": "bcbbacacacbbcbbbacbb\ncaccbbcaacbacabccbaabaabc\n",
+      "expectedStdout": "12\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：40x35 中字母表",
+      "visibility": "hidden",
+      "stdin": "dedfadbccfdaffebaebedbdeddeffccbefaebbde\ndcffbedfffffdabcbfcdadadcaebbceeaee\n",
+      "expectedStdout": "26\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：80x80 随机全字母",
+      "visibility": "hidden",
+      "stdin": "rjxjajyqxukxbujycugdgtbokyevzzjdcrhlerqxypgccltzhoctaonkchokizyiiiogoysiyflyprmy\ngdoxclfberninwgqozbeifelzwaprybqkyjwdayqnevlvqenklquhfmzfcrrpwcfxqswdqlrgihngmdh\n",
+      "expectedStdout": "73\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：150x120 相似构造",
+      "visibility": "hidden",
+      "stdin": "acdcaddbddbacdadbcacdcbcdbbdabddddcbbdccaadaccdacaabcdaacbbbbbcbdddabbbbbdabdbbbccacbdaabcbaccdcbcdcbccabdbdcabadddaccbddaaaccdcbabdbccaaacd\nacdcaddbddbacdadbcaedcbcdbbdabeddeebbeecaadacedecaabcdaacbbbbbcbdddaebbbedebdbbbccacbdaabcbacedebcdcbccabebdcabaddeaccbddaaaccdceaedeccaeacd\n",
+      "expectedStdout": "19\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：250x250 随机",
+      "visibility": "hidden",
+      "stdin": "ddbcbdeadebdcddeeccdccbcddaecacebaaebddbeacbecedabbaedcabbceeaebcddbbaedeaaecaedabebaedebcaaedcddacedaecdabeceeaeccacededecceceaacaacecdceaaaddddbabcebddcedadeacebbbebbcddaeddaeadddecdebdaccdecbcdedddecbadccbeaadddebbbcedddcddcedcaaebeaaeeebbecbecada\nbddadcedccddddacbdddabbdcbbedebbbcadedddbbcaebbabebdcbbacccdecdcdadbeaceedebabecbcacadaedbedabddabdeacbccbabebceeddbaeecacaceaeadbcaacabeeaeacacbaedddaebceaaebcdcececbebbaaabcabbcecabbdedaedcbaabdbbcecdecedbdedaadcecdabdadccdbeaabadaabbacdcdbbecadedb\n",
+      "expectedStdout": "151\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：380x400 较大规模",
+      "visibility": "hidden",
+      "stdin": "cbaadbcegdaacedagedddegcfdbcggfdeeegggfagccbdfadeagegacdeabbbdgebebgddfbbddcagcdecffdcdbebbfagcafcbbdfgfaddaegabccgdecbgbdbefbfdbeageaaebdacgdbgdfagdcadcdfbdgbfccgbdegaacfdcedadgaeegfabaddffggeefffafgbfeddcffffeecgaggdaedbedfceceadaebbgacaddfdcgaaeaaggcdbfcaddbeafcceddacbbaddafbebgfgecacadbfbbceaegefgabddaaeadfcccagdafgfdafaeggddfebdebfcebcedddbdaaegfffgegaabfdaaabbcegffgfcadac\ncdfacbfdgddgbbcbbfebgafaccedebfefgfeaggbeebdgbecccefddddbfeccbbdegebebddfdadbbcebfadaffcefdbecdffbadebadefbedbeefbaeecfefeceefadeaaagdafabagecafgecbefgbggcccfbcdfebcbcfgcccgefgdcgfgggbfdbebfaaaabgdeaeegccgfcddcgeabfgfgeccecgffcdgfeddbdadgfbgdccbbffefdaaedbbdgfbffegeddeadfeadedggcbafgfgfggcfbedgggacgbfdegaacdeagbbccgabeggcfdbcgdebaedafeagddbcedeaedfadacagdabfcedcedbgcffafddbbdebfaeadfgecfaadadcffag\n",
+      "expectedStdout": "270\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：500x500 极限压测",
+      "visibility": "hidden",
+      "stdin": "idgefabafcgjhdajhbdfjaiighedgiacddehehfhbdahffgfbbdagehgihaifiibgdcfahfebeefgfbcfdaacggdjaegbjfafjefibcdbeehcijegbcaiiagfjaebdedgiibhbdhchbhjabifcfagcbgffahbhjhajeibhhfcbjbeacjcebibfjaaejacjfaafcaegbdcbjeahccaiggbfgihbcfjchfchbjgdiecbbafghfeihhdghdedabijhcddbghfbfceacigagiffdheebdijgceihgchbjegjcahffhibfgfcaibdedbgbjfbibafdabbdicefffgiahdjebebdcjhbaadbjdbefdaiijigdbhibbeehiicgdgiebbjhhdhfahidddcchicfgcdfahijfjihabbafgdbibabefajjegchbahecegcdcbcghfeeagbagbdjgfeejhcdhaiidafgdghfdjhcghiaggijfcbhiej\nfhebgbdhadcgfggafdehdeajaeheijdafahcghjbheaefhcbaadaceefadedcgchigiehffddfaihadagceegbhbddjicbbbihaeaifghgdggbjhdbadbjiabdhcjafbdaihgdbjdbefdcbacgdeaeifciaijhafiggijiihbjgajjbjgifdacibfcdeefadgaijcfabjacebbegfbcihijijjfeafdgciagaeffbfjifibcdidbebaaijgjbdfccijahdeebaijdjhjgcdgcbgjijgdhcdhcfagaddhehhfcdbhgebhbiaechcacahhiaaigeaifiadjigcchddjgbahdgcagddigggdhbdbbbjcdhibiceecabgccdaeaecdeihaeijgadjgahjbidhbfcgefacaebjiehfjfgchahcihcafaejecgdajcbdagegibcaajdeagjdcfadidbbhehghdjcjfijffgabebgbbddgggcgf\n",
+      "expectedStdout": "374\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

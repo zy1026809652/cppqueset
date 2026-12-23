@@ -1,0 +1,74 @@
+{
+  "slug": "drill-algo-greedy-coin",
+  "title": "贪心找零：先抓最大的那张",
+  "section": "知识配套",
+  "topic": "贪心",
+  "difficulty": 1,
+  "statementMd": "抽屉里只有 100、50、20、10、5、1 六种面额，要找给客人 m 元。\n\n### 题目\n按「先拿最大面额，够就拿，不够再换小的」的贪心办法算一算：\n每种面额各要几张，一共几张。\n\n输出两行：\n- 第一行 6 个整数，依次是 100、50、20、10、5、1 元各拿几张，空格分隔；\n- 第二行一个整数，总张数。\n\n### 示例\n```\n输入：\n63\n输出：\n0 1 0 1 0 3\n5\n```\n（50 + 10 + 1 + 1 + 1 = 63，共 5 张。）\n\n**知识点：贪心** —— 每一步都挑眼前最优（面额最大），排好顺序一路扫下去，不回头的 O(1) 次循环。",
+  "inputFormatMd": "一个整数 m（0 ≤ m ≤ 100000），表示要凑的钱数（单位元）。",
+  "outputFormatMd": "第一行 6 个整数（对应 100、50、20、10、5、1 的张数），第二行一个整数（总张数）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 把面额从大到小放进数组，依次「能拿几张拿几张」\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "63\n",
+      "expectedStdout": "0 1 0 1 0 3\n5\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "637\n",
+      "expectedStdout": "6 0 1 1 1 2\n11\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "0\n",
+      "expectedStdout": "0 0 0 0 0 0\n0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1\n",
+      "expectedStdout": "0 0 0 0 0 1\n1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5\n",
+      "expectedStdout": "0 0 0 0 1 0\n1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "19\n",
+      "expectedStdout": "0 0 0 1 1 4\n6\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "99\n",
+      "expectedStdout": "0 1 2 0 1 4\n8\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "100\n",
+      "expectedStdout": "1 0 0 0 0 0\n1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1234\n",
+      "expectedStdout": "12 0 1 1 0 4\n18\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "100000\n",
+      "expectedStdout": "1000 0 0 0 0 0\n1000\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int coin[6] = {100, 50, 20, 10, 5, 1};   // 从大到小，顺序就是贪心的依据\n    int m;\n    cin >> m;\n\n    int cnt[6];\n    int total = 0;\n    for (int i = 0; i < 6; i++) {\n        cnt[i] = m / coin[i];                // 这一档能拿几张就拿几张\n        total += cnt[i];\n        m -= cnt[i] * coin[i];               // 拿走的钱从账上扣掉\n    }\n\n    for (int i = 0; i < 6; i++) {\n        if (i) cout << ' ';\n        cout << cnt[i];\n    }\n    cout << '\\n' << total << '\\n';\n    return 0;\n}\n"
+}

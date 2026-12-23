@@ -1,0 +1,105 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="fp-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.034" numOctaves="3" seed="17" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="fp-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#fp-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#fp-r)">
+    <text x="34" y="40" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">一张纸对折：每折一次数量翻倍，折 30 次就堆到 10 亿层</text>
+  </g>
+
+  <!-- 一张纸 -->
+  <g filter="url(#fp-r)">
+    <path d="M54 78 h108 v76 h-108 z" fill="#FFFCF4" stroke="#26221C" stroke-width="2.2"/>
+    <path d="M108 78 v76" stroke="#26221C" stroke-width="1.4" stroke-dasharray="5 4" opacity=".55"/>
+    <path d="M150 78 h12 v12 z" fill="#F3C24B" stroke="#26221C" stroke-width="1.4"/>
+    <text x="108" y="172" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A8073" text-anchor="middle">1 层</text>
+  </g>
+
+  <!-- 对折箭头 -->
+  <g filter="url(#fp-r)">
+    <path d="M170 114 q16 -12 32 0" fill="none" stroke="#D0502A" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M198 109 l8 3 l-7 7 z" fill="#D0502A"/>
+    <text x="172" y="100" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#D0502A">对折</text>
+  </g>
+
+  <!-- 翻倍的纸堆 -->
+  <g filter="url(#fp-r)">
+    <rect x="214" y="94" width="44" height="60" fill="#FDF0C8" stroke="#26221C" stroke-width="1.8"/>
+    <path d="M214 109 h44" stroke="#26221C" stroke-width="1" opacity=".45"/>
+    <text x="236" y="172" font-family="Segoe UI, monospace" font-size="11" fill="#8A5A12" text-anchor="middle">2 层</text>
+
+    <rect x="278" y="94" width="44" height="60" fill="#DDEBD8" stroke="#26221C" stroke-width="1.8"/>
+    <path d="M278 106 h44 M278 118 h44 M278 130 h44" stroke="#26221C" stroke-width="1" opacity=".4"/>
+    <text x="300" y="172" font-family="Segoe UI, monospace" font-size="11" fill="#3F6B43" text-anchor="middle">4 层</text>
+
+    <rect x="342" y="94" width="44" height="60" fill="#D6E9F0" stroke="#26221C" stroke-width="1.8"/>
+    <path d="M342 103 h44 M342 112 h44 M342 121 h44 M342 130 h44 M342 139 h44" stroke="#26221C" stroke-width="1" opacity=".38"/>
+    <text x="364" y="172" font-family="Segoe UI, monospace" font-size="11" fill="#2E5F73" text-anchor="middle">8 层</text>
+  </g>
+
+  <g filter="url(#fp-r)">
+    <text x="410" y="128" font-family="Segoe UI, STKaiti, 楷体" font-size="16" fill="#8A8073">……</text>
+  </g>
+
+  <!-- 30 次后的纸堆 -->
+  <g filter="url(#fp-r)">
+    <rect x="446" y="80" width="58" height="74" fill="#FAE3DE" stroke="#26221C" stroke-width="2"/>
+    <g stroke="#26221C" stroke-width="0.9" opacity=".45">
+      <path d="M446 87 h58 M446 94 h58 M446 101 h58 M446 108 h58 M446 115 h58 M446 122 h58 M446 129 h58 M446 136 h58 M446 143 h58 M446 150 h58"/>
+    </g>
+    <path d="M512 80 v74" stroke="#D0502A" stroke-width="1.6"/>
+    <path d="M506 80 h11 M506 154 h11" stroke="#D0502A" stroke-width="1.6"/>
+    <text x="524" y="70" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#D0502A">折 30 次</text>
+  </g>
+
+  <g filter="url(#fp-r)">
+    <text x="530" y="108" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#8A4030">约 10 亿层</text>
+    <text x="530" y="130" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A8073">2 的 30 次方</text>
+    <text x="530" y="148" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A8073">= 1073741824</text>
+  </g>
+
+  <g filter="url(#fp-r)">
+    <path d="M36 188 h608" stroke="#26221C" stroke-width="1" stroke-dasharray="6 6" opacity=".3"/>
+  </g>
+
+  <!-- 二进制拆分 -->
+  <g filter="url(#fp-r)">
+    <text x="36" y="212" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">指数也这么拆：13 = 1101 = 8 + 4 + 1，只要三个台阶</text>
+  </g>
+
+  <g filter="url(#fp-r)">
+    <rect x="36" y="226" width="58" height="32" rx="5" fill="#FDF0C8" stroke="#26221C" stroke-width="1.8"/>
+    <text x="65" y="247" font-family="Segoe UI, monospace" font-size="13" fill="#8A5A12" text-anchor="middle">a⁸</text>
+    <text x="108" y="247" font-family="Segoe UI, monospace" font-size="13" fill="#8A8073" text-anchor="middle">×</text>
+    <rect x="122" y="226" width="58" height="32" rx="5" fill="#DDEBD8" stroke="#26221C" stroke-width="1.8"/>
+    <text x="151" y="247" font-family="Segoe UI, monospace" font-size="13" fill="#3F6B43" text-anchor="middle">a⁴</text>
+    <text x="194" y="247" font-family="Segoe UI, monospace" font-size="13" fill="#8A8073" text-anchor="middle">×</text>
+    <rect x="208" y="226" width="58" height="32" rx="5" fill="#D6E9F0" stroke="#26221C" stroke-width="1.8"/>
+    <text x="237" y="247" font-family="Segoe UI, monospace" font-size="13" fill="#2E5F73" text-anchor="middle">a¹</text>
+    <text x="278" y="247" font-family="Segoe UI, monospace" font-size="13" fill="#8A8073" text-anchor="middle">=</text>
+    <rect x="292" y="226" width="74" height="32" rx="5" fill="#F3C24B" stroke="#26221C" stroke-width="2.2"/>
+    <text x="329" y="247" font-family="Segoe UI, monospace" font-size="13" fill="#5A3C08" text-anchor="middle">a¹³</text>
+  </g>
+
+  <g filter="url(#fp-r)">
+    <text x="388" y="240" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#57503F">平方三次就攒齐台阶，</text>
+    <text x="388" y="258" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#57503F">而</text>
+    <text x="404" y="258" font-family="Segoe UI, monospace" font-size="12" fill="#D0502A">b &amp; 1</text>
+    <text x="440" y="258" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#57503F">决定这一位收不收。</text>
+  </g>
+
+  <g filter="url(#fp-r)">
+    <text x="36" y="280" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#8A8073">十亿次乘法 → 三十轮循环：省下的不是常数，是指数级的差距。</text>
+  </g>
+</svg>

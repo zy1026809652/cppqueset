@@ -1,0 +1,908 @@
+/* ==========================================================================
+ * desktop-shell.css —— 桌面外壳（批 D）：菜单栏 / 窗口 / 侧边栏 / 红黄绿 / Dock
+ *
+ * 所有者：外壳代理。只允许改这个文件与 desktop-shell.js。
+ * 加载顺序：在 desktop-controls.css 之后、mobile-shell.css 之前。
+ *
+ * 规格来源：desktop-hig.css（--desk-* 变量）。禁止写裸色值 / 裸圆角 / 裸阴影。
+ * 作用域：规则必须带 html[data-skin="sk-desktop"] 前缀。
+ * 命名：菜单与部件一律用中性名（文件 / 浏览器 / 应用 / 作品集），
+ *       禁止出现 Apple、macOS、iOS、Finder、Safari、Siri、Launchpad、Dynamic Island 等商标词。
+ *
+ * 激活条件（三个都要满足，缺一个外壳就不存在、页面回到原样）：
+ *   1. html[data-skin="sk-desktop"]  —— 只对桌面皮肤生效，不碰其它 20 套
+ *   2. html.dsk-shell-on             —— 由 desktop-shell.js 加；脚本没加载就没有外壳
+ *   3. 视口够宽（脚本判断，窄屏交给移动端外壳）
+ * ========================================================================== */
+
+/* 侧边栏宽度要能做弹簧过渡：注册成 <length> 后就能 transition 这个变量本身，
+   body 的左内边距与侧边栏宽度会一起跟着变（内容区随之展开）。
+   不支持 @property 的浏览器退化成「瞬时切换」，功能不受影响。 */
+@property --dsk-side-w {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* ---------------------------------------------------------------- 外壳尺寸 */
+html[data-skin="sk-desktop"].dsk-shell-on {
+  --dsk-menubar-h: var(--desk-control-h);                                    /* 30px 菜单栏 */
+  --dsk-gap: var(--desk-space-3);                                            /* 12px 窗口与屏幕的间隙 */
+  --dsk-winbar-h: var(--desk-space-11);                                      /* 44px 标题栏 + 工具栏 */
+  --dsk-side-w: calc(var(--desk-space-13) * 4 + var(--desk-space-3));        /* 220px 侧边栏 */
+  --dsk-side-inner-w: calc(var(--desk-space-13) * 4 + var(--desk-space-3));
+  --dsk-dock-icon: var(--desk-space-12);                                     /* 48px Dock 图标 */
+  --dsk-win-top: calc(var(--dsk-menubar-h) + var(--dsk-gap));
+  --dsk-chrome-top: calc(var(--dsk-menubar-h) + var(--dsk-gap) + var(--dsk-winbar-h));
+  --dsk-content-pad: var(--desk-space-5);
+  transition: --dsk-side-w var(--sp-dock-dur) var(--sp-dock);
+}
+/* 侧边栏整隐（Ctrl+\）：宽度归零，内容区跟着铺满 */
+html[data-skin="sk-desktop"].dsk-shell-on.dsk-side-off { --dsk-side-w: 0px; }
+/* 专注模式（键盘 F）：外壳整体让位 */
+html[data-skin="sk-desktop"].dsk-shell-on:has(body.is-focus) { --dsk-side-w: 0px; }
+
+/* ---------------------------------------------------------------- 版面重排
+   body 变成「窗口的内容列」：上内边距让出菜单栏 + 标题栏，左内边距让出侧边栏；
+   #view 变成窗口里的滚动容器（真正的窗口内容区），页脚退成窗口底部的状态条。
+   文档本身不再滚动 —— 滚动的是 #view，脚本里把 window.scrollTo / scrollY 代理过去。 */
+html[data-skin="sk-desktop"].dsk-shell-on body {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: var(--dsk-chrome-top) var(--dsk-gap) var(--dsk-gap) calc(var(--dsk-gap) + max(0px, var(--dsk-side-w)));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+html[data-skin="sk-desktop"].dsk-shell-on #view {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  padding: var(--dsk-content-pad) var(--dsk-content-pad) var(--desk-space-8);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--desk-tertiary-label) transparent;
+  transition: transform var(--sp-window-dur) var(--sp-window), opacity var(--sp-menu-dur) var(--sp-menu);
+}
+/* 目录跳转 / 大纲跳转时，标题不要顶到窗口上沿 */
+html[data-skin="sk-desktop"].dsk-shell-on #view :is(h1, h2, h3, h4) {
+  scroll-margin-top: var(--desk-space-5);
+}
+/* 知识库双目录消除：桌面外壳左侧栏已有「当前页大纲」，隐藏页面内重复 .kb-toc */
+html[data-skin="sk-desktop"].dsk-shell-on .kb-toc {
+  display: none;
+}
+html[data-skin="sk-desktop"].dsk-shell-on .kb-shelf {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* 关卡页：锁定分栏高度使题面与提交栏完整落在窗口内，底部留白不压 .site-foot */
+html[data-skin="sk-desktop"].dsk-shell-on #view:has(> .level-page[data-layout="split"]) {
+  padding-bottom: var(--dsk-content-pad);
+}
+html[data-skin="sk-desktop"].dsk-shell-on #view > .level-page[data-layout="split"] {
+  height: calc(100svh - var(--dsk-chrome-top) - var(--dsk-gap) - var(--dsk-content-pad) * 2 - 96px);
+  min-height: 400px;
+  grid-template-rows: minmax(0, 1fr);
+}
+html[data-skin="sk-desktop"].dsk-shell-on body.is-level #view > .level-page[data-layout="split"] {
+  height: calc(100svh - var(--dsk-chrome-top) - var(--dsk-gap) - var(--dsk-content-pad) * 2 - 50px);
+}
+html[data-skin="sk-desktop"].dsk-shell-on #view > .level-page[data-layout="split"] > :is(.pane-problem, .pane-work) {
+  min-height: 0;
+  height: 100%;
+}
+html[data-skin="sk-desktop"].dsk-shell-on #view > .level-page[data-layout="split"] > .pane-splitter {
+  position: relative;
+  top: 0;
+  height: 100%;
+  min-height: 0;
+}
+html[data-skin="sk-desktop"].dsk-shell-on #view > .level-page[data-layout="split"] .pane-work {
+  overflow-y: auto;
+}
+/* 教师后台：最小高度按窗口内容区算，不是按视口 */
+html[data-skin="sk-desktop"].dsk-shell-on #view.is-admin .admin-mount {
+  min-height: calc(100svh - var(--dsk-chrome-top) - var(--dsk-gap));
+}
+
+/* 骨架屏（desktop-motion.js 插到 body 上）改成贴着窗口内容区 */
+html[data-skin="sk-desktop"].dsk-shell-on .mat-skeleton {
+  position: fixed;
+  z-index: 30;
+}
+
+/* 通知横幅：落在标题栏下方，不要压住红黄绿 */
+html[data-skin="sk-desktop"].dsk-shell-on .banners {
+  top: calc(var(--dsk-chrome-top) + var(--desk-space-2));
+}
+/* 提示条：给自动隐藏的 Dock 让出位置 */
+html[data-skin="sk-desktop"].dsk-shell-on .toasts {
+  bottom: calc(var(--dsk-gap) + var(--desk-space-10));
+  right: calc(var(--dsk-gap) + var(--desk-space-4));
+}
+
+/* 页脚：窗口底部的状态条（合规免责声明必须留着） */
+html[data-skin="sk-desktop"].dsk-shell-on .site-foot {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  max-width: none;
+  padding: var(--desk-space-2) var(--dsk-content-pad);
+  border-top: var(--desk-hairline) solid color-mix(in srgb, var(--desk-separator) 65%, transparent);
+  border-radius: 0 0 var(--r-xl) 0;
+  background: transparent;
+  font-size: var(--desk-font-caption1);
+  line-height: var(--desk-lh-caption1);
+  color: var(--desk-text-tertiary);
+  text-align: center;
+  transition: transform var(--sp-window-dur) var(--sp-window), opacity var(--sp-menu-dur) var(--sp-menu);
+}
+
+/* 原来的顶栏 / 玻璃 Dock / 浮动入口：外壳接管后不再显示
+   （元素本身留着 —— 外壳的菜单项是「点它们」来触发真实功能的） */
+html[data-skin="sk-desktop"].dsk-shell-on .topbar,
+html[data-skin="sk-desktop"].dsk-shell-on .gdk,
+html[data-skin="sk-desktop"].dsk-shell-on .tutor-fab,
+html[data-skin="sk-desktop"].dsk-shell-on .fb-fab {
+  display: none;
+}
+/* 零号面板与需求箱面板仍然可用（从 Dock / 菜单栏打开），只是入口换地方 */
+html[data-skin="sk-desktop"].dsk-shell-on .tutor,
+html[data-skin="sk-desktop"].dsk-shell-on .fb-panel {
+  bottom: calc(var(--dsk-gap) + var(--desk-space-12));
+  right: calc(var(--dsk-gap) + var(--desk-space-4));
+}
+
+/* ---------------------------------------------------------------- 图标 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-root .ico {
+  width: var(--desk-icon);
+  height: var(--desk-icon);
+  flex: 0 0 auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--desk-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-root .ico.is-sm {
+  width: var(--desk-icon-sm);
+  height: var(--desk-icon-sm);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-root .ico.is-lg {
+  width: var(--desk-icon-lg);
+  height: var(--desk-icon-lg);
+}
+
+/* 外壳根节点不生成盒子（display: contents），子元素各自用自己的 z-index */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-root { display: contents; }
+/* 外壳里的 hidden 属性必须真的隐藏（按钮自带 display: inline-flex 会盖掉 UA 的规则） */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-root [hidden] { display: none !important; }
+
+/* ---------------------------------------------------------------- 窗口
+   窗口本体：12px 圆角 + 库里的三层阴影（0.5px 描边环 / 关键光 / 环境光）+
+   窗口材质的 vibrancy。它在 #view 之下，只负责「框」。 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-window {
+  position: fixed;
+  top: var(--dsk-win-top);
+  left: var(--dsk-gap);
+  right: var(--dsk-gap);
+  bottom: var(--dsk-gap);
+  z-index: 0;
+  pointer-events: none;
+  border-radius: var(--r-xl);
+  corner-shape: superellipse(var(--curve-k, 1.77));
+  background: var(--desk-material-window);
+  -webkit-backdrop-filter: blur(var(--desk-blur-window)) saturate(var(--desk-saturation));
+  backdrop-filter: blur(var(--desk-blur-window)) saturate(var(--desk-saturation));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 30%, transparent),
+    var(--desk-shadow-window);
+  transition: transform var(--sp-window-dur) var(--sp-window), opacity var(--sp-menu-dur) var(--sp-menu);
+}
+
+/* 标题栏与工具栏合并成一条 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-win-bar {
+  position: fixed;
+  top: var(--dsk-win-top);
+  left: var(--dsk-gap);
+  right: var(--dsk-gap);
+  height: var(--dsk-winbar-h);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: var(--desk-space-3);
+  padding: 0 var(--desk-space-4);
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  border-bottom: var(--desk-hairline) solid var(--desk-separator);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 28%, transparent);
+  color: var(--desk-text-secondary);
+  transition: transform var(--sp-window-dur) var(--sp-window), opacity var(--sp-menu-dur) var(--sp-menu);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-win-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  font-size: var(--desk-font-subheadline);
+  line-height: var(--desk-lh-subheadline);
+  font-weight: var(--desk-fw-headline);
+  color: var(--desk-text-primary);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-win-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-space-1);
+}
+
+/* ---- 红黄绿三个灯（真按钮） */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-lights {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-space-2);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-light {
+  width: var(--desk-space-3);
+  height: var(--desk-space-3);
+  padding: 0;
+  margin: 0;
+  border: 0;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-full);
+  background: var(--dsk-lc);
+  color: var(--desk-label);
+  box-shadow: inset 0 0 0 var(--desk-hairline) color-mix(in srgb, var(--desk-label) 20%, transparent);
+  cursor: pointer;
+  transition: transform var(--sp-control-dur) var(--sp-control),
+              filter var(--sp-control-dur) var(--sp-control);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-light.is-close { --dsk-lc: var(--desk-red); }
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-light.is-min { --dsk-lc: var(--desk-yellow); }
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-light.is-max { --dsk-lc: var(--desk-green); }
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-light:active {
+  transform: scale(0.86);
+  filter: brightness(0.82);
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1), filter 90ms ease;
+}
+/* 悬停时才显示 × − + 符号 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-light > .ico {
+  width: var(--desk-space-2);
+  height: var(--desk-space-2);
+  stroke-width: 2.4;
+  opacity: 0;
+  transition: opacity var(--sp-control-dur) var(--sp-control);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-lights:hover .dsk-light > .ico,
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-light:focus-visible > .ico { opacity: 0.72; }
+
+/* ---- 工具栏里的图标按钮 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--desk-space-1);
+  min-width: var(--desk-control-h);
+  height: var(--desk-control-h);
+  padding: 0 var(--desk-space-2);
+  border: 0;
+  border-radius: var(--r-md);
+  corner-shape: superellipse(var(--curve-k, 1.77));
+  background: transparent;
+  color: var(--desk-text-secondary);
+  font: inherit;
+  font-size: var(--desk-font-subheadline);
+  cursor: pointer;
+  transition: background-color var(--sp-control-dur) var(--sp-control),
+              color var(--sp-control-dur) var(--sp-control),
+              transform var(--sp-control-dur) var(--sp-control);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-tool:hover {
+  background: var(--desk-quaternary-system-fill);
+  color: var(--desk-text-primary);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-tool:active {
+  transform: scale(0.94);
+  background: var(--desk-tertiary-system-fill);
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1), background-color 90ms ease;
+}
+
+/* ---------------------------------------------------------------- 侧边栏（厚重结构层，禁止轻透叠轻透） */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-sidebar {
+  position: fixed;
+  top: var(--dsk-chrome-top);
+  left: var(--dsk-gap);
+  bottom: var(--dsk-gap);
+  /* 弹簧会轻微过冲到负数：负的 width 是非法值（会退回 auto），所以必须夹住 */
+  width: max(0px, var(--dsk-side-w));
+  z-index: 3;
+  overflow: hidden;
+  border-right: var(--desk-hairline) solid var(--desk-separator);
+  border-radius: 0 0 0 var(--r-xl);
+  background: color-mix(in srgb, var(--desk-window-background) 28%, var(--desk-material-sidebar));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 22%, transparent);
+  transition: opacity var(--sp-menu-dur) var(--sp-menu),
+              transform var(--sp-window-dur) var(--sp-window);
+}
+html[data-skin="sk-desktop"].dsk-shell-on.dsk-side-off .dsk-sidebar,
+html[data-skin="sk-desktop"].dsk-shell-on:has(body.is-focus) .dsk-sidebar {
+  opacity: 0;
+  pointer-events: none;
+  border-right-color: transparent;
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-side-inner {
+  width: var(--dsk-side-inner-w);
+  height: 100%;
+  box-sizing: border-box;
+  padding: var(--desk-space-3) var(--desk-space-2) var(--desk-space-6);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--desk-tertiary-label) transparent;
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-group + .dsk-group { margin-top: var(--desk-space-5); }
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-group-label {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-space-2);
+  margin: 0 0 var(--desk-space-1);
+  padding: 0 var(--desk-space-3);
+  font-size: var(--desk-font-caption1);
+  line-height: var(--desk-lh-caption1);
+  font-weight: var(--desk-fw-headline);
+  color: var(--desk-text-tertiary);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-group-label > .dsk-count { margin-left: auto; }
+
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-item {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-space-2);
+  width: 100%;
+  min-height: var(--desk-row-h);
+  padding: 0 var(--desk-space-3);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--r-md);
+  corner-shape: superellipse(var(--curve-k, 1.77));
+  background: transparent;
+  color: var(--desk-text-primary);
+  font: inherit;
+  font-size: var(--desk-font-subheadline);
+  line-height: var(--desk-lh-subheadline);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--sp-control-dur) var(--sp-control),
+              color var(--sp-control-dur) var(--sp-control),
+              transform var(--sp-control-dur) var(--sp-control);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-item:hover {
+  background: var(--desk-quaternary-system-fill);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-item:active {
+  transform: scale(0.98);
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1), background-color 90ms ease;
+}
+/* 选中项：轻交互药丸 + 顶部 1px 微高光 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-item.is-active {
+  background: var(--desk-system-fill);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 26%, transparent);
+  font-weight: var(--desk-fw-headline);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-item > .dsk-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-count {
+  flex: 0 0 auto;
+  font-size: var(--desk-font-caption1);
+  line-height: var(--desk-lh-caption1);
+  font-weight: var(--desk-fw-body);
+  color: var(--desk-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-item.is-active > .dsk-count { color: var(--desk-text-secondary); }
+/* 大纲项：二级缩进 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-item.is-outline { padding-left: var(--desk-space-6); }
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-item.is-outline.is-deep { padding-left: var(--desk-space-8); }
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-item.is-outline > .ico { display: none; }
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-outline-empty {
+  padding: var(--desk-space-2) var(--desk-space-3);
+  font-size: var(--desk-font-caption1);
+  line-height: var(--desk-lh-caption1);
+  color: var(--desk-text-tertiary);
+}
+
+/* ---------------------------------------------------------------- 菜单栏 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menubar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--dsk-menubar-h);
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  gap: var(--desk-space-2);
+  padding: 0 var(--desk-space-3);
+  box-sizing: border-box;
+  background: var(--desk-material-menu);
+  -webkit-backdrop-filter: blur(var(--desk-blur-menu)) saturate(var(--desk-saturation));
+  backdrop-filter: blur(var(--desk-blur-menu)) saturate(var(--desk-saturation));
+  border-bottom: var(--desk-hairline) solid var(--desk-separator);
+  color: var(--desk-text-primary);
+  font-size: var(--desk-font-subheadline);
+  line-height: var(--desk-lh-subheadline);
+  user-select: none;
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-mb-left,
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-mb-right {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-space-1);
+  min-width: 0;
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-mb-right { margin-left: auto; }
+
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-mb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--desk-space-1);
+  height: calc(var(--dsk-menubar-h) - var(--desk-space-2));
+  padding: 0 var(--desk-space-2);
+  border: 0;
+  border-radius: var(--r-md);
+  corner-shape: superellipse(var(--curve-k, 1.77));
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: default;
+  transition: background-color var(--sp-control-dur) var(--sp-control),
+              color var(--sp-control-dur) var(--sp-control),
+              transform var(--sp-control-dur) var(--sp-control);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-mb-item:hover,
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-mb-item.is-open {
+  background: var(--desk-system-fill);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-mb-item:active {
+  transform: scale(0.97);
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* 应用名：粗体 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-mb-app {
+  font-weight: var(--desk-fw-title2);
+  padding-left: var(--desk-space-3);
+}
+/* 右侧状态项：图标 + 文字，字号更小 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-mb-status {
+  color: var(--desk-text-secondary);
+  font-size: var(--desk-font-footnote);
+  cursor: pointer;
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-mb-status > .ico {
+  width: var(--desk-icon-sm);
+  height: var(--desk-icon-sm);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-mb-status .dsk-num {
+  font-variant-numeric: tabular-nums;
+}
+/* 窄一点的桌面：右侧状态项只留图标 */
+@media (max-width: 1180px) {
+  html[data-skin="sk-desktop"].dsk-shell-on .dsk-mb-status .dsk-mb-text { display: none; }
+}
+
+/* ---- 下拉菜单：半透明毛玻璃 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu {
+  position: fixed;
+  z-index: 130;
+  min-width: calc(var(--desk-space-16) * 4);
+  max-width: calc(var(--desk-space-16) * 6);
+  padding: var(--desk-space-1);
+  box-sizing: border-box;
+  border-radius: var(--r-md);
+  corner-shape: superellipse(var(--curve-k, 1.77));
+  background: var(--desk-material-menu);
+  -webkit-backdrop-filter: blur(var(--desk-blur-menu)) saturate(var(--desk-saturation));
+  backdrop-filter: blur(var(--desk-blur-menu)) saturate(var(--desk-saturation));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 32%, transparent),
+    var(--desk-shadow-menu);
+  color: var(--desk-text-primary);
+  font-size: var(--desk-font-subheadline);
+  line-height: var(--desk-lh-subheadline);
+  /* 入场：从触发按钮下方 4px 处淡入 + 轻微放大，用菜单弹簧（几乎不过冲） */
+  opacity: 0;
+  transform: translateY(calc(var(--desk-space-1) * -1)) scale(0.97);
+  transform-origin: 50% 0;
+  pointer-events: none;
+  transition: opacity var(--sp-menu-dur) var(--sp-menu),
+              transform var(--sp-menu-dur) var(--sp-menu);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu.is-open {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu[hidden] { display: block; }
+
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-space-3);
+  width: 100%;
+  min-height: var(--desk-control-h);
+  padding: 0 var(--desk-space-3);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: default;
+  /* 菜单项高亮淡入 */
+  transition: background-color var(--sp-control-dur) var(--sp-control),
+              color var(--sp-control-dur) var(--sp-control);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-item > .ico {
+  width: var(--desk-icon-sm);
+  height: var(--desk-icon-sm);
+  color: var(--desk-text-secondary);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-item > .dsk-label { flex: 1 1 auto; }
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-item > .dsk-kbd {
+  flex: 0 0 auto;
+  font-size: var(--desk-font-caption1);
+  line-height: var(--desk-lh-caption1);
+  color: var(--desk-text-tertiary);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-item > .dsk-check {
+  flex: 0 0 auto;
+  width: var(--desk-icon-sm);
+  height: var(--desk-icon-sm);
+  color: var(--desk-text-primary);
+  opacity: 0;
+  transition: opacity var(--sp-control-dur) var(--sp-control);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-item.is-checked > .dsk-check { opacity: 1; }
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-item:hover,
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-item.is-focus {
+  background: var(--desk-selected-content-background);
+  color: var(--desk-selected-text);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-item:hover > .ico,
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-item.is-focus > .ico,
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-item:hover > .dsk-kbd,
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-item.is-focus > .dsk-kbd,
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-item:hover > .dsk-check,
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-item.is-focus > .dsk-check {
+  color: var(--desk-selected-text);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-item:active {
+  transform: scale(0.98);
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* 分隔线 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu-sep {
+  height: var(--desk-hairline);
+  margin: var(--desk-space-1) var(--desk-space-2);
+  background: var(--desk-separator);
+  border: 0;
+}
+
+/* ---------------------------------------------------------------- Dock */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-zone {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--desk-space-2);
+  z-index: 110;
+}
+/* 自动隐藏：默认沉到屏幕下沿之外，鼠标移到底部才出现 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock {
+  position: fixed;
+  left: 50%;
+  bottom: var(--dsk-gap);
+  z-index: 115;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+  padding: var(--desk-space-2);
+  box-sizing: border-box;
+  border-radius: var(--r-2xl);
+  corner-shape: superellipse(var(--curve-k, 1.77));
+  background: var(--desk-material-popover);
+  -webkit-backdrop-filter: blur(var(--desk-blur-popover)) saturate(var(--desk-saturation));
+  backdrop-filter: blur(var(--desk-blur-popover)) saturate(var(--desk-saturation));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 34%, transparent),
+    var(--desk-shadow-popover);
+  border: var(--desk-hairline) solid var(--desk-separator);
+  transform: translate(-50%, calc(100% + var(--dsk-gap) + var(--desk-space-2)));
+  pointer-events: none;
+  transition: transform var(--sp-dock-dur) var(--sp-dock),
+              opacity var(--sp-menu-dur) var(--sp-menu);
+  opacity: 0;
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock.is-on {
+  transform: translate(-50%, 0);
+  opacity: 1;
+  pointer-events: auto;
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-sep {
+  width: var(--desk-hairline);
+  align-self: stretch;
+  margin: 0 var(--desk-space-2);
+  background: var(--desk-separator);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-item {
+  position: relative;
+  width: var(--dsk-dock-icon);
+  height: var(--dsk-dock-icon);
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--dsk-c, var(--desk-control-accent));
+  cursor: pointer;
+  /* 邻近放大的量由脚本按鼠标 X 连续写入 --dsk-s；回弹用 Dock 弹簧 */
+  transform: scale(var(--dsk-s, 1));
+  transform-origin: 50% 100%;
+  margin: 0 calc((var(--dsk-s, 1) - 1) * var(--dsk-dock-icon) / 2);
+  transition: transform var(--sp-dock-dur) var(--sp-dock),
+              margin var(--sp-dock-dur) var(--sp-dock);
+}
+/* 鼠标在 Dock 上移动时不要过渡：放大必须跟手、连续 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock.is-tracking .dsk-dock-item {
+  transition: none;
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-tile {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-lg);
+  corner-shape: superellipse(var(--curve-k, 1.77));
+  background: color-mix(in srgb, var(--dsk-c, var(--desk-control-accent)) 16%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 32%, transparent),
+    inset 0 0 0 var(--desk-hairline) color-mix(in srgb, var(--dsk-c, var(--desk-control-accent)) 30%, transparent);
+  transition: background-color var(--sp-control-dur) var(--sp-control);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-item:hover .dsk-dock-tile {
+  background: color-mix(in srgb, var(--dsk-c, var(--desk-control-accent)) 26%, transparent);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-item:active {
+  transform: scale(calc(var(--dsk-s, 1) * 0.92));
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+/* 运行指示点 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-dot {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--desk-space-1) * -1);
+  width: var(--desk-space-1);
+  height: var(--desk-space-1);
+  margin-left: calc(var(--desk-space-1) / -2);
+  border-radius: var(--r-full);
+  background: var(--desk-text-secondary);
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity var(--sp-control-dur) var(--sp-control),
+              transform var(--sp-control-dur) var(--sp-control);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-item.is-running .dsk-dock-dot {
+  opacity: 1;
+  transform: none;
+}
+/* 悬停标签（气泡） */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-tip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + var(--desk-space-3));
+  transform: translate(-50%, var(--desk-space-1));
+  padding: var(--desk-space-1) var(--desk-space-3);
+  border-radius: var(--r-sm);
+  background: var(--desk-material-tooltip);
+  color: var(--desk-selected-text);
+  font-size: var(--desk-font-caption1);
+  line-height: var(--desk-lh-caption1);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--sp-control-dur) var(--sp-control),
+              transform var(--sp-control-dur) var(--sp-control);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-item:hover .dsk-dock-tip,
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-item:focus-visible .dsk-dock-tip {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+/* 最小化后的窗口缩略入口：只在窗口收进 Dock 时出现 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-win { display: none; }
+html[data-skin="sk-desktop"].dsk-shell-on.dsk-min .dsk-dock-win { display: block; }
+
+/* ---------------------------------------------------------------- 桌面（窗口收起后）
+   干净壁纸 + 一行提示（窗口收到 Dock 里，桌面只剩壁纸与这行字） */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-hint {
+  position: fixed;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  padding: var(--desk-space-3) var(--desk-space-5);
+  border-radius: var(--r-lg);
+  background: var(--desk-material-popover);
+  -webkit-backdrop-filter: blur(var(--desk-blur-popover)) saturate(var(--desk-saturation));
+  backdrop-filter: blur(var(--desk-blur-popover)) saturate(var(--desk-saturation));
+  box-shadow: var(--desk-shadow-card);
+  color: var(--desk-text-secondary);
+  font-size: var(--desk-font-title3);
+  line-height: var(--desk-lh-title3);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--sp-menu-dur) var(--sp-menu),
+              transform var(--sp-window-dur) var(--sp-window);
+}
+html[data-skin="sk-desktop"].dsk-shell-on.dsk-min .dsk-hint {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+/* 最小化：窗口缩到屏幕下方、淡出（朝 Dock 的方向收） */
+html[data-skin="sk-desktop"].dsk-shell-on.dsk-min :is(.dsk-window, .dsk-win-bar, .dsk-sidebar, #view, .site-foot) {
+  transform: translateY(46svh) scale(0.16);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- 关于（Sheet） */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  background: color-mix(in srgb, var(--desk-label) 26%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--sp-menu-dur) var(--sp-menu);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-scrim.is-on { opacity: 1; pointer-events: auto; }
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-sheet {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 145;
+  width: min(calc(var(--desk-space-16) * 8), calc(100vw - var(--desk-space-10)));
+  padding: var(--desk-space-6);
+  box-sizing: border-box;
+  border-radius: var(--r-2xl);
+  corner-shape: superellipse(var(--curve-k, 1.77));
+  background: var(--desk-material-sheet);
+  -webkit-backdrop-filter: blur(var(--desk-blur-sheet)) saturate(var(--desk-saturation));
+  backdrop-filter: blur(var(--desk-blur-sheet)) saturate(var(--desk-saturation));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 34%, transparent),
+    var(--desk-shadow-sheet);
+  color: var(--desk-text-primary);
+  transform: translate(-50%, -46%) scale(0.96);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--sp-menu-dur) var(--sp-menu),
+              transform var(--sp-menu-dur) var(--sp-menu);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-sheet.is-on {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  pointer-events: auto;
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-sheet h2 {
+  margin: 0 0 var(--desk-space-2);
+  font-size: var(--desk-font-title3);
+  line-height: var(--desk-lh-title3);
+  font-weight: var(--desk-fw-title3);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-sheet p {
+  margin: 0 0 var(--desk-space-3);
+  font-size: var(--desk-font-subheadline);
+  line-height: var(--desk-lh-subheadline);
+  color: var(--desk-text-secondary);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-sheet-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--desk-space-5);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-btn {
+  height: var(--desk-control-h);
+  padding: 0 var(--desk-space-4);
+  border: 0;
+  border-radius: var(--r-md);
+  corner-shape: superellipse(var(--curve-k, 1.77));
+  background: var(--desk-control-accent);
+  color: var(--desk-selected-text);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 28%, transparent);
+  font: inherit;
+  font-size: var(--desk-font-subheadline);
+  cursor: pointer;
+  transition: transform var(--sp-control-dur) var(--sp-control),
+              filter var(--sp-control-dur) var(--sp-control);
+}
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-btn:active {
+  transform: scale(0.96);
+  filter: brightness(0.86);
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1), filter 90ms ease;
+}
+
+/* ---------------------------------------------------------------- 焦点环：淡入而不是瞬现 */
+html[data-skin="sk-desktop"].dsk-shell-on .dsk-root :focus-visible {
+  outline: var(--desk-focus-ring) solid color-mix(in srgb, var(--desk-control-accent) var(--desk-focus-ring-alpha), transparent);
+  outline-offset: 1px;
+  transition: outline-color var(--sp-control-dur) var(--sp-control);
+}
+
+/* ---------------------------------------------------------------- 弱机降级 / 系统偏好 */
+html[data-skin="sk-desktop"].dsk-shell-on[data-perf="lite"] :is(.dsk-window, .dsk-menubar, .dsk-menu, .dsk-dock, .dsk-hint, .dsk-sheet),
+html[data-skin="sk-desktop"].dsk-shell-on[data-perf="static"] :is(.dsk-window, .dsk-menubar, .dsk-menu, .dsk-dock, .dsk-hint, .dsk-sheet) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--desk-window-background);
+}
+html[data-skin="sk-desktop"].dsk-shell-on[data-perf="static"] .dsk-dock-item {
+  transition: none;
+}
+@media (prefers-reduced-transparency: reduce) {
+  html[data-skin="sk-desktop"].dsk-shell-on :is(.dsk-window, .dsk-menubar, .dsk-menu, .dsk-dock, .dsk-hint, .dsk-sheet) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: var(--desk-window-background);
+  }
+  html[data-skin="sk-desktop"].dsk-shell-on .dsk-sidebar {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: color-mix(in srgb, var(--desk-window-background) 94%, var(--desk-label));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin="sk-desktop"].dsk-shell-on,
+  html[data-skin="sk-desktop"].dsk-shell-on :is(.dsk-window, .dsk-win-bar, .dsk-sidebar, #view, .site-foot, .dsk-menu, .dsk-dock, .dsk-hint, .dsk-sheet, .dsk-scrim, .dsk-light, .dsk-tool, .dsk-item, .dsk-mb-item, .dsk-menu-item, .dsk-dock-item, .dsk-dock-tile, .dsk-dock-tip, .dsk-dock-dot, .dsk-btn) {
+    transition: none !important;
+  }
+  html[data-skin="sk-desktop"].dsk-shell-on :is(.dsk-light, .dsk-tool, .dsk-item, .dsk-mb-item, .dsk-menu-item, .dsk-dock-item, .dsk-btn):active {
+    transform: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  html[data-skin="sk-desktop"].dsk-shell-on :is(.dsk-window, .dsk-menu, .dsk-dock, .dsk-hint, .dsk-sheet) {
+    border: 1.5px solid color-mix(in srgb, var(--desk-label) 42%, transparent);
+    background: var(--desk-window-background);
+  }
+  html[data-skin="sk-desktop"].dsk-shell-on .dsk-menubar {
+    border-bottom: 1.5px solid color-mix(in srgb, var(--desk-label) 42%, transparent);
+    background: var(--desk-window-background);
+  }
+  html[data-skin="sk-desktop"].dsk-shell-on .dsk-sidebar {
+    border-right: 1.5px solid color-mix(in srgb, var(--desk-label) 42%, transparent);
+  }
+  html[data-skin="sk-desktop"].dsk-shell-on .dsk-item.is-active {
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--desk-control-accent) 75%, transparent);
+  }
+}

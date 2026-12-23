@@ -1,0 +1,143 @@
+{
+  "slug": "branch-grade-b",
+  "parentSlug": "branch-grade",
+  "partNo": 2,
+  "title": "多分支：带加减号的精细等级",
+  "difficulty": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n学校升级了绩点登记规则，请根据整数成绩 `s` 输出精细等级与及格标记（中间一个空格）：\n- `100`：`A+`\n- `95..99`：`A`\n- `90..94`：`A-`\n- `85..89`：`B+`\n- `80..84`：`B`\n- `75..79`：`B-`\n- `70..74`：`C+`\n- `65..69`：`C`\n- `60..64`：`C-`\n- `0..59`：`F`\n\n此外，`60` 分及以上标记为 `PASS`，`60` 分以下标记为 `FAIL`。\n\n## 输入格式\n\n一行一个整数 `s`。\n\n## 输出格式\n\n一行两个字符串，分别是精细等级和及格标记，用一个空格隔开。\n\n## 数据范围\n\n`0 ≤ s ≤ 100`。\n\n## 样例说明\n\n样例 1：100 分独占最高档 `A+ PASS`。\n\n样例 2：60 分属于最低及格档 `C- PASS`。\n\n样例 3：59 分输出 `F FAIL`。\n",
+  "inputFormatMd": "一行一个整数 `s`。",
+  "outputFormatMd": "一行两个字符串，分别是精细等级和及格标记，用一个空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int s;\n    cin >> s;\n    string g;\n    if (s == 100) g = \"A+\";\n    else if (s >= 95) g = \"A\";\n    else if (s >= 90) g = \"A-\";\n    else if (s >= 85) g = \"B+\";\n    else if (s >= 80) g = \"B\";\n    else if (s >= 75) g = \"B-\";\n    else if (s >= 70) g = \"C+\";\n    else if (s >= 65) g = \"C\";\n    else if (s >= 60) g = \"C-\";\n    else g = \"F\";\n    cout << g << ' ' << (s >= 60 ? \"PASS\" : \"FAIL\") << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先判断最高档 `s == 100`，再依次递减每 5 分判断一档。"
+    },
+    {
+      "level": 2,
+      "contentMd": "等级字符串和 `PASS`/`FAIL` 标记可以分开计算，代码更简洁不易漏。"
+    },
+    {
+      "level": 3,
+      "contentMd": "注意 `==` 与 `=` 的区别，以及每个档位边界 `95, 90, 85, ... , 60`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：满分 A+",
+      "visibility": "sample",
+      "stdin": "100\n",
+      "expectedStdout": "A+ PASS\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：刚好及格 C-",
+      "visibility": "sample",
+      "stdin": "60\n",
+      "expectedStdout": "C- PASS\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：差一分不及格",
+      "visibility": "sample",
+      "stdin": "59\n",
+      "expectedStdout": "F FAIL\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：零分",
+      "visibility": "hidden",
+      "stdin": "0\n",
+      "expectedStdout": "F FAIL\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：A 下界 95",
+      "visibility": "hidden",
+      "stdin": "95\n",
+      "expectedStdout": "A PASS\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：A- 上界 94",
+      "visibility": "hidden",
+      "stdin": "94\n",
+      "expectedStdout": "A- PASS\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：A- 下界 90",
+      "visibility": "hidden",
+      "stdin": "90\n",
+      "expectedStdout": "A- PASS\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：B+ 下界 85",
+      "visibility": "hidden",
+      "stdin": "85\n",
+      "expectedStdout": "B+ PASS\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：B 上界 84",
+      "visibility": "hidden",
+      "stdin": "84\n",
+      "expectedStdout": "B PASS\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：B- 下界 75",
+      "visibility": "hidden",
+      "stdin": "75\n",
+      "expectedStdout": "B- PASS\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：C+ 下界 70",
+      "visibility": "hidden",
+      "stdin": "70\n",
+      "expectedStdout": "C+ PASS\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：C 下界 65",
+      "visibility": "hidden",
+      "stdin": "65\n",
+      "expectedStdout": "C PASS\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机高分",
+      "visibility": "hidden",
+      "stdin": "80\n",
+      "expectedStdout": "B PASS\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机低分",
+      "visibility": "hidden",
+      "stdin": "56\n",
+      "expectedStdout": "F FAIL\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

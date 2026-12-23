@@ -1,0 +1,159 @@
+{
+  "slug": "base-convert-c",
+  "parentSlug": "base-convert",
+  "partNo": 3,
+  "title": "进制转换：m 进制转 k 进制",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个 `m` 进制非负整数字符串 `s`（数码为 `0-9` 和大写 `A-F`，可能含前导零），以及源进制 `m` 和目标进制 `k`，请输出它对应的 `k` 进制表示（无前导零，大写字母）。\n\n## 输入格式\n\n第一行两个整数 `m` 和 `k`。\n\n第二行一个字符串 `s`，表示 `m` 进制整数。\n\n## 输出格式\n\n一行一个字符串，表示转换后的 `k` 进制整数。\n\n## 数据范围\n\n`2 <= m, k <= 16`，对应的十进制值不超过 `10^18`。\n\n## 样例说明\n\n样例 1（十六进制转二进制）：输入 `16 2 | A5`，按题意计算得到输出 `10100101`。\n\n样例 2（二进制转八进制）：输入 `2 8 | 110101`，按题意计算得到输出 `65`。\n\n样例 3（八进制转十六进制）：输入 `8 16 | 777`，按题意计算得到输出 `1FF`。\n\n样例 4（全零带前导零）：输入 `16 10 | 0000`，按题意计算得到输出 `0`。\n",
+  "inputFormatMd": "第一行两个整数 `m` 和 `k`。\n\n第二行一个字符串 `s`，表示 `m` 进制整数。",
+  "outputFormatMd": "一行一个字符串，表示转换后的 `k` 进制整数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint charVal(char c) {\n    if (c >= '0' && c <= '9') return c - '0';\n    return c - 'A' + 10;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int m, k;\n    string s;\n    cin >> m >> k >> s;\n    unsigned long long val = 0;\n    for (size_t i = 0; i < s.size(); ++i) {\n        val = val * (unsigned long long)m + (unsigned long long)charVal(s[i]);\n    }\n    if (val == 0) {\n        cout << \"0\\n\";\n        return 0;\n    }\n    const char digits[] = \"0123456789ABCDEF\";\n    string out;\n    while (val > 0) {\n        out.push_back(digits[val % k]);\n        val /= k;\n    }\n    reverse(out.begin(), out.end());\n    cout << out << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "以十进制整数作为中转站：第一步从左到右按 `val = val * m + d` 转成十进制。"
+    },
+    {
+      "level": 2,
+      "contentMd": "第二步用除 `k` 取余法把 `val` 转成 `k` 进制字符串。"
+    },
+    {
+      "level": 3,
+      "contentMd": "使用 `unsigned long long` 可以稳定容纳 `10^18` 范围内的中转值。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：十六进制转二进制",
+      "visibility": "sample",
+      "stdin": "16 2\nA5\n",
+      "expectedStdout": "10100101\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：二进制转八进制",
+      "visibility": "sample",
+      "stdin": "2 8\n110101\n",
+      "expectedStdout": "65\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：八进制转十六进制",
+      "visibility": "sample",
+      "stdin": "8 16\n777\n",
+      "expectedStdout": "1FF\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：全零带前导零",
+      "visibility": "sample",
+      "stdin": "16 10\n0000\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：同进制去前导零",
+      "visibility": "hidden",
+      "stdin": "10 10\n00042\n",
+      "expectedStdout": "42\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：三进制转五进制",
+      "visibility": "hidden",
+      "stdin": "3 5\n21021\n",
+      "expectedStdout": "1241\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：十六进制转十进制",
+      "visibility": "hidden",
+      "stdin": "16 10\nDEADBEEF\n",
+      "expectedStdout": "3735928559\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：十进制转十六进制",
+      "visibility": "hidden",
+      "stdin": "10 16\n123456789\n",
+      "expectedStdout": "75BCD15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：十二进制转七进制",
+      "visibility": "hidden",
+      "stdin": "12 7\n9AB34\n",
+      "expectedStdout": "1514131\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：十五进制转三进制",
+      "visibility": "hidden",
+      "stdin": "15 3\nEDCBA\n",
+      "expectedStdout": "1102101100111\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机 7 转 13",
+      "visibility": "hidden",
+      "stdin": "7 13\n1105010142\n",
+      "expectedStdout": "98A5553\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机 11 转 16",
+      "visibility": "hidden",
+      "stdin": "11 16\n223042888\n",
+      "expectedStdout": "1C327615\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：二进制长串转 16",
+      "visibility": "hidden",
+      "stdin": "2 16\n10111010111100001100110100010101\n",
+      "expectedStdout": "BAF0CD15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：大数 16 转 8",
+      "visibility": "hidden",
+      "stdin": "16 8\nDE0B6B3A7640000\n",
+      "expectedStdout": "67405553164731000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：大数 8 转 16",
+      "visibility": "hidden",
+      "stdin": "8 16\n157005554723540000000\n",
+      "expectedStdout": "1BC0B6CE9D800000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：上限附近 16 转 2",
+      "visibility": "hidden",
+      "stdin": "16 2\nDE0B6B3A7640000\n",
+      "expectedStdout": "110111100000101101101011001110100111011001000000000000000000\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

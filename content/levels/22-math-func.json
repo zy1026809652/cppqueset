@@ -1,0 +1,146 @@
+{
+  "slug": "math-func",
+  "orderIndex": 40,
+  "unlockAfterSlug": "base-convert",
+  "title": "数学函数：两点之间的距离",
+  "section": "拓展",
+  "topic": "数学函数",
+  "difficulty": 2,
+  "grade": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n平面上有两个整数坐标点 `(x1, y1)` 和 `(x2, y2)`。请使用 `sqrt` 等数学函数计算它们之间的直线（欧几里得）距离，保留 `2` 位小数输出。\n\n## 输入格式\n\n一行四个整数 `x1 y1 x2 y2`，用空格隔开。\n\n## 输出格式\n\n一行一个实数，表示两点间距离，保留 `2` 位小数。\n\n## 数据范围\n\n`-10000 <= x1, y1, x2, y2 <= 10000`。\n\n## 样例说明\n\n样例 1（3-4-5 勾股）：输入 `0 0 3 4`，按题意计算得到输出 `5.00`。\n\n样例 2（重合点）：输入 `5 5 5 5`，按题意计算得到输出 `0.00`。\n\n样例 3（无理数距离）：输入 `0 0 1 1`，按题意计算得到输出 `1.41`。\n",
+  "inputFormatMd": "一行四个整数 `x1 y1 x2 y2`，用空格隔开。",
+  "outputFormatMd": "一行一个实数，表示两点间距离，保留 `2` 位小数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    double x1, y1, x2, y2;\n    cin >> x1 >> y1 >> x2 >> y2;\n    double dx = x1 - x2, dy = y1 - y2;\n    double d = sqrt(dx * dx + dy * dy);\n    cout << fixed << setprecision(2) << d << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "两点距离公式为 `sqrt((x1 - x2)^2 + (y1 - y2)^2)`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "先转成 `double` 再相乘，避免整数平方溢出或精度问题。"
+    },
+    {
+      "level": 3,
+      "contentMd": "输出使用 `cout << fixed << setprecision(2) << d;` 固定保留 `2` 位小数。"
+    }
+  ],
+  "resources": [
+    {
+      "seq": 1,
+      "kind": "luogu",
+      "title": "P5708 三角形面积",
+      "url": "https://www.luogu.com.cn/problem/P5708",
+      "note": "同样要开平方，也是保留小数的输出练习"
+    },
+    {
+      "seq": 2,
+      "kind": "article",
+      "title": "cppreference：std::sqrt",
+      "url": "https://zh.cppreference.com/w/cpp/numeric/math/sqrt",
+      "note": "sqrt 的参数与返回值类型，以及负数入参时的行为"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：3-4-5 勾股",
+      "visibility": "sample",
+      "stdin": "0 0 3 4\n",
+      "expectedStdout": "5.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：重合点",
+      "visibility": "sample",
+      "stdin": "5 5 5 5\n",
+      "expectedStdout": "0.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：无理数距离",
+      "visibility": "sample",
+      "stdin": "0 0 1 1\n",
+      "expectedStdout": "1.41\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：水平线段",
+      "visibility": "hidden",
+      "stdin": "-3 7 10 7\n",
+      "expectedStdout": "13.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：竖直线段",
+      "visibility": "hidden",
+      "stdin": "4 -5 4 9\n",
+      "expectedStdout": "14.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：含负坐标",
+      "visibility": "hidden",
+      "stdin": "-3 -4 3 4\n",
+      "expectedStdout": "10.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：大斜率",
+      "visibility": "hidden",
+      "stdin": "0 0 5 12\n",
+      "expectedStdout": "13.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：非整数小数",
+      "visibility": "hidden",
+      "stdin": "1 2 4 6\n",
+      "expectedStdout": "5.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机点 1",
+      "visibility": "hidden",
+      "stdin": "-18 42 -30 -47\n",
+      "expectedStdout": "89.81\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机点 2",
+      "visibility": "hidden",
+      "stdin": "273 -499 -129 -293\n",
+      "expectedStdout": "451.71\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机点 3",
+      "visibility": "hidden",
+      "stdin": "-1684 -4497 2676 -2528\n",
+      "expectedStdout": "4783.99\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：对角极限",
+      "visibility": "hidden",
+      "stdin": "-10000 -10000 10000 10000\n",
+      "expectedStdout": "28284.27\n",
+      "compareMode": "float"
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "slug": "g2-array-basic-5-b",
+  "parentSlug": "g2-array-basic-5",
+  "partNo": 2,
+  "title": "子串匹配与编辑：非重叠子串计数",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定主串 `s` 和模式串 `p`（均由小写英文字母组成）。\n\n请你从左到右扫描主串 `s`，每当找到一个完整匹配 `p` 的位置时，计数加 `1` 并**跳过该次匹配占用的全部字符**（即不重叠地继续向后查找）。输出最终统计到的非重叠出现次数。\n\n## 输入格式\n\n第一行主串 `s`。\n\n第二行模式串 `p`。\n\n## 输出格式\n\n一行一个整数，表示从左到右非重叠出现的次数。\n\n## 数据范围\n\n`1 ≤ |s|, |p| ≤ 2000`。\n\n## 样例说明\n\n样例 1：位置 0 匹配一次后跳到位置 2，再匹配一次，输出 2。\n\n样例 2：虽然 \"aba\" 有重叠出现，但非重叠匹配从左到右只能计 1 次。\n\n样例 3：主串中不含模式串时输出 0。\n",
+  "inputFormatMd": "第一行主串 `s`。\n\n第二行模式串 `p`。",
+  "outputFormatMd": "一行一个整数，表示从左到右非重叠出现的次数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    string s, p;\n    if (!(cin >> s >> p)) return 0;\n    int cnt = 0;\n    size_t pos = 0;\n    while (pos + p.size() <= s.size()) {\n        size_t found = s.find(p, pos);\n        if (found == string::npos) break;\n        cnt++;\n        pos = found + p.size();\n    }\n    cout << cnt << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "使用 `s.find(p, pos)` 从下标 `pos` 开始查找下一次匹配位置。"
+    },
+    {
+      "level": 2,
+      "contentMd": "找到匹配下标 `found` 后，为了保证**不重叠**，应把下一次起点更新为 `pos = found + p.size()`，而不是 `found + 1`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "当 `pos + p.size() > s.size()` 或 `found == string::npos` 时立即停止循环。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：连续重复无重叠",
+      "visibility": "sample",
+      "stdin": "aaaa\naa\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：重叠陷阱",
+      "visibility": "sample",
+      "stdin": "ababa\naba\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：完全未匹配",
+      "visibility": "sample",
+      "stdin": "hello\nxyz\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：模式串长于主串",
+      "visibility": "hidden",
+      "stdin": "abc\nabcde\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：完全相等单次",
+      "visibility": "hidden",
+      "stdin": "gesp\ngesp\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：单字符全匹配",
+      "visibility": "hidden",
+      "stdin": "zzzzzzz\nz\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：连续交替三段",
+      "visibility": "hidden",
+      "stdin": "abcabcabc\nabc\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：部分前缀回退",
+      "visibility": "hidden",
+      "stdin": "aabaaab\naab\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：边界仅末位匹配",
+      "visibility": "hidden",
+      "stdin": "xxxxxxab\nab\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：五次重叠对比",
+      "visibility": "hidden",
+      "stdin": "ababababab\naba\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：构造随机嵌入模式",
+      "visibility": "hidden",
+      "stdin": "xqweabbaqwecacqweccacqwebacqwebcaqweacqwebaqwecbbcqwebbbqweacqwecacqweqwebaqweacbcqwebbbb\nqwe\n",
+      "expectedStdout": "15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：长二值串搜短模式",
+      "visibility": "hidden",
+      "stdin": "bbbaaabbaaabbbababbaabbabaaaaaababbababaaaabaaaababbababaaabbbbbbaabbbabbbbababbbabbaabaaaaabbbaaaaaabbbababababaabbbbbaaabaabaabbaabababbbbaabbaaaabbbaaabbbaabaaaaababbbbabbaabbabaaabbbabbaabbbabaabbabbbabaaaaabbbbabbbbaaaaaaababaabbbbaababbbaabbbabbaaaabaaaaaaaaaaaaaabbaabbbabababaaaabbbbbbaaabbaabaabbbaaaaababaabbbaaaababbabbabbaabbbaaaaaabbabbababaaabaabbababbaaaababbabaaaaabbabaabbababbbbababbaaaaabbbbbaababaaaabbaabbabbaaaaaaaababaabbabbaababaababaaababaaababbaabababbabbbbabbbaaabbbbbbabbbaabbbbbaabbaaaabbbaaabbaabaaababbabbaaabbbaaabbabaababbbbaabbaabbabababbbbabbbbbaaabbabbaaababaaaaab\naba\n",
+      "expectedStdout": "48\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：千个相同字符搜四连",
+      "visibility": "hidden",
+      "stdin": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaa\n",
+      "expectedStdout": "250\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：满规模最坏回退构造",
+      "visibility": "hidden",
+      "stdin": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaab\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

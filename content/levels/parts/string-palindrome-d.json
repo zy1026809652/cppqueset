@@ -1,0 +1,175 @@
+{
+  "slug": "string-palindrome-d",
+  "parentSlug": "string-palindrome",
+  "partNo": 4,
+  "title": "字符串：重排构造字典序最小回文",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个仅由小写英文字母组成的字符串 `s`。请你判断是否可以通过重新排列 `s` 的字符组成一个回文串：\n- 如果可以，第一行输出 `YES`，第二行输出所有可组成的回文串中**字典序最小**的那个；\n- 如果不可以，输出一行 `NO`。\n\n## 输入格式\n\n一行一个仅含小写字母的字符串 `s`。\n\n## 输出格式\n\n输出 `NO`，或两行：`YES` 与字典序最小的回文串。\n\n## 数据范围\n\n`1 ≤ |s| ≤ 2000`。\n\n## 样例说明\n\n样例 1：`bbaa` 可重排为 `abba` 和 `baab`，字典序最小为 `abba`。\n\n样例 2：`aab` 有一个奇数频次字符 `b`，放正中得 `aba`。\n\n样例 3：`abc` 有三个奇数频次字符，无法重排成回文。\n\n样例 4：按 `a` 到 `z` 顺序各取一半频次放在左半边即可字典序最小。\n",
+  "inputFormatMd": "一行一个仅含小写字母的字符串 `s`。",
+  "outputFormatMd": "输出 `NO`，或两行：`YES` 与字典序最小的回文串。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n    int cnt[26] = {};\n    for (size_t i = 0; i < s.size(); ++i) cnt[s[i] - 'a']++;\n    int odd = -1;\n    for (int i = 0; i < 26; ++i) {\n        if (cnt[i] % 2 == 1) {\n            if (odd != -1) {\n                cout << \"NO\\n\";\n                return 0;\n            }\n            odd = i;\n        }\n    }\n    string left;\n    for (int i = 0; i < 26; ++i) left.append(cnt[i] / 2, (char)('a' + i));\n    string right = left;\n    reverse(right.begin(), right.end());\n    cout << \"YES\\n\" << left;\n    if (odd != -1) cout << (char)('a' + odd);\n    cout << right << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "一个字符串能重排成回文的充要条件是：出现次数为**奇数**的字母最多只有 `1` 种。"
+    },
+    {
+      "level": 2,
+      "contentMd": "为了让字典序最小，左半部分从 `a` 到 `z` 依次放 `cnt[i] / 2` 个对应字母。"
+    },
+    {
+      "level": 3,
+      "contentMd": "若存在唯一的奇数频次字母，把它放在正中间，再接上左半部分的反转。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：偶数频次重排",
+      "visibility": "sample",
+      "stdin": "bbaa\n",
+      "expectedStdout": "YES\nabba\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：含一奇数频次",
+      "visibility": "sample",
+      "stdin": "aab\n",
+      "expectedStdout": "YES\naba\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：不可重排",
+      "visibility": "sample",
+      "stdin": "abc\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：单字符",
+      "visibility": "sample",
+      "stdin": "z\n",
+      "expectedStdout": "YES\nz\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：全相同偶数",
+      "visibility": "hidden",
+      "stdin": "cccccc\n",
+      "expectedStdout": "YES\ncccccc\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：全相同奇数",
+      "visibility": "hidden",
+      "stdin": "ddddddd\n",
+      "expectedStdout": "YES\nddddddd\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：双字符不同无解",
+      "visibility": "hidden",
+      "stdin": "ab\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：26 字母各两次",
+      "visibility": "hidden",
+      "stdin": "zyxwvutsrqponmlkjihgfedcbaabcdefghijklmnopqrstuvwxyz\n",
+      "expectedStdout": "YES\nabcdefghijklmnopqrstuvwxyzzyxwvutsrqponmlkjihgfedcba\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：26 字母各两次加一",
+      "visibility": "hidden",
+      "stdin": "zyxwvutsrqponmlkjihgfedcbamabcdefghijklmnopqrstuvwxyz\n",
+      "expectedStdout": "YES\nabcdefghijklmnopqrstuvwxyzmzyxwvutsrqponmlkjihgfedcba\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：倒序打乱偶串",
+      "visibility": "hidden",
+      "stdin": "zzzyyyxxxwwwzzzyyyxxxwww\n",
+      "expectedStdout": "YES\nwwwxxxyyyzzzzzzyyyxxxwww\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：恰好两个奇数频次",
+      "visibility": "hidden",
+      "stdin": "aaabbb\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：奇数字符为 z",
+      "visibility": "hidden",
+      "stdin": "zbaab\n",
+      "expectedStdout": "YES\nabzba\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：奇数字符为 a",
+      "visibility": "hidden",
+      "stdin": "aabbcca\n",
+      "expectedStdout": "YES\nabcacba\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机可重排 100",
+      "visibility": "hidden",
+      "stdin": "cfdgdgfefedhcbcfgfcdeihecejehfjchiacfihdaiijgfbgafjbegfbjfjigdjcdjhhffdjcbcedehfbgddgcihgjeiihdcaijj\n",
+      "expectedStdout": "YES\naabbbccccccddddddeeeeefffffffggggghhhhhiiiiijjjjjjjjjjjjiiiiihhhhhgggggfffffffeeeeeddddddccccccbbbaa\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机可重排奇数",
+      "visibility": "hidden",
+      "stdin": "iibcjbmcfimkhhmjafdfkfhbfcmqcfeecmkjeldcjmcflaiddcecbafibglfhfkilhlebcdaaicmjlhegmgjdmhmlaccdliehlfabjlcgbfcidmdbhmifmckakechdehamhhcjgfflhdbbmkhjimelmajljfgebidlidjmbbajgbkbjcjmjaafjmiefaacakibmgjcgcmaflfaeljiaihlbjaeclgfjkfimimbhjbcdhkmikm\n",
+      "expectedStdout": "YES\naaaaaaaaaabbbbbbbbbbccccccccccccdddddddeeeeeeefffffffffffggggghhhhhhhhhiiiiiiiiiijjjjjjjjjjjkkkkkklllllllllmmmmmmmmmmmmmqmmmmmmmmmmmmmlllllllllkkkkkkjjjjjjjjjjjiiiiiiiiiihhhhhhhhhgggggfffffffffffeeeeeeedddddddccccccccccccbbbbbbbbbbaaaaaaaaaa\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机无解 300",
+      "visibility": "hidden",
+      "stdin": "yymeycakmjhfekqyfhcpcgdgkerxtvmconnhxxbbkmhykwpdbfpmhlwgkdujyqsbmbqssqfsaibrgupalunlitqzscveoyewstzmmuizayqpmuyqvlozgxeuxpkjtflcpvxspokqqqgxziuuzgzxnwfqhzzaprsydvaauvuwuwhglyjfearyxwjetpvhbyckivouggutedmnrfexmbpfyxfuafxdqwvqylaxhvrrwkvjdwokedjsvrgwxmsgqblhygtxhyyfmvqhqbexnzsuvfrhqpmckikorpyubddqieek\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：近 2000 可重排",
+      "visibility": "hidden",
+      "stdin": "vjsuybhhckcbblvfwtmfjhoqewjmtqxegrmvkyafllhngtnrcuzgzwbxemrftbwsqvmoxoifvbpugonqscaeeuyoxiiyondmyqlfnsnfwcjcihwwplybtaqrsagpnuaswjdtspldgadltruxvoqioarbmlodcerrvvszmpkxermvmiwwylgsoumspupbwyacocscrnvvnypzuzfeqlprbmuhweesvkvqtloqrxezcpbuclyciesvkhrhroebcjhhgnytbulggojiwylzvkybotedbfoyiohlmicsqxoypfutqsiwuzekvkddnjmfaeyglvnsnywyhbgibnedjkhgaucxdsnqlgurfodijctapiuruwarqrvtemmwcecltgwzctppqdfyyqtjmykgjclcvvqamzdhvwprwckmhvapuaqjqodjvclekuwwmubbnjdbssbcllliufaywcwyuiyduaskifvitceeqnkahwmwshcoesnktiusuwbillznnnnyvuoolmipfyzxstjaaaekmorruyjymugutdksescplmnzfnyfjutrcilyxndakavxeqgbvimnoordceqdmafwivjyyrigauqarlrzglbdhtvujnrjacljxspcqfiaihfeqlkrdbwcbgkqmpadxsbsjbnlfqollyqebrphiofdngsqrbqfpsxplkcwajinakkbimykqjxjizujyjhtswmuahotpjgxpwgoijxrcibflebffljntoskdimeqpihdrogjxesoqkqmedpvlnpoqwgxkepiovyslgugdmcbixqcrjpikynppctaqnppsqnsecewpqrhwohkpkaeyabvlhlaetawxpgmodwawuzlfzutmiqbidwummdltpxvyzkqosbvypzhxdwwzbkaobvuxwivxlatnwawmxtqnxngsdidzhcwbxvwbqabuthxtibmenvyqyortwcevorpjuflppmycqvcehlocyhmrnvuxzabuvferrjcygybmczkmtbjemqcmrktrjkvytswpsgoejnrfcrajilxkvgssyikvfusmgyhdsqyiplwaapunragcidpcmprbrstnllkwpmawkwlryczmgnkwdtvpxsttebahiifdwqkntwlodhxajdnigddokwgnbocdzoqlccmuyriygqghqornguowrghmotietmlfwvckncszjrknurhpivubokzvirhaqlpimkplnmhyrzzidwjawxcrhxbmvefhuvdnjpaqvpbzdblxlxjqenzbgvczvvszaxktmhejjupiovkrxzwisehzsvvtbhfusyuhhmrybycfvcucajmreodslkvxqvzmrzruucqbmzqtthsauiapyofpmraalxpvqoxfiyocwwkxaoyrkdrnbbqotcugmljdbfmdcrgwltoxbfpcjqbltacmztgeqlkhqxzoxtzpirysxtgyaedraveldgnyycagsoqeqgmlrckhiajpsjuegybabhujahoaidbryeefoqsemzeizlmzfqcrhdmyuehocuigplqbysaffwsfosxzewebwtaejpwugxxqtwnoqsrpktzkcjtrvneqwgtoapwlekcqqkhlwfrltznvnkmaipkquqnyzmwnekcrjgcgwypqjkkyzyrgoombuomernozsxgyogwthimsusrdmkatmupibfnnaarcoiopvhdqirxluuxiqabkcowhfubpdepljephapxfbxnrmancnbaprajmnltpxcpnelgepaaodxpzciedcnguudfqanddmouzbenwxrowtfrjniebpieoroowmgghydsnoavmqeaqawombtogocbvygggpdhwmhqrovlczgoazzqzwvepzrldjuywbobcodehmxroxvwetgnflvqxzcnmgdearvluospbdrquiosgjtcfcikxkrvfwuawgqljwlwvaoqwwebuststtpftbtrmxsqmeusmeoevneqnp\n",
+      "expectedStdout": "YES\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeffffffffffffffffffffffffffffgggggggggggggggggggggggggggggggggggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiijjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkklllllllllllllllllllllllllllllllllllllllllmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnoooooooooooooooooooooooooooooooooooooooooooooooppppppppppppppppppppppppppppppppppppppppppqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrssssssssssssssssssssssssssssssssssssttttttttttttttttttttttttttttttttttttuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyzzzzzzzzzzzzzzzzzzzzzzzzzzzzzmzzzzzzzzzzzzzzzzzzzzzzzzzzzzzyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuttttttttttttttttttttttttttttttttttttssssssssssssssssssssssssssssssssssssrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqppppppppppppppppppppppppppppppppppppppppppooooooooooooooooooooooooooooooooooooooooooooooonnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmlllllllllllllllllllllllllllllllllllllllllkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjjiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiihhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggggggggggggggggggggggggggggggggffffffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeddddddddddddddddddddddddddddddddddccccccccccccccccccccccccccccccccccccccccccccbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：2000 不可重排",
+      "visibility": "hidden",
+      "stdin": "gqhxdyrvgebkgnijfspjlmeaqgunuasoceqkvtohjgtjmxotvzfbjpimapucrbavyqtynytpzflxvfmkksqrroeecdoncpdilxbmhziksmtufskkmqygxzpnrihfbpobyybdaokxlelecdnfzttjbywxqjmmveetaippgrclitqsunsfvyieqlvtvgsxfpuamkvybqnynthlofyftkmvrepvtcirrmexqfkudbhywiefzyumkvrvieinfhyhsskubakasojnxpvdmmxkvteawdddstfgacisasuzzhmcezrhkvrqvdyvcdgqkkpxneiyzszmkgxxmarjibjnlmpplgbngcbmhwosjypxvbelxdxlfqhjilecraoiaxvsthrtoakcqjiobmxpxxdrtfllnjrrolsyrlwhiypjctyjznmojdswanuczwhuopcvauhsqylzkmjzijgzesmwodxqajmybovkmyetxabsonmgmqzmwklampxdhnggxxlqxziwhzwumprnxunfpvfsaagijwxnheulrxnlcvtgjuvdvnndozrcelwuuwrsgtjppaxwcgtmwzyknakfoqauxiqfahniwgrjvqchuvryfqcyprbkvrcmufqxsjzoivrsquzelvhbguvstperlpuornyxvhpgtfdmsnhitjbawwptaengzpenipihueobqiotyerdptonocrlbdtssbtyjtggvhkrefvnvyqjuqkzmdszapnzhvzsqgktvfjaavimiozvubkhjaenngxvevzsjvkfvzfwmlryjlnmzgxmnlkjoxxcnagvvajcflvyuujxxnzhrrhxktqbsnebsysymsmftrqdyjtnxiyskyhltdkrekupzumimlplluusgsltudsmibxerebbbphqwabizsbzszrphgkjlizonmpbuvkoctblhncncqjbpefmjcykdbngrycwebrragqmsdstgrygqvyhyodxywjuwodystjxydhlvdcspypilxtxqawcflsrrvurucnzxnlkwkpcjeuirtdcoqsfktkuiewdbnqioxtugaaoetdcvftdbiyqudhfaujauieyjndoqfmcyqwdlzjyoufltplhemkynqxrztqtuiitxzhxstenppiydpkzyxmcemtjeiqpwlyttlzqnowqntxcpedfjhftnevrswovltsxziwaqsqhjfahxevmabpjuztzcpwzbgtnewgjzgvcbccxybdtrkezehrblrluwvrtmobvnjlnvrqtkrrpqhxehfheloxipapkncvdrouogbxuwetamsfdejlryahzifhxfxikcjiqfwrraryvupzukleienereqzfdzaregbwsnmzotyamqokancoirkqsordamjwclueqiqbdxmhitirleuvkvwhuyhsdxypuxprtypitvjfeubawlqigujzmsthmvgbdjbfdrnbrpwnhlwadpwhextehbiirshhhybleaxxccfblkqhxaqnaoosnwwzpqhnlcwpzjssyzjunwxzzhwdfnqkjmqnlqmmpvhjoawarosryshpyupjnryugzpaaomvdtmwicxuymjwwmikmcnpinfshcgvlnpxzthukxchzevxudwhmfphyabftrgtzssqxirmyicjzhqgpjvkschhvtssparmlormbstscjfyqnfgbeuiddczwxrozksmnjutogidcvbjlgwwiqybyxuerxybkahacjzazsufbpsblslzzzbeniwjgpiyvhhptitsfnsvsikvkrfwfnmtbsokfoxnbcxnvxxbtdsviayksbwqmkunlnlmpjhweexemrageazoqoqwzmxnyofjoehjlsbybbmgfvfwgvulxniksoohacdywvjqmoeafsbmenpfcjvhgzgtpkgxzhcxtigloykpcnuoxpiyefgppwldttmnagmrqwmxuxngcbxukavoodslyknokxpnmxhphumoxatzszjw\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

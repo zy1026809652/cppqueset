@@ -1,0 +1,159 @@
+{
+  "slug": "g2-array-basic-4-c",
+  "parentSlug": "g2-array-basic-4",
+  "partNo": 3,
+  "title": "字符串解析与清洗：行内单词数与最长词长",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一行文本，我们把由一个或多个空格分隔开的**连续非空字符序列**定义为一个“单词”（标点符号紧贴字符时视作该单词的一部分）。\n\n请你统计这一行中的**单词总个数**以及**最长单词的长度**。如果整行全是空格，则输出 `0 0`。\n\n## 输入格式\n\n一行字符串 `s`（仅包含可打印 ASCII 字符与空格）。\n\n## 输出格式\n\n一行两个整数，分别是单词个数和最长单词长度，用空格隔开。\n\n## 数据范围\n\n`1 ≤ |s| ≤ 2000`。\n\n## 样例说明\n\n样例 1：共 4 个单词：C++(3), is(2), super(5), fun(3)，最长为 5。\n\n样例 2：首尾和中间有多个空格，实际单词为 alpha(5) 和 beta(4)。\n\n样例 3：全为空格时单词数为 0，最长词长也为 0。\n\n样例 4：只有一个无空格的长串，长度为 10。\n",
+  "inputFormatMd": "一行字符串 `s`（仅包含可打印 ASCII 字符与空格）。",
+  "outputFormatMd": "一行两个整数，分别是单词个数和最长单词长度，用空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    string s;\n    if (!getline(cin, s)) {\n        cout << \"0 0\\n\";\n        return 0;\n    }\n    if (!s.empty() && s.back() == '\\r') s.pop_back();\n    int words = 0, maxLen = 0, cur = 0;\n    for (size_t i = 0; i <= s.size(); i++) {\n        if (i < s.size() && s[i] != ' ') {\n            cur++;\n        } else if (cur > 0) {\n            words++;\n            if (cur > maxLen) maxLen = cur;\n            cur = 0;\n        }\n    }\n    cout << words << \" \" << maxLen << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "使用 `cur` 统计当前正在读取的单词长度；当遇到空格或字符串末尾时，如果 `cur > 0` 就结算这个单词并把 `cur` 清零。"
+    },
+    {
+      "level": 2,
+      "contentMd": "技巧：让循环跑到 `i <= s.size()`，把 `i == s.size()` 也当作一次“空格结算”，就不必在循环外重复写结算代码。"
+    },
+    {
+      "level": 3,
+      "contentMd": "不要忘记整行全是空格时的特判，此时应输出 `0 0`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：四个单词常规句",
+      "visibility": "sample",
+      "stdin": "C++ is super fun\n",
+      "expectedStdout": "4 5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：含多余连续空格",
+      "visibility": "sample",
+      "stdin": "   alpha     beta   \n",
+      "expectedStdout": "2 5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：全是空格",
+      "visibility": "sample",
+      "stdin": "        \n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：单个无空格长词",
+      "visibility": "sample",
+      "stdin": "abcdefghij\n",
+      "expectedStdout": "1 10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单字符",
+      "visibility": "hidden",
+      "stdin": "Q\n",
+      "expectedStdout": "1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：单空格",
+      "visibility": "hidden",
+      "stdin": " \n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：标点紧贴词尾",
+      "visibility": "hidden",
+      "stdin": "Hello, world! OK?\n",
+      "expectedStdout": "3 6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：所有单词等长",
+      "visibility": "hidden",
+      "stdin": "cat dog pig cow hen\n",
+      "expectedStdout": "5 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：最长词在最开头",
+      "visibility": "hidden",
+      "stdin": "programming is very cool\n",
+      "expectedStdout": "4 11\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：最长词在最结尾",
+      "visibility": "hidden",
+      "stdin": "a bb ccc dddd eeeeee\n",
+      "expectedStdout": "5 6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：五十个单字母",
+      "visibility": "hidden",
+      "stdin": "a b c d e f g h i j k l m n o p q r s t u v w x y z a b c d e f g h i j k l m n o p q r s t u v w x\n",
+      "expectedStdout": "50 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机 15 词",
+      "visibility": "hidden",
+      "stdin": "  K     Lm3lQ1NN!aY    DEJ  LP2rJ9DWHHM     t9   9KB5Vy03iKb  aj!93   PL87DLKJJlF     ?q063  4DUQ0AELtB  o4y?HXV?   B    mg   l1wxtmzhzS5 pTr4T0  \n",
+      "expectedStdout": "15 11\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机 40 词",
+      "visibility": "hidden",
+      "stdin": "   w6eyJUMVpu6?ZJ    COzhD24zS     F.MafA7R?57Ef?GzvPN yx004DdERp7    f    wTplsqOLtsWe9SO.Wal    2GyZl8Z-HHhWmkP    adB9  !?    b     fWne7ilaFtey   ZIPj7     5YqY MbgyZbuj  cHzc.dZcpSLPlY5v XNktubxxtrYtJd   mNu4dT8 qeEjjaPPRmCP8VlY6K  qyQ6Z57,Kzcv   7EUGqJanp-p317E30Zam ygVAj!.G5UVHH  8     kY3m!7S wPcUZtb!nJPZ  p6oRR  Z2NW   ekGttkVuD9pqKO6 jVqbm afkTZcI     YrEPFJuJHDLi   4YZU7vtlPv     .   OMrCyo-ORiDc     v3bB5?JMzsm5OlXJ   KH45Ale87KdKq -vjPWMzd?whu x-DJaEADPje     KIcNp-4az7!m!     Z  O5VhfyKZ,9jZ   \n",
+      "expectedStdout": "40 20\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机 80 词",
+      "visibility": "hidden",
+      "stdin": "BG53 6KplHPQxjl2e lX4R    YwNP    Re.anin?N6r    gBic !m.UyVPIiKB     V2     CM4vfTq!jX     YY739t  pF32ip    cb7OmE  M. C.gpbbI3bBeqr5 1hdUbEhD-uEy 82acZHVlRS mWDXYh1pm   zF 4EGYYrF!NFE1Ut a0GVq   3?rrb   DRJ6     .aWQnanY U  5YgylR7!d0M7k  ebbbCj3P     5ZOZcN  5iRV.GQIeUEoH9h    g kUdLIGqY     SUKxh!GJq3vAu6 dEYYE.HhSB,GQPn     5IWnf78.TW   4 pCSh0VS5   a     b-KogZwOm  zp.x71O6j-Y6Pw  I5bd   rNzFhwH --5-T     oEfGvaDypNUYP u2,.  -.n6  V33X2uLN?m12LQh   pDnId-1T3.Qfas     f vw3GNrv333aR    yNFaALizisGSpD     Swa?tZVFIz   OGj,    H1uQuqkGP!pF4     B3   bjqSm!rMa4K uWsEYus   1sd4.-1TM9    kT7   H7sR     .ej,j,3Go83P  yOe     rUVg8zCQ!   CzdsJ 7gVQ20 ?dXBvV,oaObklG   87IEcQm3hqP   I?w7d ledOZbr   WNCxm. HdesNSy4mB    WDb81MlQF?5uz    YiuNAtWz   E!   eFgQ8,lYFnPt   ohouYTtDaGI-ybb  zSa2  dIHEwK?iXi   o4lhuQsM?p4Un     Aec6bOIc!Cq   -oo6c,wD?,c7    VlSc.\n",
+      "expectedStdout": "80 15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：满长度单单词",
+      "visibility": "hidden",
+      "stdin": "ikpenolpexneyqelwzvtkaowemcgvyooapohxnjlnjexhihmtgeajwvtciidzxofmohrrmkkkzzvrosqatwgtsgsodhftpixpnmdxgbfvnjxtlmpifadzyrewmmxtvhzzuwtzefmgyudbtykenewdrfdrchiikqrzmjolohwjvgrsnfguyhwhkoeqsgzgeexmjxkefkzvvqmwufmsyiffsgyezpvpvtkssjtucpcgexuqluucwuukikkgyxnopoetuogbinbqcipzobhfzlepkptwqogvwtvsvyfnwllnuenwmeriizpgqvprutrqvfwdbohbnfbkbwgjenyqgqujcmdwndidncgsvkmnrmrfegsmwfvcsjsfdwjhaimhnsbmsybeoxwbjzovxzndzssviapbpsepdtarcqioljwovnvfjgdhyphejmsksmntnpxstjehlojewgwchxmmmzxrcamthcqxcddcticfurddgdtmukbgmgmqhekoshhvzkiuzkhhhowuymmckkxoahvqufyyrlkhvfvmbtrlxjhouvbpleommzxaryskoptwkuarzpizgpvorspftimaloupmzluamcsolmqugoubsqpmtsrzdaquoonruximrwgkxtptborbthbdfetsjxshihvefnsrdhxlqxmwugyuefvhiodluvhpildxianvwqagxapcuzoliblwwwvdsfztfsuzanlurpitgpfbzjapboabhvgrfcywvpjlvydsnbykhwlumqdwsdypjupwdqwvmdusjccebehaccwrbshdhpmaipgxcafurygslrabsxhxcbkoaossgdzxvcuphnqqidoxjmydkbzkyskvnqufhbadsuiujiftuevnngslbagixucjcidsmbqitglaxlcnzdtpxvzcvyimuglofdtpgrnviukvvadjyecfvrlsccqzjwqyqjvqcfguqwkzoqbuiazugblzzeugixtrfmxijlzlhoyyjbuqpjpveoorsnqmankhgcbnltajshriucbynfyarommxkkofzlgwfpypwbyinapkoyzdlaxjpfbhjuyjxdfeluogxjnzyrsdiwoejghxapyudlcfjdipthhcjwhkyigyzccuwokdscpltwxcknhpgvgglloldyoscyyvyzzslsylzfnwimebvmjdqtreccxdpergxiovhqgprutaggfohtxlffbnvovukqncqyffpmhjblknmxntqfchqqmtczqjlgrswqjapywwppsimfrcttqnipaijhvgmkznsvtrwtcpenqckwzgpfttsonalsgisnxcfccyuhyilcmmmoidpdxzqzwnkugbttugnugqupcciwzjwtlesuyelqlqbdfhbmftlinneoiaujmxwjuznqgccbevjlfyopnluqbqtjyhlvzqzlsetyrwsfrtoditdmdnlmuyprwcsdwxxnnkzonjgmtzaiywwkvhdaqjnjvzjefstlrziyxtpojmanhnlaplzuamnwptjuouduzmncwpjdgiqqsegxxkxiubtywqbpamsnthwplmvzwsyczmarebdrzzscitnausyvhfneqmheiudafqtjqqladaclmcpmuamqzhkdflpbdysyaehphlumctuxsbtdkqucweduyrbojxtcrcbmbgmaiojkllnpwnisnpbhowujoesvnrolhdevpomqawnexzqgozxwlevchwmowlbkjrsbgerpeiislzchbkyektlfunkzpxelvxlxvqwxgtkbowbyevuvdhohzgggkphyaxcxrtxchuwizvodfrwayjwbiumhsoyfodajmkwqhgpghrzyouxmyarpzedvbvvwhwsgajfrqqusuyivtfrbijwuvnz\n",
+      "expectedStdout": "1 1900\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：大量短词长文本",
+      "visibility": "hidden",
+      "stdin": "-n  k  3 dk2   n6E-     Tq   Za     u    psJm     fqCa    pKO    br H   eO  !3 3cvk    a G O,     dIp. a0N     IRA,    9AGs  N DmX     .ZU  U  EBY     ieb0   T   OwiN    7fg!   C   7aad   0e? f3    p  !  jszN    5-  JQXD     wXhg     hM1s    o    Usb  i6y F   0K   UNF     ON3O   79s  mCI2   8WDS    n2Z5     NaYL w7R5  bgf     sSN m   JaNz     y   hl    jadT   zXs  LZ    P     er  Fiv   Y K    LmM cgb,   . Vycb    p0  t  kn    n11     ZR   QAe    Ey     pYb   k   Zq  -2     nuW   c5md B25     PUJq 4js     .GXk    MJ7    c PHYq   DA     KpSH   -M7D   IMDi     VaM     4so  L,  coAP   jGUE  Tl8   lb5Z     O  !Y  cLyB    xY dol   t4.s   wZa3  zD0    2DE ?m,E     !!3    t   LR7   Z N ucc   FQO  x3     l,A ,Di  KY     hyI  MmF i HH3    4Ox  DB-1     3fh 2? 4  H2M   h7KJ     qw   Ez m4  qGoO     B  Xe  8bZ  d   CI   q61U  Hf   9f3A     dO1 G  h     w     vFcE     ,UDm   ?i H pOrf     TE  Ql    U Pin     HT1 T 8     FZ7    g1  C    0b     St   6XZa    zP. 5zC  JhlC     4  g     7U6U    QK    L    iK  9Z   Y-c   X    JC8Q     7q XWQn  Dee     kK     ?JR p0HM   A    W2r E   1  GU  YU   A.h    Txq     mBxH  M8yf    pDZx   otSe  Vrth  dOd     8ffi 7I2  ?h  LL  M9x   -ILZ   s    y 3ZYT   W3     kLoj   UH     mb   Aoh    k   vGYx Qkf   8A  PBvV   Xy   u!-   yQO  0i    UZxR    OpI!    Ocr     A7     C6b     T L wj h   1     aFi     mnQk  wnZ     CP hIWM E2EB yu   A? eN2   N  Y  Z    V\n",
+      "expectedStdout": "250 4\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

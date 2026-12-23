@@ -1,0 +1,74 @@
+{
+  "slug": "drill-graphdp-triangle",
+  "title": "数字三角形：从顶走到底的最大和",
+  "section": "知识配套",
+  "topic": "动态规划",
+  "difficulty": 2,
+  "statementMd": "从下往上推：每个格子只留「从这里出发能拿到的最大和」，顶上的那个就是答案。\n\n### 题目\n给出一个数字三角形，共 n 行，第 i 行有 i 个数。\n从最顶上的数出发，每一步可以走到下一行正下方或右下方的数，一直走到最底行。\n请输出这条路径上所有数字之和的最大值。\n\n### 示例\n```\n输入：\n5\n7\n3 8\n8 1 0\n2 7 4 4\n4 5 2 6 5\n输出：\n30\n```\n（路径 7 → 3 → 8 → 7 → 5，和是 30。）\n\n**知识点：动态规划** —— 状态是从某格出发到底部的最大和，转移 dp[i][j] = a[i][j] + max(dp[i+1][j], dp[i+1][j+1])。",
+  "inputFormatMd": "第一行一个整数 n（1 ≤ n ≤ 20）。接下来 n 行，第 i 行有 i 个整数（0 ≤ 数值 ≤ 99），空格分隔。",
+  "outputFormatMd": "一个整数：从顶到底的最大路径和。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 把数字存进二维数组，从倒数第二行开始自下而上更新\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "5\n7\n3 8\n8 1 0\n2 7 4 4\n4 5 2 6 5\n",
+      "expectedStdout": "30\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1\n5\n",
+      "expectedStdout": "5\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2\n1\n2 3\n",
+      "expectedStdout": "4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4\n9\n1 2\n3 4 5\n6 7 8 9\n",
+      "expectedStdout": "25\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3\n1\n1 1\n1 1 1\n",
+      "expectedStdout": "3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5\n1\n2 3\n4 5 6\n7 8 9 10\n11 12 13 14 15\n",
+      "expectedStdout": "35\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2\n0\n0 0\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6\n3\n1 1\n1 1 1\n1 1 1 1\n1 1 1 1 1\n1 1 1 1 1 1\n",
+      "expectedStdout": "8\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4\n99\n0 0\n0 0 0\n0 0 0 0\n",
+      "expectedStdout": "99\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "20\n50\n57 60\n75 54 21\n64 15 6 5\n80 23 58 29 28\n99 38 17 32 91 58\n9 48 79 34 41 92 47\n98 33 44 11 22 1 96 55\n18 65 48 35 42 81 32 71 66\n93 96 19 42 33 32 75 22 13 44\n67 86 49 36 91 66 97 16 63 18 85\n20 47 58 85 16 99 42 65 28 87 86 53\n96 31 46 89 84 39 10 33 48 27 46 65 72\n71 50 85 56 31 62 29 8 35 18 37 4 3 30\n93 76 51 46 49 32 31 46 69 88 79 90 1 96 67\n34 21 56 87 38 37 68 35 66 33 28 51 50 73 84 11\n66 41 28 35 30 73 80 27 10 33 28 11 46 45 36 47 2\n81 80 27 62 37 44 19 14 61 44 63 10 53 32 47 42 9 72\n3 78 61 84 35 94 13 92 3 62 1 28 7 30 33 88 79 22 29\n40 39 82 73 16 79 66 41 52 99 82 17 48 99 94 5 56 3 46 29\n",
+      "expectedStdout": "1369\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n\n    vector<vector<long long>> a(n, vector<long long>(n, 0));\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j <= i; j++)\n            cin >> a[i][j];\n\n    for (int i = n - 2; i >= 0; i--)                 // 自下而上推\n        for (int j = 0; j <= i; j++)\n            a[i][j] += max(a[i + 1][j], a[i + 1][j + 1]);   // 只挑更大的那个孩子\n\n    cout << a[0][0] << '\\n';\n    return 0;\n}\n"
+}

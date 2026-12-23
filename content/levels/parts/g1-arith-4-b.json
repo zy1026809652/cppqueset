@@ -1,0 +1,143 @@
+{
+  "slug": "g1-arith-4-b",
+  "parentSlug": "g1-arith-4",
+  "partNo": 2,
+  "title": "奇偶与整除判定：装箱最少盒数",
+  "difficulty": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n工厂要把 `n` 件产品装进相同的包装盒中，每个盒子最多能装 `k` 件。\n\n请问至少需要准备多少个包装盒？在装满尽可能多的盒子后，最后一个盒子还空余多少个位置（若 `n == 0`，需要 `0` 个盒子，空余 `0` 个位置）？\n\n## 输入格式\n\n一行两个整数 `n` 和 `k`，用空格隔开。\n\n## 输出格式\n\n一行两个整数，分别表示最少需要的盒子数和最后一个盒子的空余位置数，用空格隔开。\n\n## 数据范围\n\n`0 ≤ n ≤ 10^12`，`1 ≤ k ≤ 10^9`。\n\n## 样例说明\n\n样例 1：10 件装每盒 3 件，需 4 盒（3+3+3+1），末盒空余 2 个位置。\n\n样例 2：12 件恰好装满 4 盒，末盒空余 0 个位置。\n\n样例 3：0 件无需盒子，空余位置为 0。\n",
+  "inputFormatMd": "一行两个整数 `n` 和 `k`，用空格隔开。",
+  "outputFormatMd": "一行两个整数，分别表示最少需要的盒子数和最后一个盒子的空余位置数，用空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n, k;\n    cin >> n >> k;\n    if (n == 0) {\n        cout << \"0 0\\n\";\n        return 0;\n    }\n    long long boxes = (n - 1) / k + 1;\n    long long rem = n % k;\n    long long emptySlot = (rem == 0 ? 0 : k - rem);\n    cout << boxes << ' ' << emptySlot << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "上取整公式 `(n + k - 1) / k` 在大数时可能存在潜在加法习惯风险，推荐先特判 `n == 0`，再用 `(n - 1) / k + 1`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "若 `n % k == 0`，说明最后一盒正好装满，空余为 `0`；否则空余 `k - n % k`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "`n` 最大可达 `10^12`，必须使用 `long long`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：有余数装箱",
+      "visibility": "sample",
+      "stdin": "10 3\n",
+      "expectedStdout": "4 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：刚好整除装满",
+      "visibility": "sample",
+      "stdin": "12 3\n",
+      "expectedStdout": "4 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：零件产品",
+      "visibility": "sample",
+      "stdin": "0 5\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：单件多容量",
+      "visibility": "hidden",
+      "stdin": "1 10\n",
+      "expectedStdout": "1 9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：容量为1",
+      "visibility": "hidden",
+      "stdin": "7 1\n",
+      "expectedStdout": "7 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：仅差一件装满",
+      "visibility": "hidden",
+      "stdin": "19 5\n",
+      "expectedStdout": "4 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：仅多一件新开盒",
+      "visibility": "hidden",
+      "stdin": "21 5\n",
+      "expectedStdout": "5 4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：产品等于容量",
+      "visibility": "hidden",
+      "stdin": "100 100\n",
+      "expectedStdout": "1 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：零件大容",
+      "visibility": "hidden",
+      "stdin": "0 1000000000\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机中等一",
+      "visibility": "hidden",
+      "stdin": "59667 392\n",
+      "expectedStdout": "153 309\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机大数一",
+      "visibility": "hidden",
+      "stdin": "905912520 687943\n",
+      "expectedStdout": "1317 108411\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：超int上取整",
+      "visibility": "hidden",
+      "stdin": "100000000000 3\n",
+      "expectedStdout": "33333333334 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：极值满箱",
+      "visibility": "hidden",
+      "stdin": "1000000000000 1000000000\n",
+      "expectedStdout": "1000 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：极大产品单容",
+      "visibility": "hidden",
+      "stdin": "1000000000000 1\n",
+      "expectedStdout": "1000000000000 0\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

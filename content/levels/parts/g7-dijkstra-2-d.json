@@ -1,0 +1,97 @@
+{
+  "slug": "g7-dijkstra-2-d",
+  "title": "序列动态规划：最长公共子序列",
+  "statementMd": "## 题目描述\n\n给出两个只含小写字母的字符串 a 和 b，求它们的最长公共子序列（LCS）的长度。\n\n子序列可以从字符串里删去若干字符，但剩下字符的相对顺序必须保持一致，例如 ace 是 abcde 的子序列。子序列不同于子串，不要求连续。\n\n## 输入格式\n\n两行，每行一个只含小写字母的字符串。\n\n## 输出格式\n\n一行一个整数，表示最长公共子序列的长度。\n\n## 数据范围\n\n- 每个字符串长度 ≤ 60；\n- 字符集为小写字母 a 到 z；\n- 答案不超过较短串的长度（≤ 60）。\n\n## 样例说明\n\n样例 1：在 abcde 中按先后顺序取 a、c、e，正好与第二个串 ace 完全一致，长度 3。由于第二个串只有 3 个字符，不可能更长，输出 3。\n\n样例 2：abc 与 def 没有任何相同字符，唯一公共子序列是空串，长度为 0，输出 0。\n\n样例 3：在 algorithm 中按顺序能挑出 r、t、h、m，与 rhythm 里的 r、t、h、m 一一对应，长度 4，输出 4。\n\n样例 4：abcd 与 dcba 字符集相同但顺序完全相反。若保留两个不同字符，它们在两串中的先后次序必然冲突，因此最多只能保留 1 个，输出 1。\n",
+  "inputFormatMd": "两行，每行一个只含小写字母的字符串。",
+  "outputFormatMd": "一行一个整数，表示最长公共子序列的长度。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：短串整体匹配长串",
+      "visibility": "sample",
+      "stdin": "abcde\nace\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：无公共字符得 0",
+      "visibility": "sample",
+      "stdin": "abc\ndef\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：algorithm 与 rhythm 得 4",
+      "visibility": "sample",
+      "stdin": "algorithm\nrhythm\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：逆序串只能保留 1 个",
+      "visibility": "sample",
+      "stdin": "abcd\ndcba\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5",
+      "visibility": "hidden",
+      "stdin": "aaaa\naa\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6",
+      "visibility": "hidden",
+      "stdin": "xyz\nxyz\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7",
+      "visibility": "hidden",
+      "stdin": "hello\nworld\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8",
+      "visibility": "hidden",
+      "stdin": "a\na\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9",
+      "visibility": "hidden",
+      "stdin": "abcdef\nfedcba\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10",
+      "visibility": "hidden",
+      "stdin": "cpp\nplusplus\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){string a,b;cin>>a>>b;int n=a.size(),m=b.size();vector<vector<int>>d(n+1,vector<int>(m+1));for(int i=1;i<=n;i++)for(int j=1;j<=m;j++)d[i][j]=a[i-1]==b[j-1]?d[i-1][j-1]+1:max(d[i-1][j],d[i][j-1]);cout<<d[n][m]<<endl;return 0;}",
+  "hints": [],
+  "difficulty": 4,
+  "typeId": "lis",
+  "scopeLevel": 7,
+  "parentSlug": "g7-dijkstra-2",
+  "partNo": 4
+}

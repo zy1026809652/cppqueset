@@ -1,0 +1,133 @@
+{
+  "slug": "g3-matrix-1",
+  "orderIndex": 45,
+  "unlockAfterSlug": "count-sort",
+  "title": "编码与进制拓展：十六进制转十进制",
+  "section": "GESP 3",
+  "topic": "编码与进制拓展",
+  "difficulty": 2,
+  "grade": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n在计算机底层调试和颜色编码中，经常使用十六进制表示整数。\n\n给定一个合法的十六进制字符串 `s`，它可能带有前缀 `0x` 或 `0X`，数字字母 `A~F` 和 `a~f` 均可出现，也可能含有前导零。请将其转换为对应的十进制非负整数并输出。\n\n## 输入格式\n\n一行一个十六进制字符串 `s`。\n\n## 输出格式\n\n一行一个非负整数，表示对应的十进制数值。\n\n## 数据范围\n\n去掉可选前缀 `0x`/`0X` 与前导零后，有效十六进制位数不超过 `15` 位（结果在 `[0, 2^60 - 1]` 内，用 `unsigned long long` 存储）。\n\n## 样例说明\n\n样例 1：十六进制 `A` 等于十进制 `10`。\n\n样例 2：带前缀的小写 `0x1f` 等于 `1 * 16 + 15 = 31`。\n\n样例 3：`0` 的十进制结果仍为 `0`。\n",
+  "inputFormatMd": "一行一个十六进制字符串 `s`。",
+  "outputFormatMd": "一行一个非负整数，表示对应的十进制数值。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint hexVal(char c) {\n    if (c >= '0' && c <= '9') return c - '0';\n    if (c >= 'a' && c <= 'f') return c - 'a' + 10;\n    return c - 'A' + 10;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    string s;\n    cin >> s;\n    size_t i = 0;\n    if (s.size() >= 2 && s[0] == '0' && (s[1] == 'x' || s[1] == 'X')) {\n        i = 2;\n    }\n    unsigned long long ans = 0;\n    for (; i < s.size(); ++i) {\n        ans = ans * 16ULL + (unsigned long long)hexVal(s[i]);\n    }\n    cout << ans << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先判断字符串是否以 `0x` 或 `0X` 开头，如果是则从下标 `2` 开始遍历。"
+    },
+    {
+      "level": 2,
+      "contentMd": "编写一个辅助函数将字符 `0~9`、`a~f`、`A~F` 分别映射为 `0~15`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "使用秦九韶（逐位乘 16 加当前位）公式累加，注意用 `unsigned long long` 避免 32 位整数溢出。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：单个大写字母 A",
+      "visibility": "sample",
+      "stdin": "A\n",
+      "expectedStdout": "10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：带前缀小写 0x1f",
+      "visibility": "sample",
+      "stdin": "0x1f\n",
+      "expectedStdout": "31\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：零值 0",
+      "visibility": "sample",
+      "stdin": "0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：带前缀零值 0X0",
+      "visibility": "hidden",
+      "stdin": "0X0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：常见字节值 FF",
+      "visibility": "hidden",
+      "stdin": "FF\n",
+      "expectedStdout": "255\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：前导零与混合大小写",
+      "visibility": "hidden",
+      "stdin": "000aBcD\n",
+      "expectedStdout": "43981\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：带大写前缀混合字母",
+      "visibility": "hidden",
+      "stdin": "0XDeAdBeEf\n",
+      "expectedStdout": "3735928559\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：中位数 2^31-1",
+      "visibility": "hidden",
+      "stdin": "7FFFFFFF\n",
+      "expectedStdout": "2147483647\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机 10 位十六进制",
+      "visibility": "hidden",
+      "stdin": "0x934E6b38D9\n",
+      "expectedStdout": "632675842265\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机 12 位纯大写",
+      "visibility": "hidden",
+      "stdin": "6C95E97A455C\n",
+      "expectedStdout": "119391123031388\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机 14 位带前导零",
+      "visibility": "hidden",
+      "stdin": "0x00493471628601\n",
+      "expectedStdout": "80489589409281\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：最大 15 位全 F",
+      "visibility": "hidden",
+      "stdin": "0xFFFFFFFFFFFFFFF\n",
+      "expectedStdout": "1152921504606846975\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "matrix",
+  "scopeLevel": 3
+}

@@ -1,0 +1,133 @@
+{
+  "slug": "g2-array-basic-4",
+  "orderIndex": 29,
+  "unlockAfterSlug": "g2-array-basic-3",
+  "title": "字符串解析与清洗：大小写字母互换",
+  "section": "GESP 2",
+  "topic": "字符串解析与清洗",
+  "difficulty": 2,
+  "grade": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一行文本（可能包含英文字母、数字、空格和标点符号）。请你把其中的**大写字母**变成对应的小写字母，把**小写字母**变成对应的大写字母，其他所有字符保持原样输出。\n\n## 输入格式\n\n一行非空字符串 `s`（可能包含空格，行首行尾无多余空格）。\n\n## 输出格式\n\n一行字符串，表示大小写字母互换后的结果。\n\n## 数据范围\n\n`1 ≤ |s| ≤ 2000`，仅包含可打印 ASCII 字符。\n\n## 样例说明\n\n样例 1：大写变小写、小写变大写，标点和空格不变：hELLO, wORLD!。\n\n样例 2：数字和符号保持原样：gesp-2026 lEVEL_2。\n\n样例 3：全部为小写字母时全部转为大写：ABCDEFXYZ。\n",
+  "inputFormatMd": "一行非空字符串 `s`（可能包含空格，行首行尾无多余空格）。",
+  "outputFormatMd": "一行字符串，表示大小写字母互换后的结果。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    string s;\n    if (!getline(cin, s)) return 0;\n    if (!s.empty() && s.back() == '\\r') s.pop_back();\n    for (size_t i = 0; i < s.size(); i++) {\n        if (s[i] >= 'a' && s[i] <= 'z') s[i] = (char)(s[i] - 'a' + 'A');\n        else if (s[i] >= 'A' && s[i] <= 'Z') s[i] = (char)(s[i] - 'A' + 'a');\n    }\n    cout << s << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "输入行可能包含空格，不能用 `cin >> s`，请使用 `getline(cin, s)` 读入整行。"
+    },
+    {
+      "level": 2,
+      "contentMd": "用字符范围判断：`s[i] >= 'a' && s[i] <= 'z'` 时减去 `'a'` 再加上 `'A'`；大写转小写同理。"
+    },
+    {
+      "level": 3,
+      "contentMd": "Windows 换行符可能带有 `\\r`，读入后判断并去掉末尾 `\\r` 会更稳健。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：含空格与标点",
+      "visibility": "sample",
+      "stdin": "Hello, World!\n",
+      "expectedStdout": "hELLO, wORLD!\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：字母数字混合",
+      "visibility": "sample",
+      "stdin": "GESP-2026 Level_2\n",
+      "expectedStdout": "gesp-2026 lEVEL_2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：全小写字母",
+      "visibility": "sample",
+      "stdin": "abcdefxyz\n",
+      "expectedStdout": "ABCDEFXYZ\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：全大写字母",
+      "visibility": "hidden",
+      "stdin": "ZYXWVUTSRQ\n",
+      "expectedStdout": "zyxwvutsrq\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：纯数字与符号",
+      "visibility": "hidden",
+      "stdin": "1234567890!@#$%^&*()\n",
+      "expectedStdout": "1234567890!@#$%^&*()\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：单字符大写",
+      "visibility": "hidden",
+      "stdin": "A\n",
+      "expectedStdout": "a\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：单字符小写",
+      "visibility": "hidden",
+      "stdin": "z\n",
+      "expectedStdout": "Z\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：大小写交替",
+      "visibility": "hidden",
+      "stdin": "aAbBcCdDeEfFgG\n",
+      "expectedStdout": "AaBbCcDdEeFfGg\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：句中多空格保留",
+      "visibility": "hidden",
+      "stdin": "Cpp   Quest   2026\n",
+      "expectedStdout": "cPP   qUEST   2026\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：中等随机可见字符",
+      "visibility": "hidden",
+      "stdin": "eqhiN#prKByuQy6CKU_Cw8lXxtVX2zBpGvSlCjG91kdAWf9Hf?ZSU64A6sYNM!8o3XkxAr3 B-zQy9zF\n",
+      "expectedStdout": "EQHIn#PRkbYUqY6cku_cW8LxXTvx2ZbPgVsLcJg91KDawF9hF?zsu64a6Synm!8O3xKXaR3 b-ZqY9Zf\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：长随机混合文本",
+      "visibility": "hidden",
+      "stdin": "XQgMPnPNS_T?FxLS7Q4v4hcwep95fbiG4_0Fu6@5SdpFLiI_6S!Lg-sub?F4QzTrmN5D@UTuODJEdyb@@KY3LE8zZscEW4zJ:r#u7tgDmq_U:!PJr4.x3!baHWVUnK3rQf m0yN.D0sBXvNL?_2MIjiu7!z6FY?7wR:tLQ7k5-?7xsu:Hud2oykKZF!81JprLSNeis8H7dt0u5rKXJLHO,JU LMa8Bq1-H oA_XDERjpikoSZesYvF tohG_-!CfCK.X1:opLqskSU.YLY#8,bvl6ryDwg?C.B9D3?cxyHEd0kHCCPQbbj8!CIcsx0nb!:O,Mbt3q5HzxZ8.#.TsFBsuSx@FE51T3mw0!P2ujm#j1evnfpmBQ.9.n#GU Mj@2mQAQuku1O4whEfvxy\n",
+      "expectedStdout": "xqGmpNpns_t?fXls7q4V4HCWEP95FBIg4_0fU6@5sDPflIi_6s!lG-SUB?f4qZtRMn5d@utUodjeDYB@@ky3le8ZzSCew4Zj:R#U7TGdMQ_u:!pjR4.X3!BAhwvuNk3RqF M0Yn.d0SbxVnl?_2miJIU7!Z6fy?7Wr:Tlq7K5-?7XSU:hUD2OYKkzf!81jPRlsnEIS8h7DT0U5Rkxjlho,ju lmA8bQ1-h Oa_xderJPIKOszESyVf TOHg_-!cFck.x1:OPlQSKsu.yly#8,BVL6RYdWG?c.b9d3?CXYheD0KhccpqBBJ8!ciCSX0NB!:o,mBT3Q5hZXz8.#.tSfbSUsX@fe51t3MW0!p2UJM#J1EVNFPMbq.9.N#gu mJ@2MqaqUKU1o4WHeFVXY\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：满规模 2000 字符",
+      "visibility": "hidden",
+      "stdin": "AqpHv455TGxuFlFf8RfaHm45rlYIswSPGkUDQem01qSEaHo2eKcl Wze7uHyj8 xuxAe3qxOjVqt74Gms56Rykshd 1OLRE3afizxyVjLoCjcV 9T8wIKE6ELQn0mrsEFkvyctQO416av DHqZDzkBT0wdUc7D3pphsptsThf8C2i6bRoAGtgmsXwBYbD1ibxF exrIBZE1VHL4frjE0CrJRStWXTeGbVs9NaTBOEhOlaRsNQyV6L3FHCSGBb5QvIUWlR1 qhiJ2Rt7mqyg32Vjywr3SuyQ8DbXRd5pcAdSPRg6KHoEIgdgcs YEJmToE3ArRuZhkMcXp9ztKSn4wKy1YZ62WzsSfAAcSWqPgiHbyPEN2tGWSv66wTto7VGhL0QTxVc8iz5V5Mr7tVWfhnOs6StZ5Pv2bqetu7FSUrWXkKWOw8boat4fQJ4ZiZR23m92pTPJhuIBSRfS4e2rAGAEOrifGRSiqROzsyHQrTfOf5u2obfLE2sxM4 aGp4MUvM4euILvrJSFXDg0ujvymVf9CS1Gw4Z960X2Xs7W68133cSI8vf8Jsk0gxi MCKhV7N78hkH7Kt77CUSVwUKrOr8riuF1ce7Bq9tFIneVNUD59ldlTxcNCNzcp4o6QFVoQLWd5B7HUbmYjCQ0PyUbcJxOJ9FhUft8tma28jDjqnrbdvpX3fECpOOu10xW02L9BTZkTacMMeeTunFRYXmMjjrDXfO0zSvWY8ugR3ADiyY OtBP0SrBgMVb5c2IvnGRmPpRns7gEfWmuhIwpBAvUVUczqe6h59BZJwWJ7J1oKeG1yK4PQo8 xPPwHiwOftYDCLWDxZT5J0VRVKvHmNbV396DPzufDtRDE1lJf cWBkeuUX wFluo5jvGCKthQFLyfLjM 0iw5PaexUlEb49EQ3Ae5qVosxg2JCIp1DJw7sQFdC1xXBCr60dZlCxexGVOzVrgPNM dMlLPfYcZObowO5Bmchvu2jhK36E1ubC8HdRAkGKmPapmaLZ304GlXpMyrQE0 kKRFzU XB90Qv0FvHUmTcigpHo1CxHTPMvPhXtqnzpMvPR ss63P0gZqmbgFw0 VcrWsRVwW45zNc8YMJ9TFvkGHbSbqfFloJUsEZAc0hfLJt3ZVpeVT2TTHjDK48OIsG WlMVN1oKnPpujM8v8mwQVEPueMaAnVugYuJ0RCEEqHyAYGy2qB6GCfhLQM2kSCiGMBOQcUo 5KYUPwt6NKqdgVjOkv3jTskWE1gN ofg0EOMeqAhV3YJ1fmciBtRcpHuh56A1MSyv0QrqELlWxvk26hV0hISwexXMqYcoPD1dFKkWVlK2oOyI1f5brHY4aCbO74Jjjx3OHDWKaM55 C3hnJtXtEXi6NYADSJogE7AlnDhCK583xIodwPZmj2B7ZVPQPdhpUnQG48IjioaRwxPvXDOOhwXY5ygpXdYiIQ4JhMutBq7WE1YJR5uU8nE0HJaLP M UnqWVtFPWzLpP8aIA8oF5CTI9M4IEJnhgam82Ya2sYmfFM6pEDqFaDeQojot2odsdzJxP9hc5HK2LVAighheTdVtkGng6sJFatBMmHA5GjdcVZHDzQEJJKZAoPgcZWzxQMYNSHtV5nbOSuhSU8xIgPl4JbP93vPTjZHEa9LfrS8fkCucbhTVw667d 54n85dt XQoUbNkMq18Z4 kUEQ3cddqXKeJb3T1599FtMETmfYNWh623VLDGTlHe fwW5B74ueaY4mV5l517dpMJ1JBJKnCtqYh2kgayGZwA2l9HfAVmmbjnAhdlt8EwWOyGz6pg8ZPmPF58MXu3 k3OZbFOgJNd  ZZb7SBJhhlwaG0mER5UkG22xd3QthSvdjKUpNEZncOuGxtHq5 XDKpF2 vuBx jHd30lCkGMoBMthp UqIQ8 mh8Fnf0VKBAbwkjFWoAgrwXmP MVviTIthg8wAId2JqqLRYe9wsfYLlZD4FHh3Doejf3YnIG8 HFNz\n",
+      "expectedStdout": "aQPhV455tgXUfLfF8rFAhM45RLyiSWspgKudqEM01QseAhO2EkCL wZE7UhYJ8 XUXaE3QXoJvQT74gMS56rYKSHD 1olre3AFIZXYvJlOcJCv 9t8Wike6elqN0MRSefKVYCTqo416AV dhQzdZKbt0WDuC7d3PPHSPTStHF8c2I6BrOagTGMSxWbyBd1IBXf EXRibze1vhl4FRJe0cRjrsTwxtEgBvS9nAtboeHoLArSnqYv6l3fhcsgbB5qViuwLr1 QHIj2rT7MQYG32vJYWR3sUYq8dBxrD5PCaDsprG6khOeiGDGCS yejMtOe3aRrUzHKmCxP9ZTksN4WkY1yz62wZSsFaaCswQpGIhBYpen2TgwsV66WtTO7vgHl0qtXvC8IZ5v5mR7TvwFHNoS6sTz5pV2BQETU7fsuRwxKkwoW8BOAT4Fqj4zIzr23M92PtpjHUibsrFs4E2RagaeoRIFgrsIQroZSYhqRtFoF5U2OBFle2SXm4 AgP4muVm4EUilVRjsfxdG0UJVYMvF9cs1gW4z960x2xS7w68133Csi8VF8jSK0GXI mckHv7n78HKh7kT77cusvWukRoR8RIUf1CE7bQ9TfiNEvnud59LDLtXCncnZCP4O6qfvOqlwD5b7huBMyJcq0pYuBCjXoj9fHuFT8TMA28JdJQNRBDVPx3FecPooU10Xw02l9btzKtACmmEEtUNfryxMmJJRdxFo0ZsVwy8UGr3adIYy oTbp0sRbGmvB5C2iVNgrMpPrNS7GeFwMUHiWPbaVuvuCZQE6H59bzjWwj7j1OkEg1Yk4pqO8 XppWhIWoFTydclwdXzt5j0vrvkVhMnBv396dpZUFdTrde1LjF CwbKEUux WfLUO5JVgckTHqflYFlJm 0IW5pAEXuLeB49eq3aE5QvOSXG2jciP1djW7SqfDc1XxbcR60DzLcXEXgvoZvRGpnm DmLlpFyCzoBOWo5bMCHVU2JHk36e1UBc8hDraKgkMpAPMAlz304gLxPmYRqe0 KkrfZu xb90qV0fVhuMtCIGPhO1cXhtpmVpHxTQNZPmVpr SS63p0GzQMBGfW0 vCRwSrvWw45ZnC8ymj9tfVKghBsBQFfLOjuSezaC0HFljT3zvPEvt2tthJdk48oiSg wLmvn1OkNpPUJm8V8MWqvepUEmAaNvUGyUj0rceeQhYaygY2Qb6gcFHlqm2KscIgmboqCuO 5kyupWT6nkQDGvJoKV3JtSKwe1Gn OFG0eomEQaHv3yj1FMCIbTrCPhUH56a1msYV0qRQelLwXVK26Hv0HisWEXxmQyCOpd1DfkKwvLk2OoYi1F5BRhy4AcBo74jJJX3ohdwkAm55 c3HNjTxTexI6nyadsjOGe7aLNdHck583XiODWpzMJ2b7zvpqpDHPuNqg48iJIOArWXpVxdooHWxy5YGPxDyIiq4jHmUTbQ7we1yjr5Uu8Ne0hjAlp m uNQwvTfpwZlPp8Aia8Of5cti9m4iejNHGAM82yA2SyMFfm6PedQfAdEqOJOT2ODSDZjXp9HC5hk2lvaIGHHEtDvTKgNG6SjfATbmMha5gJDCvzhdZqejjkzaOpGCzwZXqmynshTv5NBosUHsu8XiGpL4jBp93VptJzheA9lFRs8FKcUCBHtvW667D 54N85DT xqOuBnKmQ18z4 Kueq3CDDQxkEjB3t1599fTmetMFynwH623vldgtLhE FWw5b74UEAy4Mv5L517DPmj1jbjkNcTQyH2KGAYgzWa2L9hFavMMBJNaHDLT8eWwoYgZ6PG8zpMpf58mxU3 K3ozBfoGjnD  zzB7sbjHHLWAg0Mer5uKg22XD3qTHsVDJkuPnezNCoUgXThQ5 xdkPf2 VUbX JhD30LcKgmObmTHP uQiq8 MH8fNF0vkbaBWKJfwOaGRWxMp mvVItiTHG8WaiD2jQQlryE9WSFylLzd4fhH3dOEJF3yNig8 hfnZ\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "array-basic",
+  "scopeLevel": 2
+}

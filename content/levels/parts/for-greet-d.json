@@ -1,0 +1,175 @@
+{
+  "slug": "for-greet-d",
+  "parentSlug": "for-greet",
+  "partNo": 4,
+  "title": "循环：多组定制问候语展开",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定 `m` 组指令，每组包含一个不含空格的单词 `word`、重复次数 `cnt` 以及一个单字符分隔符 `sep`。请你把 `word` 重复输出 `cnt` 次，相邻两次之间用一个 `sep` 分隔（行末不能有多余的 `sep`）。\n\n全部 `m` 行输出完成后，最后单独一行输出 `ITEMS=<所有 cnt 之和>`。\n\n## 输入格式\n\n第一行一个整数 `m`。\n接下来 `m` 行，每行 `word cnt sep`。\n\n## 输出格式\n\n前 `m` 行按指令展开字符串，第 `m+1` 行输出 `ITEMS=<总数>`。\n\n## 数据范围\n\n`1 ≤ m ≤ 50`，`1 ≤ cnt ≤ 20`，`1 ≤ |word| ≤ 10`，`sep` 为可见非空字符。\n\n## 样例说明\n\n样例 1：第一组重复 3 次用 `-` 连接，第二组重复 2 次用 `,` 连接，总次数 5。\n\n样例 2：cnt=1 时不输出任何分隔符。\n\n样例 3：多组单字符展开也需准确累加总数。\n\n样例 4：严格控制行末无多余分隔符。\n",
+  "inputFormatMd": "第一行一个整数 `m`。\n接下来 `m` 行，每行 `word cnt sep`。",
+  "outputFormatMd": "前 `m` 行按指令展开字符串，第 `m+1` 行输出 `ITEMS=<总数>`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int m;\n    cin >> m;\n    int total = 0;\n    for (int i = 0; i < m; ++i) {\n        string w;\n        int cnt;\n        char sep;\n        cin >> w >> cnt >> sep;\n        total += cnt;\n        for (int j = 0; j < cnt; ++j) {\n            if (j > 0) cout << sep;\n            cout << w;\n        }\n        cout << '\\n';\n    }\n    cout << \"ITEMS=\" << total << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "外层循环读入每组指令并累加 `total += cnt`，内层循环输出 `cnt` 次 `word`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "使用 `if (j > 0) cout << sep;` 在相邻项之间输出分隔符，自然杜绝行末多余符号。"
+    },
+    {
+      "level": 3,
+      "contentMd": "`sep` 用 `char` 读入，`cin >>` 会自动跳过前面的空格。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：两组常规",
+      "visibility": "sample",
+      "stdin": "2\nhi 3 -\nyo 2 ,\n",
+      "expectedStdout": "hi-hi-hi\nyo,yo\nITEMS=5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：单组 cnt=1",
+      "visibility": "sample",
+      "stdin": "1\nhello 1 /\n",
+      "expectedStdout": "hello\nITEMS=1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：多组单字符",
+      "visibility": "sample",
+      "stdin": "3\na 4 +\nb 1 *\nc 3 _\n",
+      "expectedStdout": "a+a+a+a\nb\nc_c_c\nITEMS=8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：最大长度单词",
+      "visibility": "sample",
+      "stdin": "2\nabcdefghij 3 |\nxyz 5 :\n",
+      "expectedStdout": "abcdefghij|abcdefghij|abcdefghij\nxyz:xyz:xyz:xyz:xyz\nITEMS=8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：全是 cnt=1",
+      "visibility": "hidden",
+      "stdin": "4\none 1 -\ntwo 1 ,\nthree 1 ;\nfour 1 .\n",
+      "expectedStdout": "one\ntwo\nthree\nfour\nITEMS=4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：单组最大 cnt=20",
+      "visibility": "hidden",
+      "stdin": "1\ngo 20 -\n",
+      "expectedStdout": "go-go-go-go-go-go-go-go-go-go-go-go-go-go-go-go-go-go-go-go\nITEMS=20\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：特殊符号分隔",
+      "visibility": "hidden",
+      "stdin": "3\nwin 3 !\nrun 2 @\nfly 4 #\n",
+      "expectedStdout": "win!win!win\nrun@run\nfly#fly#fly#fly\nITEMS=9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：大小写混合",
+      "visibility": "hidden",
+      "stdin": "3\nAbC 3 ~\nxYz 4 =\n",
+      "expectedStdout": "AbC~AbC~AbC\nxYz=xYz=xYz=xYz\n===\nITEMS=11\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机 5 组",
+      "visibility": "hidden",
+      "stdin": "5\nggevc 2 _\nan 2 +\nx 4 +\nrd 8 ,\ncub 2 :\n",
+      "expectedStdout": "ggevc_ggevc\nan+an\nx+x+x+x\nrd,rd,rd,rd,rd,rd,rd,rd\ncub:cub\nITEMS=18\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机 10 组",
+      "visibility": "hidden",
+      "stdin": "10\nquk 7 |\nhe 2 /\nln 7 _\npeic 8 :\njpy 6 |\nnzslja 7 -\nudai 1 ,\nyevf 5 ,\nq 4 ,\noe 1 ,\n",
+      "expectedStdout": "quk|quk|quk|quk|quk|quk|quk\nhe/he\nln_ln_ln_ln_ln_ln_ln\npeic:peic:peic:peic:peic:peic:peic:peic\njpy|jpy|jpy|jpy|jpy|jpy\nnzslja-nzslja-nzslja-nzslja-nzslja-nzslja-nzslja\nudai\nyevf,yevf,yevf,yevf,yevf\nq,q,q,q\noe\nITEMS=48\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机 15 组",
+      "visibility": "hidden",
+      "stdin": "15\nq 5 :\nf 4 |\npi 5 /\nnjjxuf 5 +\ncqcap 9 _\nrr 10 +\nxmtm 7 :\nlldus 4 +\nmb 6 +\nchlbmk 8 -\nmvpocw 5 /\nqvydqnl 5 /\nkxajayd 9 ,\nuxkslyb 2 /\neoln 7 +\n",
+      "expectedStdout": "q:q:q:q:q\nf|f|f|f\npi/pi/pi/pi/pi\nnjjxuf+njjxuf+njjxuf+njjxuf+njjxuf\ncqcap_cqcap_cqcap_cqcap_cqcap_cqcap_cqcap_cqcap_cqcap\nrr+rr+rr+rr+rr+rr+rr+rr+rr+rr\nxmtm:xmtm:xmtm:xmtm:xmtm:xmtm:xmtm\nlldus+lldus+lldus+lldus\nmb+mb+mb+mb+mb+mb\nchlbmk-chlbmk-chlbmk-chlbmk-chlbmk-chlbmk-chlbmk-chlbmk\nmvpocw/mvpocw/mvpocw/mvpocw/mvpocw\nqvydqnl/qvydqnl/qvydqnl/qvydqnl/qvydqnl\nkxajayd,kxajayd,kxajayd,kxajayd,kxajayd,kxajayd,kxajayd,kxajayd,kxajayd\nuxkslyb/uxkslyb\neoln+eoln+eoln+eoln+eoln+eoln+eoln\nITEMS=91\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机 20 组",
+      "visibility": "hidden",
+      "stdin": "20\nzvct 10 _\ntp 4 _\nrxffj 11 _\nk 12 +\nirkhsi 11 |\nt 4 :\npwrl 9 :\nflfd 6 :\niimx 3 :\nbtesz 8 :\nrpge 4 _\nrwgpm 7 |\nyhtl 12 ,\ndu 1 /\nfstg 7 :\ngrwl 1 ,\nwdpeq 11 -\nkxu 4 _\nuh 3 _\negzv 9 -\n",
+      "expectedStdout": "zvct_zvct_zvct_zvct_zvct_zvct_zvct_zvct_zvct_zvct\ntp_tp_tp_tp\nrxffj_rxffj_rxffj_rxffj_rxffj_rxffj_rxffj_rxffj_rxffj_rxffj_rxffj\nk+k+k+k+k+k+k+k+k+k+k+k\nirkhsi|irkhsi|irkhsi|irkhsi|irkhsi|irkhsi|irkhsi|irkhsi|irkhsi|irkhsi|irkhsi\nt:t:t:t\npwrl:pwrl:pwrl:pwrl:pwrl:pwrl:pwrl:pwrl:pwrl\nflfd:flfd:flfd:flfd:flfd:flfd\niimx:iimx:iimx\nbtesz:btesz:btesz:btesz:btesz:btesz:btesz:btesz\nrpge_rpge_rpge_rpge\nrwgpm|rwgpm|rwgpm|rwgpm|rwgpm|rwgpm|rwgpm\nyhtl,yhtl,yhtl,yhtl,yhtl,yhtl,yhtl,yhtl,yhtl,yhtl,yhtl,yhtl\ndu\nfstg:fstg:fstg:fstg:fstg:fstg:fstg\ngrwl\nwdpeq-wdpeq-wdpeq-wdpeq-wdpeq-wdpeq-wdpeq-wdpeq-wdpeq-wdpeq-wdpeq\nkxu_kxu_kxu_kxu\nuh_uh_uh\negzv-egzv-egzv-egzv-egzv-egzv-egzv-egzv-egzv\nITEMS=137\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机 25 组",
+      "visibility": "hidden",
+      "stdin": "25\nuro 4 ,\nkhk 8 ,\notjpxc 7 :\niofie 5 _\nzkudsk 5 -\nwrtzyyow 6 /\nbn 4 ,\nmeqqusa 7 -\nsf 3 |\nca 12 -\nzixunjv 2 |\nxuj 11 :\nkm 12 +\ngczw 3 |\ntk 1 _\noow 11 /\nvshg 7 :\ndwteggoh 9 :\nkaah 1 +\nsbbgehl 7 -\nrboowgpr 3 _\nvxpcki 8 |\nfbluw 1 :\na 8 |\njqeoxvu 12 _\n",
+      "expectedStdout": "uro,uro,uro,uro\nkhk,khk,khk,khk,khk,khk,khk,khk\notjpxc:otjpxc:otjpxc:otjpxc:otjpxc:otjpxc:otjpxc\niofie_iofie_iofie_iofie_iofie\nzkudsk-zkudsk-zkudsk-zkudsk-zkudsk\nwrtzyyow/wrtzyyow/wrtzyyow/wrtzyyow/wrtzyyow/wrtzyyow\nbn,bn,bn,bn\nmeqqusa-meqqusa-meqqusa-meqqusa-meqqusa-meqqusa-meqqusa\nsf|sf|sf\nca-ca-ca-ca-ca-ca-ca-ca-ca-ca-ca-ca\nzixunjv|zixunjv\nxuj:xuj:xuj:xuj:xuj:xuj:xuj:xuj:xuj:xuj:xuj\nkm+km+km+km+km+km+km+km+km+km+km+km\ngczw|gczw|gczw\ntk\noow/oow/oow/oow/oow/oow/oow/oow/oow/oow/oow\nvshg:vshg:vshg:vshg:vshg:vshg:vshg\ndwteggoh:dwteggoh:dwteggoh:dwteggoh:dwteggoh:dwteggoh:dwteggoh:dwteggoh:dwteggoh\nkaah\nsbbgehl-sbbgehl-sbbgehl-sbbgehl-sbbgehl-sbbgehl-sbbgehl\nrboowgpr_rboowgpr_rboowgpr\nvxpcki|vxpcki|vxpcki|vxpcki|vxpcki|vxpcki|vxpcki|vxpcki\nfbluw\na|a|a|a|a|a|a|a\njqeoxvu_jqeoxvu_jqeoxvu_jqeoxvu_jqeoxvu_jqeoxvu_jqeoxvu_jqeoxvu_jqeoxvu_jqeoxvu_jqeoxvu_jqeoxvu\nITEMS=157\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机 30 组",
+      "visibility": "hidden",
+      "stdin": "30\ng 10 :\nyekcz 3 _\nzprxosx 10 |\nkdlye 9 |\ndzotqp 9 _\nicyhxx 9 :\ncqybx 10 _\no 5 /\nrluxjiy 6 -\nfarweg 7 |\nnwzo 4 :\nvewcdku 4 -\nxtack 4 _\naznscb 3 |\nhojywk 2 -\nqaobn 8 -\noa 6 -\nxbv 5 -\nwtqw 5 /\ngfrzn 4 _\nf 4 ,\nkzynv 4 ,\nzofjfgj 1 -\nssn 5 -\nb 10 |\nra 3 /\ndktw 6 +\nwaad 9 -\nodh 6 -\nwlsqr 4 :\n",
+      "expectedStdout": "g:g:g:g:g:g:g:g:g:g\nyekcz_yekcz_yekcz\nzprxosx|zprxosx|zprxosx|zprxosx|zprxosx|zprxosx|zprxosx|zprxosx|zprxosx|zprxosx\nkdlye|kdlye|kdlye|kdlye|kdlye|kdlye|kdlye|kdlye|kdlye\ndzotqp_dzotqp_dzotqp_dzotqp_dzotqp_dzotqp_dzotqp_dzotqp_dzotqp\nicyhxx:icyhxx:icyhxx:icyhxx:icyhxx:icyhxx:icyhxx:icyhxx:icyhxx\ncqybx_cqybx_cqybx_cqybx_cqybx_cqybx_cqybx_cqybx_cqybx_cqybx\no/o/o/o/o\nrluxjiy-rluxjiy-rluxjiy-rluxjiy-rluxjiy-rluxjiy\nfarweg|farweg|farweg|farweg|farweg|farweg|farweg\nnwzo:nwzo:nwzo:nwzo\nvewcdku-vewcdku-vewcdku-vewcdku\nxtack_xtack_xtack_xtack\naznscb|aznscb|aznscb\nhojywk-hojywk\nqaobn-qaobn-qaobn-qaobn-qaobn-qaobn-qaobn-qaobn\noa-oa-oa-oa-oa-oa\nxbv-xbv-xbv-xbv-xbv\nwtqw/wtqw/wtqw/wtqw/wtqw\ngfrzn_gfrzn_gfrzn_gfrzn\nf,f,f,f\nkzynv,kzynv,kzynv,kzynv\nzofjfgj\nssn-ssn-ssn-ssn-ssn\nb|b|b|b|b|b|b|b|b|b\nra/ra/ra\ndktw+dktw+dktw+dktw+dktw+dktw\nwaad-waad-waad-waad-waad-waad-waad-waad-waad\nodh-odh-odh-odh-odh-odh\nwlsqr:wlsqr:wlsqr:wlsqr\nITEMS=175\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机 35 组",
+      "visibility": "hidden",
+      "stdin": "35\nwllh 7 _\ni 5 /\nj 13 :\nsiuqp 10 +\nhynb 2 :\nzyt 6 ,\nzhecx 1 +\ngf 12 +\nnn 8 ,\ntrw 6 _\nerpk 7 _\noec 1 ,\nn 14 +\nyotao 9 -\nk 10 +\ngl 2 -\nc 15 _\nlxi 3 ,\nw 12 ,\nshbz 5 ,\nn 1 |\nwr 4 _\nldlz 2 /\nkjkct 10 :\ngwxap 4 :\nen 6 +\nh 7 :\ncfh 2 -\noeo 10 +\nqmuw 15 _\nser 1 |\nxud 4 -\nh 4 :\nies 12 -\negy 13 :\n",
+      "expectedStdout": "wllh_wllh_wllh_wllh_wllh_wllh_wllh\ni/i/i/i/i\nj:j:j:j:j:j:j:j:j:j:j:j:j\nsiuqp+siuqp+siuqp+siuqp+siuqp+siuqp+siuqp+siuqp+siuqp+siuqp\nhynb:hynb\nzyt,zyt,zyt,zyt,zyt,zyt\nzhecx\ngf+gf+gf+gf+gf+gf+gf+gf+gf+gf+gf+gf\nnn,nn,nn,nn,nn,nn,nn,nn\ntrw_trw_trw_trw_trw_trw\nerpk_erpk_erpk_erpk_erpk_erpk_erpk\noec\nn+n+n+n+n+n+n+n+n+n+n+n+n+n\nyotao-yotao-yotao-yotao-yotao-yotao-yotao-yotao-yotao\nk+k+k+k+k+k+k+k+k+k\ngl-gl\nc_c_c_c_c_c_c_c_c_c_c_c_c_c_c\nlxi,lxi,lxi\nw,w,w,w,w,w,w,w,w,w,w,w\nshbz,shbz,shbz,shbz,shbz\nn\nwr_wr_wr_wr\nldlz/ldlz\nkjkct:kjkct:kjkct:kjkct:kjkct:kjkct:kjkct:kjkct:kjkct:kjkct\ngwxap:gwxap:gwxap:gwxap\nen+en+en+en+en+en\nh:h:h:h:h:h:h\ncfh-cfh\noeo+oeo+oeo+oeo+oeo+oeo+oeo+oeo+oeo+oeo\nqmuw_qmuw_qmuw_qmuw_qmuw_qmuw_qmuw_qmuw_qmuw_qmuw_qmuw_qmuw_qmuw_qmuw_qmuw\nser\nxud-xud-xud-xud\nh:h:h:h\nies-ies-ies-ies-ies-ies-ies-ies-ies-ies-ies-ies\negy:egy:egy:egy:egy:egy:egy:egy:egy:egy:egy:egy:egy\nITEMS=243\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机 40 组",
+      "visibility": "hidden",
+      "stdin": "40\nnixkv 4 |\nzwqzdb 11 /\nohgkgo 11 +\nqftq 4 ,\njw 1 |\nctmbkw 12 _\nnxkqlv 11 /\nvmz 6 +\negysof 15 /\nvuk 7 +\nuhqx 1 +\nwlrco 9 ,\nwtwh 13 _\ngpvrdp 13 /\ncyywhm 10 +\nfjvhgx 1 -\num 3 _\nl 15 |\nrrxtmj 10 |\ndo 15 _\nmuoaq 10 :\ns 2 |\nwa 2 -\njwphgx 7 +\nd 11 _\nauuep 8 _\nxvhgd 13 -\ngu 2 /\ny 14 :\nsjh 5 |\njbftg 1 +\nt 1 _\nnz 14 /\nkwecwp 4 +\nl 9 -\nz 10 -\nagdb 8 +\nvjyk 1 |\ngdvimu 15 :\nyjwlnc 9 -\n",
+      "expectedStdout": "nixkv|nixkv|nixkv|nixkv\nzwqzdb/zwqzdb/zwqzdb/zwqzdb/zwqzdb/zwqzdb/zwqzdb/zwqzdb/zwqzdb/zwqzdb/zwqzdb\nohgkgo+ohgkgo+ohgkgo+ohgkgo+ohgkgo+ohgkgo+ohgkgo+ohgkgo+ohgkgo+ohgkgo+ohgkgo\nqftq,qftq,qftq,qftq\njw\nctmbkw_ctmbkw_ctmbkw_ctmbkw_ctmbkw_ctmbkw_ctmbkw_ctmbkw_ctmbkw_ctmbkw_ctmbkw_ctmbkw\nnxkqlv/nxkqlv/nxkqlv/nxkqlv/nxkqlv/nxkqlv/nxkqlv/nxkqlv/nxkqlv/nxkqlv/nxkqlv\nvmz+vmz+vmz+vmz+vmz+vmz\negysof/egysof/egysof/egysof/egysof/egysof/egysof/egysof/egysof/egysof/egysof/egysof/egysof/egysof/egysof\nvuk+vuk+vuk+vuk+vuk+vuk+vuk\nuhqx\nwlrco,wlrco,wlrco,wlrco,wlrco,wlrco,wlrco,wlrco,wlrco\nwtwh_wtwh_wtwh_wtwh_wtwh_wtwh_wtwh_wtwh_wtwh_wtwh_wtwh_wtwh_wtwh\ngpvrdp/gpvrdp/gpvrdp/gpvrdp/gpvrdp/gpvrdp/gpvrdp/gpvrdp/gpvrdp/gpvrdp/gpvrdp/gpvrdp/gpvrdp\ncyywhm+cyywhm+cyywhm+cyywhm+cyywhm+cyywhm+cyywhm+cyywhm+cyywhm+cyywhm\nfjvhgx\num_um_um\nl|l|l|l|l|l|l|l|l|l|l|l|l|l|l\nrrxtmj|rrxtmj|rrxtmj|rrxtmj|rrxtmj|rrxtmj|rrxtmj|rrxtmj|rrxtmj|rrxtmj\ndo_do_do_do_do_do_do_do_do_do_do_do_do_do_do\nmuoaq:muoaq:muoaq:muoaq:muoaq:muoaq:muoaq:muoaq:muoaq:muoaq\ns|s\nwa-wa\njwphgx+jwphgx+jwphgx+jwphgx+jwphgx+jwphgx+jwphgx\nd_d_d_d_d_d_d_d_d_d_d\nauuep_auuep_auuep_auuep_auuep_auuep_auuep_auuep\nxvhgd-xvhgd-xvhgd-xvhgd-xvhgd-xvhgd-xvhgd-xvhgd-xvhgd-xvhgd-xvhgd-xvhgd-xvhgd\ngu/gu\ny:y:y:y:y:y:y:y:y:y:y:y:y:y\nsjh|sjh|sjh|sjh|sjh\njbftg\nt\nnz/nz/nz/nz/nz/nz/nz/nz/nz/nz/nz/nz/nz/nz\nkwecwp+kwecwp+kwecwp+kwecwp\nl-l-l-l-l-l-l-l-l\nz-z-z-z-z-z-z-z-z-z\nagdb+agdb+agdb+agdb+agdb+agdb+agdb+agdb\nvjyk\ngdvimu:gdvimu:gdvimu:gdvimu:gdvimu:gdvimu:gdvimu:gdvimu:gdvimu:gdvimu:gdvimu:gdvimu:gdvimu:gdvimu:gdvimu\nyjwlnc-yjwlnc-yjwlnc-yjwlnc-yjwlnc-yjwlnc-yjwlnc-yjwlnc-yjwlnc\nITEMS=318\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：随机 45 组",
+      "visibility": "hidden",
+      "stdin": "45\nlti 3 :\nx 7 /\nqcfohhy 9 ,\nni 5 |\nx 7 /\nrsdxrby 8 |\ncgbqa 10 _\nl 4 _\njcgztmy 4 :\nqcknjnx 1 _\nsju 1 :\nwyxcjys 4 _\nrvrdpg 1 :\noiuipyi 11 |\nql 3 ,\nbge 12 _\nfpsyrf 10 -\nnasvr 5 :\nsg 12 -\ndykqvxx 7 +\nvmloz 3 +\ngurdto 8 :\nppci 4 +\nzobdc 2 -\nxpjgv 4 +\no 4 |\nv 4 _\nxjswmvl 11 /\nsaihjbt 9 :\ns 4 _\ncdj 7 -\nfxd 6 _\nehyfk 9 /\ne 6 -\ns 8 :\nnhdu 11 /\nifaxxxm 5 +\ny 1 +\nt 5 _\nnrqhy 3 :\nqlvrnm 10 _\nzdqp 1 _\nwofq 6 ,\np 7 -\nwiqqhqd 11 +\n",
+      "expectedStdout": "lti:lti:lti\nx/x/x/x/x/x/x\nqcfohhy,qcfohhy,qcfohhy,qcfohhy,qcfohhy,qcfohhy,qcfohhy,qcfohhy,qcfohhy\nni|ni|ni|ni|ni\nx/x/x/x/x/x/x\nrsdxrby|rsdxrby|rsdxrby|rsdxrby|rsdxrby|rsdxrby|rsdxrby|rsdxrby\ncgbqa_cgbqa_cgbqa_cgbqa_cgbqa_cgbqa_cgbqa_cgbqa_cgbqa_cgbqa\nl_l_l_l\njcgztmy:jcgztmy:jcgztmy:jcgztmy\nqcknjnx\nsju\nwyxcjys_wyxcjys_wyxcjys_wyxcjys\nrvrdpg\noiuipyi|oiuipyi|oiuipyi|oiuipyi|oiuipyi|oiuipyi|oiuipyi|oiuipyi|oiuipyi|oiuipyi|oiuipyi\nql,ql,ql\nbge_bge_bge_bge_bge_bge_bge_bge_bge_bge_bge_bge\nfpsyrf-fpsyrf-fpsyrf-fpsyrf-fpsyrf-fpsyrf-fpsyrf-fpsyrf-fpsyrf-fpsyrf\nnasvr:nasvr:nasvr:nasvr:nasvr\nsg-sg-sg-sg-sg-sg-sg-sg-sg-sg-sg-sg\ndykqvxx+dykqvxx+dykqvxx+dykqvxx+dykqvxx+dykqvxx+dykqvxx\nvmloz+vmloz+vmloz\ngurdto:gurdto:gurdto:gurdto:gurdto:gurdto:gurdto:gurdto\nppci+ppci+ppci+ppci\nzobdc-zobdc\nxpjgv+xpjgv+xpjgv+xpjgv\no|o|o|o\nv_v_v_v\nxjswmvl/xjswmvl/xjswmvl/xjswmvl/xjswmvl/xjswmvl/xjswmvl/xjswmvl/xjswmvl/xjswmvl/xjswmvl\nsaihjbt:saihjbt:saihjbt:saihjbt:saihjbt:saihjbt:saihjbt:saihjbt:saihjbt\ns_s_s_s\ncdj-cdj-cdj-cdj-cdj-cdj-cdj\nfxd_fxd_fxd_fxd_fxd_fxd\nehyfk/ehyfk/ehyfk/ehyfk/ehyfk/ehyfk/ehyfk/ehyfk/ehyfk\ne-e-e-e-e-e\ns:s:s:s:s:s:s:s\nnhdu/nhdu/nhdu/nhdu/nhdu/nhdu/nhdu/nhdu/nhdu/nhdu/nhdu\nifaxxxm+ifaxxxm+ifaxxxm+ifaxxxm+ifaxxxm\ny\nt_t_t_t_t\nnrqhy:nrqhy:nrqhy\nqlvrnm_qlvrnm_qlvrnm_qlvrnm_qlvrnm_qlvrnm_qlvrnm_qlvrnm_qlvrnm_qlvrnm\nzdqp\nwofq,wofq,wofq,wofq,wofq,wofq\np-p-p-p-p-p-p\nwiqqhqd+wiqqhqd+wiqqhqd+wiqqhqd+wiqqhqd+wiqqhqd+wiqqhqd+wiqqhqd+wiqqhqd+wiqqhqd+wiqqhqd\nITEMS=273\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：最大 50 组",
+      "visibility": "hidden",
+      "stdin": "50\nxvq 8 +\niozbu 9 -\ngaoig 14 /\ntxc 10 |\njrabkm 4 |\ndufp 7 -\nagimcvb 3 |\nqtcwpfi 12 ,\npbffutku 5 :\ncz 11 _\njpgl 16 +\nsbm 10 /\nmv 2 +\nppuviy 7 +\nwai 15 ,\nblzm 7 /\nh 11 :\nw 6 _\nmnaojinx 3 _\ny 14 ,\nqgelkywp 15 ,\nmky 15 +\ndjds 11 +\nj 13 :\nlkfqxrxh 6 _\nmdzm 5 :\nibxdls 12 |\niri 2 :\niv 11 +\nxfgfrbff 9 :\nbmza 14 _\nsyy 10 :\nlizwo 16 +\ngolxaq 7 :\nmpeh 16 |\nwjsdnt 1 :\nhfrj 8 _\nufgaug 3 +\nze 2 -\nu 16 :\nksleclj 16 :\njknhhr 3 |\nbqjoly 9 /\nkkfih 15 |\nthmfru 10 _\nxaeqq 13 /\nhdfvsmk 3 -\nvocevze 2 :\nurgbwtok 16 ,\nwiwjvqh 14 |\n",
+      "expectedStdout": "xvq+xvq+xvq+xvq+xvq+xvq+xvq+xvq\niozbu-iozbu-iozbu-iozbu-iozbu-iozbu-iozbu-iozbu-iozbu\ngaoig/gaoig/gaoig/gaoig/gaoig/gaoig/gaoig/gaoig/gaoig/gaoig/gaoig/gaoig/gaoig/gaoig\ntxc|txc|txc|txc|txc|txc|txc|txc|txc|txc\njrabkm|jrabkm|jrabkm|jrabkm\ndufp-dufp-dufp-dufp-dufp-dufp-dufp\nagimcvb|agimcvb|agimcvb\nqtcwpfi,qtcwpfi,qtcwpfi,qtcwpfi,qtcwpfi,qtcwpfi,qtcwpfi,qtcwpfi,qtcwpfi,qtcwpfi,qtcwpfi,qtcwpfi\npbffutku:pbffutku:pbffutku:pbffutku:pbffutku\ncz_cz_cz_cz_cz_cz_cz_cz_cz_cz_cz\njpgl+jpgl+jpgl+jpgl+jpgl+jpgl+jpgl+jpgl+jpgl+jpgl+jpgl+jpgl+jpgl+jpgl+jpgl+jpgl\nsbm/sbm/sbm/sbm/sbm/sbm/sbm/sbm/sbm/sbm\nmv+mv\nppuviy+ppuviy+ppuviy+ppuviy+ppuviy+ppuviy+ppuviy\nwai,wai,wai,wai,wai,wai,wai,wai,wai,wai,wai,wai,wai,wai,wai\nblzm/blzm/blzm/blzm/blzm/blzm/blzm\nh:h:h:h:h:h:h:h:h:h:h\nw_w_w_w_w_w\nmnaojinx_mnaojinx_mnaojinx\ny,y,y,y,y,y,y,y,y,y,y,y,y,y\nqgelkywp,qgelkywp,qgelkywp,qgelkywp,qgelkywp,qgelkywp,qgelkywp,qgelkywp,qgelkywp,qgelkywp,qgelkywp,qgelkywp,qgelkywp,qgelkywp,qgelkywp\nmky+mky+mky+mky+mky+mky+mky+mky+mky+mky+mky+mky+mky+mky+mky\ndjds+djds+djds+djds+djds+djds+djds+djds+djds+djds+djds\nj:j:j:j:j:j:j:j:j:j:j:j:j\nlkfqxrxh_lkfqxrxh_lkfqxrxh_lkfqxrxh_lkfqxrxh_lkfqxrxh\nmdzm:mdzm:mdzm:mdzm:mdzm\nibxdls|ibxdls|ibxdls|ibxdls|ibxdls|ibxdls|ibxdls|ibxdls|ibxdls|ibxdls|ibxdls|ibxdls\niri:iri\niv+iv+iv+iv+iv+iv+iv+iv+iv+iv+iv\nxfgfrbff:xfgfrbff:xfgfrbff:xfgfrbff:xfgfrbff:xfgfrbff:xfgfrbff:xfgfrbff:xfgfrbff\nbmza_bmza_bmza_bmza_bmza_bmza_bmza_bmza_bmza_bmza_bmza_bmza_bmza_bmza\nsyy:syy:syy:syy:syy:syy:syy:syy:syy:syy\nlizwo+lizwo+lizwo+lizwo+lizwo+lizwo+lizwo+lizwo+lizwo+lizwo+lizwo+lizwo+lizwo+lizwo+lizwo+lizwo\ngolxaq:golxaq:golxaq:golxaq:golxaq:golxaq:golxaq\nmpeh|mpeh|mpeh|mpeh|mpeh|mpeh|mpeh|mpeh|mpeh|mpeh|mpeh|mpeh|mpeh|mpeh|mpeh|mpeh\nwjsdnt\nhfrj_hfrj_hfrj_hfrj_hfrj_hfrj_hfrj_hfrj\nufgaug+ufgaug+ufgaug\nze-ze\nu:u:u:u:u:u:u:u:u:u:u:u:u:u:u:u\nksleclj:ksleclj:ksleclj:ksleclj:ksleclj:ksleclj:ksleclj:ksleclj:ksleclj:ksleclj:ksleclj:ksleclj:ksleclj:ksleclj:ksleclj:ksleclj\njknhhr|jknhhr|jknhhr\nbqjoly/bqjoly/bqjoly/bqjoly/bqjoly/bqjoly/bqjoly/bqjoly/bqjoly\nkkfih|kkfih|kkfih|kkfih|kkfih|kkfih|kkfih|kkfih|kkfih|kkfih|kkfih|kkfih|kkfih|kkfih|kkfih\nthmfru_thmfru_thmfru_thmfru_thmfru_thmfru_thmfru_thmfru_thmfru_thmfru\nxaeqq/xaeqq/xaeqq/xaeqq/xaeqq/xaeqq/xaeqq/xaeqq/xaeqq/xaeqq/xaeqq/xaeqq/xaeqq\nhdfvsmk-hdfvsmk-hdfvsmk\nvocevze:vocevze\nurgbwtok,urgbwtok,urgbwtok,urgbwtok,urgbwtok,urgbwtok,urgbwtok,urgbwtok,urgbwtok,urgbwtok,urgbwtok,urgbwtok,urgbwtok,urgbwtok,urgbwtok,urgbwtok\nwiwjvqh|wiwjvqh|wiwjvqh|wiwjvqh|wiwjvqh|wiwjvqh|wiwjvqh|wiwjvqh|wiwjvqh|wiwjvqh|wiwjvqh|wiwjvqh|wiwjvqh|wiwjvqh\nITEMS=467\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

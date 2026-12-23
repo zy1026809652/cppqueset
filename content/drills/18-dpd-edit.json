@@ -1,0 +1,74 @@
+{
+  "slug": "drill-dpd-edit",
+  "title": "编辑距离：把一句话改成另一句",
+  "section": "知识配套",
+  "topic": "编辑距离",
+  "difficulty": 3,
+  "statementMd": "给两个只含大写字母的字符串 a、b。每次可以**插入、删除或替换**一个字符，代价都是 1。求把 a 变成 b 的**最少操作次数**。\n\n二维 DP：`dp[i][j]` 表示把 a 的前 i 个字符变成 b 的前 j 个字符的最少次数。\n- 边界：`dp[i][0] = i`（删掉 i 个），`dp[0][j] = j`（插入 j 个）\n- 字符相同：`dp[i][j] = dp[i-1][j-1]`\n- 字符不同：`dp[i][j] = 1 + min(dp[i-1][j-1], dp[i-1][j], dp[i][j-1])`，分别对应替换、删除、插入\n\n```\n输入：\nKITTEN\nSITTING\n\n输出：\n3\n```\n\nK→S 替换，末尾插入 G，E→I 替换，共 3 步。\n\n> 知识点：编辑距离的三种转移，以及 `dp[i][0]`、`dp[0][j]` 这两个不能省的边界。",
+  "inputFormatMd": "两行，每行一个只含大写字母 A–Z 的字符串（长度 1 ≤ len ≤ 30），分别表示 a 和 b。",
+  "outputFormatMd": "输出一行一个整数：把 a 变成 b 的最少操作次数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "KITTEN\nSITTING\n",
+      "expectedStdout": "3\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "ABC\nABC\n",
+      "expectedStdout": "0\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "A\nB\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "HELLO\nWORLD\n",
+      "expectedStdout": "4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "ABCDEF\nAZCED\n",
+      "expectedStdout": "3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "INTENTION\nEXECUTION\n",
+      "expectedStdout": "5\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "CAT\nDOG\n",
+      "expectedStdout": "3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "SATURDAY\nSUNDAY\n",
+      "expectedStdout": "3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "FLOWER\nFLOW\n",
+      "expectedStdout": "2\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "ABCDEFGH\nACEG\n",
+      "expectedStdout": "4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <string>\n#include <algorithm>\nusing namespace std;\n\nint dp[35][35];\n\nint main() {\n    string a, b;\n    cin >> a >> b;\n    int n = a.size(), m = b.size();\n\n    for (int i = 0; i <= n; i++) dp[i][0] = i;   // 全删\n    for (int j = 0; j <= m; j++) dp[0][j] = j;   // 全插\n\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++) {\n            if (a[i - 1] == b[j - 1])\n                dp[i][j] = dp[i - 1][j - 1];\n            else\n                dp[i][j] = 1 + min(dp[i - 1][j - 1], min(dp[i - 1][j], dp[i][j - 1]));\n        }\n\n    cout << dp[n][m] << \"\\n\";\n    return 0;\n}\n"
+}

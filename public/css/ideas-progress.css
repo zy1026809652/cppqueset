@@ -1,0 +1,139 @@
+/*
+ * ideas-progress.css —— 进度页与地图的增量样式（#31 / #34 / #37 / #41 / #45 / #65 / #68）
+ *
+ * 只做加法：现有组件全部沿用 app.css 的类名与 CSS 变量，
+ * 这里只补新增节点的排版与彩蛋动效，不覆盖 app.css 的任何既有规则。
+ */
+
+/* ---------------------------------------------------------------- 8px 零号头像 */
+.zero-px {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  vertical-align: -1px;
+}
+
+/* ---------------------------------------------------------------- #31 下一站说明 */
+.map-top-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--desk-space-2);
+  min-width: 0;
+}
+.next-why {
+  max-width: 520px;
+  font-size: calc(16px * var(--font-scale));
+  line-height: 1.45;
+  color: var(--ink-2);
+  text-align: right;
+}
+
+/* ---------------------------------------------------------------- #37 这一路小结 */
+.recap-card { margin-top: var(--desk-space-5); }
+.recap-card .panel-head h2 { font-size: calc(18px * var(--font-scale)); }
+.recap-line {
+  font-size: calc(17px * var(--font-scale));
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+.recap-line + .recap-line { margin-top: var(--desk-space-1); }
+.recap-ok { color: var(--cyan); font-weight: 700; }
+.recap-todo { color: var(--amber); font-weight: 700; }
+
+/* ---------------------------------------------------------------- #41 插班生起点 */
+.start-card { margin-top: var(--desk-space-5); }
+.start-card .panel-head h2 { font-size: calc(18px * var(--font-scale)); }
+.start-lead {
+  font-size: calc(16.5px * var(--font-scale));
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+.start-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--desk-space-2);
+  margin: var(--desk-space-3) 0;
+}
+.start-chips .chip {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.start-foot {
+  margin-bottom: var(--desk-space-3);
+  font-size: calc(16.5px * var(--font-scale));
+  line-height: 1.55;
+  color: var(--ink-2);
+}
+
+/* ---------------------------------------------------------------- #34 页尾彩蛋 */
+.end-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--desk-space-2);
+  margin-top: 0;
+  min-height: 1px;
+  font-size: calc(15px * var(--font-scale));
+  line-height: 1.5;
+  color: var(--ink-3);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 200ms ease-out, margin-top 200ms ease-out;
+}
+.end-note.is-in {
+  margin-top: var(--desk-space-4);
+  opacity: 1;
+}
+.end-note.is-out {
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+
+/* ---------------------------------------------------------------- #45 进度环悄悄话 */
+.ring-wrap .ring-text span { transition: opacity 160ms linear; }
+.ring-wrap.is-whispering .ring-text span { opacity: 0; }
+.ring-whisper {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 10px);
+  width: 80px;
+  transform: translateX(-50%);
+  font-size: calc(14px * var(--font-scale));
+  line-height: 1.35;
+  color: var(--ink-3);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease-out;
+}
+.ring-whisper.is-on { opacity: 1; }
+
+/* ---------------------------------------------------------------- #65 / #68 地图彩蛋 */
+.map-svg .sec-bento,
+.map-svg .castle-note { pointer-events: none; }
+
+/* ---------------------------------------------------------------- 窄屏 */
+@media (max-width: 720px) {
+  .map-top-cta {
+    align-items: flex-start;
+    width: 100%;
+  }
+  .next-why {
+    max-width: 100%;
+    text-align: left;
+  }
+}
+
+/* ---------------------------------------------------------------- 减少动态效果 */
+@media (prefers-reduced-motion: reduce) {
+  .end-note,
+  .ring-whisper,
+  .ring-wrap .ring-text span { transition: none; }
+}
+@media (prefers-contrast: more) {
+  .recap-card, .start-card { border-width: 1.5px; }
+}

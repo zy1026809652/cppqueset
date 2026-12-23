@@ -1,0 +1,443 @@
+{
+  "slug": "diff-twoptr",
+  "orderIndex": 12,
+  "title": "改一段，凑一对",
+  "summary": "差分把区间修改摊成两次单点记账，双指针把成对查找压成一趟相向扫描",
+  "points": [
+    {
+      "slug": "diff",
+      "orderIndex": 1,
+      "title": "差分：区间加减的偷懒办法",
+      "kind": "concept",
+      "hook": "差分是在账本两头各记一笔：开头写「从这儿起每人加 5」，末尾外头写「到这儿为止」，中间那一大段自己就长出来了。",
+      "storyMd": "> **外号：只写两笔的记账员 · 性格：懒、抠、只在头尾落笔**\n\n开学第一天，班主任让光仔给 1 到 100 号同学每人发 5 块钱。光仔抱着一沓零钱，从 1 号走到 100 号，一人一张，一百趟。第二天又发，跑到第五天他腿都软了，坐在台阶上发愣。\n\n他想通了一件事：**这一百个人拿到的钱全都一样多。** 他真正说的只有一句「1 号到 100 号，每人加 5 块」，剩下九十九趟都在重念同一句话。\n\n于是他换了个记法。账本上不写「每人现在有多少」，只写「**我比前一个人多多少**」。发钱那天，他在 1 号那行写一个 `+5`，在 101 号那行写一个 `−5`——101 号不存在，就当它是账本末尾那道线。合上本子，两笔。\n\n查账时他从第 0 行往下加：5、5、5……加到 101 行归 0。一百个人全对，他只动了两行。\n\n![记账本：1 号写 +5、末尾写 −5，中间九十九行一个字没动，最后累加一遍就还原](/img/knowledge/diff-fig1.svg)\n\n## 先把「差分数组」翻成人话\n\n平时存的 `a[i]` 是「第 i 格现在多少」。差分数组存的是 `d[i] = a[i] − a[i−1]`，也就是「第 i 格比前一格多了多少」。想知道某一格的值，就把前 i 笔从头加起来。\n\n换成这个记法，区间修改的性质全变了：\n\n- **改一整段，只动两头**：区间 [l, r] 全体加 v，就是 `d[l] += v`、`d[r+1] -= v`。开头抬起来，末尾后面放下去，中间那一整段被这两个动作顺带管住了。\n- **要具体的值，得走一趟**：单看 `d[i]` 什么都说明不了，必须从 1 累加到 i 才是 `a[i]`。所以它适合「先改完，最后统一看」。\n- **只认加法**：减 v 就是加一个 −v，符号自己会算；「把这段统统改成 v」它做不了，那是另一套结构的事。\n\n拿 8 个格子试一次：[2, 5] 全体加 3。老办法写四个 3，新办法两笔——第 2 格 `+3`，第 6 格 `−3`。从第 1 格往后累加：0、3、3、3、3、0、0、0。四格一起抬了起来，谁也没被单独通知。\n\n## 例题：一堆操作之后，最小的是几\n\n> **输入**：n 和 n 个整数，再给 m 次操作，每次三个数 l、r、v，表示把第 l 到第 r 个数全加上 v（v 可负）。\n> **输出**：所有操作做完后，整个数组里的**最小值**。\n\n### 思路（先想人话，再想代码）\n\n1. 暴力怎么做？每次从 l 走到 r 逐格加，m 次是 O(n·m)。n、m 都是十万时，上百亿次加法，等不到结果。\n2. 换成差分：每次只在 `d[l]` 记 `+v`、`d[r+1]` 记 `−v`，两次加法收工，总共 2m 次。\n3. 最后从头累加一遍，边走边记最小值。**答案只要这一个数，不必打印整个数组**——n 到一百万时全打印会撞上 64KB 输出上限，直接零分。\n\n```cpp\n#include <iostream>\nusing namespace std;\nconst int MAXN = 1000005;\nint d[MAXN + 2];                 // 多开两格：r + 1 最多到 n + 1\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    int prev = 0;\n    for (int i = 1; i <= n; i++) {\n        int x;\n        cin >> x;\n        d[i] = x - prev;         // 只存「和前一格的差」\n        prev = x;\n    }\n    while (m--) {\n        int l, r, v;\n        cin >> l >> r >> v;\n        d[l] += v;               // 从 l 起，这一笔开始算\n        d[r + 1] -= v;           // 从 r + 1 起，这一笔作废\n    }\n    long long cur = 0, mn = 0;\n    for (int i = 1; i <= n; i++) {\n        cur += d[i];             // 一路累加，就是 a[i]\n        if (i == 1 || cur < mn) mn = cur;\n    }\n    cout << mn << endl;          // 只输出最小值\n    return 0;\n}\n```\n\n*每次改动只落两笔，账单留到最后一起结算。*\n\n复杂度：建差分 O(n)，m 次操作 O(m)，累加 O(n)，总共 **O(n + m)**；空间 O(n)。暴力是 O(n·m)，差五万倍。\n\n## 三个翻车现场\n\n**翻车一：数组只开到 n。** `r` 等于 n 时 `d[r+1]` 就是 `d[n+1]`，越界。它不报错，只悄悄写坏隔壁变量，输出一个说不通的数。开到 n+2。\n\n**翻车二：还原写成两重循环。** 每个 i 都从 1 加到 i，O(n²)，白写。和要带着走：`cur += d[i]`。\n\n**翻车三：以为它能边改边查。** 它只会攒账，攒完才能结算；中途要查区间和，得换树状数组。\n\n## 速查卡\n\n- `d[i] = a[i] - a[i-1]` —— 差分数组的定义（`d[1] = a[1]`）\n- `d[l] += v` —— 从 l 起抬起来\n- `d[r+1] -= v` —— 到 r 为止放下\n- `cur += d[i]` —— 一趟累加还原 `a[i]`\n- 数组开 **n + 2** —— `r+1` 会摸到 `n+1`",
+      "conceptMd": "**差分（difference array）**：把原数组换成\"相邻两项之差\"，让区间整体加减退化成两个单点修改。\n\n- 定义 `d[1] = a[1]`，`d[i] = a[i] - a[i-1]`；反过来 `a[i] = d[1] + … + d[i]`（前缀和）\n- 区间 [l, r] 全体加 v ⇔ `d[l] += v`、`d[r+1] -= v`，单次 O(1)\n- m 次修改 O(m)，最后还原 O(n)，总计 O(n + m)；暴力是 O(n·m)\n- 只适合\"所有修改做完再统一查询\"；要边改边查得用树状数组 / 线段树\n- `d` 要开到 n+2（`r+1` 可能等于 n+1）；累加结果用 `long long` 更稳\n- 差分与前缀和互为逆运算：前缀和把差分成原数组，差分把原数组变成\"增量\"",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nint diff[MAXN + 2];      // 多开一格：r + 1 最大能到 n + 1\n\nint main() {\n    int n = 6;\n    // 三次操作：[1,3] 加 2，[2,4] 加 1，[4,6] 减 3\n    int op[3][3] = {{1, 3, 2}, {2, 4, 1}, {4, 6, -3}};\n\n    for (int k = 0; k < 3; k++) {\n        int l = op[k][0], r = op[k][1], v = op[k][2];\n        diff[l] += v;        // 从 l 起，后面每一格都算上这一笔\n        diff[r + 1] -= v;    // 从 r + 1 起，把这一笔撤销\n    }\n\n    int cur = 0;\n    for (int i = 1; i <= n; i++) {\n        cur += diff[i];      // 一路累加，就是第 i 格最终的值\n        cout << cur << \" \";\n    }\n    cout << endl;            // 2 3 3 -2 -3 -3\n    return 0;\n}\n",
+      "pitfalls": [
+        "数组只开到 n，`r` 等于 n 时 `diff[r + 1]` 越界；越界常常不报错，只是悄悄写坏隔壁变量，输出一个说不通的数",
+        "还原时写成两重循环（每个 i 都从 1 加到 i），复杂度又退回 O(n²)，差分白写了",
+        "以为差分能\"边改边查\"：它只负责把所有修改攒完再一次性还原，中途查询得换树状数组或线段树"
+      ],
+      "estimatedMinutes": 7,
+      "relatedLevelSlugs": [
+        "drill-diff-dedup",
+        "drill-diff-palindrome",
+        "drill-diff-rangeadd",
+        "drill-diff-twosum"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜一堆区间加之后，数组变成什么样**\n\n先给出 n 个数，再做 m 次操作，每次把第 l 到第 r 个数全体加上 v（v 可以是负数）。输出所有操作做完后的数组。\n\n**输入**：第一行两个整数 n、m（1 ≤ n, m ≤ 10⁵）。第二行 n 个整数。接下来 m 行，每行三个整数 l、r、v（1 ≤ l ≤ r ≤ n）。\n**输出**：一行 n 个整数，是最终数组的第 1 到第 n 个数，数与数之间一个空格，行末没有多余空格。\n\n**样例输入**\n```text\n5 2\n1 2 3 4 5\n1 2 10\n2 5 -1\n```\n\n**样例输出**\n```text\n11 11 2 3 4\n```\n\n**问**：写出这个程序，要求用差分数组来做。",
+          "a": "差分数组存的是「这一格比前一格多多少」：`d[1] = a[1]`，`d[i] = a[i] - a[i-1]`。区间 `[l, r]` 全体加 v，等价于在 `d[l]` 记 +v、在 `d[r+1]` 记 −v——开头抬起来，末尾后面放下去，中间那段被这两笔顺带管住。最后从 1 累加一遍就还原成原数组。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nlong long d[MAXN + 2];        // 多开两格：r + 1 会写到 n + 1\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    long long prev = 0;\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        cin >> x;\n        d[i] = x - prev;      // 只存「和前一格的差」\n        prev = x;\n    }\n    while (m--) {\n        int l, r;\n        long long v;\n        cin >> l >> r >> v;\n        d[l] += v;            // 从 l 起，这一笔开始算\n        d[r + 1] -= v;        // 从 r+1 起，这一笔作废\n    }\n    long long cur = 0;\n    for (int i = 1; i <= n; i++) {\n        cur += d[i];          // 一路累加，就是最终值\n        cout << cur << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n输入 `5 2`、`1 2 3 4 5`、两行操作 `1 2 10` 和 `2 5 -1`，输出：\n\n```\n11 11 2 3 4\n```\n\n坑：读入原始数据时忘了 `prev`，直接写 `d[i] = x`，差分就成了原数组本身，最后累加出来是前缀和，数字全错。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜单点、尾段、负数**\n\n下面程序用差分数组处理 m 次区间加，输出最终的数组。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nlong long d[MAXN + 2];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    long long prev = 0;\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        cin >> x;\n        d[i] = x - prev;\n        prev = x;\n    }\n    while (m--) {\n        int l, r;\n        long long v;\n        cin >> l >> r >> v;\n        d[l] += v;\n        d[r + 1] -= v;\n    }\n    long long cur = 0;\n    for (int i = 1; i <= n; i++) {\n        cur += d[i];\n        cout << cur << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m，第二行 n 个整数，接下来 m 行「l r v」。这道题喂的边界数据是：\n```text\n3 3\n0 0 0\n1 1 5\n2 3 5\n3 3 -2\n```\n其中第一笔是单点加，第二笔一直加到末尾，第三笔是负数。\n**输出**：一行 n 个整数，是最终数组，数与数之间一个空格，行末没有多余空格。\n\n**问**：在这组数据下程序会输出什么？为什么 r 等于 n 时数组必须开到 n + 2？",
+          "a": "三种边界都靠同一套公式：`l = r` 时 `d[l] += v` 和 `d[l+1] -= v` 挨着，前缀和在 l 那一格抬起来、下一格立刻落回去，效果就是「只动一格」。`r = n` 时写的是 `d[n+1]`，数组必须开到 n+2，否则越界——越界不一定报错，只是悄悄写坏隔壁的变量。v 为负不用特殊处理，减法自己会算。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nlong long d[MAXN + 2];        // 下标最大能到 n + 1\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    long long prev = 0;\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        cin >> x;\n        d[i] = x - prev;\n        prev = x;\n    }\n    while (m--) {\n        int l, r;\n        long long v;\n        cin >> l >> r >> v;\n        d[l] += v;\n        d[r + 1] -= v;        // r = n 时写 d[n+1]，靠多开的那两格接住\n    }\n    long long cur = 0;\n    for (int i = 1; i <= n; i++) {\n        cur += d[i];\n        cout << cur << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n输入 `3 3`、`0 0 0`，操作 `1 1 5`、`2 3 5`、`3 3 -2`，输出：\n\n```\n5 5 3\n```\n\n坑：`d` 开成 `d[n]`（甚至 `d[MAXN]` 但只写到 n），最后一次 `r = n` 时 `d[n+1]` 写到数组外，输出会冒出些说不通的数。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜差分里放进了原数组**\n\n下面程序想用差分数组处理区间加，但读入原始数据的那一步写错了。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nlong long d[MAXN + 2];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    long long prev = 0;\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        cin >> x;\n        d[i] += x;           // 这一行\n    }\n    while (m--) {\n        int l, r, v;\n        cin >> l >> r >> v;\n        d[l] += v;\n        d[r + 1] -= v;\n    }\n    long long cur = 0;\n    for (int i = 1; i <= n; i++) {\n        cur += d[i];\n        cout << cur << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m，第二行 n 个整数，接下来 m 行「l r v」。这道题喂的数据是：\n```text\n3 1\n1 2 3\n1 2 5\n```\n**输出**：一行 n 个整数，数与数之间一个空格，行末没有多余空格。\n\n**问**：程序会输出什么？它本来应该输出什么？指出错的那一行，说明错在哪并改正。",
+          "a": "差分要存的是 `x - prev`，不是 x。存成 x 以后，最后那趟累加算出来是「原数组的前缀和」：1、1+2=3、1+2+3=6。再叠上加 5 的那一笔（`d[1] += 5`、`d[3] -= 5`），累加得 6、8、6——看着每格都比答案大一点，很容易以为是区间端点写错了。改法只有一处：`diff[i] = x - prev;`，然后 `prev = x;`。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nlong long d[MAXN + 2];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    long long prev = 0;\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        cin >> x;\n        d[i] = x - prev;      // 差分：比前一格多多少\n        prev = x;\n    }\n    while (m--) {\n        int l, r, v;\n        cin >> l >> r >> v;\n        d[l] += v;\n        d[r + 1] -= v;\n    }\n    long long cur = 0;\n    for (int i = 1; i <= n; i++) {\n        cur += d[i];\n        cout << cur << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n改好之后，同样的输入输出：\n\n```\n6 7 3\n```\n\n坑：`d[i] = x - prev` 之后忘记 `prev = x`，每一格减的都是第一格的数，只有 i = 1 是对的。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜改完之后最大的那一格在哪**\n\n先给出 n 个数，再做 m 次区间加，最后输出最终数组里的最大值以及它所在的位置（位置从 1 起；有多个最大值时取最靠前的那个）。\n\n**输入**：第一行两个整数 n、m（1 ≤ n, m ≤ 10⁵）。第二行 n 个整数。接下来 m 行，每行三个整数 l、r、v（1 ≤ l ≤ r ≤ n）。\n**输出**：一行两个整数「最大值 位置」，中间一个空格。\n\n**样例输入**\n```text\n5 2\n1 2 3 4 5\n1 5 1\n2 2 7\n```\n\n**样例输出**\n```text\n10 2\n```\n\n**问**：写出这个程序。",
+          "a": "所有修改做完才能知道谁最大，这正是差分的主场：2m 次单点记账，最后一趟累加时顺手比大小，`cur > best` 才更新，这样并列时自然保住最靠前的下标。整题只要一个数和一个位置，别再顺手把整个数组打印出来——n 到 10⁶ 时全打印会撞上输出上限。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nlong long d[MAXN + 2];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    long long prev = 0;\n    for (int i = 1; i <= n; i++) {\n        long long x;\n        cin >> x;\n        d[i] = x - prev;\n        prev = x;\n    }\n    while (m--) {\n        int l, r;\n        long long v;\n        cin >> l >> r >> v;\n        d[l] += v;\n        d[r + 1] -= v;\n    }\n\n    long long cur = 0, best = 0;\n    int pos = 1;\n    for (int i = 1; i <= n; i++) {\n        cur += d[i];\n        if (i == 1 || cur > best) {   // 严格大于才更新，并列保最靠前\n            best = cur;\n            pos = i;\n        }\n    }\n    cout << best << \" \" << pos << endl;\n    return 0;\n}\n```\n\n输入 `5 2`、`1 2 3 4 5`，操作 `1 5 1` 和 `2 2 7`，输出：\n\n```\n10 2\n```\n\n坑：`best` 初始化成 0、`pos` 又不给初值，数组全是负数时一个都不会更新，最后打印出 0 和一堆垃圾。"
+        }
+      ],
+      "notes": [
+        "差分定义：`d[1] = a[1]`，`d[i] = a[i] - a[i-1]`。",
+        "区间 `[l, r]` 全体加 v：`d[l] += v`，`d[r+1] -= v` 两笔搞定。",
+        "`d` 开到 n + 2，因为 `r = n` 时要写 `d[n+1]`。",
+        "还原就是一趟前缀和：`cur += d[i]`，`cur` 就是第 i 格的值。",
+        "m 次修改 O(m)，最后还原 O(n)，总共 O(n + m)。",
+        "暴力每次从 l 走到 r 是 O(n·m)，十万规模必超时。",
+        "读入原数组时要先减 `prev`，忘掉它就变成存原数组。",
+        "累加值可能很大，`cur` 和 `d` 用 `long long`。",
+        "l = r 时两笔挨着，前缀和抬起来又落回去，只动一格。",
+        "v 为负不用特判，符号自己会算。",
+        "差分只能「先改完再查」，边改边查得换树状数组。",
+        "一维差分只加不减地改整段；「整段改成 v」它做不了。",
+        "求最大值时 `cur > best` 严格大于，并列才会保最靠前的位置。",
+        "题目只要一个数就别打印整个数组，输出量会爆。",
+        "n = 1 时 `d[1] = a[1]`（prev 是 0），照样成立。",
+        "交之前拿 `1 2 3` 加 `[1,2] 5` 走一遍：结果应是 `6 7 3`。"
+      ]
+    },
+    {
+      "slug": "two-pointer",
+      "orderIndex": 2,
+      "title": "双指针：两个人从两头往中间走",
+      "kind": "concept",
+      "hook": "两个人从绳子两头往中间收，每收一步就划掉一整排凑不成的组合——五十亿对，一趟走完。",
+      "storyMd": "> **外号：两头收绳的两个人 · 性格：一步一挪、绝不回头、只认排好序的队**\n\n操场上一根长绳，绳上挂着 n 张牌子，从左到右数字越来越大。阿零要在绳上找两张牌子，让两个数加起来正好等于 t。\n\n他的办法是把所有对都试一遍：右手按住一张，左手从它右边一路摸过去。n 是一千时不到一秒；n 是十万时，组合有五十亿对，程序跑了两分钟连第一遍都没扫完。\n\n老师走过来看了一眼，只说了一句：这排数是**有序**的，你却当成一堆乱数在用。\n\n![两个人从绳子两头往中间收：和偏小左边挪，和偏大右边挪，撞上就停](/img/knowledge/two-pointer-fig1.svg)\n\n## 先把「双指针」翻成人话\n\n左边站一个人，手里是全场最小的数；右边站一个人，手里是全场最大的数。两人一对，看一眼和：\n\n- **和比 t 小**：左边这人连最大的数都配不上，配别人只会更小。他彻底没用了，往右挪一格，**再也不回来**。\n- **和比 t 大**：右边这人连最小的数都配不上，往左挪一格，同样永不回头。\n- **正好相等**：找到了，收工。\n\n关键在于每挪一步都不是「换一对再试试」，而是**划掉一整排**。和偏小时，左边那个数与右边任何一个人相加都不会超过眼下的和，所以这一整排全都不可能——指针挪一格，候选少一排。\n\n这就是为什么「有序」是前提而不是装饰：数组一乱，「往右不会更小」立刻变成假话，被划掉的那一排里可能正藏着答案。程序不会报错，它只会安静地给出一个错的结果。\n\n两个人加起来走不到 n 步，每步总有一个人永久退场。五十亿对组合，被压成一趟不到 n 的散步。\n\n## 例题：两数之和\n\n> **输入**：n 和 t，接着 n 个从小到大排好序的整数（允许相等，保证答案唯一）。\n> **输出**：若存在 i < j 使 `a[i]+a[j] = t`，输出 `YES i j`（位置从 1 起，小的在前）；否则输出 `NO`。\n\n### 思路（先想人话，再想代码）\n\n1. 两层循环让第一张从 1 走到 n、第二张从它右边走到 n，要 n²/2 次比较，十万个数就是五十亿对，必定超时。\n2. 两个指针一头一尾：和小于 t 就 `i++`，和大于 t 就 `j--`，每一步丢掉一整排。\n3. 循环条件写 `i < j`：`i == j` 时是同一张牌跟自己配，t 恰好是它两倍就会输出 `YES i i`。\n\n```cpp\n#include <iostream>\nusing namespace std;\nconst int MAXN = 1000005;\nint a[MAXN];\n\nint main() {\n    int n, t;\n    cin >> n >> t;\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    int i = 1, j = n;\n    while (i < j) {                   // 必须是 i < j\n        int s = a[i] + a[j];\n        if (s == t) {\n            cout << \"YES \" << i << \" \" << j << endl;\n            return 0;\n        } else if (s < t) {\n            i++;                      // 和太小，只有换大一点\n        } else {\n            j--;                      // 和太大，只有换小一点\n        }\n    }\n    cout << \"NO\" << endl;\n    return 0;\n}\n```\n\n*两个人一共走不到 n 步，就把 n² 对组合走完了。*\n\n复杂度：每个下标最多被一个指针经过一次，总共 **O(n)**；输入已保证有序，不用自己排序。数组 O(n)，暴力是 O(n²)。\n\n## 三个翻车现场\n\n**翻车一：`while (i <= j)`。** 撞到同一张牌时等于自己跟自己相加，t 正好是它两倍，程序会一本正经地输出 `YES i i`，题目要的却是两张不同的牌。写 `i < j`，n = 1 时一次都不进，直接 NO。\n\n**翻车二：忘了挪。** `if (s < t) i++;` 少写一个 `i++`，指针原地打转，程序既不输出也不退出——不是报错，是静静地卡住。\n\n**翻车三：没排序就上双指针。** 或者自己 `sort` 了一遍却忘了记原位置，输出的是排序后的下标。前提一破，划掉的整排里就藏着答案。\n\n## 速查卡\n\n- `int i = 1, j = n;` —— 一头一尾站好\n- `while (i < j)` —— 撞上同一格就停，不能写 `<=`\n- `s = a[i] + a[j]` —— 每步只算一次和\n- `s < t` → `i++` —— 小的那头不中用，往中间挪\n- `s > t` → `j--` —— 大的那头超了，往中间退\n- 前提 **有序**，总共 **O(n)** —— 每步划掉一整排",
+      "conceptMd": "**双指针（two pointers）**：用两个下标在序列上相向（或同向）移动，每一步借助单调性排除一整块候选，把 O(n²) 降到 O(n)。\n\n- 相向双指针（两数之和）：`i` 从头、`j` 从尾，`a[i]+a[j] < t` 时 `i++`，`> t` 时 `j--`，`i < j` 为界\n- 成立前提：序列**有序**（单调），保证\"往右不会更小、往左不会更大\"\n- 复杂度 O(n)：每个元素最多被一个指针扫过一次\n- 正确性靠\"整排排除\"：和偏小时 `a[i]` 与右侧任意元素的组合都不可能，故可永久丢弃\n- 与二分的关系：二分每轮砍一半、O(log n)，但只能取中点；双指针每轮排一排、O(n)，适用于成对查找 / 区间问题\n- 常见变体：同向快慢指针（去重、判环）、滑动窗口（最短区间）、归并两路合并\n- 易错：循环写 `i <= j` 会让同一元素与自己配对；本题两数之和最大 2×10⁸ 装得下 `int`，但数据范围再大一点就要换 `long long`",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\n// 下标从 1 开始用，数组严格升序\nconst int card[7] = {0, 2, 5, 9, 14, 20, 27};\n\nint main() {\n    int n = 6, t = 34;\n    int i = 1, j = n;\n\n    while (i < j) {              // 必须是 i < j：i == j 会拿同一张卡跟自己配\n        int s = card[i] + card[j];\n        if (s == t) {\n            cout << \"YES \" << i << \" \" << j << endl;   // YES 4 5\n            return 0;\n        } else if (s < t) {\n            i++;                 // 和太小：只有把小的那头换大一点\n        } else {\n            j--;                 // 和太大：只有把大的那头换小一点\n        }\n    }\n\n    cout << \"NO\" << endl;\n    return 0;\n}\n",
+      "pitfalls": [
+        "循环写成 while (i <= j)，i == j 时同一张卡与自己相加，t 恰好是它两倍就会输出 YES i i",
+        "分支里只判断不移动指针（漏写 i++ 或 j--），指针原地打转，死循环",
+        "对无序数组直接上双指针，或忘了先排序，\"往右更大\"的前提不成立，答案时对时错",
+        "输出位置从 0 开始数，或把两个位置写反（题目要求小的在前、从 1 开始）"
+      ],
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": [
+        "drill-diff-dedup",
+        "drill-diff-palindrome",
+        "drill-diff-rangeadd",
+        "drill-diff-twosum"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜两数之和**\n\n给出 n 个**已经从小到大排好序**的整数和目标值 t，判断有没有两个不同位置的数加起来等于 t。\n\n**输入**：第一行两个整数 n、t（1 ≤ n ≤ 10⁵）。第二行 n 个非降序整数。\n**输出**：找到就输出一行「YES i j」，i、j 是这两个数的位置（从 1 起，小的在前），中间各一个空格；找不到就输出一行 `NO`。\n\n**样例输入**\n```text\n6 9\n1 2 3 4 5 6\n```\n\n**样例输出**\n```text\nYES 3 6\n```\n\n**问**：写出这个程序，要求用双指针（一头一尾往中间走），不要用两层循环。",
+          "a": "两个指针一头一尾：和小于 t，左边那个人连最大的数都配不上，往右挪一格；和大于 t，右边那个人连最小的数配不上，往左挪一格。每挪一步不是「换一对再试」，而是整排候选一次性作废——所以 n² 对组合被压成不到 n 步。循环条件必须是 `i < j`。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nint a[MAXN];\n\nint main() {\n    int n;\n    long long t;\n    cin >> n >> t;\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    int i = 1, j = n;\n    while (i < j) {\n        long long s = (long long)a[i] + a[j];\n        if (s == t) {\n            cout << \"YES \" << i << \" \" << j << endl;\n            return 0;\n        } else if (s < t) {\n            i++;                    // 和太小，只能把小的那头换大\n        } else {\n            j--;                    // 和太大，只能把大的那头换小\n        }\n    }\n    cout << \"NO\" << endl;\n    return 0;\n}\n```\n\n输入 `6 9` 和 `1 2 3 4 5 6`，输出：\n\n```\nYES 3 6\n```\n\n坑：分支里漏写 `i++` 或 `j--`，指针原地打转，程序既不输出也不退出——不是报错，是静静地卡住。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜只有一个数、两个相同的数**\n\n下面程序用双指针在这 n 个非降序整数里找两数和等于 t。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nint a[MAXN];\n\nint main() {\n    int n;\n    long long t;\n    cin >> n >> t;\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    int i = 1, j = n;\n    while (i < j) {\n        long long s = (long long)a[i] + a[j];\n        if (s == t) { cout << \"YES \" << i << \" \" << j << endl; return 0; }\n        if (s < t) i++;\n        else j--;\n    }\n    cout << \"NO\" << endl;\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、t，第二行 n 个非降序整数（可能有重复）。这道题有两组边界数据：第一组是 `2 4` 和 `2 2`；第二组是 `1 8` 和 `8`。\n**输出**：找到就输出一行「YES i j」（位置从 1 起，小的在前），找不到就输出一行 `NO`。\n\n**问**：这两组数据下程序分别输出什么？为什么两个相等的数也能算一对，而 n = 1 时必须输出 NO？",
+          "a": "n = 1 时 `i < j` 一开始就不成立，循环一次都不进，直接落到 `NO`——题面要的是两张不同的牌，这一点必须由循环条件本身保证。两个相等的数（`2 2`、t = 4）能被选中，因为它们在数组里是两个不同的位置，`i < j` 成立，输出 `YES 1 2`。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nint a[MAXN];\n\nint main() {\n    int n;\n    long long t;\n    cin >> n >> t;\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    int i = 1, j = n;\n    while (i < j) {                    // n = 1 时一次都不进\n        long long s = (long long)a[i] + a[j];\n        if (s == t) { cout << \"YES \" << i << \" \" << j << endl; return 0; }\n        if (s < t) i++;\n        else j--;\n    }\n    cout << \"NO\" << endl;\n    return 0;\n}\n```\n\n输入 `2 4` 和 `2 2`，输出：\n\n```\nYES 1 2\n```\n\n换成 `1 8` 和 `8`，同样位置的循环一次都不进，输出：\n\n```\nNO\n```\n\n坑：`int s = a[i] + a[j]`，两个 10⁹ 相加会溢出成负数，`s < t` 判断就乱了；和一律用 `long long` 装。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜自己跟自己配上了**\n\n下面程序用双指针找两数和等于 t，但循环条件写错了。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nint a[MAXN];\n\nint main() {\n    int n;\n    long long t;\n    cin >> n >> t;\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    int i = 1, j = n;\n    while (i <= j) {                     // 这一行\n        int s = a[i] + a[j];\n        if (s == t) { cout << \"YES \" << i << \" \" << j << endl; return 0; }\n        else if (s < t) i++;\n        else j--;\n    }\n    cout << \"NO\" << endl;\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、t，第二行 n 个非降序整数。这道题喂的数据是：\n```text\n3 6\n1 2 3\n```\n**输出**：找到就输出一行「YES i j」（位置从 1 起，小的在前），找不到就输出一行 `NO`。\n\n**问**：程序会输出什么？它本来应该输出什么？指出错的那一行，说明错在哪并改正。",
+          "a": "`i` 一路被推到 3（和一直是 4、5，都比 6 小），这时 `i == j == 3`，`s = 3 + 3 = 6` 正好等于 t，程序输出 `YES 3 3`。可题面要 j 严格大于 i，同一个位置的两张牌不算一对，正确答案是 `NO`。把条件改成 `i < j` 就对了——它同时也保护了 n = 1 的情况。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nint a[MAXN];\n\nint main() {\n    int n;\n    long long t;\n    cin >> n >> t;\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    int i = 1, j = n;\n    while (i < j) {                  // 撞上就停，不许自配\n        long long s = (long long)a[i] + a[j];\n        if (s == t) { cout << \"YES \" << i << \" \" << j << endl; return 0; }\n        else if (s < t) i++;\n        else j--;\n    }\n    cout << \"NO\" << endl;\n    return 0;\n}\n```\n\n改好之后，同样的输入输出：\n\n```\nNO\n```\n\n坑：`i <= j` 只在「t 恰好等于某个数的两倍」时暴露，样例里换成别 target 就查不出来，别指望随机测能撞上。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜找不到就交个最接近的**\n\n在这 n 个非降序整数里找一对数，使它们的和离 t 最近。\n\n**输入**：第一行两个整数 n、t（2 ≤ n ≤ 10⁵）。第二行 n 个非降序整数。\n**输出**：一行三个整数「和 i j」，中间各一个空格：和是这一对数的和，i、j 是这两个数的位置（从 1 起，小的在前）；离 t 的距离相同时取和较小的那一对。\n\n**样例输入**\n```text\n5 15\n1 2 8 9 20\n```\n\n**样例输出**\n```text\n17 3 4\n```\n\n**问**：写出这个程序。",
+          "a": "套路一样，只是把「相等就收工」换成「相等也记一笔、顺手更新最小差距」。和偏小时左指针往右，偏大时右指针往左——因为此时另一头再怎么挪，只会让差得更多，整排都能划掉。所以一趟扫描就能保证不漏：每一对可能成为答案的组合，都在被划掉之前被看过。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nint a[MAXN];\n\nint main() {\n    int n;\n    long long t;\n    cin >> n >> t;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    int l = 0, r = n - 1;\n    long long best = 0, bestGap = 0;\n    int bi = 1, bj = n;\n    bool first = true;\n\n    while (l < r) {\n        long long s = (long long)a[l] + a[r];\n        long long gap = s > t ? s - t : t - s;\n        if (first || gap < bestGap || (gap == bestGap && s < best)) {\n            best = s; bestGap = gap; bi = l + 1; bj = r + 1; first = false;\n        }\n        if (s == t) break;                    // 差距 0，不可能更好\n        else if (s < t) l++;\n        else r--;\n    }\n    cout << best << \" \" << bi << \" \" << bj << endl;\n    return 0;\n}\n```\n\n输入 `5 15` 和 `1 2 8 9 20`，输出：\n\n```\n17 3 4\n```\n\n坑：`best` 初始化成 0、差距又提前算好，第一对永远比不过它；必须用 `first` 标记，或者把第一对的差距直接塞进 `bestGap`。"
+        }
+      ],
+      "notes": [
+        "相向双指针：`i` 从头、`j` 从尾，`a[i]+a[j] < t` 就 `i++`，`> t` 就 `j--`。",
+        "循环条件写 `i < j`，写 `i <= j` 会拿同一个元素跟自己配。",
+        "前提是数组有序，「往右不会更小」才成立；无序先 `sort`。",
+        "每挪一步排除一整排候选，这是 O(n) 的来源。",
+        "和用 `long long` 装，两个 10⁹ 相加会溢出 int。",
+        "位置从 1 起输出，内部下标从 0 起，打印时记得加一。",
+        "`i` 一定小于 `j`，输出时小的位置在前，别写反。",
+        "n = 1 时循环一次都不进，直接输出 NO。",
+        "两个相等的数能被选中，因为它们是两个不同的位置。",
+        "分支里必须挪指针，漏写一句就是死循环。",
+        "在排序后的副本上做，原数组顺序要用就先备份。",
+        "求最接近的一对时，`s == t` 就 break，差距 0 已是最优。",
+        "并列距离取和较小那对，比较时要写 `s < best`。",
+        "双指针只能线性扫一遍，别在里面再套一层循环。",
+        "`a[i]` 和 `a[j]` 一加就超范围的话，先把两个数都转成 `long long`。",
+        "交之前拿 `1 2 3 4 5 6` 找 9 走一遍：应是 `YES 3 6`。"
+      ]
+    },
+    {
+      "slug": "palindrome-ptr",
+      "orderIndex": 3,
+      "title": "回文：两头一对一对地往里比",
+      "kind": "concept",
+      "hook": "正着读反着读都一样才叫回文；两个人从两头对着走，一对不上立刻喊停。",
+      "storyMd": "> **外号：两头对暗号的门卫 · 性格：只要有一对不上，扭头就走**\n\n### 一、反转字符串的那条弯路\n\n阿零要判断一串字符是不是回文。第一版很简单：把字符串整个反转，再和原串比较。能过，但他多开了一份内存，还手写了反转。\n\n同桌看了一眼说：你比了 n 对，其实只要两个人站在两头。左边读一个、右边读一个，一样就往里挪一格；只要有一对不同，立刻不是回文。\n\n阿零照着写，忽然发现一个细节：如果长度是奇数，最中间那个字符最后会自己跟自己比，没有意义；所以走到两个人撞上（`i >= j`）就该收工。\n\n新写法里没有新字符串，只有两个下标和一次比较。他顺手测了空串，发现自己第一版写的 `s.size() - 1` 在空串时会变成一个巨大的数——那是无符号数减出来的坑，第二版里他先把长度转成了 `int`。\n\n### 二、翻成人话\n\n- **回文**：从前往后读和从后往前读完全相同的串。\n- **相向双指针**：`i` 从头、`j` 从尾，`s[i] != s[j]` 立刻判否，相等就同时往里挪一格。\n- **结束条件是 `i < j`**：奇数长度中间那个字符不用比，偶数长度会在 `i > j` 时退出。\n- **O(n) 时间、O(1) 额外空间**，比\"反转后比较\"省一半内存。\n- 题目若要求忽略大小写、空格和标点，要先跳过再比，否则 `\"A man, a plan\"` 会被判成不是回文。\n\n### 三、最小例题：判断回文\n\n> **输入**：一个不含空格的字符串（长度 ≤ 10⁵）。\n> **输出**：是回文输出 `YES`，否则 `NO`。\n\n1. `i` 指向第一个字符，`j` 指向最后一个字符。\n2. 只要 `i < j` 就比较一次：不同就判否并跳出，相同就同时往里挪。\n3. 循环走完没被判否，就是回文。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string s;\n    cin >> s;\n    int i = 0, j = (int)s.size() - 1;   // 先转 int，空串才不会下溢\n    bool ok = true;\n    while (i < j) {\n        if (s[i] != s[j]) { ok = false; break; }\n        i++; j--;\n    }\n    cout << (ok ? \"YES\" : \"NO\") << endl;\n}\n```\n\n走一遍 `level`：l 与 l 相同、e 与 e 相同，剩中间一个 v，此时 `i == j`，循环退出，YES。`abc`：a 与 c 不同，立刻 NO。\n\n### 四、三个翻车现场\n\n**翻车一：`int j = s.size() - 1;`。** `size()` 是无符号数，空串时 `0 - 1` 变成一个巨大正数，`s[j]` 直接越界读。\n\n**翻车二：循环写成 `while (i != j)`。** 偶数长度时两个指针会互相错过去，永远等不到相等，程序死循环。\n\n**翻车三：只挪了一个指针。** 写了 `i++` 忘了 `j--`，比来比去始终是最左和最右那对，中间根本没检查。\n\n### 五、速查卡\n\n- 判定模板：`i = 0, j = n - 1; while (i < j) { 比; i++; j--; }`\n- 长度先转 `int`，不要在无符号数上减 1\n- 奇数长度剩中间一个不用比；空串按定义算回文\n- 只要 O(1) 空间，不必反转整个串\n- 忽略大小写用 `tolower`，跳过标点用 `isalnum`\n- \"最多删一个字符能否成回文\"：撞到不同时，试删左边或删右边再判一次",
+      "conceptMd": "**回文（palindrome）**：正读与反读相同的序列，用相向双指针一次比较一对字符来判定。\n\n- `i = 0`、`j = n - 1`；`s[i] != s[j]` 立即返回 false，否则一起往里挪\n- 循环条件 `i < j`：奇数长度中间字符不参与比较；空串视为回文\n- 时间 O(n)，额外空间 O(1)，优于\"构造反转串再比较\"的 O(n) 空间做法\n- 若要忽略大小写与标点，先规范化：`tolower`、`isalnum`\n- 变体：删一个字符能否成回文；最长回文子串（中心扩展）\n- 易错：对 `size()` 减 1 造成无符号下溢；条件写成 `i != j` 死循环",
+      "codeSample": "#include <iostream>\n#include <string>\nusing namespace std;\n\nbool isPalindrome(const string &s) {\n    int i = 0, j = (int)s.size() - 1;\n    while (i < j) {\n        if (s[i] != s[j]) return false;\n        i++;\n        j--;\n    }\n    return true;\n}\n\nint main() {\n    string s;\n    cin >> s;\n    cout << s << \" : \" << (isPalindrome(s) ? \"YES\" : \"NO\") << endl;\n\n    const char *test[3] = {\"level\", \"abc\", \"\"};\n    for (int k = 0; k < 3; k++) {\n        string t = test[k];\n        cout << \"[\" << t << \"] \" << (isPalindrome(t) ? \"YES\" : \"NO\") << endl;\n    }\n    return 0;\n}",
+      "pitfalls": [
+        "`int j = s.size() - 1;` 在空串时无符号下溢，j 变成巨大值，访问 s[j] 越界",
+        "循环条件写 `while (i != j)`，偶数长度两指针互相错过，死循环",
+        "只移动一个指针（漏写 `j--`），始终只比较最左与最右，中间字符没被检查"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-diff-dedup",
+        "drill-diff-palindrome",
+        "drill-diff-rangeadd",
+        "drill-diff-twosum"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜判断是不是回文**\n\n给出一个字符串，判断它正着读和倒着读是不是一样。\n\n**输入**：一行不含空格的字符串，长度不超过 10⁵。\n**输出**：是回文输出一行 `YES`，否则输出一行 `NO`。\n\n**样例输入**\n```text\nlevel\n```\n\n**样例输出**\n```text\nYES\n```\n\n**问**：写出这个程序，要求用两个下标从两头往中间比，不要另开一个反转后的字符串。",
+          "a": "两个人站两头，一次比一对：`s[i] != s[j]` 立刻判否并跳出，相等就一起往里挪一格。循环条件是 `i < j`——奇数长度最后剩下中间那个字符，它跟自己比没有意义；偶数长度会在 `i > j` 时自然退出。整个过程不需要新字符串，额外空间只有两个下标。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n    int i = 0, j = (int)s.size() - 1;   // 先转 int，空串才不会下溢\n    bool ok = true;\n    while (i < j) {\n        if (s[i] != s[j]) { ok = false; break; }\n        i++;\n        j--;\n    }\n    cout << (ok ? \"YES\" : \"NO\") << endl;\n    return 0;\n}\n```\n\n输入 `level`，输出：\n\n```\nYES\n```\n\n坑：`int j = s.size() - 1;` 少了 `(int)`，`size()` 是无符号数，空串时 0−1 变成一个巨大的数，`s[j]` 直接越界。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜空行、一个字符、两个字符**\n\n下面程序读入一行文字，判断它是不是回文。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    getline(cin, s);\n    int i = 0, j = (int)s.size() - 1;\n    bool ok = true;\n    while (i < j) {\n        if (s[i] != s[j]) { ok = false; break; }\n        i++;\n        j--;\n    }\n    cout << (ok ? \"YES\" : \"NO\") << endl;\n    return 0;\n}\n```\n\n**输入**：一行文字（可能是空行）。这道题有两组边界数据：第一组是一个空行；第二组是一个字符 `a`。\n**输出**：是回文输出一行 `YES`，否则输出一行 `NO`。\n\n**问**：这两组数据下程序分别输出什么？为什么读这一行必须用 getline 而不是 cin >> s？",
+          "a": "要读可能为空的一行，只能用 `getline(cin, s)`——`cin >> s` 遇到空行什么也不读，`s` 保持上一次的值。空串按定义算回文：`j = -1`，`i < j` 不成立，循环一次都不进，`ok` 保持 true。单个字符同理，`i == j` 直接退出。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    getline(cin, s);                    // 空行也要读进来\n    int i = 0, j = (int)s.size() - 1;\n    bool ok = true;\n    while (i < j) {\n        if (s[i] != s[j]) { ok = false; break; }\n        i++;\n        j--;\n    }\n    cout << (ok ? \"YES\" : \"NO\") << endl;\n    return 0;\n}\n```\n\n输入一个空行，输出：\n\n```\nYES\n```\n\n换成 `a`（一个字符），同样输出：\n\n```\nYES\n```\n\n坑：在 `getline` 前面用过 `cin >>`，缓冲区里还留着那个换行，`getline` 会立刻读到空串；先 `cin.ignore()` 再读这一行。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜两个指针互相错过了**\n\n下面程序想用两个下标从两头往中间比来判断回文，但循环条件写错了。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n    int i = 0, j = (int)s.size() - 1;\n    bool ok = true;\n    while (i != j) {                 // 这一行\n        if (s[i] != s[j]) { ok = false; break; }\n        i++;\n        j--;\n    }\n    cout << (ok ? \"YES\" : \"NO\") << endl;\n    return 0;\n}\n```\n\n**输入**：一行不含空格的字符串。这道题喂的数据是 `abba`。\n**输出**：是回文输出一行 `YES`，否则输出一行 `NO`。\n\n**问**：喂这组数据时程序会怎样（会打印什么、会不会越界或一直不结束）？指出错的那一行，说明错在哪并改正。",
+          "a": "`abba` 是偶数长度，比完 a 和 a、b 和 b 之后两个指针变成 `i = 2`、`j = 1`——它们互相错过去了，而每轮 `i` 加一、`j` 减一，差永远是奇数，再也不可能相等。于是循环失去了出口，接着去读 `s[4]`、`s[-1]` 这些越界的位置：这次在本机碰巧比出一对不相等的垃圾值，打出了 `NO`，可这个结果跟「是不是回文」已经毫无关系，换个环境也可能直接崩掉或一直不结束。判等要用 `<`，越过就该停。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n    int i = 0, j = (int)s.size() - 1;\n    bool ok = true;\n    while (i < j) {                  // 越过就停\n        if (s[i] != s[j]) { ok = false; break; }\n        i++;\n        j--;\n    }\n    cout << (ok ? \"YES\" : \"NO\") << endl;\n    return 0;\n}\n```\n\n改好之后，同样的输入输出：\n\n```\nYES\n```\n\n坑：`while (i != j)` 在长度为偶数时必然错过，只在长度为奇数时凑巧能用——拿 `level` 测是查不出来的。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜忽略大小写和标点**\n\n判断一行文字在「忽略字母和数字以外的所有字符、并且不区分大小写」之后是不是回文。\n\n**输入**：一行文字，可以含空格、标点和大小写字母，长度不超过 10⁵。\n**输出**：是回文输出一行 `YES`，否则输出一行 `NO`。\n\n**样例输入**\n```text\nA man, a plan, a canal: Panama\n```\n\n**样例输出**\n```text\nYES\n```\n\n**问**：写出这个程序。",
+          "a": "还是两头夹，只是每挪之前先把「不算数的字符」跳过去：不是字母数字就往前再挪一格，走到 `i >= j` 就停，免得两边一起跳过了头。比较时用 `tolower` 统一成小写。注意 `isalnum`、`tolower` 的参数要转成 `unsigned char`，中文标点在负值 char 上会踩到未定义行为。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <cctype>\nusing namespace std;\n\nint main() {\n    string s;\n    getline(cin, s);\n    int i = 0, j = (int)s.size() - 1;\n    bool ok = true;\n    while (i < j) {\n        while (i < j && !isalnum((unsigned char)s[i])) i++;   // 跳过标点空格\n        while (i < j && !isalnum((unsigned char)s[j])) j--;\n        if (tolower((unsigned char)s[i]) != tolower((unsigned char)s[j])) {\n            ok = false;\n            break;\n        }\n        i++;\n        j--;\n    }\n    cout << (ok ? \"YES\" : \"NO\") << endl;\n    return 0;\n}\n```\n\n输入 `A man, a plan, a canal: Panama`，输出：\n\n```\nYES\n```\n\n坑：内层跳字符时只写 `while (!isalnum(s[i])) i++;`，整行都是标点时 `i` 会一路冲出字符串尾巴。"
+        }
+      ],
+      "notes": [
+        "判定模板：`i = 0`、`j = n - 1`，`while (i < j)` 里比一对、两个指针一起往里挪。",
+        "循环条件写 `i < j`，写 `i != j` 在偶数长度时两指针错过后再无出口。",
+        "`j` 要先 `(int)s.size() - 1`，无符号数减 1 在空串上会下溢。",
+        "空串按定义算回文，`j = -1` 时循环一次都不进。",
+        "奇数长度中间那个字符不用比，`i == j` 时就该退出。",
+        "只要 O(1) 空间，不用构造反转串，省一半内存。",
+        "`cin >> s` 只能读一个词，含空格的整行要用 `getline`。",
+        "`getline` 前用过 `cin >>`，先 `cin.ignore()` 吃掉那个换行。",
+        "忽略大小写用 `tolower`，跳过标点用 `isalnum`。",
+        "`isalnum`、`tolower` 的参数转成 `unsigned char`，负值字符才不会出事。",
+        "内外两层 `while` 都要带 `i < j`，否则跳字符会跳出字符串。",
+        "只挪一个指针（漏写 `j--`）时，中间那一段永远没被检查。",
+        "「最多删一个字符能否成回文」：撞到不同时，分别试删左、删右再判一次。",
+        "字符串长度 10⁵ 直接 `cin`/`getline` 就够，不用自己写读入。",
+        "判完记得 break，别把 `ok` 改回 true。",
+        "交之前拿 `level`、`abba`、`abc` 各走一遍：YES、YES、NO。"
+      ]
+    },
+    {
+      "slug": "sorted-dedup",
+      "orderIndex": 4,
+      "title": "有序数组去重：快的探路，慢的盖房",
+      "kind": "concept",
+      "hook": "快的负责往前看，慢的负责在原地盖房——重复的值看一眼就跳过，不用搬家。",
+      "storyMd": "> **外号：一个探路一个砌墙的搭档 · 性格：走过的路不回头，成品永远在左边**\n\n### 一、被退回来的第一版\n\n阿零要把排好序的数列里重复的数删掉，每个值只留一个，还要\"原地\"完成、不许开新数组。\n\n他第一版开了个新数组，把不重复的往里塞，输出完全正确，被老师打回：题目说了原地。\n\n老师画了两个小人：一个站在\"已去重部分\"的最后一格，另一个从第二格开始往前跑。快的那位每看到一个数，就跟慢的手里那个比——不一样，说明是新值，慢的往前挪一格，把它抄下来；一样，说明重复，快的自己往前走就行。\n\n跑完，慢的那位所在的位置加一，就是新长度。左边那一段是成品，右边是还没看的原料，两不相犯。阿零看完只说了一句：原来\"原地\"不是不搬家，是**只往已经搬空的地方搬**。\n\n### 二、翻成人话\n\n- **前提是有序**：排好序之后，重复的元素一定挨在一起。\n- **慢指针是成品区末尾**，从 0 开始；**快指针是探路者**，从 1 开始。\n- **`a[fast] != a[slow]` 时，`slow` 先加一，再抄过去**；相等就什么都不做。\n- 新长度是 `slow + 1`，因为下标 0 那个元素本来就在成品区里。\n- O(n) 时间、O(1) 额外空间；无序数组必须先排序，代价 O(n log n)。\n\n### 三、最小例题：原地去重\n\n> **输入**：n 和 n 个非降序整数。\n> **输出**：去重后的长度，以及去重后的数组。\n\n1. `slow` 指着成品末尾，一开始就是下标 0。\n2. `fast` 从 1 扫到 n−1，每次和 `a[slow]` 比。\n3. 不同就 `a[++slow] = a[fast]`；最后长度是 `slow + 1`。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint a[100005];\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    int slow = 0;\n    for (int fast = 1; fast < n; fast++)\n        if (a[fast] != a[slow]) a[++slow] = a[fast];\n    int len = slow + 1;\n    cout << len << endl;\n    for (int i = 0; i < len; i++) cout << a[i] << \" \";\n    cout << endl;\n}\n```\n\n走一遍 `1 1 2 2 3`：fast 看到第二个 1，相同，跳过；看到 2，不同，slow 变 1，抄成 2；再跳过 2、抄 3，slow 停在 2，长度 3，成品 `1 2 3`。\n\n### 四、三个翻车现场\n\n**翻车一：先抄再比较。** 把 `a[++slow] = a[fast]` 写在判断外面，重复值也被抄进去，长度一点没变。\n\n**翻车二：返回 `slow` 当新长度。** slow 是下标，长度要加一；n = 1 时返回 0，输出一个空行。\n\n**翻车三：对无序数组直接用。** `1 2 1` 里两个 1 不相邻，会被当成两个不同的值，去重失败。\n\n### 五、速查卡\n\n- 有序去重：`slow = 0`，`fast` 从 1 扫到 n−1\n- 不同就 `a[++slow] = a[fast]`；相同什么都不做\n- 新长度 = `slow + 1`\n- 原地、O(n)、额外空间 O(1)\n- 无序先 `sort`，代价 O(n log n)\n- 想\"每个值最多留 k 个\"：和 `a[slow - k + 1]` 比即可\n- `std::unique` 做的就是这件事，返回新的尾指针",
+      "conceptMd": "**快慢指针去重**：在有序数组上用慢指针维护已去重区、快指针扫描，原地删除重复元素。\n\n- 前提：数组有序，重复元素相邻；无序时先排序 O(n log n)\n- `slow` 指向已去重区最后一个元素，`fast` 从 1 遍历到 n−1\n- `a[fast] != a[slow]` 时执行 `a[++slow] = a[fast]`，否则跳过\n- 新长度为 `slow + 1`；时间 O(n)，额外空间 O(1)\n- 与 `std::unique` 语义一致：元素前移并返回新尾指针，不改变容器大小\n- 推广：删除指定值、\"每个值最多保留 k 个\"只是比较对象不同",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint src[9] = {1, 1, 2, 2, 2, 3, 5, 5, 8};\nint a[20];\n\nint dedup(int n) {\n    if (n == 0) return 0;\n    int slow = 0;\n    for (int fast = 1; fast < n; fast++)\n        if (a[fast] != a[slow])          // 探到新值\n            a[++slow] = a[fast];         // 慢指针往前一格，盖房\n    return slow + 1;                     // 长度，不是下标\n}\n\nint main() {\n    int n = 9;\n    for (int i = 0; i < n; i++) a[i] = src[i];\n    int len = dedup(n);\n    cout << \"去重后长度：\" << len << endl;\n    for (int i = 0; i < len; i++) cout << a[i] << \" \";\n    cout << endl;\n\n    // 每个值最多留 2 个：比较对象改成往前数 k 位\n    for (int i = 0; i < n; i++) a[i] = src[i];\n    int slow = 0;\n    for (int fast = 0; fast < n; fast++)\n        if (slow < 2 || a[fast] != a[slow - 2])\n            a[slow++] = a[fast];\n    cout << \"每值最多 2 个，长度 \" << slow << \"：\";\n    for (int i = 0; i < slow; i++) cout << a[i] << \" \";\n    cout << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "先执行 `a[++slow] = a[fast]` 再比较，重复元素也被抄进去，长度没有变化",
+        "把 `slow` 当成新长度返回，漏掉加一，n = 1 时长度变成 0",
+        "对无序数组直接去重，相同值不相邻，被当成不同元素保留下来"
+      ],
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": [
+        "drill-diff-dedup",
+        "drill-diff-palindrome",
+        "drill-diff-rangeadd",
+        "drill-diff-twosum"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜原地去重**\n\n给出一个已经非降序排好的数组，把重复的值去掉，只留一份。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个非降序整数。\n**输出**：第一行一个整数，是去重后的长度；第二行是去重后的数组，数与数之间一个空格，行末没有多余空格。\n\n**样例输入**\n```text\n7\n1 1 2 2 2 3 3\n```\n\n**样例输出**\n```text\n3\n1 2 3\n```\n\n**问**：写出这个程序，要求用快慢两个下标在原数组上做，不要另开数组。",
+          "a": "慢指针 `slow` 站在「已去重部分」的最后一格，快指针 `fast` 从 1 扫到 n−1。每看到一个数就跟 `a[slow]` 比：不一样说明是新值，慢指针先往前挪一格，再把这个值抄进去；一样就什么都不做，让快指针自己走开。跑完 `slow + 1` 就是新长度——下标 0 那个元素本来就在成品区里。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    int slow = 0;\n    for (int fast = 1; fast < n; fast++)\n        if (a[fast] != a[slow]) a[++slow] = a[fast];   // 先挪再抄\n\n    int len = slow + 1;                  // 长度 = 下标 + 1\n    cout << len << endl;\n    for (int i = 0; i < len; i++) cout << a[i] << (i + 1 == len ? '\\n' : ' ');\n    return 0;\n}\n```\n\n输入 `7` 和 `1 1 2 2 2 3 3`，输出：\n\n```\n3\n1 2 3\n```\n\n坑：`a[++slow] = a[fast]` 把 `++` 写到赋值后面变成 `a[slow++]`，成品末尾被覆盖，前面的值直接丢了。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜空数组、只有一个数、全是同一个数**\n\n下面程序对非降序数组做原地去重，先输出去重后的长度，再输出去重后的数组。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    if (n == 0) { cout << 0 << endl; return 0; }\n\n    int slow = 0;\n    for (int fast = 1; fast < n; fast++)\n        if (a[fast] != a[slow]) a[++slow] = a[fast];\n\n    int len = slow + 1;\n    cout << len << endl;\n    for (int i = 0; i < len; i++) cout << a[i] << (i + 1 == len ? '\\n' : ' ');\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个非降序整数。这道题有两组边界数据：第一组是 `0`（n = 0，后面没有数）；第二组是 `5` 和 `4 4 4 4 4`。\n**输出**：第一行一个整数，是去重后的长度；如果数组不是空的，第二行再输出去重后的数组，数与数之间一个空格。\n\n**问**：这两组数据下程序分别输出什么？为什么 n = 0 要单独拦一道，不拦会输出几？",
+          "a": "n = 0 时 `slow = 0`，`len = 1`，这个 1 是假的——数组里根本没有元素。所以要么在开头拦 `if (n == 0) { cout << 0 << endl; return 0; }`，要么把长度写成 `n == 0 ? 0 : slow + 1`。n = 1 和「全是同一个数」都落到 `slow = 0`、`len = 1`，输出一个值，正确。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    if (n == 0) { cout << 0 << endl; return 0; }   // 空数组只有长度 0\n\n    int slow = 0;\n    for (int fast = 1; fast < n; fast++)\n        if (a[fast] != a[slow]) a[++slow] = a[fast];\n\n    int len = slow + 1;\n    cout << len << endl;\n    for (int i = 0; i < len; i++) cout << a[i] << (i + 1 == len ? '\\n' : ' ');\n    return 0;\n}\n```\n\nn = 0 时输出：\n\n```\n0\n```\n\n换成 `5` 和 `4 4 4 4 4`，输出：\n\n```\n1\n4\n```\n\n坑：`cout << len << endl;` 之后再无条件打一行数组，n = 0 时会多出一个空行，有些评测机会判「格式错误」。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜把成品盖掉了**\n\n下面程序想用快慢两个下标做原地去重，但慢下标挪位的那一步写错了。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    int slow = 0;\n    for (int fast = 1; fast < n; fast++)\n        if (a[fast] != a[slow]) a[slow++] = a[fast];   // 这一行\n    int len = slow + 1;\n    cout << len << endl;\n    for (int i = 0; i < len; i++) cout << a[i] << (i + 1 == len ? '\\n' : ' ');\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个非降序整数。这道题喂的数据是：\n```text\n4\n1 1 2 3\n```\n**输出**：第一行一个整数，是去重后的长度；第二行是去重后的数组，数与数之间一个空格，行末没有多余空格。\n\n**问**：程序会输出什么？它本来应该输出什么？指出错的那一行，说明错在哪并改正。",
+          "a": "少了 `++` 的位置：`a[slow++] = a[fast]` 是「先写 `a[slow]`，再让 slow 加一」。第一轮 fast 到 2 时发现新值，把它写到 `a[0]`——那个本来就正确的 1 被 2 盖掉了；下一轮 3 又写到 `a[1]`。数组变成 `2 3 2 3`，长度算出来 3，输出 `3` 和 `2 3 2`：既丢了最小值，又出现了重复。改成 `a[++slow] = a[fast]`，先挪位再抄。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    int slow = 0;\n    for (int fast = 1; fast < n; fast++)\n        if (a[fast] != a[slow]) a[++slow] = a[fast];   // 先挪位，再抄\n    int len = slow + 1;\n    cout << len << endl;\n    for (int i = 0; i < len; i++) cout << a[i] << (i + 1 == len ? '\\n' : ' ');\n    return 0;\n}\n```\n\n改好之后，同样的输入输出：\n\n```\n3\n1 2 3\n```\n\n坑：`++` 放前面还是后面，在这种「用下标当写指针」的写法里就是两个答案，写完读一遍 `a[++slow]` 再落笔。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜每个值最多留 k 个**\n\n给出一个已经非降序排好的数组，要求同一个值最多保留 k 个，多出来的删掉。\n\n**输入**：第一行两个整数 n、k（1 ≤ k ≤ n ≤ 10⁵）。第二行 n 个非降序整数。\n**输出**：第一行一个整数，是处理后的新长度；第二行是处理后的数组，数与数之间一个空格，行末没有多余空格。\n\n**样例输入**\n```text\n8 2\n1 1 1 2 2 3 3 3\n```\n\n**样例输出**\n```text\n6\n1 1 2 2 3 3\n```\n\n**问**：写出这个程序，要求在原数组上用快慢两个下标做。",
+          "a": "比较对象换一下就行：原来跟 `a[slow]` 比（只留 1 个），现在跟成品区倒数第 k 个比——`a[slow - k]`。它和它相同，说明这个值已经攒够 k 个了，跳过；不同就抄。前面还没攒够 k 个时 `slow - k` 是负的，所以先判 `slow < k`。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005];\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    int slow = 0;\n    for (int fast = 0; fast < n; fast++) {\n        if (slow < k || a[fast] != a[slow - k])     // 攒够 k 个才需要比\n            a[slow++] = a[fast];\n    }\n    cout << slow << endl;\n    for (int i = 0; i < slow; i++) cout << a[i] << (i + 1 == slow ? '\\n' : ' ');\n    return 0;\n}\n```\n\n输入 `8 2` 和 `1 1 1 2 2 3 3 3`，输出：\n\n```\n6\n1 1 2 2 3 3\n```\n\n坑：`a[slow - k]` 的 `slow < k` 判断省掉，`slow` 还小的时候下标就是负的，读到数组外面去了。"
+        }
+      ],
+      "notes": [
+        "慢指针攒成品，快指针探路，快的一定跑在前面，写进去的位置永远已空出。",
+        "有序是前提：重复的元素排好序后必然相邻。",
+        "不同就 `a[++slow] = a[fast]`；相同什么都不做。",
+        "新长度是 `slow + 1`，`slow` 是下标不是长度。",
+        "n = 0 时要单独输出 0，否则 `slow + 1` 会算出 1。",
+        "n = 1 和「全是同一个值」都输出长度 1。",
+        "无序数组先 `sort`，代价 O(n log n)，之后才能这样扫。",
+        "原地、O(n) 时间、O(1) 额外空间，是新数组做不到的。",
+        "每个值留 k 个：跟 `a[slow - k]` 比，且先判 `slow < k`。",
+        "`std::unique` 做的就是这件事，返回新的尾指针。",
+        "`unique` 不改变容器大小，新长度要自己接住。",
+        "输出时以新长度为界，别用原来的 n，尾巴上是旧数据。",
+        "`a[++slow] = a[fast]` 和 `a[slow++] = a[fast]` 是两个答案。",
+        "判重比的是 `a[slow]`，不是 `a[slow - 1]`，成品区只有前者可信。",
+        "数组开 10⁵ 放全局，别放函数里。",
+        "交之前拿 `1 1 2 2 3` 走一遍：长度 3，结果 `1 2 3`。"
+      ]
+    },
+    {
+      "slug": "three-sum",
+      "orderIndex": 5,
+      "title": "三数之和：定住一个，再凑一对",
+      "kind": "concept",
+      "hook": "三个人凑数：先定住一个，再让另外两个从两头往中间凑，省掉一层循环。",
+      "storyMd": "> **外号：先点将再配对的组长 · 性格：一次只安排一个人，剩下的交给双指针**\n\n### 一、十亿次比较的那节课\n\n阿零要找出 n 个数里所有\"三个数加起来等于 0\"的组合，同一组不能重复出现。他老老实实写了三重循环，n = 1000 时是十亿次，跑了一分多钟还没出结果。\n\n老师问：如果第一个人已经定了，剩下两个人要做什么？阿零说，找两个数，和等于它的相反数。\n\n\"那不就是两数之和吗？\"老师说，\"数组先排好序，两个指针从剩下的区间两头往中间收。\"\n\n于是外层只负责\"定第一个人\"，内层跑一趟双指针，十亿次变成一百万次。阿零兴冲冲交上去，还是错：同一组答案被输出了好几遍。\n\n老师让他看三处：第一个人不能重复（`-1 -1 2` 里两个 −1 会各当一次组长）；找到一组之后，左右两边的相同值也要跳过；还有，三个 `int` 相加可能溢出，和要用 `long long` 存。\n\n### 二、翻成人话\n\n- **先排序**：既让双指针的\"往右更大\"成立，又让跳过重复变得简单。\n- **固定 `a[i]`，内层找 `b + c = -a[i]`**，双指针从 `i+1` 和 `n-1` 相向走。\n- **去重三处**：i 和上一个相同就跳过；命中后 l 跳过相同值、r 跳过相同值。\n- **`a[i] > 0` 可以直接 break**：数组已升序，后面只会更大，和不可能为 0。\n- 复杂度 O(n²)：外层 n 次，内层一趟 O(n)；额外空间只有排序用的那点。\n\n### 三、最小例题：和为 0 的三元组\n\n> **输入**：n（不超过 3000）和 n 个整数。\n> **输出**：所有和为 0 的不重复三元组，每行升序；一组都没有输出 `NO`。\n\n1. 排序，让数组单调。\n2. 外层枚举第一个数，跳过和上一个相同的值。\n3. 内层双指针找后两个数；命中后两边都要跳过相同值，再各挪一格。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\nint a[3005];\nint main() {\n    int n; bool ok = false; cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    sort(a, a + n);\n    for (int i = 0; i + 2 < n; i++) {\n        if (i && a[i] == a[i - 1]) continue;      // 第一个数不重复\n        if (a[i] > 0) break;                      // 后面更大，凑不出 0\n        int l = i + 1, r = n - 1;\n        while (l < r) {\n            long long s = (long long)a[i] + a[l] + a[r];\n            if (s == 0) {\n                cout << a[i] << \" \" << a[l] << \" \" << a[r] << endl; ok = true;\n                while (l < r && a[l] == a[l + 1]) l++;   // 第二个数不重复\n                while (l < r && a[r] == a[r - 1]) r--;   // 第三个数不重复\n                l++; r--;\n            } else if (s < 0) l++; else r--;\n        }\n    }\n    if (!ok) cout << \"NO\" << endl;\n}\n```\n\n走一遍 `-4 -1 -1 0 1 2`：第一个数定 −1（第二个 −1 被跳过），双指针配出 `-1 -1 2` 和 `-1 0 1`；第一个数定到 0 时，剩下的都非负，凑不出 0。\n\n### 四、三个翻车现场\n\n**翻车一：没排序就上双指针。** \"往左更小、往右更大\"不成立，划掉的那一排里可能正藏着答案，结果时对时错。\n\n**翻车二：只跳过 i 的重复。** 左右指针不动，同一组三元组被输出多次，答案数量翻倍。\n\n**翻车三：三个 `int` 直接相加。** 每个数到 10⁹ 时和超过 21 亿，溢出成负数，`s == 0` 误判。\n\n### 五、速查卡\n\n- 套路：排序 + 固定第一个 + 双指针找后两个\n- 去重三处：i 跳、命中后 l 跳、r 跳\n- `a[i] > 0` 直接 break（升序前提）\n- 求和用 `long long`，防三数相加溢出\n- O(n²)，n = 3000 约 900 万次，稳过\n- 四数之和同理：再套一层循环，最内层仍是双指针\n- 只要\"有几个\"不要\"是哪几个\"时，同一骨架还能计数",
+      "conceptMd": "**三数之和（3Sum）**：找出所有和为定值的不重复三元组，标准做法是排序 + 固定首元素 + 双指针。\n\n- 排序后枚举 `i`，在 `a[i+1..n-1]` 中找两数和为 `-a[i]`，双指针 O(n) 解决\n- 总复杂度 O(n²)（不计排序），暴力三重循环是 O(n³)\n- 去重是正确性的一部分：`i` 与前一元素相同则跳过；命中后 `l`、`r` 各跳过相同值\n- 剪枝：`a[i] > 0` 时后面非负，和不可能为 0，直接结束\n- 中间结果用 `long long`，三个 10⁹ 相加会溢出 int\n- 变体：最接近的三数之和、四数之和（多套一层循环）",
+      "codeSample": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[10] = {-4, -1, -1, 0, 1, 2, 5, -2, 3, -3};\n\nint main() {\n    int n = 10;\n    sort(a, a + n);\n    int cnt = 0;\n    for (int i = 0; i + 2 < n; i++) {\n        if (i > 0 && a[i] == a[i - 1]) continue;\n        if (a[i] > 0) break;\n        int l = i + 1, r = n - 1;\n        while (l < r) {\n            long long s = (long long)a[i] + a[l] + a[r];\n            if (s == 0) {\n                cout << a[i] << \" + \" << a[l] << \" + \" << a[r] << \" = 0\" << endl;\n                cnt++;\n                while (l < r && a[l] == a[l + 1]) l++;\n                while (l < r && a[r] == a[r - 1]) r--;\n                l++;\n                r--;\n            } else if (s < 0) {\n                l++;\n            } else {\n                r--;\n            }\n        }\n    }\n    cout << \"共 \" << cnt << \" 组\" << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "没有先排序就使用双指针，单调性不成立，划掉的候选里可能含有正确答案",
+        "只对第一个数去重，命中后不跳过左右两侧的相同值，同一三元组被输出多次",
+        "三个 int 直接相加，数值接近 10⁹ 时溢出为负数，`和 == 0` 判断失效"
+      ],
+      "estimatedMinutes": 7,
+      "relatedLevelSlugs": [
+        "drill-diff-dedup",
+        "drill-diff-palindrome",
+        "drill-diff-rangeadd",
+        "drill-diff-twosum"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜和为 0 的三元组**\n\n在这 n 个整数里找出所有和为 0 的三元组，相同的一组只算一次。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 3000）。第二行 n 个整数。\n**输出**：每找到一组就输出一行三个数，这三个数从小到大排列，中间各一个空格；一组都没找到就输出一行 `NO`。\n\n**样例输入**\n```text\n6\n-4 -1 -1 0 1 2\n```\n\n**样例输出**\n```text\n-1 -1 2\n-1 0 1\n```\n\n**问**：写出这个程序，要求先排序再定住一个数、用双指针找另外两个。",
+          "a": "先排序，让单调性成立。外层枚举第一个数 `a[i]`，内层就变成「在 `a[i+1..n-1]` 里找两数和为 `-a[i]`」，双指针从两头往中间收。去重是三处：`i` 与上一个相同就跳过；命中后 `l` 跳过相同值、`r` 跳过相同值。三重循环是 O(n³)，这样是 O(n²)。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[3005];\n\nint main() {\n    int n;\n    bool ok = false;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    sort(a, a + n);\n\n    for (int i = 0; i + 2 < n; i++) {\n        if (i && a[i] == a[i - 1]) continue;      // 第一个数不重复\n        if (a[i] > 0) break;                      // 后面都更大，凑不出 0\n        int l = i + 1, r = n - 1;\n        while (l < r) {\n            long long s = (long long)a[i] + a[l] + a[r];\n            if (s == 0) {\n                cout << a[i] << \" \" << a[l] << \" \" << a[r] << endl;\n                ok = true;\n                while (l < r && a[l] == a[l + 1]) l++;   // 第二个数不重复\n                while (l < r && a[r] == a[r - 1]) r--;   // 第三个数不重复\n                l++;\n                r--;\n            } else if (s < 0) {\n                l++;\n            } else {\n                r--;\n            }\n        }\n    }\n    if (!ok) cout << \"NO\" << endl;\n    return 0;\n}\n```\n\n输入 `6` 和 `-4 -1 -1 0 1 2`，输出：\n\n```\n-1 -1 2\n-1 0 1\n```\n\n坑：三个数相加用 `int` 存，每个到 10⁹ 时和会溢出成负数，`s == 0` 的判断跟着失效。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜三个 0、两个数、全是正数**\n\n下面程序找出这 n 个数里所有和为 0 的不重复三元组。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[3005];\n\nint main() {\n    int n;\n    bool ok = false;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    sort(a, a + n);\n\n    for (int i = 0; i + 2 < n; i++) {\n        if (i && a[i] == a[i - 1]) continue;\n        if (a[i] > 0) break;\n        int l = i + 1, r = n - 1;\n        while (l < r) {\n            long long s = (long long)a[i] + a[l] + a[r];\n            if (s == 0) {\n                cout << a[i] << \" \" << a[l] << \" \" << a[r] << endl;\n                ok = true;\n                while (l < r && a[l] == a[l + 1]) l++;\n                while (l < r && a[r] == a[r - 1]) r--;\n                l++;\n                r--;\n            } else if (s < 0) l++;\n            else r--;\n        }\n    }\n    if (!ok) cout << \"NO\" << endl;\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数。这道题有两组边界数据：第一组是 `3` 和 `0 0 0`；第二组是 `2` 和 `1 2`。\n**输出**：每找到一组就输出一行三个数（从小到大，中间各一个空格）；一组都没找到就输出一行 `NO`。\n\n**问**：这两组数据下程序分别输出什么？为什么 `0 0 0` 这一组只会输出一次？",
+          "a": "`0 0 0` 这组最容易翻车：三个 0 相加是 0，可它只该输出一次。靠的是三处去重——`i` 只认第一个 0，命中后 `l` 跳过后面相同的 0，`r` 同理，一组只落地一次。n < 3 时外层 `i + 2 < n` 一开始就不成立，直接落到 `NO`；全正数时 `a[i] > 0` 立刻 break，也是 `NO`。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[3005];\n\nint main() {\n    int n;\n    bool ok = false;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    sort(a, a + n);\n\n    for (int i = 0; i + 2 < n; i++) {             // n < 3 时一次都不进\n        if (i && a[i] == a[i - 1]) continue;\n        if (a[i] > 0) break;\n        int l = i + 1, r = n - 1;\n        while (l < r) {\n            long long s = (long long)a[i] + a[l] + a[r];\n            if (s == 0) {\n                cout << a[i] << \" \" << a[l] << \" \" << a[r] << endl;\n                ok = true;\n                while (l < r && a[l] == a[l + 1]) l++;\n                while (l < r && a[r] == a[r - 1]) r--;\n                l++;\n                r--;\n            } else if (s < 0) l++;\n            else r--;\n        }\n    }\n    if (!ok) cout << \"NO\" << endl;\n    return 0;\n}\n```\n\n输入 `3` 和 `0 0 0`，输出：\n\n```\n0 0 0\n```\n\n换成 `2` 和 `1 2`，外层不成立，输出：\n\n```\nNO\n```\n\n坑：眼里只有 `i` 去重，忘了命中后跳 `l`、`r`，`0 0 0 0` 这种数据会输出好几行一样的。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜同一组输出了两遍**\n\n下面程序找和为 0 的三元组，但命中之后没有跳过相同的值。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[3005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    sort(a, a + n);\n\n    for (int i = 0; i + 2 < n; i++) {\n        if (i && a[i] == a[i - 1]) continue;\n        int l = i + 1, r = n - 1;\n        while (l < r) {\n            long long s = (long long)a[i] + a[l] + a[r];\n            if (s == 0) {\n                cout << a[i] << \" \" << a[l] << \" \" << a[r] << endl;\n                l++;\n                r--;                       // 命中后只各挪一格\n            } else if (s < 0) l++;\n            else r--;\n        }\n    }\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数。这道题喂的数据是：\n```text\n5\n-2 0 0 2 2\n```\n**输出**：每找到一组就输出一行三个数（从小到大，中间各一个空格）。\n\n**问**：程序会输出几行？问题出在哪？把它改成每一组只输出一次。",
+          "a": "没跳过相同值，`-2 0 0 2 2` 会配出两次 `-2 0 2`：第一次 `l` 指第一个 0、`r` 指第二个 2，各挪一格后变成第二个 0 和第一个 2，和又是 0，于是又打一行。输出两行一样的三元组，答案数量翻倍。改法是命中后先把 `l` 推到最后一个相同的 0、把 `r` 推到最前一个相同的 2，再各挪一格。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[3005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    sort(a, a + n);\n\n    for (int i = 0; i + 2 < n; i++) {\n        if (i && a[i] == a[i - 1]) continue;\n        int l = i + 1, r = n - 1;\n        while (l < r) {\n            long long s = (long long)a[i] + a[l] + a[r];\n            if (s == 0) {\n                cout << a[i] << \" \" << a[l] << \" \" << a[r] << endl;\n                while (l < r && a[l] == a[l + 1]) l++;   // 跳过重复的第二个数\n                while (l < r && a[r] == a[r - 1]) r--;   // 跳过重复的第三个数\n                l++;\n                r--;\n            } else if (s < 0) l++;\n            else r--;\n        }\n    }\n    return 0;\n}\n```\n\n改好之后，同样的输入输出（只剩一组）：\n\n```\n-2 0 2\n```\n\n坑：跳重复的 `while` 里漏掉 `l < r`，`l` 会一路冲到 `r` 右边，后面的双指针直接在乱序位置上比。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜和离 0 最近的三元组**\n\n在这 n 个整数里任取三个数，求三个数之和的绝对值最小时的那个和。\n\n**输入**：第一行一个整数 n（3 ≤ n ≤ 3000）。第二行 n 个整数。\n**输出**：一行一个整数，即最接近 0 的那个三数之和（可能为负）。\n\n**样例输入**\n```text\n4\n-9 2 3 4\n```\n\n**样例输出**\n```text\n-2\n```\n\n**问**：写出这个程序，要求先排序再定住一个数、用双指针找另外两个。",
+          "a": "还是「定住一个 + 双指针」，只是判断条件从「等于 0」换成「差距更小就更新」。和偏小就让 `l` 往右（能变大），偏大就让 `r` 往左（能变小）——这跟两数之和的挪法一致。差距为 0 时已经最优，可以直接收工。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint a[3005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    sort(a, a + n);\n\n    long long best = (long long)a[0] + a[1] + a[2];\n    for (int i = 0; i + 2 < n; i++) {\n        int l = i + 1, r = n - 1;\n        while (l < r) {\n            long long s = (long long)a[i] + a[l] + a[r];\n            long long gap = s > 0 ? s : -s;\n            long long bgap = best > 0 ? best : -best;\n            if (gap < bgap) best = s;              // 更接近 0 就换\n            if (s == 0) { cout << 0 << endl; return 0; }\n            else if (s < 0) l++;\n            else r--;\n        }\n    }\n    cout << best << endl;\n    return 0;\n}\n```\n\n输入 `4` 和 `-9 2 3 4`，输出：\n\n```\n-2\n```\n\n坑：`best` 用 `a[0]+a[1]+a[2]` 初始化，可这组在排序后未必是合法组合里最好的初值——一定要在循环里真的比较更新，别只算不用。"
+        }
+      ],
+      "notes": [
+        "三数之和 = 排序 + 定住第一个 + 双指针找后两个。",
+        "排序有两个用处：让单调性成立，让跳重复变简单。",
+        "内层找的是 `b + c = -a[i]`，`l` 从 `i+1`、`r` 从 `n-1` 相向走。",
+        "`i` 与上一个相同就 `continue`，这是第一处去重。",
+        "命中后 `l` 跳过相同值、`r` 跳过相同值，再各挪一格。",
+        "`a[i] > 0` 时直接 break，后面都非负，凑不出 0。",
+        "外层写 `i + 2 < n`，n < 3 时一次都不进，自然输出 NO。",
+        "三个 int 相加会溢出，和必须用 `long long`。",
+        "跳重复的 while 里要带 `l < r`，否则下标会越过界。",
+        "一组都没有时要输出 `NO`，用一个 `bool ok` 记着。",
+        "`-2 0 0 2 2` 是检验三处去重最快的例子。",
+        "复杂度 O(n²)：外层 n 次，内层一趟 O(n)。",
+        "最接近 0 的变体：差距更小就更新，`s == 0` 直接收工。",
+        "求最接近时 `best` 要在循环里真比较，别只初始化不更新。",
+        "四数之和就是把外层再套一层，思路完全一样。",
+        "交之前拿 `-4 -1 -1 0 1 2` 走一遍：应输出 `-1 -1 2` 和 `-1 0 1`。"
+      ]
+    },
+    {
+      "slug": "diff-prefix-inverse",
+      "orderIndex": 6,
+      "title": "差分与前缀和：一对互逆的动作",
+      "kind": "concept",
+      "hook": "前缀和把数攒成总和，差分把总和拆回差——一对互逆的动作，正好互相还原。",
+      "storyMd": "> **外号：一个搭积木一个拆积木的兄弟 · 性格：谁拆的谁装回去，绝不串岗**\n\n### 一、本子上转了一圈的那次发现\n\n阿零先学了前缀和：`s[i] = s[i-1] + a[i]`，求区间和只要两次相减。\n\n晚上复习时他随手把 `s` 当成一个新数组，又求了一次\"相邻两项之差\"：`s[i] - s[i-1]`。写完愣住——结果原封不动变回了 `a[i]`。他翻来覆去试了三组数据，都是这样。原来这两个动作是互相的反操作：一个把差攒成值，一个把值拆回差。\n\n第二天的题正好用上：操场有 n 段跑道，m 次铺地毯，每次给 [l, r] 段各铺一层，问最后每段有几层。\n\n他本来打算每次从 l 循环到 r，m 次就是 O(nm)。想起昨晚的发现，他改成在账本上记两笔：`d[l]++`、`d[r+1]--`；最后从 1 累加一遍，`cur` 正好就是这一段被盖住的层数——也就是差分数组的前缀和。\n\nm 次操作只花 2m 次加法，剩下的全交给最后那一趟扫描。\n\n### 二、翻成人话\n\n- **前缀和**：`s[i] = a[1] + … + a[i]`，预处理 O(n)，此后区间和 O(1)。\n- **差分**：`d[i] = a[i] - a[i-1]`，区间加 O(1)，最后统一还原 O(n)。\n- **互逆**：对差分数组求前缀和得到原数组；对前缀和数组求差分也得到原数组。\n- **覆盖计数**：`d[l]++`、`d[r+1]--`，前缀和一遍就是每个位置被几个区间盖住。\n- 两者都只适合\"先全部改完，最后统一结算\"；中途要查询得换树状数组。\n\n### 三、最小例题：每段跑道被铺了几层\n\n> **输入**：n、m，接着 m 行 `l r`，表示第 l 到第 r 段各铺一层。\n> **输出**：每段被铺的层数。\n\n1. 每来一次施工，只在 `d[l]` 加一、`d[r+1]` 减一，两笔完事。\n2. 最后从 1 到 n 累加 `d`，`cur` 就是当前段的层数。\n3. 数组多开两格，`r+1` 才不会越界。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint d[100005];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    while (m--) {\n        int l, r;\n        cin >> l >> r;\n        d[l]++;              // 从 l 起多一层\n        d[r + 1]--;          // 到 r+1 收回去\n    }\n    int cur = 0;\n    for (int i = 1; i <= n; i++) {\n        cur += d[i];         // 前缀和 = 当前层数\n        cout << cur << (i == n ? '\\n' : ' ');\n    }\n}\n```\n\n走一遍 n = 5，两次施工 `[1,3]`、`[2,5]`：d 变成 1、1、−1、0、−1、−1；累加得 1、2、2、1、1——中间两段被盖两次。\n\n### 四、三个翻车现场\n\n**翻车一：`d` 只开到 n。** 最后一次 `r = n` 时写 `d[n+1]`，越界改坏别的变量，输出一个说不通的数。\n\n**翻车二：区间写左闭右开却仍 `d[r+1]--`。** 末尾多收了一次，最后一段莫名比实际少一层。\n\n**翻车三：边铺边问某段层数。** 差分只能攒到最后一次算，中途查询必须另建结构（树状数组 / 线段树）。\n\n### 五、速查卡\n\n- 前缀和：`s[i] = s[i-1] + a[i]`；区间和 = `s[r] - s[l-1]`\n- 差分：`d[i] = a[i] - a[i-1]`；区间加 = `d[l] += v, d[r+1] -= v`\n- 互逆：`prefix(diff(a)) = a`，`diff(prefix(a)) = a`\n- 覆盖计数：起点 +1、终点后一格 −1，前缀和即层数\n- `d` 开到 n+2；累加值可能很大时用 `long long`\n- 差分管\"多次修改、一次查询\"；边改边查用树状数组\n- 二维版本是四角容斥，原理同源",
+      "conceptMd": "**前缀和与差分互逆**：前者把差分还原成原数组，后者把前缀和还原成原数组。\n\n- 前缀和 `s[i] = s[i-1] + a[i]`，区间和 = `s[r] - s[l-1]`，查询 O(1)\n- 差分 `d[i] = a[i] - a[i-1]`，区间加 ⇔ `d[l] += v`、`d[r+1] -= v`\n- 恒等式：`prefix(diff(a)) = a`，`diff(prefix(a)) = a`\n- 计数：区间覆盖次数 = 每次 `d[l]++`、`d[r+1]--` 后的前缀和\n- 共同限制：只能先改完再统一查询\n- 边界：`d` 开到 n+2，累加结果可能超 int",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nconst int N = 7;\nint a[N + 1] = {0, 3, 1, 4, 1, 5, 9, 2};   // 下标 1..7\n\nint main() {\n    int d[N + 2] = {0}, s[N + 1] = {0};\n\n    // 1) 由原数组造差分\n    for (int i = 1; i <= N; i++) d[i] = a[i] - a[i - 1];\n\n    // 2) 差分的前缀和还原原数组\n    int cur = 0;\n    cout << \"前缀和(差分)还原：\";\n    for (int i = 1; i <= N; i++) { cur += d[i]; cout << cur << \" \"; }\n    cout << endl;\n\n    // 3) 反过来：前缀和数组的差分也回到原数组\n    for (int i = 1; i <= N; i++) s[i] = s[i - 1] + a[i];\n    cout << \"差分(前缀和)：\";\n    for (int i = 1; i <= N; i++) cout << s[i] - s[i - 1] << \" \";\n    cout << endl;\n\n    // 4) 覆盖计数：三段地毯，看每段几层\n    int cover[N + 2] = {0};\n    int seg[3][2] = {{1, 4}, {3, 6}, {5, 7}};\n    for (int k = 0; k < 3; k++) {\n        cover[seg[k][0]]++;\n        cover[seg[k][1] + 1]--;\n    }\n    int now = 0;\n    cout << \"覆盖层数：\";\n    for (int i = 1; i <= N; i++) { now += cover[i]; cout << now << \" \"; }\n    cout << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "差分数组只开到 n，`r` 等于 n 时写 `d[n+1]` 越界，悄悄改坏相邻变量",
+        "区间边界与实际减点错开一格（左闭右开却写 `d[r+1]--`），末尾多减一次",
+        "以为差分能边改边查，中途想读某段的值，拿到的只是还没累加的原始差分"
+      ],
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": [
+        "drill-diff-dedup",
+        "drill-diff-palindrome",
+        "drill-diff-rangeadd",
+        "drill-diff-twosum"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜每段跑道被铺了几层**\n\n有 n 段跑道，编号 1 到 n。施工队来了 m 次，每次把第 l 段到第 r 段各铺一层。问最后每一段被铺了几层。\n\n**输入**：第一行两个整数 n、m（1 ≤ n, m ≤ 10⁵）。接下来 m 行，每行两个整数 l、r（1 ≤ l ≤ r ≤ n）。\n**输出**：一行 n 个整数，第 i 个数表示第 i 段被铺的层数，数与数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n5 2\n1 3\n2 5\n```\n\n**样例输出**\n```text\n1 2 2 1 1\n```\n\n**问**：写出这个程序，要求用差分数组来做。",
+          "a": "这就是把区间加 v 里的 v 取成 1：每来一次施工，只在 `d[l]` 加一、`d[r+1]` 减一，两笔完事。最后从 1 到 n 累加一遍，`cur` 正好是当前段的层数——它既是差分数组的前缀和，也是「有几个区间盖住了我」。m 次施工只花 2m 次加法，剩下的交给最后那趟 O(n) 扫描。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint d[100005];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    while (m--) {\n        int l, r;\n        cin >> l >> r;\n        d[l]++;              // 从 l 起多一层\n        d[r + 1]--;          // 到 r+1 收回去\n    }\n    int cur = 0;\n    for (int i = 1; i <= n; i++) {\n        cur += d[i];         // 前缀和 = 当前层数\n        cout << cur << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n输入 `5 2`、`1 3`、`2 5`，输出：\n\n```\n1 2 2 1 1\n```\n\n坑：`d` 只开到 n，`r = n` 时写 `d[n+1]` 就越界，常常不报错，只是悄悄改坏隔壁变量。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜单段、尾段、完全不重叠**\n\n下面程序用差分数组统计每段跑道被铺了几层。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint d[100005];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    while (m--) {\n        int l, r;\n        cin >> l >> r;\n        d[l]++;\n        d[r + 1]--;\n    }\n    int cur = 0;\n    for (int i = 1; i <= n; i++) {\n        cur += d[i];\n        cout << cur << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m，接下来 m 行「l r」。这道题喂的边界数据是：\n```text\n4 3\n4 4\n1 1\n2 2\n```\n三笔分别是单段、落在开头、互不重叠。\n**输出**：一行 n 个整数，是每一段被铺的层数，数与数之间一个空格，行末没有多余空格。\n\n**问**：在这组数据下程序会输出什么？为什么 r 等于 n 时数组必须开到 n + 2？",
+          "a": "三种情况都不用特判，全靠同一套公式：`l = r` 时 `d[l]++` 和 `d[l+1]--` 紧挨着，前缀和只抬一格；`r = n` 时要写 `d[n+1]`，所以数组必须开到 n+2；几段互不重叠时，前缀和在每段的右边界后立刻落回 0。最后输出只有前 n 个数，`d[n+1]` 那笔账不参与输出。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint d[100005];               // 下标最大会用到 n+1\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    while (m--) {\n        int l, r;\n        cin >> l >> r;\n        d[l]++;\n        d[r + 1]--;          // r = n 时写 d[n+1]\n    }\n    int cur = 0;\n    for (int i = 1; i <= n; i++) {\n        cur += d[i];\n        cout << cur << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n输入 `4 3`、`4 4`、`1 1`、`2 2`，输出：\n\n```\n1 1 0 1\n```\n\n坑：数组按 `int d[n];` 在函数里开，`n = 10⁵` 时会直接把栈撑爆；这种大数组一律放全局。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜末尾多收了一格**\n\n下面程序想用差分数组统计每段跑道被铺了几层，但「收回去」的那一笔写错了位置。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint d[100005];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    while (m--) {\n        int l, r;\n        cin >> l >> r;\n        d[l]++;\n        d[r]--;             // 这一行\n    }\n    int cur = 0;\n    for (int i = 1; i <= n; i++) {\n        cur += d[i];\n        cout << cur << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m，接下来 m 行「l r」。这道题喂的数据是：\n```text\n5 1\n2 4\n```\n**输出**：一行 n 个整数，是每一段被铺的层数，数与数之间一个空格，行末没有多余空格。\n\n**问**：程序会输出什么？它本来应该输出什么？指出错的那一行，说明错在哪并改正。",
+          "a": "区间是左闭右闭的 `[l, r]`，「这一笔作废」必须落在 `r` 后面一格，也就是 `d[r+1]`。写成 `d[r]--`，等于在 r 那一格就提前收回去：累加到 `d[4]` 时先加到 1、又被减回 0，所以输出 `0 1 1 0 0`——最后一段白白丢了。改成 `d[r + 1]--` 就对了，同时数组也要多开两格。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint d[100005];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    while (m--) {\n        int l, r;\n        cin >> l >> r;\n        d[l]++;\n        d[r + 1]--;        // 到 r 的后一格才收\n    }\n    int cur = 0;\n    for (int i = 1; i <= n; i++) {\n        cur += d[i];\n        cout << cur << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n改好之后，同样的输入输出：\n\n```\n0 1 1 1 0\n```\n\n坑：题目说「第 l 到第 r 段」是包含 r 的，减点就要写 r+1；把区间当成左闭右开，减点才写 r。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜最挤的那一段在哪**\n\n有 n 段跑道、m 次施工，每次把第 l 段到第 r 段各铺一层。输出铺得最厚的那一段的层数和它的位置。\n\n**输入**：第一行两个整数 n、m（1 ≤ n, m ≤ 10⁵）。接下来 m 行，每行两个整数 l、r（1 ≤ l ≤ r ≤ n）。\n**输出**：一行两个整数「最大层数 第一个位置」，中间一个空格；有多段并列最大时输出最靠前的那一段；一段都没铺时输出 `0 1`。\n\n**样例输入**\n```text\n5 3\n1 3\n2 4\n3 5\n```\n\n**样例输出**\n```text\n3 3\n```\n\n**问**：写出这个程序。",
+          "a": "层数还是靠前缀和一趟算出来，只是这次不只打印，而是一边走一边比：`cur > best` 才更新，这样并列时自然保住最靠前的下标。要特别注意「一段都没铺」的情况：这时所有位置都是 0 层，最大值就是 0、位置是 1。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint d[100005];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    while (m--) {\n        int l, r;\n        cin >> l >> r;\n        d[l]++;\n        d[r + 1]--;\n    }\n\n    int cur = 0, best = 0, pos = 1;\n    for (int i = 1; i <= n; i++) {\n        cur += d[i];\n        if (cur > best) {          // 严格大于，并列保最靠前\n            best = cur;\n            pos = i;\n        }\n    }\n    cout << best << \" \" << pos << endl;\n    return 0;\n}\n```\n\n输入 `5 3`、`1 3`、`2 4`、`3 5`，输出：\n\n```\n3 3\n```\n\n坑：`best` 从 0 起、`pos` 从 1 起是对的，但如果把更新条件写成 `cur >= best`，并列时会一直往右跑，最后输出的位置是最后一个。"
+        }
+      ],
+      "notes": [
+        "`d[l]++`、`d[r+1]--`，最后做一趟前缀和就是每段的层数。",
+        "层数 = 覆盖它的区间个数，这正是差分前缀和的含义。",
+        "`d` 开到 n+2，`r = n` 时要写 `d[n+1]`。",
+        "输出只到前 n 格，`d[n+1]` 那笔账不参与打印。",
+        "l = r 时两笔挨着，前缀和抬一格就落回去。",
+        "几段不重叠时，每段右边界后立刻落回 0。",
+        "左闭右闭区间用 `r+1` 减小，左闭右开区间才用 `r` 减。",
+        "最大层数用 `cur > best` 更新，并列保最靠前的位置。",
+        "`best` 初始化为 0，一段都没铺时输出 `0 1`。",
+        "区间数和 n 都是 10⁵，`d` 用全局数组，别开在函数里。",
+        "前缀和与差分互逆：`prefix(diff(a)) = a`。",
+        "这题只做一次查询，别上树状数组，那是边改边查才需要。",
+        "施工次数 m 可能为 0，此时整行都是 0。",
+        "读入用 `cin` 就够，10⁵ 不大，不放心就关同步。",
+        "层数最大可能是 m，用 int 装得下，超过 10⁹ 才换 long long。",
+        "交之前拿 `1 3`、`2 5` 走一遍（n = 5）：应是 `1 2 2 1 1`。"
+      ]
+    },
+    {
+      "slug": "diff-2d",
+      "orderIndex": 7,
+      "title": "二维差分：一整块矩形，四角各记一笔",
+      "kind": "concept",
+      "hook": "一整块矩形铺同一层漆，不必逐格刷——四个角各落一笔，最后扫两遍。",
+      "storyMd": "> **外号：只画四个角的粉刷匠 · 性格：从不走进房间，只在门框上做记号**\n\n### 一、逐格加的那一下午\n\n学校要给 n×m 的操场铺塑胶，一共 k 次施工，每次指定一个矩形区域，整块铺一层，问最后每格几层。\n\n阿零第一版老老实实三重循环：每次施工把矩形里每一格加一。k = 10⁵、格子 10⁶ 时，程序跑了整个下午没出结果。\n\n老师让他把一维差分的想法搬过来。一维只要在起点加、终点后一格减；二维是一整块矩形，那就四个角：左上角加，右上角右边一格减，左下角下面一格减，右下角再补加回来。\n\n阿零问：右下为什么是加？老师画了个框：\"那一块被减了两次，多减的得还回去，这叫容斥——不重不漏地算一遍。\"\n\n全部记完账，做一次二维前缀和，每格就还原成层数。k 次施工只花 4k 次加法，剩下的交给最后那趟 n×m 的扫描。\n\n### 二、翻成人话\n\n- **一次矩形加 = 四个单点修改**，O(1)，矩形内部一格都不碰。\n- **四角符号**：`+v、−v、−v、+v`，顺序是左上、右上外、左下外、右下外。\n- **还原是二维前缀和**：`d[i][j] += d[i-1][j] + d[i][j-1] - d[i-1][j-1]`。\n- **边界各多开一行一列**：`x2+1`、`y2+1` 可能等于 n+1、m+1。\n- 总复杂度 O(nm + k)，暴力是 O(nmk)。\n\n### 三、最小例题：矩形加盖\n\n> **输入**：n、m、k，接着 k 行 `x1 y1 x2 y2 v`，表示该矩形每格加 v。\n> **输出**：最终的 n×m 矩阵。\n\n1. 每次施工只在四个角改：左上 `+v`，右外、下外各 `−v`，右下外 `+v`。\n2. 最后按行、按列做二维前缀和。\n3. 数组开到 `(n+2) × (m+2)`，边界那几笔才有地方落。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint d[1005][1005];\nint main() {\n    int n, m, k; cin >> n >> m >> k;\n    while (k--) {\n        int x1, y1, x2, y2, v; cin >> x1 >> y1 >> x2 >> y2 >> v;\n        d[x1][y1] += v;\n        d[x1][y2 + 1] -= v;\n        d[x2 + 1][y1] -= v;\n        d[x2 + 1][y2 + 1] += v;        // 被减两次，补回来\n    }\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            d[i][j] += d[i - 1][j] + d[i][j - 1] - d[i - 1][j - 1];\n            cout << d[i][j] << (j == m ? '\\n' : ' ');\n        }\n    }\n}\n```\n\n走一遍 n = m = 2，一次 `(1,1)-(2,2) 加 1`：四笔记在 (1,1)+1、(1,3)−1、(3,1)−1、(3,3)+1；前缀和后 2×2 全是 1，第三行第三列仍是 0。\n\n### 四、三个翻车现场\n\n**翻车一：右下角也写成 `-= v`。** 那块被减了两次却没补，结果矩形右下角整片变成负数。\n\n**翻车二：数组开成 `d[n][m]`。** `x2 + 1 = n + 1` 时越界，悄悄写坏邻近内存，输出时对时错。\n\n**翻车三：还原时只按行做了一维前缀和。** 列方向没累加，输出呈现\"每行对、上下重复\"的假象。\n\n### 五、速查卡\n\n- 四角：`(x1,y1)+v`、`(x1,y2+1)−v`、`(x2+1,y1)−v`、`(x2+1,y2+1)+v`\n- 还原：二维前缀和，逐格套容斥公式\n- 数组开到 `(n+2) × (m+2)`\n- 一维两个点，二维四个角，维度升高就是容斥项变多\n- 总复杂度 O(nm + k)\n- 多次修改一次查询用它；边改边查用二维树状数组\n- 把 v 取 1，就是\"每格被几个矩形覆盖\"",
+      "conceptMd": "**二维差分**：用四个角的单点修改表示一次矩形整体加，最后用二维前缀和还原矩阵。\n\n- 矩形 `[x1..x2] × [y1..y2]` 加 v：左上 `+v`，右上外、左下外各 `-v`，右下外 `+v`\n- 四个符号来自二维容斥：右下角被上、左各减一次，必须补加回来\n- 还原：`d[i][j] += d[i-1][j] + d[i][j-1] - d[i-1][j-1]`\n- 复杂度：每次修改 O(1)，总时间 O(nm + k)，空间 O(nm)\n- 数组开到 `(n+2) × (m+2)`，因 `x2+1`、`y2+1` 可能越出矩阵\n- 一维差分是它的退化情形，同样只能先改后查",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint d[12][12];\n\nvoid addRect(int x1, int y1, int x2, int y2, int v) {\n    d[x1][y1] += v;\n    d[x1][y2 + 1] -= v;\n    d[x2 + 1][y1] -= v;\n    d[x2 + 1][y2 + 1] += v;      // 容斥：被减两次，补回来\n}\n\nint main() {\n    int n = 4, m = 5;\n    addRect(1, 1, 2, 3, 1);\n    addRect(2, 2, 4, 4, 2);\n    addRect(3, 1, 4, 5, 1);\n\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            d[i][j] += d[i - 1][j] + d[i][j - 1] - d[i - 1][j - 1];\n            cout << d[i][j] << (j == m ? '\\n' : ' ');\n        }\n    }\n    return 0;\n}",
+      "pitfalls": [
+        "右下角的符号也写成 `-= v`，该补的一笔没补，矩形右下区域整片变负",
+        "数组只开 n×m，`x2+1` 或 `y2+1` 越界，悄悄写坏邻近内存",
+        "还原时只按行做一维前缀和，漏掉列方向累加，结果上下重复"
+      ],
+      "estimatedMinutes": 7,
+      "relatedLevelSlugs": [
+        "drill-diff-dedup",
+        "drill-diff-palindrome",
+        "drill-diff-rangeadd",
+        "drill-diff-twosum"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜一整块矩形铺一层**\n\n有一个 n 行 m 列的矩阵，一开始全是 0。接下来做 k 次操作，每次把左上角 (x1, y1) 到右下角 (x2, y2) 这块矩形里的每一格都加上 v。输出最终的矩阵。\n\n**输入**：第一行三个整数 n、m、k（1 ≤ n, m ≤ 1000，1 ≤ k ≤ 10⁵）。接下来 k 行，每行五个整数 x1、y1、x2、y2、v（1 ≤ x1 ≤ x2 ≤ n，1 ≤ y1 ≤ y2 ≤ m）。\n**输出**：n 行，每行 m 个整数，同一行数与数之间一个空格，行末没有多余空格。\n\n**样例输入**\n```text\n2 3 2\n1 1 2 2 1\n2 2 2 3 10\n```\n\n**样例输出**\n```text\n1 1 0\n1 11 10\n```\n\n**问**：写出这个程序，要求用二维差分（四个角各记一笔）来做。",
+          "a": "一次矩形整体加 = 四个单点：左上角 `+v`，右上角右边一格 `−v`，左下角下面一格 `−v`，右下角再补 `+v`。补这一笔是因为那一块被上、左各减了一次，多减的得还回去——这就是容斥。全部记完账，做一次二维前缀和，每格就还原成最终值。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint d[1005][1005];\n\nint main() {\n    int n, m, k;\n    cin >> n >> m >> k;\n    while (k--) {\n        int x1, y1, x2, y2, v;\n        cin >> x1 >> y1 >> x2 >> y2 >> v;\n        d[x1][y1] += v;\n        d[x1][y2 + 1] -= v;\n        d[x2 + 1][y1] -= v;\n        d[x2 + 1][y2 + 1] += v;      // 被减两次，补回来\n    }\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            d[i][j] += d[i - 1][j] + d[i][j - 1] - d[i - 1][j - 1];\n            cout << d[i][j] << (j == m ? '\\n' : ' ');\n        }\n    }\n    return 0;\n}\n```\n\n输入 `2 3 2`，两次 `1 1 2 2 1` 和 `2 2 2 3 10`，输出：\n\n```\n1 1 0\n1 11 10\n```\n\n坑：右下角也写成 `-= v`，那片区域被减了两次却没补，结果会出现一片负数。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜单格、整块、负数**\n\n下面程序用二维差分处理 k 次矩形加，输出最终的矩阵。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint d[1005][1005];\n\nint main() {\n    int n, m, k;\n    cin >> n >> m >> k;\n    while (k--) {\n        int x1, y1, x2, y2, v;\n        cin >> x1 >> y1 >> x2 >> y2 >> v;\n        d[x1][y1] += v;\n        d[x1][y2 + 1] -= v;\n        d[x2 + 1][y1] -= v;\n        d[x2 + 1][y2 + 1] += v;\n    }\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            d[i][j] += d[i - 1][j] + d[i][j - 1] - d[i - 1][j - 1];\n            cout << d[i][j] << (j == m ? '\\n' : ' ');\n        }\n    }\n    return 0;\n}\n```\n\n**输入**：第一行三个整数 n、m、k，接下来 k 行「x1 y1 x2 y2 v」。这道题喂的边界数据是：\n```text\n2 2 3\n1 1 1 1 5\n1 1 2 2 -1\n2 2 2 2 7\n```\n第一笔是单格，第二笔是整块矩阵，第三笔是单格加负数。\n**输出**：n 行，每行 m 个整数，同一行数与数之间一个空格，行末没有多余空格。\n\n**问**：在这组数据下程序会输出什么？为什么数组必须开到 (n + 2) × (m + 2)？",
+          "a": "单格的四个角分别是 `(x,y)`、`(x,y+1)`、`(x+1,y)`、`(x+1,y+1)`，紧挨着围出 1×1，前缀和只抬一格。整块矩形会写到第 `n+1` 行、第 `m+1` 列，所以数组必须开到 `(n+2) × (m+2)`；还原时只扫到 n、m，多出来的那两行两列不参与输出。v 为负不用特判。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint d[1005][1005];              // 多开一行一列，边界那几笔才有地方落\n\nint main() {\n    int n, m, k;\n    cin >> n >> m >> k;\n    while (k--) {\n        int x1, y1, x2, y2, v;\n        cin >> x1 >> y1 >> x2 >> y2 >> v;\n        d[x1][y1] += v;\n        d[x1][y2 + 1] -= v;\n        d[x2 + 1][y1] -= v;\n        d[x2 + 1][y2 + 1] += v;\n    }\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            d[i][j] += d[i - 1][j] + d[i][j - 1] - d[i - 1][j - 1];\n            cout << d[i][j] << (j == m ? '\\n' : ' ');\n        }\n    }\n    return 0;\n}\n```\n\n输入 `2 2 3`，三次 `1 1 1 1 5`、`1 1 2 2 -1`、`2 2 2 2 7`，输出：\n\n```\n4 -1\n-1 6\n```\n\n坑：数组按 `d[n+2][m+2]` 在函数里开，n、m 到 1000 就是 10⁶ 个 int，直接爆栈；放全局。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜右下角变成了负数**\n\n下面程序想用二维差分处理矩形加，但四个角里有一笔的符号写反了。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint d[1005][1005];\n\nint main() {\n    int n, m, k;\n    cin >> n >> m >> k;\n    while (k--) {\n        int x1, y1, x2, y2, v;\n        cin >> x1 >> y1 >> x2 >> y2 >> v;\n        d[x1][y1] += v;\n        d[x1][y2 + 1] -= v;\n        d[x2 + 1][y1] -= v;\n        d[x2 + 1][y2 + 1] -= v;        // 这一行\n    }\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            d[i][j] += d[i - 1][j] + d[i][j - 1] - d[i - 1][j - 1];\n            cout << d[i][j] << (j == m ? '\\n' : ' ');\n        }\n    }\n    return 0;\n}\n```\n\n**输入**：第一行三个整数 n、m、k，接下来 k 行「x1 y1 x2 y2 v」。这道题喂的数据是：\n```text\n2 2 1\n1 1 1 1 1\n```\n**输出**：n 行，每行 m 个整数，同一行数与数之间一个空格，行末没有多余空格。\n\n**问**：程序会输出什么？它本来应该输出什么？指出错的那一行，说明错在哪并改正。",
+          "a": "第四笔应该是 `+= v`。这一块在「按行减」和「按列减」时各被减了一次，容斥要求把多减的那一次补回来；写成 `-= v` 等于又减一次，右下角就变成 −2，输出 `1 0 / 0 -2`。这个错误很隐蔽：矩形小、数据小的时候，错的那一块常常在整块矩形的角上，也就是「看起来最应该是 0 的地方」。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint d[1005][1005];\n\nint main() {\n    int n, m, k;\n    cin >> n >> m >> k;\n    while (k--) {\n        int x1, y1, x2, y2, v;\n        cin >> x1 >> y1 >> x2 >> y2 >> v;\n        d[x1][y1] += v;              // 左上\n        d[x1][y2 + 1] -= v;          // 右上外\n        d[x2 + 1][y1] -= v;          // 左下外\n        d[x2 + 1][y2 + 1] += v;      // 右下外：补回来\n    }\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            d[i][j] += d[i - 1][j] + d[i][j - 1] - d[i - 1][j - 1];\n            cout << d[i][j] << (j == m ? '\\n' : ' ');\n        }\n    }\n    return 0;\n}\n```\n\n改好之后，同样的输入输出：\n\n```\n1 0\n0 0\n```\n\n坑：四角的符号顺序记成「加、减、减、加」再写，别凭手感；符号错了结果只会偏在矩形外面那一片。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜哪一格被盖得最多**\n\n有一个 n 行 m 列的矩阵，一开始全是 0。接下来有 k 次操作，每次把左上角 (x1, y1) 到右下角 (x2, y2) 这块矩形里的每一格都加 1。输出被盖得最多的那一格的覆盖数和它的位置。\n\n**输入**：第一行三个整数 n、m、k（1 ≤ n, m ≤ 1000，1 ≤ k ≤ 10⁵）。接下来 k 行，每行四个整数 x1、y1、x2、y2（1 ≤ x1 ≤ x2 ≤ n，1 ≤ y1 ≤ y2 ≤ m）。\n**输出**：一行三个整数「最大覆盖数 行 列」，中间各一个空格；并列时取行号小的，行号也相同取列号小的。\n\n**样例输入**\n```text\n3 3 3\n1 1 2 2\n2 2 3 3\n1 1 1 3\n```\n\n**样例输出**\n```text\n2 1 1\n```\n\n**问**：写出这个程序，要求用二维差分来做。",
+          "a": "每次的 v 取 1，四角就变成 `+1、−1、−1、+1`，二维前缀和算出来的就是「这一格被几个矩形盖住」——和计数排序里用桶数个数是一个道理。求最值时按「先比数值、再比行、再比列」的顺序更新，扫描顺序本身是从左到右、从上到下，所以用严格大于就能保住最小的行列。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint d[1005][1005];\n\nint main() {\n    int n, m, k;\n    cin >> n >> m >> k;\n    while (k--) {\n        int x1, y1, x2, y2;\n        cin >> x1 >> y1 >> x2 >> y2;\n        d[x1][y1] += 1;\n        d[x1][y2 + 1] -= 1;\n        d[x2 + 1][y1] -= 1;\n        d[x2 + 1][y2 + 1] += 1;\n    }\n\n    int best = -1, bi = 1, bj = 1;\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= m; j++) {\n            d[i][j] += d[i - 1][j] + d[i][j - 1] - d[i - 1][j - 1];\n            if (d[i][j] > best) {          // 严格大于，并列保最小行列\n                best = d[i][j];\n                bi = i;\n                bj = j;\n            }\n        }\n    }\n    cout << best << \" \" << bi << \" \" << bj << endl;\n    return 0;\n}\n```\n\n输入 `3 3 3`，三次 `1 1 2 2`、`2 2 3 3`、`1 1 1 3`，输出：\n\n```\n2 1 1\n```\n\n坑：`best` 初始化成 0 时，若所有格子都是 0 层也会输出 `0 1 1` 看着正常；但如果拿 `>=` 更新，并列会一路往右往跑，位置就不是最靠前的了。"
+        }
+      ],
+      "notes": [
+        "矩形 `[x1..x2] × [y1..y2]` 加 v：四角 `+v`、`−v`、`−v`、`+v`。",
+        "四角顺序：左上、右上外、左下外、右下外，最后一个是加。",
+        "右下角是加，因为那一块被上、左各减了一次，得补回来。",
+        "还原用二维前缀和：`d[i][j] += d[i-1][j] + d[i][j-1] - d[i-1][j-1]`。",
+        "数组开到 `(n+2) × (m+2)`，因为 `x2+1`、`y2+1` 会到 n+1、m+1。",
+        "三维以下都是容斥，维度升高项数翻倍，别硬背公式。",
+        "每次修改 O(1)，总时间 O(nm + k)，暴力是 O(nmk)。",
+        "v 取 1 时，前缀和就是「这格被几个矩形盖住」。",
+        "单格矩形的四个角紧挨着，前缀和只抬一格。",
+        "整块矩形的四角落在第 n+1 行、第 m+1 列，输出时不参与。",
+        "求最大覆盖位置用 `>` 更新，扫描顺序保证并列时取最小行列。",
+        "1000×1000 的 `int` 数组放全局，函数里开必爆栈。",
+        "像 4×10⁶ 个 int 就 16MB，再大要换 short 或滚动。",
+        "v 为负不用特判，减就是加负数。",
+        "只改不查用它；边改边查要二维树状数组。",
+        "交之前拿 `2×2` 加一次 `(1,1)-(1,1) +1` 走一遍：应是 `1 0 / 0 0`。"
+      ]
+    }
+  ]
+}

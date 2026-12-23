@@ -1,0 +1,74 @@
+{
+  "slug": "drill-ds-josephus",
+  "title": "队列：报数，数到 k 的出列",
+  "section": "知识配套",
+  "topic": "队列",
+  "difficulty": 2,
+  "statementMd": "队列模拟转圈：没数到 k 的人从队头出来、再排到队尾，队伍像传送带一样转，一个下标都不用算。\n\n### 题目\nn 个人围成一圈，编号 1 到 n，从 1 号开始报数。数到 k 的人出列，下一个人重新从 1 数起。\n请输出出列顺序，以及最后剩下的那个人。\n\n### 示例\n```\n输入：\n6 3\n输出：\n3 6 4 2 5\n1\n```\n\n**知识点：队列** —— 从队头取一个，不是 k 就塞回队尾；先进先出，转圈的过程就是队列在循环。",
+  "inputFormatMd": "一行两个整数 n 和 k（2 ≤ n ≤ 200，1 ≤ k ≤ 100）。",
+  "outputFormatMd": "第一行：出列顺序（空格分隔，共 n-1 个数）。第二行：最后剩下的那个人的编号。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 用 queue<int> 存人，取队头、数不到就 push 回队尾\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "6 3\n",
+      "expectedStdout": "3 6 4 2 5\n1\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 2\n",
+      "expectedStdout": "2 4 1 5\n3\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2 3\n",
+      "expectedStdout": "1\n2\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10 3\n",
+      "expectedStdout": "3 6 9 2 7 1 8 5 10\n4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "7 7\n",
+      "expectedStdout": "7 1 3 6 2 4\n5\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 2\n",
+      "expectedStdout": "2 1\n3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "8 4\n",
+      "expectedStdout": "4 8 5 2 1 3 7\n6\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "9 5\n",
+      "expectedStdout": "5 1 7 4 3 6 9 2\n8\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "20 3\n",
+      "expectedStdout": "3 6 9 12 15 18 1 5 10 14 19 4 11 17 7 16 8 2 13\n20\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "200 7\n",
+      "expectedStdout": "7 14 21 28 35 42 49 56 63 70 77 84 91 98 105 112 119 126 133 140 147 154 161 168 175 182 189 196 3 11 19 27 36 44 52 60 68 76 85 93 101 109 117 125 134 142 150 158 166 174 183 191 199 8 17 26 37 46 55 65 74 83 94 103 113 122 131 141 151 160 170 179 188 198 9 20 31 41 53 64 75 87 97 108 120 130 143 153 164 176 186 197 10 23 34 48 61 73 88 100 114 127 138 152 165 178 192 4 18 33 50 66 80 95 110 124 139 156 171 185 1 16 38 54 71 89 106 123 144 159 177 194 13 32 57 78 96 116 136 157 180 200 24 45 69 92 118 145 167 190 15 43 72 102 129 155 184 12 47 81 111 146 173 6 51 86 128 163 2 40 90 135 181 29 79 132 187 39 104 162 25 99 169 58 121 5 107 195 115 30 149 82 62 59 67 148 22 137 172\n193\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n\n    queue<int> q;\n    for (int i = 1; i <= n; i++) q.push(i);      // 全员从队尾入队\n\n    int cnt = 0;\n    bool first = true;\n    while ((int)q.size() > 1) {\n        int x = q.front();\n        q.pop();                                 // 队头出队\n        if (++cnt == k) {                        // 数到 k，这个人出列\n            if (!first) cout << ' ';\n            cout << x;\n            first = false;\n            cnt = 0;\n        } else {\n            q.push(x);                           // 没数到，回到队尾继续排\n        }\n    }\n\n    cout << '\\n' << q.front() << '\\n';          // 队里唯一的那个人\n    return 0;\n}\n"
+}

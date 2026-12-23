@@ -1,0 +1,133 @@
+{
+  "slug": "g6-bfs-grid-7",
+  "orderIndex": 95,
+  "unlockAfterSlug": "g6-bfs-grid-6",
+  "title": "六级综合算法专题：KMP 模式匹配定位",
+  "section": "GESP 6",
+  "topic": "六级综合算法专题",
+  "difficulty": 4,
+  "grade": 6,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定文本串 `T` 和模式串 `P`（均仅含小写英文字母）。请使用 **KMP 算法**统计模式串 `P` 在 `T` 中**所有出现位置的总数**（允许重叠出现），并输出**第一次出现的 1-based 起始位置**。\n\n如果 `P` 在 `T` 中从未出现，输出 `0 -1`。\n\n## 输入格式\n\n第一行文本串 `T`。\n\n第二行模式串 `P`。\n\n## 输出格式\n\n输出一行两个整数：出现总次数与首次出现位置（1-based）；未出现输出 `0 -1`。\n\n## 数据范围\n\n`1 ≤ |T|, |P| ≤ 5000`。\n\n## 样例说明\n\n样例 1：`aba` 在 `ababa` 中重叠出现 2 次，起点分别为 1 和 3，首次位置为 1。\n\n样例 2：`xyz` 未在 `abcdef` 中出现，输出 `0 -1`。\n\n样例 3：单字符模式串在 `aaaaa` 中共出现 5 次，首次位置为 1。\n",
+  "inputFormatMd": "第一行文本串 `T`。\n\n第二行模式串 `P`。",
+  "outputFormatMd": "输出一行两个整数：出现总次数与首次出现位置（1-based）；未出现输出 `0 -1`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    string T, P;\n    if (!(cin >> T >> P)) return 0;\n    int n = (int)T.size(), m = (int)P.size();\n    vector<int> pi(m, 0);\n    for (int i = 1; i < m; ++i) {\n        int j = pi[i - 1];\n        while (j > 0 && P[i] != P[j]) j = pi[j - 1];\n        if (P[i] == P[j]) ++j;\n        pi[i] = j;\n    }\n    int cnt = 0, firstPos = -1;\n    int j = 0;\n    for (int i = 0; i < n; ++i) {\n        while (j > 0 && T[i] != P[j]) j = pi[j - 1];\n        if (T[i] == P[j]) ++j;\n        if (j == m) {\n            ++cnt;\n            if (firstPos == -1) firstPos = i - m + 2;\n            j = pi[j - 1];\n        }\n    }\n    cout << cnt << \" \" << firstPos << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先预处理模式串 `P` 的前缀函数 `pi[i]`，表示 `P[0..i]` 最长相等真前后缀的长度。"
+    },
+    {
+      "level": 2,
+      "contentMd": "匹配过程中每当 `j == m`（完整匹配），记录次数与首次 1-based 位置 `i - m + 2`，并令 `j = pi[j - 1]` 以支持重叠匹配。"
+    },
+    {
+      "level": 3,
+      "contentMd": "若模式串长度大于文本串或循环结束 `cnt == 0`，自然输出 `0 -1`。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：允许重叠匹配",
+      "visibility": "sample",
+      "stdin": "ababa\naba\n",
+      "expectedStdout": "2 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：未找到模式串",
+      "visibility": "sample",
+      "stdin": "abcdef\nxyz\n",
+      "expectedStdout": "0 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：全同字符计数",
+      "visibility": "sample",
+      "stdin": "aaaaa\na\n",
+      "expectedStdout": "5 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：模式串比文本长",
+      "visibility": "hidden",
+      "stdin": "abc\nabcd\n",
+      "expectedStdout": "0 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：全同长重叠",
+      "visibility": "hidden",
+      "stdin": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\naaaaaaaaaaaaaaaaaaaa\n",
+      "expectedStdout": "81 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：失配于最后一个字符",
+      "visibility": "hidden",
+      "stdin": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab\naaaaaaaaaaaaaaab\n",
+      "expectedStdout": "1 36\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：周期串重叠匹配",
+      "visibility": "hidden",
+      "stdin": "abababababab\nabab\n",
+      "expectedStdout": "5 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：随机小串植入",
+      "visibility": "hidden",
+      "stdin": "aaaaaaabbbabbaabbabbaaaabbaaaaababbaababaaaaababbaaaabbababb\nabbaa\n",
+      "expectedStdout": "5 11\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机中串无命中",
+      "visibility": "hidden",
+      "stdin": "afcaeebfcbdccffbfdedbfbddcaaafddefefabaadffcbfabbadbfebaebfeccabafdaefabaabcbecbaedebaedbcdebdfbddfdadecebafacbdbdabfefeacebfecdcefbfaabeffdfdccfffdfadaeedfafeeffbccceceabdbdcfcedcceaddeefaadafdeefade\nbceeabcfddeb\n",
+      "expectedStdout": "0 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：千级二元重叠压测",
+      "visibility": "hidden",
+      "stdin": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab\nabababababababababababababababababababababababababababababababababababababababababababababababababab\n",
+      "expectedStdout": "451 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：3000 长退化反例",
+      "visibility": "hidden",
+      "stdin": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab\n",
+      "expectedStdout": "1 2500\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：5000 长极限压测",
+      "visibility": "hidden",
+      "stdin": "cbcaacbcabaaaaababcaacacaabbacbbccbcabbabcbaccbbaaaabababcbaacbbaabababbcabacacbbacaaccabcbbbbabccacccbacacbaabbbbccaacbbcbcabcaccabacbbcabacaabacbaacccaacccccacacbaaaccaabccbbccccccbcbbcbaacacbbccbbbaccacbacccaacaaabaacbaabbbbccccaaacbabbcbaccacccbcaacaaabcacbcbbcccaaabbcbcbbcbbbabccbabbbaacbacbcaaacbbbcbcbbacabbabaaccbbbacabbbaaaaabababcabbaacbccabaccaccbccbaabcbbcabbacccaacbcababbabccccbaaacbbaacabaaaabaccabbaababcccccbcabcbabbcabcacbacccbbbcbaaaccbaaabbcaacaababcacaaabaaccabbcbbbcacaabbcccbcaaaccaccccccbbbacccccacbcabccbbabacccacaabbababbcaabcccbbbaccbabbbccacaacababcbccbbccbacbacccaaaacaacaabccbaaccbbabcbbabcbacbabcacaaababbccbaabccbaacbaabaccabbbbaacbabbacacacbbabaaccaaaacabaabcaacacabcacccccbbbbaccbbbcccbabaabacabbbaacabbacaccaabacbbabcbbbbaccbaaabbbcaaacaaccacacccacabaccabacbacbcccacaacbbbbbbbbbaacabaaaacabbbaaaccbaabaabaabcaacabcbcbbcbbbcbacbbcabbabbbbbbacbbaaacaaabccccccbcbccbbbacabbcaacccacaabaccaccaaaacbccabcaaaabaacbccbabacabcabbcaaabbaacaaaabaabaabaaabaacaabbaacaccccbbacbcbcabcaccbaccaccbabbcbacaaccacbbcbaaaaabacbcbacaaccaccbcccbabaaaabcaaacacbabccbbbcaabbcbaaacaababaaaababbacabcbbbbaacbcabcabcbaaaccbccbbabcacbcccacbabcbcbbacbcbbaaccbbabbabbbacaaaacaaaaabbbaacacbaaabcbabbabbacacbababbccbbcacaacbcacabacabccaabbbaabaccbaccbcaaccbcbaababbbbcabbcaacccccbcbbbaaccaacbacabacbabcabccccaabcabbacbabaaccacbabaacaaaabbbbbccabaabcccaacbacaacabaabaacabbbabccabaacbccabacbabacbabacaaabacabbbabccbabcccbccbbbcbcaacaacccabbbbbbbabacbbbbcacbbcbbbcbaaaaacbbaabcbaaaaaaaabcaacacaccbbaaccbacbbaccbaabccccbabaaccbbcaacaaaaaaccbccbaabaccaacacbcabaaccacacccacbbbbbcccbcabbabaabcccbacbaaabcababaaaacbcbbabacccccccabaabbaccbcbacacacbacccccaaacbbcbaabcacbccabbacccabacbacbcaabbbbabccbbbabcbccccbaccaccaacaaacaacacacbccacbccbbbacaaabbcbcabaccbbbbbabcacaabbcccabbbbabcaccabacbbaabbccbbbaaaabcacbbcbabcbabbabbacabcabbcabcaccbbbcababbbbbbbcaacabcacabcbacaaaaabcbbacaaabcbacbcbbcbcccbcaacabacbbccacccabcaacaacbbaaacbbbccacabbcababbcabbbaaabacaccabbbbaaaacbabbcbcabcbaabbcbcbbbcaabcbcbabbcaacbbaccabbaacbbaaaccaacacbcbbaabaaaabcaabcbaacaaccaabbaacaababcabbcbbccabababccabaabbcacaacccbcccbbbabacbacaccabaabaacbccaacbcbbbbcaabacbaaabcbcbbcacababbaabbcbccaabbbabcbabcaaaababbcccacacbbcbcbbcacbbcbbbacbcbabacbbcabcbcccaacbcbcbcbabacbbccbaaacabbaacaaccaccacccaccbccacaacacabccbacbabcbcaaabbbbcacccacaabbcaaacabcaaabcaacbcaaccbaccccaaabcbbbcaabccbcbcaaacbcbaabacaaccbcbacbaccbcacccacccabcbacbbaabccacacbcbcacabcaaacbbaabcbbbcabcaacccbbacbccbacacbbbcbbabaccbcbbbaccbbbbbacacbccabbcbbccaabbabcbbabbbbcbbbbbbcacccacaaabaabaaacbbcacababbcbcabccbaacbcabcbbbcaaabcaaccccacabaaacbbcbbbccbacccbabbbcbbbaaaacacbbbccaccccbaabbacbacbbbbbaabcaabbbaacbccabcabbbbacabbaaccaaaabcbaaccbcbbbcaaabbbbcbbbcacaccbccccbbabacbbabbcaaaaaacaccababacababbaabbccbcccacbaacbaabbbacbcccbbcaacbbbaaccbcbbacbaccbccacbbaccbbcaabaabcabcaabbacabaabbccbaabacbccbabbccabbbabcacbcbbbabcbacacabbacacbbabaacabacaaababcbaacabbaabbbbbbbccabaacccbcaccaacccaacbcccabaaacabbaabbccbcbcbbaaacbcabccaccccacaabbcaabcbbcbbbaacacbacbaabcccabaaccbbababbbaabbabbcabaccbaacccacbacaaccaaabaacbbbaaacabcbaabcabcacabaaabacccccbbabbaacaabacaacbcbbbcacccbabcacacabcbabbbaccabbaaabcabcabcaaccabcaabbbcbccbbbcabcbccbabcacaaccacaacaacbcbbabcacccabaabaacbccbbaabbacbcacbbaaaccbaaabbbbbcaaccccbababcbbabbbabacbacbbcbcbbacbbbabcbcaabbbaaacaacbcabcbbacabbcccaccbabaaabbcabacccbabcbccacaacccbbabcaaaabccbbccacabacccacbcbcaaaaabbaabbbaabacbacccbbabbaacccaabcbbccbcccbbccbabcacabcbbaacaaabbababcacbaccbabbccacabcbabbaaacabbbaaabcaabbcbcbaacababaabbcaabcbaccbcbcbbcccaacbabacacacabbbbbabbcccaccaababcacaababbaaccacbcbcccacbccbcccbabaabaabbbbbcccccbbbabbcbababcbbbaccaacbabcaacabccabcccaccbcabcbccccbcbbcacbcbabcbccbccbacbcccaacbacabbaaaccbaaccbbbaaccbbcbcaaacababcabbbabcabbacbbacbbcaccbaacbaaababbbbabaaccaaaabcbaabbbcaacccbccbbcbbbaabbbbcabacacbacaaccbabababcacbcacabcbabbbcbaccbacbbbabaccbbacabacabcbaacbcacbcaaacbcbbacaababacbbbbaacaccccbccaabbabbbcaaaacacbcacbbabbbbacbbcbbbbcababaaccbbaccababbcacbabbcabbaaccaaaaacaccbabbbaabaabcababbcbcbabcbbabaaaccccaacabcbbabcabacbaaaccacabcbaacaabbaccbacabaabbbacaccbcbbacbacbcaccbabcaabccbabbbbabbcbcbbbaacbaacccbbcacacaacbbbbccabcaabbcabcccaabcbbcababcaccaccabcccbaaaccbcbbcbabacbbccacccbbbbcccacaaabcababacbccacbcaacccabbbabacabaccccbaccaabbcbbcbccaaaccabcccaaaccbbcbccabbbccbaaacabbcccaacbbabacbcbbcbcaacabccbccbbabccccbbacccccabbbbcbbbaaaaccabcbbccaccbbcbcbacaabbbccbacbcbcaabbabcaaaccacbbaabccbacabbabcaaabccbabccaabbabcbccbcacbbbbbacaccccbabcabcabcacbcbbbaccbcabcbbccaaabaabbcabcccaabbbbbcacaccbbbccaaccacabbbcaaaccaabcabaacabcaacbccacacaaaaccacbaaabcacbacbcbbccbbcbcaaabbcacaaaaabaababcbaaaacbccbcacacbacabcbacaacbbcbbacabccacaabbcbccbabbbababbbaaccaacacbbbaabcbabcbabbcbcbcbacbaccaabacbbbbcabcbbcacbaabccacbaccccbabaccaccabcbaaacacabcacababacbcababaaaabcbbbabbcabaccaabbbbcbbcccbbacbcaccbbabbbacacbacaabbccabcbabbcbbcccaababcaacbbaaabccbacbbbaccbcbbaabbcaabaabaabbacaaacbbbbbcbbabccbcabcacacaccbccbcbaabbacbabcaccbacbcaabbababacacaaacabbbaaccccaaacbcbaacbcaaccccacbbacbbbacaaabcccacbcbbccbacacbaacbcbabbccccaabbcbcbcab\nabcccbacbaaabcababaaaacbcbbabacccccccabaabbaccbcbacacacbacccccaaacbbcbaabcacbcca\n",
+      "expectedStdout": "1 1588\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "bfs-grid",
+  "scopeLevel": 6
+}

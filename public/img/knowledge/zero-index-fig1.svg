@@ -1,0 +1,76 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="zi-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.1" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="zi-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".2"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#zi-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#zi-r)">
+    <text x="30" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="13.5" fill="#57503F">走廊第一扇门：直觉写 1，C++ 写 0</text>
+  </g>
+
+  <!-- 左：错觉 -->
+  <g filter="url(#zi-r)">
+    <rect x="34" y="56" width="262" height="180" rx="8" fill="#FFFCF4" stroke="#D0502A" stroke-width="1.6" stroke-dasharray="7 5" opacity=".95"/>
+    <text x="48" y="78" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#8A4030">数人头：第 1 间，所以写 1</text>
+
+    <rect x="52" y="86" width="20" height="122" fill="url(#zi-hatch)" stroke="#26221C" stroke-width="1.4"/>
+    <rect x="252" y="86" width="20" height="122" fill="url(#zi-hatch)" stroke="#26221C" stroke-width="1.4"/>
+
+    <rect x="96" y="90" width="108" height="116" rx="2" fill="#FAE3DE" stroke="#26221C" stroke-width="2.2"/>
+    <rect x="110" y="130" width="80" height="42" rx="2" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4"/>
+    <rect x="110" y="178" width="80" height="18" rx="2" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4" opacity=".85"/>
+    <circle cx="192" cy="152" r="3.6" fill="#26221C"/>
+
+    <rect x="128" y="96" width="44" height="22" rx="3" fill="#FDF0C8" stroke="#26221C" stroke-width="1.5"/>
+    <text x="150" y="113" font-family="Consolas,monospace" font-size="14" fill="#8A3B1E" text-anchor="middle">1</text>
+
+    <g stroke="#D0502A" stroke-width="2.6" stroke-linecap="round">
+      <path d="M180 92 l14 14"/><path d="M194 92 l-14 14"/>
+    </g>
+
+    <text x="150" y="224" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A4030" text-anchor="middle">a[1] 摸到的是第二间</text>
+  </g>
+
+  <!-- 中间问号 -->
+  <g filter="url(#zi-r)">
+    <text x="316" y="152" font-family="Segoe UI, STKaiti, 楷体" font-size="22" fill="#8A8073" text-anchor="middle">?</text>
+  </g>
+
+  <!-- 右：真相 -->
+  <g filter="url(#zi-r)">
+    <rect x="344" y="56" width="302" height="180" rx="8" fill="#FFFCF4" stroke="#5E9A63" stroke-width="1.6" stroke-dasharray="7 5"/>
+    <text x="358" y="78" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#3F6B43">数步数：走 0 步，所以写 0</text>
+
+    <rect x="362" y="86" width="20" height="122" fill="url(#zi-hatch)" stroke="#26221C" stroke-width="1.4"/>
+    <rect x="610" y="86" width="20" height="122" fill="url(#zi-hatch)" stroke="#26221C" stroke-width="1.4"/>
+
+    <rect x="414" y="90" width="108" height="116" rx="2" fill="#DDEBD8" stroke="#26221C" stroke-width="2.2"/>
+    <rect x="428" y="130" width="80" height="42" rx="2" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4"/>
+    <rect x="428" y="178" width="80" height="18" rx="2" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4" opacity=".85"/>
+    <circle cx="510" cy="152" r="3.6" fill="#26221C"/>
+
+    <rect x="446" y="96" width="44" height="22" rx="3" fill="#FDF0C8" stroke="#26221C" stroke-width="1.5"/>
+    <text x="468" y="113" font-family="Consolas,monospace" font-size="14" fill="#8A3B1E" text-anchor="middle">0</text>
+
+    <ellipse cx="468" cy="107" rx="34" ry="20" fill="none" stroke="#5E9A63" stroke-width="2" stroke-dasharray="5 4"/>
+
+    <path d="M414 218 l5 6 l9 -11" stroke="#5E9A63" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="432" y="224" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#3F6B43">a[0] 才是第一间</text>
+  </g>
+
+  <!-- 底部 -->
+  <g filter="url(#zi-r)">
+    <text x="30" y="258" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">门牌写的不是「第几间」，是「从电梯口走几步」——电梯口那间，一步没走。</text>
+    <text x="30" y="279" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#8A8073">所以题目说「第 3 个」，先减一：写 a[2]；说「第 n 个」，写 a[n-1]。</text>
+  </g>
+</svg>

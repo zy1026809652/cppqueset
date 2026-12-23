@@ -1,0 +1,143 @@
+{
+  "slug": "math-func-b",
+  "parentSlug": "math-func",
+  "partNo": 2,
+  "title": "数学函数：海伦公式求三角形周长与面积",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定平面上三个整数坐标点 `A(x1, y1)`、`B(x2, y2)`、`C(x3, y3)`。请用 `sqrt` 求出三边长，进而输出三角形的**周长**和**面积**（均保留 `3` 位小数）。\n\n如果三点共线，面积记为 `0.000`。\n\n## 输入格式\n\n三行，每行两个整数，依次表示 `A`、`B`、`C` 的坐标。\n\n## 输出格式\n\n一行两个实数，用空格隔开，依次表示周长和面积，均保留 `3` 位小数。\n\n## 数据范围\n\n所有坐标绝对值 `<= 10000`。\n\n## 样例说明\n\n样例 1（3-4-5 直角三角形）：输入 `0 0 | 3 0 | 0 4`，按题意计算得到输出 `12.000 6.000`。\n\n样例 2（三点共线退化）：输入 `0 0 | 1 1 | 2 2`，按题意计算得到输出 `5.657 0.000`。\n\n样例 3（等腰三角形）：输入 `0 0 | 6 0 | 3 4`，按题意计算得到输出 `16.000 12.000`。\n",
+  "inputFormatMd": "三行，每行两个整数，依次表示 `A`、`B`、`C` 的坐标。",
+  "outputFormatMd": "一行两个实数，用空格隔开，依次表示周长和面积，均保留 `3` 位小数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\ndouble dist(double x1, double y1, double x2, double y2) {\n    double dx = x1 - x2, dy = y1 - y2;\n    return sqrt(dx * dx + dy * dy);\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    double x1, y1, x2, y2, x3, y3;\n    cin >> x1 >> y1 >> x2 >> y2 >> x3 >> y3;\n    double a = dist(x1, y1, x2, y2);\n    double b = dist(x2, y2, x3, y3);\n    double c = dist(x3, y3, x1, y1);\n    double peri = a + b + c;\n    double p = peri / 2.0;\n    double val = p * (p - a) * (p - b) * (p - c);\n    if (val < 0.0) val = 0.0;\n    double area = sqrt(val);\n    cout << fixed << setprecision(3) << peri << ' ' << area << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "海伦公式：半周长 `p = (a + b + c) / 2`，面积 `S = sqrt(p * (p - a) * (p - b) * (p - c))`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "当三点共线时，浮点误差可能导致根号内为 `-1e-12`，记得先 `if (val < 0) val = 0;`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "把求两点距离写成函数会让代码更整洁、不易写错下标。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：3-4-5 直角三角形",
+      "visibility": "sample",
+      "stdin": "0 0\n3 0\n0 4\n",
+      "expectedStdout": "12.000 6.000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：三点共线退化",
+      "visibility": "sample",
+      "stdin": "0 0\n1 1\n2 2\n",
+      "expectedStdout": "5.657 0.000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：等腰三角形",
+      "visibility": "sample",
+      "stdin": "0 0\n6 0\n3 4\n",
+      "expectedStdout": "16.000 12.000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：水平共线",
+      "visibility": "hidden",
+      "stdin": "-5 3\n0 3\n5 3\n",
+      "expectedStdout": "20.000 0.000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：两点重合",
+      "visibility": "hidden",
+      "stdin": "2 2\n2 2\n5 6\n",
+      "expectedStdout": "10.000 0.000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：钝角三角形",
+      "visibility": "hidden",
+      "stdin": "0 0\n5 0\n-3 4\n",
+      "expectedStdout": "18.944 10.000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：全负坐标",
+      "visibility": "hidden",
+      "stdin": "-10 -10\n-4 -10\n-7 -2\n",
+      "expectedStdout": "23.088 24.000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：近似等边三角形",
+      "visibility": "hidden",
+      "stdin": "0 0\n100 0\n50 87\n",
+      "expectedStdout": "300.689 4350.000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机 1",
+      "visibility": "hidden",
+      "stdin": "20 12\n-8 -1\n-11 4\n",
+      "expectedStdout": "68.717 89.500\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机 2",
+      "visibility": "hidden",
+      "stdin": "75 7\n-67 -97\n-154 57\n",
+      "expectedStdout": "587.282 15458.000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机 3",
+      "visibility": "hidden",
+      "stdin": "-216 147\n692 94\n588 -566\n",
+      "expectedStdout": "2652.298 302396.000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：大斜共线",
+      "visibility": "hidden",
+      "stdin": "-10000 -5000\n0 0\n10000 5000\n",
+      "expectedStdout": "44721.360 0.000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：大直角三角形",
+      "visibility": "hidden",
+      "stdin": "-10000 -10000\n10000 -10000\n-10000 10000\n",
+      "expectedStdout": "68284.271 200000000.000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机极限",
+      "visibility": "hidden",
+      "stdin": "-1665 -3527\n934 -7757\n-657 -6238\n",
+      "expectedStdout": "10056.669 1391024.500\n",
+      "compareMode": "float"
+    }
+  ]
+}

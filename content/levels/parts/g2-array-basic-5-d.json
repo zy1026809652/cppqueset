@@ -1,0 +1,175 @@
+{
+  "slug": "g2-array-basic-5-d",
+  "parentSlug": "g2-array-basic-5",
+  "partNo": 4,
+  "title": "子串匹配与编辑：全文指定单词替换",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一行由单个空格隔开的单词序列 `s`，以及两个不含空格的非空单词 `from` 和 `to`。\n\n请你把 `s` 中所有与 `from` **完全相等**（区分大小写，不能只匹配某单词的一部分）的单词替换为 `to`。\n\n第一行输出替换后的整行句子；第二行输出一共发生了多少次替换。\n\n## 输入格式\n\n第一行：由空格隔开的若干单词（`s`）。\n\n第二行：目标词 `from`。\n\n第三行：替换词 `to`。\n\n## 输出格式\n\n第一行：替换后的单词序列（单个空格隔开）。\n\n第二行：整数，表示被替换的单词次数。\n\n## 数据范围\n\n`1 ≤ |s| ≤ 2000`，`1 ≤ |from|, |to| ≤ 50`。\n\n## 样例说明\n\n样例 1：只有完整的 cat 被替换（2 次），cats 不受影响。\n\n样例 2：大小写区分，Cat 不等于 cat，替换次数为 1。\n\n样例 3：未找到目标词，原样输出且替换次数为 0。\n\n样例 4：from 与 to 相同时，匹配的单词仍被计入替换操作。\n",
+  "inputFormatMd": "第一行：由空格隔开的若干单词（`s`）。\n\n第二行：目标词 `from`。\n\n第三行：替换词 `to`。",
+  "outputFormatMd": "第一行：替换后的单词序列（单个空格隔开）。\n\n第二行：整数，表示被替换的单词次数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    string line, from, to;\n    if (!getline(cin, line)) return 0;\n    if (!line.empty() && line.back() == '\\r') line.pop_back();\n    if (!(cin >> from >> to)) return 0;\n    stringstream ss(line);\n    string word;\n    bool first = true;\n    int cnt = 0;\n    while (ss >> word) {\n        if (!first) cout << \" \";\n        if (word == from) {\n            cout << to;\n            cnt++;\n        } else {\n            cout << word;\n        }\n        first = false;\n    }\n    cout << \"\\n\" << cnt << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "使用 `stringstream ss(line)` 按空格逐个读出完整单词 `word`，这样就不会误伤 `cats` 中的 `cat`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "如果 `word == from`，就输出 `to` 并让计数器 `cnt++`，否则原样输出 `word`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "第一行输出所有单词（中间单个空格隔开），第二行输出替换次数 `cnt`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：部分前缀不误替",
+      "visibility": "sample",
+      "stdin": "cat cats my cat is cute\ncat\ndog\n",
+      "expectedStdout": "dog cats my dog is cute\n2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：区分大小写",
+      "visibility": "sample",
+      "stdin": "Cat cat CAT\ncat\ntiger\n",
+      "expectedStdout": "Cat tiger CAT\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：没有匹配词",
+      "visibility": "sample",
+      "stdin": "one two three\nfour\nfive\n",
+      "expectedStdout": "one two three\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：新旧词相同",
+      "visibility": "sample",
+      "stdin": "hi hi yo\nhi\nhi\n",
+      "expectedStdout": "hi hi yo\n2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：全部单词被替换",
+      "visibility": "hidden",
+      "stdin": "go go go go\ngo\nstop\n",
+      "expectedStdout": "stop stop stop stop\n4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：仅首尾单词匹配",
+      "visibility": "hidden",
+      "stdin": "ab cd ef ab\nab\nXYZ\n",
+      "expectedStdout": "XYZ cd ef XYZ\n2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：单个词命中",
+      "visibility": "hidden",
+      "stdin": "apple\napple\norange\n",
+      "expectedStdout": "orange\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：单个词未命中",
+      "visibility": "hidden",
+      "stdin": "apple\napp\norange\n",
+      "expectedStdout": "apple\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：替换后单词变长",
+      "visibility": "hidden",
+      "stdin": "a b a c a\na\nhello_world\n",
+      "expectedStdout": "hello_world b hello_world c hello_world\n3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：替换后单词变短",
+      "visibility": "hidden",
+      "stdin": "superlong x superlong\nsuperlong\ns\n",
+      "expectedStdout": "s x s\n2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：含符号与数字词",
+      "visibility": "hidden",
+      "stdin": "v1 v2 v1.0 v1\nv1\nv3\n",
+      "expectedStdout": "v3 v2 v1.0 v3\n2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：防止链式二次替换",
+      "visibility": "hidden",
+      "stdin": "a b a\na\nb\n",
+      "expectedStdout": "b b b\n2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机词表 30 词",
+      "visibility": "hidden",
+      "stdin": "blue dog CAT cpp blue blue code CAT code cpp doggy doggy doggy code cpp fun fun dog CAT blue CAT cat blue doggy dog red red gesp doggy fun\ndog\nwolf\n",
+      "expectedStdout": "blue wolf CAT cpp blue blue code CAT code cpp doggy doggy doggy code cpp fun fun wolf CAT blue CAT cat blue doggy wolf red red gesp doggy fun\n3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机词表含子串干扰",
+      "visibility": "hidden",
+      "stdin": "doggy CAT CAT red red blue dog blue dog blue fun fun fun dog cpp red cat doggy cpp gesp dog gesp code red blue cat doggy dog cat cpp cpp red fun code fun fun gesp gesp blue fun\ncat\nkitten\n",
+      "expectedStdout": "doggy CAT CAT red red blue dog blue dog blue fun fun fun dog cpp red kitten doggy cpp gesp dog gesp code red blue kitten doggy dog kitten cpp cpp red fun code fun fun gesp gesp blue fun\n3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：百词高频替换",
+      "visibility": "hidden",
+      "stdin": "y x x xx xxx y xx x y y x x x xxx y xxx x xxx y y xx xx x y y y xx y y y y x xxx x xxx y y y y x xx y x x x x xx x x y xx x xx x y y x xxx xxx xx x x x x xxx xxx x xx xxx xx y xx y xx x xxx x y xxx xx y y x xx y x x x y y x xx y xxx xx y xxx y xx xxx\nx\nZ\n",
+      "expectedStdout": "y Z Z xx xxx y xx Z y y Z Z Z xxx y xxx Z xxx y y xx xx Z y y y xx y y y y Z xxx Z xxx y y y y Z xx y Z Z Z Z xx Z Z y xx Z xx Z y y Z xxx xxx xx Z Z Z Z xxx xxx Z xx xxx xx y xx y xx Z xxx Z y xxx xx y y Z xx y Z Z Z y y Z xx y xxx xx y xxx y xx xxx\n32\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：两百词随机句子",
+      "visibility": "hidden",
+      "stdin": "CAT code gesp cpp dog gesp cat CAT cpp fun CAT cpp CAT blue blue CAT code code blue fun cat gesp dog blue CAT dog dog fun cat dog dog blue cat doggy blue fun fun doggy blue fun cat cat blue blue CAT cpp cat cat red cat cat doggy blue CAT red dog gesp CAT fun CAT cat red cat cpp dog fun cat code blue gesp doggy dog blue cat red fun cpp fun gesp gesp dog gesp blue CAT cpp cat red code doggy code cat cpp red dog CAT CAT code dog fun CAT blue cpp cpp cpp fun code gesp cat blue gesp dog doggy cat fun blue fun blue dog code fun fun gesp doggy cat cpp fun CAT gesp code dog code cpp cat cpp blue blue blue red cat cpp fun blue fun dog gesp doggy dog fun fun doggy blue fun red dog dog fun cpp cat dog doggy gesp CAT dog CAT dog cat gesp cpp code CAT fun cat cpp cpp blue doggy doggy cat doggy code doggy cat gesp dog dog code code blue fun fun cpp code doggy red gesp cat gesp red blue blue\ngesp\nNOI\n",
+      "expectedStdout": "CAT code NOI cpp dog NOI cat CAT cpp fun CAT cpp CAT blue blue CAT code code blue fun cat NOI dog blue CAT dog dog fun cat dog dog blue cat doggy blue fun fun doggy blue fun cat cat blue blue CAT cpp cat cat red cat cat doggy blue CAT red dog NOI CAT fun CAT cat red cat cpp dog fun cat code blue NOI doggy dog blue cat red fun cpp fun NOI NOI dog NOI blue CAT cpp cat red code doggy code cat cpp red dog CAT CAT code dog fun CAT blue cpp cpp cpp fun code NOI cat blue NOI dog doggy cat fun blue fun blue dog code fun fun NOI doggy cat cpp fun CAT NOI code dog code cpp cat cpp blue blue blue red cat cpp fun blue fun dog NOI doggy dog fun fun doggy blue fun red dog dog fun cpp cat dog doggy NOI CAT dog CAT dog cat NOI cpp code CAT fun cat cpp cpp blue doggy doggy cat doggy code doggy cat NOI dog dog code code blue fun fun cpp code doggy red NOI cat NOI red blue blue\n18\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：满规模单词全替",
+      "visibility": "hidden",
+      "stdin": "code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code code\ncode\nprogram\n",
+      "expectedStdout": "program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program program\n250\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：长词表稀疏命中",
+      "visibility": "hidden",
+      "stdin": "dbcca dcccb ebdce dcdec deebb TARGET cdabb bbbce dbbcc aebdd cdbce cdeca cbeca dbaee aadea ddbcc cebda bdabb aaaac eaeda edcba aabbb bdedc cdbda bcdbd bbedd bdcce ddbbc bedee bbdda edbda accec ccebc ebdbb bacbd dacec bbcdb edace dcdac beaec cceba addda decca bccec ccabe bbebc beacd debde caccc bdcee bdcdc baccb bebeb cacac ecddd bdcbc bddec cedea eebbe dcbea eaeab aeeae deedc ecece bdbbc bdabc dcece abcca cdace cedbb aaaac dbaac ecabb cddbe dbdea cbacb cdaec baecd eecbd adbcd adedb bdddd badbb ddbec bbeee eeedc bccdc bccbd cbbdd cedec eeade aeadb deaac ebeeb ceabe daccb cccad debbc aaeac bedaa ddcad eeede acbac cdebe dddde eaaeb aaaac bcdbd cbbad cadda bbbbe eedcb cdaea eecea bbded bcdce bccce eeebd cbada aaccd bbade bbdab eadee eaeac adabc abadb ccbbe babee eabea caadc edebe aedcb dbdbc babba baaba eebcc aeead dcdba accea ecbeb bacce bdcad bdedd ddaed aeede dadbd cccdd adddb addbe aedbd dbbbd eecbd acbcb bedab ebbde dbead deadc abcea cdbed adede bcaed bddab acddb bbbdc deedc ececb aeaac ddbca adeec bebec aacbd cdaae dabcc bdcbb ceacd decdb caccb dbecc aaadc bdcdd eabbd aaeed eabca deaaa cebbb ddede dbccb bdcbc cbadd bdaec TARGET aeebe bdbbd beddd aaecb aadcd abbbc eccca dcbbc accbb\nTARGET\nFOUND\n",
+      "expectedStdout": "dbcca dcccb ebdce dcdec deebb FOUND cdabb bbbce dbbcc aebdd cdbce cdeca cbeca dbaee aadea ddbcc cebda bdabb aaaac eaeda edcba aabbb bdedc cdbda bcdbd bbedd bdcce ddbbc bedee bbdda edbda accec ccebc ebdbb bacbd dacec bbcdb edace dcdac beaec cceba addda decca bccec ccabe bbebc beacd debde caccc bdcee bdcdc baccb bebeb cacac ecddd bdcbc bddec cedea eebbe dcbea eaeab aeeae deedc ecece bdbbc bdabc dcece abcca cdace cedbb aaaac dbaac ecabb cddbe dbdea cbacb cdaec baecd eecbd adbcd adedb bdddd badbb ddbec bbeee eeedc bccdc bccbd cbbdd cedec eeade aeadb deaac ebeeb ceabe daccb cccad debbc aaeac bedaa ddcad eeede acbac cdebe dddde eaaeb aaaac bcdbd cbbad cadda bbbbe eedcb cdaea eecea bbded bcdce bccce eeebd cbada aaccd bbade bbdab eadee eaeac adabc abadb ccbbe babee eabea caadc edebe aedcb dbdbc babba baaba eebcc aeead dcdba accea ecbeb bacce bdcad bdedd ddaed aeede dadbd cccdd adddb addbe aedbd dbbbd eecbd acbcb bedab ebbde dbead deadc abcea cdbed adede bcaed bddab acddb bbbdc deedc ececb aeaac ddbca adeec bebec aacbd cdaae dabcc bdcbb ceacd decdb caccb dbecc aaadc bdcdd eabbd aaeed eabca deaaa cebbb ddede dbccb bdcbc cbadd bdaec FOUND aeebe bdbbd beddd aaecb aadcd abbbc eccca dcbbc accbb\n2\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

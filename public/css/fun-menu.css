@@ -1,0 +1,396 @@
+/* ============================================================================
+ * fun-menu.css —— 全局可触发趣味彩蛋菜单（跟随意境皮肤与深浅模式，全高对比度）
+ * ========================================================================== */
+#cqFunFxCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  pointer-events: none;
+}
+
+.fun-bubbles-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 940;
+  pointer-events: none;
+  overflow: hidden;
+}
+.fun-bubble {
+  position: absolute;
+  bottom: -90px;
+  border-radius: 50% !important;
+  pointer-events: auto;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.58);
+  background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.78), color-mix(in srgb, var(--accent, #0a84ff) 24%, transparent) 62%, rgba(255, 255, 255, 0.14));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), inset 0 2px 6px rgba(255, 255, 255, 0.45), 0 8px 22px -4px rgba(0, 0, 0, 0.22);
+  -webkit-backdrop-filter: blur(6px) saturate(160%);
+  backdrop-filter: blur(6px) saturate(160%);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+  animation: funFloatUp linear forwards;
+  transition: transform 220ms var(--apple-spring-ui, cubic-bezier(0.32, 0.72, 0, 1)), opacity 140ms var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1));
+}
+@media (hover: hover) and (pointer: fine) {
+  .fun-bubble:hover {
+    transform: scale(1.1);
+  }
+}
+@keyframes funFloatUp {
+  0% { transform: translateY(0) translateX(0); opacity: 0.92; }
+  50% { transform: translateY(-55vh) translateX(18px); opacity: 0.96; }
+  100% { transform: translateY(-115vh) translateX(-16px); opacity: 0; }
+}
+
+.fun-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 930;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(6, 10, 20, 0.50);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.fun-modal[hidden] {
+  display: none !important;
+}
+
+.fun-drawer {
+  width: min(820px, 96vw);
+  max-height: 88vh;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid var(--apple-hairline-color, var(--lg-rim-edge, var(--line)));
+  background: var(--lg-read-bg, color-mix(in srgb, var(--panel, #181e2c) 88%, transparent));
+  color: var(--ink, #eef2fa);
+  box-shadow:
+    inset 0 1px 0 var(--apple-spec-hi, var(--lg-rim-hi, rgba(255, 255, 255, 0.36))),
+    var(--apple-shadow-float, 0 24px 70px -16px rgba(0, 0, 0, 0.52));
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+}
+@supports (corner-shape: superellipse(1.77)) {
+  .fun-drawer,
+  .fun-card,
+  .fun-fortune-card,
+  .fun-wheel-box,
+  .fun-tab,
+  .fun-btn,
+  .fun-typing-target,
+  .fun-typing-input {
+    corner-shape: superellipse(var(--curve-k, 1.77));
+  }
+}
+
+.fun-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 20px 14px;
+  border-bottom: 1px solid var(--apple-hairline-color, var(--line));
+}
+.fun-head h2 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.018em;
+  color: var(--ink);
+}
+.fun-head small {
+  color: var(--ink-2, var(--ink-3));
+  font-size: 12px;
+}
+
+.fun-tabs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--apple-hairline-color, var(--line));
+  background: var(--lg-well-bg, var(--panel-2));
+}
+.fun-tab {
+  position: relative;
+  z-index: 1;
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 160ms var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1)), border-color 160ms var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1)), color 160ms var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1)), transform 240ms var(--apple-spring-ui, cubic-bezier(0.32, 0.72, 0, 1));
+}
+.fun-tab:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.fun-tab.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink, #ffffff);
+  font-weight: 660;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 2px 8px -4px rgba(0, 0, 0, 0.22);
+}
+.fun-tabs:has(.apple-seg-pill.is-ready) .fun-tab.is-on {
+  background: transparent;
+  border-color: transparent;
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.fun-body {
+  padding: 18px 20px 22px;
+  overflow-y: auto;
+  display: grid;
+  gap: 14px;
+}
+
+.fun-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (max-width: 680px) {
+  .fun-grid { grid-template-columns: 1fr; }
+}
+
+.fun-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--apple-hairline-color, var(--line));
+  background: var(--lg-card-bg, var(--panel-2));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--apple-spec-hi, rgba(255, 255, 255, 0.34)) 65%, transparent),
+    var(--apple-shadow-soft, 0 2px 10px -4px rgba(8, 14, 26, 0.16));
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  transition: transform 240ms var(--apple-spring-ui, cubic-bezier(0.32, 0.72, 0, 1)), box-shadow 200ms var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1)), border-color 180ms var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1));
+}
+@media (hover: hover) and (pointer: fine) {
+  .fun-card:hover {
+    transform: translate3d(0, -1px, 0);
+    border-color: color-mix(in srgb, var(--accent) 34%, var(--apple-hairline-color, var(--line)));
+    box-shadow:
+      inset 0 1px 0 var(--apple-spec-hi, rgba(255, 255, 255, 0.36)),
+      var(--apple-shadow-lift, 0 12px 28px -12px rgba(8, 14, 26, 0.26));
+  }
+}
+.fun-card h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 680;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+.fun-card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+
+.fun-btn {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--apple-hairline-color, var(--line));
+  background: var(--lg-ctl-bg, var(--panel));
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 620;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  -webkit-tap-highlight-color: transparent;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--apple-spec-hi, rgba(255, 255, 255, 0.34)) 60%, transparent);
+  transition: background-color 160ms var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1)), border-color 160ms var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1)), box-shadow 180ms var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1)), transform 240ms var(--apple-spring-ui, cubic-bezier(0.32, 0.72, 0, 1));
+}
+.fun-btn:hover {
+  border-color: var(--accent);
+}
+.fun-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink, #ffffff);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.fun-fortune-card {
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--apple-hairline-color, var(--line)));
+  background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--apple-spec-hi, rgba(255, 255, 255, 0.34)) 65%, transparent),
+    var(--apple-shadow-soft, 0 2px 10px -4px rgba(8, 14, 26, 0.16));
+  display: grid;
+  gap: 8px;
+}
+.fun-fortune-rank {
+  font-size: 22px;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  color: var(--accent);
+}
+.fun-typing-target {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--apple-hairline-color, var(--line));
+  background: var(--code-bg, #101521);
+  color: var(--code-ink, #f4f6fc);
+  font-family: var(--font-mono);
+  font-size: 14.5px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+.fun-typing-target .is-ok { color: #46d18a; }
+.fun-typing-target .is-bad { color: #ff7b72; text-decoration: underline; }
+.fun-typing-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--apple-hairline-color, var(--line));
+  background: var(--lg-well-bg, var(--panel-2));
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.fun-wheel-box {
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--panel));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--apple-spec-hi, rgba(255, 255, 255, 0.32)) 60%, transparent);
+  text-align: center;
+  display: grid;
+  gap: 8px;
+}
+
+/* 等宽数字（WPM、倒计时、泡泡计数、幸运数字）与 90ms 指针即时按压 */
+#funBubbleCnt,
+#funTypingLeft,
+.fun-card span,
+.fun-card span b,
+.fun-card p b,
+.fun-fortune-card code {
+  font-variant-numeric: tabular-nums;
+}
+
+.fun-btn:active:not([disabled]),
+.fun-tab:active,
+.fun-bubble:active {
+  transform: scale(0.968);
+  transition-duration: 90ms;
+  transition-timing-function: var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fun-bubble {
+    animation: none !important;
+    bottom: auto;
+    top: 22vh;
+    transform: none !important;
+    transition: opacity 150ms ease !important;
+  }
+  .fun-card,
+  .fun-btn,
+  .fun-tab {
+    transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease, color 150ms ease !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .fun-drawer,
+  .fun-bubble {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .fun-drawer,
+  .fun-btn,
+  .fun-bubble {
+    background: var(--panel, #ffffff) !important;
+  }
+  .fun-tabs,
+  .fun-card,
+  .fun-typing-input {
+    background: var(--panel-2, #f3f5fa) !important;
+  }
+  .fun-fortune-card,
+  .fun-wheel-box {
+    background: var(--panel-2, #f3f5fa) !important;
+  }
+  .fun-btn.primary,
+  .fun-tab.is-on,
+  .fun-tabs:has(.apple-seg-pill.is-ready) .fun-tab.is-on {
+    background: var(--accent) !important;
+    color: var(--accent-ink, #ffffff) !important;
+  }
+  html[data-theme="dark"] .fun-drawer,
+  html[data-theme="dark"] .fun-btn,
+  html[data-theme="dark"] .fun-bubble {
+    background: var(--panel, #181e2c) !important;
+  }
+  html[data-theme="dark"] .fun-tabs,
+  html[data-theme="dark"] .fun-card,
+  html[data-theme="dark"] .fun-typing-input,
+  html[data-theme="dark"] .fun-fortune-card,
+  html[data-theme="dark"] .fun-wheel-box {
+    background: var(--panel-2, #222a3d) !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .fun-drawer,
+  .fun-card,
+  .fun-fortune-card,
+  .fun-wheel-box,
+  .fun-btn,
+  .fun-tab,
+  .fun-typing-target,
+  .fun-typing-input,
+  .fun-bubble {
+    border-width: 1.5px;
+    border-color: color-mix(in srgb, var(--ink, #141820) 42%, transparent);
+  }
+  .fun-head small,
+  .fun-card p,
+  .fun-tab {
+    color: var(--ink);
+  }
+}
+
+@media (pointer: coarse) {
+  .fun-btn,
+  .fun-tab,
+  .fun-typing-input {
+    min-height: 44px;
+  }
+  .fun-bubble {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

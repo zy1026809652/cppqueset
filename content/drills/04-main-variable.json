@@ -1,0 +1,74 @@
+{
+  "slug": "drill-main-variable",
+  "title": "变量：给数据起个名字",
+  "section": "知识配套",
+  "topic": "变量",
+  "difficulty": 1,
+  "statementMd": "变量是一个带名字的盒子。把读进来的数放进盒子，交换两个盒子里的东西，再倒出来。\n\n读入两个整数 a、b，**交换它们的值**，先输出 a，再输出 b。\n\n```\n输入：3 5\n输出：5 3\n```\n\n> 不许直接输出 `b a` 糊弄过去——请真的用一个临时变量把两个盒子换过来。",
+  "inputFormatMd": "一行两个整数 a、b（-1000 ≤ a,b ≤ 1000）。",
+  "outputFormatMd": "一行两个整数：交换后的 a 和 b，用空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "3 5\n",
+      "expectedStdout": "5 3\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10 20\n",
+      "expectedStdout": "20 10\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "-1 8\n",
+      "expectedStdout": "8 -1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "0 0\n",
+      "expectedStdout": "0 0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "7 -7\n",
+      "expectedStdout": "-7 7\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "100 200\n",
+      "expectedStdout": "200 100\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "42 24\n",
+      "expectedStdout": "24 42\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "-5 -6\n",
+      "expectedStdout": "-6 -5\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 1000\n",
+      "expectedStdout": "1000 1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "9 3\n",
+      "expectedStdout": "3 9\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    int t = a;\n    a = b;\n    b = t;\n    cout << a << \" \" << b << endl;\n    return 0;\n}\n"
+}

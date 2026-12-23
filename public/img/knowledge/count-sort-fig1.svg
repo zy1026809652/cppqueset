@@ -1,0 +1,113 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="cs-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="21" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="cs-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".2"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#cs-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#cs-r)">
+    <text x="34" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">一筐一个颜色：丢进去只是数，倒出来就是序</text>
+  </g>
+
+  <!-- 一堆乱序的球 -->
+  <g filter="url(#cs-r)">
+    <circle cx="54" cy="98" r="12" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <circle cx="92" cy="80" r="12" fill="#7FB4C9" stroke="#26221C" stroke-width="2"/>
+    <circle cx="130" cy="100" r="12" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <circle cx="168" cy="82" r="12" fill="#DE8194" stroke="#26221C" stroke-width="2"/>
+    <circle cx="206" cy="100" r="12" fill="#A9C48A" stroke="#26221C" stroke-width="2"/>
+    <circle cx="244" cy="80" r="12" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <circle cx="282" cy="100" r="12" fill="#DE8194" stroke="#26221C" stroke-width="2"/>
+    <circle cx="318" cy="82" r="12" fill="#8676AE" stroke="#26221C" stroke-width="2"/>
+    <text x="340" y="104" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A8073">乱序进来</text>
+  </g>
+
+  <g filter="url(#cs-r)">
+    <path d="M46 114 Q32 136 50 152" stroke="#8A8073" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+    <path d="M44 148 l1 11 l10 -5 z" fill="#8A8073"/>
+    <text x="150" y="136" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A8073">丢进对应的筐</text>
+  </g>
+
+  <!-- 五个筐 -->
+  <g filter="url(#cs-r)">
+    <text x="65" y="150" font-family="Consolas, monospace" font-size="11.5" fill="#8A3B1E" text-anchor="middle">3</text>
+    <text x="121" y="150" font-family="Consolas, monospace" font-size="11.5" fill="#8A3B1E" text-anchor="middle">1</text>
+    <text x="177" y="150" font-family="Consolas, monospace" font-size="11.5" fill="#8A3B1E" text-anchor="middle">2</text>
+    <text x="233" y="150" font-family="Consolas, monospace" font-size="11.5" fill="#8A3B1E" text-anchor="middle">1</text>
+    <text x="289" y="150" font-family="Consolas, monospace" font-size="11.5" fill="#8A3B1E" text-anchor="middle">1</text>
+
+    <path d="M40 158 h50 l-7 44 h-36 z" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <path d="M96 158 h50 l-7 44 h-36 z" fill="#D6E9F0" stroke="#26221C" stroke-width="2"/>
+    <path d="M152 158 h50 l-7 44 h-36 z" fill="#FAE3DE" stroke="#26221C" stroke-width="2"/>
+    <path d="M208 158 h50 l-7 44 h-36 z" fill="#DDEBD8" stroke="#26221C" stroke-width="2"/>
+    <path d="M264 158 h50 l-7 44 h-36 z" fill="#E3DDF0" stroke="#26221C" stroke-width="2"/>
+
+    <circle cx="65" cy="176" r="6" fill="#F3C24B" stroke="#26221C" stroke-width="1.5"/>
+    <circle cx="56" cy="189" r="6" fill="#F3C24B" stroke="#26221C" stroke-width="1.5"/>
+    <circle cx="74" cy="189" r="6" fill="#F3C24B" stroke="#26221C" stroke-width="1.5"/>
+
+    <circle cx="121" cy="186" r="6" fill="#7FB4C9" stroke="#26221C" stroke-width="1.5"/>
+
+    <circle cx="177" cy="176" r="6" fill="#DE8194" stroke="#26221C" stroke-width="1.5"/>
+    <circle cx="177" cy="189" r="6" fill="#DE8194" stroke="#26221C" stroke-width="1.5"/>
+
+    <circle cx="233" cy="186" r="6" fill="#A9C48A" stroke="#26221C" stroke-width="1.5"/>
+
+    <circle cx="289" cy="186" r="6" fill="#8676AE" stroke="#26221C" stroke-width="1.5"/>
+  </g>
+
+  <g filter="url(#cs-r)">
+    <text x="65" y="218" font-family="Consolas, monospace" font-size="11.5" fill="#57503F" text-anchor="middle">1</text>
+    <text x="121" y="218" font-family="Consolas, monospace" font-size="11.5" fill="#57503F" text-anchor="middle">2</text>
+    <text x="177" y="218" font-family="Consolas, monospace" font-size="11.5" fill="#57503F" text-anchor="middle">3</text>
+    <text x="233" y="218" font-family="Consolas, monospace" font-size="11.5" fill="#57503F" text-anchor="middle">5</text>
+    <text x="289" y="218" font-family="Consolas, monospace" font-size="11.5" fill="#57503F" text-anchor="middle">7</text>
+    <text x="326" y="216" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073">筐的编号</text>
+    <text x="326" y="230" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073">本来就是序</text>
+  </g>
+
+  <!-- 倒出来 -->
+  <g filter="url(#cs-r)">
+    <circle cx="46" cy="252" r="11" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <circle cx="76" cy="252" r="11" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <circle cx="106" cy="252" r="11" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <circle cx="136" cy="252" r="11" fill="#7FB4C9" stroke="#26221C" stroke-width="2"/>
+    <circle cx="166" cy="252" r="11" fill="#DE8194" stroke="#26221C" stroke-width="2"/>
+    <circle cx="196" cy="252" r="11" fill="#DE8194" stroke="#26221C" stroke-width="2"/>
+    <circle cx="226" cy="252" r="11" fill="#A9C48A" stroke="#26221C" stroke-width="2"/>
+    <circle cx="256" cy="252" r="11" fill="#8676AE" stroke="#26221C" stroke-width="2"/>
+    <text x="280" y="256" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#5E9A63">按筐号倒一遍，自然有序</text>
+  </g>
+
+  <g filter="url(#cs-r)">
+    <text x="34" y="282" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A8073">从头到尾没比过谁大谁小——顺序是下标白送的。</text>
+  </g>
+
+  <!-- 右侧：k 是值域 -->
+  <g filter="url(#cs-r)">
+    <rect x="396" y="62" width="260" height="150" rx="10" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <text x="412" y="86" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">筐的个数看值域，不看 n</text>
+
+    <rect x="412" y="100" width="228" height="30" rx="3" fill="#FDF0C8" stroke="#26221C" stroke-width="1.8"/>
+    <g stroke="#26221C" stroke-width="1" opacity=".5">
+      <path d="M431 100 v30"/><path d="M450 100 v30"/><path d="M469 100 v30"/><path d="M488 100 v30"/>
+      <path d="M507 100 v30"/><path d="M526 100 v30"/><path d="M545 100 v30"/><path d="M564 100 v30"/>
+      <path d="M583 100 v30"/><path d="M602 100 v30"/><path d="M621 100 v30"/>
+    </g>
+    <text x="412" y="146" font-family="Consolas, monospace" font-size="10.5" fill="#8A3B1E">0</text>
+    <text x="524" y="146" font-family="Consolas, monospace" font-size="10.5" fill="#8A3B1E" text-anchor="middle">50</text>
+    <text x="640" y="146" font-family="Consolas, monospace" font-size="10.5" fill="#8A3B1E" text-anchor="end">100</text>
+
+    <text x="412" y="174" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#57503F">k = 101：数据一千万，格子还是 101 个</text>
+    <text x="412" y="194" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#D0502A">值域变大到 10⁹，就要开十亿个格子</text>
+  </g>
+</svg>

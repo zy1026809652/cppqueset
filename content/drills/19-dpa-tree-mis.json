@@ -1,0 +1,74 @@
+{
+  "slug": "drill-dpa-tree-mis",
+  "title": "树形 DP：树上最多能选几个互不相邻的点",
+  "section": "知识配套",
+  "topic": "树形 DP（最大独立集）",
+  "difficulty": 3,
+  "statementMd": "给一棵以 1 号点为根的树。请选出尽量多的点，使得**任意两个被选中的点都不直接相连**。输出最多能选几个点。\n\n树形 DP：每个点记两个值——`dp1[u]` 表示**选 u** 时子树里的最大值，`dp0[u]` 表示**不选 u** 时的最大值。\n- 选 u：所有孩子都不能选，`dp1[u] = 1 + Σ dp0[v]`\n- 不选 u：每个孩子可选可不选，`dp0[u] = Σ max(dp0[v], dp1[v])`\n\n孩子要先算完，父节点才能汇总，所以是**后序**的 DFS。\n\n```\n输入：\n7\n1 2\n1 3\n2 4\n2 5\n3 6\n3 7\n\n输出：\n5\n```\n\n选 1、4、5、6、7 共 5 个：1 和 4/5/6/7 都不直接相连，4 和 5 隔着 2，也不相连。\n\n> 知识点：树形 DP 的状态设计（选 / 不选）与后序转移。",
+  "inputFormatMd": "第一行一个整数 n（1 ≤ n ≤ 10）。接下来 n−1 行，每行两个整数 u v（1 ≤ u, v ≤ n），表示 **u 是 v 的父亲**，1 号点是整棵树的根。",
+  "outputFormatMd": "输出一行一个整数：最多能选出的互不相邻的点的个数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "7\n1 2\n1 3\n2 4\n2 5\n3 6\n3 7\n",
+      "expectedStdout": "5\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1\n",
+      "expectedStdout": "1\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5\n1 2\n2 3\n3 4\n4 5\n",
+      "expectedStdout": "3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "8\n1 2\n1 3\n1 4\n1 5\n1 6\n1 7\n1 8\n",
+      "expectedStdout": "7\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2\n1 2\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10\n1 2\n1 3\n2 4\n2 5\n3 6\n3 7\n4 8\n4 9\n5 10\n",
+      "expectedStdout": "6\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6\n1 2\n2 3\n2 4\n4 5\n4 6\n",
+      "expectedStdout": "4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "9\n1 2\n1 3\n2 4\n3 5\n4 6\n5 7\n6 8\n7 9\n",
+      "expectedStdout": "5\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4\n1 2\n1 3\n1 4\n",
+      "expectedStdout": "3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n8 9\n9 10\n",
+      "expectedStdout": "5\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nvector<int> ch[15];\nint dp0[15], dp1[15];      // dp1: 选 u，dp0: 不选 u\n\nvoid dfs(int u) {\n    dp1[u] = 1;\n    dp0[u] = 0;\n    for (int i = 0; i < (int)ch[u].size(); i++) {\n        int v = ch[u][i];\n        dfs(v);                      // 先算子节点\n        dp1[u] += dp0[v];            // 选了 u，孩子只能不选\n        dp0[u] += max(dp0[v], dp1[v]);\n    }\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n - 1; i++) {\n        int u, v;\n        cin >> u >> v;\n        ch[u].push_back(v);\n    }\n    dfs(1);\n    cout << max(dp0[1], dp1[1]) << \"\\n\";\n    return 0;\n}\n"
+}

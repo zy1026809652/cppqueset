@@ -1,0 +1,191 @@
+{
+  "slug": "for-sumk-e",
+  "parentSlug": "for-sumk",
+  "partNo": 5,
+  "title": "循环：区间模余双条件统计",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n古代「韩信点兵」的区间版！给定闭区间 `[l, r]` 以及两组余数条件 `(m1, r1)` 和 `(m2, r2)`。\n\n请你找出区间内所有同时满足 `x % m1 == r1` 且 `x % m2 == r2` 的整数 `x`，输出四个值：个数、总和、最小值、最大值。若没有任何数满足条件，输出 `0 0 -1 -1`。\n\n## 输入格式\n\n一行六个整数 `l r m1 r1 m2 r2`，用空格隔开。\n\n## 输出格式\n\n一行四个整数：`个数 总和 最小值 最大值`（无解输出 `0 0 -1 -1`）。\n\n## 数据范围\n\n`1 ≤ l ≤ r ≤ 1000000`，`2 ≤ m1, m2 ≤ 1000`，`0 ≤ r1 < m1`，`0 ≤ r2 < m2`。\n\n## 样例说明\n\n样例 1：1..30 中除 3 余 2 且除 5 余 3 的数是 8 和 23，和 31。\n\n样例 2：除 4 余 1 与除 4 余 2 矛盾，无解输出 `0 0 -1 -1`。\n\n样例 3：区间内仅一个满足值时最小与最大相同。\n\n样例 4：跳步遍历或全区间扫描均能在时限内通过，总和需用 `long long`。\n",
+  "inputFormatMd": "一行六个整数 `l r m1 r1 m2 r2`，用空格隔开。",
+  "outputFormatMd": "一行四个整数：`个数 总和 最小值 最大值`（无解输出 `0 0 -1 -1`）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long l, r, m1, r1, m2, r2;\n    cin >> l >> r >> m1 >> r1 >> m2 >> r2;\n    long long start = l;\n    while (start <= r && start % m1 != r1) start++;\n    long long cnt = 0, sum = 0, mn = -1, mx = -1;\n    for (long long x = start; x <= r; x += m1) {\n        if (x % m2 == r2) {\n            if (cnt == 0) mn = x;\n            mx = x;\n            cnt++;\n            sum += x;\n        }\n    }\n    cout << cnt << ' ' << sum << ' ' << mn << ' ' << mx << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先从 `l` 向后找到第一个满足 `x % m1 == r1` 的 `start`，之后每次跳步 `m1` 可以把遍历量缩小 `m1` 倍。"
+    },
+    {
+      "level": 2,
+      "contentMd": "第一个命中的 `x` 是最小值，最后一个命中的 `x` 是最大值。"
+    },
+    {
+      "level": 3,
+      "contentMd": "若 `m1` 与 `m2` 有公因子且余数冲突，可能完全无解，记得保留初值 `-1`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典韩信小段",
+      "visibility": "sample",
+      "stdin": "1 30 3 2 5 3\n",
+      "expectedStdout": "2 31 8 23\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：余数冲突无解",
+      "visibility": "sample",
+      "stdin": "1 100 4 1 4 2\n",
+      "expectedStdout": "0 0 -1 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：仅一个解",
+      "visibility": "sample",
+      "stdin": "20 30 3 2 5 3\n",
+      "expectedStdout": "1 23 23 23\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：余数均为 0（公倍数）",
+      "visibility": "sample",
+      "stdin": "1 100 6 0 10 0\n",
+      "expectedStdout": "3 180 30 90\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单点命中",
+      "visibility": "hidden",
+      "stdin": "23 23 3 2 5 3\n",
+      "expectedStdout": "1 23 23 23\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：单点未命中",
+      "visibility": "hidden",
+      "stdin": "22 22 3 2 5 3\n",
+      "expectedStdout": "0 0 -1 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：有公因子但兼容",
+      "visibility": "hidden",
+      "stdin": "1 50 6 1 9 4\n",
+      "expectedStdout": "3 93 13 49\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：有公因子且冲突",
+      "visibility": "hidden",
+      "stdin": "1 1000 6 1 9 2\n",
+      "expectedStdout": "0 0 -1 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：同余完全一致",
+      "visibility": "hidden",
+      "stdin": "1 100 7 3 7 3\n",
+      "expectedStdout": "14 679 3 94\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：最小模数 2",
+      "visibility": "hidden",
+      "stdin": "1 1000000 2 1 2 1\n",
+      "expectedStdout": "500000 250000000000 1 999999\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机小区间",
+      "visibility": "hidden",
+      "stdin": "335 801 11 4 12 0\n",
+      "expectedStdout": "3 1728 444 708\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机中区间",
+      "visibility": "hidden",
+      "stdin": "6491 17994 41 21 13 10\n",
+      "expectedStdout": "21 258741 6991 17651\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机大区间 1",
+      "visibility": "hidden",
+      "stdin": "129893 329227 41 3 80 16\n",
+      "expectedStdout": "61 13938256 130096 326896\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机大区间 2",
+      "visibility": "hidden",
+      "stdin": "235776 538781 161 56 99 72\n",
+      "expectedStdout": "19 7357959 243810 530712\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：大模数 997 与 991",
+      "visibility": "hidden",
+      "stdin": "1 1000000 997 123 991 456\n",
+      "expectedStdout": "1 549470 549470 549470\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：大模数恰好无解",
+      "visibility": "hidden",
+      "stdin": "1 500000 1000 999 998 997\n",
+      "expectedStdout": "1 498999 498999 498999\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：大范围满和检验",
+      "visibility": "hidden",
+      "stdin": "1 1000000 2 0 3 0\n",
+      "expectedStdout": "166666 83333166666 6 999996\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：三五七余数大区间",
+      "visibility": "hidden",
+      "stdin": "1 1000000 35 23 3 2\n",
+      "expectedStdout": "9524 4761814282 23 999938\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：接近上界单解",
+      "visibility": "hidden",
+      "stdin": "999000 1000000 999 998 997 996\n",
+      "expectedStdout": "0 0 -1 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：全范围大模数 1000 与 999",
+      "visibility": "hidden",
+      "stdin": "1 1000000 1000 1 999 2\n",
+      "expectedStdout": "1 1001 1001 1001\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

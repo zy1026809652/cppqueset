@@ -1,0 +1,159 @@
+{
+  "slug": "g1-arith-6-c",
+  "parentSlug": "g1-arith-6",
+  "partNo": 3,
+  "title": "数位拆解与回文数：自幂数判定",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n如果一个 `k` 位正整数的各位数字的 `k` 次方之和恰好等于它本身，就称它为**自幂数**（例如 3 位自幂数叫水仙花数，4 位自幂数叫四叶玫瑰数，1~9 均是 1 位自幂数）。\n\n请你判断给定的正整数 `n` 是否为自幂数，并在第二行输出其各位数字的 `k` 次方之和。\n\n## 输入格式\n\n一行一个正整数 `n`。\n\n## 输出格式\n\n第一行输出 `YES` 或 `NO`。\n第二行输出一个整数，表示各位数字的 `k` 次方之和。\n\n## 数据范围\n\n`1 ≤ n ≤ 10^7`。\n\n## 样例说明\n\n样例 1：153 是 3 位数，`1³ + 5³ + 3³ = 153`，是水仙花数。\n\n样例 2：1634 是 4 位数，`1⁴ + 6⁴ + 3⁴ + 4⁴ = 1634`，是四叶玫瑰数。\n\n样例 3：123 的各位立方和为 `1 + 8 + 27 = 36 ≠ 123`，输出 `NO`。\n\n样例 4：7 是 1 位数，`7¹ = 7`，是自幂数。\n",
+  "inputFormatMd": "一行一个正整数 `n`。",
+  "outputFormatMd": "第一行输出 `YES` 或 `NO`。\n第二行输出一个整数，表示各位数字的 `k` 次方之和。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long ipow(int base, int exp) {\n    long long res = 1;\n    for (int i = 0; i < exp; i++) res *= base;\n    return res;\n}\n\nint main() {\n    long long n;\n    cin >> n;\n    int k = 0;\n    long long tmp = n;\n    while (tmp > 0) {\n        k++;\n        tmp /= 10;\n    }\n    long long sum = 0;\n    tmp = n;\n    while (tmp > 0) {\n        sum += ipow((int)(tmp % 10), k);\n        tmp /= 10;\n    }\n    cout << (sum == n ? \"YES\" : \"NO\") << '\\n';\n    cout << sum << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先用一个临时变量副本循环除以 10，统计 `n` 的位数 `k`（不要破坏原来的 `n`）。"
+    },
+    {
+      "level": 2,
+      "contentMd": "用整数幂函数 `ipow(d, k)` 计算幂次，不要用浮点函数 `pow(d, k)`，防止产生 `124.99999` 类误差。"
+    },
+    {
+      "level": 3,
+      "contentMd": "当 `n` 有 7~8 位时，各位 `k` 次方之和可达 `8 × 9^8 ≈ 3.4 × 10^8`，使用 `long long` 更稳妥。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：三位水仙花数",
+      "visibility": "sample",
+      "stdin": "153\n",
+      "expectedStdout": "YES\n153\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：四位四叶玫瑰",
+      "visibility": "sample",
+      "stdin": "1634\n",
+      "expectedStdout": "YES\n1634\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：非自幂数",
+      "visibility": "sample",
+      "stdin": "123\n",
+      "expectedStdout": "NO\n36\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：一位自幂数",
+      "visibility": "sample",
+      "stdin": "7\n",
+      "expectedStdout": "YES\n7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：最小边界1",
+      "visibility": "hidden",
+      "stdin": "1\n",
+      "expectedStdout": "YES\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：370水仙花数",
+      "visibility": "hidden",
+      "stdin": "370\n",
+      "expectedStdout": "YES\n370\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：371水仙花数",
+      "visibility": "hidden",
+      "stdin": "371\n",
+      "expectedStdout": "YES\n371\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：407水仙花数",
+      "visibility": "hidden",
+      "stdin": "407\n",
+      "expectedStdout": "YES\n407\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：8208四叶玫瑰",
+      "visibility": "hidden",
+      "stdin": "8208\n",
+      "expectedStdout": "YES\n8208\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：9474四叶玫瑰",
+      "visibility": "hidden",
+      "stdin": "9474\n",
+      "expectedStdout": "YES\n9474\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：54748五位自幂",
+      "visibility": "hidden",
+      "stdin": "54748\n",
+      "expectedStdout": "YES\n54748\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：548834六位自幂",
+      "visibility": "hidden",
+      "stdin": "548834\n",
+      "expectedStdout": "YES\n548834\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：1741725七位自幂",
+      "visibility": "hidden",
+      "stdin": "1741725\n",
+      "expectedStdout": "YES\n1741725\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：9999999非自幂",
+      "visibility": "hidden",
+      "stdin": "9999999\n",
+      "expectedStdout": "NO\n33480783\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机五位数",
+      "visibility": "hidden",
+      "stdin": "31551\n",
+      "expectedStdout": "NO\n6495\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：最大边界1000万",
+      "visibility": "hidden",
+      "stdin": "10000000\n",
+      "expectedStdout": "NO\n1\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

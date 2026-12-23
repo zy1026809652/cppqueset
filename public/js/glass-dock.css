@@ -1,0 +1,188 @@
+/* ============================================================================
+ * glass-dock.css —— 底部液态玻璃 Dock（iOS 液态玻璃还原）
+ *
+ * 层次（从下到上）：
+ *   1. .gdk::before   CSS 玻璃底：backdrop-filter 采样真实页面（半透明模糊）
+ *   2. .gdk-canvas    WebGL：胶囊边缘折射/色散/双高光/液滴鼓包/投影
+ *   3. .gdk-items     图标：悬停放大、按下回弹、活动态高亮
+ *
+ * 关键：canvas 比 Dock 四周各大 22px，液滴才能「鼓出」胶囊底边，
+ * 投影也才有地方画；Dock 自身不设背景，避免盖住 WebGL 的边缘。
+ * ========================================================================= */
+
+.gdk {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 62;
+  display: none;
+  padding: 7px 10px;
+  border-radius: 27px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  corner-shape: superellipse(4);
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gdk.is-on { display: block; }
+
+/* ---- 1. 玻璃底：真实采样页面 ---- */
+.gdk::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  corner-shape: inherit;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .44), rgba(255, 255, 255, .16));
+  border: 1px solid rgba(18, 22, 28, .10);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    inset 0 -1px 0 rgba(18, 22, 28, .06),
+    inset 1px 0 0 rgba(255, 255, 255, .55),
+    inset -1px 0 0 rgba(18, 22, 28, .04),
+    inset 0 0 22px rgba(18, 22, 28, .05),
+    0 14px 34px rgba(16, 24, 40, .16);
+  -webkit-backdrop-filter: blur(30px) saturate(185%);
+  backdrop-filter: blur(30px) saturate(185%);
+  pointer-events: none;
+}
+
+html[data-theme="dark"] .gdk::before {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .03));
+  border-color: rgba(255, 255, 255, .14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .20),
+    inset 0 -1px 0 rgba(0, 0, 0, .34),
+    inset 1px 0 0 rgba(255, 255, 255, .06),
+    inset -1px 0 0 rgba(0, 0, 0, .18),
+    inset 0 0 26px rgba(0, 0, 0, .30),
+    0 16px 38px rgba(0, 0, 0, .45);
+  -webkit-backdrop-filter: blur(32px) saturate(150%);
+  backdrop-filter: blur(32px) saturate(150%);
+}
+
+/* ---- 2. WebGL：边缘折射 + 液滴 ---- */
+.gdk-canvas {
+  position: absolute;
+  /* canvas 是替换元素：width:auto 会用它自己的像素尺寸（676×204），
+     必须显式给 CSS 尺寸。百分比相对 absolute 包含块（padding box）。 */
+  left: -22px;
+  top: -22px;
+  width: calc(100% + 44px);
+  height: calc(100% + 44px);
+  z-index: 1;
+  pointer-events: none;
+  display: block;
+}
+
+/* ---- 3. 图标 ---- */
+.gdk-items {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.gdk-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: rgba(21, 23, 27, .60);
+  cursor: pointer;
+  text-decoration: none;
+  corner-shape: superellipse(3.2);
+  transition:
+    transform .24s cubic-bezier(.34, 1.56, .64, 1),
+    color .18s ease,
+    background .18s ease;
+  will-change: transform;
+}
+
+html[data-theme="dark"] .gdk-item { color: rgba(245, 246, 248, .66); }
+
+/* 悬停：放大 + 上浮 + 图标底高光（源码里的 hover 高亮） */
+.gdk-item:hover,
+.gdk-item:focus-visible {
+  transform: translateY(-6px) scale(1.16);
+  color: var(--accent);
+  background:
+    radial-gradient(60% 60% at 50% 42%, rgba(255, 255, 255, .55), rgba(255, 255, 255, .12) 70%, transparent 100%);
+  outline: none;
+}
+
+html[data-theme="dark"] .gdk-item:hover,
+html[data-theme="dark"] .gdk-item:focus-visible {
+  color: #e4f6f4;
+  background:
+    radial-gradient(60% 60% at 50% 42%, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04) 70%, transparent 100%);
+}
+
+/* 按下：回弹（点击反馈） */
+.gdk-item:active {
+  transform: translateY(-2px) scale(.94);
+  transition-duration: .08s;
+}
+
+/* 活动态：图标着色 + 底部小圆点 */
+.gdk-item.is-active { color: var(--accent); }
+.gdk-item.is-active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translateX(-50%);
+  opacity: .9;
+}
+
+.gdk-item svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  transition: transform .24s cubic-bezier(.34, 1.56, .64, 1);
+}
+.gdk-item:hover svg { transform: scale(1.04); }
+
+/* ---- 移动端：缩小、隐藏次要项、贴 safe-area ---- */
+@media (max-width: 720px) {
+  .gdk {
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    padding: 5px 7px;
+    border-radius: 23px;
+  }
+  .gdk-item { width: 38px; height: 38px; border-radius: 12px; }
+  .gdk-item svg { width: 18px; height: 18px; }
+  .gdk-item:hover { transform: translateY(-3px) scale(1.08); }
+  .gdk-item[data-dock="sound"],
+  .gdk-item[data-dock="theme"] { display: none; }
+}
+
+/* 移动端给页面留出 Dock 的高度，最后一项不会压在 Dock 下面 */
+@media (max-width: 720px) {
+  body .view { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gdk-item,
+  .gdk-item svg { transition: none; }
+  .gdk-item:hover { transform: none; }
+}
+
+@media print { .gdk { display: none !important; } }

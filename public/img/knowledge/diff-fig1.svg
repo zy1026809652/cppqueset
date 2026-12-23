@@ -1,0 +1,105 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="df-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.034" numOctaves="3" seed="23" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="df-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#df-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#df-r)">
+    <text x="34" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">账本上不记「谁有多少」，只记「我比前一个人多多少」</text>
+  </g>
+
+  <!-- 左：账本 -->
+  <g filter="url(#df-r)">
+    <rect x="34" y="56" width="280" height="180" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2.2"/>
+    <path d="M58 56 v180" stroke="#F3C24B" stroke-width="6" opacity=".5"/>
+    <path d="M62 56 v180" stroke="#26221C" stroke-width="1.2" stroke-dasharray="5 6" opacity=".35"/>
+    <text x="72" y="82" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A8073">名字</text>
+    <text x="250" y="82" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A8073" text-anchor="middle">差多少</text>
+    <path d="M62 90 h240" stroke="#26221C" stroke-width="1.4" opacity=".5"/>
+  </g>
+
+  <!-- 两行高亮：只有这两行有字 -->
+  <g filter="url(#df-r)">
+    <rect x="64" y="92" width="236" height="32" fill="#FDF0C8" opacity=".85"/>
+    <rect x="64" y="208" width="236" height="26" fill="#D6E9F0" opacity=".8"/>
+  </g>
+
+  <g filter="url(#df-r)">
+    <line x1="62" y1="126" x2="302" y2="126" stroke="#26221C" stroke-width="1" opacity=".38"/>
+    <line x1="62" y1="154" x2="302" y2="154" stroke="#26221C" stroke-width="1.2" opacity=".38"/>
+    <line x1="62" y1="182" x2="302" y2="182" stroke="#26221C" stroke-width="1.2" opacity=".38"/>
+    <line x1="62" y1="210" x2="302" y2="210" stroke="#26221C" stroke-width="1.2" opacity=".38"/>
+  </g>
+
+  <g filter="url(#df-r)">
+    <text x="72" y="114" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#26221C">1 号</text>
+    <text x="250" y="115" font-family="Consolas,monospace" font-size="17" fill="#D0502A" text-anchor="middle">+5</text>
+    <text x="72" y="142" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#57503F">2 号</text>
+    <text x="250" y="143" font-family="Consolas,monospace" font-size="15" fill="#8A8073" text-anchor="middle">—</text>
+    <text x="72" y="170" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#8A8073">……</text>
+    <text x="250" y="171" font-family="Consolas,monospace" font-size="15" fill="#8A8073" text-anchor="middle">—</text>
+    <text x="72" y="198" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#57503F">100 号</text>
+    <text x="250" y="199" font-family="Consolas,monospace" font-size="15" fill="#8A8073" text-anchor="middle">—</text>
+    <text x="72" y="226" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#2E7C9E">101 号 · 末尾</text>
+    <text x="250" y="227" font-family="Consolas,monospace" font-size="17" fill="#2E7C9E" text-anchor="middle">−5</text>
+  </g>
+
+  <!-- 中间：累加箭头 -->
+  <g filter="url(#df-r)">
+    <path d="M318 152 h42" stroke="#D0502A" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M358 145 l11 7 l-11 7 z" fill="#D0502A"/>
+    <text x="340" y="138" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A4030" text-anchor="middle">累加一遍</text>
+    <text x="340" y="178" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#8A8073" text-anchor="middle">O(n)</text>
+  </g>
+
+  <!-- 右：累加结果 -->
+  <g filter="url(#df-r)">
+    <rect x="380" y="56" width="270" height="180" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2.2"/>
+    <text x="398" y="80" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A8073">累加之后，每人手上</text>
+
+    <rect x="394" y="96" width="34" height="42" rx="5" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <rect x="432" y="96" width="34" height="42" rx="5" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <rect x="470" y="96" width="34" height="42" rx="5" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <text x="522" y="126" font-family="Consolas,monospace" font-size="18" fill="#8A8073" text-anchor="middle">…</text>
+    <rect x="540" y="96" width="34" height="42" rx="5" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <rect x="578" y="96" width="34" height="42" rx="5" fill="#F1ECE1" stroke="#8A8073" stroke-width="1.6" stroke-dasharray="5 4"/>
+  </g>
+
+  <g filter="url(#df-r)" font-family="Consolas,monospace" font-size="18" fill="#8A3B1E" text-anchor="middle">
+    <text x="411" y="126">5</text>
+    <text x="449" y="126">5</text>
+    <text x="487" y="126">5</text>
+    <text x="557" y="126">5</text>
+  </g>
+  <g filter="url(#df-r)" font-family="Consolas,monospace" font-size="17" fill="#8A8073" text-anchor="middle">
+    <text x="595" y="126">0</text>
+  </g>
+
+  <g filter="url(#df-r)" font-family="Consolas,monospace" font-size="10" fill="#8A8073" text-anchor="middle">
+    <text x="411" y="156">1</text>
+    <text x="449" y="156">2</text>
+    <text x="487" y="156">3</text>
+    <text x="557" y="156">100</text>
+    <text x="595" y="156">101</text>
+  </g>
+
+  <g filter="url(#df-r)">
+    <text x="398" y="184" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A4030">1 到 100 号：人人 5 块</text>
+    <text x="398" y="204" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#8A8073">101 号不存在，那笔 −5 只是把 5 关掉</text>
+  </g>
+
+  <g filter="url(#df-r)">
+    <text x="34" y="256" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#57503F">写两笔，中间九十九行一个字没动——那一整段是被这两个动作顺带管住的。</text>
+    <text x="34" y="277" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#8A8073">改一次 O(1)，结算累加一趟 O(n)：一百次操作，两百次加法，再没有别的。</text>
+  </g>
+</svg>

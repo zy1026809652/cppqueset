@@ -1,0 +1,159 @@
+{
+  "slug": "g1-arith-1-c",
+  "parentSlug": "g1-arith-1",
+  "partNo": 3,
+  "title": "温度与单位换算：体重BMI分级",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n体检系统需要根据身高 `h`（米）和体重 `w`（千克）计算体质指数：\n\n`BMI = w / (h × h)`\n\n并按以下中国常用成人标准进行分级（使用未舍入的原始 `BMI` 值判定）：\n- `BMI < 18.5`：输出 `Underweight`\n- `18.5 ≤ BMI < 24.0`：输出 `Normal`\n- `24.0 ≤ BMI < 28.0`：输出 `Overweight`\n- `BMI ≥ 28.0`：输出 `Obese`\n\n## 输入格式\n\n一行两个实数 `h` 和 `w`，用空格隔开，分别表示身高（米）和体重（千克）。\n\n## 输出格式\n\n第一行输出 `BMI` 的值，保留 1 位小数。\n第二行输出对应的英文分级标签。\n\n## 数据范围\n\n`0.5 ≤ h ≤ 2.5`，`10 ≤ w ≤ 300`。\n\n## 样例说明\n\n样例 1：`60 / (1.75 × 1.75) ≈ 19.59`，四舍五入保留 1 位小数为 `19.6`，属于 `Normal`。\n\n样例 2：`45 / (1.70 × 1.70) ≈ 15.57`，保留 1 位小数为 `15.6`，属于 `Underweight`。\n\n样例 3：`75 / (1.70 × 1.70) ≈ 25.95`，保留 1 位小数为 `26.0`，属于 `Overweight`。\n\n样例 4：`95 / (1.70 × 1.70) ≈ 32.87`，保留 1 位小数为 `32.9`，属于 `Obese`。\n",
+  "inputFormatMd": "一行两个实数 `h` 和 `w`，用空格隔开，分别表示身高（米）和体重（千克）。",
+  "outputFormatMd": "第一行输出 `BMI` 的值，保留 1 位小数。\n第二行输出对应的英文分级标签。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    double h, w;\n    cin >> h >> w;\n    double bmi = w / (h * h);\n    cout << fixed << setprecision(1) << bmi << '\\n';\n    if (bmi < 18.5) cout << \"Underweight\\n\";\n    else if (bmi < 24.0) cout << \"Normal\\n\";\n    else if (bmi < 28.0) cout << \"Overweight\\n\";\n    else cout << \"Obese\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "计算 `bmi = w / (h * h)` 时不要忘记给 `h * h` 加括号。"
+    },
+    {
+      "level": 2,
+      "contentMd": "先输出保留 1 位小数的 `bmi`，再用原始的 `bmi` 值进行 `if / else if` 分类。"
+    },
+    {
+      "level": 3,
+      "contentMd": "注意各分级区间的开闭边界：`18.5` 归为 `Normal`，`24.0` 归为 `Overweight`，`28.0` 归为 `Obese`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：标准体重",
+      "visibility": "sample",
+      "stdin": "1.75 60\n",
+      "expectedStdout": "19.6\nNormal\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：偏轻体重",
+      "visibility": "sample",
+      "stdin": "1.70 45\n",
+      "expectedStdout": "15.6\nUnderweight\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：偏重体重",
+      "visibility": "sample",
+      "stdin": "1.70 75\n",
+      "expectedStdout": "26.0\nOverweight\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：肥胖体重",
+      "visibility": "sample",
+      "stdin": "1.70 95\n",
+      "expectedStdout": "32.9\nObese\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：偏轻高个子",
+      "visibility": "hidden",
+      "stdin": "1.90 62\n",
+      "expectedStdout": "17.2\nUnderweight\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：刚刚超过18.5",
+      "visibility": "hidden",
+      "stdin": "2.00 74.1\n",
+      "expectedStdout": "18.5\nNormal\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：恰好低于18.5",
+      "visibility": "hidden",
+      "stdin": "2.00 73.9\n",
+      "expectedStdout": "18.5\nUnderweight\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：恰好高于24.0",
+      "visibility": "hidden",
+      "stdin": "2.00 96.1\n",
+      "expectedStdout": "24.0\nOverweight\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：恰好低于24.0",
+      "visibility": "hidden",
+      "stdin": "2.00 95.9\n",
+      "expectedStdout": "24.0\nNormal\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：恰好高于28.0",
+      "visibility": "hidden",
+      "stdin": "2.00 112.1\n",
+      "expectedStdout": "28.0\nObese\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：恰好低于28.0",
+      "visibility": "hidden",
+      "stdin": "2.00 111.9\n",
+      "expectedStdout": "28.0\nOverweight\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：儿童偏瘦边界",
+      "visibility": "hidden",
+      "stdin": "1.10 18\n",
+      "expectedStdout": "14.9\nUnderweight\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：极矮极重",
+      "visibility": "hidden",
+      "stdin": "0.50 120\n",
+      "expectedStdout": "480.0\nObese\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：极高极轻",
+      "visibility": "hidden",
+      "stdin": "2.50 35\n",
+      "expectedStdout": "5.6\nUnderweight\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机成人数据一",
+      "visibility": "hidden",
+      "stdin": "1.60 45.0\n",
+      "expectedStdout": "17.6\nUnderweight\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机成人数据二",
+      "visibility": "hidden",
+      "stdin": "1.60 117.9\n",
+      "expectedStdout": "46.1\nObese\n",
+      "compareMode": "float"
+    }
+  ]
+}

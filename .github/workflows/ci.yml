@@ -1,0 +1,45 @@
+name: Quality Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Guard secrets
+        run: |
+          if git ls-files | grep -Eq '(^|/)\.env$'; then
+            echo "::error::.env must never be committed"
+            exit 1
+          fi
+
+      - name: Sample QA (580 levels)
+        run: node scripts/sample-qa.js
+
+      - name: Backend syntax
+        run: |
+          for f in $(find src scripts -name '*.js'); do
+            node --check "$f"
+          done
+
+      - name: Frontend syntax (ES module)
+        run: |
+          mkdir -p /tmp/cq-esm-check
+          for f in public/js/*.js; do
+            base=$(basename "$f" .js)
+            cp "$f" "/tmp/cq-esm-check/${base}.mjs"
+            node --check "/tmp/cq-esm-check/${base}.mjs"
+          done

@@ -1,0 +1,993 @@
+{
+  "session": "2023-09",
+  "sessionLabel": "2023 年 9 月",
+  "source": "洛谷 GESP 真题镜像（题面与样例），原始出处为 CCF GESP 官方试卷",
+  "sourcePage": "https://gesp.ccf.org.cn/101/1010/10105.html",
+  "papers": [
+    {
+      "grade": 1,
+      "problems": [
+        {
+          "part": 1,
+          "title": "买文具",
+          "topic": "",
+          "statementMd": "开学了，小明来到文具店选购文具。签字笔 2 元一支，他需要 X 支；记事本 5 元一本，他需要 Y 本；直尺 3 元一把，他需要 Z 把。小明手里有 Q 元钱。请你通过编程帮小明算算，他手里的钱是否够买他需要的文具。",
+          "inputFormatMd": "第一行包含一个正整数，是小明购买签字笔的数量。约定 1≤X≤10。\n\n第二行包含一个正整数，是小明购买记事本的数量。约定 1≤Y≤10。\n\n第三行包含一个正整数，是小明购买直尺的数量。约定 1≤Z≤10。\n\n第四行包含一个正整数 Q，是小明手里的钱数（单位：元）。",
+          "outputFormatMd": "输出 2 行。如果小明手里的钱够买他需要的文具，则第一行输出 Yes，第二行输出小明会剩下的钱数（单位：元）；否则，第一行输出 No，第二行输出小明缺少的钱数（单位：元）。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int x = 0, y = 0, z = 0, q = 0;\n    cin >> x >> y >> z >> q;\n    int t = x * 2 + y * 5 + z * 3;\n    if (q >= t) {\n        cout << \"Yes\" << endl;\n        cout << q - t << endl;\n    } else {\n        cout << \"No\" << endl;\n        cout << t - q << endl;\n    }\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2023-09 1 级第 1 题）考点属于 **模拟 / 按题意逐步计算**。\n\n开学了，小明来到文具店选购文具。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int x = 0, y = 0, z = 0, q = 0;\n    cin >> x >> y >> z >> q;\n    int t = x * 2 + y * 5 + z * 3;\n    if (q >= t) {\n        cout << \"Yes\" << endl;\n        cout << q - t << endl;\n    } else {\n        cout << \"No\" << endl;\n        cout << t - q << endl;\n    }\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 2 组官方样例上实跑全部通过。\n> 本题另有 8 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2023 年 9 月 C++ 一级（洛谷 B3863）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "1\n1\n1\n20\n",
+              "expectedStdout": "Yes\n10\n"
+            },
+            {
+              "seq": 2,
+              "name": "样例 2",
+              "visibility": "sample",
+              "stdin": "1\n1\n1\n5\n",
+              "expectedStdout": "No\n5\n"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "1\n1\n1\n23\n",
+              "expectedStdout": "Yes\n13\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "1\n1\n1\n22\n",
+              "expectedStdout": "Yes\n12\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "1\n1\n1\n18\n",
+              "expectedStdout": "Yes\n8\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "1\n1\n1\n26\n",
+              "expectedStdout": "Yes\n16\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 5",
+              "visibility": "hidden",
+              "stdin": "1\n1\n1\n17\n",
+              "expectedStdout": "Yes\n7\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 6",
+              "visibility": "hidden",
+              "stdin": "1\n1\n1\n8\n",
+              "expectedStdout": "No\n2\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 7",
+              "visibility": "hidden",
+              "stdin": "1\n1\n1\n7\n",
+              "expectedStdout": "No\n3\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 8",
+              "visibility": "hidden",
+              "stdin": "1\n1\n1\n4\n",
+              "expectedStdout": "No\n6\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含一个正整数，是小明购买签字笔的数量。\n\n输出：输出 2 行。\n\n要算的是：开学了，小明来到文具店选购文具。\n\n拿这 2 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **模拟 / 按题意逐步计算**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（模拟 / 按题意逐步计算 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nint x = 0, y = 0, z = 0, q = 0;\ncin >> x >> y >> z >> q;\nint t = x * 2 + y * 5 + z * 3;\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        },
+        {
+          "part": 2,
+          "title": "小明的幸运数",
+          "topic": "",
+          "statementMd": "所有个位数为 k 的正整数，以及所有 k 的倍数，都被小明称为“ k 幸运数”。小明想知道正整数 L 和 R 之间（包括 L 和 R）所有 k 幸运数的和，你能帮帮他吗？\n\n**数据范围与提示**\n\n样例解释 1\n\n1 和 10 之间共有 1 个 7 幸运数：7。因为 7 既是 7 的倍数，个位数又为 7。因此，结果为 7。\n\n样例解释 2\n\n10 和 20 之间共有 2 个 7 幸运数：14 和 17。14 是 7 的倍数，17 的个位数为 7。因此，结果为 31。",
+          "inputFormatMd": "输入 3 行。第一行包含一个正整数 k，第二行包含一个正整数 L，第三行包含一个正整数 R。约定 2≤k≤9，1≤L≤R≤1000。",
+          "outputFormatMd": "输出 1 行，符合题意的幸运数之和。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int k = 0, L = 0, R = 0, sum = 0;\n    cin >> k >> L >> R;\n    for (int n = L; n <= R; n++)\n        if (n % 10 == k || n % k == 0)\n            sum += n;\n    cout << sum << endl;\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2023-09 1 级第 2 题）考点属于 **数论 / 数学计算 / 枚举 / 计数**。\n\n所有个位数为 k 的正整数，以及所有 k 的倍数，都被小明称为“ k 幸运数”。\n\n### 样例解释\n\n10和20之间共有2个7幸运数：14和17。14是7的倍数，17的个位数为7。因此，结果为31。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int k = 0, L = 0, R = 0, sum = 0;\n    cin >> k >> L >> R;\n    for (int n = L; n <= R; n++)\n        if (n % 10 == k || n % k == 0)\n            sum += n;\n    cout << sum << endl;\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 2 组官方样例上实跑全部通过。\n> 本题另有 8 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2023 年 9 月 C++ 一级（洛谷 B3864）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "7\n1\n10\n",
+              "expectedStdout": "7\n"
+            },
+            {
+              "seq": 2,
+              "name": "样例 2",
+              "visibility": "sample",
+              "stdin": "7\n10\n20\n",
+              "expectedStdout": "31\n"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "7\n1\n11\n",
+              "expectedStdout": "7\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "7\n1\n8\n",
+              "expectedStdout": "7\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "7\n1\n7\n",
+              "expectedStdout": "7\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "7\n1\n13\n",
+              "expectedStdout": "7\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 5",
+              "visibility": "hidden",
+              "stdin": "7\n10\n17\n",
+              "expectedStdout": "31\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 6",
+              "visibility": "hidden",
+              "stdin": "7\n10\n23\n",
+              "expectedStdout": "52\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 7",
+              "visibility": "hidden",
+              "stdin": "7\n10\n18\n",
+              "expectedStdout": "31\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 8",
+              "visibility": "hidden",
+              "stdin": "7\n10\n28\n",
+              "expectedStdout": "107\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：输入 3 行。\n\n输出：输出 1 行，符合题意的幸运数之和。\n\n要算的是：所有个位数为 k 的正整数，以及所有 k 的倍数，都被小明称为“ k 幸运数”。\n\n拿这 2 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **数论 / 数学计算 / 枚举 / 计数**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（数论 / 数学计算 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：10和20之间共有2个7幸运数：14和17。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nint k = 0, L = 0, R = 0, sum = 0;\ncin >> k >> L >> R;\nfor (int n = L; n <= R; n++)\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 2,
+      "problems": [
+        {
+          "part": 1,
+          "title": "小杨的 X 字矩阵",
+          "topic": "",
+          "statementMd": "小杨想要构造一个 的 X 字矩阵（ 为奇数），这个矩阵的两条对角线都是半角加号 + ，其余都是半角减号 - 。例如，一个 5×5 的 X 字矩阵如下：\n\n+---+\n-+-+-\n--+--\n-+-+-\n+---+\n\n请你帮小杨根据给定的 打印出对应的“X 字矩阵”。\n\n**数据范围与提示**\n\n特别提醒\n\n在常规程序中，输入、输出时提供提示是好习惯。但在本场考试中，由于系统限定，请不要在输入、输出中附带任何提示信息。",
+          "inputFormatMd": "一行一个整数 （ 5≤N≤49，保证为奇数）。",
+          "outputFormatMd": "输出对应的“X 字矩阵”。\n\n请严格按格式要求输出，不要擅自添加任何空格、标点、空行等任何符号。你应该恰好输出 N 行，每行除了换行符外恰好包含 N 个字符，这些字符要么是 +，要么是 -。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int N;\n    cin >> N;\n    for (int i = 1; i <= N; i++) {\n        for (int j = 1; j <= N; j++) {\n            if (i == j || i + j == N + 1) cout << \"+\";\n            else cout << \"-\";\n        }\n        cout << endl;\n    }\n    return 0;\n}\n",
+          "solutionMd": "### 解题思路\n\n1. 读入奇数 N。\n2. 用两层 for 循环枚举第 i 行第 j 列（行列都从 1 开始编号）。\n3. 判断这一格是否在两条对角线上：主对角线满足 i == j，副对角线满足 i + j == N + 1。\n4. 只要满足其中一个条件就输出 +，否则输出 -。\n5. 每输出完一行就换行，共输出 N 行。\n\n### 复杂度\n\n- 时间复杂度：O(N*N)，N<=49，最多 2401 个格子。\n- 空间复杂度：O(1)，边判断边输出，不需要存矩阵。\n\n### 易错点\n\n- 副对角线的下标关系是 i + j == N + 1（行列从 1 开始），写成 i + j == N 会整体错开一格。\n- 只能输出 + 和 -，字符之间不能加空格，行末也不能有空格。\n- 每行结束必须换行，最后一行也要有换行。\n- N 是奇数，正中间那一格同时属于两条对角线，只输出一个 + 就行，用逻辑或刚好保证这一点。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int N;\n    cin >> N;\n    for (int i = 1; i <= N; i++) {\n        for (int j = 1; j <= N; j++) {\n            if (i == j || i + j == N + 1) cout << \"+\";\n            else cout << \"-\";\n        }\n        cout << endl;\n    }\n    return 0;\n}\n```",
+          "sourceName": "CCF GESP 2023 年 9 月 C++ 二级（洛谷 B3865）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "5\n",
+              "expectedStdout": "+---+\n-+-+-\n--+--\n-+-+-\n+---+\n"
+            },
+            {
+              "seq": 2,
+              "name": "样例 2",
+              "visibility": "sample",
+              "stdin": "7\n",
+              "expectedStdout": "+-----+\n-+---+-\n--+-+--\n---+---\n--+-+--\n-+---+-\n+-----+\n"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：一行一个整数 （ 5≤N≤49，保证为奇数）。\n\n输出：输出对应的“X 字矩阵”。\n\n要算的是：小杨想要构造一个 的 X 字矩阵（ 为奇数），这个矩阵的两条对角线都是半角加号 + ，其余都是半角减号 - 。\n\n拿这 2 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **图形 / 矩阵输出**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（图形 / 矩阵输出 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住时先回到题面，把输入、要算什么、输出什么各写一句话，再动手。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。"
+            }
+          ]
+        },
+        {
+          "part": 2,
+          "title": "数字黑洞",
+          "topic": "",
+          "statementMd": "给定一个三位数，要求各位不能相同。例如，352 是符合要求的，112 是不符合要求的。将这个三位数的三个数字重新排列，得到的最大的数，减去得到的最小的数，形成一个新的三位数。对这个新的三位数可以重复上述过程。神奇的是，最终一定会得到 495！\n\n试试看，重新排列 352，得到的最大数为 532，最小数为 235，它们的差是 297；变换 297，得到 972−279=693；变换 693，963−369=594；变换 594，954−459=495。因此，经过 4 次变换得到了 495。\n\n现在，输入的三位数，你能通过编程得出，这个三位数经过多少次变换能够得到 495 吗？",
+          "inputFormatMd": "输入一行，包含一个符合要求的三位数 N。",
+          "outputFormatMd": "输出一行，包含一个整数 C，表示经过 C 次变换得到 495。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n = 0;\n    cin >> n;\n    for (int t = 0; ; t++) {\n        if (n == 495) {\n            cout << t << endl;\n            break;\n        }\n        int m0 = n % 10, m1 = n / 10 % 10, m2 = n / 100;\n        int tmax = 0, tmin = 0;\n        if (m0 >= m1 && m1 >= m2) {\n            tmax = m0 * 100 + m1 * 10 + m2;\n            tmin = m2 * 100 + m1 * 10 + m0;\n        } else if (m0 >= m2 && m2 >= m1) {\n            tmax = m0 * 100 + m2 * 10 + m1;\n            tmin = m1 * 100 + m2 * 10 + m0;\n        } else if (m1 >= m0 && m0 >= m2) {\n            tmax = m1 * 100 + m0 * 10 + m2;\n            tmin = m2 * 100 + m0 * 10 + m1;\n        } else if (m1 >= m2 && m2 >= m0) {\n            tmax = m1 * 100 + m2 * 10 + m0;\n            tmin = m0 * 100 + m2 * 10 + m1;\n        } else if (m2 >= m0 && m0 >= m1) {\n            tmax = m2 * 100 + m0 * 10 + m1;\n            tmin = m1 * 100 + m0 * 10 + m2;\n        } else { // m2 >= m1 && m1 >= m0\n            tmax = m2 * 100 + m1 * 10 + m0;\n            tmin = m0 * 100 + m1 * 10 + m2;\n        }\n        n = tmax - tmin;\n    }\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2023-09 2 级第 2 题）考点属于 **排序 / 极值**。\n\n给定一个三位数，要求各位不能相同。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n = 0;\n    cin >> n;\n    for (int t = 0; ; t++) {\n        if (n == 495) {\n            cout << t << endl;\n            break;\n        }\n        int m0 = n % 10, m1 = n / 10 % 10, m2 = n / 100;\n        int tmax = 0, tmin = 0;\n        if (m0 >= m1 && m1 >= m2) {\n            tmax = m0 * 100 + m1 * 10 + m2;\n            tmin = m2 * 100 + m1 * 10 + m0;\n        } else if (m0 >= m2 && m2 >= m1) {\n            tmax = m0 * 100 + m2 * 10 + m1;\n            tmin = m1 * 100 + m2 * 10 + m0;\n        } else if (m1 >= m0 && m0 >= m2) {\n            tmax = m1 * 100 + m0 * 10 + m2;\n            tmin = m2 * 100 + m0 * 10 + m1;\n        } else if (m1 >= m2 && m2 >= m0) {\n            tmax = m1 * 100 + m2 * 10 + m0;\n            tmin = m0 * 100 + m2 * 10 + m1;\n        } else if (m2 >= m0 && m0 >= m1) {\n            tmax = m2 * 100 + m0 * 10 + m1;\n            tmin = m1 * 100 + m0 * 10 + m2;\n        } else { // m2 >= m1 && m1 >= m0\n            tmax = m2 * 100 + m1 * 10 + m0;\n            tmin = m0 * 100 + m1 * 10 + m2;\n        }\n        n = tmax - tmin;\n    }\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 1 组官方样例上实跑全部通过。\n> 本题另有 4 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2023 年 9 月 C++ 二级（洛谷 B3866）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "352\n",
+              "expectedStdout": "4\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "354\n",
+              "expectedStdout": "5\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "355\n",
+              "expectedStdout": "5\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "347\n",
+              "expectedStdout": "3\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "458\n",
+              "expectedStdout": "3\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：输入一行，包含一个符合要求的三位数 N。\n\n输出：输出一行，包含一个整数 C，表示经过 C 次变换得到 495。\n\n要算的是：给定一个三位数，要求各位不能相同。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **排序 / 极值**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（排序 / 极值 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nint n = 0;\ncin >> n;\nfor (int t = 0; ; t++) {\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 3,
+      "problems": [
+        {
+          "part": 1,
+          "title": "小杨的储蓄",
+          "topic": "",
+          "statementMd": "小杨共有 N 个储蓄罐，编号从 0 到 N−1。从第 1 天开始，小杨每天都会往存钱罐里存钱。具体来说，第 i 天他会挑选一个存钱罐 ai，并存入 i 元钱。过了 D 天后，他已经忘记每个储蓄罐里都存了多少钱了，你能帮帮他吗？\n\n**数据范围与提示**\n\n样例解释 1：\n\n小杨在第 1 天、第 2 天、第 3 天分别向 0 号、 1 号、 0 号存钱罐存了 1 元钱、 2 元钱、 3 元钱，因此 0 号存钱罐有 1+3=4 元钱，而 1 号存钱罐有 2 元钱。",
+          "inputFormatMd": "输入 2 行，第一行两个整数 N,D；第二行 D 个整数，其中第 i 个整数为 ai（保证 0≤ai≤N−1）。\n\n每行的各个整数之间用单个空格分隔。\n\n保证 1≤N≤1,000；1≤D≤1,000。",
+          "outputFormatMd": "输出 N 个用单个空格隔开的整数，其中第 i 个整数表示编号为 i−1 的存钱罐中有多少钱（i=1,⋯,N）。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nint jar[1000];\nint main() {\n    int n = 0, d = 0;\n    cin >> n >> d;\n    for (int i = 0; i < n; i++)\n        jar[i] = 0;\n    for (int i = 1; i <= d; i++) {\n        int a = 0;\n        cin >> a;\n        jar[a] += i;\n    }\n    cout << jar[0];\n    for (int i = 1; i < n; i++)\n        cout << \" \" << jar[i];\n    cout << endl;\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2023-09 3 级第 1 题）考点属于 **枚举 / 计数**。\n\n小杨共有 N 个储蓄罐，编号从 0 到 N−1。\n\n### 样例解释\n\n小杨在第1天、第2天、第3天分别向0号、1号、0号存钱罐存了1元钱、2元钱、3元钱，因此0号存钱罐有4元钱，而1号存钱罐有2元钱。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint jar[1000];\nint main() {\n    int n = 0, d = 0;\n    cin >> n >> d;\n    for (int i = 0; i < n; i++)\n        jar[i] = 0;\n    for (int i = 1; i <= d; i++) {\n        int a = 0;\n        cin >> a;\n        jar[a] += i;\n    }\n    cout << jar[0];\n    for (int i = 1; i < n; i++)\n        cout << \" \" << jar[i];\n    cout << endl;\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 2 组官方样例上实跑全部通过。\n> 本题另有 5 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2023 年 9 月 C++ 三级（洛谷 B3867）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "2 3\n0 1 0\n",
+              "expectedStdout": "4 2\n"
+            },
+            {
+              "seq": 2,
+              "name": "样例 2",
+              "visibility": "sample",
+              "stdin": "3 5\n0 0 0 2 0\n",
+              "expectedStdout": "11 0 4\n"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "2 3\n1 1 1\n",
+              "expectedStdout": "0 6\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "2 3\n3 1 1\n",
+              "expectedStdout": "0 5\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "3 5\n1 1 3 2 1\n",
+              "expectedStdout": "0 8 4\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "3 5\n1 3 2 2 5\n",
+              "expectedStdout": "0 1 7\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 5",
+              "visibility": "hidden",
+              "stdin": "3 5\n1 1 1 2 1\n",
+              "expectedStdout": "0 11 4\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：输入 2 行，第一行两个整数 N,D；\n\n输出：输出 N 个用单个空格隔开的整数，其中第 i 个整数表示编号为 i−1 的存钱罐中有多少钱（i=1,⋯,N）。\n\n要算的是：小杨共有 N 个储蓄罐，编号从 0 到 N−1。\n\n拿这 2 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **枚举 / 计数**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（枚举 / 计数 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：小杨在第1天、第2天、第3天分别向0号、1号、0号存钱罐存了1元钱、2元钱、3元钱，因此0号存钱罐有4元钱，而1号存钱罐有2元钱。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nint n = 0, d = 0;\ncin >> n >> d;\nfor (int i = 0; i < n; i++)\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        },
+        {
+          "part": 2,
+          "title": "进制判断",
+          "topic": "",
+          "statementMd": "N 进制数指的是逢 N 进一的计数制。例如，人们日常生活中大多使用十进制计数，而计算机底层则一般使用二进制。除此之外，八进制和十六进制在一些场合也是常用的计数制（十六进制中，一般使用字母 A 至 F 表示十至十五）。\n\n现在有 N 个数，请你分别判断他们是否可能是二进制、八进制、十进制、十六进制。例如，15A6F 就只可能是十六进制，而 1011 则是四种进制皆有可能。",
+          "inputFormatMd": "输入的第一行为一个十进制表示的整数 N。接下来 N 行，每行一个字符串，表示需要判断的数。保证所有字符串均由数字和大写字母组成，可能以 0 开头。保证不会出现空行。\n\n保证 1≤N≤1000，保证所有字符串长度不超过 10。",
+          "outputFormatMd": "输出 N 行，每行 4 个数，用空格隔开，分别表示给定的字符串是否可能表示一个二进制数、八进制数、十进制数、十六进制数。使用 1 表示可能，使用 0 表示不可能。\n\n例如，对于只可能是十六进制数的 15A6F，就需要输出 0 0 0 1；而对于四者皆有可能的 1011，则需要输出 1 1 1 1。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n = 0;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        char str[11];\n        cin >> str;\n        char max = '0';\n        for (int i = 0; str[i] != '\\0'; i++)\n            if (str[i] > max)\n                max = str[i];\n        cout << (max <= '1') << \" \" << (max <= '7') << \" \" << (max <= '9') << \" \" << (max <= 'F') << endl;\n    }\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2023-09 3 级第 2 题）考点属于 **字符串处理 / 数论 / 数学计算 / 枚举 / 计数**。\n\nN 进制数指的是逢 N 进一的计数制。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n = 0;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        char str[11];\n        cin >> str;\n        char max = '0';\n        for (int i = 0; str[i] != '\\0'; i++)\n            if (str[i] > max)\n                max = str[i];\n        cout << (max <= '1') << \" \" << (max <= '7') << \" \" << (max <= '9') << \" \" << (max <= 'F') << endl;\n    }\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 2 组官方样例上实跑全部通过。\n> 本题另有 4 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2023 年 9 月 C++ 三级（洛谷 B3868）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "2\n15A6F\n1011\n",
+              "expectedStdout": "0 0 0 1\n1 1 1 1\n"
+            },
+            {
+              "seq": 2,
+              "name": "样例 2",
+              "visibility": "sample",
+              "stdin": "4\n1234567\n12345678\nFF\nGG\n",
+              "expectedStdout": "0 1 1 1\n0 0 1 1\n0 0 0 1\n0 0 0 0\n"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "2\n15A6F\n1010\n",
+              "expectedStdout": "0 0 0 1\n1 1 1 1\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "2\n15A6F\n1016\n",
+              "expectedStdout": "0 0 0 1\n0 1 1 1\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "2\n15A6F\n708\n",
+              "expectedStdout": "0 0 0 1\n0 0 1 1\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "2\n15A6F\n1014\n",
+              "expectedStdout": "0 0 0 1\n0 1 1 1\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：输入的第一行为一个十进制表示的整数 N。\n\n输出：输出 N 行，每行 4 个数，用空格隔开，分别表示给定的字符串是否可能表示一个二进制数、八进制数、十进制数、十六进制数。\n\n要算的是：N 进制数指的是逢 N 进一的计数制。\n\n拿这 2 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **字符串处理 / 数论 / 数学计算 / 枚举 / 计数**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（字符串处理 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nint n = 0;\ncin >> n;\nfor (int i = 0; i < n; i++) {\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 4,
+      "problems": [
+        {
+          "part": 1,
+          "title": "进制转换",
+          "topic": "",
+          "statementMd": "N 进制数指的是逢 N 进一的计数制。例如，人们日常生活中大多使用十进制计数，而计算机底层则一般使用二进制。除此之外，八进制和十六进制在一些场合也是常用的计数制（十六进制中，一般使用字母 A 至 F 表示十至十五；本题中，十一进制到十五进制也是类似的）。\n\n在本题中，我们将给出 N 个不同进制的数。你需要分别把它们转换成十进制数。\n\n**数据范围与提示**\n\n对于任意一个 L 位 K 进制数，假设其最右边的数位为第 0 位，最左边的数位为第 L−1 位，我们只需要将其第 i 位的数码乘以权值 Ki，再将每位的结果相加，即可得到原 K 进制数对应的十进制数。下面是两个例子：\n\n八进制数 1362 对应的十进制数为：1×83+3×82+6×81+2×80=754；\n\n十六进制数 3F0 对应的十进制数为：3×162+15×161+0×160=1008。",
+          "inputFormatMd": "输入的第一行为一个十进制表示的整数 N。接下来 N 行，每行一个整数 K，随后是一个空格，紧接着是一个 K 进制数，表示需要转换的数。保证所有 K 进制数均由数字和大写字母组成，且不以 0 开头。保证 K 进制数合法。\n\n保证 N≤1000；保证 2≤K≤16。\n\n保证所有 K 进制数的位数不超过 9。",
+          "outputFormatMd": "输出 N 行，每一个十进制数，表示对应 K 进制数的十进制数值。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int N;\n    cin >> N;\n    for (int t = 0; t < N; t++) {\n        int K;\n        char s[20];\n        cin >> K >> s;                 // 先读进制 K，再读这个数的每一位字符\n        long long val = 0;             // 结果可能达到 16^9 量级，用 long long\n        for (int i = 0; s[i] != '\\0'; i++) {\n            int d;\n            if (s[i] >= '0' && s[i] <= '9') d = s[i] - '0';\n            else d = s[i] - 'A' + 10;  // A~F 表示 10~15\n            val = val * K + d;         // 逐位累加：左边的位每往后挪一位就乘一次 K\n        }\n        cout << val << endl;\n    }\n    return 0;\n}\n",
+          "solutionMd": "### 解题思路\n\n1. 读入 N，表示后面有 N 个数要转换。\n2. 每一行先读进制 K，再把后面那个数当成字符串一位一位读进来（因为里面有字母 A~F）。\n3. 每一位换成数字：`'0'~'9'` 直接减 `'0'`，`'A'~'F'` 减 `'A'` 再加 10。\n4. 从最高位开始扫，用一个变量 `val = val * K + 当前位`，这样每往右读一位，前面的部分就自动乘了一次 K，正好等于题目给的\"第 i 位乘以 K 的 i 次方\"。\n5. 9 位十六进制最大约 6.8×10^10，超过 int，所以 `val` 用 `long long`。\n\n### 复杂度\n\n时间：O(N × L)，L 为位数（≤ 9），即 O(N)。空间：O(1)（只开了一个 20 字符的数组）。\n\n### 易错点\n\n1. 进制最大是 16，9 位 16 进制数是 16^9−1 ≈ 6.87×10^10，`int` 会溢出，必须用 `long long`。\n2. 读入时先 `cin >> K` 再 `cin >> s`：`cin` 会自动跳过中间的那个空格，不要自己手写跳空格。\n3. 字符转数字要分清两种情况，直接写 `s[i] - '0'` 遇到 `A`~`F` 就会算出错误的数。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int N;\n    cin >> N;\n    for (int t = 0; t < N; t++) {\n        int K;\n        char s[20];\n        cin >> K >> s;                 // 先读进制 K，再读这个数的每一位字符\n        long long val = 0;             // 结果可能达到 16^9 量级，用 long long\n        for (int i = 0; s[i] != '\\0'; i++) {\n            int d;\n            if (s[i] >= '0' && s[i] <= '9') d = s[i] - '0';\n            else d = s[i] - 'A' + 10;  // A~F 表示 10~15\n            val = val * K + d;         // 逐位累加：左边的位每往后挪一位就乘一次 K\n        }\n        cout << val << endl;\n    }\n    return 0;\n}\n```",
+          "sourceName": "CCF GESP 2023 年 9 月 C++ 四级（洛谷 B3869）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "2\n8 1362\n16 3F0\n",
+              "expectedStdout": "754\n1008\n"
+            },
+            {
+              "seq": 2,
+              "name": "样例 2",
+              "visibility": "sample",
+              "stdin": "2\n2 11011\n10 123456789\n",
+              "expectedStdout": "27\n123456789\n"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：输入的第一行为一个十进制表示的整数 N。\n\n输出：输出 N 行，每一个十进制数，表示对应 K 进制数的十进制数值。\n\n要算的是：N 进制数指的是逢 N 进一的计数制。\n\n拿这 2 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **字符串处理 / 数论 / 数学计算 / 枚举 / 计数**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（字符串处理 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住时先回到题面，把输入、要算什么、输出什么各写一句话，再动手。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。"
+            }
+          ]
+        },
+        {
+          "part": 2,
+          "title": "变长编码",
+          "topic": "",
+          "statementMd": "小明刚刚学习了三种整数编码方式：原码、反码、补码，并了解到计算机存储整数通常使用补码。但他总是觉得，生活中很少用到 231−1 这么大的数，生活中常用的 0∼100 这种数也同样需要用 4 个字节的补码表示，太浪费了些。\n热爱学习的小明通过搜索，发现了一种正整数的变长编码方式。这种编码方式的规则如下：\n\n对于给定的非负整数，首先将其表达为二进制形式。例如，(0){10}=(0){2}，(926){10}=(1110011110){2}。\n\n将二进制数从低位到高位切分成每组 7 bit，不足 7bit 的在高位用 0 填补。例如，(0){2} 变为0000000 的一组，(1110011110){2} 变为 0011110 和 0000111 的两组。\n\n由代表低位的组开始，为其加入最高位。如果这组是最后一组，则在最高位填上 0，否则在最高位填上 1。于是，0 的变长编码为 00000000 一个字节， 926 的变长编码为 10011110 和 00000111 两个字节。\n\n这种编码方式可以用更少的字节表达比较小的数，也可以用很多的字节表达非常大的数。例如，987654321012345678 的二进制为 (0001101 1011010 0110110 1001011 1110100 0100110 1001000 0010110 1001110){2}，于是它的变长编码为（十六进制表示） CE 96 C8 A6 F4 CB B6 DA 0D，共 9 个字节。\n\n你能通过编写程序，找到一个正整数的变长编码吗？",
+          "inputFormatMd": "输入第一行，包含一个非负整数 N。约定 0≤N≤1018。",
+          "outputFormatMd": "输出一行，输出 N 对应的变长编码的每个字节，每个字节均以 2 位十六进制表示（其中， A-F 使用大写字母表示），两个字节间以空格分隔。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    unsigned long long n;\n    cin >> n;\n    if (n == 0) {                 // 特判 0：一个字节 00\n        cout << \"00\" << endl;\n        return 0;\n    }\n    char hex[17] = \"0123456789ABCDEF\";\n    while (n > 0) {\n        int b = (int)(n & 127ULL); // 取最低的 7 位\n        n = n >> 7;                // 丢掉这 7 位\n        if (n > 0) b = b | 128;    // 后面还有字节，最高位填 1，否则填 0\n        cout << hex[b / 16] << hex[b % 16];   // 每个字节固定两位十六进制\n        if (n > 0) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n",
+          "solutionMd": "### 解题思路\n\n1. 题目说\"从低位到高位每 7 个二进制位分成一组\"，这正好可以用位运算：`n & 127` 取出最低 7 位，`n >>= 7` 把这 7 位丢掉。\n2. 每取出一组，看看丢掉之后 `n` 还是不是大于 0：如果还有，说明这不是最后一组，就在第 7 位（128）上填 1；否则填 0。\n3. 输出顺序就是\"低位组在前\"：926 的答案是 `9E 07`，`9E` 正是先算出来的低位组，所以算出一个字节就可以直接输出一个字节，中间用空格隔开。\n4. 每个字节用两位大写十六进制表示：高 4 位和低 4 位分别查表 `\"0123456789ABCDEF\"`。\n5. 注意 0 要特判成 `00`，因为此时 while 循环根本不会执行。\n\n### 复杂度\n\n时间：O(log n / 7)，最多 9 次循环，即 O(1)。空间：O(1)（只用几个变量）。\n\n### 易错点\n\n1. N 最大 10^18，超过 `int`，必须用 `unsigned long long`（或 `long long`）。\n2. 0 要单独处理：不特判会什么都不输出。\n3. 输出顺序是\"低位组在前\"（926 输出 `9E 07`，不是 `07 9E`），别自作聪明把顺序倒过来。\n4. 十六进制必须大写，且每个字节固定两位（`07` 不能输出成 `7`），所以要按高 4 位、低 4 位各输出一个字符。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    unsigned long long n;\n    cin >> n;\n    if (n == 0) {                 // 特判 0：一个字节 00\n        cout << \"00\" << endl;\n        return 0;\n    }\n    char hex[17] = \"0123456789ABCDEF\";\n    while (n > 0) {\n        int b = (int)(n & 127ULL); // 取最低的 7 位\n        n = n >> 7;                // 丢掉这 7 位\n        if (n > 0) b = b | 128;    // 后面还有字节，最高位填 1，否则填 0\n        cout << hex[b / 16] << hex[b % 16];   // 每个字节固定两位十六进制\n        if (n > 0) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```",
+          "sourceName": "CCF GESP 2023 年 9 月 C++ 四级（洛谷 B3870）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "0\n",
+              "expectedStdout": "00\n"
+            },
+            {
+              "seq": 2,
+              "name": "样例 2",
+              "visibility": "sample",
+              "stdin": "926\n",
+              "expectedStdout": "9E 07\n"
+            },
+            {
+              "seq": 3,
+              "name": "样例 3",
+              "visibility": "sample",
+              "stdin": "987654321012345678\n",
+              "expectedStdout": "CE 96 C8 A6 F4 CB B6 DA 0D\n"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：输入第一行，包含一个非负整数 N。\n\n输出：输出一行，输出 N 对应的变长编码的每个字节，每个字节均以 2 位十六进制表示（其中， A-F 使用大写字母表示），两个字节间以空格分隔。\n\n要算的是：小明刚刚学习了三种整数编码方式：原码、反码、补码，并了解到计算机存储整数通常使用补码。\n\n拿这 3 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **字符串处理 / 数论 / 数学计算**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（字符串处理 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住时先回到题面，把输入、要算什么、输出什么各写一句话，再动手。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 5,
+      "problems": [
+        {
+          "part": 1,
+          "title": "因数分解",
+          "topic": "",
+          "statementMd": "每个正整数都可以分解成素数的乘积，例如： 6=2×3，20=22×5。\n\n现在，给定一个正整数，请按要求输出它的因数分解式。",
+          "inputFormatMd": "输入第一行，包含一个正整数 N。约定 2≤N≤1012。",
+          "outputFormatMd": "输出一行，为 N 的因数分解式。要求按质因数由小到大排列，乘号用星号 * 表示，且左右各空一格。当且仅当一个素数出现多次时，将它们合并为指数形式，用上箭头 ^ 表示，且左右不空格。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\nint main() {\n    long long N = 0;\n    cin >> N;\n    bool first = true;\n    for (long long p = 2; p * p <= N; p++) {\n        if (N % p != 0)\n            continue;\n        int cnt = 0;\n        while (N % p == 0) {\n            cnt++;\n            N /= p;\n        }\n        if (first) {\n            first = false;\n        } else {\n            cout << \" * \";\n        }\n        cout << p;\n        if (cnt > 1)\n            cout << \"^\" << cnt;\n    }\n    if (N > 1) {\n        if (first) {\n            first = false;\n        } else {\n            cout << \" * \";\n        }\n        cout << N;\n    }\n    cout << endl;\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2023-09 5 级第 1 题）考点属于 **数论 / 数学计算**。\n\n每个正整数都可以分解成素数的乘积，例如： 6=2×3，20=22×5。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\nusing namespace std;\nint main() {\n    long long N = 0;\n    cin >> N;\n    bool first = true;\n    for (long long p = 2; p * p <= N; p++) {\n        if (N % p != 0)\n            continue;\n        int cnt = 0;\n        while (N % p == 0) {\n            cnt++;\n            N /= p;\n        }\n        if (first) {\n            first = false;\n        } else {\n            cout << \" * \";\n        }\n        cout << p;\n        if (cnt > 1)\n            cout << \"^\" << cnt;\n    }\n    if (N > 1) {\n        if (first) {\n            first = false;\n        } else {\n            cout << \" * \";\n        }\n        cout << N;\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 3 组官方样例上实跑全部通过。\n> 本题另有 8 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2023 年 9 月 C++ 五级（洛谷 B3871）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "6\n",
+              "expectedStdout": "2 * 3\n"
+            },
+            {
+              "seq": 2,
+              "name": "样例 2",
+              "visibility": "sample",
+              "stdin": "20\n",
+              "expectedStdout": "2^2 * 5\n"
+            },
+            {
+              "seq": 3,
+              "name": "样例 3",
+              "visibility": "sample",
+              "stdin": "23\n",
+              "expectedStdout": "23\n"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "3\n",
+              "expectedStdout": "3\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "11\n",
+              "expectedStdout": "11\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "5\n",
+              "expectedStdout": "5\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "9\n",
+              "expectedStdout": "3^2\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 5",
+              "visibility": "hidden",
+              "stdin": "21\n",
+              "expectedStdout": "3 * 7\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 6",
+              "visibility": "hidden",
+              "stdin": "19\n",
+              "expectedStdout": "19\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 7",
+              "visibility": "hidden",
+              "stdin": "18\n",
+              "expectedStdout": "2 * 3^2\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 8",
+              "visibility": "hidden",
+              "stdin": "24\n",
+              "expectedStdout": "2^3 * 3\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：输入第一行，包含一个正整数 N。\n\n输出：输出一行，为 N 的因数分解式。\n\n要算的是：每个正整数都可以分解成素数的乘积，例如： 6=2×3，20=22×5。\n\n拿这 3 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **数论 / 数学计算**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（数论 / 数学计算 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nlong long N = 0;\ncin >> N;\nbool first = true;\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        },
+        {
+          "part": 2,
+          "title": "巧夺大奖",
+          "topic": "",
+          "statementMd": "小明参加了一个巧夺大奖的游戏节目。主持人宣布了游戏规则：\n\n游戏分为 n 个时间段，参加者每个时间段可以选择一个小游戏。\n\n游戏中共有 n 个小游戏可供选择。\n\n每个小游戏有规定的时限和奖励。对于第 i 个小游戏，参加者必须在第 Ti 个时间段结束前完成才能得到奖励 Ri。\n\n小明发现，这些小游戏都很简单，不管选择哪个小游戏，他都能在一个时间段内完成。关键问题在于，如何安排每个时间段分别选择哪个小游戏，才能使得总奖励最高？\n\n**数据范围与提示**\n\n样例解释 1\n\n7 个时间段可分别安排完成第 4、2、3、1、6、7、5 个小游戏，其中第 4、2、3、1、7 个小游戏在期限内完成。因此，可以获得总计 40+60+50+70+10=230 的奖励。",
+          "inputFormatMd": "输入第一行，包含一个正整数 n。n 既是游戏时间段的个数，也是小游戏的个数。约定 1≤n≤500。\n\n输入第二行，包含 n 个正整数。第 i 个正整数为 Ti，即第 i 个小游戏的完成期限。约定 1≤Ti≤n。\n\n输入第三行，包含 n 个正整数。第 i 个正整数为 Ri，即第 i 个小游戏的完成奖励。约定 1≤Ri≤1000。",
+          "outputFormatMd": "输出一行，包含一个正整数 C，为最高可获得的奖励。",
+          "referenceCode": "#include <iostream>\n#include <algorithm>\nusing namespace std;\nint n = 0;\nstruct game_t {\n    int T, R;\n} games[500];\nbool game_cmp(game_t x, game_t y){\n    return x.R > y.R;\n}\nbool arrange[500];\nint main() {\n    cin >> n;\n    for (int i = 0; i < n; i++)\n        arrange[i] = false;\n    for (int i = 0; i < n; i++)\n        cin >> games[i].T;\n    for (int i = 0; i < n; i++)\n        cin >> games[i].R;\n    sort(games, games + n, game_cmp);\n    int sum = 0;\n    for (int i = 0; i < n; i++) {\n        for (int t = games[i].T - 1; t >= 0; t--)\n            if (!arrange[t]) {\n                arrange[t] = true;\n                sum += games[i].R;\n                break;\n            }\n    }\n    cout << sum << endl;\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2023-09 5 级第 2 题）考点属于 **排序 / 极值 / 枚举 / 计数**。\n\n小明参加了一个巧夺大奖的游戏节目。\n\n### 样例解释\n\n7个时间段可分别安排完成第4、2、3、1、6、7、5个小游戏，其中第4、2、3、1、7个小游戏在期限内完成。因此，可以获得总计 $40+60+50+70+10 = 230$ 的奖励。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\nint n = 0;\nstruct game_t {\n    int T, R;\n} games[500];\nbool game_cmp(game_t x, game_t y){\n    return x.R > y.R;\n}\nbool arrange[500];\nint main() {\n    cin >> n;\n    for (int i = 0; i < n; i++)\n        arrange[i] = false;\n    for (int i = 0; i < n; i++)\n        cin >> games[i].T;\n    for (int i = 0; i < n; i++)\n        cin >> games[i].R;\n    sort(games, games + n, game_cmp);\n    int sum = 0;\n    for (int i = 0; i < n; i++) {\n        for (int t = games[i].T - 1; t >= 0; t--)\n            if (!arrange[t]) {\n                arrange[t] = true;\n                sum += games[i].R;\n                break;\n            }\n    }\n    cout << sum << endl;\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 1 组官方样例上实跑全部通过。\n> 本题另有 5 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2023 年 9 月 C++ 五级（洛谷 B3872）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "7\n4 2 4 3 1 4 6\n70 60 50 40 30 20 10\n",
+              "expectedStdout": "230\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "7\n1 2 3 3 1 2 9\n73 58 51 39 27 21 13\n",
+              "expectedStdout": "195\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "7\n6 2 8 3 1 6 10\n74 64 53 41 33 25 12\n",
+              "expectedStdout": "302\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "7\n1 2 1 3 1 2 4\n67 57 47 35 25 15 8\n",
+              "expectedStdout": "167\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "7\n3 2 5 3 1 5 7\n49 90 60 60 30 26 15\n",
+              "expectedStdout": "300\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5",
+              "visibility": "hidden",
+              "stdin": "7\n8 2 6 3 1 7 3\n72 61 46 38 29 17 9\n",
+              "expectedStdout": "263\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：输入第一行，包含一个正整数 n。\n\n输出：输出一行，包含一个正整数 C，为最高可获得的奖励。\n\n要算的是：小明参加了一个巧夺大奖的游戏节目。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **排序 / 极值 / 枚举 / 计数**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（排序 / 极值 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：7个时间段可分别安排完成第4、2、3、1、6、7、5个小游戏，其中第4、2、3、1、7个小游戏在期限内完成。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nint n = 0;\ncin >> n;\nfor (int i = 0; i < n; i++)\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 6,
+      "problems": [
+        {
+          "part": 1,
+          "title": "小杨买饮料",
+          "topic": "",
+          "statementMd": "小杨来到了一家商店，打算购买一些饮料。这家商店总共出售 N 种饮料，编号从 0 至 N−1，其中编号为 i 的饮料售价 ci 元，容量 li 毫升。\n\n小杨的需求有如下几点：\n\n小杨想要尽可能尝试不同种类的饮料，因此他希望每种饮料至多购买 1 瓶；\n\n小杨很渴，所以他想要购买总容量不低于 L 的饮料；\n\n小杨勤俭节约，所以在 1 和 2 的前提下，他希望使用尽可能少的费用。\n\n方便起见，你只需要输出最少花费的费用即可。特别地，如果不能满足小杨的要求，则输出 no solution。\n\n**数据范围与提示**\n\n样例 1 解释\n\n小杨可以购买 1,2,4 号饮料，总计获得 50+40+20=110 毫升饮料，花费 2+4+3=9 元。\n\n如果只考虑前两项需求，小杨也可以购买 1,3,4 号饮料，它们的容量总和为 50+30+20=100 毫升，恰好可以满足需求。但遗憾的是，这个方案需要花费 2+5+3=10 元。\n\n样例 2 解释\n\n1,2,3,4 号饮料总计 140 毫升，如每种饮料至多购买 1 瓶，则恰好无法满足需求，因此只能花费 100 元购买 0 号饮料。\n\n数据规模\n\n对于 40% 的测试点，保证 N≤20;1≤L≤100;li≤100。\n\n对于 70% 的测试点，保证 li≤100。\n\n对于 100% 的测试点，保证 1≤N≤500;1≤L≤2000;1≤ci,li≤106。",
+          "inputFormatMd": "第一行两个整数 N,L。\n\n接下来 N行，依次描述第 i=0,1,⋯,N−1 种饮料：每行两个整数 ci,li。",
+          "outputFormatMd": "输出一行一个整数，表示最少需要花费多少钱，才能满足小杨的要求。特别地，如果不能满足要求，则输出 no solution。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nconst int INF = 1000000000;\nint cost[2001];\nint main() {\n    int N = 0, L = 0;\n    cin >> N >> L;\n    cost[0] = 0;\n    for (int i = 1; i <= L; i++)\n        cost[i] = INF;\n    for (int i = 0; i < N; i++) {\n        int c = 0, l = 0;\n        cin >> c >> l;\n        for (int j = L; j >= 0; j--)\n            cost[j] = min(cost[j], cost[max(j - l, 0)] + c);\n    }\n    if (cost[L] == INF)\n        cout << \"no solution\" << endl;\n    else\n        cout << cost[L] << endl;\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2023-09 6 级第 1 题）考点属于 **排序 / 极值**。\n\n小杨来到了一家商店，打算购买一些饮料。\n\n### 数据范围\n\n对于 $40\\%$ 的测试点，保证 $N \\leq 10$，$L \\leq 100$。 对于 $100\\%$ 的测试点，保证 $N \\leq 100$，$L \\leq 2000$，$c_i \\leq 2000$，$l_i \\leq 2000$。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int INF = 1000000000;\nint cost[2001];\nint main() {\n    int N = 0, L = 0;\n    cin >> N >> L;\n    cost[0] = 0;\n    for (int i = 1; i <= L; i++)\n        cost[i] = INF;\n    for (int i = 0; i < N; i++) {\n        int c = 0, l = 0;\n        cin >> c >> l;\n        for (int j = L; j >= 0; j--)\n            cost[j] = min(cost[j], cost[max(j - l, 0)] + c);\n    }\n    if (cost[L] == INF)\n        cout << \"no solution\" << endl;\n    else\n        cout << cost[L] << endl;\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 3 组官方样例上实跑全部通过。\n> 本题另有 8 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2023 年 9 月 C++ 六级（洛谷 B3873）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "5 100\n100 2000\n2 50\n4 40\n5 30\n3 20\n",
+              "expectedStdout": "9\n"
+            },
+            {
+              "seq": 2,
+              "name": "样例 2",
+              "visibility": "sample",
+              "stdin": "5 141\n100 2000\n2 50\n4 40\n5 30\n3 20\n",
+              "expectedStdout": "100\n"
+            },
+            {
+              "seq": 3,
+              "name": "样例 3",
+              "visibility": "sample",
+              "stdin": "4 141\n2 50\n4 40\n5 30\n3 20\n",
+              "expectedStdout": "no solution\n"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "5 102\n103 2001\n2 48\n6 37\n5 32\n3 19\n",
+              "expectedStdout": "11\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "5 103\n102 2002\n2 55\n6 41\n5 35\n3 24\n",
+              "expectedStdout": "10\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "5 97\n97 1996\n2 49\n1 36\n5 25\n3 15\n",
+              "expectedStdout": "6\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "5 120\n140 2600\n2 50\n4 44\n5 45\n3 30\n",
+              "expectedStdout": "9\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 5",
+              "visibility": "hidden",
+              "stdin": "5 101\n103 1997\n2 46\n1 36\n5 26\n3 21\n",
+              "expectedStdout": "6\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 6",
+              "visibility": "hidden",
+              "stdin": "5 139\n103 1999\n2 53\n4 43\n5 27\n3 18\n",
+              "expectedStdout": "14\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 7",
+              "visibility": "hidden",
+              "stdin": "5 146\n101 2002\n2 53\n7 41\n5 33\n3 21\n",
+              "expectedStdout": "17\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 8",
+              "visibility": "hidden",
+              "stdin": "5 137\n97 1996\n2 47\n3 35\n5 29\n3 19\n",
+              "expectedStdout": "97\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行两个整数 N,L。\n\n输出：输出一行一个整数，表示最少需要花费多少钱，才能满足小杨的要求。\n\n要算的是：小杨来到了一家商店，打算购买一些饮料。\n\n拿这 3 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：对于 $40\\%$ 的测试点，保证 $N \\leq 10$，$L \\leq 100$。 对于 $100\\%$ 的测试点，保证 $N \\leq 100$，$L \\leq 2000$，——范围会决定用不用 `long long`。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **排序 / 极值**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（排序 / 极值 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nconst int INF = 1000000000;\nint N = 0, L = 0;\ncin >> N >> L;\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        },
+        {
+          "part": 2,
+          "title": "小杨的握手问题",
+          "topic": "",
+          "statementMd": "小杨的班级里共有 N 名同学，学号从 0 至 N−1。\n\n某节课上，老师安排全班同学进行一次握手游戏，具体规则如下：老师安排了一个顺序，让全班 N 名同学依次进入教室。每位同学进入教室时，需要和 已经在教室内 且 学号小于自己 的同学握手。\n\n现在，小杨想知道，整个班级总共会进行多少次握手。\n\n提示：可以考虑使用归并排序进行降序排序，并在此过程中求解。\n\n**数据范围与提示**\n\n样例解释 1:\n\n2 号同学进入教室，此时教室里没有其他同学。\n\n1 号同学进入教室，此时教室里有 2 号同学。1 号同学的学号小于 2 号同学，因此他们之间不需要握手。\n\n3 号同学进入教室，此时教室里有 1,2 号同学。3 号同学的学号比他们都大，因此 3 号同学需要分别和另外两位同学握手。\n\n0 号同学进入教室，此时教室里有 1,2,3 号同学。0 号同学的学号比他们都小，因此 0 号同学不需要与其他同学握手。\n\n样例解释2：\n\n全班所有同学之间都会进行握手，因为每位同学来到教室时，都会发现他的学号是当前教室里最大的，所以他需要和教室里的每位其他同学进行握手。\n\n对于 30% 的测试点，保证 N≤100。\n\n对于所有测试点，保证 2≤N≤3×105。",
+          "inputFormatMd": "输入包含 2 行。第一行一个整数 N ，表示同学的个数；第二行 N 个用单个空格隔开的整数，依次描述同学们进入教室的顺序，每个整数在 0∼N−1 之间，表示该同学的学号。\n\n保证每位同学会且只会进入教室一次。",
+          "outputFormatMd": "输出一行一个整数，表示全班握手的总次数。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nint num[300000];\nint tmp[300000];\nlong long merge(int l, int r) {\n    if (l + 1 == r)\n        return 0;\n    int m = (l + r) / 2;\n    long long res = merge(l, m) + merge(m, r);\n\n    for (int i = l, j = m, k = l; k < r; k++) {\n        if (j == r || (i < m && num[i] > num[j])) {\n            tmp[k] = num[i];\n            i++;\n        } else {\n            tmp[k] = num[j];\n            j++;\n            res += m - i;\n        }\n    }\n    for (int k = l; k < r; k++)\n        num[k] = tmp[k];\n    return res;\n}\n\nint main() {\n    int n = 0;\n    cin >> n;\n    for (int i = 0; i < n; i++)\n        cin >> num[i];\n    cout << merge(0, n) << endl;\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2023-09 6 级第 2 题）考点属于 **排序 / 极值 / 枚举 / 计数**。\n\n小杨的班级里共有 N 名同学，学号从 0 至 N−1。\n\n### 数据范围\n\n对于 $60\\%$ 的测试点，保证 $n \\leq 1000$。 对于所有测试点，保证 $n \\leq 300000$。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint num[300000];\nint tmp[300000];\nlong long merge(int l, int r) {\n    if (l + 1 == r)\n        return 0;\n    int m = (l + r) / 2;\n    long long res = merge(l, m) + merge(m, r);\n\n    for (int i = l, j = m, k = l; k < r; k++) {\n        if (j == r || (i < m && num[i] > num[j])) {\n            tmp[k] = num[i];\n            i++;\n        } else {\n            tmp[k] = num[j];\n            j++;\n            res += m - i;\n        }\n    }\n    for (int k = l; k < r; k++)\n        num[k] = tmp[k];\n    return res;\n}\n\nint main() {\n    int n = 0;\n    cin >> n;\n    for (int i = 0; i < n; i++)\n        cin >> num[i];\n    cout << merge(0, n) << endl;\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 2 组官方样例上实跑全部通过。\n> 本题另有 7 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2023 年 9 月 C++ 六级（洛谷 B3874）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "4\n2 1 3 0\n",
+              "expectedStdout": "2\n"
+            },
+            {
+              "seq": 2,
+              "name": "样例 2",
+              "visibility": "sample",
+              "stdin": "6\n0 1 2 3 4 5\n",
+              "expectedStdout": "15\n"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "4\n2 1 3 2\n",
+              "expectedStdout": "4\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "4\n2 1 3 1\n",
+              "expectedStdout": "3\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "6\n3 1 2 3 4 7\n",
+              "expectedStdout": "13\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "6\n5 1 2 3 9 8\n",
+              "expectedStdout": "11\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 5",
+              "visibility": "hidden",
+              "stdin": "6\n1 1 2 3 1 1\n",
+              "expectedStdout": "11\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 6",
+              "visibility": "hidden",
+              "stdin": "6\n1 1 2 3 2 8\n",
+              "expectedStdout": "14\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 7",
+              "visibility": "hidden",
+              "stdin": "6\n4 1 2 3 2 7\n",
+              "expectedStdout": "10\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：输入包含 2 行。\n\n输出：输出一行一个整数，表示全班握手的总次数。\n\n要算的是：小杨的班级里共有 N 名同学，学号从 0 至 N−1。\n\n拿这 2 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：对于 $60\\%$ 的测试点，保证 $n \\leq 1000$。 对于所有测试点，保证 $n \\leq 300000$。——范围会决定用不用 `long long`。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **排序 / 极值 / 枚举 / 计数**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（排序 / 极值 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nif (l + 1 == r)\nint m = (l + r) / 2;\nlong long res = merge(l, m) + merge(m, r);\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

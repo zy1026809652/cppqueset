@@ -1,0 +1,366 @@
+{
+  "1": [
+    {
+      "slug": "g1-arith-1",
+      "orderIndex": 11,
+      "grade": 1,
+      "section": "GESP 1"
+    },
+    {
+      "slug": "g1-arith-2",
+      "orderIndex": 12,
+      "grade": 1,
+      "section": "GESP 1"
+    },
+    {
+      "slug": "g1-arith-3",
+      "orderIndex": 13,
+      "grade": 1,
+      "section": "GESP 1"
+    },
+    {
+      "slug": "g1-arith-4",
+      "orderIndex": 14,
+      "grade": 1,
+      "section": "GESP 1"
+    },
+    {
+      "slug": "g1-arith-5",
+      "orderIndex": 15,
+      "grade": 1,
+      "section": "GESP 1"
+    },
+    {
+      "slug": "g1-arith-6",
+      "orderIndex": 16,
+      "grade": 1,
+      "section": "GESP 1"
+    },
+    {
+      "slug": "g1-arith-7",
+      "orderIndex": 17,
+      "grade": 1,
+      "section": "GESP 1"
+    },
+    {
+      "slug": "g1-arith-8",
+      "orderIndex": 18,
+      "grade": 1,
+      "section": "GESP 1"
+    }
+  ],
+  "2": [
+    {
+      "slug": "g2-array-basic-1",
+      "orderIndex": 26,
+      "grade": 2,
+      "section": "GESP 2"
+    },
+    {
+      "slug": "g2-array-basic-2",
+      "orderIndex": 27,
+      "grade": 2,
+      "section": "GESP 2"
+    },
+    {
+      "slug": "g2-array-basic-3",
+      "orderIndex": 28,
+      "grade": 2,
+      "section": "GESP 2"
+    },
+    {
+      "slug": "g2-array-basic-4",
+      "orderIndex": 29,
+      "grade": 2,
+      "section": "GESP 2"
+    },
+    {
+      "slug": "g2-array-basic-5",
+      "orderIndex": 30,
+      "grade": 2,
+      "section": "GESP 2"
+    },
+    {
+      "slug": "g2-array-basic-6",
+      "orderIndex": 31,
+      "grade": 2,
+      "section": "GESP 2"
+    },
+    {
+      "slug": "g2-array-basic-7",
+      "orderIndex": 32,
+      "grade": 2,
+      "section": "GESP 2"
+    },
+    {
+      "slug": "g2-array-basic-8",
+      "orderIndex": 33,
+      "grade": 2,
+      "section": "GESP 2"
+    }
+  ],
+  "3": [
+    {
+      "slug": "g3-matrix-1",
+      "orderIndex": 45,
+      "grade": 3,
+      "section": "GESP 3"
+    },
+    {
+      "slug": "g3-matrix-2",
+      "orderIndex": 46,
+      "grade": 3,
+      "section": "GESP 3"
+    },
+    {
+      "slug": "g3-matrix-3",
+      "orderIndex": 47,
+      "grade": 3,
+      "section": "GESP 3"
+    },
+    {
+      "slug": "g3-matrix-4",
+      "orderIndex": 48,
+      "grade": 3,
+      "section": "GESP 3"
+    },
+    {
+      "slug": "g3-matrix-5",
+      "orderIndex": 49,
+      "grade": 3,
+      "section": "GESP 3"
+    },
+    {
+      "slug": "g3-matrix-6",
+      "orderIndex": 50,
+      "grade": 3,
+      "section": "GESP 3"
+    },
+    {
+      "slug": "g3-matrix-7",
+      "orderIndex": 51,
+      "grade": 3,
+      "section": "GESP 3"
+    },
+    {
+      "slug": "g3-matrix-8",
+      "orderIndex": 52,
+      "grade": 3,
+      "section": "GESP 3"
+    }
+  ],
+  "4": [
+    {
+      "slug": "g4-matrix-1",
+      "orderIndex": 57,
+      "grade": 4,
+      "section": "GESP 4"
+    },
+    {
+      "slug": "g4-matrix-2",
+      "orderIndex": 58,
+      "grade": 4,
+      "section": "GESP 4"
+    },
+    {
+      "slug": "g4-matrix-3",
+      "orderIndex": 59,
+      "grade": 4,
+      "section": "GESP 4"
+    },
+    {
+      "slug": "g4-matrix-4",
+      "orderIndex": 60,
+      "grade": 4,
+      "section": "GESP 4"
+    },
+    {
+      "slug": "g4-matrix-5",
+      "orderIndex": 61,
+      "grade": 4,
+      "section": "GESP 4"
+    },
+    {
+      "slug": "g4-matrix-6",
+      "orderIndex": 62,
+      "grade": 4,
+      "section": "GESP 4"
+    },
+    {
+      "slug": "g4-matrix-7",
+      "orderIndex": 63,
+      "grade": 4,
+      "section": "GESP 4"
+    }
+  ],
+  "5": [
+    {
+      "slug": "g5-bsearch-1",
+      "orderIndex": 72,
+      "grade": 5,
+      "section": "GESP 5"
+    },
+    {
+      "slug": "g5-bsearch-2",
+      "orderIndex": 73,
+      "grade": 5,
+      "section": "GESP 5"
+    },
+    {
+      "slug": "g5-bsearch-3",
+      "orderIndex": 74,
+      "grade": 5,
+      "section": "GESP 5"
+    },
+    {
+      "slug": "g5-bsearch-4",
+      "orderIndex": 75,
+      "grade": 5,
+      "section": "GESP 5"
+    },
+    {
+      "slug": "g5-bsearch-5",
+      "orderIndex": 76,
+      "grade": 5,
+      "section": "GESP 5"
+    },
+    {
+      "slug": "g5-bsearch-6",
+      "orderIndex": 77,
+      "grade": 5,
+      "section": "GESP 5"
+    },
+    {
+      "slug": "g5-bsearch-7",
+      "orderIndex": 78,
+      "grade": 5,
+      "section": "GESP 5"
+    },
+    {
+      "slug": "g5-bsearch-8",
+      "orderIndex": 79,
+      "grade": 5,
+      "section": "GESP 5"
+    }
+  ],
+  "6": [
+    {
+      "slug": "g6-bfs-grid-1",
+      "orderIndex": 89,
+      "grade": 6,
+      "section": "GESP 6"
+    },
+    {
+      "slug": "g6-bfs-grid-2",
+      "orderIndex": 90,
+      "grade": 6,
+      "section": "GESP 6"
+    },
+    {
+      "slug": "g6-bfs-grid-3",
+      "orderIndex": 91,
+      "grade": 6,
+      "section": "GESP 6"
+    },
+    {
+      "slug": "g6-bfs-grid-4",
+      "orderIndex": 92,
+      "grade": 6,
+      "section": "GESP 6"
+    },
+    {
+      "slug": "g6-bfs-grid-5",
+      "orderIndex": 93,
+      "grade": 6,
+      "section": "GESP 6"
+    },
+    {
+      "slug": "g6-bfs-grid-6",
+      "orderIndex": 94,
+      "grade": 6,
+      "section": "GESP 6"
+    },
+    {
+      "slug": "g6-bfs-grid-7",
+      "orderIndex": 95,
+      "grade": 6,
+      "section": "GESP 6"
+    }
+  ],
+  "7": [
+    {
+      "slug": "g7-dijkstra-1",
+      "orderIndex": 102,
+      "grade": 7,
+      "section": "GESP 7"
+    },
+    {
+      "slug": "g7-dijkstra-2",
+      "orderIndex": 103,
+      "grade": 7,
+      "section": "GESP 7"
+    },
+    {
+      "slug": "g7-dijkstra-3",
+      "orderIndex": 104,
+      "grade": 7,
+      "section": "GESP 7"
+    },
+    {
+      "slug": "g7-dijkstra-4",
+      "orderIndex": 105,
+      "grade": 7,
+      "section": "GESP 7"
+    },
+    {
+      "slug": "g7-dijkstra-5",
+      "orderIndex": 106,
+      "grade": 7,
+      "section": "GESP 7"
+    },
+    {
+      "slug": "g7-dijkstra-6",
+      "orderIndex": 107,
+      "grade": 7,
+      "section": "GESP 7"
+    }
+  ],
+  "8": [
+    {
+      "slug": "g8-bitmask-1",
+      "orderIndex": 111,
+      "grade": 8,
+      "section": "GESP 8"
+    },
+    {
+      "slug": "g8-bitmask-2",
+      "orderIndex": 112,
+      "grade": 8,
+      "section": "GESP 8"
+    },
+    {
+      "slug": "g8-bitmask-3",
+      "orderIndex": 113,
+      "grade": 8,
+      "section": "GESP 8"
+    },
+    {
+      "slug": "g8-bitmask-4",
+      "orderIndex": 114,
+      "grade": 8,
+      "section": "GESP 8"
+    },
+    {
+      "slug": "g8-bitmask-5",
+      "orderIndex": 115,
+      "grade": 8,
+      "section": "GESP 8"
+    },
+    {
+      "slug": "g8-bitmask-6",
+      "orderIndex": 116,
+      "grade": 8,
+      "section": "GESP 8"
+    }
+  ]
+}

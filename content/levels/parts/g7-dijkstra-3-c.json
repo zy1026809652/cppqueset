@@ -1,0 +1,97 @@
+{
+  "slug": "g7-dijkstra-3-c",
+  "title": "序列动态规划：最长上升子序列",
+  "statementMd": "## 题目描述\n\n体育课上，n 名同学按顺序站成一排，每人胸前有一个编号。老师要挑出一个子序列（可以跳过一些人，但剩下的人的顺序不能颠倒），要求编号严格递增。子序列不要求连续，但要尽量长。\n\n请输出最长严格递增子序列的长度。注意「严格」意味着两个相等的编号不能同时被选中。\n\n## 输入格式\n\n第一行一个整数 n，第二行 n 个整数，依次表示这 n 个编号。\n\n## 输出格式\n\n一行一个整数，表示最长严格递增子序列的长度。\n\n## 数据范围\n\n- 1 ≤ n ≤ 1000；\n- 每个编号在 1 到 10^9 之间；\n- 答案不超过 n（当整个序列本身严格递增时取到 n）。\n\n## 样例说明\n\n样例 1：可以选出 1、2、4、5（跳过排在第 2 位的 3），也可以选 1、3、4、5（跳过 2），长度都是 4。由于 3 出现在 2 前面，无法同时保留二者，凑不出 5 个数，故输出 4。\n\n样例 2：序列 4、3、2、1 严格递减，任意两个被选中的数都会前大后小，无法满足递增，因此只能选 1 个数，输出 1。\n\n样例 3：六个数全是 2。因为要求严格递增，相等的数不能连续选入，所以任意子序列最多只有 1 个数，输出 1。\n\n样例 4：在 19、25、19、18、5、10、22 中，可以挑出位置靠后的 5、10、22（递增且长度 3）；前面的 19、25 只有 2 个，凑不出长度 4，故输出 3。\n",
+  "inputFormatMd": "第一行一个整数 n，第二行 n 个整数，依次表示这 n 个编号。",
+  "outputFormatMd": "一行一个整数，表示最长严格递增子序列的长度。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：跳过 3 或 2 得到长度 4",
+      "visibility": "sample",
+      "stdin": "5\n1 3 2 4 5\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：严格递减只能选一个",
+      "visibility": "sample",
+      "stdin": "4\n4 3 2 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：全相等时长度为 1",
+      "visibility": "sample",
+      "stdin": "6\n2 2 2 2 2 2\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：波动序列中最长为 3",
+      "visibility": "sample",
+      "stdin": "7\n19 25 19 18 5 10 22\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5",
+      "visibility": "hidden",
+      "stdin": "21\n2 25 3 5 26 17 8 21 10 9 19 13 16 17 8 19 4 19 30 13 27\n",
+      "expectedStdout": "10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6",
+      "visibility": "hidden",
+      "stdin": "24\n19 10 5 8 25 13 1 27 26 24 29 16 2 22 11 8 12 28 11 14 24 26 27 7\n",
+      "expectedStdout": "8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7",
+      "visibility": "hidden",
+      "stdin": "21\n7 26 20 9 5 26 8 18 29 29 29 12 17 16 19 30 8 6 25 23 19\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8",
+      "visibility": "hidden",
+      "stdin": "13\n7 28 30 25 9 25 29 17 28 26 27 21 30\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9",
+      "visibility": "hidden",
+      "stdin": "20\n21 25 28 12 1 10 18 13 23 1 17 22 15 17 10 20 14 3 30 13\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10",
+      "visibility": "hidden",
+      "stdin": "14\n5 22 2 13 11 28 1 12 2 11 6 4 27 28\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){int n;cin>>n;vector<int>a(n),d(n,1);for(int&x:a)cin>>x;int ans=1;for(int i=1;i<n;i++){for(int j=0;j<i;j++)if(a[j]<a[i])d[i]=max(d[i],d[j]+1);ans=max(ans,d[i]);}cout<<ans<<endl;return 0;}",
+  "hints": [],
+  "difficulty": 4,
+  "typeId": "lis",
+  "scopeLevel": 7,
+  "parentSlug": "g7-dijkstra-3",
+  "partNo": 3
+}

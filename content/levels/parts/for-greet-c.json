@@ -1,0 +1,159 @@
+{
+  "slug": "for-greet-c",
+  "parentSlug": "for-greet",
+  "partNo": 3,
+  "title": "循环：节拍器整点提醒",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n乐队排练使用的节拍器会从 `1` 数到 `n`。每当当前拍号 `i` 是 `k` 的倍数时，输出 `i: PING!`；否则输出 `i: tick`。\n\n全部拍号输出完成后，在最后单独一行输出 `TOTAL_PING=<x>`，其中 `<x>` 是响起 `PING!` 的总次数。\n\n## 输入格式\n\n一行两个整数 `n` 和 `k`，用空格隔开。\n\n## 输出格式\n\n前 `n` 行按规则输出节拍，第 `n+1` 行输出 `TOTAL_PING=<x>`。\n\n## 数据范围\n\n`1 ≤ n ≤ 200`，`1 ≤ k ≤ 50`。\n\n## 样例说明\n\n样例 1：1..6 中 3 和 6 是 3 的倍数，共响 2 次。\n\n样例 2：k > n 时一次也不响，末尾为 `TOTAL_PING=0`。\n\n样例 3：k = 1 时每一拍都响。\n\n样例 4：n 恰好整除 k 时最后一行也是 PING!。\n",
+  "inputFormatMd": "一行两个整数 `n` 和 `k`，用空格隔开。",
+  "outputFormatMd": "前 `n` 行按规则输出节拍，第 `n+1` 行输出 `TOTAL_PING=<x>`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    int cnt = 0;\n    for (int i = 1; i <= n; ++i) {\n        if (i % k == 0) {\n            cout << i << \": PING!\\n\";\n            cnt++;\n        } else {\n            cout << i << \": tick\\n\";\n        }\n    }\n    cout << \"TOTAL_PING=\" << cnt << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "在循环外初始化 `cnt = 0`，每次触发 `PING!` 时递增。"
+    },
+    {
+      "level": 2,
+      "contentMd": "汇总行 `TOTAL_PING=` 一定要放在 `for` 循环结束之后输出。"
+    },
+    {
+      "level": 3,
+      "contentMd": "注意 `k > n` 时 `cnt` 为 0，依然要正确输出汇总行。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：常规 6 拍每 3 拍",
+      "visibility": "sample",
+      "stdin": "6 3\n",
+      "expectedStdout": "1: tick\n2: tick\n3: PING!\n4: tick\n5: tick\n6: PING!\nTOTAL_PING=2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：k 大于 n",
+      "visibility": "sample",
+      "stdin": "4 10\n",
+      "expectedStdout": "1: tick\n2: tick\n3: tick\n4: tick\nTOTAL_PING=0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：每拍都响",
+      "visibility": "sample",
+      "stdin": "5 1\n",
+      "expectedStdout": "1: PING!\n2: PING!\n3: PING!\n4: PING!\n5: PING!\nTOTAL_PING=5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：恰好整除",
+      "visibility": "sample",
+      "stdin": "10 5\n",
+      "expectedStdout": "1: tick\n2: tick\n3: tick\n4: tick\n5: PING!\n6: tick\n7: tick\n8: tick\n9: tick\n10: PING!\nTOTAL_PING=2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：最小边界",
+      "visibility": "hidden",
+      "stdin": "1 1\n",
+      "expectedStdout": "1: PING!\nTOTAL_PING=1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：仅 1 拍不响",
+      "visibility": "hidden",
+      "stdin": "1 2\n",
+      "expectedStdout": "1: tick\nTOTAL_PING=0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：恰好最后一拍响",
+      "visibility": "hidden",
+      "stdin": "7 7\n",
+      "expectedStdout": "1: tick\n2: tick\n3: tick\n4: tick\n5: tick\n6: tick\n7: PING!\nTOTAL_PING=1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：差一拍响",
+      "visibility": "hidden",
+      "stdin": "6 7\n",
+      "expectedStdout": "1: tick\n2: tick\n3: tick\n4: tick\n5: tick\n6: tick\nTOTAL_PING=0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：每 2 拍",
+      "visibility": "hidden",
+      "stdin": "15 2\n",
+      "expectedStdout": "1: tick\n2: PING!\n3: tick\n4: PING!\n5: tick\n6: PING!\n7: tick\n8: PING!\n9: tick\n10: PING!\n11: tick\n12: PING!\n13: tick\n14: PING!\n15: tick\nTOTAL_PING=7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：每 4 拍",
+      "visibility": "hidden",
+      "stdin": "20 4\n",
+      "expectedStdout": "1: tick\n2: tick\n3: tick\n4: PING!\n5: tick\n6: tick\n7: tick\n8: PING!\n9: tick\n10: tick\n11: tick\n12: PING!\n13: tick\n14: tick\n15: tick\n16: PING!\n17: tick\n18: tick\n19: tick\n20: PING!\nTOTAL_PING=5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机小值",
+      "visibility": "hidden",
+      "stdin": "42 9\n",
+      "expectedStdout": "1: tick\n2: tick\n3: tick\n4: tick\n5: tick\n6: tick\n7: tick\n8: tick\n9: PING!\n10: tick\n11: tick\n12: tick\n13: tick\n14: tick\n15: tick\n16: tick\n17: tick\n18: PING!\n19: tick\n20: tick\n21: tick\n22: tick\n23: tick\n24: tick\n25: tick\n26: tick\n27: PING!\n28: tick\n29: tick\n30: tick\n31: tick\n32: tick\n33: tick\n34: tick\n35: tick\n36: PING!\n37: tick\n38: tick\n39: tick\n40: tick\n41: tick\n42: tick\nTOTAL_PING=4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机中值 1",
+      "visibility": "hidden",
+      "stdin": "58 17\n",
+      "expectedStdout": "1: tick\n2: tick\n3: tick\n4: tick\n5: tick\n6: tick\n7: tick\n8: tick\n9: tick\n10: tick\n11: tick\n12: tick\n13: tick\n14: tick\n15: tick\n16: tick\n17: PING!\n18: tick\n19: tick\n20: tick\n21: tick\n22: tick\n23: tick\n24: tick\n25: tick\n26: tick\n27: tick\n28: tick\n29: tick\n30: tick\n31: tick\n32: tick\n33: tick\n34: PING!\n35: tick\n36: tick\n37: tick\n38: tick\n39: tick\n40: tick\n41: tick\n42: tick\n43: tick\n44: tick\n45: tick\n46: tick\n47: tick\n48: tick\n49: tick\n50: tick\n51: PING!\n52: tick\n53: tick\n54: tick\n55: tick\n56: tick\n57: tick\n58: tick\nTOTAL_PING=3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机中值 2",
+      "visibility": "hidden",
+      "stdin": "93 18\n",
+      "expectedStdout": "1: tick\n2: tick\n3: tick\n4: tick\n5: tick\n6: tick\n7: tick\n8: tick\n9: tick\n10: tick\n11: tick\n12: tick\n13: tick\n14: tick\n15: tick\n16: tick\n17: tick\n18: PING!\n19: tick\n20: tick\n21: tick\n22: tick\n23: tick\n24: tick\n25: tick\n26: tick\n27: tick\n28: tick\n29: tick\n30: tick\n31: tick\n32: tick\n33: tick\n34: tick\n35: tick\n36: PING!\n37: tick\n38: tick\n39: tick\n40: tick\n41: tick\n42: tick\n43: tick\n44: tick\n45: tick\n46: tick\n47: tick\n48: tick\n49: tick\n50: tick\n51: tick\n52: tick\n53: tick\n54: PING!\n55: tick\n56: tick\n57: tick\n58: tick\n59: tick\n60: tick\n61: tick\n62: tick\n63: tick\n64: tick\n65: tick\n66: tick\n67: tick\n68: tick\n69: tick\n70: tick\n71: tick\n72: PING!\n73: tick\n74: tick\n75: tick\n76: tick\n77: tick\n78: tick\n79: tick\n80: tick\n81: tick\n82: tick\n83: tick\n84: tick\n85: tick\n86: tick\n87: tick\n88: tick\n89: tick\n90: PING!\n91: tick\n92: tick\n93: tick\nTOTAL_PING=5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机大值",
+      "visibility": "hidden",
+      "stdin": "157 16\n",
+      "expectedStdout": "1: tick\n2: tick\n3: tick\n4: tick\n5: tick\n6: tick\n7: tick\n8: tick\n9: tick\n10: tick\n11: tick\n12: tick\n13: tick\n14: tick\n15: tick\n16: PING!\n17: tick\n18: tick\n19: tick\n20: tick\n21: tick\n22: tick\n23: tick\n24: tick\n25: tick\n26: tick\n27: tick\n28: tick\n29: tick\n30: tick\n31: tick\n32: PING!\n33: tick\n34: tick\n35: tick\n36: tick\n37: tick\n38: tick\n39: tick\n40: tick\n41: tick\n42: tick\n43: tick\n44: tick\n45: tick\n46: tick\n47: tick\n48: PING!\n49: tick\n50: tick\n51: tick\n52: tick\n53: tick\n54: tick\n55: tick\n56: tick\n57: tick\n58: tick\n59: tick\n60: tick\n61: tick\n62: tick\n63: tick\n64: PING!\n65: tick\n66: tick\n67: tick\n68: tick\n69: tick\n70: tick\n71: tick\n72: tick\n73: tick\n74: tick\n75: tick\n76: tick\n77: tick\n78: tick\n79: tick\n80: PING!\n81: tick\n82: tick\n83: tick\n84: tick\n85: tick\n86: tick\n87: tick\n88: tick\n89: tick\n90: tick\n91: tick\n92: tick\n93: tick\n94: tick\n95: tick\n96: PING!\n97: tick\n98: tick\n99: tick\n100: tick\n101: tick\n102: tick\n103: tick\n104: tick\n105: tick\n106: tick\n107: tick\n108: tick\n109: tick\n110: tick\n111: tick\n112: PING!\n113: tick\n114: tick\n115: tick\n116: tick\n117: tick\n118: tick\n119: tick\n120: tick\n121: tick\n122: tick\n123: tick\n124: tick\n125: tick\n126: tick\n127: tick\n128: PING!\n129: tick\n130: tick\n131: tick\n132: tick\n133: tick\n134: tick\n135: tick\n136: tick\n137: tick\n138: tick\n139: tick\n140: tick\n141: tick\n142: tick\n143: tick\n144: PING!\n145: tick\n146: tick\n147: tick\n148: tick\n149: tick\n150: tick\n151: tick\n152: tick\n153: tick\n154: tick\n155: tick\n156: tick\n157: tick\nTOTAL_PING=9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：k 取最大 50",
+      "visibility": "hidden",
+      "stdin": "200 50\n",
+      "expectedStdout": "1: tick\n2: tick\n3: tick\n4: tick\n5: tick\n6: tick\n7: tick\n8: tick\n9: tick\n10: tick\n11: tick\n12: tick\n13: tick\n14: tick\n15: tick\n16: tick\n17: tick\n18: tick\n19: tick\n20: tick\n21: tick\n22: tick\n23: tick\n24: tick\n25: tick\n26: tick\n27: tick\n28: tick\n29: tick\n30: tick\n31: tick\n32: tick\n33: tick\n34: tick\n35: tick\n36: tick\n37: tick\n38: tick\n39: tick\n40: tick\n41: tick\n42: tick\n43: tick\n44: tick\n45: tick\n46: tick\n47: tick\n48: tick\n49: tick\n50: PING!\n51: tick\n52: tick\n53: tick\n54: tick\n55: tick\n56: tick\n57: tick\n58: tick\n59: tick\n60: tick\n61: tick\n62: tick\n63: tick\n64: tick\n65: tick\n66: tick\n67: tick\n68: tick\n69: tick\n70: tick\n71: tick\n72: tick\n73: tick\n74: tick\n75: tick\n76: tick\n77: tick\n78: tick\n79: tick\n80: tick\n81: tick\n82: tick\n83: tick\n84: tick\n85: tick\n86: tick\n87: tick\n88: tick\n89: tick\n90: tick\n91: tick\n92: tick\n93: tick\n94: tick\n95: tick\n96: tick\n97: tick\n98: tick\n99: tick\n100: PING!\n101: tick\n102: tick\n103: tick\n104: tick\n105: tick\n106: tick\n107: tick\n108: tick\n109: tick\n110: tick\n111: tick\n112: tick\n113: tick\n114: tick\n115: tick\n116: tick\n117: tick\n118: tick\n119: tick\n120: tick\n121: tick\n122: tick\n123: tick\n124: tick\n125: tick\n126: tick\n127: tick\n128: tick\n129: tick\n130: tick\n131: tick\n132: tick\n133: tick\n134: tick\n135: tick\n136: tick\n137: tick\n138: tick\n139: tick\n140: tick\n141: tick\n142: tick\n143: tick\n144: tick\n145: tick\n146: tick\n147: tick\n148: tick\n149: tick\n150: PING!\n151: tick\n152: tick\n153: tick\n154: tick\n155: tick\n156: tick\n157: tick\n158: tick\n159: tick\n160: tick\n161: tick\n162: tick\n163: tick\n164: tick\n165: tick\n166: tick\n167: tick\n168: tick\n169: tick\n170: tick\n171: tick\n172: tick\n173: tick\n174: tick\n175: tick\n176: tick\n177: tick\n178: tick\n179: tick\n180: tick\n181: tick\n182: tick\n183: tick\n184: tick\n185: tick\n186: tick\n187: tick\n188: tick\n189: tick\n190: tick\n191: tick\n192: tick\n193: tick\n194: tick\n195: tick\n196: tick\n197: tick\n198: tick\n199: tick\n200: PING!\nTOTAL_PING=4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：最大规模全响",
+      "visibility": "hidden",
+      "stdin": "200 1\n",
+      "expectedStdout": "1: PING!\n2: PING!\n3: PING!\n4: PING!\n5: PING!\n6: PING!\n7: PING!\n8: PING!\n9: PING!\n10: PING!\n11: PING!\n12: PING!\n13: PING!\n14: PING!\n15: PING!\n16: PING!\n17: PING!\n18: PING!\n19: PING!\n20: PING!\n21: PING!\n22: PING!\n23: PING!\n24: PING!\n25: PING!\n26: PING!\n27: PING!\n28: PING!\n29: PING!\n30: PING!\n31: PING!\n32: PING!\n33: PING!\n34: PING!\n35: PING!\n36: PING!\n37: PING!\n38: PING!\n39: PING!\n40: PING!\n41: PING!\n42: PING!\n43: PING!\n44: PING!\n45: PING!\n46: PING!\n47: PING!\n48: PING!\n49: PING!\n50: PING!\n51: PING!\n52: PING!\n53: PING!\n54: PING!\n55: PING!\n56: PING!\n57: PING!\n58: PING!\n59: PING!\n60: PING!\n61: PING!\n62: PING!\n63: PING!\n64: PING!\n65: PING!\n66: PING!\n67: PING!\n68: PING!\n69: PING!\n70: PING!\n71: PING!\n72: PING!\n73: PING!\n74: PING!\n75: PING!\n76: PING!\n77: PING!\n78: PING!\n79: PING!\n80: PING!\n81: PING!\n82: PING!\n83: PING!\n84: PING!\n85: PING!\n86: PING!\n87: PING!\n88: PING!\n89: PING!\n90: PING!\n91: PING!\n92: PING!\n93: PING!\n94: PING!\n95: PING!\n96: PING!\n97: PING!\n98: PING!\n99: PING!\n100: PING!\n101: PING!\n102: PING!\n103: PING!\n104: PING!\n105: PING!\n106: PING!\n107: PING!\n108: PING!\n109: PING!\n110: PING!\n111: PING!\n112: PING!\n113: PING!\n114: PING!\n115: PING!\n116: PING!\n117: PING!\n118: PING!\n119: PING!\n120: PING!\n121: PING!\n122: PING!\n123: PING!\n124: PING!\n125: PING!\n126: PING!\n127: PING!\n128: PING!\n129: PING!\n130: PING!\n131: PING!\n132: PING!\n133: PING!\n134: PING!\n135: PING!\n136: PING!\n137: PING!\n138: PING!\n139: PING!\n140: PING!\n141: PING!\n142: PING!\n143: PING!\n144: PING!\n145: PING!\n146: PING!\n147: PING!\n148: PING!\n149: PING!\n150: PING!\n151: PING!\n152: PING!\n153: PING!\n154: PING!\n155: PING!\n156: PING!\n157: PING!\n158: PING!\n159: PING!\n160: PING!\n161: PING!\n162: PING!\n163: PING!\n164: PING!\n165: PING!\n166: PING!\n167: PING!\n168: PING!\n169: PING!\n170: PING!\n171: PING!\n172: PING!\n173: PING!\n174: PING!\n175: PING!\n176: PING!\n177: PING!\n178: PING!\n179: PING!\n180: PING!\n181: PING!\n182: PING!\n183: PING!\n184: PING!\n185: PING!\n186: PING!\n187: PING!\n188: PING!\n189: PING!\n190: PING!\n191: PING!\n192: PING!\n193: PING!\n194: PING!\n195: PING!\n196: PING!\n197: PING!\n198: PING!\n199: PING!\n200: PING!\nTOTAL_PING=200\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

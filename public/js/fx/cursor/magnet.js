@@ -1,0 +1,259 @@
+/**
+ * magnet.js —— 磁铁
+ *
+ * 光标是块磁铁：200px 内的按钮/卡片/链接被吸过来，越近吸得越狠（最多拉 70px），
+ * 同时微微放大、轻微旋转，离开磁力范围后弹性归位。
+ * 覆盖层用 canvas 画磁力线（从元素中心弯向光标）和一块脉动的磁极。
+ */
+(function () {
+  'use strict';
+  var U = window.FXCursorUtil;
+  if (!U || !window.FX) return;
+
+  var SEL = '.btn,button,a,.card,.lv-card,.lv-node,.tile,.badge,.shop-item,.kb-card,.chip';
+  var R = 200;
+  var MAX_PULL = 70;
+  var MAX_ITEMS = 140;
+
+  var layer = null;
+  var canvas = null;
+  var ctx = null;
+  var raf = 0;
+  var alive = false;
+  var items = [];
+  var px = -9999;
+  var py = -9999;
+  var ex = -9999;     // 缓动后的光标
+  var ey = -9999;
+  var has = false;
+  var t0 = 0;
+  var rebuildTimer = 0;
+
+  function collect() {
+    var nodes = document.querySelectorAll(SEL);
+    items = [];
+    for (var i = 0; i < nodes.length && items.length < MAX_ITEMS; i += 1) {
+      var el = nodes[i];
+      if (U.skip(el)) continue;
+      if (el.getAttribute('data-fxc-m') === '1') continue;
+      var r = el.getBoundingClientRect();
+      if (r.width < 20 || r.height < 14) continue;
+      if (r.width * r.height > 300000) continue;
+      if (r.width > window.innerWidth * 0.9) continue;
+      if (getComputedStyle(el).display === 'inline') continue;   // inline 盒子不认 transform
+      el.setAttribute('data-fxc-m', '1');
+      items.push({
+        el: el,
+        saved: U.grab(el, ['transform', 'willChange', 'transformOrigin']),
+        cx: r.left + r.width / 2,
+        cy: r.top + r.height / 2,
+        x: 0,
+        y: 0,
+        s: 1,
+        r: 0,
+        tx: 0,
+        ty: 0,
+        ts: 1,
+        tr: 0,
+        live: false,
+      });
+      el.style.willChange = 'transform';
+      el.style.transformOrigin = '50% 50%';
+    }
+  }
+
+  function scheduleCollect() {
+    clearTimeout(rebuildTimer);
+    rebuildTimer = setTimeout(function () {
+      if (!alive) return;
+      release();
+      collect();
+    }, 280);
+  }
+
+  function resize() {
+    if (!canvas) return;
+    var d = U.dpr();
+    canvas.width = Math.floor(window.innerWidth * d);
+    canvas.height = Math.floor(window.innerHeight * d);
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+  }
+
+  function drawField() {
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    ctx.clearRect(0, 0, w, h);
+    if (!has) return;
+
+    var now = performance.now();
+    var pulse = 0.5 + 0.5 * Math.sin((now - t0) / 320);
+    var near = [];
+    var i;
+    for (i = 0; i < items.length; i += 1) {
+      var it = items[i];
+      var dx = px - it.cx;
+      var dy = py - it.cy;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d < R) near.push({ it: it, d: d });
+    }
+    near.sort(function (a, b) { return a.d - b.d; });
+    near = near.slice(0, 14);
+
+    for (i = 0; i < near.length; i += 1) {
+      var n = near[i];
+      var a = (1 - n.d / R);
+      var cxp = n.it.cx + n.it.x;
+      var cyp = n.it.cy + n.it.y;
+      var mxp = cxp + (ex - cxp) * 0.5;
+      var myp = cyp + (ey - cyp) * 0.5 - 24;
+      ctx.beginPath();
+      ctx.moveTo(cxp, cyp);
+      ctx.quadraticCurveTo(mxp, myp, ex, ey);
+      ctx.lineWidth = 0.6 + a * 1.8;
+      ctx.strokeStyle = 'rgba(155,231,255,' + (0.06 + a * 0.34).toFixed(3) + ')';
+      ctx.shadowColor = 'rgba(0,240,255,.6)';
+      ctx.shadowBlur = 6;
+      ctx.stroke();
+    }
+    ctx.shadowBlur = 0;
+
+    ctx.beginPath();
+    ctx.arc(ex, ey, 5 + pulse * 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(ex, ey, 13 + pulse * 7, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,46,151,' + (0.55 - pulse * 0.32).toFixed(3) + ')';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(ex, ey, 30 + pulse * 8, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(0,240,255,' + (0.20 - pulse * 0.12).toFixed(3) + ')';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  function frame() {
+    if (!alive) return;
+    ex += (px - ex) * 0.3;
+    ey += (py - ey) * 0.3;
+
+    for (var i = 0; i < items.length; i += 1) {
+      var it = items[i];
+      var dx = px - it.cx;
+      var dy = py - it.cy;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (has && d < R) {
+        var f = 1 - d / R;
+        f = Math.pow(f, 1.45);
+        var ux = d > 0.001 ? dx / d : 0;
+        var uy = d > 0.001 ? dy / d : 0;
+        it.tx = ux * MAX_PULL * f;
+        it.ty = uy * MAX_PULL * f;
+        it.ts = 1 + 0.16 * f;
+        it.tr = U.clamp((ux * 3) * f, -8, 8);
+        it.live = true;
+      } else {
+        it.tx = 0;
+        it.ty = 0;
+        it.ts = 1;
+        it.tr = 0;
+      }
+
+      it.x += (it.tx - it.x) * 0.24;
+      it.y += (it.ty - it.y) * 0.24;
+      it.s += (it.ts - it.s) * 0.24;
+      it.r += (it.tr - it.r) * 0.24;
+
+      var rest = Math.abs(it.x) < 0.05 && Math.abs(it.y) < 0.05
+        && Math.abs(it.s - 1) < 0.002 && Math.abs(it.r) < 0.01;
+      if (rest && !it.live) {
+        if (it.el.style.transform) it.el.style.transform = '';
+      } else {
+        if (rest) it.live = false;
+        it.el.style.transform = 'translate3d(' + it.x.toFixed(2) + 'px,' + it.y.toFixed(2) + 'px,0) '
+          + 'scale(' + it.s.toFixed(3) + ') rotate(' + it.r.toFixed(2) + 'deg)';
+      }
+    }
+
+    drawField();
+    raf = requestAnimationFrame(frame);
+  }
+
+  function onMove(e) {
+    px = e.clientX;
+    py = e.clientY;
+    if (!has) {
+      has = true;
+      ex = px;
+      ey = py;
+    }
+  }
+
+  function onLeave() {
+    has = false;
+  }
+
+  function release() {
+    for (var i = 0; i < items.length; i += 1) {
+      U.put(items[i].el, items[i].saved);
+      items[i].el.removeAttribute('data-fxc-m');
+    }
+    items = [];
+  }
+
+  function mount() {
+    if (!U.canRun()) return;
+    U.injectBase();
+    layer = U.layer('magnet');
+    canvas = document.createElement('canvas');
+    canvas.style.position = 'absolute';
+    canvas.style.left = '0';
+    canvas.style.top = '0';
+    layer.appendChild(canvas);
+    ctx = canvas.getContext('2d');
+    resize();
+    collect();
+    alive = true;
+    t0 = performance.now();
+    px = ex = window.innerWidth / 2;
+    py = ey = window.innerHeight / 2;
+    document.addEventListener('pointermove', onMove, { passive: true });
+    document.addEventListener('pointerleave', onLeave, { passive: true });
+    window.addEventListener('blur', onLeave);
+    window.addEventListener('scroll', scheduleCollect, { passive: true });
+    window.addEventListener('resize', onResize);
+    raf = requestAnimationFrame(frame);
+  }
+
+  function onResize() {
+    resize();
+    scheduleCollect();
+  }
+
+  function unmount() {
+    alive = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    clearTimeout(rebuildTimer);
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerleave', onLeave);
+    window.removeEventListener('blur', onLeave);
+    window.removeEventListener('scroll', scheduleCollect);
+    window.removeEventListener('resize', onResize);
+    release();
+    ctx = null;
+    canvas = null;
+    U.kill(layer);
+    layer = null;
+  }
+
+  window.FX.register('cursor', 'magnet', {
+    name: '磁铁',
+    note: '200px 内的按钮和卡片被吸向光标',
+    free: false,
+    icon: '⊂',
+  }, { mount: mount, unmount: unmount });
+})();

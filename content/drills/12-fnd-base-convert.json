@@ -1,0 +1,74 @@
+{
+  "slug": "drill-fnd-dec2bin",
+  "title": "进制转换：十进制变二进制",
+  "section": "知识配套",
+  "topic": "进制转换",
+  "difficulty": 1,
+  "statementMd": "除 2 取余，余数倒着念，这就是十进制转二进制。\n\n### 题目\n给出一个非负整数 n，输出它的二进制表示。\n不要输出前导 0；特别注意 n = 0 时输出 `0`。\n\n### 示例\n```\n输入：\n13\n输出：\n1101\n```\n（13 = 8 + 4 + 1 = 2³ + 2² + 2⁰。）\n\n**知识点：进制转换** —— 不断 n % 2 取余数、n /= 2，得到的余数是从低位到高位，最后要倒序输出。",
+  "inputFormatMd": "一个整数 n（0 ≤ n ≤ 100000）。",
+  "outputFormatMd": "一行：n 的二进制表示（无前导 0）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // while (n > 0) 取余数，把余数倒过来输出\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "13\n",
+      "expectedStdout": "1101\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "8\n",
+      "expectedStdout": "1000\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "0\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2\n",
+      "expectedStdout": "10\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "7\n",
+      "expectedStdout": "111\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "64\n",
+      "expectedStdout": "1000000\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "255\n",
+      "expectedStdout": "11111111\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1024\n",
+      "expectedStdout": "10000000000\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "100000\n",
+      "expectedStdout": "11000011010100000\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n\n    if (n == 0) { cout << 0 << '\\n'; return 0; }   // 0 的二进制就是 0\n\n    string s;\n    while (n > 0) {\n        s += char('0' + n % 2);      // 先得到的是最低位\n        n /= 2;\n    }\n    reverse(s.begin(), s.end());     // 余数要倒过来才是从高到低\n    cout << s << '\\n';\n    return 0;\n}\n"
+}

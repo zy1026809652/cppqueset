@@ -1,0 +1,79 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="gc-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.031" numOctaves="3" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.1" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="gc-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#gc-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#gc-r)">
+    <text x="34" y="40" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">96 分米长、60 分米宽：拿最大的方砖一块块切，切到不剩边角</text>
+  </g>
+
+  <!-- 大矩形 96x60 -->
+  <g filter="url(#gc-r)">
+    <rect x="48" y="58" width="288" height="180" rx="3" fill="#FFFCF4" stroke="#26221C" stroke-width="2.4"/>
+    <!-- 60x60 -->
+    <rect x="48" y="58" width="180" height="180" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <!-- 36x36 -->
+    <rect x="228" y="58" width="108" height="108" fill="#DDEBD8" stroke="#26221C" stroke-width="2"/>
+    <!-- 24x24 -->
+    <rect x="228" y="166" width="72" height="72" fill="#D6E9F0" stroke="#26221C" stroke-width="2"/>
+    <!-- 两块 12x12 -->
+    <rect x="300" y="166" width="36" height="36" fill="#FAE3DE" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="300" y="202" width="36" height="36" fill="#FAE3DE" stroke="#26221C" stroke-width="1.8"/>
+  </g>
+
+  <g filter="url(#gc-r)" font-family="Segoe UI, STKaiti, 楷体" text-anchor="middle">
+    <text x="138" y="152" font-size="15" fill="#8A5A12">60 × 60</text>
+    <text x="282" y="118" font-size="13" fill="#3F6B43">36 × 36</text>
+    <text x="264" y="208" font-size="12" fill="#2E5F73">24 × 24</text>
+  </g>
+
+  <!-- 切的顺序 -->
+  <g filter="url(#gc-r)" font-family="Segoe UI, monospace" font-size="10" text-anchor="middle">
+    <circle cx="66" cy="74" r="9" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4"/>
+    <text x="66" y="77.5" fill="#57503F">1</text>
+    <circle cx="246" cy="74" r="9" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4"/>
+    <text x="246" y="77.5" fill="#57503F">2</text>
+    <circle cx="246" cy="182" r="9" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4"/>
+    <text x="246" y="185.5" fill="#57503F">3</text>
+  </g>
+
+  <g filter="url(#gc-r)">
+    <path d="M372 250 q-22 -4 -44 -20" fill="none" stroke="#D0502A" stroke-width="1.6" stroke-dasharray="4 3"/>
+    <text x="378" y="256" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#D0502A">最后两块 12 × 12，正好铺满</text>
+  </g>
+
+  <g filter="url(#gc-r)">
+    <text x="192" y="254" text-anchor="middle" font-family="Segoe UI, monospace" font-size="11" fill="#8A8073">96</text>
+    <text x="30" y="152" font-family="Segoe UI, monospace" font-size="11" fill="#8A8073" transform="rotate(-90 36 152)">60</text>
+  </g>
+
+  <!-- 右侧账本 -->
+  <g filter="url(#gc-r)">
+    <rect x="368" y="62" width="278" height="176" rx="6" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <rect x="368" y="62" width="278" height="30" rx="6" fill="#F3C24B" opacity=".45"/>
+    <text x="384" y="83" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">切地砖的账</text>
+    <g font-family="Segoe UI, monospace" font-size="12.5" fill="#57503F">
+      <text x="384" y="116">96 ÷ 60  余 36</text>
+      <text x="384" y="140">60 ÷ 36  余 24</text>
+      <text x="384" y="164">36 ÷ 24  余 12</text>
+      <text x="384" y="188">24 ÷ 12  余  0  ← 停</text>
+    </g>
+    <path d="M380 196 h254" stroke="#26221C" stroke-width="1" stroke-dasharray="5 5" opacity=".3"/>
+    <text x="384" y="220" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#D0502A">边角料里的最大方砖 = 12 分米</text>
+  </g>
+
+  <g filter="url(#gc-r)">
+    <text x="34" y="276" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">每一刀都把「两块地」换成「更小的一对」，答案却一点没变 —— 这就是 gcd(a, b) = gcd(b, a % b)。</text>
+  </g>
+</svg>

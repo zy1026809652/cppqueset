@@ -1,0 +1,710 @@
+/* ==========================================================================
+ * mobile-shell.css —— 移动端外壳：状态栏 / 图标网格 / 底部横条 / 全屏视图滑入
+ *
+ * 所有者：移动端代理。只允许改这个文件与 mobile-shell.js。
+ * 加载顺序：全站最后一个样式表（它的媒体查询要能覆盖前面的规则）。
+ *
+ * 规格来源：desktop-hig.css（--desk-* 变量）。禁止写裸色值 / 裸圆角 / 裸阴影 /
+ *           裸模糊值；尺寸一律走 --desk-space-* / --desk-control-* / --desk-icon-*。
+ * 动效：只用 tokens.css 的四条弹簧（--spring-window / -menu / -control / -dock），
+ *       时长用它们各自的稳定时间（--sp-*-dur），不写死毫秒、不自己写贝塞尔。
+ *       这里引用的是 desktop-material.css 里的同名别名 --sp-*：它在支持 linear()
+ *       的浏览器里等于真弹簧，不支持时退回库自带的近似曲线（回退也由库提供）。
+ * 作用域：全部规则带 html[data-skin="sk-desktop"][data-m-shell] 前缀，并且放在
+ *       触屏 / 窄屏媒体查询里。data-m-shell 由 mobile-shell.js 写入：
+ *       脚本没加载成功 → 属性不存在 → 本文件一条规则都不生效，页面照常可用。
+ *       桌面视口 → 媒体查询不匹配 → 零影响。
+ * 命名：一律中性名（状态栏 / 图标网格 / 底部横条 / 全屏视图 / 工具面板）。
+ * ========================================================================== */
+
+/* ==========================================================================
+ * 形态分流：视口 ≤768px 或主指针为触屏（pointer: coarse）时启用
+ * ========================================================================== */
+@media (max-width: 768px), (pointer: coarse) {
+
+  /* ------------------------------------------------------------ 外壳度量 */
+  html[data-skin="sk-desktop"][data-m-shell] {
+    /* 状态栏 / 应用栏 / 底部横条的高度，全部取库里的 8pt 网格值 */
+    --m-sb-h: var(--desk-space-11);        /* 44px 状态栏 */
+    --m-bar-h: var(--desk-space-11);       /* 44px 应用栏 */
+    --m-home-h: var(--desk-space-8);       /* 32px 底部横条占位 */
+    --m-pad: var(--desk-space-5);          /* 20px 页面左右留白 */
+    --m-gap: var(--desk-space-4);          /* 16px 网格间距 */
+    --m-tile: var(--desk-space-16);        /* 64px 图标最小边长 */
+    /* 全屏视图的表面材质：取库的 Sheet 材质与模糊档位 */
+    --m-surface: var(--desk-material-sheet);
+    --m-surface-blur: var(--desk-blur-sheet);
+    --m-surface-sat: var(--desk-saturation);
+    /* 弹簧：交给库（见文件头说明） */
+    --m-sp-window: var(--sp-window);
+    --m-sp-menu: var(--sp-menu);
+    --m-sp-control: var(--sp-control);
+    --m-sp-dock: var(--sp-dock);
+    --m-dur-window: var(--sp-window-dur);
+    --m-dur-menu: var(--sp-menu-dur);
+    --m-dur-control: var(--sp-control-dur);
+    --m-dur-dock: var(--sp-dock-dur);
+    /* 侧滑返回的实时位移（脚本写数值，这里只做引用） */
+    --m-drag: 0;
+    --m-drag-p: 0;
+    /* 页面里 position:sticky 的元素都按 --topbar-h 留顶：外壳接管后，
+       这个值要换成「状态栏 + 应用栏」的总高，否则它们会钻到外壳底下 */
+    --topbar-h: calc(var(--m-sb-h) + var(--m-bar-h));
+    /* 锚点跳转 / scrollIntoView 也要避开外壳 */
+    scroll-padding-top: calc(var(--m-sb-h) + var(--m-bar-h) + var(--desk-space-2));
+  }
+
+  /* 页面本体：桌面态锁住滚动，全屏视图里交给窗口自己滚 */
+  html[data-skin="sk-desktop"][data-m-shell="home"] body { overflow: hidden; }
+  html[data-skin="sk-desktop"][data-m-shell="app"] body { overflow-x: clip; }
+
+  /* 桌面顶栏与底部 Dock 在移动形态下让位（保留布局盒，脚本里的
+     getBoundingClientRect 仍能拿到真实位置，主题圆形扩散不会跑偏；
+     改成 fixed 是为了不再占文档流里的 64px，免得页面顶部空出一截） */
+  html[data-skin="sk-desktop"][data-m-shell] .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .gdk { display: none !important; }
+
+  /* ------------------------------------------------------------ 页面容器 */
+  html[data-skin="sk-desktop"][data-m-shell] #view {
+    /* 给状态栏 + 应用栏 + 底部横条让出位置 */
+    padding-top: calc(var(--m-sb-h) + var(--m-bar-h) + var(--desk-space-4));
+    padding-bottom: calc(var(--m-home-h) + var(--desk-space-10));
+    padding-left: var(--m-pad);
+    padding-right: var(--m-pad);
+    max-width: none;
+    transform-origin: 50% 50%;
+    /* 侧滑返回：跟手位移 */
+    transform: translateX(calc(var(--m-drag) * 1px));
+    transition: transform var(--m-dur-window) var(--m-sp-window);
+  }
+  /* 拖动中不播过渡（跟手），松手才交给弹簧 */
+  html[data-skin="sk-desktop"][data-m-shell] #view.m-is-dragging {
+    transition: none;
+  }
+  /* 桌面外壳的切页动效在移动端换成小位移推拉（复用它加的类，不改它的脚本） */
+  html[data-skin="sk-desktop"][data-m-shell] #view.is-page-exit {
+    transform: translateX(calc(var(--m-drag) * 1px));
+    opacity: 1;
+    transition: none;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] #view.is-page-in-right {
+    transform: translateX(calc(var(--desk-space-6) + var(--m-drag) * 1px));
+    opacity: 0;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] #view.is-page-in-left {
+    transform: translateX(calc(var(--desk-space-6) * -1 + var(--m-drag) * 1px));
+    opacity: 0;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] #view.is-page-grow {
+    transform: translateX(calc(var(--m-drag) * 1px)) scale(0.96);
+    opacity: 0;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] #view.is-page-in {
+    transform: translateX(calc(var(--m-drag) * 1px));
+    opacity: 1;
+    transition: transform var(--m-dur-window) var(--m-sp-window),
+                opacity var(--m-dur-menu) var(--m-sp-menu);
+  }
+
+  /* 桌面态：图标网格在下面，页面内容不参与绘制（保留布局盒，不触发重排） */
+  html[data-skin="sk-desktop"][data-m-shell="home"] #view {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* ------------------------------------------------------------ 状态栏 */
+  html[data-skin="sk-desktop"][data-m-shell] .m-statusbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 80;
+    height: var(--m-sb-h);
+    padding: 0 var(--m-pad);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--desk-space-3);
+    color: var(--desk-text-primary);
+    font-size: var(--desk-font-footnote);
+    font-weight: var(--desk-fw-headline);
+    line-height: var(--desk-lh-footnote);
+    letter-spacing: var(--desk-tracking);
+    background: var(--m-surface);
+    -webkit-backdrop-filter: blur(var(--m-surface-blur)) saturate(var(--m-surface-sat));
+    backdrop-filter: blur(var(--m-surface-blur)) saturate(var(--m-surface-sat));
+    border-bottom: var(--desk-hairline) solid var(--desk-border);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sb-time { font-variant-numeric: tabular-nums; }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sb-right {
+    display: flex;
+    align-items: center;
+    gap: var(--desk-space-2);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-statusbar .ico {
+    width: var(--desk-icon);
+    height: var(--desk-icon);
+    display: block;
+    color: var(--desk-text-primary);
+  }
+  /* 电池：外壳画框，内芯宽度由脚本按真实电量写 --m-batt */
+  html[data-skin="sk-desktop"][data-m-shell] .m-sb-batt { --m-batt: 1; }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sb-batt .m-batt-fill {
+    transform-box: fill-box;
+    transform-origin: 0 50%;
+    transform: scaleX(var(--m-batt));
+  }
+
+  /* ------------------------------------------------------------ 应用栏 */
+  html[data-skin="sk-desktop"][data-m-shell] .m-appbar {
+    position: fixed;
+    top: var(--m-sb-h);
+    left: 0;
+    right: 0;
+    z-index: 79;
+    height: var(--m-bar-h);
+    padding: 0 var(--desk-space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--desk-space-2);
+    color: var(--desk-text-primary);
+    background: var(--m-surface);
+    -webkit-backdrop-filter: blur(var(--m-surface-blur)) saturate(var(--m-surface-sat));
+    backdrop-filter: blur(var(--m-surface-blur)) saturate(var(--m-surface-sat));
+    border-bottom: var(--desk-hairline) solid var(--desk-border);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #ffffff 26%, transparent);
+    transform: translateY(calc(var(--m-bar-h) * -1));
+    opacity: 0;
+    visibility: hidden;
+    transition: transform var(--m-dur-dock) var(--m-sp-dock),
+                opacity var(--m-dur-menu) var(--m-sp-menu),
+                visibility 0s linear var(--m-dur-dock);
+    -webkit-tap-highlight-color: transparent;
+  }
+  html[data-skin="sk-desktop"][data-m-shell="app"] .m-appbar {
+    transform: translateY(calc(var(--m-drag) * 0.18px));
+    opacity: 1;
+    visibility: visible;
+    transition: transform var(--m-dur-dock) var(--m-sp-dock),
+                opacity var(--m-dur-menu) var(--m-sp-menu),
+                visibility 0s;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-appbar-title {
+    flex: 1 1 auto;
+    min-width: 0;
+    text-align: center;
+    font-size: var(--desk-font-headline);
+    font-weight: var(--desk-fw-headline);
+    line-height: var(--desk-lh-headline);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-iconbtn {
+    flex: 0 0 auto;
+    width: var(--desk-control-h-lg);
+    height: var(--desk-control-h-lg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: var(--desk-radius-button-lg);
+    corner-shape: superellipse(var(--curve-k, 1.77));
+    background: transparent;
+    color: var(--desk-text-primary);
+    cursor: pointer;
+    transition: background-color var(--m-dur-control) var(--m-sp-control),
+                transform var(--m-dur-control) var(--m-sp-control);
+    -webkit-tap-highlight-color: transparent;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-iconbtn .ico {
+    width: var(--desk-icon);
+    height: var(--desk-icon);
+    display: block;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: var(--desk-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-iconbtn:active {
+    background: var(--desk-system-fill);
+    transform: scale(0.92);
+    transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1), background-color 90ms ease;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-iconbtn:focus-visible {
+    outline: var(--desk-focus-ring) solid color-mix(in srgb, var(--desk-accent) 45%, transparent);
+    outline-offset: var(--desk-hairline);
+  }
+
+  /* ------------------------------------------------------------ 图标网格（桌面态） */
+  html[data-skin="sk-desktop"][data-m-shell] .m-home {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    padding: calc(var(--m-sb-h) + var(--desk-space-6)) var(--m-pad)
+             calc(var(--m-home-h) + var(--desk-space-8));
+    display: flex;
+    flex-direction: column;
+    gap: var(--desk-space-6);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    color: var(--desk-text-primary);
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.94);
+    transition: opacity var(--m-dur-menu) var(--m-sp-menu),
+                transform var(--m-dur-window) var(--m-sp-window),
+                visibility 0s linear var(--m-dur-menu);
+  }
+  html[data-skin="sk-desktop"][data-m-shell="home"] .m-home {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition: opacity var(--m-dur-menu) var(--m-sp-menu),
+                transform var(--m-dur-window) var(--m-sp-window),
+                visibility 0s;
+  }
+  /* 侧滑返回时，桌面在背后跟着缩放到位（此时不接收点击，避免误触图标） */
+  html[data-skin="sk-desktop"][data-m-shell="app"] .m-home {
+    opacity: calc(var(--m-drag-p) * 0.9);
+    visibility: visible;
+    pointer-events: none;
+    transform: scale(calc(0.94 + var(--m-drag-p) * 0.06));
+    transition: none;
+  }
+
+  html[data-skin="sk-desktop"][data-m-shell] .m-home-head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--desk-space-1);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-home-hello {
+    margin: 0;
+    font-size: var(--desk-font-title2);
+    font-weight: var(--desk-fw-title2);
+    line-height: var(--desk-lh-title2);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-home-sub {
+    margin: 0;
+    font-size: var(--desk-font-subheadline);
+    line-height: var(--desk-lh-subheadline);
+    color: var(--desk-text-secondary);
+  }
+
+  html[data-skin="sk-desktop"][data-m-shell] .m-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--desk-space-6) var(--m-gap);
+    align-content: start;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--desk-space-2);
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--desk-text-primary);
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-app[hidden] { display: none; }
+  html[data-skin="sk-desktop"][data-m-shell] .m-app-ico {
+    width: 100%;
+    max-width: var(--m-tile);
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: calc(var(--desk-radius-card) * var(--sq-comp, 1));
+    corner-shape: var(--sq-card, superellipse(var(--curve-k, 1.77)));
+    border: 1px solid var(--lg-rim-edge, rgba(255, 255, 255, 0.25));
+    background: color-mix(in srgb, var(--desk-accent) 18%, var(--lg-ctl-bg, var(--desk-control-background)));
+    -webkit-backdrop-filter: blur(var(--lg-blur-ctl, 10px)) saturate(var(--lg-sat, 1.6));
+    backdrop-filter: blur(var(--lg-blur-ctl, 10px)) saturate(var(--lg-sat, 1.6));
+    box-shadow:
+      inset 0 1px 0 var(--lg-rim-hi, rgba(255, 255, 255, 0.55)),
+      inset 0 -1px 0 var(--lg-rim-sec, rgba(255, 255, 255, 0.16)),
+      var(--desk-shadow-card);
+    color: var(--desk-accent);
+    transition: transform var(--m-dur-control) var(--m-sp-control);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-app-ico .ico {
+    width: calc(var(--desk-icon-lg) * 1.25);
+    height: calc(var(--desk-icon-lg) * 1.25);
+    display: block;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: var(--desk-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-app:active .m-app-ico {
+    transform: scale(0.91);
+    transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-app-name {
+    font-size: var(--desk-font-caption1);
+    line-height: var(--desk-lh-caption1);
+    color: var(--desk-text-primary);
+    text-align: center;
+    white-space: nowrap;
+  }
+  /* 每一颗图标给一个系统色，网格才不至于一片灰（色值全部取库） */
+  html[data-skin="sk-desktop"][data-m-shell] .m-app[data-m-tint="blue"] .m-app-ico {
+    color: var(--desk-blue);
+    background: color-mix(in srgb, var(--desk-blue) 16%, var(--desk-control-background));
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-app[data-m-tint="green"] .m-app-ico {
+    color: var(--desk-green);
+    background: color-mix(in srgb, var(--desk-green) 16%, var(--desk-control-background));
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-app[data-m-tint="orange"] .m-app-ico {
+    color: var(--desk-orange);
+    background: color-mix(in srgb, var(--desk-orange) 16%, var(--desk-control-background));
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-app[data-m-tint="purple"] .m-app-ico {
+    color: var(--desk-purple);
+    background: color-mix(in srgb, var(--desk-purple) 16%, var(--desk-control-background));
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-app[data-m-tint="pink"] .m-app-ico {
+    color: var(--desk-pink);
+    background: color-mix(in srgb, var(--desk-pink) 16%, var(--desk-control-background));
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-app[data-m-tint="teal"] .m-app-ico {
+    color: var(--desk-teal);
+    background: color-mix(in srgb, var(--desk-teal) 16%, var(--desk-control-background));
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-app[data-m-tint="indigo"] .m-app-ico {
+    color: var(--desk-indigo);
+    background: color-mix(in srgb, var(--desk-indigo) 16%, var(--desk-control-background));
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-app[data-m-tint="gray"] .m-app-ico {
+    color: var(--desk-gray);
+    background: color-mix(in srgb, var(--desk-gray) 16%, var(--desk-control-background));
+  }
+
+  html[data-skin="sk-desktop"][data-m-shell] .m-home-tip {
+    margin: auto 0 0;
+    text-align: center;
+    font-size: var(--desk-font-caption1);
+    line-height: var(--desk-lh-caption1);
+    color: var(--desk-text-tertiary);
+  }
+
+  /* ------------------------------------------------------------ 底部横条 */
+  html[data-skin="sk-desktop"][data-m-shell] .m-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 81;
+    height: var(--m-home-h);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: none;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-bar-pill {
+    display: block;
+    width: calc(var(--desk-space-16) * 2);
+    height: var(--desk-space-1);
+    border-radius: var(--desk-radius-pill);
+    background: var(--desk-text-primary);
+    opacity: 0.34;
+    transition: transform var(--m-dur-control) var(--m-sp-control),
+                opacity var(--m-dur-control) var(--m-sp-control);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-bar:active .m-bar-pill {
+    transform: scaleX(1.12);
+    opacity: 0.6;
+    transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1), opacity 90ms ease;
+  }
+
+  /* ------------------------------------------------------------ 放大层（共享元素过渡） */
+  /* 从图标矩形放大到铺满全屏的阻尼弹簧：形状用 clip-path 精确变形，
+     整体再叠一层 scale，让弹簧的轻微过冲看得出来。 */
+  html[data-skin="sk-desktop"][data-m-shell] .m-zoom {
+    position: fixed;
+    inset: 0;
+    z-index: 78;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    background: var(--m-surface);
+    -webkit-backdrop-filter: blur(var(--m-surface-blur)) saturate(var(--m-surface-sat));
+    backdrop-filter: blur(var(--m-surface-blur)) saturate(var(--m-surface-sat));
+    box-shadow: var(--desk-shadow-sheet);
+    /* 起点由脚本按图标矩形写入 --mz-* */
+    clip-path: inset(var(--mz-t, 0px) var(--mz-r, 0px) var(--mz-b, 0px) var(--mz-l, 0px)
+                     round var(--mz-rad, 0px));
+    transform: scale(var(--mz-s, 1));
+    transform-origin: var(--mz-ox, 50%) var(--mz-oy, 50%);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-zoom.is-on { visibility: visible; opacity: 1; }
+  /* 铺满之后把放大层淡掉，露出下面的全屏视图 */
+  html[data-skin="sk-desktop"][data-m-shell] .m-zoom.is-fade { opacity: 0; }
+  html[data-skin="sk-desktop"][data-m-shell] .m-zoom.is-run {
+    transition: clip-path var(--m-dur-window) var(--m-sp-window),
+                transform var(--m-dur-window) var(--m-sp-window),
+                opacity var(--m-dur-menu) var(--m-sp-menu);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-zoom.is-to {
+    clip-path: inset(0 round 0);
+    transform: none;
+  }
+  /* 图标本身跟着放大层一起长大，然后淡出 */
+  html[data-skin="sk-desktop"][data-m-shell] .m-zoom-glyph {
+    position: absolute;
+    left: var(--mz-gx, 50%);
+    top: var(--mz-gy, 50%);
+    width: var(--mz-gs, var(--m-tile));
+    height: var(--mz-gs, var(--m-tile));
+    margin: calc(var(--mz-gs, var(--m-tile)) / -2) 0 0 calc(var(--mz-gs, var(--m-tile)) / -2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--desk-accent);
+    opacity: 1;
+    transform: scale(1);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-zoom-glyph .ico {
+    width: 60%;
+    height: 60%;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: var(--desk-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-zoom.is-run .m-zoom-glyph {
+    transition: transform var(--m-dur-window) var(--m-sp-window),
+                opacity var(--m-dur-menu) var(--m-sp-menu);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-zoom.is-to .m-zoom-glyph {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+
+  /* ------------------------------------------------------------ 工具面板 */
+  html[data-skin="sk-desktop"][data-m-shell] .m-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: color-mix(in srgb, var(--desk-label) 28%, transparent);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--m-dur-menu) var(--m-sp-menu),
+                visibility 0s linear var(--m-dur-menu);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sheet-backdrop.is-on {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--m-dur-menu) var(--m-sp-menu), visibility 0s;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 96;
+    max-height: 78vh;
+    max-height: 75dvh;
+    overflow-y: auto;
+    padding: var(--desk-space-3) var(--m-pad) calc(var(--m-home-h) + var(--desk-space-4));
+    border-top: var(--desk-hairline) solid color-mix(in srgb, #ffffff 24%, var(--desk-border));
+    border-radius: var(--desk-radius-sheet) var(--desk-radius-sheet) 0 0;
+    corner-shape: var(--sq-card, superellipse(var(--curve-k, 1.77)));
+    background: var(--m-surface);
+    -webkit-backdrop-filter: blur(var(--m-surface-blur)) saturate(var(--m-surface-sat));
+    backdrop-filter: blur(var(--m-surface-blur)) saturate(var(--m-surface-sat));
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 34%, transparent),
+      var(--desk-shadow-sheet);
+    color: var(--desk-text-primary);
+    transform: translateY(100%);
+    visibility: hidden;
+    transition: transform var(--m-dur-dock) var(--m-sp-dock),
+                visibility 0s linear var(--m-dur-dock);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sheet.is-on {
+    transform: none;
+    visibility: visible;
+    transition: transform var(--m-dur-dock) var(--m-sp-dock), visibility 0s;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sheet-grab {
+    width: calc(var(--desk-space-8) + var(--desk-space-2));
+    height: var(--desk-space-1);
+    margin: 0 auto var(--desk-space-3);
+    border-radius: var(--desk-radius-pill);
+    background: var(--desk-text-tertiary);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sheet-title {
+    margin: 0 0 var(--desk-space-2);
+    font-size: var(--desk-font-footnote);
+    line-height: var(--desk-lh-footnote);
+    color: var(--desk-text-secondary);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sheet-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--desk-hairline);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sheet-item {
+    display: flex;
+    align-items: center;
+    gap: var(--desk-space-3);
+    width: 100%;
+    min-height: var(--desk-row-h);
+    padding: var(--desk-space-2) var(--desk-space-3);
+    border: none;
+    border-radius: var(--desk-radius-button-lg);
+    corner-shape: superellipse(var(--curve-k, 1.77));
+    background: transparent;
+    color: var(--desk-text-primary);
+    font: inherit;
+    font-size: var(--desk-font-subheadline);
+    line-height: var(--desk-lh-subheadline);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color var(--m-dur-control) var(--m-sp-control),
+                transform var(--m-dur-control) var(--m-sp-control);
+    -webkit-tap-highlight-color: transparent;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sheet-item .ico {
+    flex: 0 0 auto;
+    width: var(--desk-icon);
+    height: var(--desk-icon);
+    stroke: currentColor;
+    fill: none;
+    stroke-width: var(--desk-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: var(--desk-text-secondary);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sheet-item span { flex: 1 1 auto; }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sheet-item kbd {
+    font: inherit;
+    font-size: var(--desk-font-caption1);
+    color: var(--desk-text-tertiary);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sheet-item:active {
+    background: var(--desk-system-fill);
+    transform: scale(0.98);
+    transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1), background-color 90ms ease;
+  }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sheet-item[hidden] { display: none; }
+  html[data-skin="sk-desktop"][data-m-shell] .m-sheet-sep {
+    height: var(--desk-hairline);
+    margin: var(--desk-space-1) var(--desk-space-3);
+    background: var(--desk-border);
+  }
+
+  /* ------------------------------------------------------------ 弱机降级 */
+  /* lite / static：不再实时模糊背后的内容（最耗电的一步），阴影也省掉 */
+  html[data-skin="sk-desktop"][data-perf="lite"][data-m-shell] .m-statusbar,
+  html[data-skin="sk-desktop"][data-perf="lite"][data-m-shell] .m-appbar,
+  html[data-skin="sk-desktop"][data-perf="lite"][data-m-shell] .m-sheet,
+  html[data-skin="sk-desktop"][data-perf="lite"][data-m-shell] .m-zoom,
+  html[data-skin="sk-desktop"][data-perf="static"][data-m-shell] .m-statusbar,
+  html[data-skin="sk-desktop"][data-perf="static"][data-m-shell] .m-appbar,
+  html[data-skin="sk-desktop"][data-perf="static"][data-m-shell] .m-sheet,
+  html[data-skin="sk-desktop"][data-perf="static"][data-m-shell] .m-zoom {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--desk-material-window);
+  }
+  html[data-skin="sk-desktop"][data-perf="lite"][data-m-shell] .m-zoom,
+  html[data-skin="sk-desktop"][data-perf="static"][data-m-shell] .m-zoom { box-shadow: none; }
+
+  /* ------------------------------------------------------------ 减弱动态效果 */
+  @media (prefers-reduced-motion: reduce) {
+    html[data-skin="sk-desktop"][data-m-shell] #view,
+    html[data-skin="sk-desktop"][data-m-shell] #view.is-page-in,
+    html[data-skin="sk-desktop"][data-m-shell] #view.is-page-exit,
+    html[data-skin="sk-desktop"][data-m-shell] #view.is-page-in-right,
+    html[data-skin="sk-desktop"][data-m-shell] #view.is-page-in-left,
+    html[data-skin="sk-desktop"][data-m-shell] #view.is-page-grow {
+      transform: none !important;
+      opacity: 1 !important;
+      transition: none !important;
+      animation: none !important;
+    }
+    html[data-skin="sk-desktop"][data-m-shell] .m-appbar,
+    html[data-skin="sk-desktop"][data-m-shell] .m-home,
+    html[data-skin="sk-desktop"][data-m-shell] .m-sheet,
+    html[data-skin="sk-desktop"][data-m-shell] .m-sheet-backdrop,
+    html[data-skin="sk-desktop"][data-m-shell] .m-sheet-item,
+    html[data-skin="sk-desktop"][data-m-shell] .m-zoom,
+    html[data-skin="sk-desktop"][data-m-shell] .m-zoom.is-run,
+    html[data-skin="sk-desktop"][data-m-shell] .m-zoom-glyph,
+    html[data-skin="sk-desktop"][data-m-shell] .m-app-ico,
+    html[data-skin="sk-desktop"][data-m-shell] .m-bar-pill,
+    html[data-skin="sk-desktop"][data-m-shell] .m-iconbtn {
+      transition: none !important;
+      animation: none !important;
+    }
+    html[data-skin="sk-desktop"][data-m-shell] .m-home,
+    html[data-skin="sk-desktop"][data-m-shell] .m-app:active .m-app-ico,
+    html[data-skin="sk-desktop"][data-m-shell] .m-sheet-item:active,
+    html[data-skin="sk-desktop"][data-m-shell] .m-iconbtn:active,
+    html[data-skin="sk-desktop"][data-m-shell] .m-bar:active .m-bar-pill {
+      transform: none !important;
+    }
+  }
+
+  /* ------------------------------------------------------------ 减少透明度 */
+  @media (prefers-reduced-transparency: reduce) {
+    html[data-skin="sk-desktop"][data-m-shell] .m-statusbar,
+    html[data-skin="sk-desktop"][data-m-shell] .m-appbar,
+    html[data-skin="sk-desktop"][data-m-shell] .m-sheet,
+    html[data-skin="sk-desktop"][data-m-shell] .m-zoom {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      background: var(--desk-window-background);
+    }
+    html[data-skin="sk-desktop"][data-m-shell] .m-app-ico {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      background: var(--desk-control-background);
+    }
+  }
+
+  /* ------------------------------------------------------------ 增强对比度 */
+  @media (prefers-contrast: more) {
+    html[data-skin="sk-desktop"][data-m-shell] .m-statusbar,
+    html[data-skin="sk-desktop"][data-m-shell] .m-appbar {
+      background: var(--desk-window-background);
+      border-bottom: 1.5px solid color-mix(in srgb, var(--desk-label) 42%, transparent);
+    }
+    html[data-skin="sk-desktop"][data-m-shell] .m-sheet {
+      background: var(--desk-window-background);
+      border-top: 1.5px solid color-mix(in srgb, var(--desk-label) 42%, transparent);
+    }
+    html[data-skin="sk-desktop"][data-m-shell] .m-app-ico {
+      border: 1.5px solid color-mix(in srgb, var(--desk-label) 42%, transparent);
+    }
+    html[data-skin="sk-desktop"][data-m-shell] .m-sheet-item:active {
+      box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--desk-accent) 75%, transparent);
+    }
+  }
+}

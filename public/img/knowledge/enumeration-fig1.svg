@@ -1,0 +1,79 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="e1-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="21" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <marker id="e1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#D0502A"/>
+    </marker>
+    <g id="e1-k">
+      <circle cx="0" cy="0" r="11" fill="#F3C24B" stroke="#26221C" stroke-width="2.2"/>
+      <circle cx="0" cy="0" r="4.2" fill="#FBF6EC" stroke="#26221C" stroke-width="1.6"/>
+      <path d="M11 0 H86" stroke="#26221C" stroke-width="4.6" stroke-linecap="round"/>
+      <path d="M64 0 v11 M76 0 v8" stroke="#26221C" stroke-width="4.4" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <g filter="url(#e1-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <text x="34" y="44" font-family="Segoe UI, STKaiti, 楷体" font-size="14.5" fill="#26221C">一排钥匙挨个插：前四把转不动，第五把转开了</text>
+  <text x="34" y="66" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#8A8073">试过的钥匙不扔掉，也别重试——这就是「不漏、不重」</text>
+
+  <g filter="url(#e1-r)">
+    <use href="#e1-k" transform="translate(62,98)"/>
+    <use href="#e1-k" transform="translate(62,136)"/>
+    <use href="#e1-k" transform="translate(62,174)"/>
+    <use href="#e1-k" transform="translate(62,212)"/>
+    <g font-family="Consolas,monospace" font-size="10" fill="#26221C" text-anchor="middle">
+      <text x="62" y="102">1</text><text x="62" y="140">2</text>
+      <text x="62" y="178">3</text><text x="62" y="216">4</text>
+    </g>
+  </g>
+
+  <g filter="url(#e1-r)" stroke="#D0502A" stroke-width="2.6" stroke-linecap="round">
+    <path d="M178 92 l13 13 M191 92 l-13 13"/>
+    <path d="M178 130 l13 13 M191 130 l-13 13"/>
+    <path d="M178 168 l13 13 M191 168 l-13 13"/>
+    <path d="M178 206 l13 13 M191 206 l-13 13"/>
+  </g>
+  <g filter="url(#e1-r)">
+    <text x="210" y="104" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A4030">第 1 把，不通</text>
+    <text x="210" y="142" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A4030">第 2 把，不通</text>
+    <text x="210" y="180" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A4030">第 3 把，不通</text>
+    <text x="210" y="218" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A4030">第 4 把，不通</text>
+  </g>
+
+  <g filter="url(#e1-r)">
+    <path d="M522 140 v-18 a28 28 0 0 1 56 0 v18" fill="none" stroke="#26221C" stroke-width="4" stroke-linecap="round"/>
+    <rect x="500" y="140" width="104" height="88" rx="10" fill="#DDEBD8" stroke="#26221C" stroke-width="2.4"/>
+    <circle cx="530" cy="182" r="8" fill="#26221C"/>
+    <path d="M530 190 v14" stroke="#26221C" stroke-width="5" stroke-linecap="round"/>
+    <text x="556" y="216" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#3F6B43">开了</text>
+  </g>
+
+  <g filter="url(#e1-r)">
+    <circle cx="414" cy="182" r="11" fill="#F3C24B" stroke="#26221C" stroke-width="2.2"/>
+    <circle cx="414" cy="182" r="4.2" fill="#FBF6EC" stroke="#26221C" stroke-width="1.6"/>
+    <text x="414" y="186" font-family="Consolas,monospace" font-size="10" fill="#26221C" text-anchor="middle">5</text>
+    <path d="M425 182 H528" stroke="#26221C" stroke-width="4.6" stroke-linecap="round"/>
+    <path d="M478 182 v10 M488 182 v7" stroke="#26221C" stroke-width="4.4" stroke-linecap="round"/>
+    <path d="M408 158 q-22 8 -14 30" fill="none" stroke="#D0502A" stroke-width="2.4" stroke-linecap="round" marker-end="url(#e1-a)"/>
+    <text x="356" y="152" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#D0502A">转一下</text>
+  </g>
+
+  <g filter="url(#e1-r)">
+    <text x="596" y="126" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#5E9A63">咔哒！</text>
+    <path d="M628 108 l3 8 l9 1 l-6 6 l2 9 l-8 -4 l-8 4 l2 -9 l-6 -6 l9 -1 z" fill="#F3C24B" stroke="#26221C" stroke-width="1.2"/>
+    <text x="352" y="232" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#3F6B43">第 5 把，转开了</text>
+  </g>
+
+  <g filter="url(#e1-r)">
+    <path d="M34 240 H648" stroke="#26221C" stroke-width="1.2" stroke-dasharray="7 6" opacity=".22"/>
+    <text x="34" y="254" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#26221C">少试一把，边界上那组就漏了；多试一把不打紧，可只要判定写歪，试遍全世界也白搭。</text>
+    <text x="34" y="272" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#2E7C9E">能由别的量推出来的，就别再拿它当钥匙。</text>
+  </g>
+</svg>

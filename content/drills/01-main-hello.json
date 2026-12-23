@@ -1,0 +1,74 @@
+{
+  "slug": "drill-main-hello",
+  "title": "main 的第一句话：向世界问好",
+  "section": "知识配套",
+  "topic": "输入输出",
+  "difficulty": 1,
+  "statementMd": "每一段旅程都从第一句话开始。C++ 程序的第一句话，写在 `main` 里面。\n\n读入一个英文名字，向这个名字问好。\n\n```\n输入：Alice\n输出：Hello, Alice!\n```\n\n> 注意：逗号后面有一个空格，感叹号是英文的 `!`。",
+  "inputFormatMd": "一行一个英文名字（只含字母，长度 1–20）。",
+  "outputFormatMd": "一行：`Hello, <名字>!`",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "Alice\n",
+      "expectedStdout": "Hello, Alice!\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "Bob\n",
+      "expectedStdout": "Hello, Bob!\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "Cindy\n",
+      "expectedStdout": "Hello, Cindy!\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "David\n",
+      "expectedStdout": "Hello, David!\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "Emma\n",
+      "expectedStdout": "Hello, Emma!\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "Frank\n",
+      "expectedStdout": "Hello, Frank!\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "Grace\n",
+      "expectedStdout": "Hello, Grace!\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "Henry\n",
+      "expectedStdout": "Hello, Henry!\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "Ivy\n",
+      "expectedStdout": "Hello, Ivy!\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "Jack\n",
+      "expectedStdout": "Hello, Jack!\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string name;\n    cin >> name;\n    cout << \"Hello, \" << name << \"!\" << endl;\n    return 0;\n}\n"
+}

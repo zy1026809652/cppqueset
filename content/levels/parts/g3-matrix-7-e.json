@@ -1,0 +1,191 @@
+{
+  "slug": "g3-matrix-7-e",
+  "parentSlug": "g3-matrix-7",
+  "partNo": 5,
+  "title": "函数与递推建模：整数划分数",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n将一个正整数 `n` 写成若干个**正整数之和**，不考虑加数的顺序（例如 `3 + 1` 与 `1 + 3` 视为同一种划分），不同的划分方案数称为**整数划分数** `p(n)`。\n\n例如 `4` 有 `5` 种划分：`4`、`3+1`、`2+2`、`2+1+1`、`1+1+1+1`。给定 `T` 次查询，请输出每个 `n` 对应的 `p(n) mod (10^9 + 7)`。\n\n## 输入格式\n\n第一行一个整数 `T`。\n接下来 `T` 行，每行一个正整数 `n`。\n\n## 输出格式\n\n共 `T` 行，每行输出 `p(n) mod (10^9 + 7)`。\n\n## 数据范围\n\n`1 <= T <= 20`，`1 <= n <= 2000`。\n\n## 样例说明\n\n样例 1：`p(1) = 1`（只有 `1`）。\n\n样例 2：`p(4) = 5`。\n\n样例 3：`p(5) = 7`。\n\n样例 4：`p(10) = 42`。\n",
+  "inputFormatMd": "第一行一个整数 `T`。\n接下来 `T` 行，每行一个正整数 `n`。",
+  "outputFormatMd": "共 `T` 行，每行输出 `p(n) mod (10^9 + 7)`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    const int MOD = 1000000007;\n    int T;\n    cin >> T;\n    vector<int> qs(T);\n    int maxN = 1;\n    for (int i = 0; i < T; ++i) {\n        cin >> qs[i];\n        if (qs[i] > maxN) maxN = qs[i];\n    }\n    vector<int> dp(maxN + 1, 0);\n    dp[0] = 1;\n    for (int i = 1; i <= maxN; ++i) {\n        for (int j = i; j <= maxN; ++j) {\n            dp[j] += dp[j - i];\n            if (dp[j] >= MOD) dp[j] -= MOD;\n        }\n    }\n    for (int i = 0; i < T; ++i) {\n        cout << dp[qs[i]] << '\\n';\n    }\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "把问题看成**完全背包**：每种正整数 `1, 2, ..., maxN` 是一种无限供应的物品，容量是目标和 `j`，求装满背包的方案数。"
+    },
+    {
+      "level": 2,
+      "contentMd": "外层循环枚举物品大小 `i`，内层循环**从小到大**枚举容量 `j = i .. maxN`，这样可以保证不考虑加数顺序（去重）。"
+    },
+    {
+      "level": 3,
+      "contentMd": "初始状态 `dp[0] = 1`，每次转移后对 `10^9 + 7` 取模。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：划分 1",
+      "visibility": "sample",
+      "stdin": "1\n1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：划分 4",
+      "visibility": "sample",
+      "stdin": "1\n4\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：划分 5",
+      "visibility": "sample",
+      "stdin": "1\n5\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：划分 10",
+      "visibility": "sample",
+      "stdin": "1\n10\n",
+      "expectedStdout": "42\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：前八项验证",
+      "visibility": "hidden",
+      "stdin": "8\n1\n2\n3\n4\n5\n6\n7\n8\n",
+      "expectedStdout": "1\n2\n3\n5\n7\n11\n15\n22\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：十到十五项",
+      "visibility": "hidden",
+      "stdin": "4\n10\n12\n15\n20\n",
+      "expectedStdout": "42\n77\n176\n627\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：经典百以内",
+      "visibility": "hidden",
+      "stdin": "5\n25\n30\n50\n70\n100\n",
+      "expectedStdout": "1958\n5604\n204226\n4087968\n190569292\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：随机 8 组两百以内",
+      "visibility": "hidden",
+      "stdin": "8\n173\n171\n144\n21\n69\n78\n67\n199\n",
+      "expectedStdout": "326857361\n384799941\n540654291\n792\n3554345\n12132164\n2679689\n72406603\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：三百到五百",
+      "visibility": "hidden",
+      "stdin": "5\n300\n350\n400\n450\n500\n",
+      "expectedStdout": "871952028\n528158870\n651411898\n15614420\n168879716\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：首次取模拐点",
+      "visibility": "hidden",
+      "stdin": "4\n180\n190\n200\n210\n",
+      "expectedStdout": "957386148\n727392424\n999001584\n102510430\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机 10 组八百以内",
+      "visibility": "hidden",
+      "stdin": "10\n326\n210\n389\n264\n105\n605\n316\n222\n691\n419\n",
+      "expectedStdout": "719778082\n102510430\n567232156\n118367034\n342325709\n712380281\n142860863\n873584936\n731903601\n283987850\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：一千整数点",
+      "visibility": "hidden",
+      "stdin": "4\n600\n750\n900\n1000\n",
+      "expectedStdout": "814938852\n278089797\n711217634\n709496666\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机 12 组一千二",
+      "visibility": "hidden",
+      "stdin": "12\n732\n632\n833\n1003\n367\n330\n959\n727\n1173\n680\n487\n489\n",
+      "expectedStdout": "134495113\n46304875\n995372464\n730891723\n659772953\n346277330\n798675684\n42921880\n114259894\n869836150\n165086310\n821968754\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：一千五百区间",
+      "visibility": "hidden",
+      "stdin": "4\n1200\n1300\n1400\n1500\n",
+      "expectedStdout": "676402955\n941162646\n586409293\n188746905\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机 15 组全范围",
+      "visibility": "hidden",
+      "stdin": "15\n312\n1236\n161\n1115\n1145\n1513\n189\n916\n173\n1487\n300\n727\n111\n510\n1031\n",
+      "expectedStdout": "887146226\n139654367\n159067601\n989846379\n34958756\n653884274\n273588936\n16589118\n326857361\n828401546\n871952028\n42921880\n679903203\n283001167\n670343657\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：高段一千八",
+      "visibility": "hidden",
+      "stdin": "4\n1600\n1700\n1800\n1850\n",
+      "expectedStdout": "47012125\n578674745\n336364550\n855694741\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：近两千边界",
+      "visibility": "hidden",
+      "stdin": "4\n1900\n1950\n1990\n1999\n",
+      "expectedStdout": "381939943\n229791676\n93496862\n29797437\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：满值两千单项",
+      "visibility": "hidden",
+      "stdin": "1\n2000\n",
+      "expectedStdout": "298613045\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：随机 18 组大压测",
+      "visibility": "hidden",
+      "stdin": "18\n1030\n1682\n1501\n1848\n1217\n939\n1502\n1911\n1660\n1427\n1985\n1974\n856\n1363\n1567\n792\n1281\n1530\n",
+      "expectedStdout": "680393326\n914588818\n592737590\n875844192\n677744554\n295943225\n863809054\n158033123\n595834321\n692772032\n837619049\n559129961\n91757193\n28720693\n521322650\n17708075\n369146075\n514220003\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：满规模 20 组压测",
+      "visibility": "hidden",
+      "stdin": "20\n1\n2000\n1771\n1723\n1062\n1591\n1597\n1395\n1247\n1922\n1588\n1839\n1900\n207\n1370\n151\n1809\n1272\n659\n777\n",
+      "expectedStdout": "1\n298613045\n533308950\n25539083\n666289639\n460211770\n321909938\n864390312\n447037484\n736918561\n331494869\n90378992\n381939943\n841656048\n656369016\n60624267\n220506334\n577388559\n291671587\n798893413\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "slug": "drill-gd-bipartite",
+  "title": "二分图染色：两种颜色够不够分",
+  "section": "知识配套",
+  "topic": "二分图判定",
+  "difficulty": 1,
+  "statementMd": "有 n 个点、m 条无向边。请判断这张图能不能用**两种颜色**给所有点染色，使每条边的两个端点颜色不同。能就输出 YES，不能输出 NO。\n\n做法：从每个还没染色的点出发，自己涂 1，邻居涂 `3 − 颜色`；如果遇到一个已染色的邻居跟自己同色，就说明有**奇环**，直接判 NO。图不连通时，**每个没染过的点都要当一次起点**。\n\n```\n输入：\n4 4\n1 2\n2 3\n3 4\n4 1\n\n输出：\nYES\n```\n\n四条边围成一个偶环，红蓝交替正好涂完。换成三角形 1−2、2−3、3−1，第三边必然撞色，答案是 NO。\n\n> 知识点：DFS/BFS 二染色判二分图，等价于「图中没有奇环」。",
+  "inputFormatMd": "第一行两个整数 n、m（1 ≤ n ≤ 10，0 ≤ m ≤ 20）。接下来 m 行，每行两个整数 u v（1 ≤ u, v ≤ n），表示 u 和 v 之间有一条无向边。可能存在重边或自环。",
+  "outputFormatMd": "输出一行：能染成二分图输出 YES，不能输出 NO。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "4 4\n1 2\n2 3\n3 4\n4 1\n",
+      "expectedStdout": "YES\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 3\n1 2\n2 3\n3 1\n",
+      "expectedStdout": "NO\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 0\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6 4\n1 2\n4 5\n5 6\n6 4\n",
+      "expectedStdout": "NO\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 4\n1 2\n1 3\n2 4\n3 5\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2 1\n1 1\n",
+      "expectedStdout": "NO\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6 6\n1 2\n2 3\n3 4\n4 5\n5 6\n6 1\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4 3\n1 2\n2 3\n1 2\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "8 9\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n8 1\n1 5\n",
+      "expectedStdout": "NO\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 4\n1 2\n1 3\n1 4\n1 5\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nconst int MAXN = 105;\nvector<int> g[MAXN];\nint color[MAXN];\n\nbool dfs(int u, int c) {\n    color[u] = c;\n    for (int i = 0; i < (int)g[u].size(); i++) {\n        int v = g[u][i];\n        if (color[v] == 0) {\n            if (!dfs(v, 3 - c)) return false;\n        } else if (color[v] == c) {\n            return false;\n        }\n    }\n    return true;\n}\n\nint main() {\n    int n, m;\n    if (!(cin >> n >> m)) return 0;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n\n    bool ok = true;\n    for (int i = 1; i <= n && ok; i++)\n        if (color[i] == 0 && !dfs(i, 1)) ok = false;\n\n    cout << (ok ? \"YES\" : \"NO\") << \"\\n\";\n    return 0;\n}\n"
+}

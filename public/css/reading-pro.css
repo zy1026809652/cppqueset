@@ -1,0 +1,660 @@
+/* ============================================================================
+ * reading-pro.css —— 阅读体验 + 读题界面 + 代码编辑器手感 全面精修（v11）
+ *
+ * 硬约束：
+ *   · .pane-work / .CodeMirror / .cm-editor / .cm-scroller 严禁 backdrop-filter
+ *   · 所有新玻璃控件采用 --lg-* 令牌与 superellipse(1.77) 连续曲率
+ *   · 兼容全部 50+ 皮肤的浅色与深色模式
+ * ========================================================================== */
+
+/* ── 1. 知识库文章阅读伴侣工作条 & 出版级阅读沉浸模式 ──────────────────── */
+/* 锁死六大阅读皮肤的纸色、玻璃工具条底色与文字对比，确保在外部任意深/浅主题与 50+ 皮肤下 100% 高可读 */
+html[data-kb="paper"] .kb-read {
+  --paper-bg: #FBF6EC; --paper-card: #FFFCF4; --paper-edge: #26221C;
+  --paper-ink: #2C271F; --paper-ink-2: #4A4336; --paper-ink-3: #5E5549;
+  --paper-accent: #B83D1B; --paper-code-ink: #8E3215;
+  --lg-chrome-bg: #FBF6EC; --lg-card-bg: #FFFCF4; --lg-ctl-bg: #F3EAD9; --lg-well-bg: #F4ECDD;
+  background: #FBF6EC !important; background-color: #FBF6EC !important;
+}
+html[data-kb="green"] .kb-read {
+  --paper-bg: #E9F1E3; --paper-card: #F3F8EF; --paper-edge: #31402C;
+  --paper-ink: #1F2C18; --paper-ink-2: #35472D; --paper-ink-3: #435639;
+  --paper-accent: #275522; --paper-code-ink: #214A1D;
+  --lg-chrome-bg: #EFF6EA; --lg-card-bg: #F3F8EF; --lg-ctl-bg: #DCE9D4; --lg-well-bg: #E1EED8;
+  background: #E9F1E3 !important; background-color: #E9F1E3 !important;
+}
+html[data-kb="night"] .kb-read {
+  --paper-bg: #1B1916; --paper-card: #24211C; --paper-edge: #5A5142;
+  --paper-ink: #EAE3D5; --paper-ink-2: #CBC2B0; --paper-ink-3: #B5AB99;
+  --paper-accent: #E89468; --paper-code-ink: #F2C08C;
+  --lg-chrome-bg: #25221D; --lg-card-bg: #24211C; --lg-ctl-bg: #322D26; --lg-well-bg: #201D18;
+  background: #1B1916 !important; background-color: #1B1916 !important;
+}
+html[data-kb="term"] .kb-read,
+html[data-kb="term"] .kb-read .kb-story {
+  --paper-bg: #0A1114; --paper-card: #101B20; --paper-edge: #2B4750;
+  --paper-ink: #DCF5F8; --paper-ink-2: #B0D8E0; --paper-ink-3: #8EC0CB;
+  --paper-accent: #FF59B6; --paper-code-ink: #FFDC8C;
+  --ink: var(--paper-ink); --ink-2: var(--paper-ink-2); --ink-3: var(--paper-ink-3);
+  --accent: var(--paper-accent); --code-ink: var(--paper-code-ink);
+  --lg-chrome-bg: #101D22; --lg-card-bg: #101B20; --lg-ctl-bg: #182C34; --lg-well-bg: #0D171C;
+}
+html[data-kb="term"] .kb-read {
+  background: #0A1114 !important; background-color: #0A1114 !important;
+}
+html[data-kb="matrix"] .kb-read {
+  --paper-bg: #020A04; --paper-card: #04140A; --paper-edge: #00FF66;
+  --paper-ink: #E0FFE9; --paper-ink-2: #A2F6C0; --paper-ink-3: #7EE0A0;
+  --paper-accent: #00FF66; --paper-code-ink: #B2FFCE;
+  --lg-chrome-bg: #06180C; --lg-card-bg: #04140A; --lg-ctl-bg: #0B2615; --lg-well-bg: #041208;
+  background: #020A04 !important; background-color: #020A04 !important;
+}
+html[data-kb="mono"] .kb-read {
+  --paper-bg: #000000; --paper-card: #0D0D0D; --paper-edge: #FFFFFF;
+  --paper-ink: #FFFFFF; --paper-ink-2: #F2F2F2; --paper-ink-3: #DCDCDC;
+  --paper-accent: #FFE600; --paper-code-ink: #FFE600;
+  --lg-chrome-bg: #121212; --lg-card-bg: #0D0D0D; --lg-ctl-bg: #1E1E1E; --lg-well-bg: #101010;
+  background: #000000 !important; background-color: #000000 !important;
+  color: #FFFFFF !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html[data-kb] .kb-read {
+  --ink: var(--paper-ink);
+  --ink-2: var(--paper-ink-2);
+  --ink-3: var(--paper-ink-3);
+  --accent: var(--paper-accent);
+  --code-ink: var(--paper-code-ink);
+  color: var(--paper-ink);
+}
+html[data-kb] .kb-read .kb-pro-bar {
+  background: var(--lg-chrome-bg) !important;
+  background-color: var(--lg-chrome-bg) !important;
+  color: var(--paper-ink) !important;
+  border-color: color-mix(in srgb, var(--paper-edge) 26%, transparent) !important;
+}
+html[data-kb] .kb-read .kb-pro-toc {
+  background: var(--lg-well-bg) !important;
+  background-color: var(--lg-well-bg) !important;
+  border-color: color-mix(in srgb, var(--paper-edge) 22%, transparent) !important;
+}
+html[data-kb] .kb-read .kb-pro-btn {
+  background: var(--lg-ctl-bg) !important;
+  background-color: var(--lg-ctl-bg) !important;
+  color: var(--paper-ink) !important;
+  border-color: color-mix(in srgb, var(--paper-edge) 28%, transparent) !important;
+}
+html[data-kb] .kb-read .kb-pro-btn.is-on {
+  background: var(--paper-accent) !important;
+  background-color: var(--paper-accent) !important;
+  color: #FFFFFF !important;
+  border-color: var(--paper-accent) !important;
+}
+html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read :is(.kb-pro-btn.is-on, .kb-skins button[aria-pressed="true"]) {
+  color: #091014 !important;
+  font-weight: 700;
+}
+html[data-kb] .kb-read :is(.kb-pro-eta, .kb-pro-toc a, .kb-pro-toc-lbl) {
+  color: var(--paper-ink-2) !important;
+}
+html[data-kb] .kb-read .kb-story {
+  background: var(--paper-card) !important;
+  background-color: var(--paper-card) !important;
+  color: var(--paper-ink) !important;
+}
+html[data-kb] .kb-read .kb-story :is(p, li, h1, h2, h3, h4, strong, em, blockquote, td, th) {
+  color: var(--paper-ink) !important;
+}
+html[data-kb] .kb-read .kb-story blockquote {
+  background: color-mix(in srgb, var(--paper-card) 88%, var(--paper-accent) 12%) !important;
+  background-color: color-mix(in srgb, var(--paper-card) 88%, var(--paper-accent) 12%) !important;
+  border-color: color-mix(in srgb, var(--paper-edge) 24%, transparent) !important;
+  border-left-color: var(--paper-accent) !important;
+}
+html[data-kb] .kb-read .kb-story code:not(pre code) {
+  color: var(--paper-code-ink) !important;
+}
+
+.kb-read {
+  --kb-read-fs: 1;
+  --kb-read-lh: 1.84;
+  --kb-read-measure: 70ch;
+  padding-bottom: 118px !important;
+}
+.kb-read[data-measure="compact"] { --kb-read-measure: 62ch; }
+.kb-read[data-measure="wide"] { --kb-read-measure: 82ch; }
+.kb-read[data-lh="airy"] { --kb-read-lh: 2.02; }
+
+.kb-read .kb-story,
+.kb-read .kb-details-body,
+.kb-read .kb-pitfalls,
+.kb-read .kb-examples,
+.kb-read .kb-notes {
+  max-width: var(--kb-read-measure);
+  margin-inline: auto;
+}
+.kb-read .kb-story p,
+.kb-read .kb-story li,
+.kb-read .kb-details-body p,
+.kb-read .kb-details-body li {
+  font-size: calc(16.2px * var(--font-scale, 1) * var(--kb-read-fs, 1));
+  line-height: var(--kb-read-lh, 1.84);
+  text-wrap: pretty;
+  line-break: strict;
+  hanging-punctuation: allow-end;
+}
+.kb-read .kb-story h2,
+.kb-read .kb-story h3,
+.kb-read .kb-pitfalls h2,
+.kb-read .kb-examples h2,
+.kb-read .kb-notes h2 {
+  scroll-margin-top: 110px;
+}
+
+.kb-pro-bar {
+  position: sticky;
+  top: calc(var(--topbar-h, 76px) + 8px);
+  z-index: 18;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 14px 0 18px;
+  padding: 9px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--lg-rim-edge, var(--line, rgba(120, 130, 155, 0.22)));
+  background: var(--lg-chrome-bg, color-mix(in srgb, var(--panel, #fff) 84%, transparent));
+  -webkit-backdrop-filter: blur(16px) saturate(1.7);
+  backdrop-filter: blur(16px) saturate(1.7);
+  box-shadow:
+    inset 0 1px 0 var(--lg-rim-hi, rgba(255, 255, 255, 0.48)),
+    0 8px 22px -12px rgba(0, 0, 0, 0.22);
+  color: var(--ink);
+}
+body.kb-zen-read .kb-pro-bar {
+  top: 12px;
+}
+.kb-pro-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.kb-pro-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--lg-rim-edge, var(--line, rgba(120, 130, 155, 0.22)));
+  background: var(--lg-ctl-bg, color-mix(in srgb, var(--panel-2, #f4f6fa) 75%, transparent));
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, transform 120ms ease;
+}
+.kb-pro-btn:hover {
+  border-color: var(--sk-a1, var(--accent, #007aff));
+}
+.kb-pro-btn.is-on {
+  background: color-mix(in srgb, var(--sk-a1, var(--accent, #007aff)) 22%, var(--lg-ctl-bg, var(--panel, #fff)));
+  border-color: color-mix(in srgb, var(--sk-a1, var(--accent, #007aff)) 58%, transparent);
+  font-weight: 700;
+}
+.kb-pro-eta {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.kb-pro-toc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--lg-rim-edge, var(--line));
+  background: var(--lg-well-bg, color-mix(in srgb, var(--panel-2, #f3f5fa) 62%, transparent));
+}
+.kb-pro-toc-lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-3, var(--ink-2));
+  margin-right: 4px;
+}
+.kb-pro-toc a {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12.2px;
+  font-weight: 560;
+  color: var(--ink-2);
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+.kb-pro-toc a:hover,
+.kb-pro-toc a.is-cur {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--sk-a1, var(--accent, #007aff)) 18%, transparent);
+  border-color: color-mix(in srgb, var(--sk-a1, var(--accent, #007aff)) 42%, transparent);
+}
+
+/* 专注沉浸阅读模式 */
+body.kb-zen-read .topbar,
+body.kb-zen-read .gdk,
+body.kb-zen-read .st-edge-bar,
+body.kb-zen-read .tutor-fab,
+body.kb-zen-read .fb-fab {
+  opacity: 0.14;
+  transition: opacity 220ms ease;
+}
+body.kb-zen-read .topbar:hover,
+body.kb-zen-read .gdk:hover,
+body.kb-zen-read .st-edge-bar:hover {
+  opacity: 1;
+}
+body.kb-zen-read .kb-read {
+  max-width: 920px;
+  margin-inline: auto;
+  box-shadow: 0 28px 80px -24px rgba(0, 0, 0, 0.34);
+}
+
+/* ── 2. 读题界面大幅优化 (.pane-problem) ────────────────────────────────── */
+.lv-pro-bar {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: -4px 0 14px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--lg-rim-edge, var(--line));
+  background: var(--lg-chrome-bg, color-mix(in srgb, var(--panel, #fff) 86%, transparent));
+  -webkit-backdrop-filter: blur(14px) saturate(1.65);
+  backdrop-filter: blur(14px) saturate(1.65);
+  box-shadow: inset 0 1px 0 var(--lg-rim-hi, rgba(255, 255, 255, 0.4));
+}
+.lv-jump-pills,
+.lv-pro-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.lv-pill-btn {
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid var(--lg-rim-edge, var(--line));
+  background: var(--lg-ctl-bg, transparent);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 11.8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 130ms ease, border-color 130ms ease, background-color 130ms ease;
+}
+.lv-pill-btn:hover { color: var(--ink); border-color: var(--sk-a1, var(--accent, #007aff)); }
+.lv-pill-btn.is-on {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--sk-a1, var(--accent, #007aff)) 22%, var(--lg-ctl-bg, var(--panel, #fff)));
+  border-color: color-mix(in srgb, var(--sk-a1, var(--accent, #007aff)) 56%, transparent);
+  font-weight: 700;
+}
+
+.lv-spec-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+}
+.lv-spec-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--lg-rim-edge, var(--line));
+  background: var(--lg-well-bg, color-mix(in srgb, var(--panel-2, #f4f6fa) 70%, transparent));
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 11.8px;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.lv-read-check {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.lv-read-check label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.8px;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+
+/* 消除暗色皮肤下读题区内嵌实色黑块，恢复通透出版层级 */
+.level-page .pane-problem .prose {
+  background: transparent !important;
+  padding: 2px 2px 6px;
+  font-size: calc(15.6px * var(--font-scale, 1));
+  line-height: 1.82;
+  color: var(--ink);
+}
+.level-page .pane-problem .prose p {
+  margin: 0 0 0.85em;
+  text-wrap: pretty;
+  line-break: strict;
+}
+.level-page .pane-problem .acc {
+  margin: 12px 0;
+  border-radius: 15px;
+  border: 1px solid var(--lg-rim-edge, var(--line));
+  background: var(--lg-ctl-bg, color-mix(in srgb, var(--panel-2, #f4f6fa) 55%, transparent));
+  overflow: hidden;
+  transition: border-color 150ms ease;
+}
+.level-page .pane-problem .acc:hover {
+  border-color: color-mix(in srgb, var(--sk-a1, var(--accent, #007aff)) 45%, var(--lg-rim-edge, transparent));
+}
+.level-page .pane-problem .acc > summary {
+  padding: 10px 14px;
+  font-weight: 680;
+  font-size: calc(14px * var(--font-scale, 1));
+  color: var(--ink);
+  cursor: pointer;
+}
+.level-page .pane-problem .acc-body {
+  padding: 6px 14px 14px;
+  border-top: 1px solid color-mix(in srgb, var(--lg-rim-edge, var(--line)) 65%, transparent);
+}
+
+/* 关键数字与数据范围高亮胶囊（点击「标亮约束」激活） */
+mark.lv-num-hl {
+  padding: 0 5px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--sk-a3, #f59e0b) 28%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sk-a3, #f59e0b) 56%, transparent);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+
+/* 样例卡片增强（带入 Diff 快捷按钮） */
+.lv-sample-diff-btn {
+  margin-left: 8px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--lg-rim-edge, var(--line));
+  background: var(--lg-ctl-bg, transparent);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lv-sample-diff-btn:hover {
+  color: var(--ink);
+  border-color: var(--sk-a1, var(--accent, #007aff));
+}
+
+/* 分栏比例预设 & 专注写码最大化（保留 3 列结构，避免 18px 分隔条把代码框挤到下一行） */
+.level-page[data-layout="split"][data-split-preset="read"] {
+  grid-template-columns: minmax(340px, 56%) 18px minmax(340px, 1fr) !important;
+}
+.level-page[data-layout="split"][data-split-preset="code"] {
+  grid-template-columns: minmax(280px, 36%) 18px minmax(420px, 1fr) !important;
+}
+.level-page[data-zen-code="1"] .pane-problem,
+.level-page[data-zen-code="1"] .pane-splitter,
+.level-page.is-focus .pane-splitter {
+  display: none !important;
+}
+.level-page[data-zen-code="1"] {
+  grid-template-columns: 1fr !important;
+}
+
+/* ── 3. 代码编辑器手感大幅优化（严禁 backdrop-filter） ──────────────────── */
+.editor-host .CodeMirror {
+  font-family: var(--font-mono, "JetBrains Mono", monospace);
+  line-height: 1.68;
+  letter-spacing: 0.01em;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.editor-host .CodeMirror-activeline-background,
+.editor-host .ed-active-line {
+  background: color-mix(in srgb, var(--sk-a1, var(--accent, #007aff)) 10%, transparent) !important;
+  box-shadow: inset 3px 0 0 var(--sk-a1, var(--accent, #007aff));
+}
+.editor-host .CodeMirror-matchingbracket {
+  color: var(--ink) !important;
+  background: color-mix(in srgb, var(--sk-a2, #34c759) 30%, transparent) !important;
+  outline: 1px solid color-mix(in srgb, var(--sk-a2, #34c759) 70%, transparent);
+  border-radius: 3px;
+  font-weight: 700;
+}
+.editor-host .CodeMirror-nonmatchingbracket {
+  background: rgba(239, 68, 68, 0.28) !important;
+  color: #fecaca !important;
+  border-radius: 3px;
+}
+.editor-host .CodeMirror-cursor {
+  border-left: 2.2px solid var(--sk-a1, var(--accent, #007aff)) !important;
+}
+.editor-host .CodeMirror-selected {
+  background: color-mix(in srgb, var(--sk-a1, var(--accent, #007aff)) 26%, transparent) !important;
+}
+
+/* 编辑器底部 IDE 实时状态栏 */
+.ed-pro-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 12px;
+  margin-top: 6px;
+  border-radius: 12px;
+  border: 1px solid var(--lg-rim-edge, var(--line));
+  background: var(--panel-2, rgba(128, 138, 158, 0.08));
+  color: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 11.8px;
+  font-variant-numeric: tabular-nums;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.ed-pro-status-left,
+.ed-pro-status-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ed-health-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 640;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.ed-health-pill.is-ok {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: var(--ink);
+}
+.ed-health-pill.is-warn {
+  background: rgba(245, 158, 11, 0.20);
+  border-color: rgba(245, 158, 11, 0.55);
+  color: var(--ink);
+}
+.ed-pro-mini-btn {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 7px;
+  border: 1px solid var(--lg-rim-edge, var(--line));
+  background: var(--panel, transparent);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ed-pro-mini-btn:hover {
+  border-color: var(--sk-a1, var(--accent, #007aff));
+}
+.ed-pro-mini-btn.is-on {
+  background: color-mix(in srgb, var(--sk-a1, var(--accent, #007aff)) 20%, transparent);
+  border-color: var(--sk-a1, var(--accent, #007aff));
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .kb-pro-bar, .lv-pro-bar {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: var(--panel) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kb-pro-btn, .lv-pro-btn, .ed-pro-mini-btn, .ed-health-pill, .lv-sample-diff-btn {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .kb-pro-bar, .lv-pro-bar, .ed-pro-status, .level-page .pane-problem .acc {
+    border-width: 1.5px !important;
+  }
+}
+
+:is(.kb-pro-btn, .lv-pro-btn, .ed-pro-mini-btn, .ed-health-pill, .lv-sample-diff-btn):active {
+  transform: scale(0.968);
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* 出版边界收口：空故事块不占位；编辑器顶栏紧凑单行排布避免孤立换行 */
+.kb-read .kb-story:empty {
+  display: none !important;
+}
+.level-page .editor-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 7px;
+  padding: 8px 12px;
+}
+.level-page .editor-toolbar .mono {
+  font-size: calc(12px * var(--font-scale, 1));
+  white-space: nowrap;
+}
+.level-page .editor-toolbar .btn.btn-sm {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: calc(12.5px * var(--font-scale, 1));
+  white-space: nowrap;
+}
+.level-page .editor-toolbar .btn.ed-mini {
+  min-width: 28px;
+  padding: 0 6px;
+}
+
+/* ============================================================================
+   4. 答题极简默认模式（「默认只有题目和答题框」，点右上角「⚙ 辅助」按需展开）
+   ========================================================================== */
+body.is-level .site-foot,
+body.is-level .gdk,
+body.is-level .st-top-btn,
+body.is-level .st-pomo-pill {
+  display: none !important;
+}
+body.is-level:not(.lv-aux-on) .st-edge-bar {
+  display: none !important;
+}
+
+body.is-level:not(.lv-aux-on) .level-head {
+  min-height: 36px;
+  margin-bottom: 10px;
+}
+body.is-level:not(.lv-aux-on) .level-head-meta,
+body.is-level:not(.lv-aux-on) .level-head .seg {
+  display: none !important;
+}
+
+/* 左侧题面：默认只保留纯粹的题目正文、格式与样例 */
+body.is-level:not(.lv-aux-on) .pane-problem .lv-pro-bar,
+body.is-level:not(.lv-aux-on) .pane-problem .lv-spec-strip,
+body.is-level:not(.lv-aux-on) .pane-problem .lv-sample-diff-btn {
+  display: none !important;
+}
+
+/* 右侧答题框：桌面默认隐藏顶栏工具/草稿提示/符号条/底部状态栏；手机/触屏默认保留符号快捷条 */
+body.is-level:not(.lv-aux-on) .pane-work .editor-toolbar,
+body.is-level:not(.lv-aux-on) .pane-work .symbol-bar,
+body.is-level:not(.lv-aux-on) .pane-work .draft-banner,
+body.is-level:not(.lv-aux-on) .pane-work .ed-pro-status {
+  display: none !important;
+}
+@media (max-width: 768px), (pointer: coarse) {
+  body.is-level .pane-work .symbol-bar {
+    display: flex !important;
+  }
+}
+body.is-level:not(.lv-aux-on) .pane-work .editor-foot :is(.ed-cursor, .ed-sel, [data-editor-mode]) {
+  display: none !important;
+}
+body.is-level:not(.lv-aux-on) .pane-work .editor-foot {
+  padding: 8px 12px;
+  justify-content: flex-end;
+}
+
+body.is-level .level-page[data-layout="split"] .editor-host {
+  flex: 1 1 auto;
+  min-height: 320px;
+}
+body.is-level .level-page[data-layout="split"] .editor-host .CodeMirror {
+  height: 100% !important;
+}
+
+.lv-aux-toggle {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 999px !important;
+  opacity: 0.78;
+}
+.lv-aux-toggle:hover,
+body.lv-aux-on .lv-aux-toggle {
+  opacity: 1;
+}
+body.lv-aux-on .lv-aux-toggle {
+  background: color-mix(in srgb, var(--sk-a1, var(--accent, #007aff)) 20%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--sk-a1, var(--accent, #007aff)) 52%, transparent) !important;
+}
+

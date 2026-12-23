@@ -1,0 +1,74 @@
+{
+  "slug": "drill-tc-charcount",
+  "title": "字符统计：出现最多的那个字母",
+  "section": "知识配套",
+  "topic": "字符统计（桶计数）",
+  "difficulty": 1,
+  "statementMd": "给一个只含大写字母的字符串，找出**出现次数最多**的字母，输出这个字母和它的出现次数。如果次数相同，输出**字母序更小**的那个。\n\n字符在内存里其实是数字：`ch - 'A'` 正好把 A–Z 映射到 0–25，可以像整数一样当数组下标用。开一个 26 个格子的桶，扫一遍字符串就能统计完。\n\n```\n输入：\nHELLO\n\n输出：\nL 2\n```\n\nL 出现 2 次，H、E、O 各 1 次。注意从 A 往 Z 扫，次数相同时天然保留字母序更小的那个。\n\n> 知识点：`c - 'A'` 把字符变成下标，用桶计数统计频次。",
+  "inputFormatMd": "一行一个字符串，只含大写字母 A–Z，长度 1 ≤ len ≤ 50。",
+  "outputFormatMd": "输出一行：出现次数最多的字母 + 一个空格 + 它的出现次数。次数相同时输出字母序更小的那个。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "HELLO\n",
+      "expectedStdout": "L 2\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "AABBCC\n",
+      "expectedStdout": "A 2\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "Z\n",
+      "expectedStdout": "Z 1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "ABCDEFGHIJKLMNOPQRSTUVWXYZ\n",
+      "expectedStdout": "A 1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "MISSISSIPPI\n",
+      "expectedStdout": "I 4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "AAABBBCCC\n",
+      "expectedStdout": "A 3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "BANANA\n",
+      "expectedStdout": "A 3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "QWERTYUIOPASDFGHJKLZXCVBNM\n",
+      "expectedStdout": "A 1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "ZZZZZZZZZZYYYYYY\n",
+      "expectedStdout": "Z 10\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "ABCDEABCDEABCDE\n",
+      "expectedStdout": "A 3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint cnt[26];\n\nint main() {\n    string s;\n    cin >> s;\n    for (int i = 0; i < (int)s.size(); i++)\n        cnt[s[i] - 'A']++;               // 字符当下标\n\n    int best = 0;\n    for (int i = 1; i < 26; i++)\n        if (cnt[i] > cnt[best]) best = i;   // 严格大于，平手保留更小的字母\n\n    cout << (char)('A' + best) << \" \" << cnt[best] << \"\\n\";\n    return 0;\n}\n"
+}

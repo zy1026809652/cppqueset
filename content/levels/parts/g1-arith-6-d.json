@@ -1,0 +1,175 @@
+{
+  "slug": "g1-arith-6-d",
+  "parentSlug": "g1-arith-6",
+  "partNo": 4,
+  "title": "数位拆解与回文数：区间回文数统计",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n如果一个正整数从左往右读和从右往左读完全相同，就称为**回文数**（例如 `7`、`121`、`4554` 都是回文数）。\n\n给定闭区间 `[L, R]`，请统计区间内共有多少个回文数，并在第二行输出其中最大的回文数（若区间内没有回文数，第一行输出 `0`，第二行输出 `-1`）。\n\n## 输入格式\n\n一行两个正整数 `L` 和 `R`，用空格隔开。\n\n## 输出格式\n\n第一行一个整数，表示回文数的个数。\n第二行一个整数，表示最大的回文数（无回文数时输出 `-1`）。\n\n## 数据范围\n\n`1 ≤ L ≤ R ≤ 100000`。\n\n## 样例说明\n\n样例 1：`[1, 20]` 中的回文数为 `1~9` 及 `11`，共 10 个，最大为 11。\n\n样例 2：`[12, 21]` 中没有回文数，输出 `0` 和 `-1`。\n\n样例 3：`[100, 130]` 中的回文数为 `101, 111, 121`，共 3 个，最大 121。\n\n样例 4：单点 `[12321, 12321]` 本身是回文数。\n",
+  "inputFormatMd": "一行两个正整数 `L` 和 `R`，用空格隔开。",
+  "outputFormatMd": "第一行一个整数，表示回文数的个数。\n第二行一个整数，表示最大的回文数（无回文数时输出 `-1`）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isPal(int x) {\n    int orig = x, rev = 0;\n    while (x > 0) {\n        rev = rev * 10 + (x % 10);\n        x /= 10;\n    }\n    return orig == rev;\n}\n\nint main() {\n    int L, R;\n    cin >> L >> R;\n    int cnt = 0, mx = -1;\n    for (int x = L; x <= R; x++) {\n        if (isPal(x)) {\n            cnt++;\n            mx = x;\n        }\n    }\n    cout << cnt << '\\n';\n    cout << mx << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "写一个辅助函数 `isPal(x)` 将 `x` 按数位翻转得到 `rev`，判断是否 `rev == x`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "从小到大枚举 `L` 到 `R`，每次遇到回文数直接覆盖更新 `mx = x`，遍历完后自然得到最大值。"
+    },
+    {
+      "level": 3,
+      "contentMd": "记得初始化 `mx = -1`，这样没有找到回文数时直接输出 `-1`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：含一位和两位",
+      "visibility": "sample",
+      "stdin": "1 20\n",
+      "expectedStdout": "10\n11\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：无回文数区间",
+      "visibility": "sample",
+      "stdin": "12 21\n",
+      "expectedStdout": "0\n-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：三位数局部",
+      "visibility": "sample",
+      "stdin": "100 130\n",
+      "expectedStdout": "3\n121\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：单点回文数",
+      "visibility": "sample",
+      "stdin": "12321 12321\n",
+      "expectedStdout": "1\n12321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单点非回文",
+      "visibility": "hidden",
+      "stdin": "1234 1234\n",
+      "expectedStdout": "0\n-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：全部一位数",
+      "visibility": "hidden",
+      "stdin": "1 9\n",
+      "expectedStdout": "9\n9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：恰好10到99",
+      "visibility": "hidden",
+      "stdin": "10 99\n",
+      "expectedStdout": "9\n99\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：跨越百位进位",
+      "visibility": "hidden",
+      "stdin": "95 105\n",
+      "expectedStdout": "2\n101\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：跨越千位进位",
+      "visibility": "hidden",
+      "stdin": "990 1010\n",
+      "expectedStdout": "2\n1001\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：无回文较大空隙",
+      "visibility": "hidden",
+      "stdin": "10002 10100\n",
+      "expectedStdout": "0\n-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：全三位数",
+      "visibility": "hidden",
+      "stdin": "100 999\n",
+      "expectedStdout": "90\n999\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：全四位数",
+      "visibility": "hidden",
+      "stdin": "1000 9999\n",
+      "expectedStdout": "90\n9999\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机小区间",
+      "visibility": "hidden",
+      "stdin": "433 949\n",
+      "expectedStdout": "52\n949\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机中区间",
+      "visibility": "hidden",
+      "stdin": "9170 43280\n",
+      "expectedStdout": "341\n43234\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机大区间",
+      "visibility": "hidden",
+      "stdin": "13640 71651\n",
+      "expectedStdout": "580\n71617\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：尾段五位数",
+      "visibility": "hidden",
+      "stdin": "90000 99999\n",
+      "expectedStdout": "100\n99999\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：跨越十万边界",
+      "visibility": "hidden",
+      "stdin": "99990 100000\n",
+      "expectedStdout": "1\n99999\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：满区间压测",
+      "visibility": "hidden",
+      "stdin": "1 100000\n",
+      "expectedStdout": "1098\n99999\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

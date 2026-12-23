@@ -1,0 +1,175 @@
+{
+  "slug": "loop-sum-d",
+  "parentSlug": "loop-sum",
+  "partNo": 4,
+  "title": "循环：平方和上限最大项",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定正整数上限 `M`，请你寻找最大的正整数 `k`，使得平方和满足：\n\n`1² + 2² + ... + k² ≤ M`\n\n输出两个整数：`k` 以及对应的平方和 `1² + 2² + ... + k²`。\n\n## 输入格式\n\n一行一个正整数 `M`。\n\n## 输出格式\n\n一行两个整数，分别是 `k` 和对应的平方和，用空格隔开。\n\n## 数据范围\n\n`1 ≤ M ≤ 10^{15}`。\n\n## 样例说明\n\n样例 1：1²+2²=5 ≤ 10，再加 3²=9 得 14 > 10，故 k=2，和 5。\n\n样例 2：M=1 恰好等于 1²。\n\n样例 3：M=14 恰好等于 1²+2²+3²。\n\n样例 4：大上限时注意循环条件防止累加溢出。\n",
+  "inputFormatMd": "一行一个正整数 `M`。",
+  "outputFormatMd": "一行两个整数，分别是 `k` 和对应的平方和，用空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long M;\n    cin >> M;\n    long long sum = 0, k = 0;\n    while (true) {\n        long long nxt = k + 1;\n        long long sq = nxt * nxt;\n        if (sum > M - sq) break;\n        sum += sq;\n        k = nxt;\n    }\n    cout << k << ' ' << sum << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "每次试探下一项 `nxt = k + 1`，先判断加入 `nxt * nxt` 是否会超过 `M` 再累加。"
+    },
+    {
+      "level": 2,
+      "contentMd": "判断条件写成 `sum > M - sq`（且需注意先检查 `sq <= M`），但因 `M ≤ 10^15`，`k ≤ 144225`，`sq ≤ 2.1×10^10` 非常安全。"
+    },
+    {
+      "level": 3,
+      "contentMd": "若 `M` 刚好等于某项平方和，该项应当被包含进去（使用 `<=`）。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：常规小值",
+      "visibility": "sample",
+      "stdin": "10\n",
+      "expectedStdout": "2 5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：最小值 1",
+      "visibility": "sample",
+      "stdin": "1\n",
+      "expectedStdout": "1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：恰好等于平方和",
+      "visibility": "sample",
+      "stdin": "14\n",
+      "expectedStdout": "3 14\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：差 1 不够下一项",
+      "visibility": "sample",
+      "stdin": "13\n",
+      "expectedStdout": "2 5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：M = 4",
+      "visibility": "hidden",
+      "stdin": "4\n",
+      "expectedStdout": "1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：M = 5",
+      "visibility": "hidden",
+      "stdin": "5\n",
+      "expectedStdout": "2 5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：M = 30",
+      "visibility": "hidden",
+      "stdin": "30\n",
+      "expectedStdout": "4 30\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：M = 54",
+      "visibility": "hidden",
+      "stdin": "54\n",
+      "expectedStdout": "4 30\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：M = 55",
+      "visibility": "hidden",
+      "stdin": "55\n",
+      "expectedStdout": "5 55\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：M = 385",
+      "visibility": "hidden",
+      "stdin": "385\n",
+      "expectedStdout": "10 385\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：M = 10000",
+      "visibility": "hidden",
+      "stdin": "10000\n",
+      "expectedStdout": "30 9455\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：M = 1000000",
+      "visibility": "hidden",
+      "stdin": "1000000\n",
+      "expectedStdout": "143 984984\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：M = 10^9",
+      "visibility": "hidden",
+      "stdin": "1000000000\n",
+      "expectedStdout": "1441 998441521\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机十亿级",
+      "visibility": "hidden",
+      "stdin": "823611694\n",
+      "expectedStdout": "1351 822861676\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：M = 10^12",
+      "visibility": "hidden",
+      "stdin": "1000000000000\n",
+      "expectedStdout": "14421 999792898511\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：M = 10^14",
+      "visibility": "hidden",
+      "stdin": "100000000000000\n",
+      "expectedStdout": "66942 99996437283135\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：随机大数",
+      "visibility": "hidden",
+      "stdin": "855579623143980\n",
+      "expectedStdout": "136917 855570156424335\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：最大规模 10^15",
+      "visibility": "hidden",
+      "stdin": "1000000000000000\n",
+      "expectedStdout": "144224 999990493395600\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

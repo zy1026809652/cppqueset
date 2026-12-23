@@ -1,0 +1,72 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="k1-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="44" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <marker id="k1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8A8073"/>
+    </marker>
+  </defs>
+
+  <g filter="url(#k1-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <text x="34" y="44" font-family="Segoe UI, STKaiti, 楷体" font-size="14.5" fill="#26221C">四件散装零件，装进一个盒子，盒子上贴着名字</text>
+  <text x="34" y="66" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#8A8073">拆开时靠人的记性；装进盒子后，交给编译器</text>
+
+  <g filter="url(#k1-r)">
+    <g transform="translate(52,82) rotate(-7)">
+      <rect x="0" y="0" width="84" height="50" rx="5" fill="#FADDE3" stroke="#26221C" stroke-width="2"/>
+      <text x="10" y="17" font-family="Segoe UI, STKaiti, 楷体" font-size="9.5" fill="#26221C" opacity=".6">学号</text>
+      <text x="10" y="40" font-family="Consolas,monospace" font-size="17" fill="#26221C">1003</text>
+    </g>
+
+    <g transform="translate(148,96) rotate(6)">
+      <rect x="0" y="0" width="84" height="50" rx="5" fill="#D6E9F0" stroke="#26221C" stroke-width="2"/>
+      <text x="10" y="17" font-family="Segoe UI, STKaiti, 楷体" font-size="9.5" fill="#26221C" opacity=".6">姓名</text>
+      <text x="10" y="40" font-family="Segoe UI, STKaiti, 楷体" font-size="16" fill="#26221C">阿零</text>
+    </g>
+
+    <g transform="translate(64,152) rotate(9)">
+      <rect x="0" y="0" width="84" height="50" rx="5" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+      <text x="10" y="17" font-family="Segoe UI, STKaiti, 楷体" font-size="9.5" fill="#26221C" opacity=".6">成绩</text>
+      <text x="10" y="40" font-family="Consolas,monospace" font-size="17" fill="#26221C">88</text>
+    </g>
+  </g>
+
+  <g filter="url(#k1-r)">
+    <path d="M250 168 H326" stroke="#8A8073" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#k1-a)"/>
+    <text x="286" y="158" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073" text-anchor="middle">装进</text>
+  </g>
+
+  <g filter="url(#k1-r)">
+    <rect x="346" y="78" width="294" height="160" rx="7" fill="#DDEBD8" stroke="#26221C" stroke-width="2.4"/>
+    <path d="M346 78 L400 92 M640 78 L586 92" stroke="#26221C" stroke-width="1.8" opacity=".45"/>
+
+    <rect x="358" y="96" width="270" height="40" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6"/>
+    <rect x="358" y="142" width="270" height="40" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6"/>
+    <rect x="358" y="188" width="270" height="40" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6"/>
+
+    <text x="372" y="121" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073">学号</text>
+    <text x="372" y="167" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073">姓名</text>
+    <text x="372" y="213" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073">成绩</text>
+
+    <text x="612" y="122" font-family="Consolas,monospace" font-size="15" fill="#26221C" text-anchor="end">1003</text>
+    <text x="612" y="168" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#26221C" text-anchor="end">阿零</text>
+    <text x="612" y="214" font-family="Consolas,monospace" font-size="15" fill="#26221C" text-anchor="end">88</text>
+
+    <g transform="rotate(-2 493 79)">
+      <rect x="404" y="64" width="178" height="30" rx="4" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+      <text x="493" y="85" font-family="Consolas,monospace" font-size="14" fill="#26221C" text-anchor="middle">struct Student</text>
+    </g>
+  </g>
+
+  <g filter="url(#k1-r)">
+    <path d="M34 238 H648" stroke="#26221C" stroke-width="1.2" stroke-dasharray="7 6" opacity=".22"/>
+    <text x="34" y="254" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#26221C">字段钉进同一个类型，函数就只收一个 Student —— 想传反，都没机会。</text>
+    <text x="34" y="272" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#2E7C9E">编译器知道它是不是字符串，却不知道它是不是名字。</text>
+  </g>
+</svg>

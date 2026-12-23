@@ -1,0 +1,146 @@
+{
+  "slug": "string-palindrome",
+  "orderIndex": 20,
+  "unlockAfterSlug": "array-max",
+  "title": "字符串：判断回文串",
+  "section": "基础",
+  "topic": "字符串",
+  "difficulty": 2,
+  "grade": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n正着读和倒着读完全一样的字符串叫回文串。\n\n请你读入一整行字符串（**可能包含空格**），严格区分大小写且空格也参与比较，判断它是否是回文串：是则输出 `YES`，否则输出 `NO`。\n\n## 输入格式\n\n一行字符串，可能包含空格和标点。\n\n## 输出格式\n\n一行：`YES` 或 `NO`。\n\n## 数据范围\n\n`1 ≤ |s| ≤ 1000`。\n\n## 样例说明\n\n样例 1：`a b a` 正反相同，输出 YES。\n\n样例 2：`a b` 只读到 `a` 就会误判，必须用 `getline` 整行读入。\n\n样例 3：大小写敏感，`AbA` 是回文而 `Aba` 不是。\n",
+  "inputFormatMd": "一行字符串，可能包含空格和标点。",
+  "outputFormatMd": "一行：`YES` 或 `NO`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    string s;\n    getline(cin, s);\n    if (!s.empty() && s.back() == '\\r') s.pop_back();\n    bool ok = true;\n    for (int i = 0, j = (int)s.size() - 1; i < j; ++i, --j) {\n        if (s[i] != s[j]) { ok = false; break; }\n    }\n    cout << (ok ? \"YES\" : \"NO\") << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "使用 `getline(cin, s)` 读入整行，防止遇到空格截断。"
+    },
+    {
+      "level": 2,
+      "contentMd": "用双指针 `i = 0` 和 `j = s.size() - 1` 向中间靠拢，只要出现一次 `s[i] != s[j]` 就判为 `NO`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "注意 Windows 换行符可能残留 `\\r`，读入后判断并弹出末尾 `\\r` 更稳妥。"
+    }
+  ],
+  "resources": [
+    {
+      "seq": 1,
+      "kind": "luogu",
+      "title": "P1217 回文质数",
+      "url": "https://www.luogu.com.cn/problem/P1217",
+      "note": "回文数的判定与剪枝"
+    },
+    {
+      "seq": 2,
+      "kind": "luogu",
+      "title": "P1308 统计单词数",
+      "url": "https://www.luogu.com.cn/problem/P1308",
+      "note": "整行读入、带空格的字符串处理"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：含空格回文",
+      "visibility": "sample",
+      "stdin": "a b a\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：含空格非回文",
+      "visibility": "sample",
+      "stdin": "a b\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：大小写不匹配",
+      "visibility": "sample",
+      "stdin": "Aba\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：单字符",
+      "visibility": "hidden",
+      "stdin": "Z\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：偶数长度回文",
+      "visibility": "hidden",
+      "stdin": "abccba\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：奇数长度回文",
+      "visibility": "hidden",
+      "stdin": "racecar\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：中间一处不等",
+      "visibility": "hidden",
+      "stdin": "abcxdba\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：首尾空格不对称",
+      "visibility": "hidden",
+      "stdin": "  aba \n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：含标点回文",
+      "visibility": "hidden",
+      "stdin": "a!b@b!a\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：长随机回文",
+      "visibility": "hidden",
+      "stdin": "b deed cacbda abdbdecbe babbecca   cedb  bcccbceaecdaca c edaabaecdddadccabcdebc c bba deedbabc cebbaccbbdccbad ea bdeabbdeaddcca d acdcbddbdecdaedbdbcddadcbdacb daede e abe bde cadd a b db dbaddcd daxad dcddabd bd b a ddac edb eba e edead bcadbcdaddcbdbdeadcedbddbcdca d accddaedbbaedb ae dabccdbbccabbec cbabdeed abb c cbedcbaccdadddceabaade c acadceaecbcccb  bdec   accebbab ebcedbdba adbcac deed b\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：长回文改一字符",
+      "visibility": "hidden",
+      "stdin": "ceeeceaadddbbacbcbabadeacbdedaaeaeeddcbebdaadabdccddcebccaeaceccdbebeeeeaaadddcdeadaeceabdebacaeabaeeaaaacccacbaccccebeebbdzdeecaaabaacbbbacbadaeacccdeeeecedeaadbacceeebdbeadebeabcdadcbceadedbecbbdccccdacaabdacdabeadacaebdebeaadbbeccedeceeccbaabcbebaabebcbaabcceecedeccebbdaaebedbeacadaebadcadbaacadccccdbbcebdedaecbcdadcbaebedaebdbeeeccabdaaedeceeeedcccaeadabcabbbcaabaaaceedddbbeebeccccabcacccaaaaeeabaeacabedbaeceadaedcdddaaaeeeebebdccecaeaccbecddccdbadaadbebcddeeaeaadedbcaedababcbcabbdddaaeceeec\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：1000 字符最大回文",
+      "visibility": "hidden",
+      "stdin": "2c1YZaYZY0b00YZ1Y2YaY10X1YXccYcXb22c0ZaYX2XXX01XXYYa01Ybaaca2aZbYa0bYcbYa0XYc0ZXY1cZ0Y1Yb0ZXcY02YYX22201b2X21cYZXcaa2abbbaabbZ1Ybc0ac0XXaXccYbaXb0ZYbaY2XYYZX00111Z0YZ10b1bYXZ00cXXca2ZYXYaXX2XbZYZY0Z220X1XYXZcX0c1Y0YZX20ac1bYcXY1120cX02aZ0aY22caYYX0YYX121ZYZ10X2Y1a1ca0ZZb2cYX1YcXbZcc1a0b0b0a1ccX0a22Y0YX0YbY1cZc100aX11aX0110baY1YY1abZ2ZYb12c21Y0Xb2X0aYa01YZ0ZZY2aYX21a020bbXbaZYa2caY00bbZa0YZ2Xabc11YYacX02c2ZcYcc22a1Ya0Zca212Ycc2bca2YccX12cY122b2cXZ02ZXYXX02a002Y0bX2cZ2X0b0Yc21Xbb2bYZcXY0ZcbbYba1Z11Z1abYbbcZ0YXcZYb2bbX12cY0b0X2Zc2Xb0Y200a20XXYXZ20ZXc2b221Yc21XccY2acb2ccY212acZ0aY1a22ccYcZ2c20XcaYY11cbaX2ZY0aZbb00Yac2aYZabXbb020a12XYa2YZZ0ZY10aYa0X2bX0Y12c21bYZ2Zba1YY1Yab0110Xa11Xa001cZc1YbY0XY0Y22a0Xcc1a0b0b0a1ccZbXcY1XYc2bZZ0ac1a1Y2X01ZYZ121XYY0XYYac22Ya0Za20Xc0211YXcYb1ca02XZY0Y1c0XcZXYX1X022Z0YZYZbX2XXaYXYZ2acXXc00ZXYb1b01ZY0Z11100XZYYX2YabYZ0bXabYccXaXX0ca0cbY1Zbbaabbba2aacXZYc12X2b10222XYY20YcXZ0bY1Y0Zc1YXZ0cYX0aYbcYb0aYbZa2acaabY10aYYXX10XXX2XYaZ0c22bXcYccXY1X01YaY2Y1ZY00b0YZYaZY1c2\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

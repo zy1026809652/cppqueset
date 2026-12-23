@@ -1,0 +1,175 @@
+{
+  "slug": "g4-matrix-4-d",
+  "parentSlug": "g4-matrix-4",
+  "partNo": 4,
+  "title": "高精度与大数运算进阶：高精度斐波那契数列",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n斐波那契数列定义为：`F(0) = 0`，`F(1) = 1`，`F(2) = 1`，且对所有 `n ≥ 3` 有 `F(n) = F(n - 1) + F(n - 2)`。\n\n给定一个非负整数 `n`，请你用高精度加法精确输出第 `n` 项 `F(n)`。\n\n## 输入格式\n\n一行一个非负整数 `n`。\n\n## 输出格式\n\n一行一个整数，表示 `F(n)` 的精确十进制值。\n\n## 数据范围\n\n`0 ≤ n ≤ 1000`。\n\n## 样例说明\n\n样例 1：`F(1) = 1`。\n\n样例 2：`F(7) = 13`。\n\n样例 3：`F(10) = 55`。\n\n样例 4：`F(0) = 0`。\n",
+  "inputFormatMd": "一行一个非负整数 `n`。",
+  "outputFormatMd": "一行一个整数，表示 `F(n)` 的精确十进制值。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nvector<int> addBig(const vector<int>& a, const vector<int>& b) {\n    const int BASE = 100000000;\n    vector<int> c;\n    size_t n = max(a.size(), b.size());\n    int carry = 0;\n    for (size_t i = 0; i < n || carry; i++) {\n        long long s = carry;\n        if (i < a.size()) s += a[i];\n        if (i < b.size()) s += b[i];\n        c.push_back((int)(s % BASE));\n        carry = (int)(s / BASE);\n    }\n    return c;\n}\n\nint main() {\n    int n;\n    if (!(cin >> n)) return 0;\n    if (n == 0) {\n        cout << \"0\\n\";\n        return 0;\n    }\n    if (n <= 2) {\n        cout << \"1\\n\";\n        return 0;\n    }\n    vector<int> f0(1, 1), f1(1, 1);\n    for (int i = 3; i <= n; i++) {\n        vector<int> f2 = addBig(f0, f1);\n        f0.swap(f1);\n        f1.swap(f2);\n    }\n    cout << f1.back();\n    for (int i = (int)f1.size() - 2; i >= 0; i--) {\n        cout << setw(8) << setfill('0') << f1[i];\n    }\n    cout << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "斐波那契数列从第 93 项起就会超过 64 位整数上限，必须使用高精度加法。"
+    },
+    {
+      "level": 2,
+      "contentMd": "用滚动两个高精度数组 `f0`、`f1` 递推，空间复杂度极小。"
+    },
+    {
+      "level": 3,
+      "contentMd": "可使用压位（如 `10^8` 进制）加快加法速度；输出时除最高块外补齐 8 位前导零。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：第 1 项",
+      "visibility": "sample",
+      "stdin": "1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：第 7 项",
+      "visibility": "sample",
+      "stdin": "7\n",
+      "expectedStdout": "13\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：第 10 项",
+      "visibility": "sample",
+      "stdin": "10\n",
+      "expectedStdout": "55\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：第 0 项",
+      "visibility": "sample",
+      "stdin": "0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：第 2 项",
+      "visibility": "hidden",
+      "stdin": "2\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：第 50 项",
+      "visibility": "hidden",
+      "stdin": "50\n",
+      "expectedStdout": "12586269025\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：第 92 项 LL 边界",
+      "visibility": "hidden",
+      "stdin": "92\n",
+      "expectedStdout": "7540113804746346429\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：第 93 项溢出点",
+      "visibility": "hidden",
+      "stdin": "93\n",
+      "expectedStdout": "12200160415121876738\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：第 120 项",
+      "visibility": "hidden",
+      "stdin": "120\n",
+      "expectedStdout": "5358359254990966640871840\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：第 200 项",
+      "visibility": "hidden",
+      "stdin": "200\n",
+      "expectedStdout": "280571172992510140037611932413038677189525\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：第 300 项",
+      "visibility": "hidden",
+      "stdin": "300\n",
+      "expectedStdout": "222232244629420445529739893461909967206666939096499764990979600\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：第 450 项",
+      "visibility": "hidden",
+      "stdin": "450\n",
+      "expectedStdout": "4953967011875066473162524925231604047727791871346061001150551747313593851366517214899257280600\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：第 520 随机邻值",
+      "visibility": "hidden",
+      "stdin": "512\n",
+      "expectedStdout": "44893845313309942978077298160660626646181883623886239791269694466661322268805744081870933775586567858979269\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：第 650 项",
+      "visibility": "hidden",
+      "stdin": "650\n",
+      "expectedStdout": "3108001074820004069863331500065201150560621097531260467068055400447631958062297366873598156121238898120887690588454054079963077605559825\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：第 777 项",
+      "visibility": "hidden",
+      "stdin": "777\n",
+      "expectedStdout": "1081213530912648191985419587942084110095342850438593857649766278346130479286685742885693301250359913460718567974798268702550329302771992851392180275594318434818082\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：第 888 项",
+      "visibility": "hidden",
+      "stdin": "888\n",
+      "expectedStdout": "170427447585007296863594841584290891092033789126673444144463661472132441110515329101767838855477037528819542860407946827372937133572246650870983571624734000338513658722542956142033546656\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：第 999 项",
+      "visibility": "hidden",
+      "stdin": "999\n",
+      "expectedStdout": "26863810024485359386146727202142923967616609318986952340123175997617981700247881689338369654483356564191827856161443356312976673642210350324634850410377680367334151172899169723197082763985615764450078474174626\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：第 1000 项压测",
+      "visibility": "hidden",
+      "stdin": "1000\n",
+      "expectedStdout": "43466557686937456435688527675040625802564660517371780402481729089536555417949051890403879840079255169295922593080322634775209689623239873322471161642996440906533187938298969649928516003704476137795166849228875\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

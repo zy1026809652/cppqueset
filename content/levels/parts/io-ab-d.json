@@ -1,0 +1,175 @@
+{
+  "slug": "io-ab-d",
+  "parentSlug": "io-ab",
+  "partNo": 4,
+  "title": "输入输出：固定格式时间换算",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n体育老师记录了某位同学同一次长跑的起跑时刻和冲线时刻（均为同一天内的 24 小时制时刻 `h m s`，且冲线时刻不早于起跑时刻）。\n\n请你计算这次跑步的总用时：第一行以 `HH:MM:SS` 的两位补零格式输出（小时、分钟、秒各占两位，不足两位前面补 `0`），第二行输出总秒数。\n\n## 输入格式\n\n第一行三个整数 `h1 m1 s1`，表示起跑时刻。\n第二行三个整数 `h2 m2 s2`，表示冲线时刻。\n\n## 输出格式\n\n第一行按 `HH:MM:SS` 格式输出用时。\n第二行一个整数，表示总用时（单位：秒）。\n\n## 数据范围\n\n`0 ≤ h1, h2 ≤ 23`，`0 ≤ m1, m2, s1, s2 ≤ 59`，保证冲线时刻不早于起跑时刻。\n\n## 样例说明\n\n样例 1：相差 1 小时 15 分 20 秒，合计 4520 秒。\n\n样例 2：同一时刻起跑与冲线，用时为 `00:00:00` 与 `0`。\n\n样例 3：跨小时与跨分钟借位时先统一换算为总秒数最不易出错。\n\n样例 4：从午夜到一天最后一秒共 86399 秒。\n",
+  "inputFormatMd": "第一行三个整数 `h1 m1 s1`，表示起跑时刻。\n第二行三个整数 `h2 m2 s2`，表示冲线时刻。",
+  "outputFormatMd": "第一行按 `HH:MM:SS` 格式输出用时。\n第二行一个整数，表示总用时（单位：秒）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int h1, m1, s1, h2, m2, s2;\n    cin >> h1 >> m1 >> s1 >> h2 >> m2 >> s2;\n    int t1 = h1 * 3600 + m1 * 60 + s1;\n    int t2 = h2 * 3600 + m2 * 60 + s2;\n    int diff = t2 - t1;\n    int hh = diff / 3600;\n    int mm = (diff % 3600) / 60;\n    int ss = diff % 60;\n    cout << setw(2) << setfill('0') << hh << ':'\n         << setw(2) << setfill('0') << mm << ':'\n         << setw(2) << setfill('0') << ss << '\\n';\n    cout << diff << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先将起止时刻分别换算成「从 00:00:00 开始经过的总秒数」，相减就不需要手动借位。"
+    },
+    {
+      "level": 2,
+      "contentMd": "用 `diff / 3600`、`(diff % 3600) / 60`、`diff % 60` 还原时、分、秒。"
+    },
+    {
+      "level": 3,
+      "contentMd": "使用 `<iomanip>` 中的 `setw(2) << setfill('0')` 对每一段两位补零。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：常规跨小时",
+      "visibility": "sample",
+      "stdin": "8 10 15\n9 25 35\n",
+      "expectedStdout": "01:15:20\n4520\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：起止时刻相同",
+      "visibility": "sample",
+      "stdin": "12 30 45\n12 30 45\n",
+      "expectedStdout": "00:00:00\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：跨分秒借位",
+      "visibility": "sample",
+      "stdin": "10 59 50\n11 0 5\n",
+      "expectedStdout": "00:00:15\n15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：全天最大跨度",
+      "visibility": "sample",
+      "stdin": "0 0 0\n23 59 59\n",
+      "expectedStdout": "23:59:59\n86399\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：仅差 1 秒",
+      "visibility": "hidden",
+      "stdin": "0 0 0\n0 0 1\n",
+      "expectedStdout": "00:00:01\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：仅差 1 分钟",
+      "visibility": "hidden",
+      "stdin": "5 10 0\n5 11 0\n",
+      "expectedStdout": "00:01:00\n60\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：整点到整点",
+      "visibility": "hidden",
+      "stdin": "7 0 0\n19 0 0\n",
+      "expectedStdout": "12:00:00\n43200\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：跨小时小秒数",
+      "visibility": "hidden",
+      "stdin": "1 59 59\n2 0 0\n",
+      "expectedStdout": "00:00:01\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：两位补零检查",
+      "visibility": "hidden",
+      "stdin": "14 5 5\n15 6 7\n",
+      "expectedStdout": "01:01:02\n3662\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：刚好 10 分钟",
+      "visibility": "hidden",
+      "stdin": "22 50 30\n23 0 30\n",
+      "expectedStdout": "00:10:00\n600\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机上午区间",
+      "visibility": "hidden",
+      "stdin": "10 19 3\n11 6 24\n",
+      "expectedStdout": "00:47:21\n2841\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机下午区间",
+      "visibility": "hidden",
+      "stdin": "12 4 36\n20 17 24\n",
+      "expectedStdout": "08:12:48\n29568\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机大跨度",
+      "visibility": "hidden",
+      "stdin": "0 17 12\n18 1 52\n",
+      "expectedStdout": "17:44:40\n63880\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机小跨度",
+      "visibility": "hidden",
+      "stdin": "10 33 27\n10 33 51\n",
+      "expectedStdout": "00:00:24\n24\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：临近午夜跨秒",
+      "visibility": "hidden",
+      "stdin": "23 58 59\n23 59 59\n",
+      "expectedStdout": "00:01:00\n60\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：刚好 1 小时差",
+      "visibility": "hidden",
+      "stdin": "11 22 33\n12 22 33\n",
+      "expectedStdout": "01:00:00\n3600\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：随机全天 1",
+      "visibility": "hidden",
+      "stdin": "3 4 58\n10 11 3\n",
+      "expectedStdout": "07:06:05\n25565\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：零点后一秒至末秒",
+      "visibility": "hidden",
+      "stdin": "0 0 1\n23 59 59\n",
+      "expectedStdout": "23:59:58\n86398\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

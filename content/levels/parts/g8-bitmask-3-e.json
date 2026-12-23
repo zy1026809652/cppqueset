@@ -1,0 +1,97 @@
+{
+  "slug": "g8-bitmask-3-e",
+  "title": "位运算与状压：最大按位与",
+  "statementMd": "## 题目描述\n\n给定 n 个 0 到 1023 之间的整数，请从中挑出两个不同位置的数，使它们的按位与（&）结果最大，输出这个最大值。\n\n按位与只有在两个数的同一二进制位上都是 1 时，结果的那一位才是 1。由于 n 不大，直接双重循环枚举所有数对即可。注意「两个不同的数」指的是两个不同的位置，数值相同但位置不同也算合法。\n\n## 输入格式\n\n第一行一个整数 n，第二行 n 个整数。\n\n## 输出格式\n\n一行一个整数，表示最大的按位与结果。\n\n## 数据范围\n\n- 2 ≤ n ≤ 100；\n- 0 ≤ 每个数 < 1024（不超过 10 位二进制）；\n- 答案在 0 到 1023 之间；若所有数对都没有公共的 1 位，答案为 0。\n\n## 样例说明\n\n样例 1：三对数分别是 1&2=0、1&3=1、2&3=2，最大的是 2，输出 2。\n\n样例 2：7 的二进制是 0111，8 是 1000，二者没有共同的 1 位，按位与结果为 0，输出 0。\n\n样例 3：三个数都是 5，任选两个不同位置的 5 做按位与都得 5，输出 5。这里选的是两个位置，数值相同不影响。\n\n样例 4：3&7=3、3&11=3、7&11=3，三对数算出的最大值都是 3，输出 3。\n",
+  "inputFormatMd": "第一行一个整数 n，第二行 n 个整数。",
+  "outputFormatMd": "一行一个整数，表示最大的按位与结果。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：2 与 3 的与最大",
+      "visibility": "sample",
+      "stdin": "3\n1 2 3\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：没有公共的 1 位",
+      "visibility": "sample",
+      "stdin": "2\n7 8\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：三个相同的 5",
+      "visibility": "sample",
+      "stdin": "3\n5 5 5\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：三对的结果都是 3",
+      "visibility": "sample",
+      "stdin": "3\n3 7 11\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5",
+      "visibility": "hidden",
+      "stdin": "4\n1 2 4 8\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6",
+      "visibility": "hidden",
+      "stdin": "2\n1023 1022\n",
+      "expectedStdout": "1022\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7",
+      "visibility": "hidden",
+      "stdin": "3\n12 10 8\n",
+      "expectedStdout": "8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8",
+      "visibility": "hidden",
+      "stdin": "2\n0 0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9",
+      "visibility": "hidden",
+      "stdin": "3\n255 127 63\n",
+      "expectedStdout": "127\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10",
+      "visibility": "hidden",
+      "stdin": "3\n100 200 300\n",
+      "expectedStdout": "64\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){int n;cin>>n;vector<int>a(n);for(int&x:a)cin>>x;int best=0;for(int i=0;i<n;i++)for(int j=i+1;j<n;j++)best=max(best,a[i]&a[j]);cout<<best<<endl;return 0;}",
+  "hints": [],
+  "difficulty": 5,
+  "typeId": "bitmask",
+  "scopeLevel": 8,
+  "parentSlug": "g8-bitmask-3",
+  "partNo": 5
+}

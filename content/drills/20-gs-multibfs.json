@@ -1,0 +1,74 @@
+{
+  "slug": "drill-gs-multibfs",
+  "title": "多源 BFS：所有起点一起往外扩",
+  "section": "知识配套",
+  "topic": "多源最短路（BFS）",
+  "difficulty": 2,
+  "statementMd": "给一个 R 行 C 列的网格，`.` 是空地，`#` 是墙，`S` 是源点（可能有多个）。每一秒，火从所有源点同时向上下左右蔓延一格，墙不能通过。求每个格子最早被蔓延到的时刻。\n\n做法：把所有 `S` 的距离都设成 0，**一起**放进队列，然后跑一次普通 BFS。这就等价于在它们头顶加一个虚拟总起点，所以一次 BFS 就得到每个格子到最近源点的距离。\n\n```\n输入：\n3 4\n....\n.S..\n..##\n\n输出：\n2 1 2 3\n1 0 1 2\n2 1 -1 -1\n```\n\n墙和永远到不了的格子都输出 -1；源点自己的距离是 0。\n\n> 知识点：多源 BFS——所有源点同时入队，一次 BFS 求「到最近源点」的距离。",
+  "inputFormatMd": "第一行两个整数 R、C（1 ≤ R, C ≤ 10）。接下来 R 行，每行一个长度为 C 的字符串，只包含 `.`（空地）、`#`（墙）、`S`（源点）。保证至少有一个 `S`。",
+  "outputFormatMd": "输出 R 行，每行 C 个整数，用空格隔开：该格子到最近源点的最短步数；墙或无法到达的格子输出 -1。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "3 4\n....\n.S..\n..##\n",
+      "expectedStdout": "2 1 2 3\n1 0 1 2\n2 1 -1 -1\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 3\nS..\n.#.\n..S\n",
+      "expectedStdout": "0 1 2\n1 -1 1\n2 1 0\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 1\nS\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 3\n#S#\n",
+      "expectedStdout": "-1 0 -1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 3\nS#.\n...\n.#S\n",
+      "expectedStdout": "0 -1 2\n1 2 1\n2 -1 0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 5\n.....\n.S...\n..#..\n.....\n....S\n",
+      "expectedStdout": "2 1 2 3 4\n1 0 1 2 3\n2 1 -1 3 2\n3 2 3 2 1\n4 3 2 1 0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 5\n..S..\n.....\n..#..\n.....\n..S..\n",
+      "expectedStdout": "2 1 0 1 2\n3 2 1 2 3\n4 3 -1 3 4\n3 2 1 2 3\n2 1 0 1 2\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 5\nS####\n#####\n#####\n#####\n####S\n",
+      "expectedStdout": "0 -1 -1 -1 -1\n-1 -1 -1 -1 -1\n-1 -1 -1 -1 -1\n-1 -1 -1 -1 -1\n-1 -1 -1 -1 0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 2\nS.\n..\n.S\n",
+      "expectedStdout": "0 1\n1 1\n1 0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 5\nS....\n.###.\n.....\n.###.\n....S\n",
+      "expectedStdout": "0 1 2 3 4\n1 -1 -1 -1 3\n2 3 4 3 2\n3 -1 -1 -1 1\n4 3 2 1 0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <string>\n#include <queue>\nusing namespace std;\n\nint R, C;\nstring grid[15];\nint dist[15][15];\n\nint main() {\n    cin >> R >> C;\n    for (int i = 0; i < R; i++) cin >> grid[i];\n\n    queue<pair<int, int> > q;\n    for (int i = 0; i < R; i++)\n        for (int j = 0; j < C; j++) {\n            dist[i][j] = -1;\n            if (grid[i][j] == 'S') {          // 所有源点一起入队\n                dist[i][j] = 0;\n                q.push(make_pair(i, j));\n            }\n        }\n\n    int dr[4] = {-1, 1, 0, 0};\n    int dc[4] = {0, 0, -1, 1};\n    while (!q.empty()) {\n        int r = q.front().first, c = q.front().second;\n        q.pop();\n        for (int k = 0; k < 4; k++) {\n            int nr = r + dr[k], nc = c + dc[k];\n            if (nr < 0 || nr >= R || nc < 0 || nc >= C) continue;\n            if (grid[nr][nc] == '#') continue;\n            if (dist[nr][nc] != -1) continue;\n            dist[nr][nc] = dist[r][c] + 1;\n            q.push(make_pair(nr, nc));\n        }\n    }\n\n    for (int i = 0; i < R; i++) {\n        for (int j = 0; j < C; j++) {\n            if (j) cout << \" \";\n            cout << dist[i][j];\n        }\n        cout << \"\\n\";\n    }\n    return 0;\n}\n"
+}

@@ -1,0 +1,159 @@
+{
+  "slug": "g2-array-basic-7-c",
+  "parentSlug": "g2-array-basic-7",
+  "partNo": 3,
+  "title": "规则模拟与状态机：多次完美交叉洗牌",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n桌上有一叠共 `2n` 张扑克牌，从顶到底初始编号为 `1, 2, ..., 2n`。\n\n一次**完美外洗牌**规则如下：把牌平均分成上半叠 `A_0..A_{n-1}` 和下半叠 `B_0..B_{n-1}`，然后交替插在一起形成新牌叠：`A_0, B_0, A_1, B_1, ..., A_{n-1}, B_{n-1}`。\n\n给定 `n`、洗牌次数 `t` 和查询位置 `p`（1-based），请你输出洗牌 `t` 次后：**位置 `p` 上的牌编号**以及**编号为 `2` 的牌当前所在的 1-based 位置**。\n\n## 输入格式\n\n一行三个整数 `n`、`t` 和 `p`。\n\n## 输出格式\n\n一行两个整数 `cardAtP posOf2`，用空格隔开。\n\n## 数据范围\n\n`1 ≤ n ≤ 200`，`0 ≤ t ≤ 200`，`1 ≤ p ≤ 2n`。\n\n## 样例说明\n\n样例 1：n=3 共 6 张牌，1 次洗牌后为 1 4 2 5 3 6，位置 2 是 4，牌 2 在位置 3。\n\n样例 2：t = 0 不洗牌，位置 4 是 4，牌 2 在位置 2。\n\n样例 3：n=4 共 8 张牌，3 次洗牌后恢复原序 1 2 3 4 5 6 7 8。\n\n样例 4：n=1 只有 2 张牌，任意次洗牌仍为 1 2。\n",
+  "inputFormatMd": "一行三个整数 `n`、`t` 和 `p`。",
+  "outputFormatMd": "一行两个整数 `cardAtP posOf2`，用空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    int n, t, p;\n    if (!(cin >> n >> t >> p)) return 0;\n    int m = 2 * n;\n    vector<int> deck(m), nxt(m);\n    for (int i = 0; i < m; i++) deck[i] = i + 1;\n    for (int step = 0; step < t; step++) {\n        for (int i = 0; i < n; i++) {\n            nxt[2 * i] = deck[i];\n            nxt[2 * i + 1] = deck[n + i];\n        }\n        deck.swap(nxt);\n    }\n    int pos2 = -1;\n    for (int i = 0; i < m; i++) {\n        if (deck[i] == 2) {\n            pos2 = i + 1;\n            break;\n        }\n    }\n    cout << deck[p - 1] << \" \" << pos2 << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用长度为 `2n` 的数组 `deck` 存储当前牌序，另备数组 `nxt` 存放洗一次后的新牌序。"
+    },
+    {
+      "level": 2,
+      "contentMd": "单次洗牌循环 `i = 0..n-1`：`nxt[2 * i] = deck[i]`，`nxt[2 * i + 1] = deck[n + i]`，完成后交换 `deck` 与 `nxt`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "洗牌 `t` 次后输出 `deck[p - 1]`，并扫描找出 `deck[i] == 2` 的 1-based 下标 `i + 1`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：6 张牌洗 1 次",
+      "visibility": "sample",
+      "stdin": "3 1 2\n",
+      "expectedStdout": "4 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：t=0 不洗牌",
+      "visibility": "sample",
+      "stdin": "3 0 4\n",
+      "expectedStdout": "4 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：8 张牌 3 次复原",
+      "visibility": "sample",
+      "stdin": "4 3 3\n",
+      "expectedStdout": "3 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：最小牌叠 n=1",
+      "visibility": "sample",
+      "stdin": "1 5 2\n",
+      "expectedStdout": "2 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：6 张牌洗 2 次",
+      "visibility": "hidden",
+      "stdin": "3 2 5\n",
+      "expectedStdout": "2 5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：6 张牌洗 4 次复原",
+      "visibility": "hidden",
+      "stdin": "3 4 2\n",
+      "expectedStdout": "2 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：10 张牌洗 1 次",
+      "visibility": "hidden",
+      "stdin": "5 1 10\n",
+      "expectedStdout": "10 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：10 张牌洗 3 次",
+      "visibility": "hidden",
+      "stdin": "5 3 7\n",
+      "expectedStdout": "4 9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：查询顶牌永远是 1",
+      "visibility": "hidden",
+      "stdin": "12 7 1\n",
+      "expectedStdout": "1 14\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：查询底牌永远是 2n",
+      "visibility": "hidden",
+      "stdin": "12 7 24\n",
+      "expectedStdout": "24 14\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：标准 52 张牌洗 8 次复原",
+      "visibility": "hidden",
+      "stdin": "26 8 15\n",
+      "expectedStdout": "15 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：标准 52 张牌洗 4 次",
+      "visibility": "hidden",
+      "stdin": "26 4 2\n",
+      "expectedStdout": "17 17\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：50 张牌中次数",
+      "visibility": "hidden",
+      "stdin": "25 19 31\n",
+      "expectedStdout": "23 38\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：中等规模随机",
+      "visibility": "hidden",
+      "stdin": "41 66 48\n",
+      "expectedStdout": "39 47\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：较大规模 150 对",
+      "visibility": "hidden",
+      "stdin": "150 97 233\n",
+      "expectedStdout": "78 237\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：满规模 200 对 200 次",
+      "visibility": "hidden",
+      "stdin": "200 200 137\n",
+      "expectedStdout": "35 5\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "slug": "char-ascii",
+  "orderIndex": 25,
+  "unlockAfterSlug": "matrix-transpose",
+  "title": "字符统计：char 数组与 ASCII",
+  "section": "拓展",
+  "topic": "字符串",
+  "difficulty": 2,
+  "grade": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n请你读入一整行文本（可能包含英文字母、数字、空格和标点符号），分别统计并分四行输出：\n1. 英文字母（`a-z`、`A-Z`）个数\n2. 数字字符（`0-9`）个数\n3. 空格（`' '`）个数\n4. 其他字符个数\n\n## 输入格式\n\n一行文本，可能包含空格和标点。\n\n## 输出格式\n\n共四行整数，依次为：字母数、数字数、空格数、其他字符数。\n\n## 数据范围\n\n`0 ≤ |s| ≤ 2000`。\n\n## 样例说明\n\n样例 1：`Hello, World! 2026` 中字母 10、数字 4、空格 2、标点 2。\n\n样例 2：纯数字串只有第 2 项非零。\n\n样例 3：纯标点串只有第 4 项非零。\n",
+  "inputFormatMd": "一行文本，可能包含空格和标点。",
+  "outputFormatMd": "共四行整数，依次为：字母数、数字数、空格数、其他字符数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    string s;\n    getline(cin, s);\n    if (!s.empty() && s.back() == '\\r') s.pop_back();\n    long long letters = 0, digits = 0, spaces = 0, other = 0;\n    for (size_t i = 0; i < s.size(); ++i) {\n        unsigned char c = (unsigned char)s[i];\n        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) letters++;\n        else if (c >= '0' && c <= '9') digits++;\n        else if (c == ' ') spaces++;\n        else other++;\n    }\n    cout << letters << '\\n' << digits << '\\n' << spaces << '\\n' << other << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "使用 `getline(cin, s)` 整行读入，否则 `cin >> s` 会在第一个空格处截断。"
+    },
+    {
+      "level": 2,
+      "contentMd": "利用 ASCII 连续范围直接判断字母、数字、空格，剩余全部归入其他字符。"
+    },
+    {
+      "level": 3,
+      "contentMd": "注意去掉行末可能存在的回车符 `\\r`。"
+    }
+  ],
+  "resources": [
+    {
+      "seq": 1,
+      "kind": "luogu",
+      "title": "P5015 标题统计",
+      "url": "https://www.luogu.com.cn/problem/P5015",
+      "note": "统计一行里的可见字符个数，和本题几乎同型，也是整行读入"
+    },
+    {
+      "seq": 2,
+      "kind": "luogu",
+      "title": "P1308 统计单词数",
+      "url": "https://www.luogu.com.cn/problem/P1308",
+      "note": "整行读入 + 不区分大小写的匹配，同一类坑的进阶版"
+    },
+    {
+      "seq": 3,
+      "kind": "article",
+      "title": "cppreference：istream::getline",
+      "url": "https://en.cppreference.com/w/cpp/io/basic_istream/getline",
+      "note": "读整行的标准说明，注意区分成员函数 getline 与自由函数 getline"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：混合经典句",
+      "visibility": "sample",
+      "stdin": "Hello, World! 2026\n",
+      "expectedStdout": "10\n4\n2\n2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：纯数字",
+      "visibility": "sample",
+      "stdin": "0123456789\n",
+      "expectedStdout": "0\n10\n0\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：纯标点符号",
+      "visibility": "sample",
+      "stdin": "!@#$%^&*()\n",
+      "expectedStdout": "0\n0\n0\n10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：全空格",
+      "visibility": "hidden",
+      "stdin": "     \n",
+      "expectedStdout": "0\n0\n5\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：全大小写字母",
+      "visibility": "hidden",
+      "stdin": "AaBbCcXxYyZz\n",
+      "expectedStdout": "12\n0\n0\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：仅单空格",
+      "visibility": "hidden",
+      "stdin": " \n",
+      "expectedStdout": "0\n0\n1\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：ASCII 边界字符",
+      "visibility": "hidden",
+      "stdin": "/:@[`{~\n",
+      "expectedStdout": "0\n0\n0\n7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：制表符归其他",
+      "visibility": "hidden",
+      "stdin": "a\t1 2!\n",
+      "expectedStdout": "1\n2\n1\n2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机 50 字符",
+      "visibility": "hidden",
+      "stdin": "!Z 1 cc@;2,5685:b0,#aYb;6Ybb49X 0:6. 529!7c0c9@577\n",
+      "expectedStdout": "13\n21\n4\n12\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机 200 字符",
+      "visibility": "hidden",
+      "stdin": "b 7EkfrUx25dyDIVGqhS*ymjRX+P5XY9/L-S1D3yl )cE*QycITHizQo=vtmzJ/A6 EVInRJYohu-8-)6SH*sMze=DOEWEt HQCBlWaC9Zrqpr-S4U6oCQ(a26Fp  YqhomNmwaG00PtLmBEs*OXYwOMqlRzvc4dGNGNUu4haj6=/(zopA+wG8oY o/s/Q)B++RN2dbt\n",
+      "expectedStdout": "146\n22\n7\n25\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机 800 字符",
+      "visibility": "hidden",
+      "stdin": "0E D1?$09 !aF2@% 2c?a$%9 $ @b!D!E D%c!?2@c 2E 1 2FE E2?   DcDE  201a?cE ?@1@b?E0 0aEc0?b!?90 !c0@0D0 %@ac$Eb !01D0$F  F 2% @@E1c9 ?a0D@0ba0$ F @!E%%@? 2?@b@a$D9$b9@ 1Dc %a1b2FcbFDDcaF1EbaDE92 ?Db!b E 1Dc%$2a@ c%% 1c0!aE2 acE%! % !0aF$? c$! 1@DFEc?0a%@$ ab9?%b$1%@c?9 @1FF1 2c11E%c$aaD!a@ %b0@?b09Db@12E %!22@@FE%%$$a  %00% a0D$?@@EbF%191ca1 F?! FD$?c%9$?9%c09F? 09Dbb! @  2EEab@ 9F!@ aa  $ $!?$9$0 !2DaD$b0$cE?0Db@0 1D D$2b 1bc2ba1 !2b  @ a $$EcD%a$Eaa E02%%b@ abbbc@@0$ D$bEc0@2$0b22@%10 % %2 a  % c  9%c FD0cc 01 $ %$@F%! $F1$2? E? b $ %2F1ca!c122?c0!0 E$??F2!$ab F 09900?1!1   1a2c0D 1aa1 @%b!a02@ 0! ? F c 0 F$21a@b@$ 02!$b$$ 0  !D  a$F00  D  @caaDDb? E%9?2 a%0 DaDE1 9 0cbE2 ?! 12%@E E %c%!F9b !F%E0$DF2  a1E 0@!E a$bE@29b9c@2910%9@b D!1D EE??Fca ?F02E$?%Daa%a ?9@20c?c %E 10b  1@F1? !b0 $@D0!@ \n",
+      "expectedStdout": "261\n174\n137\n228\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：最大 2000 字符",
+      "visibility": "hidden",
+      "stdin": "YpAzw3@8ck&k%T*HPJgV7c@D2V@^Xs2BSGNcg(&Z@ &MAEPYeg*f7k!d&e)w3F1u5cJtEohw1n76Ps31 *8SP0ZNWG7WiR wuAojN(c&w#Qf4!L)A#9e3! 2Hs!d9Y6s7P@y#eH(vHwE9jefp%ZWOwsS*D jk*ERRN*CVMCNm0L$F4#HlZ2G!%w% #(jci* p1Y1WlPara)^)&f3w6XD $MSlt5nCo@sl56B7uJoVFBJy6NEMZnr9p5CI@g39Vo6G2G*(J&Tn26N4Ip!lq#wYEy5(%HK^ACoifb4gTqJhX3*HmPhP5kVHgw3^  g$lU dqqhtwRX TFAD cVzhw$bkwlls&aegAHoETOxRI4c7ZHB0b(1Wajxil3(G(gqa^WzD)wSLHg^fIEMp5dR#tdvMG%exaz8FzLf6dV46XLc4KSbVl3wZpqU27Qq*T 07 g%3Xa)ra!Pj3isS40 $A2C EIdu@K9VYhm%m0hdAeHN&jQ^m#xup064n v!lCDyKY aeWK27tZjqIaeCVqi9hXcYd9tW**0y48Snza gGGz7G)7b^UT8RP PslRFEmg2kEhtZHzZ0kKf spWg)9e6QXpUsQ7T &*XP%UZN oUv# li2z)Vb99^q@556hK!1^ &w)T6!3$TQR(1g@1taTeZ6LYdL@2xx6ILNa##bZhusRmsE!YoU(JnK 8(z@mwBP*QzLNIzCrdXccetP!dhwMAbR#IT&HSa7(GqD&)#Ga f*E9P15rmzhJcB Y7V Cm9!6ZaC95Bzj A&o0tf 7uN36l FW)M!s8c2QZnw&0Sy(R(HU8PfDaVODb5Ixg(K)#KucOCJ0oj#wCW!D4)aROnVeeL gX(n0*qJ%)XW$2 F8(ICRp8sck& HajVuP5cP6S&9fs (AX9hkeQUro7@ 5WTXyBUL#i3Qse rn#B96D7SsTbTpoQpB@oV0M9Ot5Gcgj2@X0#^qb0aMYfWhkpuEbsVW % WaO*K$*F1g@YXH64eX0!@IjGd)%%rfBd 9x$mHBflvfsDf&OC%Yzi  gCTSjml4W*MU^k%MnvKXC9KpM Lv$vgFNdT8HBz(bI oE^3LL9OlEa 6AT2stnHCPt&Za&9IJ*6ztlyWvyoFNIQb&)3MGrEQyvdOFMzB2kE Orl*Uoo74E%yU04P)vNEr DTyadj14*1FN 0pA0^eDv4DeajG@%xg(VoU3MvsUkAdHQd3XvcWQNy#l Wcl !VSsYwyFLTt& 6^Vjx5v3!WnmDuwNTbWLKO8xmtDox)8Z1&1 %UoIRdFw9T(Ke5%b5A(M dCw@%ERoED&9 3FAO^PiGggVNhG5Q qgUTF37Gl 9XKyq3( x!B1lrqdd 6uhLg@HFTf@!yuX9m#fiAg*2 rwg&4bym Dgu3DB286 &LX@Au RKzRob4%RFKE3ss V9gHA*tDgGsnOPDwUk6 t0aN56b%6Uj!7BdwIn&aPK7bQn$I#14p lL 13ZcMvj1IAeO1spB4r1Ty5%GobegSPvMU$5z1)WwaKYdl5 0w3Ux55E7A^(^t4JFM6&H!o*Obu0pS^FrGGowuj8gxe Bu1zWvKxLF9&v1&988(2sYiz2Uc4NSY5vq&JabqV 1R0FzMQmwT!I9bI6Dn%B!%bJca8q3qSIKUCIBp^(mQ F3(Ae4fBuU8#ts$jeqBMB(avKdj2 72jua)acILGbKwoV0kE A!S2H9f 6F(hm3f!RWxIgs1^8*ff!#hpFgA3NxvU4uH5P)9f0lu3N9lf1yzl &84x34%cOouv6Kon!VDUixcD5BjINHQ4 @PP*rJ@)qYeaHt1y K32Tab s$zJ8Oarh2SSN)NEkSEnT 6fdG6 8 vIcPlbi @bTt5wP5tXZpW^vBOzhP tWeesmw8Jl*Ms3(BrK*i0InH t*!a5Hoi%kJ2ZxUbxxM4rcETus )rQjF4fr2@D$yL$17KyCbZlA& htc A#VZi2URb 8i1ZWmYM(IJ3Uo7Da4pV4BM\n",
+      "expectedStdout": "1344\n303\n89\n264\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

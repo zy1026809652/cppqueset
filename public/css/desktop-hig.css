@@ -1,0 +1,265 @@
+/* ============================================================================
+ * desktop-hig.css —— macOS 皮肤库（Apple Human Interface Guidelines 规格）
+ *
+ * 2026-12-06 用户硬指标：「网站里的每个像素都必须遵从 macOS 皮肤库的指令」。
+ * 本文件是全站唯一的 macOS 规格来源：颜色 / 文字样式 / 间距 / 圆角 / 阴影 /
+ * 材质 / 控件尺寸 / 焦点环 / 动效。别处需要这些数时一律引用这里的变量，
+ * 不允许再写第二个数。
+ *
+ * 文字样式按本站 18px 基准换算（macOS 正文 13pt × 1.385 ≈ 18px），其余尺寸按
+ * macOS 原生像素值，控件高度按 18px 字号适配放大（用户选定「原生形态 + 适配 18px 字号」）。
+ *
+ * 加载位置：tokens.css 之后（早于 app.css），让所有样式表都能引用。
+ * 浅色 / 深色两套：html[data-theme="light"] | [data-theme="dark"]
+ * ========================================================================== */
+
+/* ------------------------------------------------------------ 颜色：语义角色 */
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+
+  /* 文字 */
+  --desk-label: #14171f;
+  --desk-secondary-label: rgba(24, 28, 38, 0.76);
+  --desk-tertiary-label: rgba(34, 38, 50, 0.67);
+  --desk-quaternary-label: rgba(34, 38, 50, 0.28);
+  --desk-placeholder-text: rgba(34, 38, 50, 0.50);
+  --desk-link: #0068da;
+
+  /* 背景 */
+  --desk-system-background: #ffffff;
+  --desk-secondary-system-background: #f2f2f7;
+  --desk-tertiary-system-background: #ffffff;
+  --desk-window-background: #ececec;
+  --desk-under-page-background: #969696;
+  --desk-text-background: #ffffff;
+  --desk-control-background: #ffffff;
+  --desk-alternating-content-bg-1: #ffffff;
+  --desk-alternating-content-bg-2: #f4f5f5;
+
+  /* 填充（半透明，按层级由深到浅） */
+  --desk-system-fill: rgba(120, 120, 128, 0.2);
+  --desk-secondary-system-fill: rgba(120, 120, 128, 0.16);
+  --desk-tertiary-system-fill: rgba(118, 118, 128, 0.12);
+  --desk-quaternary-system-fill: rgba(116, 116, 128, 0.08);
+
+  /* 分隔线 */
+  --desk-separator: rgba(60, 60, 67, 0.29);
+  --desk-opaque-separator: #c6c6c8;
+  --desk-grid: rgba(60, 60, 67, 0.13);
+
+  /* 控件 */
+  --desk-control-color: #ffffff;
+  --desk-control-text: #000000;
+  --desk-control-accent: #007aff;
+  --desk-selected-content-background: #0063e1;
+  --desk-selected-text: #ffffff;
+  --desk-header-text: rgba(24, 28, 38, 0.74);
+  --desk-keyboard-focus-indicator: #007aff;
+  --desk-find-highlight: #ffff00;
+
+  /* 系统色 */
+  --desk-blue: #007aff;
+  --desk-green: #28cd41;
+  --desk-indigo: #5856d6;
+  --desk-orange: #ff9500;
+  --desk-pink: #ff2d55;
+  --desk-purple: #af52de;
+  --desk-red: #ff3b30;
+  --desk-teal: #59adc4;
+  --desk-yellow: #ffcc00;
+  --desk-gray: #8e8e93;
+  --desk-gray-2: #aeaeb2;
+  --desk-gray-3: #c7c7cc;
+  --desk-gray-4: #d1d1d6;
+  --desk-gray-5: #e5e5ea;
+  --desk-gray-6: #f2f2f7;
+
+  /* 语义别名：全站样式表只引用这一组，不直接碰上面那堆系统色 */
+  --desk-text-primary: var(--desk-label);
+  --desk-text-secondary: var(--desk-secondary-label);
+  --desk-text-tertiary: var(--desk-tertiary-label);
+  --desk-bg-primary: var(--desk-system-background);
+  --desk-bg-secondary: var(--desk-secondary-system-background);
+  --desk-bg-window: var(--desk-window-background);
+  --desk-accent: var(--desk-control-accent);
+  --desk-accent-text: var(--desk-selected-text);
+  --desk-border: var(--desk-separator);
+  --desk-border-strong: var(--desk-opaque-separator);
+  --desk-success: var(--desk-green);
+  --desk-warning: var(--desk-orange);
+  --desk-danger: var(--desk-red);
+  --desk-info: var(--desk-blue);
+
+  /* ---------------------------------------------------------- 材质 vibrancy */
+  --desk-material-sidebar: rgba(252, 253, 255, 0.62);
+  --desk-material-popover: rgba(255, 255, 255, 0.68);
+  --desk-material-menu: rgba(255, 255, 255, 0.72);
+  --desk-material-sheet: rgba(255, 255, 255, 0.76);
+  --desk-material-window: rgba(248, 250, 254, 0.68);
+  --desk-material-hud: rgba(30, 30, 30, 0.6);
+  --desk-material-tooltip: rgba(30, 30, 30, 0.85);
+
+  /* ------------------------------------------------------------ 阴影 */
+  --desk-shadow-window: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.12), 0 14px 32px rgba(0, 0, 0, 0.2);
+  --desk-shadow-popover: 0 0 0 0.5px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.12), 0 10px 26px rgba(0, 0, 0, 0.22);
+  --desk-shadow-menu: 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.1), 0 8px 20px rgba(0, 0, 0, 0.18);
+  --desk-shadow-sheet: 0 0 0 0.5px rgba(0, 0, 0, 0.2), 0 20px 50px rgba(0, 0, 0, 0.3);
+  --desk-shadow-card: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px -8px rgba(0, 0, 0, 0.16);
+  --desk-shadow-control: 0 0.5px 1px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --desk-label: rgba(245, 247, 252, 0.94);
+  --desk-secondary-label: rgba(226, 232, 245, 0.78);
+  --desk-tertiary-label: rgba(206, 214, 232, 0.64);
+  --desk-quaternary-label: rgba(206, 214, 232, 0.26);
+  --desk-placeholder-text: rgba(206, 214, 232, 0.48);
+  --desk-link: #419cff;
+
+  --desk-system-background: #000000;
+  --desk-secondary-system-background: #1c1c1e;
+  --desk-tertiary-system-background: #2c2c2e;
+  --desk-window-background: #323232;
+  --desk-under-page-background: #282828;
+  --desk-text-background: #1e1e1e;
+  --desk-control-background: #3a3a3c;
+  --desk-alternating-content-bg-1: #1e1e1e;
+  --desk-alternating-content-bg-2: #2a2a2c;
+
+  --desk-system-fill: rgba(120, 120, 128, 0.36);
+  --desk-secondary-system-fill: rgba(120, 120, 128, 0.32);
+  --desk-tertiary-system-fill: rgba(118, 118, 128, 0.24);
+  --desk-quaternary-system-fill: rgba(116, 116, 128, 0.18);
+
+  --desk-separator: rgba(84, 84, 88, 0.6);
+  --desk-opaque-separator: #38383a;
+  --desk-grid: rgba(235, 235, 245, 0.13);
+
+  --desk-control-color: #3a3a3c;
+  --desk-control-text: rgba(255, 255, 255, 0.85);
+  --desk-control-accent: #0a84ff;
+  --desk-selected-content-background: #0051d5;
+  --desk-selected-text: #ffffff;
+  --desk-header-text: rgba(226, 232, 245, 0.74);
+  --desk-keyboard-focus-indicator: #0a84ff;
+  --desk-find-highlight: #ffff00;
+
+  --desk-blue: #0a84ff;
+  --desk-green: #30d158;
+  --desk-indigo: #5e5ce6;
+  --desk-orange: #ff9f0a;
+  --desk-pink: #ff375f;
+  --desk-purple: #bf5af2;
+  --desk-red: #ff453a;
+  --desk-teal: #64d2ff;
+  --desk-yellow: #ffd60a;
+  --desk-gray: #8e8e93;
+  --desk-gray-2: #636366;
+  --desk-gray-3: #48484a;
+  --desk-gray-4: #3a3a3c;
+  --desk-gray-5: #2c2c2e;
+  --desk-gray-6: #1c1c1e;
+
+  --desk-material-sidebar: rgba(24, 28, 38, 0.62);
+  --desk-material-popover: rgba(28, 33, 45, 0.68);
+  --desk-material-menu: rgba(28, 33, 45, 0.74);
+  --desk-material-sheet: rgba(26, 31, 42, 0.76);
+  --desk-material-window: rgba(20, 24, 34, 0.68);
+  --desk-material-hud: rgba(30, 30, 30, 0.6);
+  --desk-material-tooltip: rgba(30, 30, 30, 0.85);
+
+  --desk-shadow-window: 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.4), 0 14px 32px rgba(0, 0, 0, 0.5);
+  --desk-shadow-popover: 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4), 0 10px 26px rgba(0, 0, 0, 0.55);
+  --desk-shadow-menu: 0 0 0 0.5px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.35), 0 8px 20px rgba(0, 0, 0, 0.5);
+  --desk-shadow-sheet: 0 0 0 0.5px rgba(0, 0, 0, 0.55), 0 20px 50px rgba(0, 0, 0, 0.6);
+  --desk-shadow-card: 0 0 0 0.5px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 16px -8px rgba(0, 0, 0, 0.45);
+  --desk-shadow-control: 0 0.5px 1px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+}
+
+/* ------------------------------------------------------------ 尺寸与形态（与主题无关） */
+:root {
+  /* ---- 文字样式：随全局字号倍率 --font-scale 实时缩放 ---- */
+  --desk-font-large-title: calc(32px * var(--font-scale, 1));   --desk-lh-large-title: 1.24;  --desk-fw-large-title: 700;
+  --desk-font-title1: calc(26px * var(--font-scale, 1));        --desk-lh-title1: 1.28;       --desk-fw-title1: 600;
+  --desk-font-title2: calc(22px * var(--font-scale, 1));        --desk-lh-title2: 1.32;       --desk-fw-title2: 600;
+  --desk-font-title3: calc(19px * var(--font-scale, 1));        --desk-lh-title3: 1.36;       --desk-fw-title3: 600;
+  --desk-font-headline: calc(16.5px * var(--font-scale, 1));    --desk-lh-headline: 1.4;      --desk-fw-headline: 600;
+  --desk-font-body: calc(16.5px * var(--font-scale, 1));        --desk-lh-body: 1.68;         --desk-fw-body: 420;
+  --desk-font-callout: calc(15.5px * var(--font-scale, 1));     --desk-lh-callout: 1.5;       --desk-fw-callout: 400;
+  --desk-font-subheadline: calc(14.5px * var(--font-scale, 1)); --desk-lh-subheadline: 1.45;  --desk-fw-subheadline: 450;
+  --desk-font-footnote: calc(13.5px * var(--font-scale, 1));    --desk-lh-footnote: 1.45;     --desk-fw-footnote: 400;
+  --desk-font-caption1: calc(12.5px * var(--font-scale, 1));    --desk-lh-caption1: 1.4;      --desk-fw-caption1: 450;
+  --desk-font-caption2: calc(13px * var(--font-scale, 1));      --desk-lh-caption2: 1.4;      --desk-fw-caption2: 450;
+  --desk-tracking: 0;              /* 中文与拉丁都不加多余字距 */
+
+  /* ---- 间距：8pt 网格（半格 4pt），即 4 的倍数：4 / 8 / 12 … 64 ---- */
+  --desk-space-0: 0;
+  --desk-space-1: 4px;
+  --desk-space-2: 8px;
+  --desk-space-3: 12px;
+  --desk-space-4: 16px;
+  --desk-space-5: 20px;
+  --desk-space-6: 24px;
+  --desk-space-7: 28px;
+  --desk-space-8: 32px;
+  --desk-space-9: 36px;
+  --desk-space-10: 40px;
+  --desk-space-11: 44px;
+  --desk-space-12: 48px;
+  --desk-space-13: 52px;
+  --desk-space-14: 56px;
+  --desk-space-15: 60px;
+  --desk-space-16: 64px;
+
+  /* ---- 圆角：iOS 26 / Tahoe 同心曲率尺度 ---- */
+  --desk-radius-badge: 6px;      /* 角标、小标签 */
+  --desk-radius-input: 11px;     /* 文本框、搜索框 */
+  --desk-radius-button: 12px;    /* regular 按钮 */
+  --desk-radius-button-lg: 14px; /* large 按钮、列表项 */
+  --desk-radius-menu: 16px;      /* 菜单 */
+  --desk-radius-card: 18px;      /* 卡片、面板、popover */
+  --desk-radius-window: 22px;    /* 窗口 */
+  --desk-radius-sheet: 26px;     /* Sheet、全屏浮层 */
+  --desk-radius-pill: 999px;     /* 开关、滑块、胶囊 */
+
+  /* ---- 模糊：iOS 26 光学折射档位（克制、清透） ---- */
+  --desk-blur-tooltip: 10px;
+  --desk-blur-window: 14px;
+  --desk-blur-sidebar: 14px;
+  --desk-blur-popover: 12px;
+  --desk-blur-menu: 12px;
+  --desk-blur-sheet: 16px;
+  --desk-saturation: 1.65;
+
+  /* ---- 控件尺寸（原生形态 + 适配可读字号与触控点击）---- */
+  --desk-control-h: 34px;        /* regular 按钮 / 文本框 */
+  --desk-control-h-lg: 40px;     /* large 按钮 */
+  --desk-control-h-sm: 28px;     /* 紧凑控件 */
+  --desk-switch-w: 48px;
+  --desk-switch-h: 28px;
+  --desk-checkbox: 18px;
+  --desk-radio: 18px;
+  --desk-slider-track: 5px;
+  --desk-slider-knob: 22px;
+  --desk-progress-h: 8px;
+  --desk-tab-h: 36px;
+  --desk-row-h: 36px;
+  --desk-icon-sm: 16px;
+  --desk-icon: 20px;
+  --desk-icon-lg: 24px;
+  --desk-icon-stroke: 1.75px;
+
+  /* ---- 描边与焦点环 ---- */
+  --desk-hairline: 1px;
+  --desk-focus-ring: 3px;        /* macOS 的焦点光环：3px 强调色半透明 */
+  --desk-focus-ring-alpha: 0.45;
+
+  /* ---- 动效：macOS 标准时长（复杂动作交给 tokens.css 里的弹簧）---- */
+  --desk-dur-instant: 90ms;
+  --desk-dur-fast: 150ms;
+  --desk-dur-base: 280ms;
+  --desk-dur-slow: 420ms;
+}

@@ -1,0 +1,191 @@
+{
+  "slug": "g1-arith-4-e",
+  "parentSlug": "g1-arith-4",
+  "partNo": 5,
+  "title": "奇偶与整除判定：三元整除约束计数",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定闭区间 `[L, R]` 以及正整数 `a`、`b` 和奇偶标记 `t`（`t ∈ {0, 1}`）。\n\n请统计闭区间 `[L, R]` 中同时满足以下三个条件的整数 `x` 的个数与总和：\n1. `x` 能被 `a` 整除；\n2. `x` 不能被 `b` 整除；\n3. `x` 的十进制各位数字之和除以 `2` 的余数恰好等于 `t`（即 `t=0` 时数位和为偶数，`t=1` 时数位和为奇数）。\n\n## 输入格式\n\n一行五个整数 `L R a b t`，用空格隔开。\n\n## 输出格式\n\n一行两个整数，分别表示满足条件的数的个数与它们的总和，用空格隔开。\n\n## 数据范围\n\n`1 ≤ L ≤ R ≤ 200000`，`1 ≤ a, b ≤ 1000`，`t ∈ {0, 1}`。\n\n## 样例说明\n\n样例 1：区间 `[1, 20]` 中被 3 整除且不被 6 整除的是 `{3, 9, 15}`，数位和分别为 `3, 9, 6`，奇数的是 `{3, 9}`，共 2 个，和为 12。\n\n样例 2：`a = b` 时条件 1 和条件 2 矛盾，个数与总和均为 0。\n\n样例 3：区间 `[10, 50]` 中满足条件的数可逐个检查。\n\n样例 4：单点 `[12, 12]` 满足 `4|12`、`5∤12` 且数位和 `1+2=3` 为奇数。\n",
+  "inputFormatMd": "一行五个整数 `L R a b t`，用空格隔开。",
+  "outputFormatMd": "一行两个整数，分别表示满足条件的数的个数与它们的总和，用空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint digitSum(int x) {\n    int s = 0;\n    while (x > 0) {\n        s += x % 10;\n        x /= 10;\n    }\n    return s;\n}\n\nint main() {\n    int L, R, a, b, t;\n    cin >> L >> R >> a >> b >> t;\n    long long cnt = 0, sum = 0;\n    for (int x = L; x <= R; x++) {\n        if (x % a == 0 && x % b != 0 && (digitSum(x) % 2 == t)) {\n            cnt++;\n            sum += x;\n        }\n    }\n    cout << cnt << ' ' << sum << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "可以写一个函数 `digitSum(x)` 用 `while (x > 0)` 累加 `x % 10` 计算各位数字之和。"
+    },
+    {
+      "level": 2,
+      "contentMd": "三个条件用 `&&` 连接：`x % a == 0 && x % b != 0 && digitSum(x) % 2 == t`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "总和可达 `2 × 10^10`，务必使用 `long long` 存储 `sum`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：常规奇数码和",
+      "visibility": "sample",
+      "stdin": "1 20 3 6 1\n",
+      "expectedStdout": "2 12\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：无解矛盾约束",
+      "visibility": "sample",
+      "stdin": "1 100 4 4 0\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：偶数码和统计",
+      "visibility": "sample",
+      "stdin": "10 50 5 10 0\n",
+      "expectedStdout": "2 50\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：单点命中",
+      "visibility": "sample",
+      "stdin": "12 12 4 5 1\n",
+      "expectedStdout": "1 12\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单点未命中",
+      "visibility": "hidden",
+      "stdin": "12 12 4 5 0\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：b等于1全部排除",
+      "visibility": "hidden",
+      "stdin": "1 1000 2 1 0\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：a等于1全区间奇",
+      "visibility": "hidden",
+      "stdin": "1 100 1 7 1\n",
+      "expectedStdout": "43 2197\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：a为b的倍数无解",
+      "visibility": "hidden",
+      "stdin": "1 500 12 4 0\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：b很大无排除",
+      "visibility": "hidden",
+      "stdin": "1 200 9 999 0\n",
+      "expectedStdout": "3 486\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：不含任何a倍数",
+      "visibility": "hidden",
+      "stdin": "10 19 25 3 1\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机小区间",
+      "visibility": "hidden",
+      "stdin": "100 999 7 11 0\n",
+      "expectedStdout": "58 32473\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机中区间一",
+      "visibility": "hidden",
+      "stdin": "3741 12562 5 2 1\n",
+      "expectedStdout": "441 3594145\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机中区间二",
+      "visibility": "hidden",
+      "stdin": "4630 49986 33 25 0\n",
+      "expectedStdout": "900 24053700\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机大区间一",
+      "visibility": "hidden",
+      "stdin": "7790 86555 12 20 1\n",
+      "expectedStdout": "2625 123789468\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机大区间二",
+      "visibility": "hidden",
+      "stdin": "3022 134208 4 46 0\n",
+      "expectedStdout": "15655 1074054708\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：满区间偶数和",
+      "visibility": "hidden",
+      "stdin": "1 200000 1 1000 0\n",
+      "expectedStdout": "99900 9990000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：满区间奇数和",
+      "visibility": "hidden",
+      "stdin": "1 200000 1 1000 1\n",
+      "expectedStdout": "99900 9990000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：满区间除数3",
+      "visibility": "hidden",
+      "stdin": "1 200000 3 5 0\n",
+      "expectedStdout": "26653 2664733362\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：大除数极稀疏",
+      "visibility": "hidden",
+      "stdin": "1 200000 997 991 1\n",
+      "expectedStdout": "122 12263100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：高位大区间压测",
+      "visibility": "hidden",
+      "stdin": "150000 200000 2 6 1\n",
+      "expectedStdout": "8333 1458169446\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

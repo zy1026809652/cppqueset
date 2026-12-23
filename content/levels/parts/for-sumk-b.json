@@ -1,0 +1,143 @@
+{
+  "slug": "for-sumk-b",
+  "parentSlug": "for-sumk",
+  "partNo": 2,
+  "title": "循环：双倍数并集计数与求和",
+  "difficulty": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定正整数 `n, a, b`，请你统计 `1` 到 `n` 中所有能被 `a` **或** `b` 整除的整数（同时被两者整除的数只算一次），输出它们的个数与总和。\n\n## 输入格式\n\n一行三个整数 `n a b`，用空格隔开。\n\n## 输出格式\n\n一行两个整数：符合条件的个数与总和，用空格隔开。\n\n## 数据范围\n\n`1 ≤ n ≤ 100000`，`1 ≤ a, b ≤ 1000`。\n\n## 样例说明\n\n样例 1：1..10 中 3 或 5 的倍数有 3,5,6,9,10，共 5 个，和 33。\n\n样例 2：15 同时是 3 和 5 的倍数，只能计入一次！\n\n样例 3：a 与 b 相等时等价于单一倍数统计。\n",
+  "inputFormatMd": "一行三个整数 `n a b`，用空格隔开。",
+  "outputFormatMd": "一行两个整数：符合条件的个数与总和，用空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n, a, b;\n    cin >> n >> a >> b;\n    long long cnt = 0, sum = 0;\n    for (long long i = 1; i <= n; ++i) {\n        if (i % a == 0 || i % b == 0) {\n            cnt++;\n            sum += i;\n        }\n    }\n    cout << cnt << ' ' << sum << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用逻辑或 `||`：`if (i % a == 0 || i % b == 0)`，公倍数只会进入分支一次。"
+    },
+    {
+      "level": 2,
+      "contentMd": "如果分开用两个循环加再减，要小心容斥原理必须减掉 `lcm(a, b)` 的倍数。"
+    },
+    {
+      "level": 3,
+      "contentMd": "总和可达 `5 × 10^9`，务必用 `long long`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典的 3 或 5",
+      "visibility": "sample",
+      "stdin": "10 3 5\n",
+      "expectedStdout": "5 33\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：含公倍数 15",
+      "visibility": "sample",
+      "stdin": "15 3 5\n",
+      "expectedStdout": "7 60\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：两除数相等",
+      "visibility": "sample",
+      "stdin": "20 4 4\n",
+      "expectedStdout": "5 60\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：两者均大于 n",
+      "visibility": "hidden",
+      "stdin": "5 10 20\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：其一为 1",
+      "visibility": "hidden",
+      "stdin": "100 1 7\n",
+      "expectedStdout": "100 5050\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：倍数关系 3 与 6",
+      "visibility": "hidden",
+      "stdin": "30 3 6\n",
+      "expectedStdout": "10 165\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：最小边界",
+      "visibility": "hidden",
+      "stdin": "1 1 1\n",
+      "expectedStdout": "1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：欧拉经典 999",
+      "visibility": "hidden",
+      "stdin": "999 3 5\n",
+      "expectedStdout": "466 233168\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：不互质 4 与 6",
+      "visibility": "hidden",
+      "stdin": "100 4 6\n",
+      "expectedStdout": "33 1684\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机中值 1",
+      "visibility": "hidden",
+      "stdin": "2610 19 47\n",
+      "expectedStdout": "190 249308\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机中值 2",
+      "visibility": "hidden",
+      "stdin": "31010 90 93\n",
+      "expectedStdout": "666 10328283\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机大值",
+      "visibility": "hidden",
+      "stdin": "98064 89 23\n",
+      "expectedStdout": "5317 260723391\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：最大 n 无匹配",
+      "visibility": "hidden",
+      "stdin": "100000 1000 999\n",
+      "expectedStdout": "200 10094950\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：最大和溢出测试",
+      "visibility": "hidden",
+      "stdin": "100000 1 2\n",
+      "expectedStdout": "100000 5000050000\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

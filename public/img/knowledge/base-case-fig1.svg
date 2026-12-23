@@ -1,0 +1,79 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="bc-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="37" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="bc-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#bc-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#bc-r)">
+    <text x="34" y="38" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">楼梯的最后一阶：踩到地面，脚才停得下来</text>
+  </g>
+
+  <!-- 楼梯 -->
+  <g filter="url(#bc-r)">
+    <path d="M40 62 h52 v26 h52 v26 h52 v26 h52 v26 h52 v26 H40 Z"
+          fill="#FFFCF4" stroke="#26221C" stroke-width="2.4" stroke-linejoin="round"/>
+  </g>
+  <g filter="url(#bc-r)" font-family="Consolas,monospace" font-size="10" fill="#2E7C9E" text-anchor="middle">
+    <text x="66" y="56">fact(5)</text>
+    <text x="118" y="82">fact(4)</text>
+    <text x="170" y="108">fact(3)</text>
+    <text x="222" y="134">fact(2)</text>
+    <text x="274" y="160">fact(1)</text>
+  </g>
+
+  <!-- 地面 -->
+  <g filter="url(#bc-r)">
+    <rect x="296" y="192" width="140" height="16" rx="4" fill="#A9C48A" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="300" y="192" width="132" height="16" rx="4" fill="url(#bc-hatch)"/>
+    <text x="302" y="230" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#5E9A63">地面：0! = 1</text>
+  </g>
+
+  <!-- 最后一步：踩到地面 -->
+  <g filter="url(#bc-r)">
+    <path d="M314 168 v16" stroke="#D0502A" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M314 188 l-5 -8 l10 0 z" fill="#D0502A"/>
+    <path d="M330 190 q0 -12 13 -12 q11 0 13 7 q2 5 -5 5 z" fill="#DE8194" stroke="#26221C" stroke-width="2"/>
+    <text x="366" y="184" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#D0502A">踩实了</text>
+  </g>
+
+  <!-- 右侧：地基漏一格 -->
+  <g filter="url(#bc-r)">
+    <rect x="440" y="54" width="210" height="176" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8" stroke-dasharray="7 5"/>
+    <text x="452" y="74" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#D0502A">只写 n == 1：漏掉 0 那一格</text>
+
+    <path d="M456 90 h36 v20 h36 v20 h36 v20 H456 Z"
+          fill="#FFFCF4" stroke="#26221C" stroke-width="2" stroke-linejoin="round"/>
+    <g font-family="Consolas,monospace" font-size="9" fill="#2E7C9E" text-anchor="middle">
+      <text x="474" y="104">f(3)</text>
+      <text x="510" y="124">f(2)</text>
+      <text x="546" y="144">f(1)</text>
+    </g>
+
+    <g stroke="#26221C" stroke-width="1.6" opacity=".45">
+      <path d="M570 150 h10 M592 150 h10" stroke-dasharray="4 5"/>
+    </g>
+    <text x="452" y="172" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#57503F">f(0) 没落脚处</text>
+
+    <path d="M600 152 v30" stroke="#D0502A" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M600 182 l-5 -8 l10 0 z" fill="#D0502A"/>
+
+    <rect x="530" y="186" width="112" height="26" rx="6" fill="#26221C"/>
+    <text x="586" y="204" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#FFFCF4">栈溢出</text>
+    <text x="452" y="222" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#57503F">缺的不是刹车，是地基。</text>
+  </g>
+
+  <g filter="url(#bc-r)">
+    <text x="34" y="256" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#57503F">地基写成 1，往上砌多高都是对的答案；写成 0，砌多高都是 0。</text>
+    <text x="34" y="280" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#8A8073">而且漏一格不会报错——程序照常跑完，只是答案全错，比崩溃更难查。</text>
+  </g>
+</svg>

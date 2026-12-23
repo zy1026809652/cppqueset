@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" font-family="Segoe UI, STKaiti, 楷体, KaiTi">
+  <defs>
+    <filter id="boc-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="31" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect x="3" y="3" width="674" height="294" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4" filter="url(#boc-r)"/>
+  <text x="34" y="40" font-size="19" font-weight="700" fill="#26221C">20 个 bool 和 4 个字节</text>
+  <text x="34" y="62" font-size="12.5" fill="#8A8073">同一个背包，两种占地方</text>
+
+  <!-- 左：20 个格子 -->
+  <g filter="url(#boc-r)">
+    <rect x="40" y="88" width="240" height="150" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <g font-size="11" fill="#57503F" text-anchor="middle">
+      <rect x="52" y="102" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="80" y="102" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="108" y="102" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="136" y="102" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="164" y="102" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="192" y="102" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="220" y="102" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="52" y="130" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="80" y="130" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="108" y="130" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="136" y="130" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="164" y="130" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="192" y="130" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="220" y="130" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="52" y="158" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="80" y="158" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="108" y="158" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="136" y="158" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="164" y="158" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+      <rect x="192" y="158" width="26" height="26" fill="#EFE9DA" stroke="#26221C" stroke-width="1.4"/>
+    </g>
+    <text x="160" y="222" font-size="13.5" fill="#26221C" text-anchor="middle">20 件道具，一人一间房</text>
+    <text x="160" y="244" font-size="14" fill="#D0502A" font-weight="700" text-anchor="middle">bool has[20]：20 个字节</text>
+  </g>
+
+  <!-- 右：4 个字节 32 位 -->
+  <g filter="url(#boc-r)">
+    <rect x="360" y="88" width="290" height="150" rx="8" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <g>
+      <rect x="376" y="112" width="24" height="24" fill="#D0502A"/>
+      <rect x="402" y="112" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="428" y="112" width="24" height="24" fill="#D0502A"/>
+      <rect x="454" y="112" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="480" y="112" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="506" y="112" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="532" y="112" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="558" y="112" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="584" y="112" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="610" y="112" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="376" y="138" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="402" y="138" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="428" y="138" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="454" y="138" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="480" y="138" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="506" y="138" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="532" y="138" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="558" y="138" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="584" y="138" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="610" y="138" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="376" y="164" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="402" y="164" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="428" y="164" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="454" y="164" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="480" y="164" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="506" y="164" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="532" y="164" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="558" y="164" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="584" y="164" width="24" height="24" fill="#EFE9DA"/>
+      <rect x="610" y="164" width="24" height="24" fill="#EFE9DA"/>
+    </g>
+    <text x="505" y="222" font-size="13.5" fill="#26221C" text-anchor="middle">一个 int，32 个开关位</text>
+    <text x="505" y="244" font-size="14" fill="#D0502A" font-weight="700" text-anchor="middle">第 3 位亮 = 「有 3 号道具」</text>
+    <text x="505" y="266" font-size="12.5" fill="#8A4030" text-anchor="middle">20 件事，4 个字节就装下</text>
+  </g>
+</svg>

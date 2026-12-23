@@ -1,0 +1,133 @@
+{
+  "slug": "g6-bfs-grid-3",
+  "orderIndex": 91,
+  "unlockAfterSlug": "g6-bfs-grid-2",
+  "title": "背包 DP 进阶：恰好装满的最少件数",
+  "section": "GESP 6",
+  "topic": "背包 DP 进阶",
+  "difficulty": 4,
+  "grade": 6,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n有 `n` 件物品，第 `i` 件物品的重量为 `w[i]`，每件物品**最多只能选择一次**。\n\n给定背包目标容量 `V`，请你求出**恰好装满**容量 `V` 所需的**最少物品件数**。如果无法恰好装满，输出 `-1`。\n\n## 输入格式\n\n第一行两个整数 `n V`。\n\n第二行 `n` 个正整数 `w[1..n]`。\n\n## 输出格式\n\n输出一个整数，表示恰好装满的最少件数；无法装满输出 `-1`。\n\n## 数据范围\n\n`1 ≤ n ≤ 200`，`0 ≤ V ≤ 5000`，`1 ≤ w[i] ≤ 5000`。\n\n## 样例说明\n\n样例 1：直接选重量为 6 的 1 件即可恰好装满，最少件数为 1。\n\n样例 2：所有重量均为偶数，无法凑出奇数容量 5，输出 -1。\n\n样例 3：目标容量为 0 时不选任何物品即可，最少件数为 0。\n",
+  "inputFormatMd": "第一行两个整数 `n V`。\n\n第二行 `n` 个正整数 `w[1..n]`。",
+  "outputFormatMd": "输出一个整数，表示恰好装满的最少件数；无法装满输出 `-1`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    int n, V;\n    if (!(cin >> n >> V)) return 0;\n    const int INF = 1e9;\n    vector<int> dp(V + 1, INF);\n    dp[0] = 0;\n    for (int i = 0; i < n; ++i) {\n        int w;\n        cin >> w;\n        for (int j = V; j >= w; --j) {\n            if (dp[j - w] + 1 < dp[j]) dp[j] = dp[j - w] + 1;\n        }\n    }\n    cout << (dp[V] >= INF ? -1 : dp[V]) << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "定义 `dp[j]` 为恰好凑出重量 `j` 所需的最少物品件数，除 `dp[0] = 0` 外全部初始化为极大值 `INF`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "01 背包要求内层容量循环**倒序**枚举 `j = V` 到 `w[i]`，保证每件物品只使用一次。"
+    },
+    {
+      "level": 3,
+      "contentMd": "最终若 `dp[V] >= INF` 则输出 `-1`，否则输出 `dp[V]`。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：单件直满最优",
+      "visibility": "sample",
+      "stdin": "4 6\n1 2 3 6\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：奇偶不符无解",
+      "visibility": "sample",
+      "stdin": "3 5\n2 4 6\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：容量为零不选",
+      "visibility": "sample",
+      "stdin": "3 0\n1 2 3\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：必须选满全部物品",
+      "visibility": "hidden",
+      "stdin": "5 15\n1 2 3 4 5\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：贪心最大失败反例",
+      "visibility": "hidden",
+      "stdin": "4 6\n4 3 3 1\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：大物品超容需忽略",
+      "visibility": "hidden",
+      "stdin": "5 7\n10 12 3 4 7\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：15 件小容量随机",
+      "visibility": "hidden",
+      "stdin": "15 25\n9 3 8 6 1 5 8 6 9 7 2 7 3 2 2\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：25 件无解奇数",
+      "visibility": "hidden",
+      "stdin": "25 99\n24 18 26 20 8 14 30 20 14 6 24 30 6 24 28 8 2 10 26 2 4 18 6 14 24\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：40 件中等容量",
+      "visibility": "hidden",
+      "stdin": "40 120\n13 7 23 17 26 31 23 14 7 29 9 24 9 32 30 12 7 31 22 10 13 22 7 30 25 25 13 20 23 20 29 11 15 16 29 28 14 24 18 10\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：80 件随机容量",
+      "visibility": "hidden",
+      "stdin": "80 500\n52 53 18 77 26 17 88 83 14 52 53 58 72 18 86 47 88 59 77 69 56 55 35 42 7 33 18 61 39 58 6 31 28 35 68 77 65 70 20 20 65 18 29 53 79 79 42 29 44 57 89 14 44 59 86 22 30 71 56 86 16 13 26 26 13 71 67 11 69 75 48 6 83 50 66 75 41 21 60 38\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：120 件大物品",
+      "visibility": "hidden",
+      "stdin": "120 2000\n349 168 248 207 90 54 133 52 39 132 223 379 70 216 203 324 315 77 79 211 265 299 332 265 73 65 95 254 159 192 135 375 75 40 75 78 187 334 388 202 328 383 134 290 243 84 82 150 27 373 38 274 325 41 67 295 264 222 26 63 104 396 14 165 32 326 299 354 175 134 395 170 204 84 305 102 316 41 14 156 217 41 130 44 59 210 376 339 75 227 10 283 318 278 158 31 371 260 173 66 42 200 100 164 135 369 348 391 330 329 146 353 167 142 106 106 99 147 227 162\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：200 件满容量压测",
+      "visibility": "hidden",
+      "stdin": "200 5000\n575 733 31 141 34 559 56 474 789 30 785 403 741 498 250 698 563 91 38 331 224 774 382 356 695 249 736 747 365 482 397 30 471 330 244 676 437 405 587 702 517 325 621 304 250 232 123 543 258 22 235 792 568 406 417 244 121 465 87 523 748 50 793 312 438 739 544 441 278 760 274 742 642 550 591 228 697 647 270 790 624 319 240 475 269 491 291 213 539 113 743 335 507 693 136 67 486 336 215 296 566 527 384 165 318 732 84 677 603 331 580 67 235 467 615 437 743 710 115 600 176 297 182 54 794 245 461 764 359 407 522 205 33 763 308 641 498 240 266 234 242 613 519 352 639 534 198 717 345 169 149 676 171 90 133 390 682 477 772 499 170 714 534 568 558 738 364 343 448 570 423 410 364 189 78 87 357 524 496 21 26 593 436 666 491 490 245 407 79 196 216 157 387 653 369 420 175 152 395 795\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "bfs-grid",
+  "scopeLevel": 6
+}

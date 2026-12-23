@@ -1,0 +1,1074 @@
+/* ============================================================================
+ * admin-hig.css —— 教师后台 Apple HIG 统一设计层（独立 /admin.html 与主站 #/admin 共用）
+ *
+ * 原则：
+ *   1. 单一 Token 来源（--ad-*），浅色/深色均满足 WCAG AA >= 4.5:1。
+ *   2. 严格区分「导航玻璃 chrome」（topbar / sidebar / dock / popover）与
+ *      「实底内容面」（card / table / modal / drawer），杜绝玻璃叠玻璃。
+ *   3. macOS/iPadOS 分栏架构：桌面 >=1024px 为 224px 侧边源列表；
+ *      平板 721–1023px 为单行横滑分段栏；手机 <=720px 收口至底部 Dock。
+ *   4. 全面适配 Dynamic Type、reduced-motion、reduced-transparency、
+ *      prefers-contrast: more、pointer: coarse 与 @media print。
+ * ========================================================================== */
+
+/* ---------------------------------------------------------------- 1. Tokens */
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="dark"]  { color-scheme: dark; }
+
+html[data-theme="light"] body:is(.admin, .admin-mode).admin-scope,
+body:is(.admin, .admin-mode).admin-scope {
+  --ad-canvas: #f2f4f8;
+  --ad-surface: #ffffff;
+  --ad-surface-2: #f6f8fc;
+  --ad-chrome: rgba(255, 255, 255, 0.80);
+  --ad-sidebar: rgba(246, 248, 252, 0.86);
+
+  --ad-bg: var(--ad-canvas);
+  --ad-panel: var(--ad-surface);
+  --ad-panel-solid: #ffffff;
+  --ad-panel-2: var(--ad-surface-2);
+  --ad-rim-hi: rgba(255, 255, 255, 0.90);
+
+  --ad-ink: #111827;
+  --ad-ink-2: #374151;
+  --ad-muted: #526075;
+  --ad-line: rgba(15, 23, 42, 0.10);
+  --ad-line-strong: rgba(15, 23, 42, 0.18);
+
+  --ad-accent: #0052a8;
+  --ad-accent-ink: #ffffff;
+  --ad-accent-soft: rgba(0, 102, 204, 0.10);
+
+  --ad-ok: #117a46;
+  --ad-ok-ink: #ffffff;
+  --ad-ok-soft: rgba(17, 122, 70, 0.11);
+
+  --ad-warn: #9a5500;
+  --ad-warn-ink: #ffffff;
+  --ad-warn-soft: rgba(154, 85, 0, 0.11);
+
+  --ad-bad: #c8231c;
+  --ad-bad-ink: #ffffff;
+  --ad-bad-soft: rgba(200, 35, 28, 0.10);
+
+  --ad-r-sm: 10px;
+  --ad-r: 14px;
+  --ad-r-lg: 18px;
+  --ad-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -10px rgba(15, 23, 42, 0.08);
+  --ad-shadow-float: 0 16px 40px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.08);
+
+  /* 同步旧变量给尚未迁移的局部组件 */
+  --bg: var(--ad-canvas);
+  --panel: var(--ad-surface);
+  --panel-2: var(--ad-surface-2);
+  --ink: var(--ad-ink);
+  --ink-2: var(--ad-ink-2);
+  --ink-3: var(--ad-muted);
+  --muted: var(--ad-muted);
+  --line: var(--ad-line);
+  --line-2: var(--ad-line-strong);
+  --accent: var(--ad-accent);
+  --accent-ink: var(--ad-accent-ink);
+
+  --ad-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --ad-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ad-sidebar-w: 224px;
+  --ad-topbar-h: 56px;
+}
+
+html[data-theme="dark"] body:is(.admin, .admin-mode).admin-scope {
+  --ad-canvas: #0b0f17;
+  --ad-surface: #151b26;
+  --ad-surface-2: #1c2433;
+  --ad-chrome: rgba(20, 26, 38, 0.84);
+  --ad-sidebar: rgba(17, 22, 33, 0.90);
+
+  --ad-bg: var(--ad-canvas);
+  --ad-panel: var(--ad-surface);
+  --ad-panel-solid: #1a2230;
+  --ad-panel-2: var(--ad-surface-2);
+  --ad-rim-hi: rgba(255, 255, 255, 0.10);
+
+  --ad-ink: #f3f6fc;
+  --ad-ink-2: #d1dbec;
+  --ad-muted: #9aa9c2;
+  --ad-line: rgba(226, 236, 255, 0.12);
+  --ad-line-strong: rgba(226, 236, 255, 0.22);
+
+  --ad-accent: #4da3ff;
+  --ad-accent-ink: #061529;
+  --ad-accent-soft: rgba(77, 163, 255, 0.18);
+
+  --ad-ok: #4ade80;
+  --ad-ok-ink: #062014;
+  --ad-ok-soft: rgba(74, 222, 128, 0.16);
+
+  --ad-warn: #fbbf24;
+  --ad-warn-ink: #2a1c05;
+  --ad-warn-soft: rgba(251, 191, 36, 0.16);
+
+  --ad-bad: #ff7b72;
+  --ad-bad-ink: #2a0f0d;
+  --ad-bad-soft: rgba(255, 123, 114, 0.18);
+
+  --ad-shadow: 0 2px 6px rgba(0, 0, 0, 0.32), 0 12px 28px -14px rgba(0, 0, 0, 0.50);
+  --ad-shadow-float: 0 20px 52px -14px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(226, 236, 255, 0.14);
+}
+
+/* ----------------------------------------------------- 2. Calm Surface Base */
+body:is(.admin, .admin-mode).admin-scope {
+  background: var(--ad-canvas) !important;
+  color: var(--ad-ink) !important;
+  font-family: var(--font-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif);
+}
+
+/* 关闭学生端背景装饰伪元素与高噪动效，保持专业工作台平静克制 */
+body:is(.admin, .admin-mode).admin-scope::before,
+body:is(.admin, .admin-mode).admin-scope::after {
+  display: none !important;
+}
+body:is(.admin, .admin-mode).admin-scope > .light-spots,
+body:is(.admin, .admin-mode).admin-scope #skinFxCanvas,
+body:is(.admin, .admin-mode).admin-scope .lg-stage,
+body:is(.admin, .admin-mode).admin-scope .cz-skin-tex,
+body:is(.admin, .admin-mode).admin-scope .aurora-bg {
+  display: none !important;
+}
+body:is(.admin, .admin-mode).admin-scope #app {
+  position: relative;
+  z-index: 2;
+}
+html[data-fx-tier] body:is(.admin, .admin-mode).admin-scope :is(.topbar, .ad-dock, .card, .ad-kpi, .ad-hw-card, .ad-msg-card, .ad-home-stat) {
+  animation: none !important;
+}
+html[data-fx-tier] body:is(.admin, .admin-mode).admin-scope :is(.card, .ad-kpi, .ad-hw-card, .ad-msg-card, .ad-btn, .btn):hover {
+  transform: none;
+}
+
+/* 统一实底内容面，阻断 ios-liquid-skins.css / glass.css 玻璃叠玻璃劫持 */
+html[data-skin][data-theme] body:is(.admin, .admin-mode).admin-scope :is(
+  .card, .today-panel, .today-attn, .today-attn-row, .special-row,
+  .ad-insight-card, .ad-mastery-card, .ad-v7-card, .ad-hw-card,
+  .ad-msg-card, .fb-card, .sub-card, .empty, .modal-card, .ad-modal-card,
+  .ad-drawer-body, .ad-palette-card, .ad-home-stat, .ad-home-actions, .ad-home-details
+) {
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body:is(.admin, .admin-mode).admin-scope :is(
+  .card, .today-panel, .ad-insight-card, .ad-mastery-card, .ad-v7-card,
+  .ad-hw-card, .ad-msg-card, .fb-card, .sub-card, .ad-home-stat, .ad-home-details
+) {
+  background: var(--ad-surface) !important;
+  border: 1px solid var(--ad-line) !important;
+  border-radius: var(--ad-r-lg);
+  box-shadow: var(--ad-shadow) !important;
+  color: var(--ad-ink);
+}
+html[data-skin][data-theme] body:is(.admin, .admin-mode).admin-scope .ad-quote-foot .dq-bar {
+  background: var(--ad-surface) !important;
+  background-image: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border: 1px solid var(--ad-line) !important;
+  box-shadow: var(--ad-shadow) !important;
+  color: var(--ad-ink) !important;
+}
+body:is(.admin, .admin-mode).admin-scope .card {
+  padding: 18px 20px;
+}
+body:is(.admin, .admin-mode).admin-scope .card.pad0 {
+  padding: 0;
+}
+
+/* 禁用学生端桌面外壳双重背景/阴影对内容表单的劫持 */
+html[data-theme] body:is(.admin, .admin-mode).admin-scope :is(input, select, textarea) {
+  background-color: var(--ad-surface) !important;
+  color: var(--ad-ink) !important;
+  border: 1px solid var(--ad-line-strong) !important;
+  border-radius: var(--ad-r-sm);
+  box-shadow: none !important;
+}
+html[data-theme] body:is(.admin, .admin-mode).admin-scope :is(input, select, textarea)::placeholder {
+  color: var(--ad-muted) !important;
+  opacity: 0.85;
+}
+html[data-theme="dark"] body:is(.admin, .admin-mode).admin-scope select option {
+  background: #1a2230;
+  color: #f3f6fc;
+}
+
+/* ----------------------------------------------------------- 3. Typography */
+body:is(.admin, .admin-mode).admin-scope :is(h1, h2, h3, #adPageTitle, .ad-home-stat-v, .ad-kpi-v, .ad-kpi-val) {
+  font-optical-sizing: auto;
+}
+body:is(.admin, .admin-mode).admin-scope :is(.ad-home-stat-v, .ad-kpi-v, .ad-kpi-val) {
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+body:is(.admin, .admin-mode).admin-scope :is(.tab-badge, .ad-dock-act-badge, .ad-verdict-pill b, .ad-v7-chip b, td) {
+  font-variant-numeric: tabular-nums;
+}
+body:is(.admin, .admin-mode).admin-scope h2 {
+  font-size: calc(16px * var(--font-scale, 1));
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin: 0 0 6px;
+}
+body:is(.admin, .admin-mode).admin-scope h3 {
+  font-size: calc(14.5px * var(--font-scale, 1));
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ----------------------------------------------- 4. Topbar & Control Center */
+html[data-skin][data-theme] body:is(.admin, .admin-mode).admin-scope #app > .topbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 45;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: var(--ad-topbar-h);
+  padding: 8px 20px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-bottom: 1px solid transparent !important;
+  border-radius: 0 !important;
+  background: var(--ad-chrome) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+  backdrop-filter: blur(22px) saturate(160%) !important;
+  box-shadow: none !important;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  transition: border-color 180ms var(--ad-ease), box-shadow 180ms var(--ad-ease);
+}
+body:is(.admin, .admin-mode).admin-scope #app > .topbar.is-scrolled {
+  border-bottom-color: var(--ad-line) !important;
+  box-shadow: 0 1px 0 var(--ad-line), 0 6px 20px -12px rgba(0, 0, 0, 0.22) !important;
+}
+body.admin-mode.admin-scope #view.is-admin {
+  max-width: none !important;
+  padding: 0 !important;
+}
+body.admin-mode.admin-scope .admin-mount {
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+.adm-top-lead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+body:is(.admin, .admin-mode).admin-scope #app > .topbar .brand {
+  font-size: calc(14px * var(--font-scale, 1));
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ad-ink) !important;
+  white-space: nowrap;
+}
+.adm-page-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  padding-left: 14px;
+  border-left: 1px solid var(--ad-line-strong);
+}
+.adm-page-title strong {
+  font-size: calc(16px * var(--font-scale, 1));
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ad-ink);
+  white-space: nowrap;
+}
+.adm-page-title span {
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--ad-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body:is(.admin, .admin-mode).admin-scope #app > .topbar .lamps {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+body:is(.admin, .admin-mode).admin-scope #app > .topbar .lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--ad-surface-2);
+  border: 1px solid var(--ad-line);
+  color: var(--ad-ink-2) !important;
+  font-size: calc(11.5px * var(--font-scale, 1));
+  font-weight: 500;
+  white-space: nowrap;
+}
+body:is(.admin, .admin-mode).admin-scope #app > .topbar .who {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+body:is(.admin, .admin-mode).admin-scope #app > .topbar .ad-icon-pill,
+body:is(.admin, .admin-mode).admin-scope #app > .topbar .ac-open,
+body:is(.admin, .admin-mode).admin-scope #app > .topbar .admin-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ad-line-strong) !important;
+  background: var(--ad-surface-2) !important;
+  color: var(--ad-ink) !important;
+  font: inherit;
+  font-size: calc(12.5px * var(--font-scale, 1));
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms var(--ad-ease), border-color 140ms var(--ad-ease), transform 100ms ease-out;
+}
+body:is(.admin, .admin-mode).admin-scope #app > .topbar :is(.ad-icon-pill, .ac-open, .admin-back):hover {
+  background: var(--ad-accent-soft) !important;
+  border-color: var(--ad-accent) !important;
+  color: var(--ad-accent) !important;
+}
+body:is(.admin, .admin-mode).admin-scope #app > .topbar :is(.ad-icon-pill, .ac-open, .admin-back):active {
+  transform: scale(0.97);
+}
+body:is(.admin, .admin-mode).admin-scope #app > .topbar #adminPrivacyBtn[aria-pressed="true"] {
+  background: var(--ad-warn-soft) !important;
+  border-color: var(--ad-warn) !important;
+  color: var(--ad-warn) !important;
+}
+html[data-theme] body.admin-mode.admin-scope #app > .topbar #backToApp {
+  display: inline-flex !important;
+}
+html[data-theme] body.admin-mode.admin-scope #adminPrefsPop #adminThemeBtn,
+html[data-theme] body.admin-mode.admin-scope #adminPrefsPop #adminFont,
+html[data-theme] body.admin-mode.admin-scope #adminPrefsPop #logoutBtn {
+  display: inline-flex !important;
+}
+html[data-theme] body.admin-mode.admin-scope #adminPrefsPop #whoami {
+  display: inline-block !important;
+}
+
+/* Control Center 显示设置弹出面板 */
+.adm-prefs-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 70;
+  width: 268px;
+  padding: 12px;
+  border-radius: var(--ad-r-lg);
+  border: 1px solid var(--ad-line-strong);
+  background: var(--ad-panel-solid);
+  box-shadow: var(--ad-shadow-float);
+  display: grid;
+  gap: 10px;
+  transform-origin: top right;
+  animation: ad-pop-in 180ms var(--ad-spring) both;
+}
+.adm-prefs-pop[hidden] { display: none !important; }
+.adm-prefs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.adm-prefs-who #whoami {
+  font-size: calc(12.5px * var(--font-scale, 1));
+  font-weight: 600;
+  color: var(--ad-ink) !important;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.adm-prefs-label {
+  font-size: calc(12.5px * var(--font-scale, 1));
+  color: var(--ad-muted);
+  font-weight: 500;
+}
+.adm-prefs-sep {
+  height: 1px;
+  background: var(--ad-line);
+}
+.adm-prefs-logout {
+  width: 100%;
+  justify-content: center;
+  color: var(--ad-bad) !important;
+  font-weight: 600;
+}
+
+/* ------------------------------------------- 5. Split-View Shell & Sidebar */
+.adm-workspace,
+body:is(.admin, .admin-mode).admin-scope .adm-workspace {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px 24px 20px;
+  display: grid !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  min-height: calc(100svh - var(--ad-topbar-h) - 248px);
+  grid-template-columns: var(--ad-sidebar-w) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+body:is(.admin, .admin-mode).admin-scope footer.foot {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px 24px 96px calc(24px + var(--ad-sidebar-w) + 22px) !important;
+  box-sizing: border-box;
+}
+html[data-skin="sk-desktop"].dsk-shell-on body.admin-mode.admin-scope footer.foot {
+  padding-left: 20px !important;
+  padding-right: 20px !important;
+}
+body:is(.admin, .admin-mode).admin-scope .adm-workspace > main {
+  max-width: none !important;
+  width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-width: 0;
+}
+
+/* macOS Source-List Sidebar (#tabs) */
+body:is(.admin, .admin-mode).admin-scope #tabs {
+  position: sticky !important;
+  top: calc(var(--ad-topbar-h) + 16px) !important;
+  z-index: 25;
+  max-height: calc(100svh - var(--ad-topbar-h) - 36px);
+  overflow-y: auto;
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  gap: 2px !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 10px 8px !important;
+  border-radius: var(--ad-r-lg) !important;
+  border: 1px solid var(--ad-line) !important;
+  background: var(--ad-sidebar) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
+  backdrop-filter: blur(20px) saturate(150%) !important;
+  box-shadow: var(--ad-shadow) !important;
+}
+.adm-nav-group {
+  display: block;
+  padding: 10px 10px 4px;
+  font-size: calc(11px * var(--font-scale, 1));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ad-muted);
+  user-select: none;
+}
+.adm-nav-group:first-child { padding-top: 2px; }
+
+body:is(.admin, .admin-mode).admin-scope #tabs > button {
+  position: relative;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 10px !important;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px !important;
+  border: 0 !important;
+  border-radius: var(--ad-r-sm) !important;
+  background: transparent !important;
+  color: var(--ad-ink-2) !important;
+  font: inherit;
+  font-size: calc(13.5px * var(--font-scale, 1)) !important;
+  font-weight: 500 !important;
+  line-height: 1.3;
+  text-align: left !important;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background-color 140ms var(--ad-ease), color 140ms var(--ad-ease);
+}
+body:is(.admin, .admin-mode).admin-scope #tabs > button::before,
+body:is(.admin, .admin-mode).admin-scope #tabs > button::after {
+  display: none !important;
+  content: none !important;
+}
+body:is(.admin, .admin-mode).admin-scope #tabs > button:hover {
+  background: var(--ad-surface-2) !important;
+  color: var(--ad-ink) !important;
+}
+body:is(.admin, .admin-mode).admin-scope #tabs > button.active {
+  background: var(--ad-accent-soft) !important;
+  color: var(--ad-accent) !important;
+  font-weight: 600 !important;
+}
+.adm-nav-ico {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  opacity: 0.88;
+}
+.adm-nav-lbl {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body:is(.admin, .admin-mode).admin-scope #tabs .tab-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--ad-bad) !important;
+  color: var(--ad-bad-ink) !important;
+  font-size: calc(11px * var(--font-scale, 1));
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+/* 隐藏 apple-hig-system 挂到 .tabs 上的横滑 pill（侧栏模式下改为整行高亮） */
+body:is(.admin, .admin-mode).admin-scope #tabs .apple-seg-pill { display: none !important; }
+
+/* 隐藏主站 sk-desktop 壳已提供 .dsk-sidebar 时，避免双侧栏 */
+html[data-skin="sk-desktop"].dsk-shell-on body.admin-mode.admin-scope .adm-workspace {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 14px 20px 80px;
+}
+html[data-skin="sk-desktop"].dsk-shell-on body.admin-mode.admin-scope #tabs {
+  position: static !important;
+  flex-direction: row !important;
+  overflow-x: auto !important;
+  max-height: none;
+  padding: 6px !important;
+  scrollbar-width: none;
+}
+html[data-skin="sk-desktop"].dsk-shell-on body.admin-mode.admin-scope #tabs .adm-nav-group { display: none; }
+html[data-skin="sk-desktop"].dsk-shell-on body.admin-mode.admin-scope #tabs > button { width: auto; flex: 0 0 auto; }
+
+/* ------------------------------------------- 6. Bottom Dock (Compact Pill) */
+body:is(.admin, .admin-mode).admin-scope #adDock {
+  position: fixed;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  left: calc(50% + var(--ad-sidebar-w) / 2);
+  transform: translateX(-50%);
+  z-index: 40;
+  width: max-content;
+  min-width: 396px;
+  max-width: calc(100vw - var(--ad-sidebar-w) - 48px);
+  min-height: 48px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--ad-line-strong);
+  background: var(--ad-chrome) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+  backdrop-filter: blur(22px) saturate(165%) !important;
+  box-shadow: var(--ad-shadow-float);
+}
+html[data-skin="sk-desktop"].dsk-shell-on body.admin-mode.admin-scope #adDock {
+  left: calc(50% + 116px);
+}
+body:is(.admin, .admin-mode).admin-scope .ad-dock-item {
+  border-radius: 999px;
+  min-height: 38px;
+  color: var(--ad-muted) !important;
+  flex-direction: row;
+  gap: 5px;
+  padding: 6px 10px;
+  font-size: calc(12.5px * var(--font-scale, 1));
+  font-weight: 500;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-dock-item:hover {
+  color: var(--ad-ink) !important;
+  background: var(--ad-surface-2) !important;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-dock-item.is-active {
+  color: var(--ad-accent) !important;
+  background: var(--ad-accent-soft) !important;
+  border-color: transparent !important;
+  font-weight: 600 !important;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-dock-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-dock-panel {
+  border-radius: var(--ad-r-lg);
+  background: var(--ad-panel-solid) !important;
+  border: 1px solid var(--ad-line-strong) !important;
+  box-shadow: var(--ad-shadow-float) !important;
+}
+
+/* 批量操作浮动条放在 Dock 上方，避免重叠 */
+body:is(.admin, .admin-mode).admin-scope #adBatch {
+  bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+  z-index: 65 !important;
+  background: var(--ad-panel-solid) !important;
+  color: var(--ad-ink) !important;
+  border: 1px solid var(--ad-line-strong) !important;
+  box-shadow: var(--ad-shadow-float) !important;
+}
+
+/* ------------------------------------------- 7. Tab Content & Bento Polish */
+/* Today */
+body:is(.admin, .admin-mode).admin-scope .ad-home-hero {
+  gap: 12px;
+  margin: 0 0 16px;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-home-stats {
+  gap: 12px;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-home-stat {
+  padding: 16px 18px;
+  gap: 4px;
+  transition: border-color 140ms var(--ad-ease), transform 100ms ease-out;
+}
+body:is(.admin, .admin-mode).admin-scope button.ad-home-stat:hover {
+  border-color: var(--ad-accent) !important;
+}
+body:is(.admin, .admin-mode).admin-scope button.ad-home-stat:active {
+  transform: scale(0.985);
+}
+body:is(.admin, .admin-mode).admin-scope .ad-home-stat-k {
+  color: var(--ad-muted) !important;
+  font-size: calc(12.5px * var(--font-scale, 1));
+  font-weight: 600;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-home-stat-v {
+  color: var(--ad-ink) !important;
+  font-size: calc(28px * var(--font-scale, 1));
+  line-height: 1.12;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-home-stat-v[data-home-v="grade"],
+body:is(.admin, .admin-mode).admin-scope .ad-home-stat-v[data-home-v="risk"] {
+  color: var(--ad-warn) !important;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-home-stat-s {
+  color: var(--ad-muted) !important;
+  font-size: calc(12px * var(--font-scale, 1));
+}
+body:is(.admin, .admin-mode).admin-scope .ad-home-actions {
+  background: var(--ad-surface-2) !important;
+  border: 1px solid var(--ad-line) !important;
+  border-radius: var(--ad-r-lg);
+  padding: 10px 14px;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-home-action {
+  min-height: 34px;
+  padding: 6px 14px;
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 500;
+  background: var(--ad-surface) !important;
+  color: var(--ad-ink) !important;
+  border: 1px solid var(--ad-line-strong) !important;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-home-action.is-primary {
+  background: var(--ad-accent) !important;
+  color: var(--ad-accent-ink) !important;
+  border-color: var(--ad-accent) !important;
+  font-weight: 600;
+}
+/* 隐藏完整看板内重复的 #adQuickBar，行动入口统一收口到 Hero */
+body:is(.admin, .admin-mode).admin-scope #adQuickBar { display: none !important; }
+body:is(.admin, .admin-mode).admin-scope .today-panel {
+  padding: 16px 18px;
+}
+body:is(.admin, .admin-mode).admin-scope .today-attn {
+  background: var(--ad-surface-2) !important;
+  border: 1px solid var(--ad-line) !important;
+  border-radius: var(--ad-r);
+  padding: 12px 14px;
+}
+
+/* Disclosures (运营清单 / 粘贴导入) */
+.adm-disclosure {
+  margin-top: 14px;
+  border: 1px solid var(--ad-line);
+  border-radius: var(--ad-r-lg);
+  background: var(--ad-surface);
+  overflow: hidden;
+}
+.adm-disclosure > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 16px;
+  font-size: calc(13.5px * var(--font-scale, 1));
+  font-weight: 600;
+  color: var(--ad-ink-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.adm-disclosure > summary::-webkit-details-marker { display: none; }
+.adm-disclosure > summary::after {
+  content: "展开 ▾";
+  font-size: calc(12px * var(--font-scale, 1));
+  color: var(--ad-muted);
+}
+.adm-disclosure[open] > summary::after { content: "收起 ▴"; }
+.adm-disclosure[open] > summary { border-bottom: 1px solid var(--ad-line); color: var(--ad-ink); }
+.adm-disclosure > .card {
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+}
+
+/* Students: 隐藏重复的 #adChips，统一用 #adV7FilterBar */
+body:is(.admin, .admin-mode).admin-scope #adChips { display: none !important; }
+body:is(.admin, .admin-mode).admin-scope .toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+body:is(.admin, .admin-mode).admin-scope .seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--ad-r-sm);
+  border: 1px solid var(--ad-line);
+  background: var(--ad-surface-2);
+}
+body:is(.admin, .admin-mode).admin-scope .seg > button {
+  padding: 5px 11px;
+  border: 0 !important;
+  border-radius: 7px;
+  background: transparent !important;
+  color: var(--ad-ink-2) !important;
+  font-size: calc(12.5px * var(--font-scale, 1));
+  font-weight: 500;
+  cursor: pointer;
+}
+body:is(.admin, .admin-mode).admin-scope .seg > button.active {
+  background: var(--ad-surface) !important;
+  color: var(--ad-ink) !important;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.14);
+}
+html[data-theme="dark"] body:is(.admin, .admin-mode).admin-scope .seg > button.active {
+  background: #283348 !important;
+  color: #f3f6fc !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+/* 表格：不透明吸顶表头 + 清晰深浅行悬停 + 勾选高亮 */
+body:is(.admin, .admin-mode).admin-scope #studentTableWrap,
+body:is(.admin, .admin-mode).admin-scope #levelTableWrap {
+  overflow-x: auto;
+  border-radius: var(--ad-r-lg);
+}
+html[data-theme="dark"] body:is(.admin, .admin-mode).admin-scope table thead th,
+html[data-theme="light"] body:is(.admin, .admin-mode).admin-scope table thead th,
+body:is(.admin, .admin-mode).admin-scope table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--ad-surface-2) !important;
+  color: var(--ad-ink-2) !important;
+  border-bottom: 1px solid var(--ad-line-strong) !important;
+  font-size: calc(12.5px * var(--font-scale, 1));
+  font-weight: 600;
+}
+html[data-theme="dark"] body:is(.admin, .admin-mode).admin-scope table tbody tr:hover td {
+  background: #1e2d44 !important;
+}
+html[data-theme="light"] body:is(.admin, .admin-mode).admin-scope table tbody tr:hover td {
+  background: #edf4fc !important;
+}
+body:is(.admin, .admin-mode).admin-scope table tbody tr.is-selected td {
+  background: var(--ad-accent-soft) !important;
+}
+
+/* Classes 2-col desktop grid */
+.adm-classes-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.adm-classes-grid > .card { margin: 0 !important; }
+
+/* 空态收敛 */
+body:is(.admin, .admin-mode).admin-scope .empty {
+  padding: 32px 20px;
+  text-align: center;
+  color: var(--ad-muted) !important;
+  border: 1px dashed var(--ad-line-strong) !important;
+  border-radius: var(--ad-r);
+  background: var(--ad-surface-2) !important;
+}
+
+/* 高对比度 Toast（修复白底白字） */
+html[data-theme="light"] body:is(.admin, .admin-mode).admin-scope :is(#toast, .toast, #adToast, .ad-toast) {
+  background: #18202c !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 12px 32px -8px rgba(15, 23, 42, 0.35) !important;
+}
+html[data-theme="dark"] body:is(.admin, .admin-mode).admin-scope :is(#toast, .toast, #adToast, .ad-toast) {
+  background: #222c3e !important;
+  color: #f3f6fc !important;
+  border: 1px solid rgba(226, 236, 255, 0.20) !important;
+  box-shadow: 0 12px 36px -8px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* ------------------------------------------- 8. Unified Modals & Drawers */
+@keyframes ad-pop-in {
+  from { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.97); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes ad-sheet-in {
+  from { opacity: 0; transform: translate3d(18px, 0, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes ad-bottom-sheet-in {
+  from { opacity: 0; transform: translate3d(0, 28px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+body:is(.admin, .admin-mode).admin-scope :is(.modal-card, .ad-modal-card, .ad-palette-card) {
+  background: var(--ad-panel-solid) !important;
+  color: var(--ad-ink) !important;
+  border: 1px solid var(--ad-line-strong) !important;
+  border-radius: 20px !important;
+  box-shadow: var(--ad-shadow-float) !important;
+  animation: ad-pop-in 190ms var(--ad-spring) both;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-drawer-body {
+  background: var(--ad-panel-solid) !important;
+  color: var(--ad-ink) !important;
+  border-left: 1px solid var(--ad-line-strong) !important;
+  box-shadow: var(--ad-shadow-float) !important;
+  animation: ad-sheet-in 210ms var(--ad-spring) both;
+}
+
+/* ------------------------------------------- 9. Responsive (Tablet & Mobile) */
+@media (max-width: 1120px) {
+  body:is(.admin, .admin-mode).admin-scope #app > .topbar .lamps { display: none; }
+}
+@media (max-width: 1023px) {
+  .adm-workspace,
+  body:is(.admin, .admin-mode).admin-scope .adm-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 12px 14px 20px;
+  }
+  body:is(.admin, .admin-mode).admin-scope footer.foot {
+    padding: 16px 14px 96px !important;
+  }
+  .adm-page-title { display: none; }
+  body:is(.admin, .admin-mode).admin-scope #tabs {
+    position: static !important;
+    flex-direction: row !important;
+    overflow-x: auto !important;
+    max-height: none;
+    padding: 6px !important;
+    scrollbar-width: none;
+    gap: 4px !important;
+  }
+  body:is(.admin, .admin-mode).admin-scope #tabs::-webkit-scrollbar { display: none; }
+  .adm-nav-group { display: none; }
+  body:is(.admin, .admin-mode).admin-scope #tabs > button {
+    width: auto;
+    flex: 0 0 auto;
+    padding: 7px 12px !important;
+  }
+  body:is(.admin, .admin-mode).admin-scope #adDock {
+    left: 50%;
+    width: min(480px, calc(100vw - 20px));
+  }
+  .adm-classes-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 720px) {
+  body:is(.admin, .admin-mode).admin-scope #app > .topbar {
+    padding: 8px 12px !important;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  body:is(.admin, .admin-mode).admin-scope #app > .topbar .adm-top-lead {
+    min-width: 0;
+    overflow: hidden;
+    flex: 1 1 auto;
+  }
+  body:is(.admin, .admin-mode).admin-scope #app > .topbar .brand {
+    font-size: 13.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  body:is(.admin, .admin-mode).admin-scope #app > .topbar .who {
+    flex: 0 0 auto;
+    gap: 4px;
+  }
+  body:is(.admin, .admin-mode).admin-scope #app > .topbar :is(.ad-icon-pill, .ac-open, .admin-back) {
+    min-height: 30px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  body:is(.admin, .admin-mode).admin-scope #app > .topbar :is(.ac-open, #adminCmdBtn, #adminClassToolBtn, #adminPrivacyBtn, #adminFxTierBtn) {
+    display: none !important;
+  }
+  /* 手机端由底部 #adDock 承担主导航，避免双重导航栏 */
+  body:is(.admin, .admin-mode).admin-scope #tabs {
+    display: none !important;
+  }
+  .adm-workspace {
+    padding: 10px 12px 84px !important;
+  }
+  /* 修复 sticky 表头与行操作菜单被 overflow-x: hidden 裁切的问题 */
+  body:is(.admin, .admin-mode).admin-scope :is(main, section[id^="tab-"], .card, .ad-msg-list) {
+    overflow-x: visible !important;
+  }
+  body:is(.admin, .admin-mode).admin-scope #adDock {
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    width: calc(100vw - 16px);
+    min-height: 54px;
+    border-radius: 20px;
+    padding: 4px;
+  }
+  body:is(.admin, .admin-mode).admin-scope .ad-dock-item {
+    flex-direction: column;
+    gap: 2px;
+    padding: 5px 2px;
+    font-size: 11px;
+  }
+  /* 手机端学生详情抽屉改为底部 Sheet */
+  body:is(.admin, .admin-mode).admin-scope .ad-drawer-body {
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: 86svh !important;
+    border-left: 0 !important;
+    border-top: 1px solid var(--ad-line-strong) !important;
+    border-radius: 22px 22px 0 0 !important;
+    padding-top: 18px !important;
+    animation: ad-bottom-sheet-in 220ms var(--ad-spring) both;
+  }
+  body:is(.admin, .admin-mode).admin-scope .ad-drawer-body::before {
+    content: "";
+    position: sticky;
+    top: 0;
+    display: block;
+    width: 38px;
+    height: 4px;
+    margin: -8px auto 10px;
+    border-radius: 999px;
+    background: var(--ad-line-strong);
+  }
+  html[data-skin="sk-desktop"][data-m-shell] body.admin-mode.admin-scope #app > .topbar {
+    position: sticky !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+}
+
+/* ------------------------------------ 10. Accessibility & Print Compliance */
+@media (prefers-reduced-motion: reduce) {
+  body:is(.admin, .admin-mode).admin-scope *,
+  body:is(.admin, .admin-mode).admin-scope *::before,
+  body:is(.admin, .admin-mode).admin-scope *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 120ms !important;
+    transition-property: opacity, color, background-color, border-color !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  body:is(.admin, .admin-mode).admin-scope > .light-spots { display: none !important; }
+  body:is(.admin, .admin-mode).admin-scope :is(
+    #app > .topbar, #tabs, #adDock, .ad-dock-panel, .adm-prefs-pop, #adBatch, .ad-drawer-body, .modal-card, .ad-modal-card, .ad-palette-card
+  ) {
+    background: var(--ad-panel-solid) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  body:is(.admin, .admin-mode).admin-scope {
+    --ad-line: rgba(15, 23, 42, 0.42);
+    --ad-line-strong: rgba(15, 23, 42, 0.72);
+  }
+  html[data-theme="dark"] body:is(.admin, .admin-mode).admin-scope {
+    --ad-line: rgba(226, 236, 255, 0.42);
+    --ad-line-strong: rgba(226, 236, 255, 0.72);
+  }
+  body:is(.admin, .admin-mode).admin-scope :is(.card, #tabs, #adDock, .ad-dock-panel, .adm-prefs-pop, .btn, .ad-icon-pill, .ad-home-stat) {
+    border-width: 1.5px !important;
+  }
+}
+
+@media (pointer: coarse) {
+  body:is(.admin, .admin-mode).admin-scope :is(
+    button, .btn, .ad-dock-item, .ad-dock-act, .ad-home-action,
+    .ad-v7-chip, .ad-grade-chip, .ad-part-chip, .ad-verdict-pill,
+    .ad-mastery-pill, .today-attn-row, .ad-pal-item, .font-ctl button
+  ):not(input[type="checkbox"]):not(input[type="radio"]) {
+    min-height: 44px;
+  }
+}
+
+@media print {
+  html,
+  html[data-theme],
+  html[data-theme] body:is(.admin, .admin-mode).admin-scope,
+  body:is(.admin, .admin-mode).admin-scope {
+    background: #ffffff !important;
+    color: #111111 !important;
+    --ad-canvas: #ffffff;
+    --ad-surface: #ffffff;
+    --ad-surface-2: #f8fafc;
+    --ad-ink: #111111;
+    --ad-ink-2: #222222;
+    --ad-muted: #444444;
+  }
+  body:is(.admin, .admin-mode).admin-scope > .light-spots,
+  body:is(.admin, .admin-mode).admin-scope #skinFxCanvas,
+  body:is(.admin, .admin-mode).admin-scope .cz-skin-tex,
+  body:is(.admin, .admin-mode).admin-scope .aurora-bg,
+  body:is(.admin, .admin-mode).admin-scope :is(
+    #app > .topbar, #tabs, #adDock, .ad-dock-panel, .adm-prefs-pop, #adBatch,
+    #adDrawer, .ad-modal, .ad-palette, .cq-fxt-pop, .cq-fx-prompt, #toast, #adToast, .dsk-window-chrome
+  ) {
+    display: none !important;
+  }
+  .adm-workspace,
+  body:is(.admin, .admin-mode).admin-scope .adm-workspace {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+  }
+}

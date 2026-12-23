@@ -1,0 +1,1059 @@
+/* ============================================================================
+ * apple-hig-system.css —— 全站 Apple HIG & Fluid Interfaces 深度统一规范层
+ *
+ * 严格依据 `apple-design` skill（WWDC Designing Fluid Interfaces + Apple HIG），
+ * 覆盖学生端（全 21 套皮肤、知识库阅读器、关卡地图、做题分栏、考级、进度、商城、工具箱、
+ * 留言箱、零号 AI、需求箱、Dock、移动端）与教师后台（admin.html 全 8 标签页、表格、弹窗）：
+ *   1) Kill Latency：pointer-down 90ms 即时微压缩（+ 10px 拖离取消），零阶梯跳帧
+ *   2) Eliminating Retro Hard Shadows：清零硬偏移像素阴影与跳动位移
+ *   3) Concentric Geometry & Hairline Depth：同心曲率、1px 顶部内高光、多层柔和投影、模态景深
+ *   4) Scroll Edge Separation：顶栏 / 九章目录 / 后台导航随滚动柔和升起
+ *   5) Native Controls, Disclosures, Tooltips & Grabbers：原生质感表单、顺滑折叠、苹果抓手条
+ *   6) Optical Typography & Tabular Numerals：大字收紧字距、微字扩距、全站数字等宽对齐
+ *   7) Accessibility：完整三联 prefers-reduced-motion / transparency / contrast + 44px 触控热区
+ * ========================================================================== */
+
+:root {
+  --apple-ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --apple-ease-material: cubic-bezier(0.22, 1, 0.36, 1);
+  --apple-ease-close: cubic-bezier(0.4, 0, 1, 1);
+  --apple-spring-ui: var(--spring-control, cubic-bezier(0.32, 0.72, 0, 1));
+  --apple-spring-menu: var(--spring-menu, cubic-bezier(0.22, 1, 0.36, 1));
+  --apple-spring-win: var(--spring-window, cubic-bezier(0.32, 0.72, 0, 1));
+  --apple-press-dur: 90ms;
+  --apple-spec-hi: rgba(255, 255, 255, 0.44);
+  --apple-hairline-color: color-mix(in srgb, var(--ink, #14171f) 13%, transparent);
+  --apple-focus-halo: 0 0 0 3px color-mix(in srgb, var(--accent, var(--desk-control-accent, #0a84ff)) 42%, transparent);
+  --apple-shadow-soft: 0 2px 10px -4px rgba(8, 14, 26, 0.14), 0 0 0 0.5px color-mix(in srgb, var(--ink, #14171f) 8%, transparent);
+  --apple-shadow-lift: 0 12px 28px -12px rgba(8, 14, 26, 0.24), 0 2px 6px -2px rgba(8, 14, 26, 0.10);
+  --apple-shadow-float: 0 20px 50px -16px rgba(8, 14, 26, 0.34), 0 4px 12px -4px rgba(8, 14, 26, 0.14);
+}
+
+html[data-theme="dark"] {
+  --apple-spec-hi: rgba(255, 255, 255, 0.14);
+  --apple-hairline-color: color-mix(in srgb, var(--ink, #e6eefc) 14%, transparent);
+  --apple-shadow-soft: 0 2px 12px -4px rgba(0, 0, 0, 0.34), 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  --apple-shadow-lift: 0 14px 32px -12px rgba(0, 0, 0, 0.52), 0 2px 8px -2px rgba(0, 0, 0, 0.30);
+  --apple-shadow-float: 0 24px 60px -16px rgba(0, 0, 0, 0.68), 0 6px 16px -4px rgba(0, 0, 0, 0.42);
+}
+
+/* ----------------------------------------------------------------
+ * 1. 光学排版与全站数字等宽（不改变字号基准与编辑器字体）
+ * -------------------------------------------------------------- */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1, .page-title, .level-head h1, .verdict-num, .ad-kpi-val, .kpi-val {
+  font-optical-sizing: auto;
+  letter-spacing: var(--apple-track-display, -0.024em);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+h2, h3, .card-head h2, .kb-module-head h2, .ms-head b {
+  font-optical-sizing: auto;
+  letter-spacing: var(--apple-track-heading, -0.015em);
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.eyebrow, .st-tag, .ib-pill, .gn-topic, .ad-badge, kbd,
+.tool-label, .cz-special-price, .kb-meta, .gn-meta,
+.gn-session, .st-tpl-count, .ib-read-pill-time {
+  letter-spacing: var(--apple-track-micro, 0.014em);
+}
+
+p, .prose p, .kb-story p {
+  text-wrap: pretty;
+}
+
+.stat b, .stat span, .kpi, .mono, .ms-progress,
+.map-toc-item i, .tab-badge, #shop-balance, .verdict-num,
+.ad-kpi-val, .kpi-val, .st-pomo-pill, .ring-text b,
+#stTplCount, .ib-read-pill-time, .ib-badge, .cz-balance,
+.cz-size-val, .cz-special-price, #funBubbleCnt, .fun-stat,
+.ad-timer, .gn-session, .kb-count, .pg-stat-num,
+table td, table th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ----------------------------------------------------------------
+ * 2. 清除像素阶梯跳帧、霓虹碎片与硬偏移投影
+ * -------------------------------------------------------------- */
+.panel-notch::before,
+.btn::after,
+.toast::after {
+  display: none !important;
+  animation: none !important;
+}
+
+@keyframes apple-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.992);
+  }
+  55% { opacity: 1; }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.rise {
+  animation: apple-rise 300ms var(--apple-ease-out) both;
+}
+
+.bar i {
+  transition: width 380ms var(--apple-ease-out);
+  border-radius: 999px;
+}
+
+.ring-fg {
+  transition: stroke-dashoffset 580ms var(--apple-ease-out);
+  stroke-linecap: round;
+}
+
+@keyframes apple-spin {
+  to { transform: rotate(360deg); }
+}
+
+.btn[aria-busy="true"]::after {
+  display: block !important;
+  animation: apple-spin 720ms linear infinite !important;
+}
+
+@keyframes apple-sk-sheen {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.sk-line::after {
+  animation: apple-sk-sheen 1.45s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes apple-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.94);
+  }
+  60% { opacity: 1; }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes apple-toast-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, -6px, 0) scale(0.96);
+  }
+}
+
+.toast {
+  border-radius: 999px;
+  corner-shape: round;
+  box-shadow: inset 0 1px 0 var(--apple-spec-hi), var(--apple-shadow-float);
+  animation: apple-toast-in 260ms var(--apple-spring-menu) both;
+}
+
+.toast.is-out {
+  animation: apple-toast-out 180ms var(--apple-ease-close) both;
+}
+
+.btn-submit,
+.btn-submit:hover,
+.btn-submit[disabled],
+.tutor-fab,
+.tutor-fab:hover,
+.tutor-fab:active,
+.fb-fab,
+.fb-fab:hover,
+.fb-fab:active,
+.fb-send,
+.fb-send:active,
+.sym-btn,
+.sym-btn:active {
+  box-shadow: inset 0 1px 0 var(--apple-spec-hi), var(--apple-shadow-soft);
+}
+
+.tutor-panel,
+.fb-panel {
+  border-radius: 22px;
+  corner-shape: superellipse(var(--curve-k, 1.77));
+  box-shadow: inset 0 1px 0 var(--apple-spec-hi), var(--apple-shadow-float);
+}
+
+.admin-scope .card {
+  box-shadow: inset 0 1px 0 var(--apple-spec-hi), var(--apple-shadow-soft);
+}
+
+/* ----------------------------------------------------------------
+ * 3. Kill Latency：全站 100% 控件指针即时按压与精细指针悬停
+ * -------------------------------------------------------------- */
+.btn, .icon-btn, .ad-icon-pill, .nav a, .tabs button,
+.map-toc-item, .part-tab, .kb-card, .level-card, .gesp-node,
+.cz-card, .cz-special, .cz-tabs button, .cz-close,
+.gdk-item, .gdk-more-item, .ib-tab, .ib-btn, .ib-lv-link,
+.st-tab, .st-item, .st-rail-item, .st-edge-btn, .st-edge-toggle,
+.cq-fxt-row, .seg button, .auth-role-seg > button, .auth-role-btn,
+.m-app, .m-sheet-item, .m-iconbtn, .dsk-side-item, .dsk-dock-item,
+.fun-tab, .fun-btn, .tcell, .tutor-fab, .fb-fab, .fb-send,
+.sym-btn, .kb-pager-link, .st-copy-btn, .sample-copy,
+.kb-module-fold, .kb-skins button, .admin .btn, .admin .link, .ad-tab {
+  transition:
+    transform var(--sp-control-dur, 280ms) var(--apple-spring-ui),
+    opacity 160ms var(--apple-ease-out),
+    background-color 180ms var(--apple-ease-out),
+    border-color 180ms var(--apple-ease-out),
+    box-shadow 220ms var(--apple-ease-out),
+    color 160ms var(--apple-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn:hover,
+.icon-btn:hover,
+.ad-icon-pill:hover,
+.tutor-fab:hover,
+.fb-fab:hover {
+  transform: none;
+  text-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.kb-card, .level-card:not([aria-disabled="true"]), .gesp-node:not([data-locked="1"]), .cz-card, .cz-special, .part-tab, .tcell):hover {
+    transform: translate3d(0, -1px, 0);
+    box-shadow: inset 0 1px 0 var(--apple-spec-hi), var(--apple-shadow-lift);
+  }
+  .tutor-fab:hover,
+  .fb-fab:hover {
+    transform: translate3d(0, -2px, 0) scale(1.02);
+    box-shadow: inset 0 1px 0 var(--apple-spec-hi), var(--apple-shadow-lift);
+  }
+  .kb-pager-link:hover {
+    transform: translate3d(-3px, 0, 0);
+  }
+  .kb-pager-link.is-next:hover {
+    transform: translate3d(3px, 0, 0);
+  }
+}
+
+:is(
+  .btn:not([disabled]):not([aria-disabled="true"]),
+  .icon-btn:not([disabled]),
+  .ad-icon-pill:not([disabled]),
+  .map-toc-item,
+  .part-tab,
+  .kb-card,
+  .level-card:not([aria-disabled="true"]),
+  .gesp-node:not([data-locked="1"]),
+  .cz-card,
+  .cz-special,
+  .cz-tabs button,
+  .cz-close,
+  .seg button,
+  .auth-role-seg > button,
+  .auth-role-btn,
+  .tcell,
+  .tutor-fab,
+  .fb-fab,
+  .fb-send,
+  .sym-btn,
+  .st-copy-btn,
+  .sample-copy,
+  .kb-module-fold,
+  .kb-skins button,
+  .ib-btn,
+  .ib-lv-link,
+  .ib-tab,
+  .st-tab,
+  .st-rail-item,
+  .st-item,
+  .st-edge-btn,
+  .st-edge-toggle,
+  .cq-fxt-row,
+  .gdk-item,
+  .gdk-more-item,
+  .m-app,
+  .m-sheet-item,
+  .m-iconbtn,
+  .dsk-side-item,
+  .dsk-dock-item,
+  .fun-tab,
+  .fun-btn,
+  .admin .btn,
+  .admin .link,
+  .ad-tab
+):active,
+.is-apple-pressed {
+  transform: scale(0.968) !important;
+  transition-duration: var(--apple-press-dur) !important;
+  transition-timing-function: var(--apple-ease-out) !important;
+}
+
+.btn,
+.icon-btn,
+.ad-icon-pill {
+  border-radius: var(--apple-r-control, 11px);
+  corner-shape: superellipse(var(--curve-k, 1.77));
+}
+
+.btn-sm {
+  border-radius: 9px;
+  corner-shape: superellipse(var(--curve-k, 1.77));
+}
+
+/* ----------------------------------------------------------------
+ * 4. 同心曲率几何、发丝边与模态景深后推
+ * -------------------------------------------------------------- */
+.panel, .card, .today-panel, .kb-module, .kb-card,
+.level-card, .gesp-card, .gesp-node, .gesp-filters,
+.progress-card, .ad-today-bar, .login-card,
+.admin .card, .auth-card {
+  border-radius: var(--apple-r-card, 18px);
+  corner-shape: superellipse(var(--curve-k, 1.77));
+  border-width: 1px;
+}
+
+.sample, .note, .ib-card, .ib-hw-card, .cz-card, .cz-special,
+.part-tab, .ms-levels, .ed-tools, .tcell, .acc {
+  border-radius: var(--apple-r-inner, 14px);
+  corner-shape: superellipse(var(--curve-k, 1.77));
+}
+
+.wn-card, .st-modal, .ib-dialog, #modal .modal-card, .veil-box, .ed-keys, .fun-modal {
+  border-radius: var(--apple-r-outer, 24px);
+  corner-shape: superellipse(var(--curve-k, 1.77));
+}
+
+:is(.kb-card, .level-card, .gesp-node, .cz-card, .cz-special, .part-tab) {
+  box-shadow: inset 0 1px 0 var(--apple-spec-hi), var(--apple-shadow-soft);
+}
+
+/* 模态展开时底层内容轻柔后推（严格排除 .level-page，保证右侧 sticky 答题框纹丝不动） */
+#view {
+  transition: transform 300ms var(--apple-ease-out);
+}
+body.apple-sheet-depth #view:not(:has(.level-page)) {
+  transform: scale(0.992);
+}
+
+/* 样例块去重：当 <pre> 内已有工具箱注入的 .st-copy-btn 时，隐藏标题里重复的 .sample-copy */
+.sample:has(.st-copy-btn) .sample-copy {
+  display: none !important;
+}
+
+.st-copy-btn,
+.sample-copy {
+  border-radius: var(--apple-r-chip, 8px);
+  corner-shape: superellipse(var(--curve-k, 1.77));
+}
+
+.st-copy-btn.is-copied,
+.sample-copy.is-copied {
+  border-color: color-mix(in srgb, #28cd41 60%, transparent) !important;
+  background: color-mix(in srgb, #28cd41 18%, var(--panel, #ffffff)) !important;
+  color: #16803c !important;
+}
+
+html[data-theme="dark"] .st-copy-btn.is-copied,
+html[data-theme="dark"] .sample-copy.is-copied {
+  color: #4ade80 !important;
+}
+
+/* ----------------------------------------------------------------
+ * 5. Scroll Edge Separation：顶栏与吸顶条随滚动柔和升起
+ * -------------------------------------------------------------- */
+.topbar,
+.admin .topbar {
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  transition: box-shadow 240ms var(--apple-ease-out), border-color 240ms var(--apple-ease-out);
+}
+
+body.is-scrolled .topbar,
+body.is-scrolled .admin .topbar,
+.map-toc.is-pinned {
+  box-shadow:
+    inset 0 1px 0 var(--apple-spec-hi),
+    0 10px 30px -14px rgba(8, 14, 26, 0.28);
+}
+
+html[data-theme="dark"] body.is-scrolled .topbar,
+html[data-theme="dark"] body.is-scrolled .admin .topbar,
+html[data-theme="dark"] .map-toc.is-pinned {
+  box-shadow:
+    inset 0 1px 0 var(--apple-spec-hi),
+    0 12px 34px -14px rgba(0, 0, 0, 0.56);
+}
+
+/* ----------------------------------------------------------------
+ * 6. 顶栏 Apple 磨砂悬浮提示（替代生硬的双 tooltip）
+ * -------------------------------------------------------------- */
+.topbar-tools .icon-btn[title]:hover::after {
+  display: none !important;
+}
+
+.topbar-tools .icon-btn[data-apple-tip]::after {
+  content: attr(data-apple-tip);
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 50%;
+  z-index: 65;
+  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 9px;
+  corner-shape: superellipse(var(--curve-k, 1.77));
+  background: color-mix(in srgb, var(--ink, #14171f) 88%, transparent);
+  color: var(--bg, #ffffff);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.34);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, -4px, 0) scale(0.95);
+  transform-origin: 50% 0%;
+  transition: opacity 150ms var(--apple-ease-out), transform 180ms var(--apple-ease-out);
+  transition-delay: 0ms;
+}
+
+.topbar-tools .icon-btn[data-apple-tip]:hover::after,
+.topbar-tools .icon-btn[data-apple-tip]:focus-visible::after {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+  transition-delay: 160ms;
+}
+
+/* ----------------------------------------------------------------
+ * 7. 顺滑折叠面板（<details>）与弹窗菜单
+ * -------------------------------------------------------------- */
+.acc {
+  border-width: 1px;
+  border-color: var(--apple-hairline-color);
+  overflow: hidden;
+}
+
+.acc > summary {
+  border-bottom: 1px solid transparent;
+  user-select: none;
+}
+
+.acc[open] > summary {
+  border-bottom: 1px solid var(--apple-hairline-color) !important;
+}
+
+.acc > summary::after {
+  transition: transform 240ms var(--apple-spring-ui);
+}
+
+.kb-details > summary::before,
+.kb-archive > summary::before,
+.kb-ex-sol > summary::before {
+  display: inline-block;
+  transition: transform 220ms var(--apple-spring-ui);
+}
+
+.pg-more-actions[open],
+.ad-more[open] > :not(summary),
+.ad-menu[open] > :not(summary) {
+  animation: apple-sheet-in 220ms var(--apple-spring-menu) both;
+  transform-origin: 100% 0%;
+}
+
+/* ----------------------------------------------------------------
+ * 8. 关卡详情页：五题标签页、分栏固定框、分隔把手、评测结果（严格对齐 961px 分栏断点）
+ * -------------------------------------------------------------- */
+.part-tabs {
+  gap: 10px;
+  padding: 6px;
+  border-radius: 18px;
+  corner-shape: superellipse(var(--curve-k, 1.77));
+  background: color-mix(in srgb, var(--panel, #ffffff) 52%, transparent);
+  border: 1px solid var(--apple-hairline-color);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+
+.part-tab {
+  border-width: 1px;
+  border-color: var(--apple-hairline-color);
+}
+
+.part-tab.is-on {
+  box-shadow:
+    inset 0 1px 0 var(--apple-spec-hi),
+    0 6px 18px -6px color-mix(in srgb, var(--accent, var(--cyan, #0a84ff)) 34%, transparent);
+}
+
+@media (min-width: 961px) {
+  .level-page[data-layout="split"]:not(.is-focus) > .pane-work {
+    border: 1px solid var(--apple-hairline-color);
+    box-shadow:
+      inset 0 1px 0 var(--apple-spec-hi),
+      0 18px 44px -18px rgba(8, 14, 26, 0.34);
+  }
+  .level-page[data-layout="split"]:not(.is-focus) > .pane-work > .editor-panel {
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+  .level-page[data-layout="split"]:not(.is-focus) > .pane-problem > .panel-head {
+    border-bottom: 1px solid var(--apple-hairline-color);
+  }
+}
+
+.pane-splitter i {
+  width: 6px;
+  height: 44px;
+  border-radius: 999px;
+  transition: transform 220ms var(--apple-spring-ui), background-color 160ms var(--apple-ease-out), border-color 160ms var(--apple-ease-out);
+}
+.pane-splitter:hover i,
+.pane-splitter.is-dragging i {
+  transform: scale(1.22, 1.08);
+}
+
+.level-page .result {
+  animation: apple-rise 280ms var(--apple-ease-out) both;
+}
+
+.tcell {
+  border-width: 1px;
+}
+
+.map-find input {
+  width: 176px;
+  padding-inline: 10px;
+}
+
+@media (min-width: 1100px) and (max-width: 1460px) {
+  .topbar {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .topbar .nav {
+    margin-left: 6px;
+    gap: 2px;
+  }
+  .topbar .nav a[href] {
+    padding: 6px 9px !important;
+    font-size: min(calc(16.5px * var(--font-scale)), 17.5px) !important;
+  }
+  .topbar .topbar-tools {
+    gap: 5px;
+  }
+}
+
+/* ----------------------------------------------------------------
+ * 9. 抽屉 / 弹层 / 抓手条（Grabber）与登录错误轻颤
+ * -------------------------------------------------------------- */
+@keyframes apple-sheet-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.96);
+  }
+  58% { opacity: 1; }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes apple-drawer-right-in {
+  from {
+    opacity: 0;
+    transform: translate3d(34px, 0, 0);
+  }
+  55% { opacity: 1; }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes apple-shake {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20%      { transform: translate3d(-7px, 0, 0); }
+  40%      { transform: translate3d(6px, 0, 0); }
+  60%      { transform: translate3d(-4px, 0, 0); }
+  80%      { transform: translate3d(2px, 0, 0); }
+}
+
+.apple-shake {
+  animation: apple-shake 360ms var(--apple-ease-out) both;
+}
+
+.cz.is-open .cz-panel {
+  border-top-left-radius: 24px;
+  border-bottom-left-radius: 24px;
+  animation: apple-drawer-right-in 340ms var(--apple-ease-out) both;
+  touch-action: pan-y;
+}
+
+.cz.is-open .cz-veil {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  animation: apple-rise 220ms var(--apple-ease-out) both;
+}
+
+body:has(.cz.is-open) :is(.ib-fab, .fb-fab, .tutor-fab, .st-dock) {
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms var(--apple-ease-out);
+}
+
+.ib-modal:not([hidden]) .ib-dialog,
+.st-veil:not([hidden]) .st-modal,
+.wn.is-open .wn-card,
+#modal:not([hidden]) .modal-card,
+.ed-keys:not([hidden]),
+.fun-veil:not([hidden]) .fun-modal {
+  animation: apple-sheet-in 340ms var(--apple-spring-menu) both;
+  touch-action: pan-x;
+}
+
+.cq-fxt-pop:not([hidden]),
+.tutor-panel:not([hidden]),
+.fb-panel:not([hidden]) {
+  animation: apple-sheet-in 280ms var(--apple-spring-menu) both;
+}
+
+.wn-head, .ib-head, .st-head, .fun-head {
+  position: relative;
+}
+
+.apple-grabber {
+  position: absolute;
+  top: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 38px;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink, #6b7280) 24%, transparent);
+  pointer-events: none;
+  transition: background-color 160ms var(--apple-ease-out), width 200ms var(--apple-spring-ui);
+}
+
+.wn-head:hover .apple-grabber,
+.ib-head:hover .apple-grabber,
+.st-head:hover .apple-grabber,
+.fun-head:hover .apple-grabber {
+  width: 44px;
+  background: color-mix(in srgb, var(--ink, #6b7280) 40%, transparent);
+}
+
+.apple-grabber-side {
+  top: 50%;
+  left: 6px;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 40px;
+}
+
+.cz-panel:hover .apple-grabber-side {
+  width: 4px;
+  height: 48px;
+  background: color-mix(in srgb, var(--ink, #6b7280) 40%, transparent);
+}
+
+/* ----------------------------------------------------------------
+ * 10. 全局 11 类可打断速度连续弹簧滑动胶囊指示器
+ * -------------------------------------------------------------- */
+.nav,
+.seg,
+.admin .tabs,
+.auth-role-seg,
+.cz-tabs,
+.ib-tabs,
+.st-tabs,
+.kb-skins,
+.kb-filter-bar,
+.cz-filter-bar,
+.fun-tabs {
+  position: relative;
+}
+
+.nav > a,
+.seg > button,
+.admin .tabs > button,
+.auth-role-seg > button,
+.cz-tabs > button,
+.ib-tabs > button,
+.st-tabs > button,
+.kb-skins > button,
+.kb-filter-bar > button,
+.cz-filter-bar > button,
+.fun-tabs > button {
+  position: relative;
+  z-index: 1;
+}
+
+.apple-seg-pill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 10px;
+  corner-shape: superellipse(var(--curve-k, 1.77));
+  background: color-mix(in srgb, var(--accent, var(--cyan, #0a84ff)) 14%, var(--panel, #ffffff) 22%);
+  border: 1px solid color-mix(in srgb, var(--accent, var(--cyan, #0a84ff)) 28%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--apple-spec-hi),
+    0 2px 8px -3px rgba(8, 14, 26, 0.18);
+  opacity: 0;
+  will-change: transform, width, height, opacity;
+}
+
+.apple-seg-pill.is-ready {
+  opacity: 1;
+}
+
+.admin .tabs:has(.apple-seg-pill.is-ready) button.active {
+  box-shadow: none;
+}
+
+/* ----------------------------------------------------------------
+ * 11. 原生质感表单控件、表格、统一 3px 焦点光环与细滚动条
+ * -------------------------------------------------------------- */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+select,
+textarea {
+  border-radius: 10px;
+  corner-shape: superellipse(var(--curve-k, 1.77));
+  transition:
+    border-color 160ms var(--apple-ease-out),
+    box-shadow 180ms var(--apple-ease-out),
+    background-color 160ms var(--apple-ease-out);
+}
+
+input[type="checkbox"],
+input[type="radio"],
+input[type="range"] {
+  accent-color: var(--accent, var(--desk-control-accent, #007aff));
+  cursor: pointer;
+}
+
+input[type="range"] {
+  height: 5px;
+  border-radius: 999px;
+}
+
+:where(a, button, summary, input, select, textarea, [tabindex]):not(svg):not(svg *):focus-visible {
+  outline: none !important;
+  box-shadow: var(--apple-focus-halo) !important;
+}
+
+.admin table,
+.kb-story table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.admin table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+}
+
+.admin table tbody tr,
+.kb-story table tbody tr {
+  transition: background-color 140ms var(--apple-ease-out);
+}
+
+.admin .tabs {
+  padding: 5px;
+  border-radius: 15px;
+  corner-shape: superellipse(var(--curve-k, 1.77));
+}
+
+.admin .tabs button {
+  border-radius: 10px;
+  corner-shape: superellipse(var(--curve-k, 1.77));
+}
+
+.admin .ad-icon-pill {
+  border-radius: 999px;
+  corner-shape: round;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink, #6b7280) 28%, transparent) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink, #6b7280) 26%, transparent);
+  border: 1.5px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--ink, #6b7280) 44%, transparent);
+  border: 1.5px solid transparent;
+  background-clip: padding-box;
+}
+
+/* ----------------------------------------------------------------
+ * 12. 触控端 Apple HIG 44px 最小点按热区
+ * -------------------------------------------------------------- */
+@media (pointer: coarse) {
+  .btn, .icon-btn, .ad-icon-pill, .nav a, .tabs button,
+  .map-toc-item, .part-tab, .kb-module-fold, .pw-toggle,
+  .seg button, .auth-role-seg > button, .auth-role-btn,
+  .cz-tabs button, .cz-close, .ib-tabs button, .ib-btn,
+  .st-tabs button, .st-rail-item, .st-item, .cq-fxt-row,
+  .gdk-more-item, .fun-tab, .fun-btn,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select {
+    min-height: 44px;
+  }
+}
+
+/* ----------------------------------------------------------------
+ * 13. 无障碍三联（减少动效 / 减少透明 / 增强对比度）与 11 档特效开关兼容
+ * -------------------------------------------------------------- */
+@keyframes apple-fade-only {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .cz.is-open .cz-panel,
+  .cz.is-open .cz-veil,
+  .ib-modal:not([hidden]) .ib-dialog,
+  .st-veil:not([hidden]) .st-modal,
+  .wn.is-open .wn-card,
+  #modal:not([hidden]) .modal-card,
+  .cq-fxt-pop:not([hidden]),
+  .tutor-panel:not([hidden]),
+  .fb-panel:not([hidden]),
+  .fun-veil:not([hidden]) .fun-modal,
+  .ib-alert-banner,
+  .toast,
+  .level-page .result,
+  .pg-more-actions[open] {
+    animation: apple-fade-only 160ms ease both !important;
+  }
+  body.apple-sheet-depth #view:not(:has(.level-page)) {
+    transform: none !important;
+  }
+  .btn, .icon-btn, .ad-icon-pill, .nav a, .tabs button,
+  .map-toc-item, .part-tab, .kb-card, .level-card, .gesp-node,
+  .cz-card, .cz-special, .gdk-item, .gdk-more-item,
+  .ib-btn, .st-rail-item, .st-item, .fun-tab, .fun-btn,
+  .pane-splitter i, .tcell, .bar i, .ring-fg {
+    transition-duration: 1ms !important;
+    transform: none !important;
+  }
+  .apple-seg-pill {
+    display: none !important;
+  }
+}
+
+body.no-motion .apple-seg-pill,
+html[data-fx-tier="off"] .apple-seg-pill,
+html[data-fx-tier="minimal"] .apple-seg-pill {
+  display: none !important;
+}
+
+body.no-motion *,
+html[data-fx-tier="off"] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .part-tabs,
+  .topbar,
+  .admin .topbar,
+  .map-toc,
+  .gesp-filters,
+  .cz-panel,
+  .cz-veil,
+  .st-modal,
+  .ib-dialog,
+  .wn-card,
+  .tutor-panel,
+  .fb-panel,
+  .cq-fxt-pop,
+  .gdk,
+  .gdk-more,
+  .dsk-menu,
+  .dsk-side,
+  .dsk-dock,
+  .m-appbar,
+  .m-sheet,
+  .fun-modal,
+  #modal .modal-card,
+  .admin table thead th,
+  .topbar-tools .icon-btn[data-apple-tip]::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .part-tabs,
+  .topbar,
+  .map-toc,
+  .gesp-filters,
+  .cz-panel,
+  .st-modal,
+  .ib-dialog,
+  .wn-card,
+  .tutor-panel,
+  .fb-panel,
+  .cq-fxt-pop,
+  .gdk,
+  .gdk-more,
+  .fun-modal,
+  #modal .modal-card {
+    background: var(--panel, #ffffff) !important;
+  }
+  html[data-theme="dark"] :is(
+    .part-tabs, .topbar, .map-toc, .gesp-filters, .cz-panel,
+    .st-modal, .ib-dialog, .wn-card, .tutor-panel, .fb-panel,
+    .cq-fxt-pop, .gdk, .gdk-more, .fun-modal, #modal .modal-card,
+    .admin .topbar, .admin table thead th
+  ) {
+    background: var(--panel, #161b26) !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .panel, .card, .kb-card, .level-card, .gesp-node, .part-tab,
+  .btn, .acc, .cz-card, .cz-special, .ib-card, .ib-hw-card,
+  .st-item, .st-modal, .ib-dialog, .wn-card, #modal .modal-card,
+  .fun-modal, .cq-fxt-pop, .gdk, .gdk-more {
+    border-width: 1.5px !important;
+  }
+}
+
+/* ----------------------------------------------------------------
+ * 14. 初中生实机体验低风险精细修复（300 项全站审计直出）
+ * -------------------------------------------------------------- */
+.topbar .shop-cta {
+  width: auto;
+  min-width: max-content;
+  overflow: hidden;
+}
+.topbar .brand {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+}
+@media (max-width: 720px), (pointer: coarse) {
+  .topbar .brand {
+    min-height: 44px;
+    padding-inline: 4px;
+  }
+}
+
+.tutor.is-open,
+.tutor-panel:not([hidden]),
+.fb-panel:not([hidden]) {
+  z-index: 460 !important;
+}
+body:has(.tutor.is-open, .fb-panel:not([hidden])) :is(.ib-fab, .st-edge-bar) {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms var(--apple-ease-out);
+}
+
+body:has(#cqReadingTimerPill) .st-top-btn {
+  bottom: 78px !important;
+}
+
+.cq-fxp-x {
+  min-width: 32px !important;
+  min-height: 32px !important;
+}
+.st-edge-toggle {
+  min-height: 34px !important;
+}
+
+.ce-pane pre {
+  white-space: pre !important;
+  overflow-x: auto !important;
+}
+.sample pre,
+.cmp-col pre {
+  padding-right: 58px !important;
+}
+
+.node.is-found .tile-body,
+.node.is-found .tile-plate {
+  filter: drop-shadow(0 0 12px var(--accent, #0a84ff)) drop-shadow(0 0 4px var(--accent, #0a84ff));
+}
+
+html[data-kb="mono"] .kb-ex-no,
+html[data-kb="mono"] .kb-spec-row dt,
+html[data-kb="matrix"] .kb-ex-no,
+html[data-kb="matrix"] .kb-spec-row dt,
+html[data-kb="term"] .kb-ex-no,
+html[data-kb="term"] .kb-spec-row dt,
+html[data-kb="night"] .kb-ex-no,
+html[data-kb="night"] .kb-spec-row dt {
+  color: #091014 !important;
+}
+html[data-kb="night"] .kb-pager-link,
+html[data-kb="term"] .kb-pager-link,
+html[data-kb="matrix"] .kb-pager-link,
+html[data-kb="mono"] .kb-pager-link {
+  background: var(--paper-card, rgba(20, 26, 38, 0.92)) !important;
+  border-color: var(--paper-edge, rgba(255, 255, 255, 0.16)) !important;
+  color: var(--paper-ink, #eef2ff) !important;
+}
+html[data-kb="night"] .kb-pager-title,
+html[data-kb="term"] .kb-pager-title,
+html[data-kb="matrix"] .kb-pager-title,
+html[data-kb="mono"] .kb-pager-title {
+  color: var(--paper-ink, #eef2ff) !important;
+}
+html[data-kb="night"] .kb-pager-dir,
+html[data-kb="term"] .kb-pager-dir,
+html[data-kb="matrix"] .kb-pager-dir,
+html[data-kb="mono"] .kb-pager-dir {
+  color: var(--paper-ink-2, #a8b6cc) !important;
+}
+
+.pane-problem :is(.prose, details.acc) {
+  scroll-margin-top: 68px;
+}
+
+@media print {
+  html[data-skin="sk-desktop"] body,
+  html[data-skin="sk-desktop"] #view {
+    position: static !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+  .dsk-menu, .dsk-side, .dsk-dock, .gdk, .tutor, .tutor-fab,
+  #fbFab, #fbPanel, #cqInboxFab, .st-edge-bar, #siteFoot {
+    display: none !important;
+  }
+}

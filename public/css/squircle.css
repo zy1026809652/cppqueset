@@ -1,0 +1,428 @@
+/* ============================================================================
+ * squircle.css —— 全站连续曲率圆角（多次贝塞尔逼近 + 同心半径补偿）
+ *
+ * iOS 的圆角不是「四分之一圆弧」，而是曲率连续变化的超椭圆（squircle）：
+ * 直边与圆角相接处没有曲率突变，观感更饱满、更细腻。
+ * 在 CSS Borders 4 中，corner-shape: superellipse(K) 的幂次为 n = 2^K：
+ * K = 1.77 对应 n = 2^1.77 ≈ 3.41（符合 ios26-spec 3.2–3.6 区间），
+ * 并提供 --sq-comp: 1.589 补偿系数，使 45° 角部凹深与圆弧视觉一致；
+ * 不支持 corner-shape 的浏览器（Safari 正式版 / Firefox）自动退回 1.0 普通圆弧。
+ * ========================================================================= */
+
+:root {
+  --sq-comp: 1;
+}
+
+@supports (corner-shape: superellipse(1.77)) {
+  :root {
+    --sq-comp: 1.589;
+    --sq-panel: superellipse(var(--curve-k, 1.77));
+    --sq-card: superellipse(var(--curve-k, 1.77));
+    --sq-ctl: superellipse(var(--curve-k, 1.77));
+    --sq-sm: superellipse(var(--curve-k, 1.77));
+  }
+
+  /* ---------------------------------------------------------- 大面板与窗口 */
+  .panel,
+  .card,
+  .today-panel,
+  .kb-card,
+  .kb-read,
+  .kb-toc,
+  .cz-panel,
+  .cz-buy,
+  .ms-levels,
+  .progress-card,
+  .map-top,
+  .map-toc,
+  .level-page .pane-problem,
+  .level-page[data-layout="split"] .pane-problem,
+  .level-page .pane-work,
+  .level-page[data-layout="split"] .pane-work > .editor-panel,
+  .modal,
+  .modal-card,
+  .login-card,
+  .auth-card,
+  .hero-term,
+  .veil-box,
+  .cz-buybar,
+  .report-card,
+  .admin .card,
+  .idea-card,
+  .cz-preview,
+  .dsk-window,
+  .dsk-win-bar,
+  .dsk-sidebar,
+  .dsk-sheet,
+  .wn-card,
+  .tutor-panel,
+  .fb-panel,
+  .kbd-panel,
+  .result,
+  .judging-card {
+    corner-shape: var(--sq-panel);
+  }
+
+  /* ---------------------------------------------------------- 中卡片与区块 */
+  .cz-card,
+  .cz-special,
+  .cz-item,
+  .stat-cell,
+  .kb-point,
+  .kb-module,
+  .kb-links,
+  .ms-level,
+  .badge-card,
+  .report-block,
+  .CodeMirror,
+  .map-you-are,
+  .view,
+  .kb-story,
+  .today-attn,
+  .today-attn-row,
+  .special-row,
+  .seg,
+  .table-wrap,
+  .dsk-dock-tile,
+  .dsk-menu,
+  .dsk-hint,
+  .gdk-more,
+  .m-sheet,
+  .m-app-ico {
+    corner-shape: var(--sq-card);
+  }
+
+  /* ---------------------------------------------------------- 控件 */
+  .btn,
+  button,
+  input,
+  select,
+  textarea,
+  .icon-btn,
+  .topbar-tools .icon-btn,
+  .tool-btn,
+  .nav a,
+  .part-tab,
+  .cz-tab,
+  .cz-close,
+  .cz-size,
+  .cz-apply,
+  .cz-pick,
+  .cz-btn,
+  .search,
+  .field,
+  .modal-actions .btn,
+  .pre,
+  pre,
+  .admin .btn,
+  .admin input,
+  .admin select,
+  .achv,
+  .dsk-item,
+  .dsk-tool,
+  .dsk-menu-item,
+  .dsk-mb-item,
+  .desk-seg-thumb,
+  .m-iconbtn,
+  .m-sheet-item {
+    corner-shape: var(--sq-ctl);
+  }
+
+  /* 勾选框 / 单选框：勾选框小圆角，单选框正圆 */
+  input[type="checkbox"] {
+    corner-shape: var(--sq-sm);
+  }
+  input[type="checkbox"][role="switch"],
+  input[type="radio"] {
+    corner-shape: round;
+  }
+
+  /* ---------------------------------------------------------- 小件与色块 */
+  .toast,
+  .kbd,
+  code,
+  blockquote,
+  .kb-pager-link,
+  img,
+  .chip,
+  .cz-badge,
+  .sz-badge,
+  .pill-sm,
+  .cz-swatch,
+  .gdk-item::before {
+    corner-shape: var(--sq-sm);
+  }
+
+  /* ------------------------------------------------ 与伪元素严格同形状 */
+  /* 反光层 / 噪点层 / 角光层必须显式 inherit，避免超椭圆转角露双层弧 */
+  .panel::before, .panel::after,
+  .card::before, .card::after,
+  .kb-card::before, .kb-card::after,
+  .kb-module::before, .kb-module::after,
+  .cz-card::before, .cz-card::after,
+  .cz-panel::before, .cz-panel::after,
+  .cz-special::before, .cz-special::after,
+  .modal-card::before, .modal-card::after,
+  .auth-card::before, .auth-card::after,
+  .pane-problem::before, .pane-problem::after,
+  .pane-work::before, .pane-work::after,
+  .today-panel::before, .today-panel::after,
+  .login-card::before, .login-card::after,
+  .hero-term::before, .hero-term::after,
+  .wn-card::before, .wn-card::after,
+  .tutor-panel::before, .tutor-panel::after,
+  .fb-panel::before, .fb-panel::after,
+  .dsk-window::before, .dsk-window::after,
+  .dsk-sheet::before, .dsk-sheet::after,
+  .dsk-dock-tile::before, .dsk-dock-tile::after,
+  .m-app-ico::before, .m-app-ico::after {
+    corner-shape: inherit;
+  }
+
+  /* ------------------------------------------------ 卡片裁切 */
+  .kb-card,
+  .cz-card {
+    overflow: clip;
+    background-clip: padding-box;
+  }
+
+  /* ------------------------------------------------ 胶囊 / 正圆：保持 round */
+  .tag,
+  .admin .tag,
+  .pbadge,
+  .cz-rarity,
+  .user-chip,
+  .cz-balance,
+  .map-toc-item,
+  .fb-cat,
+  .fb-fab,
+  .fb-fab-dot,
+  .tutor-fab,
+  .avatar,
+  .dot,
+  .lamp,
+  .gdk,
+  .gdk::before,
+  .dsk-dock,
+  .dsk-light,
+  .dsk-dock-dot,
+  .m-bar-pill,
+  .desk-switch,
+  .desk-switch::after,
+  [class*="fab"],
+  [class*="-pill"],
+  [class*="-dot"],
+  [style*="border-radius: 50%"],
+  [style*="border-radius:50%"],
+  [style*="border-radius: 999px"],
+  [style*="border-radius:999px"] {
+    corner-shape: round;
+  }
+
+  /* ---- 胶囊类补漏 ---- */
+  .chip,
+  .chip-amber,
+  .chip-cyan,
+  .chip-dim,
+  .kb-card-tag,
+  .user-chip,
+  .kb-progress,
+  .tone-chip,
+  .auth-kicker,
+  .draft-psst,
+  .bar,
+  .bar > i,
+  .fb-cat {
+    border-radius: var(--r-full);
+    corner-shape: round;
+  }
+
+  /* ---- 控件类补漏 ---- */
+  .kb-skins button,
+  [data-kb-skin],
+  .pg-subnav button,
+  .pg-subnav a,
+  .seg button,
+  .lv-extra button,
+  input,
+  select,
+  textarea,
+  code,
+  .lv-extra,
+  .seg,
+  .editor-host,
+  details.acc > h4,
+  details.acc > summary {
+    border-radius: var(--r-sm);
+    corner-shape: var(--sq-ctl);
+  }
+
+  /* ---- 块类补漏 ---- */
+  .level-card,
+  .stat-cell,
+  details.acc,
+  details.kb-details,
+  .kb-details-body,
+  .sample,
+  .kb-pitfalls,
+  .kb-pager,
+  .pg-subnav,
+  .editor-toolbar,
+  .editor-foot,
+  .ad-drawer-body,
+  .ad-palette-card,
+  .ad-modal-card,
+  .ad-more-menu,
+  .ad-menu-body,
+  .ad-today-bar,
+  .ad-kpi,
+  .ad-insight-card,
+  .ad-mastery-card,
+  .ad-tool-card,
+  .ad-code-modal,
+  .gesp-card,
+  .gesp-paper,
+  .gesp-note,
+  .gesp-judge-note,
+  .sub-card,
+  .sub-code,
+  .sub-preview,
+  .student-card,
+  .alert-card,
+  .reset-list,
+  .monthcheck,
+  .slips .slip,
+  .import-badline,
+  .unlock-bar,
+  .status-strip,
+  .undo-bar,
+  .fb-card,
+  .fb-item,
+  .fb-oldest,
+  .site-foot,
+  .dq-bar,
+  .quote-card,
+  .dsk-popover,
+  .dsk-toast,
+  .dsk-tooltip,
+  .m-card,
+  .m-dock,
+  details.fmt {
+    border-radius: var(--r-md);
+    corner-shape: var(--sq-card);
+  }
+
+  /* ---- 控件与明细补漏 ---- */
+  .cz-tabs button,
+  .cz-foot,
+  .cz-head,
+  .cz-stage,
+  .cz-preview,
+  .kb-card-meta,
+  .kb-callout,
+  .kb-tip,
+  .kb-note,
+  .sample-io,
+  .code-block,
+  .banner,
+  .class-item,
+  .ad-quote-foot,
+  .dq-btn,
+  .quote-btn,
+  .table-wrap table,
+  details.fmt > summary,
+  .ad-icon-pill,
+  .ad-verdict-pill,
+  .gesp-grade,
+  .gesp-node a,
+  .map-stats .stat,
+  .empty,
+  .st-modal,
+  .st-edge-bar,
+  .st-edge-btn,
+  .st-edge-toggle,
+  .st-card,
+  .st-item,
+  .st-snippet,
+  .st-copy-btn,
+  .st-tab,
+  .st-subtab,
+  .st-subtabs,
+  .st-rail,
+  .st-rail-item,
+  .st-rail-search,
+  .st-bit-cell,
+  .st-mono-box,
+  .st-note-card,
+  .st-bit-row,
+  .st-graph-box,
+  .st-maze-cell,
+  .st-sort-stage,
+  .st-ascii-cell,
+  .st-diff-line,
+  .ad-level-chip,
+  .kb-pro-bar,
+  .kb-pro-btn,
+  .kb-pro-toc,
+  .kb-pro-toc-link,
+  .lv-pro-bar,
+  .lv-pill-btn,
+  .lv-spec-strip,
+  .lv-sample-diff-btn,
+  .ed-pro-status,
+  .ed-pro-mini-btn,
+  .ad-v7-card,
+  .ad-v7-podium-row,
+  .ad-v7-memo-area,
+  .ad-v7-chip,
+  .ib-dialog,
+  .ib-card,
+  .ib-hw-card,
+  .ib-sec-box,
+  .ib-quiz-card,
+  .ib-quiz-opt,
+  .ib-read-row,
+  .ib-grade-box,
+  .fun-drawer,
+  .fun-card,
+  .ad-hw-card,
+  .ad-picker-box,
+  .ad-csub-wrap,
+  .ad-csub-row,
+  .ad-trash-row,
+  .ad-onboard-card,
+  .ad-report-box,
+  .auth-role-seg,
+  .auth-role-btn,
+  .kb-pager-link,
+  .fb-panel,
+  .dq-bar {
+    corner-shape: var(--sq-ctl);
+  }
+
+  .st-top-btn,
+  .st-pomo-pill,
+  .st-tag,
+  .ib-fab,
+  .ib-alert-banner,
+  .ib-read-pill,
+  .ib-lv-link,
+  .ad-part-chip,
+  .fb-fab,
+  .fun-fab {
+    corner-shape: round;
+  }
+
+  /* 新增玻璃容器伪元素同形继承 */
+  .dq-bar::before, .dq-bar::after,
+  .site-foot::before, .site-foot::after,
+  .ad-kpi::before, .ad-kpi::after,
+  .ad-insight-card::before, .ad-insight-card::after,
+  .ad-mastery-card::before, .ad-mastery-card::after,
+  .gesp-card::before, .gesp-card::after,
+  .sub-card::before, .sub-card::after,
+  .student-card::before, .student-card::after {
+    corner-shape: inherit;
+    border-radius: inherit;
+  }
+}

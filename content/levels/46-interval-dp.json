@@ -1,0 +1,153 @@
+{
+  "slug": "interval-dp",
+  "orderIndex": 108,
+  "unlockAfterSlug": "g7-dijkstra-6",
+  "title": "区间 DP：石子合并",
+  "section": "拓展",
+  "topic": "区间 DP",
+  "difficulty": 5,
+  "grade": 8,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n操场边有一排共 n 堆石子，第 i 堆有 `a[i]` 颗。每次只能把**相邻的两堆**合并成一堆，消耗的力气等于这两堆石子数之和。\n\n求把所有石子合并成一堆的**最小**总力气；只有 1 堆时输出 `0`。\n\n## 输入格式\n\n第一行一个整数 n。\n第二行 n 个正整数 `a[1..n]`。\n\n## 输出格式\n\n一行一个整数：合并成一堆的最小总力气。\n\n## 数据范围\n\n1 ≤ n ≤ 150，1 ≤ a[i] ≤ 10^6。\n答案可能超过 `int`，请使用 `long long`。\n\n## 样例说明\n\n样例 1（经典三堆）：输入 `3 | 1 2 3`，按题意计算得到输出 `9`。\n\n样例 2（四堆反贪心陷阱）：输入 `4 | 4 1 1 4`，按题意计算得到输出 `18`。\n\n样例 3（五堆不等重）：输入 `5 | 1 3 5 2 4`，按题意计算得到输出 `34`。\n",
+  "inputFormatMd": "第一行一个整数 n。\n第二行 n 个正整数 `a[1..n]`。",
+  "outputFormatMd": "一行一个整数：合并成一堆的最小总力气。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long INF = (long long)4e18;\nlong long sum[155], dp[155][155];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    if (!(cin >> n)) return 0;\n    for (int i = 1; i <= n; ++i) {\n        long long x;\n        cin >> x;\n        sum[i] = sum[i - 1] + x;\n    }\n    for (int len = 2; len <= n; ++len) {\n        for (int i = 1; i + len - 1 <= n; ++i) {\n            int j = i + len - 1;\n            dp[i][j] = INF;\n            long long w = sum[j] - sum[i - 1];\n            for (int k = i; k < j; ++k) {\n                long long cand = dp[i][k] + dp[k + 1][j] + w;\n                if (cand < dp[i][j]) dp[i][j] = cand;\n            }\n        }\n    }\n    cout << (n == 1 ? 0 : dp[1][n]) << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "令 `dp[i][j]` 表示把第 i 堆到第 j 堆合并成一堆的最小力气；`dp[i][i] = 0`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "按区间长度 `len` 从 `2` 到 `n` 从小到大枚举，再枚举左端点 `i` 与分割点 `k`：`dp[i][j] = min(dp[i][k] + dp[k+1][j] + sum[j] - sum[i-1])`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "用前缀和快速求区间石子总数，并使用 `long long` 防止溢出。"
+    }
+  ],
+  "resources": [
+    {
+      "seq": 1,
+      "kind": "luogu",
+      "title": "P1775 石子合并（弱化版）",
+      "url": "https://www.luogu.com.cn/problem/P1775",
+      "note": "和这一关完全同题，n ≤ 300，O(n³) 能过"
+    },
+    {
+      "seq": 2,
+      "kind": "luogu",
+      "title": "P1880 [NOI1995] 石子合并",
+      "url": "https://www.luogu.com.cn/problem/P1880",
+      "note": "石子排成一圈，还要同时求最大值，区间 DP 的经典进阶"
+    },
+    {
+      "seq": 3,
+      "kind": "oiwiki",
+      "title": "OI Wiki：区间 DP",
+      "url": "https://oi-wiki.org/dp/interval/",
+      "note": "为什么区间长度必须放在最外层，这里说得很清楚"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典三堆",
+      "visibility": "sample",
+      "stdin": "3\n1 2 3\n",
+      "expectedStdout": "9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：四堆反贪心陷阱",
+      "visibility": "sample",
+      "stdin": "4\n4 1 1 4\n",
+      "expectedStdout": "18\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：五堆不等重",
+      "visibility": "sample",
+      "stdin": "5\n1 3 5 2 4\n",
+      "expectedStdout": "34\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：单堆无需合并",
+      "visibility": "hidden",
+      "stdin": "1\n999999\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：两堆直接合并",
+      "visibility": "hidden",
+      "stdin": "2\n1000000 1000000\n",
+      "expectedStdout": "2000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：全等重八堆",
+      "visibility": "hidden",
+      "stdin": "8\n10 10 10 10 10 10 10 10\n",
+      "expectedStdout": "240\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：递增序列",
+      "visibility": "hidden",
+      "stdin": "10\n1 2 3 4 5 6 7 8 9 10\n",
+      "expectedStdout": "173\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：递减序列",
+      "visibility": "hidden",
+      "stdin": "10\n10 9 8 7 6 5 4 3 2 1\n",
+      "expectedStdout": "173\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：大权防 int 溢出",
+      "visibility": "hidden",
+      "stdin": "40\n1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000\n",
+      "expectedStdout": "216000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：小规模随机",
+      "visibility": "hidden",
+      "stdin": "20\n83 55 48 66 84 97 86 98 80 73 71 47 7 80 3 90 11 3 73 60\n",
+      "expectedStdout": "5098\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：中等规模随机",
+      "visibility": "hidden",
+      "stdin": "70\n3495 8368 5619 536 1194 7860 585 4098 129 570 6558 804 7230 8963 4390 369 5207 2485 3176 2142 1687 221 3655 8226 5097 3052 498 7013 2428 8458 7423 8314 7590 3644 1029 3379 8930 2568 2976 8230 7885 2772 5554 5655 1094 5032 7292 4930 6302 1370 5982 1689 2235 8663 6896 3521 4436 3865 2929 1402 4280 9453 8784 8659 2685 2796 2980 1033 6222 7221\n",
+      "expectedStdout": "1850833\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：满规模压力测试",
+      "visibility": "hidden",
+      "stdin": "150\n93766 440301 104654 277298 590581 62017 496050 253230 920781 429209 463900 19206 156269 607155 829745 787420 211027 708796 142280 668923 646519 337024 323385 95940 767303 428241 152330 449699 349006 575965 784144 28249 905775 154059 685121 983364 56854 589546 259062 811041 697367 705151 362787 723797 499435 819657 787705 704070 894685 212891 838820 780865 695971 183548 104615 332707 15692 98134 784987 771917 31617 545953 168954 200967 939904 746861 103510 332855 627607 315526 111815 407723 56622 434880 122698 264298 756697 338016 503051 75201 579633 384178 573960 482679 921818 297433 178430 3974 197205 30409 611511 304499 641527 731825 198629 946895 292144 393441 722795 771534 894168 967816 262787 248272 409981 548793 345852 248947 44270 509529 140199 873121 866735 700985 242636 796595 554201 607192 758002 634756 633784 154011 693449 590018 822498 468594 381587 559570 16602 114541 946008 754340 177225 183630 100246 310295 859108 649231 630884 704928 688225 739081 535706 441460 249037 839790 614700 775749 511727 782696\n",
+      "expectedStdout": "506180508\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

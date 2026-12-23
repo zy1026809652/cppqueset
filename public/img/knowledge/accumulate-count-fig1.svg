@@ -1,0 +1,83 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="ac-r" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="17" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="ac-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#ac-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#ac-r)">
+    <text x="34" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">球一个个落进筐里：一个筐记「分」，一个筐数「个」</text>
+  </g>
+
+  <!-- 三个球 -->
+  <g filter="url(#ac-r)">
+    <circle cx="104" cy="96" r="15" fill="#7FB4C9" stroke="#26221C" stroke-width="2.2"/>
+    <text x="104" y="101" font-family="Segoe UI, monospace" font-size="13" fill="#26221C" text-anchor="middle">3</text>
+
+    <circle cx="160" cy="78" r="16" fill="#DE8194" stroke="#26221C" stroke-width="2.2"/>
+    <text x="160" y="84" font-family="Segoe UI, monospace" font-size="13" fill="#26221C" text-anchor="middle">2</text>
+
+    <circle cx="216" cy="98" r="15" fill="#A9C48A" stroke="#26221C" stroke-width="2.2"/>
+    <text x="216" y="103" font-family="Segoe UI, monospace" font-size="13" fill="#26221C" text-anchor="middle">3</text>
+  </g>
+
+  <!-- 下落虚线 -->
+  <g filter="url(#ac-r)" fill="none" stroke="#8A8073" stroke-width="1.5" stroke-dasharray="6 5" opacity=".8">
+    <path d="M110 112 q10 18 28 28"/>
+    <path d="M160 96 q2 24 2 44"/>
+    <path d="M210 114 q-10 16 -26 26"/>
+  </g>
+
+  <!-- 球筐 -->
+  <g filter="url(#ac-r)">
+    <path d="M84 150 L256 150 L232 210 Q170 222 108 210 Z" fill="#F3C24B" stroke="#26221C" stroke-width="2.4"/>
+    <g fill="none" stroke="#8A6A18" stroke-width="1.2" opacity=".38">
+      <path d="M90 166 q80 11 160 0"/>
+      <path d="M97 182 q73 11 146 0"/>
+      <path d="M104 198 q66 11 132 0"/>
+    </g>
+    <path d="M100 156 L118 208 M136 156 L146 214 M170 156 L170 218 M204 156 L194 214 M240 156 L222 208"
+          fill="none" stroke="#8A6A18" stroke-width="1.2" opacity=".3"/>
+    <rect x="84" y="150" width="172" height="14" fill="url(#ac-h)" opacity=".5"/>
+    <ellipse cx="170" cy="150" rx="86" ry="14" fill="#EBC87C" stroke="#26221C" stroke-width="2.4"/>
+    <ellipse cx="170" cy="151" rx="70" ry="8.5" fill="#7E5F1E" opacity=".32"/>
+    <ellipse cx="170" cy="149" rx="70" ry="8" fill="none" stroke="#FFFCF4" stroke-width="1.4" opacity=".45"/>
+    <path d="M168 142 l10 -1 l-5 11 z" fill="#57503F"/>
+  </g>
+
+  <!-- 记分牌 -->
+  <g filter="url(#ac-r)">
+    <rect x="330" y="62" width="318" height="152" rx="10" fill="#FFFCF4" stroke="#26221C" stroke-width="2.2"/>
+    <path d="M330 72 a10 10 0 0 1 10 -10 h298 a10 10 0 0 1 10 10 v16 h-318 z" fill="#26221C"/>
+    <text x="346" y="80" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#FBF6EC">这场投篮的两本账</text>
+
+    <text x="346" y="110" font-family="Segoe UI, monospace" font-size="11.5" fill="#2E7C9E">sumScore</text>
+    <text x="346" y="144" font-family="Segoe UI, monospace" font-size="30" fill="#D0502A">8</text>
+    <text x="384" y="138" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A3B1E">加的是「量」：这一球值几分就加几分</text>
+
+    <path d="M346 156 h286" stroke="#26221C" stroke-width="1" stroke-dasharray="6 5" opacity=".28"/>
+
+    <text x="346" y="176" font-family="Segoe UI, monospace" font-size="11.5" fill="#2E7C9E">hitCount</text>
+    <text x="346" y="204" font-family="Segoe UI, monospace" font-size="30" fill="#D0502A">3</text>
+    <g stroke="#2E7C9E" stroke-width="2.4" stroke-linecap="round">
+      <path d="M392 190 v14"/><path d="M404 190 v14"/><path d="M416 190 v14"/>
+    </g>
+    <text x="434" y="200" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#3F6B43">加的是「个」：不管几分，只划一道</text>
+  </g>
+
+  <!-- 底部 -->
+  <g filter="url(#ac-r)">
+    <text x="36" y="244" font-family="Segoe UI, monospace" font-size="12.5" fill="#2E7C9E">sumScore += s;   // 加的是量</text>
+    <text x="36" y="268" font-family="Segoe UI, monospace" font-size="12.5" fill="#3F6B43">hitCount++;      // 加的是个</text>
+    <text x="330" y="244" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A8073">两个都先清零，两个才都作数。</text>
+  </g>
+</svg>

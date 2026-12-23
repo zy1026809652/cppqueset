@@ -1,0 +1,133 @@
+{
+  "slug": "g2-array-basic-8",
+  "orderIndex": 33,
+  "unlockAfterSlug": "g2-array-basic-7",
+  "title": "二级综合枚举专项：勾股三元组计数",
+  "section": "GESP 2",
+  "topic": "二级综合枚举专项",
+  "difficulty": 2,
+  "grade": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个正整数 `n`，请你统计满足以下条件的整数组合 `(a, b, c)` 的个数：\n\n- `1 ≤ a < b < c ≤ n`\n- `a^2 + b^2 = c^2`\n\n注意：`a, b, c` 之间不必互质（例如 `(6, 8, 10)` 也算一个合法勾股三元组）。\n\n## 输入格式\n\n一行一个正整数 `n`。\n\n## 输出格式\n\n一行一个整数，表示合法勾股三元组的个数。\n\n## 数据范围\n\n`1 ≤ n ≤ 500`。\n\n## 样例说明\n\n样例 1：仅有 (3, 4, 5) 满足条件，输出 1。\n\n样例 2：有 (3, 4, 5) 和 (6, 8, 10) 共 2 组。\n\n样例 3：小于 5 时不存在任何勾股三元组，输出 0。\n",
+  "inputFormatMd": "一行一个正整数 `n`。",
+  "outputFormatMd": "一行一个整数，表示合法勾股三元组的个数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    int n;\n    if (!(cin >> n)) return 0;\n    int cnt = 0;\n    for (int a = 1; a <= n; a++) {\n        for (int b = a + 1; b <= n; b++) {\n            int s = a * a + b * b;\n            int c = (int)(sqrt((double)s) + 0.5);\n            if (c <= n && c > b && c * c == s) cnt++;\n        }\n    }\n    cout << cnt << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "如果直接写三重循环枚举 `a, b, c`，在 `n = 500` 时会做上亿次运算容易超时。"
+    },
+    {
+      "level": 2,
+      "contentMd": "只需两重循环枚举 `a` 和 `b`（`a < b`），然后计算 `s = a*a + b*b`，令 `c = (int)(sqrt(s) + 0.5)`，再反过来验算 `c * c == s && c <= n`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "注意 `b` 从 `a + 1` 开始，这样就天然保证了 `a < b`，不会重复统计 `(3,4,5)` 和 `(4,3,5)`。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：最小勾股数",
+      "visibility": "sample",
+      "stdin": "5\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：含倍数三元组",
+      "visibility": "sample",
+      "stdin": "10\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：无解边界",
+      "visibility": "sample",
+      "stdin": "4\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：最小输入 1",
+      "visibility": "hidden",
+      "stdin": "1\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：n=13 含 5-12-13",
+      "visibility": "hidden",
+      "stdin": "13\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：n=20",
+      "visibility": "hidden",
+      "stdin": "20\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：n=25 含 7-24-25",
+      "visibility": "hidden",
+      "stdin": "25\n",
+      "expectedStdout": "8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：n=50",
+      "visibility": "hidden",
+      "stdin": "50\n",
+      "expectedStdout": "20\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：n=100",
+      "visibility": "hidden",
+      "stdin": "100\n",
+      "expectedStdout": "52\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：n=200",
+      "visibility": "hidden",
+      "stdin": "200\n",
+      "expectedStdout": "127\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：n=350",
+      "visibility": "hidden",
+      "stdin": "350\n",
+      "expectedStdout": "251\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：满规模 n=500",
+      "visibility": "hidden",
+      "stdin": "500\n",
+      "expectedStdout": "386\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "array-basic",
+  "scopeLevel": 2
+}

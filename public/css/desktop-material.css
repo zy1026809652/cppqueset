@@ -1,0 +1,369 @@
+/* ============================================================================
+ * desktop-material.css —— macOS 液态玻璃改版 · 阶段一（必须最后加载，
+ * 排在 skins-v3.css 之后）
+ *
+ * 2026-12-06。按用户确认的决定（见 docs 外的 handoff/01-design-brief.md）：
+ *   · 一套玻璃系统：外壳清透、内容卡约 88% 毛玻璃、正文对比度由皮肤色板保证
+ *   · 悬停反馈 = 高光扫过，不再上浮、不再加硬阴影
+ *   · 切页：桌面推拉（前进向左、后退向右）+ 进关卡 / 知识点时窗口生长
+ *   · 数据加载期间用玻璃骨架屏，不用转圈
+ *   · 过关庆祝：结果卡光泽扫过 + 玻璃碎片粒子（失败不出现）
+ *
+ * 这里只定「形态」。颜色一律取当前皮肤 / 主题的令牌（--panel、--panel-2、
+ * --ink、--sk-a1…），所以换皮肤时材质自动跟着变色。
+ *
+ * 特异性说明：skins-v3.css 用 `html[data-skin][data-theme] .kb-card` 这类
+ * (0,3,0) 的选择器给卡片铺实色底。要覆盖它，这里统一用
+ * `:is(html[data-skin][data-theme], html:not([data-skin]))` 作前缀，
+ * 特异性同样是 (0,3,0)，且本文件后加载，所以稳定胜出；没有皮肤属性时也匹配。
+ * ========================================================================== */
+
+:root {
+  /* 内容卡：约 88% 毛玻璃（"内容务实"）。外壳的清透由顶栏 / Dock 自己的引擎负责 */
+  --mat-card-a: 0.88;
+  --mat-blur: var(--blur-md);
+  --mat-sat: 1.6;
+  /* 悬停时高光扫过的时长 */
+  --mat-sheen-t: var(--sp-control-dur);
+
+  /* ---- 动效曲线：默认是贝塞尔近似；浏览器支持 linear() 时换成真弹簧 ----
+     （2026-12-06 硬指标：动效必须极度 macOS 风格） */
+  --sp-window: cubic-bezier(.34, 1.56, .64, 1);
+  --sp-menu: cubic-bezier(.22, 1, .36, 1);
+  --sp-control: cubic-bezier(.3, 1.3, .5, 1);
+  --sp-dock: cubic-bezier(.22, 1, .36, 1);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --sp-window: var(--spring-window);
+    --sp-menu: var(--spring-menu);
+    --sp-control: var(--spring-control);
+    --sp-dock: var(--spring-dock);
+  }
+}
+
+/* ------------------------------------------------ 来源兼容：相对颜色语法 */
+@supports (color: rgb(from red r g b)) {
+
+  /* ---- 2. 内容卡：统一为一套液态光感玻璃材质，颜色取当前皮肤的面板色 ---- */
+  :is(html[data-skin][data-theme], html:not([data-skin])) .panel,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .card,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .today-panel,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .kb-module,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .kb-card,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .cz-panel,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .cz-card,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .ms-levels,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .progress-card,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .level-page .pane-problem,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .admin .card,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .level-card,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .kb-story,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .gesp-card,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .stat-cell {
+    background-color: rgb(from var(--panel) r g b / 0.80);
+    /* 顶部折射亮边 + 鼠标动态高光 + 轻微垂直厚感 */
+    background-image:
+      radial-gradient(60% 65% at var(--lg-mx, 50%) var(--lg-my, 0%), rgb(from var(--sk-a1, var(--accent)) r g b / 0.12), transparent 72%),
+      linear-gradient(174deg, rgba(255, 255, 255, 0.22) 0%, rgb(from var(--panel-2) r g b / 0.30) 38%, transparent 72%);
+    -webkit-backdrop-filter: blur(var(--mat-blur)) saturate(var(--mat-sat));
+    backdrop-filter: blur(var(--mat-blur)) saturate(var(--mat-sat));
+  }
+
+  /* 编辑器面板（.pane-work）故意不套毛玻璃：backdrop-filter 会建立独立合成层，
+     CodeMirror 的滚动行在里面不绘制（实测整块空白、连行号都没有）。
+     写代码的面板也该「务实」——代码要最高对比度，背景不该透出别的东西。 */
+  :is(html[data-skin][data-theme], html:not([data-skin])) .level-page .pane-work {
+    background-color: rgb(from var(--panel) r g b / 0.96);
+    background-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* 弱机（lite / static）与「减少透明度」偏好：保留 88% 的底色，但不再实时
+     模糊背后的内容 —— 那是最耗电的一步，也是弱机上掉帧的主因 */
+  html[data-perf="lite"] .panel, html[data-perf="static"] .panel,
+  html[data-perf="lite"] .card, html[data-perf="static"] .card,
+  html[data-perf="lite"] .kb-card, html[data-perf="static"] .kb-card,
+  html[data-perf="lite"] .level-card, html[data-perf="static"] .level-card,
+  html[data-perf="lite"] .stat-cell, html[data-perf="static"] .stat-cell,
+  html[data-perf="lite"] .pane-problem, html[data-perf="static"] .pane-problem,
+  html[data-perf="lite"] .pane-work, html[data-perf="static"] .pane-work,
+  html[data-perf="lite"] .cz-card, html[data-perf="static"] .cz-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .panel, .card, .kb-card, .level-card, .stat-cell, .pane-problem, .pane-work, .cz-card {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background-color: rgb(from var(--panel) r g b / 0.98);
+    }
+  }
+
+  /* ---- 3. 悬停反馈：高光扫过（不是抬升、不是硬阴影） ---- */
+  :is(html[data-skin][data-theme], html:not([data-skin])) .kb-card:hover,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .card:hover,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .level-card:hover,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .lv-card:hover,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .stat-cell:hover {
+    transform: none;
+    box-shadow: 0 12px 30px -18px rgb(from var(--ink) r g b / 0.30);
+    border-color: var(--sk-a1, var(--cyan));
+  }
+
+  /* 发丝高光：卡片顶部 1px 亮线（由高光扫过层负责动，这里只给静态的一层） */
+  :is(html[data-skin][data-theme], html:not([data-skin])) .kb-card,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .level-card,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .card {
+    box-shadow: inset 0 1px 0 rgb(from var(--ink) r g b / 0.10), 0 1px 0 rgb(from black 0 0 0 / 0.04);
+  }
+  /* 悬停时保留发丝高光，只把外阴影换掉 */
+  :is(html[data-skin][data-theme], html:not([data-skin])) .kb-card:hover,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .level-card:hover,
+  :is(html[data-skin][data-theme], html:not([data-skin])) .card:hover {
+    box-shadow: inset 0 1px 0 rgb(from var(--ink) r g b / 0.16),
+                0 12px 30px -18px rgb(from var(--ink) r g b / 0.30);
+  }
+
+  /* 结果卡与骨架屏也用同一套材质 */
+  .result, .judging-card {
+    background: rgb(from var(--panel) r g b / 0.90);
+    -webkit-backdrop-filter: blur(var(--mat-blur)) saturate(var(--mat-sat));
+    backdrop-filter: blur(var(--mat-blur)) saturate(var(--mat-sat));
+  }
+}
+
+/* ------------------------------------------------ 悬停高光扫过（脚本插入的层） */
+/* 卡片的 ::before / ::after 被多层样式占用，所以高光是一个独立的子元素，
+   由 desktop-motion.js 在指针进入卡片时插入，扫完即移除。 */
+.mat-sheen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: inherit;
+  -webkit-corner-shape: inherit;
+  corner-shape: inherit;
+  pointer-events: none;
+}
+.mat-sheen::before {
+  content: "";
+  position: absolute;
+  top: -60%;
+  bottom: -60%;
+  left: 0;
+  width: 42%;
+  background: linear-gradient(100deg,
+    transparent 0%, rgb(from var(--ink) r g b / 0.05) 38%,
+    rgb(from var(--ink) r g b / 0.24) 50%,
+    rgb(from var(--ink) r g b / 0.05) 62%, transparent 100%);
+  transform: translateX(-170%) skewX(-16deg);
+  animation: mat-sheen var(--mat-sheen-t) var(--sp-control) forwards;
+}
+@keyframes mat-sheen {
+  to { transform: translateX(360%) skewX(-16deg); }
+}
+
+/* ------------------------------------------------ 卡片错落进场（切页时） */
+/* 只在页面刚进入（#view 带 is-page-in）时播一次；超过第 12 张的卡片不再加延迟 */
+#view.is-page-in .kb-card,
+#view.is-page-in .level-card,
+#view.is-page-in .stat-cell {
+  animation: mat-rise var(--sp-menu-dur) var(--sp-menu) both;
+  animation-delay: 60ms;
+}
+#view.is-page-in > * > :nth-child(1), #view.is-page-in .kb-grid > :nth-child(1),
+#view.is-page-in > * > :nth-child(2), #view.is-page-in .kb-grid > :nth-child(2) { animation-delay: 50ms; }
+#view.is-page-in > * > :nth-child(3), #view.is-page-in .kb-grid > :nth-child(3),
+#view.is-page-in > * > :nth-child(4), #view.is-page-in .kb-grid > :nth-child(4) { animation-delay: 78ms; }
+#view.is-page-in > * > :nth-child(5), #view.is-page-in .kb-grid > :nth-child(5),
+#view.is-page-in > * > :nth-child(6), #view.is-page-in .kb-grid > :nth-child(6) { animation-delay: 106ms; }
+#view.is-page-in > * > :nth-child(7), #view.is-page-in .kb-grid > :nth-child(7),
+#view.is-page-in > * > :nth-child(8), #view.is-page-in .kb-grid > :nth-child(8) { animation-delay: 134ms; }
+#view.is-page-in > * > :nth-child(n+9) { animation-delay: 162ms; }
+@keyframes mat-rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ------------------------------------------------ 切页：推拉 + 窗口生长 */
+/* 类由 desktop-motion.js 在 render() 里加：先进「入场前」状态（无过渡），
+   内容就绪后加 is-page-in 播放过渡。 */
+#view { transform-origin: 50% 42%; }
+#view.is-page-exit {           /* 旧页：缩到 97% 淡出 */
+  transform: scale(0.97);
+  opacity: 0;
+  transition: transform 150ms var(--e-inout), opacity 150ms var(--e-inout);
+  pointer-events: none;
+}
+#view.is-page-in-right { transform: translateX(64px) scale(0.985); opacity: 0; }  /* 前进：新页从右推入 */
+#view.is-page-in-left  { transform: translateX(-64px) scale(0.985); opacity: 0; } /* 后退：新页从左推入 */
+#view.is-page-grow     { transform: scale(0.94); opacity: 0; }                    /* 关卡 / 知识点：窗口生长 */
+#view.is-page-in {
+  transform: none;
+  opacity: 1;
+  transition: transform var(--sp-window-dur) var(--sp-window), opacity var(--sp-menu-dur) var(--sp-menu);
+}
+
+/* ------------------------------------------------ 玻璃骨架屏（切页加载中） */
+.mat-skeleton {
+  position: absolute;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  corner-shape: var(--sq-card, superellipse(var(--curve-k, 1.77)));
+  border: 1px solid rgb(from var(--panel-2) r g b / 0.70);
+  background: rgb(from var(--panel) r g b / 0.55);
+  -webkit-backdrop-filter: blur(var(--blur-md)) saturate(1.3);
+  backdrop-filter: blur(var(--blur-md)) saturate(1.3);
+  opacity: 0;
+  transition: opacity var(--sp-menu-dur) var(--sp-menu);
+}
+.mat-skeleton.is-on { opacity: 1; }
+.mat-skeleton.is-out { opacity: 0; }
+.mat-skeleton > i {
+  display: block;
+  height: 16px;
+  margin: 22px 26px 0;
+  border-radius: var(--r-sm);
+  corner-shape: var(--sq-ctl, superellipse(var(--curve-k, 1.77)));
+  background: rgb(from var(--ink) r g b / 0.09);
+  animation: mat-sk-pulse 1.1s ease-in-out infinite alternate;
+}
+.mat-skeleton > i:nth-child(1) { width: 38%; height: 26px; }
+.mat-skeleton > i:nth-child(2) { width: 72%; margin-top: 16px; }
+.mat-skeleton > i:nth-child(3) { width: 55%; }
+.mat-skeleton > i:nth-child(4) { width: 64%; }
+.mat-skeleton > i:nth-child(5) { width: 30%; }
+@keyframes mat-sk-pulse {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+/* ------------------------------------------------ 过关庆祝：光泽扫过 + 玻璃碎片 */
+.result.is-celebrating {
+  position: relative;
+  overflow: hidden;
+  animation: mat-pop var(--sp-window-dur) var(--sp-window);
+}
+.result.is-celebrating::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  bottom: -60%;
+  left: 0;
+  width: 34%;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(100deg,
+    transparent 0%, rgb(from var(--sk-a1, var(--cyan)) r g b / 0.10) 40%,
+    rgb(255 255 255 / 0.55) 50%,
+    rgb(from var(--sk-a1, var(--cyan)) r g b / 0.10) 60%, transparent 100%);
+  transform: translateX(-170%) skewX(-16deg);
+  animation: mat-sheen var(--sp-control-dur) var(--sp-control) 60ms forwards;
+}
+.result.is-celebrating .verdict-num b { animation: mat-num var(--t-4) var(--e-spring); }
+@keyframes mat-pop {
+  from { transform: scale(0.96); }
+  to { transform: none; }
+}
+@keyframes mat-num {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.mat-shard {
+  position: absolute;
+  z-index: 31;
+  width: 9px;
+  height: 13px;
+  pointer-events: none;
+  border-radius: var(--r-xs);
+  background: linear-gradient(150deg, rgb(255 255 255 / 0.92), rgb(from var(--sk-a1, var(--cyan)) r g b / 0.75));
+  border: 1px solid rgb(255 255 255 / 0.85);
+  box-shadow: 0 0 6px rgb(from var(--sk-a1, var(--cyan)) r g b / 0.45);
+  will-change: transform, opacity;
+}
+
+/* ------------------------------------------------ 主题切换：圆形扩散 */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 2; }
+
+/* ------------------------------------------------ 环境光与氛围层（背景适度有光，玻璃有物可折） */
+.light-spots {
+  opacity: 0.72;
+  background:
+    radial-gradient(380px 270px at 14% 16%, rgb(from var(--sk-a1, var(--accent)) r g b / 0.24), transparent 72%),
+    radial-gradient(420px 300px at 84% 14%, rgb(from var(--sk-a2, var(--magenta)) r g b / 0.20), transparent 72%),
+    radial-gradient(460px 340px at 66% 84%, rgb(from var(--sk-a3, var(--amber)) r g b / 0.18), transparent 74%),
+    radial-gradient(280px 220px at 26% 86%, rgb(from var(--sk-a1, var(--cyan)) r g b / 0.16), transparent 72%);
+}
+html[data-theme="dark"] .light-spots { opacity: 0.88; }
+html[data-theme="dark"] .cyber-vignette { opacity: 0.52; }
+html[data-theme="light"] body::before { opacity: 0.56; }
+
+/* ------------------------------------------------ 极光色幕（aurora.js 画） */
+#aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -10;               /* 最底：在 body 底色之上、所有背景伪元素之下 */
+  pointer-events: none;
+}
+#aurora canvas { display: block; width: 100%; height: 100%; }
+
+/* 弱机 / 无 WebGL2：退成 CSS 渐变漂移（aurora.js 会加 is-css 类） */
+#aurora.is-css {
+  background:
+    radial-gradient(62% 58% at 16% 18%, rgb(from var(--sk-a1, var(--cyan)) r g b / 0.34), transparent 72%),
+    radial-gradient(58% 52% at 84% 16%, rgb(from var(--sk-a2, var(--magenta)) r g b / 0.28), transparent 72%),
+    radial-gradient(70% 62% at 62% 86%, rgb(from var(--sk-a3, var(--amber)) r g b / 0.24), transparent 74%),
+    var(--bg);
+  background-size: 170% 170%, 170% 170%, 170% 170%, 100% 100%;
+  animation: aurora-drift 26s var(--e-inout) infinite alternate;
+}
+@keyframes aurora-drift {
+  from { background-position: 0% 0%, 100% 0%, 50% 100%, 0 0; }
+  to { background-position: 100% 60%, 0% 80%, 20% 30%, 0 0; }
+}
+
+/* ------------------------------------------------ 无障碍：尊重系统的减弱偏好 */
+@media (prefers-reduced-motion: reduce) {
+  #view, #view.is-page-in, #view.is-page-exit {
+    transform: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+  .mat-sheen::before, .result.is-celebrating, .result.is-celebrating::after,
+  .result.is-celebrating .verdict-num b,
+  #view.is-page-in .kb-card, #view.is-page-in .level-card, #view.is-page-in .stat-cell,
+  #aurora.is-css, .mat-skeleton > i {
+    animation: none !important;
+  }
+  .mat-sheen { display: none; }
+}
+
+/* ------------------------------------------------ 页脚免责声明（合规要求） */
+.site-foot {
+  position: relative;
+  z-index: 1;
+  margin: var(--desk-space-6, 24px) auto var(--desk-space-10, 64px);
+  padding: 0 var(--desk-space-4, 16px);
+  max-width: 960px;
+  text-align: center;
+  font-size: var(--desk-font-footnote, 14px);
+  line-height: 1.6;
+  color: var(--desk-text-tertiary, var(--ink-3));
+  /* 给底部 Dock 让出位置 */
+  padding-bottom: calc(var(--desk-space-8, 40px) + 64px);
+}
+@media (max-width: 720px) {
+  .site-foot { padding-bottom: calc(var(--desk-space-8, 40px) + 40px); }
+}

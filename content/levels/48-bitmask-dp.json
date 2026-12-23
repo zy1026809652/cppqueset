@@ -1,0 +1,153 @@
+{
+  "slug": "bitmask-dp",
+  "orderIndex": 110,
+  "unlockAfterSlug": "tree-dp",
+  "title": "状压 DP：互不侵犯",
+  "section": "拓展",
+  "topic": "状压 DP",
+  "difficulty": 5,
+  "grade": 8,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n在一个 `n × n` 的棋盘上摆放恰好 `k` 个国王。国王可以攻击与自己相邻的 **8 个方向**（上下、左右、四个斜角）。要求任意两个国王之间互不攻击。\n\n请你计算一共有多少种合法的摆放方案。\n\n## 输入格式\n\n一行两个整数 n 和 k。\n\n## 输出格式\n\n一行一个整数：合法摆放方案数。\n\n## 数据范围\n\n1 ≤ n ≤ 9，0 ≤ k ≤ n²。\n方案数可能超过 `int`，请使用 `long long`。\n\n## 样例说明\n\n样例 1（三乘三放两个）：输入 `3 2`，按题意计算得到输出 `16`。\n\n样例 2（经典四乘四放五个）：输入 `4 5`，按题意计算得到输出 `0`。\n\n样例 3（不放国王唯一解）：输入 `5 0`，按题意计算得到输出 `1`。\n",
+  "inputFormatMd": "一行两个整数 n 和 k。",
+  "outputFormatMd": "一行一个整数：合法摆放方案数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long dp[85][512], ndp[85][512];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k;\n    if (!(cin >> n >> k)) return 0;\n    int M = 1 << n;\n    vector<int> bits(M, 0), masks, cnt;\n    for (int s = 1; s < M; ++s) bits[s] = bits[s >> 1] + (s & 1);\n    for (int s = 0; s < M; ++s) {\n        if (s & (s << 1)) continue;\n        masks.push_back(s);\n        cnt.push_back(bits[s]);\n    }\n    int sz = (int)masks.size();\n    for (int a = 0; a < sz; ++a)\n        if (cnt[a] <= k) dp[cnt[a]][a] = 1;\n    for (int row = 2; row <= n; ++row) {\n        for (int j = 0; j <= k; ++j)\n            for (int a = 0; a < sz; ++a) ndp[j][a] = 0;\n        for (int a = 0; a < sz; ++a) {\n            int s = masks[a];\n            for (int b = 0; b < sz; ++b) {\n                int t = masks[b];\n                if ((s & t) || ((s << 1) & t) || (s & (t << 1))) continue;\n                for (int j = 0; j + cnt[a] <= k; ++j)\n                    ndp[j + cnt[a]][a] += dp[j][b];\n            }\n        }\n        for (int j = 0; j <= k; ++j)\n            for (int a = 0; a < sz; ++a) dp[j][a] = ndp[j][a];\n    }\n    long long ans = 0;\n    for (int a = 0; a < sz; ++a) ans += dp[k][a];\n    cout << ans << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "按行逐层状压：用二进制整数 `s` 表示某一行的摆放情况，先预处理出所有行内无相邻 1 的合法状态（`!(s & (s << 1))`）及对应的国王个数。"
+    },
+    {
+      "level": 2,
+      "contentMd": "相邻两行状态 `s` 和 `t` 互不侵犯的充要条件是：`(s & t) == 0 && ((s << 1) & t) == 0 && (s & (t << 1)) == 0`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "用滚动数组 `dp[已放个数][行状态编号]` 转移，最后累加所有终态中恰好放了 `k` 个国王的方案数。"
+    }
+  ],
+  "resources": [
+    {
+      "seq": 1,
+      "kind": "luogu",
+      "title": "P1896 [SCOI2005] 互不侵犯",
+      "url": "https://www.luogu.com.cn/problem/P1896",
+      "note": "和这一关完全同题，n ≤ 9，答案同样要用 long long"
+    },
+    {
+      "seq": 2,
+      "kind": "luogu",
+      "title": "P1879 [USACO06NOV] Corn Fields G",
+      "url": "https://www.luogu.com.cn/problem/P1879",
+      "note": "状压 DP 入门题：只有上下左右不能相邻，比这一关少两个斜角"
+    },
+    {
+      "seq": 3,
+      "kind": "oiwiki",
+      "title": "OI Wiki：状态压缩 DP",
+      "url": "https://oi-wiki.org/dp/state/",
+      "note": "为什么 n ≤ 20 左右才敢状压，以及常见的状态设计与优化"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：三乘三放两个",
+      "visibility": "sample",
+      "stdin": "3 2\n",
+      "expectedStdout": "16\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：经典四乘四放五个",
+      "visibility": "sample",
+      "stdin": "4 5\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：不放国王唯一解",
+      "visibility": "sample",
+      "stdin": "5 0\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：一乘一放一个",
+      "visibility": "hidden",
+      "stdin": "1 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：二乘二放两个无解",
+      "visibility": "hidden",
+      "stdin": "2 2\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：三乘三满放四个",
+      "visibility": "hidden",
+      "stdin": "3 4\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：四乘四放超过上限",
+      "visibility": "hidden",
+      "stdin": "4 10\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：五乘五放六个",
+      "visibility": "hidden",
+      "stdin": "5 6\n",
+      "expectedStdout": "978\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：六乘六放九个",
+      "visibility": "hidden",
+      "stdin": "6 9\n",
+      "expectedStdout": "3600\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：七乘七放十二个",
+      "visibility": "hidden",
+      "stdin": "7 12\n",
+      "expectedStdout": "129657\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：八乘八放十四个",
+      "visibility": "hidden",
+      "stdin": "8 14\n",
+      "expectedStdout": "25952226\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：九乘九放十五个",
+      "visibility": "hidden",
+      "stdin": "9 15\n",
+      "expectedStdout": "31122500764\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

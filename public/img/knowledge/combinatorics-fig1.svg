@@ -1,0 +1,140 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="cb-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.029" numOctaves="3" seed="53" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="cb-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#cb-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#cb-r)">
+    <text x="34" y="40" font-family="Segoe UI, STKaiti, 楷体" font-size="13.5" fill="#57503F">从 5 个里挑 2 个：只问最后一个人「选不选你」</text>
+  </g>
+
+  <!-- 五个人 -->
+  <g filter="url(#cb-r)">
+    <circle cx="60" cy="88" r="13" fill="#7FB4C9" stroke="#26221C" stroke-width="2"/>
+    <circle cx="56" cy="86" r="1.7" fill="#26221C"/><circle cx="64" cy="86" r="1.7" fill="#26221C"/>
+    <path d="M56 93 q4 3 8 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+
+    <circle cx="102" cy="88" r="13" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <circle cx="98" cy="86" r="1.7" fill="#26221C"/><circle cx="106" cy="86" r="1.7" fill="#26221C"/>
+    <path d="M98 94 q4 2 8 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+
+    <circle cx="144" cy="88" r="13" fill="#DE8194" stroke="#26221C" stroke-width="2"/>
+    <circle cx="140" cy="86" r="1.7" fill="#26221C"/><circle cx="148" cy="86" r="1.7" fill="#26221C"/>
+    <path d="M140 93 q4 4 8 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+
+    <circle cx="186" cy="88" r="13" fill="#A9C48A" stroke="#26221C" stroke-width="2"/>
+    <circle cx="182" cy="86" r="1.7" fill="#26221C"/><circle cx="190" cy="86" r="1.7" fill="#26221C"/>
+    <path d="M182 94 q4 2 8 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+
+    <circle cx="228" cy="88" r="14" fill="#8676AE" stroke="#D0502A" stroke-width="2.4"/>
+    <circle cx="224" cy="86" r="1.8" fill="#26221C"/><circle cx="232" cy="86" r="1.8" fill="#26221C"/>
+    <path d="M224 94 q4 3 8 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+    <circle cx="228" cy="88" r="24" fill="none" stroke="#D0502A" stroke-width="1.4" stroke-dasharray="5 4"/>
+    <text x="228" y="128" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#D0502A" text-anchor="middle">第 5 个</text>
+  </g>
+
+  <!-- 两条分支 -->
+  <g filter="url(#cb-r)">
+    <path d="M254 84 q16 6 22 16" fill="none" stroke="#D0502A" stroke-width="2" stroke-linecap="round"/>
+    <path d="M272 96 l6 8 l-10 1 z" fill="#D0502A"/>
+    <path d="M254 96 q16 14 22 34" fill="none" stroke="#2E7C9E" stroke-width="2" stroke-linecap="round"/>
+    <path d="M272 124 l4 9 l-10 -1 z" fill="#2E7C9E"/>
+  </g>
+
+  <g filter="url(#cb-r)">
+    <rect x="286" y="88" width="112" height="30" rx="6" fill="#FAE3DE" stroke="#26221C" stroke-width="1.6"/>
+    <text x="298" y="107" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A4030">选他：挑 1 个，4 种</text>
+    <rect x="286" y="132" width="112" height="30" rx="6" fill="#D6E9F0" stroke="#26221C" stroke-width="1.6"/>
+    <text x="298" y="151" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#235E78">不选：挑 2 个，6 种</text>
+  </g>
+
+  <g filter="url(#cb-r)">
+    <text x="286" y="196" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#57503F">前 4 个里分头去挑，互不重叠</text>
+    <text x="286" y="224" font-family="Segoe UI, STKaiti, 楷体" font-size="16" fill="#D0502A">4 + 6 = 10</text>
+    <text x="286" y="248" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A8073">就是 C(5,2)</text>
+  </g>
+
+  <!-- 分界线 -->
+  <g filter="url(#cb-r)">
+    <path d="M412 60 V262" stroke="#26221C" stroke-width="1" stroke-dasharray="5 5" opacity=".25"/>
+  </g>
+
+  <!-- 杨辉三角 -->
+  <g filter="url(#cb-r)">
+    <text x="428" y="60" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#2E7C9E">每一格 = 左肩 + 右肩</text>
+  </g>
+  <g filter="url(#cb-r)" font-family="Segoe UI, monospace" font-size="10.5" fill="#26221C" text-anchor="middle">
+    <rect x="504" y="66" width="26" height="21" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.3"/>
+    <text x="517" y="81">1</text>
+
+    <rect x="489" y="94" width="26" height="21" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.3"/>
+    <text x="502" y="109">1</text>
+    <rect x="519" y="94" width="26" height="21" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.3"/>
+    <text x="532" y="109">1</text>
+
+    <rect x="474" y="122" width="26" height="21" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.3"/>
+    <text x="487" y="137">1</text>
+    <rect x="504" y="122" width="26" height="21" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.3"/>
+    <text x="517" y="137">2</text>
+    <rect x="534" y="122" width="26" height="21" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.3"/>
+    <text x="547" y="137">1</text>
+
+    <rect x="459" y="150" width="26" height="21" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.3"/>
+    <text x="472" y="165">1</text>
+    <rect x="489" y="150" width="26" height="21" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.3"/>
+    <text x="502" y="165">3</text>
+    <rect x="519" y="150" width="26" height="21" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.3"/>
+    <text x="532" y="165">3</text>
+    <rect x="549" y="150" width="26" height="21" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.3"/>
+    <text x="562" y="165">1</text>
+
+    <rect x="444" y="178" width="26" height="21" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.3"/>
+    <text x="457" y="193">1</text>
+    <rect x="474" y="178" width="26" height="21" rx="4" fill="#FDF0C8" stroke="#D0502A" stroke-width="1.8"/>
+    <text x="487" y="193">4</text>
+    <rect x="504" y="178" width="26" height="21" rx="4" fill="#FDF0C8" stroke="#D0502A" stroke-width="1.8"/>
+    <text x="517" y="193">6</text>
+    <rect x="534" y="178" width="26" height="21" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.3"/>
+    <text x="547" y="193">4</text>
+    <rect x="564" y="178" width="26" height="21" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.3"/>
+    <text x="577" y="193">1</text>
+
+    <rect x="429" y="206" width="26" height="21" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.3"/>
+    <rect x="459" y="206" width="26" height="21" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.3"/>
+    <rect x="489" y="206" width="26" height="21" rx="4" fill="#F3C24B" stroke="#D0502A" stroke-width="2"/>
+    <rect x="519" y="206" width="26" height="21" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.3"/>
+    <rect x="549" y="206" width="26" height="21" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.3"/>
+    <rect x="579" y="206" width="26" height="21" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.3"/>
+    <text x="442" y="221">1</text>
+    <text x="472" y="221">5</text>
+    <text x="502" y="221">10</text>
+    <text x="532" y="221">10</text>
+    <text x="562" y="221">5</text>
+    <text x="592" y="221">1</text>
+  </g>
+
+  <!-- 两个肩膀指向 10 -->
+  <g filter="url(#cb-r)">
+    <path d="M487 200 q5 4 8 6" fill="none" stroke="#D0502A" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <path d="M517 200 q-5 4 -8 6" fill="none" stroke="#D0502A" stroke-width="1.4" stroke-dasharray="4 3"/>
+  </g>
+
+  <g filter="url(#cb-r)">
+    <text x="612" y="74" font-family="Segoe UI, STKaiti, 楷体" font-size="10" fill="#8A8073">n=0</text>
+    <text x="612" y="222" font-family="Segoe UI, STKaiti, 楷体" font-size="10" fill="#8A8073">n=5</text>
+  </g>
+
+  <g filter="url(#cb-r)">
+    <text x="34" y="274" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A8073">选与不选是两条互不重叠的路，加起来才是这一格：10 = 4 + 6。</text>
+  </g>
+</svg>

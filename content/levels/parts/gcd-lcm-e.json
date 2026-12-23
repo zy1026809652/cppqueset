@@ -1,0 +1,191 @@
+{
+  "slug": "gcd-lcm-e",
+  "parentSlug": "gcd-lcm",
+  "partNo": 5,
+  "title": "数论：扩展欧几里得求最小非负解",
+  "difficulty": 5,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定正整数 `a, b` 和整数 `c`，求线性不定方程 `a·x + b·y = c` 的整数解。如果不存在任何整数解，输出 `NO`；否则输出满足 **`x ≥ 0` 且 `x` 最小** 的一组整数解 `x y`。\n\n## 输入格式\n\n一行三个整数 `a b c`。\n\n## 输出格式\n\n无解输出 `NO`；有解输出一行两个整数 `x y`，空格隔开。\n\n## 数据范围\n\n1 ≤ a, b ≤ 10^9，|c| ≤ 10^9。\n\n## 样例说明\n\n样例 1（标准正整数有解）：输入 `3 5 1`，按题意计算得到输出 `2 -1`。\n\n样例 2（gcd不整除无解）：输入 `6 9 10`，按题意计算得到输出 `NO`。\n\n样例 3（c为0最小非负0）：输入 `4 6 0`，按题意计算得到输出 `0 0`。\n\n样例 4（c为负数）：输入 `3 5 -2`，按题意计算得到输出 `1 -1`。\n",
+  "inputFormatMd": "一行三个整数 `a b c`。",
+  "outputFormatMd": "无解输出 `NO`；有解输出一行两个整数 `x y`，空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long exgcd(long long a, long long b, long long& x, long long& y) {\n    if (b == 0) {\n        x = 1;\n        y = 0;\n        return a;\n    }\n    long long x1, y1;\n    long long g = exgcd(b, a % b, x1, y1);\n    x = y1;\n    y = x1 - (a / b) * y1;\n    return g;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    long long a, b, c;\n    cin >> a >> b >> c;\n    long long x0, y0;\n    long long g = exgcd(a, b, x0, y0);\n    if (c % g != 0) {\n        cout << \"NO\\n\";\n        return 0;\n    }\n    long long step = b / g;\n    long long m1 = (x0 % step + step) % step;\n    long long m2 = ((c / g) % step + step) % step;\n    long long x = (m1 * m2) % step;\n    long long y = (c - a * x) / b;\n    cout << x << ' ' << y << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "裴蜀定理：方程 `ax + by = c` 有整数解的充要条件是 `g = gcd(a, b)` 能整除 `c`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "先用扩展欧几里得求出 `a*x0 + b*y0 = g` 的一组特解；那么通解中 `x` 的周期（步长）是 `step = b / g`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "将 `x0` 和 `c / g` 先各自对 `step` 取非负余数后再相乘取模，得到最小非负 `x` 且绝对不会溢出，再反算出 `y = (c - a * x) / b`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：标准正整数有解",
+      "visibility": "sample",
+      "stdin": "3 5 1\n",
+      "expectedStdout": "2 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：gcd不整除无解",
+      "visibility": "sample",
+      "stdin": "6 9 10\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：c为0最小非负0",
+      "visibility": "sample",
+      "stdin": "4 6 0\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：c为负数",
+      "visibility": "sample",
+      "stdin": "3 5 -2\n",
+      "expectedStdout": "1 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：有公因子可约",
+      "visibility": "hidden",
+      "stdin": "6 9 12\n",
+      "expectedStdout": "2 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：a整除b有解",
+      "visibility": "hidden",
+      "stdin": "4 8 12\n",
+      "expectedStdout": "1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：a整除b无解",
+      "visibility": "hidden",
+      "stdin": "4 8 10\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：a和b均为1",
+      "visibility": "hidden",
+      "stdin": "1 1 7\n",
+      "expectedStdout": "0 7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：b为1任意有解",
+      "visibility": "hidden",
+      "stdin": "17 1 -5\n",
+      "expectedStdout": "0 -5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：a为1",
+      "visibility": "hidden",
+      "stdin": "1 100 37\n",
+      "expectedStdout": "37 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：大互质数1",
+      "visibility": "hidden",
+      "stdin": "999999937 999999929 1\n",
+      "expectedStdout": "874999938 -874999945\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：大互质数负c",
+      "visibility": "hidden",
+      "stdin": "1000000007 998244353 -123456789\n",
+      "expectedStdout": "458541958 -459348415\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机大方程1",
+      "visibility": "hidden",
+      "stdin": "693257902 974942798 -207179408\n",
+      "expectedStdout": "355921617 -253087129\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机大方程2",
+      "visibility": "hidden",
+      "stdin": "976856057 922484968 -363476204\n",
+      "expectedStdout": "831715548 -880736705\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机大方程3",
+      "visibility": "hidden",
+      "stdin": "745475963 48711008 912050916\n",
+      "expectedStdout": "14996140 -229501738\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机大方程4",
+      "visibility": "hidden",
+      "stdin": "25187016 774499758 -461001871\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：随机大方程5",
+      "visibility": "hidden",
+      "stdin": "883737253 8196683 275426457\n",
+      "expectedStdout": "127438 -13739879\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：随机大方程6",
+      "visibility": "hidden",
+      "stdin": "616105399 390615793 -30332794\n",
+      "expectedStdout": "11876622 -18732604\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：随机大方程7",
+      "visibility": "hidden",
+      "stdin": "751855135 938850498 856078624\n",
+      "expectedStdout": "759174262 -607965877\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：随机大方程8",
+      "visibility": "hidden",
+      "stdin": "93664331 104661829 -852145134\n",
+      "expectedStdout": "62586673 -56010293\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GlassKit 演示</title>
+<link rel="stylesheet" href="/css/glasskit.css">
+<style>
+  :root { --page: #0d121c; --ink: #e8eefc; }
+  html[data-theme="light"] { --page: #eef1f6; --ink: #15171b; }
+  body {
+    margin: 0; padding: 28px;
+    background:
+      radial-gradient(60% 60% at 12% 10%, #2b5cff55, transparent 70%),
+      radial-gradient(50% 50% at 88% 30%, #ff4ea355, transparent 70%),
+      radial-gradient(40% 50% at 50% 90%, #ffc85744, transparent 70%),
+      var(--page);
+    color: var(--ink);
+    font: 15px/1.8 "Segoe UI", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+  }
+  .bg-text {
+    position: fixed; inset: 0; padding: 40px;
+    font: 700 44px/1.5 ui-monospace, Consolas, monospace;
+    color: color-mix(in srgb, var(--ink) 16%, transparent);
+    pointer-events: none; user-select: none; overflow: hidden;
+  }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; max-width: 1040px; margin: 0 auto; }
+  .card { padding: 22px 24px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0 0 10px; }
+  code { font: 13px ui-monospace, Consolas, monospace; padding: 1px 5px; border-radius: 5px;
+         background: color-mix(in srgb, var(--ink) 12%, transparent); }
+  .tag { font: 700 10.5px ui-monospace, monospace; letter-spacing: .12em; opacity: .7; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; font-weight: 700; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="bg-text">const d = new Array(52); for (int i = 1; i &lt;= n; i++) cin &gt;&gt; a[i]; sort(a + 1, a + n + 1);</div>
+
+<div class="grid">
+  <section class="card" data-glass data-gk-variant="panel" data-gk-radius="30" data-gk-order="3.4">
+    <span class="tag">PANEL · blur 14</span>
+    <h3>大面板：公告 / 阅读页</h3>
+    <p>模糊 14px、饱和 1.4、底色 30%，边缘 1px 发丝线只亮上沿。压在文字上也读得清。</p>
+    <p><code>backdrop-filter: blur(14px) saturate(1.4)</code></p>
+  </section>
+
+  <section class="card" data-glass data-gk-variant="clear" data-gk-radius="30" data-gk-order="6">
+    <span class="tag">CLEAR · 六次曲线 · dim 35%</span>
+    <h3>clear 变体 + 六次超椭圆</h3>
+    <p>更透，靠 35% 压暗保证可读。n=6 的半径已按 ×2.69 补偿，角部不再被「掐住」。</p>
+    <p><code>corner-shape: superellipse(6)</code></p>
+  </section>
+
+  <section class="card" data-glass data-gk-variant="hairline" data-gk-radius="22" data-gk-order="4">
+    <span class="tag">HAIRLINE · 内容层</span>
+    <h3>内容层不该是玻璃</h3>
+    <p>Apple 的规则：玻璃只做容器，内容层不许再套一层玻璃。这里只留一圈发丝线。</p>
+  </section>
+
+  <section class="card" data-glass data-gk-radius="22" data-gk-order="3.4">
+    <span class="tag">SMALL · 折射 + 色散</span>
+    <h3>小控件：边缘会掰弯背景</h3>
+    <p>位移图让边缘一圈的背景朝内折射，三个通道位移差 4%，边缘出现一点点色散。</p>
+    <div class="pill" data-glass data-gk-radius="14" data-gk-order="3.4">pill · 按钮</div>
+  </section>
+</div>
+
+<script type="module">
+  import { GlassKit } from '/js/glasskit.js';
+  GlassKit.init();
+  document.documentElement.dataset.gkReady = '1';
+  window.__gk = {
+    cards: document.querySelectorAll('.gk').length,
+    filters: document.querySelectorAll('filter').length,
+    comp: GlassKit.radiusComp(6).toFixed(3),
+  };
+</script>
+</body>
+</html>

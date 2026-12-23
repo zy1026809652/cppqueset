@@ -1,0 +1,175 @@
+{
+  "slug": "math-func-d",
+  "parentSlug": "math-func",
+  "partNo": 4,
+  "title": "数学函数：点到线段的最短距离",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n与上一题不同，本题给的是**线段** `AB`（不是无限长直线）。\n\n给定点 `P(xp, yp)` 和线段端点 `A(x1, y1)`、`B(x2, y2)`（可能重合），请计算点 `P` 到线段 `AB` 上任意一点的最短距离，保留 `4` 位小数。\n\n## 输入格式\n\n第一行两个整数 `xp yp`。\n\n第二行四个整数 `x1 y1 x2 y2`。\n\n## 输出格式\n\n一行一个实数，表示最短距离，保留 `4` 位小数。\n\n## 数据范围\n\n所有坐标绝对值 `<= 10000`。\n\n## 样例说明\n\n样例 1（垂足在线段内）：输入 `5 4 | 0 0 10 0`，按题意计算得到输出 `4.0000`。\n\n样例 2（垂足在 B 外侧）：输入 `13 4 | 0 0 10 0`，按题意计算得到输出 `5.0000`。\n\n样例 3（垂足在 A 外侧）：输入 `-3 4 | 0 0 10 0`，按题意计算得到输出 `5.0000`。\n\n样例 4（端点重合退化）：输入 `3 4 | 0 0 0 0`，按题意计算得到输出 `5.0000`。\n",
+  "inputFormatMd": "第一行两个整数 `xp yp`。\n\n第二行四个整数 `x1 y1 x2 y2`。",
+  "outputFormatMd": "一行一个实数，表示最短距离，保留 `4` 位小数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    double xp, yp, x1, y1, x2, y2;\n    cin >> xp >> yp >> x1 >> y1 >> x2 >> y2;\n    double vx = x2 - x1, vy = y2 - y1;\n    double len2 = vx * vx + vy * vy;\n    double t = 0.0;\n    if (len2 > 0.0) {\n        t = ((xp - x1) * vx + (yp - y1) * vy) / len2;\n        if (t < 0.0) t = 0.0;\n        if (t > 1.0) t = 1.0;\n    }\n    double cx = x1 + t * vx, cy = y1 + t * vy;\n    double dx = xp - cx, dy = yp - cy;\n    cout << fixed << setprecision(4) << sqrt(dx * dx + dy * dy) << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "将点 `P` 投影到直线 `AB` 上，参数 `t = dot(AP, AB) / |AB|^2`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "如果 `t < 0`，最近点是端点 `A`；如果 `t > 1`，最近点是端点 `B`；否则最近点是垂足 `A + t * AB`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "特判 `A` 与 `B` 重合（`|AB|^2 == 0`），此时直接输出 `|PA|`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：垂足在线段内",
+      "visibility": "sample",
+      "stdin": "5 4\n0 0 10 0\n",
+      "expectedStdout": "4.0000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：垂足在 B 外侧",
+      "visibility": "sample",
+      "stdin": "13 4\n0 0 10 0\n",
+      "expectedStdout": "5.0000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：垂足在 A 外侧",
+      "visibility": "sample",
+      "stdin": "-3 4\n0 0 10 0\n",
+      "expectedStdout": "5.0000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：端点重合退化",
+      "visibility": "sample",
+      "stdin": "3 4\n0 0 0 0\n",
+      "expectedStdout": "5.0000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：点在线段上",
+      "visibility": "hidden",
+      "stdin": "4 4\n0 0 10 10\n",
+      "expectedStdout": "0.0000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：点在延长线上",
+      "visibility": "hidden",
+      "stdin": "12 12\n0 0 10 10\n",
+      "expectedStdout": "2.8284\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：恰好落在 A 点",
+      "visibility": "hidden",
+      "stdin": "1 2\n1 2 5 6\n",
+      "expectedStdout": "0.0000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：恰好落在 B 点",
+      "visibility": "hidden",
+      "stdin": "5 6\n1 2 5 6\n",
+      "expectedStdout": "0.0000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：竖直线段外侧",
+      "visibility": "hidden",
+      "stdin": "5 20\n2 0 2 10\n",
+      "expectedStdout": "10.4403\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：直角三角形垂足",
+      "visibility": "hidden",
+      "stdin": "0 0\n3 0 0 4\n",
+      "expectedStdout": "2.4000\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机 1",
+      "visibility": "hidden",
+      "stdin": "2 15\n-30 -22 -30 -5\n",
+      "expectedStdout": "37.7359\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机 2",
+      "visibility": "hidden",
+      "stdin": "25 19\n11 21 -83 -107\n",
+      "expectedStdout": "14.1421\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机 3",
+      "visibility": "hidden",
+      "stdin": "926 928\n837 213 -364 976\n",
+      "expectedStdout": "651.2327\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：极近但超出端点",
+      "visibility": "hidden",
+      "stdin": "10000 10000\n0 0 9999 9999\n",
+      "expectedStdout": "1.4142\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：极限对角距离",
+      "visibility": "hidden",
+      "stdin": "-10000 -10000\n10000 10000 10000 9999\n",
+      "expectedStdout": "28283.5641\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：极限点到退化点",
+      "visibility": "hidden",
+      "stdin": "-10000 10000\n10000 -10000 10000 -10000\n",
+      "expectedStdout": "28284.2712\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：斜线段中垂附近",
+      "visibility": "hidden",
+      "stdin": "0 5000\n-10000 -5000 10000 5000\n",
+      "expectedStdout": "4472.1360\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：极限随机",
+      "visibility": "hidden",
+      "stdin": "-8573 3396\n1089 6910 -3653 2529\n",
+      "expectedStdout": "4995.8071\n",
+      "compareMode": "float"
+    }
+  ]
+}

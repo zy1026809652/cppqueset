@@ -1,0 +1,191 @@
+{
+  "slug": "order-divmod-e",
+  "parentSlug": "order-divmod",
+  "partNo": 5,
+  "title": "整除与取余：十进制转任意进制与校验",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n整除与取余最经典的应用就是进制转换。给定一个非负十进制整数 `n` 和目标进制 `b`（`2 ≤ b ≤ 16`，10~15 分别用大写字母 `A`~`F` 表示）。\n\n请你输出两行：\n- 第一行：`n` 在 `b` 进制下的表示（`n = 0` 时输出 `0`）。\n- 第二行：两个整数，分别是该表示的位数和各位数码（按十进制数值）的总和。\n\n## 输入格式\n\n一行两个整数 `n` 和 `b`，用空格隔开。\n\n## 输出格式\n\n第一行一个字符串，表示 `b` 进制结果。\n第二行两个整数，分别是位数与各位数码值之和。\n\n## 数据范围\n\n`0 ≤ n ≤ 10^{15}`，`2 ≤ b ≤ 16`。\n\n## 样例说明\n\n样例 1：255 的十六进制是 `FF`，2 位，数码和 15+15=30。\n\n样例 2：13 的二进制是 `1101`，4 位，数码和 3。\n\n样例 3：0 在任何进制下都是 `0`，1 位，数码和 0。\n\n样例 4：10^15 转二进制高达 50 位，必须使用字符串/数组逆序保存。\n",
+  "inputFormatMd": "一行两个整数 `n` 和 `b`，用空格隔开。",
+  "outputFormatMd": "第一行一个字符串，表示 `b` 进制结果。\n第二行两个整数，分别是位数与各位数码值之和。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n;\n    int b;\n    cin >> n >> b;\n    if (n == 0) {\n        cout << \"0\\n1 0\\n\";\n        return 0;\n    }\n    const char digits[] = \"0123456789ABCDEF\";\n    string s;\n    long long sum = 0;\n    while (n > 0) {\n        int r = (int)(n % b);\n        sum += r;\n        s.push_back(digits[r]);\n        n /= b;\n    }\n    reverse(s.begin(), s.end());\n    cout << s << '\\n' << s.size() << ' ' << sum << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "不断执行 `r = n % b; n /= b;`，得到的余数是**从低位到高位**的，最后需要反转。"
+    },
+    {
+      "level": 2,
+      "contentMd": "用常量字符表 `\"0123456789ABCDEF\"` 可以避免写冗长的 `if` 判断字母。"
+    },
+    {
+      "level": 3,
+      "contentMd": "不要忘记 `n = 0` 的特殊情况，否则会输出空串。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：255 转十六进制",
+      "visibility": "sample",
+      "stdin": "255 16\n",
+      "expectedStdout": "FF\n2 30\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：13 转二进制",
+      "visibility": "sample",
+      "stdin": "13 2\n",
+      "expectedStdout": "1101\n4 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：零边界",
+      "visibility": "sample",
+      "stdin": "0 16\n",
+      "expectedStdout": "0\n1 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：10^15 转十六进制",
+      "visibility": "sample",
+      "stdin": "1000000000000000 16\n",
+      "expectedStdout": "38D7EA4C68000\n13 85\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：零转二进制",
+      "visibility": "hidden",
+      "stdin": "0 2\n",
+      "expectedStdout": "0\n1 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：1 转八进制",
+      "visibility": "hidden",
+      "stdin": "1 8\n",
+      "expectedStdout": "1\n1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：十进制原样输出",
+      "visibility": "hidden",
+      "stdin": "987654321 10\n",
+      "expectedStdout": "987654321\n9 45\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：2^10-1 转二进制",
+      "visibility": "hidden",
+      "stdin": "1023 2\n",
+      "expectedStdout": "1111111111\n10 10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：恰好是 b 的幂",
+      "visibility": "hidden",
+      "stdin": "4096 16\n",
+      "expectedStdout": "1000\n4 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：三进制常规",
+      "visibility": "hidden",
+      "stdin": "100 3\n",
+      "expectedStdout": "10201\n5 4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：十二进制",
+      "visibility": "hidden",
+      "stdin": "1728 12\n",
+      "expectedStdout": "1000\n4 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：十五进制",
+      "visibility": "hidden",
+      "stdin": "123456789 15\n",
+      "expectedStdout": "AC89BC9\n7 71\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机二进制",
+      "visibility": "hidden",
+      "stdin": "666711 2\n",
+      "expectedStdout": "10100010110001010111\n20 10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机七进制",
+      "visibility": "hidden",
+      "stdin": "2729874 7\n",
+      "expectedStdout": "32126550\n8 24\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机九进制",
+      "visibility": "hidden",
+      "stdin": "28184651 9\n",
+      "expectedStdout": "58027058\n8 35\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机十一进制",
+      "visibility": "hidden",
+      "stdin": "991401666 11\n",
+      "expectedStdout": "469690822\n9 46\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：随机十三进制",
+      "visibility": "hidden",
+      "stdin": "608335005 13\n",
+      "expectedStdout": "99056655\n8 45\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：随机十四进制",
+      "visibility": "hidden",
+      "stdin": "687668789462 14\n",
+      "expectedStdout": "253D770B5D4\n11 70\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：大数转十六进制",
+      "visibility": "hidden",
+      "stdin": "999999999999999 16\n",
+      "expectedStdout": "38D7EA4C67FFF\n13 129\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：10^15 转二进制",
+      "visibility": "hidden",
+      "stdin": "1000000000000000 2\n",
+      "expectedStdout": "11100011010111111010100100110001101000000000000000\n50 20\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

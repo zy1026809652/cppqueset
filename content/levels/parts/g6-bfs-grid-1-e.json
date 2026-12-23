@@ -1,0 +1,191 @@
+{
+  "slug": "g6-bfs-grid-1-e",
+  "parentSlug": "g6-bfs-grid-1",
+  "partNo": 5,
+  "title": "BFS 网格搜索拓展：仓库推箱子最少推次",
+  "difficulty": 5,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n在一个 `R × C` 的仓库网格中：\n- `#`：墙壁；\n- `.`：空地；\n- `S`：工人起点；\n- `B`：箱子起点；\n- `T`：目标位置。\n\n工人每步可向上下左右移动一格（不能撞墙）。若工人移动的目标格恰好是箱子所在格，则工人可以顺着移动方向将箱子推进一步（前提是箱子前方一格在网格内且不是墙）。\n\n请你使用**四维状态 `(工人行, 工人列, 箱子行, 箱子列)` 的 0-1 BFS**，求出将箱子推到目标格 `T` 所需的**最少推动次数**（工人不推箱子空走的代价为 `0`，推动箱子的代价为 `1`）。如果无法完成，输出 `-1`。\n\n## 输入格式\n\n第一行两个整数 `R C`。\n\n接下来 `R` 行，每行一个长度为 `C` 的字符串（含 `#`、`.`、`S`、`B`、`T`）。\n\n## 输出格式\n\n输出一个整数，表示最少推动箱子次数；无法完成输出 `-1`。\n\n## 数据范围\n\n`1 ≤ R, C ≤ 12`，`S`、`B`、`T` 均唯一且互不重合。\n\n## 样例说明\n\n样例 1：工人向右推 2 次即可将箱子推到目标格。\n\n样例 2：箱子位于角落旁且无法被绕到背面，无法推至目标，输出 -1。\n\n样例 3：工人需要绕行到箱子上方，再向下推动 1 次进目标格。\n\n样例 4：空旷地图先绕到右侧再向左推 2 次、向上推 1 次，共 3 次。\n",
+  "inputFormatMd": "第一行两个整数 `R C`。\n\n接下来 `R` 行，每行一个长度为 `C` 的字符串（含 `#`、`.`、`S`、`B`、`T`）。",
+  "outputFormatMd": "输出一个整数，表示最少推动箱子次数；无法完成输出 `-1`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    int R, C;\n    if (!(cin >> R >> C)) return 0;\n    vector<string> g(R);\n    int sr = 0, sc = 0, br = 0, bc = 0, tr = 0, tc = 0;\n    for (int i = 0; i < R; ++i) {\n        cin >> g[i];\n        for (int j = 0; j < C; ++j) {\n            if (g[i][j] == 'S') { sr = i; sc = j; }\n            else if (g[i][j] == 'B') { br = i; bc = j; }\n            else if (g[i][j] == 'T') { tr = i; tc = j; }\n        }\n    }\n    int N = R * C;\n    const int INF = 1e9;\n    vector<int> dist(N * N, INF);\n    auto encode = [&](int p, int b) { return p * N + b; };\n    int sp = sr * C + sc, sb = br * C + bc, tb = tr * C + tc;\n    dist[encode(sp, sb)] = 0;\n    deque<int> dq;\n    dq.push_back(encode(sp, sb));\n    const int dr[4] = {-1, 1, 0, 0};\n    const int dc[4] = {0, 0, -1, 1};\n    int ans = INF;\n    while (!dq.empty()) {\n        int st = dq.front();\n        dq.pop_front();\n        int cd = dist[st];\n        if (cd >= ans) continue;\n        int p = st / N, b = st % N;\n        if (b == tb) {\n            ans = cd;\n            continue;\n        }\n        int pr = p / C, pc = p % C;\n        int curbr = b / C, curbc = b % C;\n        for (int k = 0; k < 4; ++k) {\n            int npr = pr + dr[k], npc = pc + dc[k];\n            if (npr < 0 || npr >= R || npc < 0 || npc >= C || g[npr][npc] == '#') continue;\n            if (npr == curbr && npc == curbc) {\n                int nbr = curbr + dr[k], nbc = curbc + dc[k];\n                if (nbr < 0 || nbr >= R || nbc < 0 || nbc >= C || g[nbr][nbc] == '#') continue;\n                int nst = encode(npr * C + npc, nbr * C + nbc);\n                if (cd + 1 < dist[nst]) {\n                    dist[nst] = cd + 1;\n                    dq.push_back(nst);\n                }\n            } else {\n                int nst = encode(npr * C + npc, b);\n                if (cd < dist[nst]) {\n                    dist[nst] = cd;\n                    dq.push_front(nst);\n                }\n            }\n        }\n    }\n    cout << (ans == INF ? -1 : ans) << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "将 `(pr, pc)` 和 `(br, bc)` 分别压成 `0..R*C-1` 的一维编号，状态总数为 `(R*C)^2`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "用双端队列做 0-1 BFS：空走（不碰箱子）边权为 `0`，松弛后 `push_front`；推箱子边权为 `1`，松弛后 `push_back`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "推箱子时需同时判断箱子前方一格不越界且非 `#`，并且若当前距离已达到 `ans` 可直接剪枝。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：直线推两次进目标",
+      "visibility": "sample",
+      "stdin": "3 5\n#####\n#SB.T\n#####\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：贴墙死角无法推动",
+      "visibility": "sample",
+      "stdin": "3 3\n#S#\n.B.\n#.T\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：绕行到上方再推",
+      "visibility": "sample",
+      "stdin": "4 4\n....\n.SB.\n.#T.\n....\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：空地转向推箱",
+      "visibility": "sample",
+      "stdin": "4 4\nT...\n....\n.B..\n.S..\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：箱子已紧贴目标",
+      "visibility": "hidden",
+      "stdin": "1 3\nSBT\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：必须大圈绕行背面",
+      "visibility": "hidden",
+      "stdin": "5 5\n.....\n.###.\n.#SB.\n.#.T.\n.....\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：经典小仓库关卡",
+      "visibility": "hidden",
+      "stdin": "6 6\n######\n#T...#\n#.##.#\n#..B.#\n#..S.#\n######\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：窄道不可掉头死局",
+      "visibility": "hidden",
+      "stdin": "4 5\n#####\n#T#S#\n#.B.#\n#####\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：单行隔箱反方向无解",
+      "visibility": "hidden",
+      "stdin": "1 5\nT.B.S\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：双格错位推动",
+      "visibility": "hidden",
+      "stdin": "5 5\n#...#\n#.#.#\n#SBT#\n#.#.#\n#...#\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：6x7 绕墙推箱",
+      "visibility": "hidden",
+      "stdin": "6 7\n#######\n#S...T#\n#..#..#\n#.B...#\n#.....#\n#######\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：7x7 空旷仓库",
+      "visibility": "hidden",
+      "stdin": "7 7\n#.....#\n#.S...#\n#..B..#\n#...#.#\n#....T#\n#.....#\n#######\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：7x7 随机障碍 A",
+      "visibility": "hidden",
+      "stdin": "7 7\n#.##...\n#..#..#\n..#....\n..#.S.#\n##TB#..\n.......\n...#...\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：8x8 随机障碍 B",
+      "visibility": "hidden",
+      "stdin": "8 8\n...#....\n...##..#\n...S...#\n.....T..\n.B......\n.......#\n#.......\n#....#..\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：8x8 经典拐角",
+      "visibility": "hidden",
+      "stdin": "8 8\n########\n#S.....#\n#.#.##.#\n#.#.B..#\n#...#..#\n#.#.#T.#\n#......#\n########\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：9x9 稀疏障碍",
+      "visibility": "hidden",
+      "stdin": "9 9\n........#\n.........\n.....#...\n.S..#..T.\n.........\n.....#.B.\n....#....\n.........\n.........\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：10x10 仓库绕行",
+      "visibility": "hidden",
+      "stdin": "10 10\n##########\n#T.......#\n#.######.#\n#.#....#.#\n#.#.##.#.#\n#...B..#.#\n#.####.#.#\n#....S...#\n#........#\n##########\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：10x10 随机仓库",
+      "visibility": "hidden",
+      "stdin": "10 10\n..........\n..........\n#.........\n.S...#.##.\n..###.##B.\n..........\n.#........\n..........\n#...#T....\n.....#....\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：11x11 较大空间",
+      "visibility": "hidden",
+      "stdin": "11 11\n###########\n#S........#\n#.###.###.#\n#...#...#.#\n#.#.B.#.#.#\n#.#...#...#\n#.###.###.#\n#.......T.#\n#.........#\n#.........#\n###########\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：12x12 极限空仓",
+      "visibility": "hidden",
+      "stdin": "12 12\n############\n#S.........#\n#..#....#..#\n#..#.B..#..#\n#..#....#..#\n#..........#\n#...####...#\n#..........#\n#..#....#..#\n#..#...T#..#\n#..........#\n############\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

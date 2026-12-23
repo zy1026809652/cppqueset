@@ -1,0 +1,175 @@
+{
+  "slug": "g1-arith-2-d",
+  "parentSlug": "g1-arith-2",
+  "partNo": 4,
+  "title": "时间与日期计算：日期加一天",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个合法的公历日期 `y` 年 `m` 月 `d` 日，请计算并输出它的**次日**日期。\n\n输出格式要求为 `YYYY-MM-DD`，年份至少 4 位补零，月份和日期均按 2 位补零。\n\n## 输入格式\n\n一行三个整数 `y`、`m`、`d`，用空格隔开。\n\n## 输出格式\n\n一行字符串，格式为 `YYYY-MM-DD`，表示次日日期。\n\n## 数据范围\n\n`1900 ≤ y ≤ 9998`，保证输入是合法公历日期。\n\n## 样例说明\n\n样例 1：2024 年是闰年，2 月 28 日的次日是 2024-02-29。\n\n样例 2：2023 年是平年，2 月 28 日的次日直接进入 3 月，为 2023-03-01。\n\n样例 3：12 月 31 日的次日跨入下一年元旦，输出 2025-01-01。\n\n样例 4：小月 4 月 30 日的次日为 2025-05-01。\n",
+  "inputFormatMd": "一行三个整数 `y`、`m`、`d`，用空格隔开。",
+  "outputFormatMd": "一行字符串，格式为 `YYYY-MM-DD`，表示次日日期。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isLeap(int y) {\n    return (y % 400 == 0) || (y % 4 == 0 && y % 100 != 0);\n}\n\nint main() {\n    int y, m, d;\n    cin >> y >> m >> d;\n    int days[13] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};\n    if (isLeap(y)) days[2] = 29;\n    d++;\n    if (d > days[m]) {\n        d = 1;\n        m++;\n        if (m > 12) {\n            m = 1;\n            y++;\n        }\n    }\n    cout << setw(4) << setfill('0') << y << '-'\n         << setw(2) << setfill('0') << m << '-'\n         << setw(2) << setfill('0') << d << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先根据 `y` 判断是否闰年，从而确定 `days[2]` 是 28 还是 29。"
+    },
+    {
+      "level": 2,
+      "contentMd": "执行 `d++` 后，若超过当月天数，则 `d = 1; m++;`；若 `m > 12`，则 `m = 1; y++;`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "格式化输出时记得使用 `setw(4)` 和 `setw(2)` 配合 `setfill('0')`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：闰年2月28日",
+      "visibility": "sample",
+      "stdin": "2024 2 28\n",
+      "expectedStdout": "2024-02-29\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：平年2月28日",
+      "visibility": "sample",
+      "stdin": "2023 2 28\n",
+      "expectedStdout": "2023-03-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：年末跨年",
+      "visibility": "sample",
+      "stdin": "2024 12 31\n",
+      "expectedStdout": "2025-01-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：小月月末",
+      "visibility": "sample",
+      "stdin": "2025 4 30\n",
+      "expectedStdout": "2025-05-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：普通月中日期",
+      "visibility": "hidden",
+      "stdin": "2025 6 15\n",
+      "expectedStdout": "2025-06-16\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：闰年2月29日",
+      "visibility": "hidden",
+      "stdin": "2024 2 29\n",
+      "expectedStdout": "2024-03-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：世纪平年2月28日",
+      "visibility": "hidden",
+      "stdin": "1900 2 28\n",
+      "expectedStdout": "1900-03-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：世纪闰年2月28日",
+      "visibility": "hidden",
+      "stdin": "2000 2 28\n",
+      "expectedStdout": "2000-02-29\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：世纪闰年2月29日",
+      "visibility": "hidden",
+      "stdin": "2000 2 29\n",
+      "expectedStdout": "2000-03-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：1999跨千禧年",
+      "visibility": "hidden",
+      "stdin": "1999 12 31\n",
+      "expectedStdout": "2000-01-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：一月月末",
+      "visibility": "hidden",
+      "stdin": "2026 1 31\n",
+      "expectedStdout": "2026-02-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：七月月末",
+      "visibility": "hidden",
+      "stdin": "2026 7 31\n",
+      "expectedStdout": "2026-08-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：八月月末",
+      "visibility": "hidden",
+      "stdin": "2026 8 31\n",
+      "expectedStdout": "2026-09-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：九月月末",
+      "visibility": "hidden",
+      "stdin": "2026 9 30\n",
+      "expectedStdout": "2026-10-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：十一月月末",
+      "visibility": "hidden",
+      "stdin": "2026 11 30\n",
+      "expectedStdout": "2026-12-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：2100世纪平年",
+      "visibility": "hidden",
+      "stdin": "2100 2 28\n",
+      "expectedStdout": "2100-03-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：随机普通日期",
+      "visibility": "hidden",
+      "stdin": "2461 11 8\n",
+      "expectedStdout": "2461-11-09\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：上界跨年边界",
+      "visibility": "hidden",
+      "stdin": "9998 12 31\n",
+      "expectedStdout": "9999-01-01\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

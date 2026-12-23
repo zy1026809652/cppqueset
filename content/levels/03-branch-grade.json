@@ -1,0 +1,146 @@
+{
+  "slug": "branch-grade",
+  "orderIndex": 3,
+  "unlockAfterSlug": "order-divmod",
+  "title": "多分支：成绩等级",
+  "section": "基础",
+  "topic": "多分支",
+  "difficulty": 1,
+  "grade": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n期末成绩出来，老师要按等级登记：\n- 90 分及以上：`A`\n- 80 到 89 分：`B`\n- 70 到 79 分：`C`\n- 60 到 69 分：`D`\n- 60 分以下：`E`\n\n请你编写程序，输入一个成绩整数 `s`，输出对应的等级字母。\n\n## 输入格式\n\n一行一个整数 `s`。\n\n## 输出格式\n\n一行一个大写字母（`A`、`B`、`C`、`D`、`E` 之一）。\n\n## 数据范围\n\n`0 ≤ s ≤ 100`。\n\n## 样例说明\n\n样例 1：95 分落在 90~100，等级为 A。\n\n样例 2：60 分是及格线，等级为 D。\n\n样例 3：59 分低于 60，等级为 E。\n",
+  "inputFormatMd": "一行一个整数 `s`。",
+  "outputFormatMd": "一行一个大写字母（`A`、`B`、`C`、`D`、`E` 之一）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int s;\n    cin >> s;\n    if (s >= 90) cout << \"A\\n\";\n    else if (s >= 80) cout << \"B\\n\";\n    else if (s >= 70) cout << \"C\\n\";\n    else if (s >= 60) cout << \"D\\n\";\n    else cout << \"E\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "按从高到低的顺序写 `if / else if / else`，每个分数只会命中第一个满足的分支。"
+    },
+    {
+      "level": 2,
+      "contentMd": "注意 90、80、70、60 这些分界点都要用 `>=`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "不要把多个独立的 `if` 叠在一起，否则高分会被打印出多个等级。"
+    }
+  ],
+  "resources": [
+    {
+      "seq": 1,
+      "kind": "luogu",
+      "title": "P1422 小玉家的电费",
+      "url": "https://www.luogu.com.cn/problem/P1422",
+      "note": "分段计费，就是多分支的典型场景"
+    },
+    {
+      "seq": 2,
+      "kind": "oiwiki",
+      "title": "OI Wiki：分支结构",
+      "url": "https://oi-wiki.org/lang/branch/",
+      "note": "if / else if / else 的执行顺序"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：优秀 A",
+      "visibility": "sample",
+      "stdin": "95\n",
+      "expectedStdout": "A\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：及格线 D",
+      "visibility": "sample",
+      "stdin": "60\n",
+      "expectedStdout": "D\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：差一分不及格",
+      "visibility": "sample",
+      "stdin": "59\n",
+      "expectedStdout": "E\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：满分 100",
+      "visibility": "hidden",
+      "stdin": "100\n",
+      "expectedStdout": "A\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：零分",
+      "visibility": "hidden",
+      "stdin": "0\n",
+      "expectedStdout": "E\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：A 下界 90",
+      "visibility": "hidden",
+      "stdin": "90\n",
+      "expectedStdout": "A\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：B 上界 89",
+      "visibility": "hidden",
+      "stdin": "89\n",
+      "expectedStdout": "B\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：B 下界 80",
+      "visibility": "hidden",
+      "stdin": "80\n",
+      "expectedStdout": "B\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：C 上界 79",
+      "visibility": "hidden",
+      "stdin": "79\n",
+      "expectedStdout": "C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：C 下界 70",
+      "visibility": "hidden",
+      "stdin": "70\n",
+      "expectedStdout": "C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：D 上界 69",
+      "visibility": "hidden",
+      "stdin": "69\n",
+      "expectedStdout": "D\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机中等分",
+      "visibility": "hidden",
+      "stdin": "24\n",
+      "expectedStdout": "E\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

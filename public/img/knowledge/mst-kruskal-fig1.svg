@@ -1,0 +1,93 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="mk-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.036" numOctaves="3" seed="23" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="mk-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".2"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#mk-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#mk-r)">
+    <text x="34" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">四个村子五条候选路：便宜的修上，会围成圈的划掉</text>
+  </g>
+
+  <!-- 候选边：先画被拒的 -->
+  <g filter="url(#mk-r)">
+    <!-- 4-1 会成圈：划掉 -->
+    <path d="M96 198 L108 120" stroke="#D0502A" stroke-width="2.2" stroke-dasharray="7 6" fill="none" opacity=".85"/>
+    <!-- 1-3 也成圈：划掉 -->
+    <path d="M128 113 L262 209" stroke="#8A8073" stroke-width="1.8" stroke-dasharray="5 6" fill="none" opacity=".6"/>
+    <text x="236" y="196" font-family="Consolas,monospace" font-size="11" fill="#8A8073">5</text>
+    <path d="M92 152 l13 13 M105 152 l-13 13" stroke="#D0502A" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M190 156 l12 12 M202 156 l-12 12" stroke="#8A8073" stroke-width="2.2" stroke-linecap="round"/>
+    <!-- 选中的三条 -->
+    <path d="M128 102 L247 109" stroke="#5E9A63" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M266 128 L276 204" stroke="#5E9A63" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M260 221 L106 215" stroke="#5E9A63" stroke-width="3.4" stroke-linecap="round"/>
+  </g>
+
+  <!-- 权重 -->
+  <g filter="url(#mk-r)">
+    <circle cx="186" cy="97" r="11" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6"/>
+    <text x="186" y="101" font-family="Consolas,monospace" font-size="11" fill="#3F6B43" text-anchor="middle">1</text>
+
+    <circle cx="290" cy="168" r="11" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6"/>
+    <text x="290" y="172" font-family="Consolas,monospace" font-size="11" fill="#3F6B43" text-anchor="middle">2</text>
+
+    <circle cx="182" cy="236" r="11" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6"/>
+    <text x="182" y="240" font-family="Consolas,monospace" font-size="11" fill="#3F6B43" text-anchor="middle">3</text>
+  </g>
+
+  <!-- 村子 -->
+  <g filter="url(#mk-r)">
+    <circle cx="110" cy="103" r="17" fill="#7FB4C9" stroke="#26221C" stroke-width="2.2"/>
+    <circle cx="262" cy="111" r="17" fill="#F3C24B" stroke="#26221C" stroke-width="2.2"/>
+    <circle cx="278" cy="222" r="17" fill="#DE8194" stroke="#26221C" stroke-width="2.2"/>
+    <circle cx="86" cy="213" r="17" fill="#A9C48A" stroke="#26221C" stroke-width="2.2"/>
+    <g font-family="Consolas,monospace" font-size="12" fill="#26221C" text-anchor="middle">
+      <text x="110" y="108">1</text><text x="262" y="116">2</text>
+      <text x="278" y="227">3</text><text x="86" y="218">4</text>
+    </g>
+  </g>
+
+  <g filter="url(#mk-r)">
+    <text x="60" y="258" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#D0502A">4 想接回 1，可 4-3-2-1 早就通了</text>
+  </g>
+
+  <!-- 右：造价清单 -->
+  <g filter="url(#mk-r)">
+    <line x1="336" y1="56" x2="336" y2="240" stroke="#26221C" stroke-width="1.4" stroke-dasharray="6 6" opacity=".3"/>
+    <text x="356" y="70" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#57503F">按造价从小到大过一遍</text>
+
+    <rect x="354" y="80" width="288" height="26" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.6"/>
+    <text x="364" y="98" font-family="Consolas,monospace" font-size="11.5" fill="#26221C">1-2  w=1</text>
+    <text x="470" y="98" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#3F6B43">不通，修上 ✓</text>
+
+    <rect x="354" y="110" width="288" height="26" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.6"/>
+    <text x="364" y="128" font-family="Consolas,monospace" font-size="11.5" fill="#26221C">2-3  w=2</text>
+    <text x="470" y="128" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#3F6B43">不通，修上 ✓</text>
+
+    <rect x="354" y="140" width="288" height="26" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.6"/>
+    <text x="364" y="158" font-family="Consolas,monospace" font-size="11.5" fill="#26221C">3-4  w=3</text>
+    <text x="470" y="158" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#3F6B43">不通，修上 ✓</text>
+
+    <rect x="354" y="170" width="288" height="26" rx="4" fill="#FAE3DE" stroke="#26221C" stroke-width="1.6"/>
+    <text x="364" y="188" font-family="Consolas,monospace" font-size="11.5" fill="#26221C">4-1  w=4</text>
+    <text x="470" y="188" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A4030">find 同根，跳过 ✗</text>
+
+    <rect x="354" y="200" width="288" height="26" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4" stroke-dasharray="5 4" opacity=".75"/>
+    <text x="364" y="218" font-family="Consolas,monospace" font-size="11.5" fill="#8A8073">1-3  w=5</text>
+    <text x="470" y="218" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A8073">也成圈，跳过 ✗</text>
+  </g>
+
+  <g filter="url(#mk-r)">
+    <text x="34" y="278" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">修够 3 条就够 4 个村连通了（n-1 条），总造价 1 + 2 + 3 = 6；再修一分钱都是白花。</text>
+  </g>
+</svg>

@@ -1,0 +1,191 @@
+{
+  "slug": "enum-chicken-e",
+  "parentSlug": "enum-chicken",
+  "partNo": 5,
+  "title": "枚举：四元平方和等式统计",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定正整数 `n`，请你枚举并统计满足下面条件的正整数四元组 `(a, b, c, d)` 的个数：\n\n`a² + b² + c² = d²` 且 `1 ≤ a ≤ b ≤ c ≤ d ≤ n`\n\n如果存在至少一组解，在第一行输出方案总数，第二行输出其中 `a + b + c + d` 最大的一组 `a b c d`（若并列，依次优先选 `a` 更大、`b` 更大、`c` 更大）；如果无解，输出一行 `0`。\n\n## 输入格式\n\n一行一个正整数 `n`。\n\n## 输出格式\n\n无解输出 `0`；有解第一行输出方案数，第二行输出最优四元组 `a b c d`。\n\n## 数据范围\n\n`1 ≤ n ≤ 120`。\n\n## 样例说明\n\n样例 1：n=3 时有 1²+2²+2²=3²，共 1 组解 `(1,2,2,3)`。\n\n样例 2：n=2 时无解，输出 0。\n\n样例 3：枚举 `a ≤ b ≤ c` 后可直接用整数平方根判断 `a²+b²+c²` 是否为完全平方数 `d²`。\n\n样例 4：注意利用 `c` 的上界剪枝，保证在 `n=120` 时飞快跑完。\n",
+  "inputFormatMd": "一行一个正整数 `n`。",
+  "outputFormatMd": "无解输出 `0`；有解第一行输出方案数，第二行输出最优四元组 `a b c d`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    int maxS = n * n;\n    long long cnt = 0;\n    int bestSum = -1, ba = 0, bb = 0, bc = 0, bd = 0;\n    for (int a = 1; a <= n; ++a) {\n        int a2 = a * a;\n        if (a2 * 3 > maxS) break;\n        for (int b = a; b <= n; ++b) {\n            int ab2 = a2 + b * b;\n            if (ab2 + b * b > maxS) break;\n            for (int c = b; c <= n; ++c) {\n                int s = ab2 + c * c;\n                if (s > maxS) break;\n                int d = (int)(sqrt((double)s) + 0.5);\n                if (d * d == s && d >= c && d <= n) {\n                    cnt++;\n                    int tot = a + b + c + d;\n                    if (tot > bestSum ||\n                        (tot == bestSum && (a > ba || (a == ba && (b > bb || (b == bb && c > bc)))))) {\n                        bestSum = tot;\n                        ba = a; bb = b; bc = c; bd = d;\n                    }\n                }\n            }\n        }\n    }\n    if (cnt == 0) cout << \"0\\n\";\n    else cout << cnt << '\\n' << ba << ' ' << bb << ' ' << bc << ' ' << bd << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "只需要枚举有序三元组 `1 ≤ a ≤ b ≤ c`，用 `s = a*a + b*b + c*c` 反推 `d = (int)(sqrt(s) + 0.5)` 并验证 `d*d == s && d <= n`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "加剪枝 `if (s > n * n) break;` 和 `if (a2 * 3 > maxS) break;` 能砍掉绝大多数无效分支。"
+    },
+    {
+      "level": 3,
+      "contentMd": "比较最优解时严格按题意优先级：`a+b+c+d`、`a`、`b`、`c`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：最小有解 n = 3",
+      "visibility": "sample",
+      "stdin": "3\n",
+      "expectedStdout": "1\n1 2 2 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：无解 n = 2",
+      "visibility": "sample",
+      "stdin": "2\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：n = 9",
+      "visibility": "sample",
+      "stdin": "9\n",
+      "expectedStdout": "6\n4 4 7 9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：n = 15",
+      "visibility": "sample",
+      "stdin": "15\n",
+      "expectedStdout": "14\n5 10 10 15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：最小边界 n = 1",
+      "visibility": "hidden",
+      "stdin": "1\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：n = 5",
+      "visibility": "hidden",
+      "stdin": "5\n",
+      "expectedStdout": "1\n1 2 2 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：n = 7",
+      "visibility": "hidden",
+      "stdin": "7\n",
+      "expectedStdout": "3\n2 3 6 7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：n = 12",
+      "visibility": "hidden",
+      "stdin": "12\n",
+      "expectedStdout": "9\n4 8 8 12\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：n = 20",
+      "visibility": "hidden",
+      "stdin": "20\n",
+      "expectedStdout": "22\n6 10 15 19\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：n = 30",
+      "visibility": "hidden",
+      "stdin": "30\n",
+      "expectedStdout": "52\n10 20 20 30\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：n = 40",
+      "visibility": "hidden",
+      "stdin": "40\n",
+      "expectedStdout": "91\n19 22 26 39\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：n = 50",
+      "visibility": "hidden",
+      "stdin": "50\n",
+      "expectedStdout": "141\n24 30 32 50\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：n = 60",
+      "visibility": "hidden",
+      "stdin": "60\n",
+      "expectedStdout": "206\n30 30 41 59\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：n = 70",
+      "visibility": "hidden",
+      "stdin": "70\n",
+      "expectedStdout": "285\n35 40 44 69\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：n = 80",
+      "visibility": "hidden",
+      "stdin": "80\n",
+      "expectedStdout": "361\n38 44 52 78\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机 1",
+      "visibility": "hidden",
+      "stdin": "92\n",
+      "expectedStdout": "479\n46 54 57 91\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：随机 2",
+      "visibility": "hidden",
+      "stdin": "106\n",
+      "expectedStdout": "645\n54 56 72 106\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：n = 110",
+      "visibility": "hidden",
+      "stdin": "110\n",
+      "expectedStdout": "688\n60 60 70 110\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：n = 115",
+      "visibility": "hidden",
+      "stdin": "115\n",
+      "expectedStdout": "756\n63 66 70 115\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：最大 n = 120",
+      "visibility": "hidden",
+      "stdin": "120\n",
+      "expectedStdout": "817\n61 66 78 119\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

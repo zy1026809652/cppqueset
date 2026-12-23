@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>液态玻璃原型对照 · glass-lab</title>
+<style>
+/* ============================================================================
+ * 液态玻璃原型 · 单文件对照页
+ * 4 组并排对照 + 1 组纯色底对照；每块玻璃都压在「有文字」的背景上。
+ * 所有效果都是真 backdrop-filter（不是半透明纯色冒充）。
+ * ========================================================================= */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  background:#eeece7;
+  color:#1a1d22;
+  font:15px/1.8 -apple-system,"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;
+  padding:24px 22px 70px;
+}
+.top{max-width:1360px;margin:0 auto 20px}
+.top h1{margin:0 0 6px;font-size:22px;line-height:1.35;letter-spacing:.01em}
+.top p{margin:0;max-width:960px;color:#555b64;font-size:13px;line-height:1.75}
+.top p code{font:12px ui-monospace,Consolas,monospace;background:#e5e2db;padding:1px 5px;border-radius:5px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.badge{
+  font:11px/1.5 ui-monospace,Consolas,monospace;
+  padding:3px 9px;border-radius:999px;background:#e6e3dc;color:#4a4f57;
+  border:1px solid #d8d4cb;
+}
+.badge.ok{background:#dff3e6;border-color:#bfe3cb;color:#1d6b3c}
+.badge.bad{background:#fde4e1;border-color:#f6c3bd;color:#9b2c20}
+.badge b{font-weight:700}
+.badge.btn{cursor:pointer;user-select:none;background:#1f2530;color:#e9eef6;border-color:#1f2530}
+.badge.btn.on{background:#0d6b4f;border-color:#0d6b4f;color:#d6ffe9}
+
+.group{max-width:1360px;margin:0 auto 16px;background:#fffefa;border:1px solid #e2ded5;
+  border-radius:18px;padding:15px 16px 13px;box-shadow:0 1px 0 #fff inset,0 10px 26px -22px rgba(20,24,32,.45)}
+.group h2{margin:0 0 3px;font-size:15px;letter-spacing:.02em}
+.group .lead{margin:0 0 11px;font-size:12.5px;color:#63696f;line-height:1.7}
+.group .lead code{font:11.5px ui-monospace,Consolas,monospace;background:#eeeae2;padding:1px 4px;border-radius:4px}
+
+.row{display:grid;gap:14px}
+.row.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.row.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+.cell{margin:0;min-width:0}
+.stage{
+  position:relative;isolation:isolate;overflow:hidden;
+  aspect-ratio:420/280;border-radius:14px;background:#eae6dd;
+  box-shadow:inset 0 0 0 1px rgba(20,24,32,.08);
+}
+.stage canvas.bg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .txt{
+  position:absolute;inset:0;padding:13px 15px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  pointer-events:none;
+}
+.stage .txt p{margin:0;font-size:15px;line-height:1.8;color:#14181e;text-align:justify;
+  text-shadow:0 0 8px rgba(255,255,255,.45)}
+.stage .txt code{
+  display:block;font:13px/1.6 ui-monospace,"Cascadia Mono",Consolas,monospace;
+  color:#08322f;background:rgba(255,255,255,.66);border-radius:6px;
+  padding:5px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* ---------------- 玻璃本体 ---------------- */
+.glass{
+  position:absolute;left:50%;top:50%;
+  width:var(--gw,66%);height:var(--gh,54%);
+  transform:translate(-50%,-50%);
+  border-radius:var(--rad,36px);
+  corner-shape:superellipse(var(--n,3));
+  border:var(--rim,1px) solid var(--rimc,rgba(255,255,255,.66));
+  background:var(--bg1,linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.05)));
+  -webkit-backdrop-filter:blur(var(--blur,30px)) saturate(var(--sat,185%));
+  backdrop-filter:blur(var(--blur,30px)) saturate(var(--sat,185%));
+  box-shadow:var(--sh,inset 0 1px 0 rgba(255,255,255,.96),inset 0 -1px 0 rgba(18,22,28,.10),0 16px 34px -16px rgba(16,24,40,.38));
+  overflow:hidden;
+  will-change:transform;
+}
+.glass .tag{
+  position:absolute;left:11px;top:8px;font:11px/1.5 ui-monospace,Consolas,monospace;
+  color:rgba(16,26,34,.66);letter-spacing:.02em;text-shadow:0 1px 0 rgba(255,255,255,.8);
+}
+.glass .perf{
+  position:absolute;right:8px;bottom:7px;
+  font:10px/1.5 ui-monospace,Consolas,monospace;font-style:normal;
+  padding:2px 6px;border-radius:6px;
+  background:rgba(10,14,20,.76);color:#9dffc4;
+  min-width:58px;text-align:center;
+}
+.glass .perf.warn{color:#ffd479}
+.glass .perf.bad{color:#ff9b90;background:rgba(64,10,8,.82)}
+
+figcaption{margin-top:7px;font-size:12px;line-height:1.7;color:#575d65}
+figcaption b{color:#1e2228;font-weight:700}
+figcaption .v{display:block;color:#1a6b47;margin-top:1px}
+figcaption .v.warnv{color:#96560f}
+
+/* c) 三层高光 */
+.glass.c3{
+  background:rgba(255,255,255,.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.97),
+    inset 0 2px 9px -3px rgba(255,255,255,.75),
+    inset 0 -1px 0 rgba(18,22,28,.12),
+    inset 0 -22px 26px -24px rgba(255,255,255,.7),
+    0 16px 34px -16px rgba(16,24,40,.38);
+}
+.glass.c3::after{
+  content:"";position:absolute;left:4%;right:4%;bottom:0;height:42%;
+  background:linear-gradient(to top,rgba(255,255,255,.34),rgba(255,255,255,0) 88%);
+  pointer-events:none;
+}
+.glass.c1{
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.12));
+  border-color:rgba(255,255,255,.58);
+  box-shadow:0 16px 34px -16px rgba(16,24,40,.38);
+}
+
+/* d) 自适应 tint */
+.glass.tint{
+  background:
+    linear-gradient(180deg,
+      color-mix(in srgb, var(--tint,#8fb8b4) 44%, transparent) 0%,
+      color-mix(in srgb, var(--tint,#8fb8b4) 18%, transparent) 100%),
+    linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.06));
+}
+.glass.neutral{
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.12));
+}
+
+/* e) 纯色底 */
+.stage.flat{background:#f2ede4}
+.stage.flat canvas.bg{display:none}
+.stage.flat .txt{display:none}
+.stage.flat.flat-tint{background:#cfe4e0}
+
+.foot{max-width:1360px;margin:6px auto 0;font-size:12px;color:#63696f;line-height:1.85}
+.foot code{font:11.5px ui-monospace,Consolas,monospace;background:#e7e3dc;padding:1px 5px;border-radius:5px}
+
+@media (max-width:900px){
+  body{padding:14px 11px 56px}
+  .row.c3,.row.c2{grid-template-columns:1fr}
+  .group{padding:12px 11px 11px;border-radius:14px}
+  .stage{aspect-ratio:4/3}
+  .stage .txt p{font-size:15px;line-height:1.8}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>液态玻璃原型对照 · 4 组并排 + 纯色底</h1>
+  <p>每块玻璃都是真 <code>backdrop-filter</code>，都压在带中文正文与一行代码的背景上：既能判断通透感，也能判断玻璃下面的字还读不读得清。角上数字是该块连续 60 帧的平均帧时间，&gt;18ms 变黄、&gt;25ms 变红。</p>
+  <div class="badges" id="badges"></div>
+</div>
+
+<!-- ================= A. 现状 vs 加厚 ================= -->
+<section class="group">
+  <h2>A · 现状 vs 加厚：模糊半径 / 饱和度 / rim 宽度</h2>
+  <p class="lead">同一张背景、同一圆角（36px）、同一层白色 tint（36%→12%），只改 <code>blur</code> / <code>saturate</code> / <code>border</code> 宽度。现状取项目 <code>glass-dock.css</code> 的 30px · 185% · 1px。</p>
+  <div class="row c3">
+    <figure class="cell">
+      <div class="stage" data-stage="a1">
+        <canvas class="bg"></canvas>
+        <div class="txt">
+          <p>深度优先搜索会沿一条路走到黑，撞到边界再回头看有没有别的分支。玻璃压在这段文字上，既看字形还清不清楚，也看玻璃自己有没有糊成一团灰。</p>
+          <code>dfs(u, p) { for (v of g[u]) if (v !== p) dfs(v, u); }</code>
+        </div>
+        <div class="glass" data-glass="a1" style="--blur:30px;--sat:185%;--rim:1px;--rimc:rgba(255,255,255,.60)">
+          <span class="tag">现状 30 / 185% / 1px</span><i class="perf" data-perf>—</i>
+        </div>
+      </div>
+      <figcaption><b>现状</b> blur 30px · sat 185% · rim 1px<span class="v">薄、透，字能认出来，但边缘偏软塌，缺少玻璃的厚度。</span></figcaption>
+    </figure>
+
+    <figure class="cell">
+      <div class="stage" data-stage="a2">
+        <canvas class="bg"></canvas>
+        <div class="txt">
+          <p>深度优先搜索会沿一条路走到黑，撞到边界再回头看有没有别的分支。玻璃压在这段文字上，既看字形还清不清楚，也看玻璃自己有没有糊成一团灰。</p>
+          <code>dfs(u, p) { for (v of g[u]) if (v !== p) dfs(v, u); }</code>
+        </div>
+        <div class="glass" data-glass="a2" style="--blur:44px;--sat:215%;--rim:2.5px;--rimc:rgba(255,255,255,.78)">
+          <span class="tag">加厚 44 / 215% / 2.5px</span><i class="perf" data-perf>—</i>
+        </div>
+      </div>
+      <figcaption><b>加厚（推荐）</b> blur 44px · sat 215% · rim 2.5px<span class="v">最像 iOS 26：厚、奶白、边缘有实心感，行首与代码仍可辨认。</span></figcaption>
+    </figure>
+
+    <figure class="cell">
+      <div class="stage" data-stage="a3">
+        <canvas class="bg"></canvas>
+        <div class="txt">
+          <p>深度优先搜索会沿一条路走到黑，撞到边界再回头看有没有别的分支。玻璃压在这段文字上，既看字形还清不清楚，也看玻璃自己有没有糊成一团灰。</p>
+          <code>dfs(u, p) { for (v of g[u]) if (v !== p) dfs(v, u); }</code>
+        </div>
+        <div class="glass" data-glass="a3" style="--blur:64px;--sat:250%;--rim:4px;--rimc:rgba(255,255,255,.90)">
+          <span class="tag">极厚 64 / 250% / 4px</span><i class="perf" data-perf>—</i>
+        </div>
+      </div>
+      <figcaption><b>极厚</b> blur 64px · sat 250% · rim 4px<span class="v">玻璃感最强，但 4px rim 已是“塑料包边”，下方文字彻底不可读。</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= B. 超椭圆指数 ================= -->
+<section class="group">
+  <h2>B · 超椭圆指数 2 / 4 / 6（同一半径 44px）</h2>
+  <p class="lead">只改 <code>corner-shape: superellipse(n)</code>，半径、尺寸、玻璃参数完全一致。看四个角的曲率过渡哪一档更“软”。</p>
+  <div class="row c3">
+    <figure class="cell">
+      <div class="stage" data-stage="b1">
+        <canvas class="bg"></canvas>
+        <div class="txt">
+          <p>圆角矩形的转折是突变的：直线走到半径处，忽然换成一个 90° 圆弧，切线不连续，所以看起来硬。</p>
+          <code>corner-shape: superellipse(2);</code>
+        </div>
+        <div class="glass" data-glass="b1" style="--n:2;--rad:44px;--blur:40px;--sat:200%;--rim:2px;--gw:74%;--gh:62%">
+          <span class="tag">n = 2</span><i class="perf" data-perf>—</i>
+        </div>
+      </div>
+      <figcaption><b>n = 2</b>（≈ 普通圆角矩形）<span class="v">转角能看出接缝感，但几何最“标准”。</span></figcaption>
+    </figure>
+
+    <figure class="cell">
+      <div class="stage" data-stage="b2">
+        <canvas class="bg"></canvas>
+        <div class="txt">
+          <p>圆角矩形的转折是突变的：直线走到半径处，忽然换成一个 90° 圆弧，切线不连续，所以看起来硬。</p>
+          <code>corner-shape: superellipse(4);</code>
+        </div>
+        <div class="glass" data-glass="b2" style="--n:4;--rad:44px;--blur:40px;--sat:200%;--rim:2px;--gw:74%;--gh:62%">
+          <span class="tag">n = 4</span><i class="perf" data-perf>—</i>
+        </div>
+      </div>
+      <figcaption><b>n = 4</b><span class="v">曲线被拉长，切点附近已经顺下去，接近项目里 superellipse(3.6) 的手感。</span></figcaption>
+    </figure>
+
+    <figure class="cell">
+      <div class="stage" data-stage="b3">
+        <canvas class="bg"></canvas>
+        <div class="txt">
+          <p>圆角矩形的转折是突变的：直线走到半径处，忽然换成一个 90° 圆弧，切线不连续，所以看起来硬。</p>
+          <code>corner-shape: superellipse(6);</code>
+        </div>
+        <div class="glass" data-glass="b3" style="--n:6;--rad:44px;--blur:40px;--sat:200%;--rim:2px;--gw:74%;--gh:62%">
+          <span class="tag">n = 6</span><i class="perf" data-perf>—</i>
+        </div>
+      </div>
+      <figcaption><b>n = 6</b><span class="v">过渡最软最长，但角部“体积感”变薄，大半径时接近方角。</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= C. 高光叠法 ================= -->
+<section class="group">
+  <h2>C · 高光叠法：单层 linear-gradient vs 三层</h2>
+  <p class="lead">blur / saturate / rim / 外投影完全相同，只改“亮度从哪来”：左边一层渐变，右边顶边高光 + 内阴影 + 底部反光。</p>
+  <div class="row c2">
+    <figure class="cell">
+      <div class="stage" data-stage="c1">
+        <canvas class="bg"></canvas>
+        <div class="txt">
+          <p>单层渐变只有一个方向，玻璃看上去像一块磨砂塑料片：上下亮度连续，边缘没有厚度，也没有底部环境反光。</p>
+          <code>background: linear-gradient(180deg, #fff6, #fff2);</code>
+        </div>
+        <div class="glass c1" data-glass="c1" style="--blur:44px;--sat:210%;--rim:1px">
+          <span class="tag">单层渐变</span><i class="perf" data-perf>—</i>
+        </div>
+      </div>
+      <figcaption><b>单层</b> linear-gradient 一层<span class="v">实现成本最低，但看起来是“半透明色块”，不是玻璃。</span></figcaption>
+    </figure>
+
+    <figure class="cell">
+      <div class="stage" data-stage="c2">
+        <canvas class="bg"></canvas>
+        <div class="txt">
+          <p>单层渐变只有一个方向，玻璃看上去像一块磨砂塑料片：上下亮度连续，边缘没有厚度，也没有底部环境反光。</p>
+          <code>inset 0 1px 0 #fff + inset 0 -1px 0 + 底部反光</code>
+        </div>
+        <div class="glass c3" data-glass="c2" style="--blur:44px;--sat:210%;--rim:1px">
+          <span class="tag">三层高光</span><i class="perf" data-perf>—</i>
+        </div>
+      </div>
+      <figcaption><b>三层</b> 顶边高光 + 内阴影 + 底部反光<span class="v">顶边一道 1px 亮线立刻做出厚度；代价是 6 条 inset 阴影，实测逐帧成本 +0.6ms（见 notes）。</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= D. 背景自适应着色 ================= -->
+<section class="group">
+  <h2>D · 背景自适应着色：取主色 tint vs 固定中性色</h2>
+  <p class="lead">左边用 Canvas 读玻璃下方区域的像素、算主色并提饱和，再混进玻璃底色；右边固定中性白。两块背景为同一张青绿+琥珀调图。</p>
+  <div class="row c2">
+    <figure class="cell">
+      <div class="stage" data-stage="d1" data-bg="vivid">
+        <canvas class="bg"></canvas>
+        <div class="txt">
+          <p>自适应着色不为变色，而是让玻璃与背后的环境属于同一个光源：青绿背景下玻璃偏青，暖背景下偏米黄。</p>
+          <code>getImageData → 平均 rgb → HSL 提饱和 → tint</code>
+        </div>
+        <div class="glass tint" data-glass="d1" data-sample="1" style="--blur:44px;--sat:200%;--rim:2px">
+          <span class="tag">自适应 tint</span><i class="perf" data-perf>—</i>
+        </div>
+      </div>
+      <figcaption><b>自适应 tint</b><span class="v">玻璃与环境“同源”，彩色背景上尤其明显；代价是读一次像素（仅首帧，结果可缓存）。</span></figcaption>
+    </figure>
+
+    <figure class="cell">
+      <div class="stage" data-stage="d2" data-bg="vivid">
+        <canvas class="bg"></canvas>
+        <div class="txt">
+          <p>自适应着色不为变色，而是让玻璃与背后的环境属于同一个光源：青绿背景下玻璃偏青，暖背景下偏米黄。</p>
+          <code>background: linear-gradient(180deg, #fff7, #fff3);</code>
+        </div>
+        <div class="glass neutral" data-glass="d2" style="--blur:44px;--sat:200%;--rim:2px">
+          <span class="tag">中性白</span><i class="perf" data-perf>—</i>
+        </div>
+      </div>
+      <figcaption><b>固定中性色</b><span class="v">万金油、零成本；但在饱和背景上会显“脏”，像蒙了一层灰膜。</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= E. 纯色底对照 ================= -->
+<section class="group">
+  <h2>E · 纯色底对照：为什么必须压在有内容的背景上</h2>
+  <p class="lead">两块玻璃参数完全一样（加厚档：44px / 215% / 2.5px），左边纯色底、右边文字底。</p>
+  <div class="row c2">
+    <figure class="cell">
+      <div class="stage flat" data-stage="e1">
+        <canvas class="bg"></canvas>
+        <div class="txt"><p>纯色底</p><code>flat</code></div>
+        <div class="glass" data-glass="e1" style="--blur:44px;--sat:215%;--rim:2.5px;--rimc:rgba(255,255,255,.78)">
+          <span class="tag">纯色底</span><i class="perf" data-perf>—</i>
+        </div>
+      </div>
+      <figcaption><b>纯色底</b><span class="v">模糊前后像素几乎一样，只剩 tint 和边框——看不出玻璃是否真在采样背景，验收时会骗过自己。</span></figcaption>
+    </figure>
+
+    <figure class="cell">
+      <div class="stage" data-stage="e2">
+        <canvas class="bg"></canvas>
+        <div class="txt">
+          <p>深度优先搜索会沿一条路走到黑，撞到边界再回头看有没有别的分支。玻璃压在这段文字上，既看字形还清不清楚，也看玻璃自己有没有糊成一团灰。</p>
+          <code>dfs(u, p) { for (v of g[u]) if (v !== p) dfs(v, u); }</code>
+        </div>
+        <div class="glass" data-glass="e2" style="--blur:44px;--sat:215%;--rim:2.5px;--rimc:rgba(255,255,255,.78)">
+          <span class="tag">文字底</span><i class="perf" data-perf>—</i>
+        </div>
+      </div>
+      <figcaption><b>文字底</b><span class="v">能同时判断折射、通透、可读性——这才是验收该用的底。</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<div class="foot">
+  <p>测量方式：逐块单独跑 60 帧 rAF，每帧改一次 <code>transform: scale(±0.2%)</code> 强制重新采样背景，取帧间隔平均值；数字里含 blur 重绘成本，不含 GPU 合成总耗时。显示器垂直同步会把好机器“封顶”在 16.7ms——此时数字相同说明都没超预算；点 <b>压力 ×6</b> 会在该块上叠 6 层同样的玻璃再测，把差异放大到掉帧。</p>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var stageEls = Array.prototype.slice.call(document.querySelectorAll('.stage'));
+  var glassEls = Array.prototype.slice.call(document.querySelectorAll('.glass'));
+  var STRESS = false;
+  var results = [];
+
+  /* ---------------- 背景绘制：渐变 + 色晕 + 斜纹 + 网格 + 高频块 ---------------- */
+  function paintBG(ctx, w, h, vivid) {
+    /* 上方 48% 留给正文（低对比、浅），下方 52% 是玻璃身后的“结构区”（高对比），
+       模糊半径的差别靠下面这些形状与条纹显形。 */
+    var base = ctx.createLinearGradient(0, 0, w * 0.6, h);
+    base.addColorStop(0, vivid ? '#eefaf7' : '#fdf8ef');
+    base.addColorStop(0.5, vivid ? '#cfeae8' : '#e6f2ef');
+    base.addColorStop(1, vivid ? '#c3cdbd' : '#d8d0bc');
+    ctx.fillStyle = base;
+    ctx.fillRect(0, 0, w, h);
+
+    function blob(cx, cy, r, rgb, a) {
+      var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, 'rgba(' + rgb + ',' + a + ')');
+      g.addColorStop(0.55, 'rgba(' + rgb + ',' + (a * 0.5) + ')');
+      g.addColorStop(1, 'rgba(' + rgb + ',0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    var s = Math.max(w, h);
+    blob(w * 0.10, h * 0.62, s * 0.62, '8,138,138', vivid ? 0.85 : 0.68);
+    blob(w * 0.94, h * 0.70, s * 0.52, '232,124,22', vivid ? 0.7 : 0.55);
+    blob(w * 0.62, h * 1.08, s * 0.58, '70,44,175', vivid ? 0.58 : 0.42);
+    blob(w * 0.30, h * 1.02, s * 0.46, '14,86,168', 0.44);
+
+    /* ---- 结构区：一张“真界面”卡片 + 色块，模糊半径的差别靠它们显形 ---- */
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, h * 0.30, w, h * 0.70);
+    ctx.clip();
+
+    /* 卡片底 */
+    function roundRect(x, y, ww, hh, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + ww, y, x + ww, y + hh, r);
+      ctx.arcTo(x + ww, y + hh, x, y + hh, r);
+      ctx.arcTo(x, y + hh, x, y, r);
+      ctx.arcTo(x, y, x + ww, y, r);
+      ctx.closePath();
+    }
+    ctx.fillStyle = 'rgba(253,250,243,.94)';
+    roundRect(w * 0.08, h * 0.38, w * 0.84, h * 0.55, 12 * DPR);
+    ctx.fill();
+
+    /* 卡片里的文字条（高频，blur 越大越糊） */
+    ctx.fillStyle = 'rgba(16,24,32,.86)';
+    ctx.fillRect(w * 0.13, h * 0.46, w * 0.30, 6 * DPR);
+    ctx.fillStyle = 'rgba(16,24,32,.55)';
+    for (var r2 = 0; r2 < 3; r2++) {
+      ctx.fillRect(w * 0.13, h * (0.545 + r2 * 0.055), w * (0.42 - r2 * 0.06), 4 * DPR);
+    }
+    /* 红色按钮 + 青色色块 */
+    ctx.fillStyle = 'rgba(220,72,58,.92)';
+    roundRect(w * 0.13, h * 0.72, w * 0.26, h * 0.11, 8 * DPR);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(10,132,132,.85)';
+    roundRect(w * 0.46, h * 0.72, w * 0.20, h * 0.11, 8 * DPR);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(24,34,44,.90)';
+    roundRect(w * 0.72, h * 0.72, w * 0.14, h * 0.11, 8 * DPR);
+    ctx.fill();
+
+    /* 卡片外：两团色块（让玻璃边缘采样到饱和色） */
+    ctx.fillStyle = 'rgba(8,120,120,.55)';
+    ctx.beginPath(); ctx.arc(w * 0.965, h * 0.50, 40 * DPR, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(232,124,22,.55)';
+    ctx.beginPath(); ctx.arc(w * 0.03, h * 0.86, 34 * DPR, 0, Math.PI * 2); ctx.fill();
+
+    /* 24px 网格 */
+    ctx.strokeStyle = 'rgba(16,36,40,.10)';
+    ctx.lineWidth = 1 * DPR;
+    ctx.beginPath();
+    for (var gx = 0.5; gx < w; gx += 24 * DPR) { ctx.moveTo(gx, h * 0.30); ctx.lineTo(gx, h); }
+    for (var gy = h * 0.30; gy < h; gy += 24 * DPR) { ctx.moveTo(0, gy); ctx.lineTo(w, gy); }
+    ctx.stroke();
+    ctx.restore();
+
+    var wash = ctx.createLinearGradient(0, 0, 0, h * 0.34);
+    wash.addColorStop(0, 'rgba(255,253,247,.88)');
+    wash.addColorStop(1, 'rgba(255,253,247,0)');
+    ctx.fillStyle = wash;
+    ctx.fillRect(0, 0, w, h * 0.34);
+  }
+
+  function paintStage(stage) {
+    var c = stage.querySelector('canvas.bg');
+    if (!c) return;
+    var r = stage.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var w = Math.max(2, Math.round(r.width * DPR));
+    var h = Math.max(2, Math.round(r.height * DPR));
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+    paintBG(c.getContext('2d'), w, h, stage.dataset.bg === 'vivid');
+  }
+
+  /* ---------------- 取主色：读像素 → 提饱和 → tint ---------------- */
+  function rgb2hsl(r, g, b) {
+    r /= 255; g /= 255; b /= 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    var l = (mx + mn) / 2, h = 0, s = 0, d = mx - mn;
+    if (d > 1e-6) {
+      s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+      if (mx === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+      else if (mx === g) h = ((b - r) / d + 2) / 6;
+      else h = ((r - g) / d + 4) / 6;
+    }
+    return [h, s, l];
+  }
+  function hsl2rgb(h, s, l) {
+    function f(p, q, t) {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    }
+    var r, g, b;
+    if (s < 1e-6) { r = g = b = l; }
+    else {
+      var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      var p = 2 * l - q;
+      r = f(p, q, h + 1 / 3); g = f(p, q, h); b = f(p, q, h - 1 / 3);
+    }
+    return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+  }
+
+  function sampleTint(stage, glass) {
+    var c = stage.querySelector('canvas.bg');
+    if (!c || !c.width) return null;
+    var sr = stage.getBoundingClientRect();
+    var gr = glass.getBoundingClientRect();
+    var x = Math.max(0, Math.round((gr.left - sr.left) * DPR));
+    var y = Math.max(0, Math.round((gr.top - sr.top) * DPR));
+    var w = Math.min(Math.round(gr.width * DPR), c.width - x);
+    var h = Math.min(Math.round(gr.height * DPR), c.height - y);
+    if (w < 4 || h < 4) return null;
+    var data;
+    try {
+      data = c.getContext('2d', { willReadFrequently: true }).getImageData(x, y, w, h).data;
+    } catch (e) { return null; }
+
+    var R = 0, G = 0, B = 0, n = 0;
+    var stepPx = Math.max(2, Math.floor(w / 26));
+    for (var yy = 0; yy < h; yy += stepPx) {
+      for (var xx = 0; xx < w; xx += stepPx) {
+        var i = (yy * w + xx) * 4;
+        R += data[i]; G += data[i + 1]; B += data[i + 2]; n++;
+      }
+    }
+    if (!n) return null;
+    R /= n; G /= n; B /= n;
+
+    var hsl = rgb2hsl(R, G, B);
+    var s = Math.min(0.6, hsl[1] * 2.2 + 0.10);
+    var l = Math.min(0.74, Math.max(0.46, hsl[2]));
+    return hsl2rgb(hsl[0], s, l);
+  }
+
+  function applyTint(el) {
+    var rgb = sampleTint(el.closest('.stage'), el);
+    if (!rgb) return;
+    el.style.setProperty('--tint', 'rgb(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ')');
+    el.dataset.tint = rgb.join(',');
+  }
+
+  /* ---------------- 60 帧 rAF 计时（可选压力放大） ---------------- */
+  function measureBlock(el, frames) {
+    var extra = [];
+    if (STRESS) {
+      for (var k = 0; k < 5; k++) {
+        var c = el.cloneNode(true);
+        c.removeAttribute('data-glass');
+        c.querySelectorAll('.perf').forEach(function (p) { p.remove(); });
+        c.style.transform = 'translate(-50%,-50%)';
+        c.style.pointerEvents = 'none';
+        el.parentNode.appendChild(c);
+        extra.push(c);
+      }
+    }
+    return new Promise(function (resolve) {
+      var dts = [], i = 0, last = 0;
+      function step(now) {
+        if (last) dts.push(now - last);
+        last = now;
+        var ph = (i / frames) * Math.PI * 2;
+        el.style.transform = 'translate(-50%,-50%) scale(' + (1 + Math.sin(ph) * 0.002) + ')';
+        i++;
+        if (i <= frames) requestAnimationFrame(step);
+        else {
+          el.style.transform = '';
+          resolve(dts);
+        }
+      }
+      requestAnimationFrame(step);
+    }).then(function (dts) {
+      extra.forEach(function (c) { c.remove(); });
+      return dts;
+    });
+  }
+
+  function summarize(dts) {
+    if (!dts.length) return { avg: 0, worst: 0, drops: 0 };
+    var sum = 0, worst = 0, drops = 0;
+    for (var i = 0; i < dts.length; i++) {
+      sum += dts[i];
+      if (dts[i] > worst) worst = dts[i];
+      if (dts[i] > 25) drops++;
+    }
+    return { avg: sum / dts.length, worst: worst, drops: drops };
+  }
+
+  function showPerf(el, st) {
+    var chip = el.querySelector('[data-perf]');
+    if (!chip) return;
+    chip.textContent = st.avg.toFixed(1) + 'ms';
+    chip.title = '平均 ' + st.avg.toFixed(1) + 'ms · 最差 ' + st.worst.toFixed(1) +
+      'ms · 掉帧 ' + st.drops + '/60' + (STRESS ? ' · 压力 ×6' : '');
+    chip.className = 'perf' + (st.avg > 25 ? ' bad' : st.avg > 18 ? ' warn' : '');
+  }
+
+  var runToken = 0;
+  function runAll() {
+    var token = ++runToken;
+    results = [];
+    var chain = Promise.resolve();
+    glassEls.forEach(function (el) {
+      chain = chain.then(function () {
+        if (token !== runToken) return;
+        return measureBlock(el, 60).then(function (dts) {
+          if (token !== runToken) return;
+          var st = summarize(dts);
+          showPerf(el, st);
+          results.push({
+            id: el.dataset.glass,
+            avg: +st.avg.toFixed(2),
+            worst: +st.worst.toFixed(2),
+            drops: st.drops
+          });
+        });
+      });
+    });
+    return chain.then(function () {
+      if (token !== runToken) return;
+      window.__perfResults = { stress: STRESS, items: results };
+      window.__perfDone = true;
+    });
+  }
+
+  /* ---------------- 环境能力探测 ---------------- */
+  function detect() {
+    var box = document.getElementById('badges');
+    var m = navigator.userAgent.match(/Chrome\/(\d+)/);
+    var ver = m ? m[1] : '?';
+    var hasBD = CSS.supports('backdrop-filter', 'blur(4px)') || CSS.supports('-webkit-backdrop-filter', 'blur(4px)');
+    var hasSuper = CSS.supports('corner-shape', 'superellipse(4)');
+    var hasMix = CSS.supports('color', 'color-mix(in srgb, red, blue)');
+    var stressBtn = document.createElement('span');
+    stressBtn.className = 'badge btn';
+    stressBtn.id = 'stressBtn';
+    stressBtn.textContent = '压力 ×6：关';
+    stressBtn.addEventListener('click', function () {
+      STRESS = !STRESS;
+      stressBtn.classList.toggle('on', STRESS);
+      stressBtn.textContent = '压力 ×6：' + (STRESS ? '开' : '关');
+      window.__perfDone = false;
+      runAll();
+    });
+
+    box.innerHTML =
+      '<span class="badge">Chrome <b>' + ver + '</b></span>' +
+      '<span class="badge ' + (hasBD ? 'ok' : 'bad') + '">backdrop-filter ' + (hasBD ? '支持' : '不支持') + '</span>' +
+      '<span class="badge ' + (hasSuper ? 'ok' : 'bad') + '">corner-shape ' + (hasSuper ? '支持' : '不支持') + '</span>' +
+      '<span class="badge ' + (hasMix ? 'ok' : 'bad') + '">color-mix ' + (hasMix ? '支持' : '不支持') + '</span>' +
+      '<span class="badge">DPR <b>' + DPR + '</b></span>';
+    box.appendChild(stressBtn);
+    return { ver: ver, hasSuper: hasSuper, hasMix: hasMix };
+  }
+
+  function boot() {
+    detect();
+    stageEls.forEach(paintStage);
+    document.querySelectorAll('.glass[data-sample]').forEach(applyTint);
+
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        setTimeout(runAll, 150);
+      });
+    });
+  }
+
+  var rz;
+  window.addEventListener('resize', function () {
+    clearTimeout(rz);
+    rz = setTimeout(function () {
+      var token = ++runToken;
+      stageEls.forEach(paintStage);
+      document.querySelectorAll('.glass[data-sample]').forEach(applyTint);
+      window.__perfDone = false;
+      runAll();
+      return token;
+    }, 200);
+  });
+
+  window.__rerun = runAll;
+  window.__setStress = function (on) {
+    var btn = document.getElementById('stressBtn');
+    if (btn && on !== STRESS) btn.click();
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot, { once: true });
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+{
+  "slug": "drill-sortd-stable",
+  "title": "稳定性：同分的人不许换位",
+  "section": "知识配套",
+  "topic": "排序",
+  "difficulty": 2,
+  "statementMd": "n 名同学按交卷顺序给出名字和分数。请按分数从高到低输出；分数相同的，保持输入里的先后。\n\n```\n输入：\n3\nA 90\nB 85\nC 90\n\n输出：\nA 90\nC 90\nB 85\n```\n\n> 知识点：`stable_sort` 保证相等元素不乱序；普通 `sort` 对此不作任何承诺。",
+  "inputFormatMd": "第一行一个整数 n（1 ≤ n ≤ 1000）；接下来 n 行，每行一个名字（只含英文字母，长度 ≤ 10）和一个分数（0–100）。输入顺序就是交卷顺序。",
+  "outputFormatMd": "n 行，每行「名字 分数」，按分数降序、同分保持输入顺序。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 用 stable_sort，比较函数只写分数降序\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "3\nA 90\nB 85\nC 90\n",
+      "expectedStdout": "A 90\nC 90\nB 85\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4\na 70\nb 70\nc 70\nd 70\n",
+      "expectedStdout": "a 70\nb 70\nc 70\nd 70\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1\nsolo 55\n",
+      "expectedStdout": "solo 55\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5\nx 88\ny 92\nz 88\nw 92\nv 75\n",
+      "expectedStdout": "y 92\nw 92\nx 88\nz 88\nv 75\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3\np 0\nq 100\nr 0\n",
+      "expectedStdout": "q 100\np 0\nr 0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6\nm 60\nn 90\no 60\np 90\nq 60\nr 90\n",
+      "expectedStdout": "n 90\np 90\nr 90\nm 60\no 60\nq 60\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2\nfirst 50\nsecond 50\n",
+      "expectedStdout": "first 50\nsecond 50\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "7\naa 100\nbb 95\ncc 95\ndd 100\nee 90\nff 95\ngg 100\n",
+      "expectedStdout": "aa 100\ndd 100\ngg 100\nbb 95\ncc 95\nff 95\nee 90\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4\nt 10\nu 9\nv 11\nw 9\n",
+      "expectedStdout": "v 11\nt 10\nu 9\nw 9\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "8\na 5\nb 4\nc 5\nd 4\ne 5\nf 4\ng 5\nh 4\n",
+      "expectedStdout": "a 5\nc 5\ne 5\ng 5\nb 4\nd 4\nf 4\nh 4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <string>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nstruct Stu {\n    string name;\n    int score;\n};\n\nint main() {\n    int n;\n    cin >> n;\n    vector<Stu> v(n);\n    for (int i = 0; i < n; i++) cin >> v[i].name >> v[i].score;\n    stable_sort(v.begin(), v.end(), [](const Stu &a, const Stu &b) {\n        return a.score > b.score;\n    });\n    for (int i = 0; i < n; i++)\n        cout << v[i].name << ' ' << v[i].score << '\\n';\n    return 0;\n}\n"
+}

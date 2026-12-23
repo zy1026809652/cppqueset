@@ -1,0 +1,191 @@
+{
+  "slug": "g3-matrix-5-e",
+  "parentSlug": "g3-matrix-5",
+  "partNo": 5,
+  "title": "数论与整除拓展：孪生素数与最大间隔",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n若 `p` 和 `p + 2` 都是质数，则称 `(p, p + 2)` 为一对**孪生素数**。\n\n给定闭区间 `[L, R]`，请你计算：\n1. 有多少对孪生素数 `(p, p + 2)` 满足 **两个数都在 `[L, R]` 内**；\n2. 区间 `[L, R]` 内所有相邻质数差值的**最大值**（若区间内质数少于 `2` 个，则最大间隔定义为 `0`）。\n\n## 输入格式\n\n一行两个整数 `L` 和 `R`。\n\n## 输出格式\n\n一行两个整数，分别是孪生素数对个数与最大质数间隔，用空格分隔。\n\n## 数据范围\n\n`1 <= L <= R <= 10^6`。\n\n## 样例说明\n\n样例 1：区间 `[1, 10]` 内质数有 `2, 3, 5, 7`，孪生对为 `(3,5), (5,7)` 共 2 对，最大间隔为 `7-5 = 2`，输出 `2 2`。\n\n样例 2：区间 `[24, 28]` 内没有质数，输出 `0 0`。\n\n样例 3：区间 `[23, 28]` 内只有 1 个质数 `23`，输出 `0 0`。\n\n样例 4：区间 `[3, 5]` 恰好有一对孪生素数，间隔为 `2`，输出 `1 2`。\n",
+  "inputFormatMd": "一行两个整数 `L` 和 `R`。",
+  "outputFormatMd": "一行两个整数，分别是孪生素数对个数与最大质数间隔，用空格分隔。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int L, R;\n    cin >> L >> R;\n    vector<unsigned char> isPrime(R + 1, 1);\n    if (R >= 0) isPrime[0] = 0;\n    if (R >= 1) isPrime[1] = 0;\n    for (int i = 2; (long long)i * i <= R; ++i) {\n        if (isPrime[i]) {\n            for (int j = i * i; j <= R; j += i) {\n                isPrime[j] = 0;\n            }\n        }\n    }\n    int twin = 0, maxGap = 0, prev = -1;\n    for (int x = L; x <= R; ++x) {\n        if (isPrime[x]) {\n            if (prev != -1) {\n                int gap = x - prev;\n                if (gap == 2) ++twin;\n                if (gap > maxGap) maxGap = gap;\n            }\n            prev = x;\n        }\n    }\n    cout << twin << ' ' << maxGap << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "使用埃拉托斯特尼筛法在 `O(R log log R)` 时间内标记出 `0 ~ R` 中的全部质数。"
+    },
+    {
+      "level": 2,
+      "contentMd": "从小到大遍历 `[L, R]` 中的每个质数，只需记录上一个质数 `prev`；当 `x - prev == 2` 时孪生对数加 `1`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "如果区间内质数不足 `2` 个，`maxGap` 保持初始值 `0` 即可。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：一到十基础",
+      "visibility": "sample",
+      "stdin": "1 10\n",
+      "expectedStdout": "2 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：无质数区间",
+      "visibility": "sample",
+      "stdin": "24 28\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：单质数区间",
+      "visibility": "sample",
+      "stdin": "23 28\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：最小孪生区间",
+      "visibility": "sample",
+      "stdin": "3 5\n",
+      "expectedStdout": "1 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单点一",
+      "visibility": "hidden",
+      "stdin": "1 1\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：单点大质数",
+      "visibility": "hidden",
+      "stdin": "999983 999983\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：唯一偶质数区间",
+      "visibility": "hidden",
+      "stdin": "2 3\n",
+      "expectedStdout": "0 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：一百以内统计",
+      "visibility": "hidden",
+      "stdin": "1 100\n",
+      "expectedStdout": "8 8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：著名无孪生小段",
+      "visibility": "hidden",
+      "stdin": "113 127\n",
+      "expectedStdout": "0 14\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：一千以内统计",
+      "visibility": "hidden",
+      "stdin": "1 1000\n",
+      "expectedStdout": "35 20\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：五千到一万",
+      "visibility": "hidden",
+      "stdin": "5000 10000\n",
+      "expectedStdout": "79 36\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：一万到两万",
+      "visibility": "hidden",
+      "stdin": "10000 20000\n",
+      "expectedStdout": "137 52\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机中段区间",
+      "visibility": "hidden",
+      "stdin": "20331 76156\n",
+      "expectedStdout": "624 72\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：含最大间隔 72",
+      "visibility": "hidden",
+      "stdin": "31397 31469\n",
+      "expectedStdout": "0 72\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：十万全统计",
+      "visibility": "hidden",
+      "stdin": "1 100000\n",
+      "expectedStdout": "1224 72\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：二十万到三十万",
+      "visibility": "hidden",
+      "stdin": "200000 300000\n",
+      "expectedStdout": "834 82\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：大间隔 114 附近",
+      "visibility": "hidden",
+      "stdin": "492000 493000\n",
+      "expectedStdout": "7 114\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：五十万统计",
+      "visibility": "hidden",
+      "stdin": "1 500000\n",
+      "expectedStdout": "4565 114\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：高段区间 80w-100w",
+      "visibility": "hidden",
+      "stdin": "800000 1000000\n",
+      "expectedStdout": "1403 100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：满规模一到一百万",
+      "visibility": "hidden",
+      "stdin": "1 1000000\n",
+      "expectedStdout": "8169 114\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" font-family="Segoe UI, STKaiti, 楷体, KaiTi">
+  <defs>
+    <filter id="smf-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="22" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect x="3" y="3" width="674" height="294" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4" filter="url(#smf-r)"/>
+  <text x="34" y="40" font-size="19" font-weight="700" fill="#26221C">两点之间的距离：其实就是勾股定理</text>
+  <text x="34" y="62" font-size="12.5" fill="#8A8073">输入 (1,2) 和 (4,6)，先算水平差和竖直差，再开根号</text>
+
+  <!-- 左：坐标系 -->
+  <g filter="url(#smf-r)">
+    <line x1="70" y1="230" x2="330" y2="230" stroke="#26221C" stroke-width="2"/>
+    <line x1="70" y1="230" x2="70" y2="84" stroke="#26221C" stroke-width="2"/>
+    <path d="M 70 84 L 65 94 M 70 84 L 75 94" stroke="#26221C" stroke-width="2"/>
+    <path d="M 330 230 L 320 225 M 330 230 L 320 235" stroke="#26221C" stroke-width="2"/>
+    <text x="340" y="236" font-size="12" fill="#8A8073">x</text>
+    <text x="60" y="80" font-size="12" fill="#8A8073">y</text>
+
+    <!-- 水平差、竖直差 -->
+    <path d="M 110 190 L 230 190" fill="none" stroke="#2E7C9E" stroke-width="2" stroke-dasharray="6 4"/>
+    <path d="M 230 190 L 230 102" fill="none" stroke="#A9486B" stroke-width="2" stroke-dasharray="6 4"/>
+    <line x1="110" y1="190" x2="230" y2="102" stroke="#D0502A" stroke-width="2.6"/>
+    <circle cx="110" cy="190" r="7" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <circle cx="230" cy="102" r="7" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <text x="86" y="212" font-size="13" fill="#26221C">(1,2)</text>
+    <text x="238" y="96" font-size="13" fill="#26221C">(4,6)</text>
+    <text x="170" y="210" font-size="13" fill="#2E7C9E" text-anchor="middle">水平差 3</text>
+    <text x="252" y="150" font-size="13" fill="#A9486B">竖直差 4</text>
+  </g>
+
+  <!-- 右：算式卡 -->
+  <g filter="url(#smf-r)">
+    <rect x="380" y="84" width="274" height="170" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <text x="517" y="116" font-size="14" font-weight="700" fill="#8A4030" text-anchor="middle">距离 = √(水平² + 竖直²)</text>
+    <g font-size="15" fill="#26221C" text-anchor="middle">
+      <text x="517" y="152">dx = 4 − 1 = 3</text>
+      <text x="517" y="180">dy = 6 − 2 = 4</text>
+      <text x="517" y="210">√(9 + 16) = √25 = <tspan font-weight="700" fill="#D0502A">5</tspan></text>
+    </g>
+    <text x="517" y="240" font-size="12.5" fill="#57503F" text-anchor="middle">输出：5.00（保留两位小数）</text>
+  </g>
+  <text x="380" y="278" font-size="12.5" fill="#8A4030">三点四十五六的勾股定理，用 sqrt 拿现成的</text>
+</svg>

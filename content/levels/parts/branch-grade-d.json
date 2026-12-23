@@ -1,0 +1,175 @@
+{
+  "slug": "branch-grade-d",
+  "parentSlug": "branch-grade",
+  "partNo": 4,
+  "title": "多分支：阶梯电费与峰谷计费",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n供电局按整数用电量 `u`（度）分四档累计计费（单价单位为「分/度」）：\n- 第 1~200 度：每度 `50` 分\n- 第 201~400 度：每度 `60` 分\n- 第 401~800 度：每度 `80` 分\n- 第 801 度及以上：每度 `120` 分\n\n如果居民开通了峰谷优惠（`p = 1`），则超过 200 度的那部分电费按 80% 计收（因为各档超额单价均为 10 的倍数，结果必为整数分）。另外，若折后总电费达到 `50000` 分（500 元），再一次性减免 `2000` 分（20 元）。\n\n请输出最终应缴电费，单位为元，固定保留 2 位小数。\n\n## 输入格式\n\n一行两个整数 `u p`，其中 `p` 为 `0`（普通）或 `1`（峰谷优惠）。\n\n## 输出格式\n\n一行一个保留 2 位小数的金额（元）。\n\n## 数据范围\n\n`0 ≤ u ≤ 10000000`，`p ∈ {0, 1}`。\n\n## 样例说明\n\n样例 1：150×50 = 7500 分 = 75.00 元。\n\n样例 2：300 度普通：200×50 + 100×60 = 16000 分 = 160.00 元。\n\n样例 3：300 度峰谷：10000 + 6000×8/10 = 14800 分 = 148.00 元。\n\n样例 4：800 度普通：10000+12000+32000 = 54000≥50000，减 2000 得 520.00 元。\n",
+  "inputFormatMd": "一行两个整数 `u p`，其中 `p` 为 `0`（普通）或 `1`（峰谷优惠）。",
+  "outputFormatMd": "一行一个保留 2 位小数的金额（元）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long u;\n    int p;\n    cin >> u >> p;\n    long long base = 0, extra = 0;\n    long long t1 = min(u, 200LL);\n    base = t1 * 50;\n    if (u > 200) {\n        long long t2 = min(u, 400LL) - 200;\n        extra += t2 * 60;\n    }\n    if (u > 400) {\n        long long t3 = min(u, 800LL) - 400;\n        extra += t3 * 80;\n    }\n    if (u > 800) {\n        extra += (u - 800) * 120;\n    }\n    if (p == 1) {\n        extra = extra * 8 / 10;\n    }\n    long long total = base + extra;\n    if (total >= 50000) total -= 2000;\n    cout << total / 100 << '.' << setw(2) << setfill('0') << total % 100 << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先把电费拆成「前 200 度（base）」和「超出 200 度（extra）」两部分，全程用整数「分」计算避免浮点精度问题。"
+    },
+    {
+      "level": 2,
+      "contentMd": "每档都要用 `min(u, 上界) - 下界` 截取本档用电量，不能把总度数直接乘最高档单价。"
+    },
+    {
+      "level": 3,
+      "contentMd": "满减条件针对**折后**总电费判断是否 `>= 50000`；输出时小数部分必须两位补零。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：第一档普通",
+      "visibility": "sample",
+      "stdin": "150 0\n",
+      "expectedStdout": "75.00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：第二档普通",
+      "visibility": "sample",
+      "stdin": "300 0\n",
+      "expectedStdout": "160.00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：第二档峰谷",
+      "visibility": "sample",
+      "stdin": "300 1\n",
+      "expectedStdout": "148.00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：第三档触发满减",
+      "visibility": "sample",
+      "stdin": "800 0\n",
+      "expectedStdout": "520.00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：零用电量",
+      "visibility": "hidden",
+      "stdin": "0 0\n",
+      "expectedStdout": "0.00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：零用电量峰谷",
+      "visibility": "hidden",
+      "stdin": "0 1\n",
+      "expectedStdout": "0.00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：恰好 200 度边界",
+      "visibility": "hidden",
+      "stdin": "200 1\n",
+      "expectedStdout": "100.00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：恰好 400 度普通",
+      "visibility": "hidden",
+      "stdin": "400 0\n",
+      "expectedStdout": "220.00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：恰好 400 度峰谷",
+      "visibility": "hidden",
+      "stdin": "400 1\n",
+      "expectedStdout": "196.00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：恰好 800 度峰谷（折后未满 500）",
+      "visibility": "hidden",
+      "stdin": "800 1\n",
+      "expectedStdout": "452.00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：恰好满 50000 分边界",
+      "visibility": "hidden",
+      "stdin": "750 0\n",
+      "expectedStdout": "480.00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：差 1 度未满 50000 分",
+      "visibility": "hidden",
+      "stdin": "749 0\n",
+      "expectedStdout": "499.20\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：第四档普通 801",
+      "visibility": "hidden",
+      "stdin": "801 0\n",
+      "expectedStdout": "521.20\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：第四档峰谷 1000",
+      "visibility": "hidden",
+      "stdin": "1000 1\n",
+      "expectedStdout": "624.00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机中档",
+      "visibility": "hidden",
+      "stdin": "512 0\n",
+      "expectedStdout": "309.60\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机高档",
+      "visibility": "hidden",
+      "stdin": "32995 1\n",
+      "expectedStdout": "31339.20\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：超大用电量普通",
+      "visibility": "hidden",
+      "stdin": "10000000 0\n",
+      "expectedStdout": "11999560.00\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：超大用电量峰谷",
+      "visibility": "hidden",
+      "stdin": "10000000 1\n",
+      "expectedStdout": "9599664.00\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

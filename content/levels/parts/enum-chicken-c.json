@@ -1,0 +1,159 @@
+{
+  "slug": "enum-chicken-c",
+  "parentSlug": "enum-chicken",
+  "partNo": 3,
+  "title": "枚举：三面额换零钱与最值枚数",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n现有三种不同面额的硬币 `a, b, c`（数量不限，且 `a < b < c`），要恰好凑出总金额 `N`（不考虑硬币顺序，只看每种面额各用几枚）。\n\n请你输出三个整数：合法组合总数、使用硬币**总枚数最少**是多少、使用硬币**总枚数最多**是多少。如果无法凑出，输出 `0 -1 -1`。\n\n## 输入格式\n\n一行四个整数 `N a b c`，用空格隔开。\n\n## 输出格式\n\n一行三个整数：`组合数 最少枚数 最多枚数`（无解输出 `0 -1 -1`）。\n\n## 数据范围\n\n`1 ≤ N ≤ 1000`，`1 ≤ a < b < c ≤ 200`。\n\n## 样例说明\n\n样例 1：凑 10 元（1,2,5）共有 10 种方案，最少 2 枚(5+5)，最多 10 枚(10×1)。\n\n样例 2：仅用偶数面额无法凑出奇数 15，输出 `0 -1 -1`。\n\n样例 3：最大面额恰好等于 N 时最少 1 枚。\n\n样例 4：注意余数整除判断 `rem % a == 0`。\n",
+  "inputFormatMd": "一行四个整数 `N a b c`，用空格隔开。",
+  "outputFormatMd": "一行三个整数：`组合数 最少枚数 最多枚数`（无解输出 `0 -1 -1`）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int N, a, b, c;\n    cin >> N >> a >> b >> c;\n    int cnt = 0, mn = 1e9, mx = -1;\n    for (int z = 0; z * c <= N; ++z) {\n        int rem1 = N - z * c;\n        for (int y = 0; y * b <= rem1; ++y) {\n            int rem2 = rem1 - y * b;\n            if (rem2 % a == 0) {\n                int x = rem2 / a;\n                int tot = x + y + z;\n                cnt++;\n                if (tot < mn) mn = tot;\n                if (tot > mx) mx = tot;\n            }\n        }\n    }\n    if (cnt == 0) cout << \"0 -1 -1\\n\";\n    else cout << cnt << ' ' << mn << ' ' << mx << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先枚举大面额 `z`，再枚举中面额 `y`，最后用 `rem2 % a == 0` 直接算出 `x = rem2 / a`，只需两层循环。"
+    },
+    {
+      "level": 2,
+      "contentMd": "因为 `(x, y, z)` 唯一对应每种面额的数量，不会重复计算不同顺序的方案。"
+    },
+    {
+      "level": 3,
+      "contentMd": "每次命中更新总枚数 `x + y + z` 的最小值与最大值。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典 1,2,5 凑 10",
+      "visibility": "sample",
+      "stdin": "10 1 2 5\n",
+      "expectedStdout": "10 2 10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：全偶数面额凑奇数",
+      "visibility": "sample",
+      "stdin": "15 2 4 6\n",
+      "expectedStdout": "0 -1 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：单枚最大面额",
+      "visibility": "sample",
+      "stdin": "100 1 5 100\n",
+      "expectedStdout": "22 1 100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：100 元换 1,2,5",
+      "visibility": "sample",
+      "stdin": "100 1 2 5\n",
+      "expectedStdout": "541 20 100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：最小边界",
+      "visibility": "hidden",
+      "stdin": "1 1 2 3\n",
+      "expectedStdout": "1 1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：金额小于最小面额",
+      "visibility": "hidden",
+      "stdin": "4 5 10 20\n",
+      "expectedStdout": "0 -1 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：仅最小面额凑成",
+      "visibility": "hidden",
+      "stdin": "12 4 15 20\n",
+      "expectedStdout": "1 3 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：最大面额不可达但有解",
+      "visibility": "hidden",
+      "stdin": "11 3 4 10\n",
+      "expectedStdout": "1 3 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：三个互质大面额",
+      "visibility": "hidden",
+      "stdin": "100 7 11 13\n",
+      "expectedStdout": "6 8 12\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：无解大面额",
+      "visibility": "hidden",
+      "stdin": "50 17 23 31\n",
+      "expectedStdout": "0 -1 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机小值",
+      "visibility": "hidden",
+      "stdin": "73 5 7 10\n",
+      "expectedStdout": "7 9 13\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机中值 1",
+      "visibility": "hidden",
+      "stdin": "230 24 29 31\n",
+      "expectedStdout": "2 8 9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机中值 2",
+      "visibility": "hidden",
+      "stdin": "609 7 12 55\n",
+      "expectedStdout": "45 17 87\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：500 元换 1,5,10",
+      "visibility": "hidden",
+      "stdin": "500 1 5 10\n",
+      "expectedStdout": "2601 50 500\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：最大 N 高密度",
+      "visibility": "hidden",
+      "stdin": "1000 1 2 5\n",
+      "expectedStdout": "50401 200 1000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：最大面额边界",
+      "visibility": "hidden",
+      "stdin": "1000 198 199 200\n",
+      "expectedStdout": "1 5 5\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

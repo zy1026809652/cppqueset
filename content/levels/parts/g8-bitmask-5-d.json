@@ -1,0 +1,97 @@
+{
+  "slug": "g8-bitmask-5-d",
+  "title": "数论：快速幂取模",
+  "statementMd": "## 题目描述\n\n给定三个整数 a、b、p，请计算 a 的 b 次方对 p 取模的结果。\n\n直接循环乘 b 次在 b 很大（可达 10^9）时会超时，请使用快速幂：把 b 写成二进制，逐位判断是否需要把当前的 a 乘进答案，同时不断令 a = a × a mod p、b 右移一位。每一步都取模，结果始终小于 p，但相乘的中间量要用 long long 保存。\n\n## 输入格式\n\n一行三个整数 a b p。\n\n## 输出格式\n\n一行一个整数，表示 a^b mod p 的值。\n\n## 数据范围\n\n- 1 ≤ a ≤ 10^9，0 ≤ b ≤ 10^9，1 ≤ p ≤ 10^9；\n- 结果在 0 到 p-1 之间；\n- 当 b=0 时 a^0=1，对 p 取模后为 1（快速幂循环一次也不执行时答案初始为 1）。\n\n## 样例说明\n\n样例 1：2^10=1024，1024 除以 1000 余 24，故输出 24。\n\n样例 2：3^5=243，243=34×7+5，对 7 取模余 5，输出 5。\n\n样例 3：b=0 时任何非零数的 0 次方都是 1，1 对 13 取模仍是 1，输出 1。这正是快速幂初始答案取 1 的原因。\n\n样例 4：2^1=2，而 2 对 2 取模余 0，输出 0。说明取模结果完全可能是 0。\n",
+  "inputFormatMd": "一行三个整数 a b p。",
+  "outputFormatMd": "一行一个整数，表示 a^b mod p 的值。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：2 的 10 次方取模 1000",
+      "visibility": "sample",
+      "stdin": "2 10 1000\n",
+      "expectedStdout": "24\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：3 的 5 次方取模 7",
+      "visibility": "sample",
+      "stdin": "3 5 7\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：指数为 0 的特例",
+      "visibility": "sample",
+      "stdin": "5 0 13\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：底数能被模数整除",
+      "visibility": "sample",
+      "stdin": "2 1 2\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5",
+      "visibility": "hidden",
+      "stdin": "10 9 1000000007\n",
+      "expectedStdout": "1000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6",
+      "visibility": "hidden",
+      "stdin": "2 30 1000000007\n",
+      "expectedStdout": "73741817\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7",
+      "visibility": "hidden",
+      "stdin": "7 100 97\n",
+      "expectedStdout": "73\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8",
+      "visibility": "hidden",
+      "stdin": "123 45 1000\n",
+      "expectedStdout": "43\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9",
+      "visibility": "hidden",
+      "stdin": "999 999 1000000007\n",
+      "expectedStdout": "760074701\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10",
+      "visibility": "hidden",
+      "stdin": "1 1000000000 999999937\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){long long a,b,p;cin>>a>>b>>p;long long r=1%p;a%=p;while(b){if(b&1)r=r*a%p;a=a*a%p;b>>=1;}cout<<r<<endl;return 0;}",
+  "hints": [],
+  "difficulty": 5,
+  "typeId": "number-theory",
+  "scopeLevel": 8,
+  "parentSlug": "g8-bitmask-5",
+  "partNo": 4
+}

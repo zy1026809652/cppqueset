@@ -1,0 +1,146 @@
+{
+  "slug": "fast-pow",
+  "orderIndex": 86,
+  "unlockAfterSlug": "gcd-lcm",
+  "title": "数论：快速幂取模",
+  "section": "拓展",
+  "topic": "数论",
+  "difficulty": 4,
+  "grade": 6,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定非负整数 `a, b` 和正整数模数 `p`，请使用二进制快速幂在 `O(log b)` 时间内计算 `a^b mod p`（约定 `0^0 = 1`）。\n\n## 输入格式\n\n一行三个整数 `a b p`。\n\n## 输出格式\n\n一行一个整数，表示 `a^b mod p`（注意 `p = 1` 时答案为 `0`）。\n\n## 数据范围\n\n0 ≤ a, b ≤ 10^9，1 ≤ p ≤ 10^9 + 7。\n\n## 样例说明\n\n样例 1（标准大指数）：输入 `2 1000000000 1000000007`，按题意计算得到输出 `140625001`。\n\n样例 2（模数为1边界）：输入 `123456 789 1`，按题意计算得到输出 `0`。\n\n样例 3（零次幂为1）：输入 `999 0 1000000007`，按题意计算得到输出 `1`。\n",
+  "inputFormatMd": "一行三个整数 `a b p`。",
+  "outputFormatMd": "一行一个整数，表示 `a^b mod p`（注意 `p = 1` 时答案为 `0`）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    long long a, b, p;\n    cin >> a >> b >> p;\n    long long ans = 1 % p;\n    a %= p;\n    while (b > 0) {\n        if (b & 1) ans = ans * a % p;\n        a = a * a % p;\n        b >>= 1;\n    }\n    cout << ans << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "初始化 `ans = 1 % p` 和 `a %= p`，这样能正确处理 `p = 1` 或 `b = 0` 的边界。"
+    },
+    {
+      "level": 2,
+      "contentMd": "每次检查 `b` 的最低位：若 `b & 1` 为真则 `ans = ans * a % p`；然后 `a = a * a % p`、`b >>= 1`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "因为 `p ≤ 10^9 + 7`，两个小于 `p` 的数相乘最大约 `10^{18}`，在 `long long` 范围内不会溢出。"
+    }
+  ],
+  "resources": [
+    {
+      "seq": 1,
+      "kind": "luogu",
+      "title": "P1226 【模板】快速幂",
+      "url": "https://www.luogu.com.cn/problem/P1226",
+      "note": "快速幂模板题，数据范围到 10⁹，可以直接对照本题写法"
+    },
+    {
+      "seq": 2,
+      "kind": "oiwiki",
+      "title": "OI Wiki：快速幂",
+      "url": "https://oi-wiki.org/math/binary-exponentiation/",
+      "note": "二进制拆分指数、矩阵快速幂与光速幂的延伸"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：标准大指数",
+      "visibility": "sample",
+      "stdin": "2 1000000000 1000000007\n",
+      "expectedStdout": "140625001\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：模数为1边界",
+      "visibility": "sample",
+      "stdin": "123456 789 1\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：零次幂为1",
+      "visibility": "sample",
+      "stdin": "999 0 1000000007\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：零的零次方",
+      "visibility": "hidden",
+      "stdin": "0 0 1000000007\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：零的正次方",
+      "visibility": "hidden",
+      "stdin": "0 100 1000000007\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：底数大于模数",
+      "visibility": "hidden",
+      "stdin": "1000000009 1000000000 1000000007\n",
+      "expectedStdout": "140625001\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：费马小定理验算",
+      "visibility": "hidden",
+      "stdin": "3 1000000006 1000000007\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：偶模数",
+      "visibility": "hidden",
+      "stdin": "7 100000000 100000000\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：底数恰为模数倍",
+      "visibility": "hidden",
+      "stdin": "2000000014 555555 1000000007\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：小指数核对",
+      "visibility": "hidden",
+      "stdin": "3 13 100\n",
+      "expectedStdout": "23\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：大底数大指数",
+      "visibility": "hidden",
+      "stdin": "999999999 999999999 998244353\n",
+      "expectedStdout": "952019839\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：最大模数满限",
+      "visibility": "hidden",
+      "stdin": "1000000000 1000000000 1000000007\n",
+      "expectedStdout": "312556845\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

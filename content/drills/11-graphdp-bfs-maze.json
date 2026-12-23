@@ -1,0 +1,74 @@
+{
+  "slug": "drill-graphdp-bfs-maze",
+  "title": "BFS：0/1 网格里走最短路",
+  "section": "知识配套",
+  "topic": "BFS",
+  "difficulty": 2,
+  "statementMd": "BFS 一圈一圈往外扩，第一次走到终点时记下的步数，就是最短步数。\n\n### 题目\n给一个 n 行 m 列的网格，`0` 表示可以走，`1` 表示障碍。\n从左上角 (1,1) 出发，走到右下角 (n,m)，每一步只能上下左右走一格，不能穿墙。\n输出最少需要走几步；走不到输出 -1。起点和终点都在格子内。\n\n### 示例\n```\n输入：\n3 3\n000\n011\n000\n输出：\n4\n```\n\n**知识点：BFS（广度优先搜索）** —— 用队列一层层扩展，入队时就标记已访问，无权图上第一次到达即最短。",
+  "inputFormatMd": "第一行两个整数 n、m（1 ≤ n, m ≤ 20）。接下来 n 行，每行 m 个字符，只含 0 和 1。",
+  "outputFormatMd": "一个整数：从左上角到右下角的最少步数；不可达输出 -1。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 用 queue 存格子，dist 数组记步数，入队时立刻标记\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "3 3\n000\n011\n000\n",
+      "expectedStdout": "4\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2 2\n01\n10\n",
+      "expectedStdout": "-1\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 1\n0\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 1\n1\n",
+      "expectedStdout": "-1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 3\n000\n000\n000\n",
+      "expectedStdout": "4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4 4\n0000\n1110\n0000\n0111\n",
+      "expectedStdout": "-1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 5\n00000\n01110\n01010\n01010\n00010\n",
+      "expectedStdout": "8\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2 5\n00000\n00000\n",
+      "expectedStdout": "5\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6 6\n000000\n011110\n010010\n010110\n010000\n000110\n",
+      "expectedStdout": "10\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "20 20\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n00000000000000000000\n",
+      "expectedStdout": "38\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    vector<string> g(n);\n    for (int i = 0; i < n; i++) cin >> g[i];\n\n    if (g[0][0] == '1') { cout << -1 << '\\n'; return 0; }   // 起点就是墙\n\n    vector<vector<int>> dist(n, vector<int>(m, -1));\n    queue<pair<int, int>> q;\n    dist[0][0] = 0;\n    q.push(make_pair(0, 0));\n\n    int dx[4] = {1, -1, 0, 0};\n    int dy[4] = {0, 0, 1, -1};\n\n    while (!q.empty()) {\n        pair<int, int> cur = q.front();\n        q.pop();\n        int x = cur.first, y = cur.second;\n        for (int d = 0; d < 4; d++) {\n            int nx = x + dx[d], ny = y + dy[d];\n            if (nx < 0 || ny < 0 || nx >= n || ny >= m) continue;\n            if (g[nx][ny] == '1' || dist[nx][ny] != -1) continue;  // 墙或已访问\n            dist[nx][ny] = dist[x][y] + 1;\n            q.push(make_pair(nx, ny));                             // 入队即标记\n        }\n    }\n\n    cout << dist[n - 1][m - 1] << '\\n';    // 到不了就是 -1\n    return 0;\n}\n"
+}

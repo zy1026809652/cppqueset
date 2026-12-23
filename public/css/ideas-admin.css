@@ -1,0 +1,458 @@
+/* 教师后台 · 课堂现场补充件
+ *
+ * 只放「学生、需求、导入、开班」这几块新加的东西。
+ * 颜色一律走 admin.css 的变量，深浅主题下都不靠硬编码白底吃饭。
+ * 三色条同时给形状 + 中文 + 颜色，不把信息只押在颜色上（创意 #27）。
+ */
+
+/* ---------- 今日卡点：三根条 + 谁没来 ---------- */
+
+.admin-scope .today-panel {
+  display: flex;
+  gap: var(--desk-space-3);
+  margin-bottom: var(--desk-space-4);
+  align-items: stretch;
+}
+
+.admin-scope .today-bars {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--apple-hairline-color, var(--line));
+  border-radius: var(--r-sm);
+  padding: var(--desk-space-3) var(--desk-space-4);
+  box-shadow: var(--apple-shadow-soft, 0 2px 10px -4px rgba(8, 14, 26, 0.14)),
+    inset 0 1px 0 var(--apple-spec-hi, rgba(255, 255, 255, 0.44));
+}
+
+.admin-scope .today-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--desk-space-3);
+  font-size: calc(16px * var(--font-scale));
+  font-weight: 600;
+  margin-bottom: var(--desk-space-2);
+}
+
+.admin-scope .today-h .muted { font-weight: 400; font-size: calc(15px * var(--font-scale)); }
+
+.admin-scope .today-bar {
+  display: grid;
+  grid-template-columns: 18px 112px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: var(--desk-space-2);
+  padding: 3px 0;
+}
+
+.admin-scope .today-shape {
+  font-size: calc(16px * var(--font-scale));
+  line-height: 1;
+  text-align: center;
+  font-family: var(--num);
+}
+
+.admin-scope .today-shape.ce { color: #b42318; }
+.admin-scope .today-shape.wa { color: #a16207; }
+.admin-scope .today-shape.tle { color: #c2410c; }
+
+.admin-scope .today-key {
+  font-size: calc(15.5px * var(--font-scale));
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.admin-scope .today-track {
+  height: 10px;
+  background: var(--line);
+  border-radius: var(--r-blob);
+  overflow: hidden;
+}
+
+.admin-scope .today-track i {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-blob);
+  min-width: 2px;
+}
+
+.admin-scope .today-track i.ce { background: #b42318; }
+.admin-scope .today-track i.wa { background: #d4a017; }
+.admin-scope .today-track i.tle { background: #c2410c; }
+
+.admin-scope .today-num {
+  font-family: var(--num);
+  font-size: calc(15px * var(--font-scale));
+  text-align: right;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-scope .today-bar.is-zero .today-key, .admin-scope .today-bar.is-zero .today-num { color: var(--muted); }
+
+.admin-scope .today-bar.is-zero .today-track i { min-width: 0; }
+
+.admin-scope .today-tip {
+  margin: 0 0 var(--desk-space-2) var(--desk-space-7);
+  font-size: calc(14.5px * var(--font-scale));
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.admin-scope .today-attn {
+  flex: 0 0 300px;
+  background: var(--panel);
+  border: 1px solid var(--apple-hairline-color, var(--line));
+  border-left: 3px solid #d4a017;
+  border-radius: var(--r-sm);
+  padding: var(--desk-space-3) var(--desk-space-3);
+  box-shadow: var(--apple-shadow-soft, 0 2px 10px -4px rgba(8, 14, 26, 0.14)),
+    inset 0 1px 0 var(--apple-spec-hi, rgba(255, 255, 255, 0.44));
+}
+
+.admin-scope .today-attn-h {
+  font-size: calc(16px * var(--font-scale));
+  font-weight: 600;
+  margin-bottom: var(--desk-space-2);
+}
+
+.admin-scope .today-attn-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--desk-space-2);
+  width: 100%;
+  padding: var(--desk-space-1) var(--desk-space-2);
+  border: 0;
+  border-radius: var(--r-xs);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1)),
+    transform var(--apple-press-dur, 90ms) var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+.admin-scope .today-attn-row:hover { background: rgba(29, 111, 184, .08); }
+.admin-scope .today-attn-row:active { transform: scale(0.968); }
+
+.admin-scope .today-attn-row b { font-size: calc(16px * var(--font-scale)); }
+
+.admin-scope .today-attn-row span {
+  color: var(--muted);
+  font-size: calc(15px * var(--font-scale));
+}
+
+.admin-scope .today-attn-ok {
+  margin: 2px 0 0;
+  color: var(--ok);
+  font-size: calc(15.5px * var(--font-scale));
+}
+
+@media (max-width: 900px) {
+  .admin-scope .today-panel { flex-direction: column; }
+  .admin-scope .today-attn { flex: 1 1 auto; }
+}
+
+/* 重置密码提示条上的「放大念 / 关闭」 */
+.admin-scope .reset-head-acts {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--desk-space-4);
+}
+
+/* ---------- 5 秒撤销条 ---------- */
+
+.admin-scope .undo-bar {
+  position: sticky;
+  top: 52px;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: var(--desk-space-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--desk-space-3);
+  padding: var(--desk-space-2) var(--desk-space-3);
+  border: 1px solid #e8c98a;
+  border-left: 4px solid #d4a017;
+  border-radius: var(--r-xs);
+  background: var(--warn-soft);
+  color: var(--warn);
+  font-size: calc(16px * var(--font-scale));
+}
+
+.admin-scope .undo-bar .undo-text { flex: 1 1 240px; }
+.admin-scope .undo-bar .btn { background: var(--panel); }
+
+.admin-scope .undo-bar.bad {
+  background: var(--bad-soft);
+  border-color: #e7c4c0;
+  border-left-color: var(--bad);
+  color: var(--bad);
+}
+
+/* ---------- 导入失败：第 N 行原文 ---------- */
+
+.admin-scope .import-badline {
+  margin-top: var(--desk-space-2);
+  padding: var(--desk-space-2) var(--desk-space-3);
+  background: var(--bad-soft);
+  border-left: 4px solid var(--bad);
+  border-radius: var(--r-fine);
+  color: var(--bad);
+  font-family: var(--num);
+  font-size: calc(15px * var(--font-scale));
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* ---------- 需求箱：回一句 / 最久没回 ---------- */
+
+.admin-scope .fb-oldest {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-space-2);
+  flex-wrap: wrap;
+  margin-bottom: var(--desk-space-3);
+  padding: var(--desk-space-2) var(--desk-space-3);
+  background: var(--warn-soft);
+  border: 1px solid #ecd49a;
+  border-left: 4px solid #d4a017;
+  border-radius: var(--r-xs);
+  font-size: calc(15.5px * var(--font-scale));
+  color: var(--text);
+}
+
+.admin-scope .fb-oldest .link { font-size: calc(15.5px * var(--font-scale)); }
+
+/* admin.css 里的 btn-mini 沿用了深色学生端的 --ink，教师后台是浅色底，
+ * 不覆盖的话按钮文字接近白色、等于看不见（「标记已处理」也一起修好） */
+.admin-scope .fb-card .btn-mini {
+  color: var(--text);
+  background: var(--panel);
+  border-color: var(--line-strong);
+}
+
+.admin-scope .fb-card .btn-mini:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.admin-scope .fb-reply { margin-top: var(--desk-space-2); }
+
+.admin-scope .fb-reply textarea {
+  margin-top: 0;
+  font-family: inherit;
+  font-size: calc(16px * var(--font-scale));
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--panel);
+  border-color: var(--line-strong);
+}
+
+.admin-scope .fb-reply-acts {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-space-2);
+  flex-wrap: wrap;
+  margin-top: var(--desk-space-2);
+}
+
+.admin-scope .fb-reply-hint { font-size: calc(14.5px * var(--font-scale)); }
+
+/* 回一句按钮和「标记已处理」并排时，别让 btn-mini 的透明底看不清 */
+.admin-scope .fb-acts { flex-wrap: wrap; }
+
+/* ---------- 每月看一眼（静态卡片） ---------- */
+
+.admin-scope .monthcheck h2 { margin-bottom: var(--desk-space-2); }
+
+.admin-scope .monthcheck-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--desk-space-2);
+  margin: 0 0 var(--desk-space-2);
+  font-size: calc(15.5px * var(--font-scale));
+  line-height: 1.6;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.admin-scope .monthcheck-row input {
+  flex: none;
+  width: auto;
+  margin: 3px 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--accent);
+}
+
+.admin-scope .monthcheck-row span { color: var(--text); }
+.admin-scope .monthcheck-row b { color: var(--text); }
+
+.admin-scope .monthcheck-call {
+  margin: var(--desk-space-3) 0 2px;
+  font-size: calc(16px * var(--font-scale));
+  font-weight: 600;
+  color: var(--ok);
+}
+
+.admin-scope .monthcheck-call.bad { color: var(--warn); }
+
+.admin-scope .monthcheck-note { font-size: calc(14.5px * var(--font-scale)); margin: 0 0 var(--desk-space-3); }
+
+.admin-scope .monthcheck-done {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-space-3);
+  flex-wrap: wrap;
+  font-size: calc(15.5px * var(--font-scale));
+  color: var(--muted);
+}
+
+.admin-scope .monthcheck-done .link { margin-left: auto; }
+
+/* ---------- 投屏念号 ---------- */
+
+.admin-scope .chant-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  padding: var(--desk-space-7) var(--desk-space-9) var(--desk-space-8);
+  background: #0b0d12;
+  color: #f7f5ef;
+  outline: none;
+}
+
+.admin-scope .chant-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--desk-space-3);
+  font-size: calc(17px * var(--font-scale));
+  letter-spacing: 1px;
+  color: #9aa3b2;
+}
+
+.admin-scope .chant-count {
+  font-family: var(--num);
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-scope .chant-mid {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--desk-space-3);
+  text-align: center;
+}
+
+.admin-scope .chant-who { font-size: calc(23px * var(--font-scale)); color: #c9cfda; letter-spacing: 1px; }
+.admin-scope .chant-kind { font-size: calc(18px * var(--font-scale)); color: #8f98a8; letter-spacing: 4px; }
+
+.admin-scope .chant-value {
+  font-family: var(--num);
+  font-size: calc(67px * var(--font-scale));
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: 8px;
+  font-variant-numeric: tabular-nums;
+  font-optical-sizing: auto;
+  color: var(--desk-selected-text);
+  word-break: break-all;
+}
+
+.admin-scope .chant-acts {
+  display: flex;
+  justify-content: center;
+  gap: var(--desk-space-4);
+}
+
+.admin-scope .chant-btn {
+  appearance: none;
+  padding: var(--desk-space-3) var(--desk-space-7);
+  font: inherit;
+  font-size: calc(18px * var(--font-scale));
+  border: 1px solid #3a4152;
+  border-radius: var(--r-xs);
+  background: #161a23;
+  color: #e8ecf4;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1)),
+    transform var(--apple-press-dur, 90ms) var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1));
+}
+
+.admin-scope .chant-btn:hover { background: #222836; }
+.admin-scope .chant-btn:active { transform: scale(0.968); }
+
+.admin-scope .chant-btn.primary {
+  background: #2f6fb5;
+  border-color: #2f6fb5;
+  color: var(--desk-selected-text);
+}
+
+.admin-scope .chant-btn.primary:hover { background: #3a7cc2; }
+
+.admin-scope .chant-hint {
+  margin-top: var(--desk-space-4);
+  text-align: center;
+  font-size: calc(15px * var(--font-scale));
+  letter-spacing: 1px;
+  color: #7c8595;
+}
+
+@media (max-width: 700px) {
+  .admin-scope .chant-overlay { padding: var(--desk-space-5) var(--desk-space-5) var(--desk-space-6); }
+  .admin-scope .chant-value { font-size: calc(43px * var(--font-scale)); letter-spacing: 4px; }
+}
+
+/* ---------- 打印：这些都不该出现在账号条上 ---------- */
+
+@media print {
+  .admin-scope .undo-bar, .admin-scope .today-panel, .admin-scope .monthcheck, .admin-scope .fb-oldest, .admin-scope .import-badline, .admin-scope .chant-overlay {
+    display: none !important;
+  }
+}
+
+/* 全站限时解锁条：集训周用，默认低调，生效时琥珀色提示 */
+.admin-scope .unlock-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--desk-space-3);
+  flex-wrap: wrap;
+  margin: 0 0 var(--desk-space-4);
+  padding: var(--desk-space-2) var(--desk-space-3);
+  border: 1px solid var(--line-2);
+  background: var(--panel);
+  color: var(--ink-2);
+  font-size: calc(16px * var(--font-scale));
+  line-height: 1.6;
+}
+.admin-scope .unlock-bar.is-on {
+  border-color: var(--amber, #d69e2e);
+  background: var(--amber-soft, #fff7e6);
+}
+.admin-scope .unlock-text { flex: 1 1 320px; min-width: 0; }
+.admin-scope .unlock-actions { display: flex; gap: var(--desk-space-2); }
+
+/* 特殊奖励兑现清单 */
+.admin-scope .special-list { display: flex; flex-direction: column; gap: var(--desk-space-2); margin-top: var(--desk-space-3); }
+.admin-scope .special-row {
+  display: flex; align-items: center; gap: var(--desk-space-3); flex-wrap: wrap;
+  padding: var(--desk-space-3) var(--desk-space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: rgba(255, 255, 255, .55);
+}
+.admin-scope .special-row.is-done { opacity: .55; }
+.admin-scope .special-item { font-weight: 600; color: var(--amber, #ff9f0a); }
+.admin-scope .special-ok { color: var(--muted); font-size: calc(14px * var(--font-scale)); }

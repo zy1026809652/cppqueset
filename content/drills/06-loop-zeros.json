@@ -1,0 +1,74 @@
+{
+  "slug": "drill-loop-zeros",
+  "title": "n! 末尾有几个 0",
+  "section": "知识配套",
+  "topic": "循环",
+  "difficulty": 3,
+  "statementMd": "不知道要数几次，只知道「一直数到不够为止」——这种场面交给 `while`。\n\n读入一个整数 `n`，输出 `n!` 末尾连续 0 的个数。`n!` 本身大得算不出来，不要真的去乘。\n\n```\n输入：10\n输出：2\n```\n\n> 这题练的是 while：循环次数事先不知道，条件是「还除得动吗」，每轮都要让条件朝不成立的方向变一步。",
+  "inputFormatMd": "一行一个整数 `n`（1 ≤ n ≤ 1000）。",
+  "outputFormatMd": "一行，`n!` 末尾连续 0 的个数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "10\n",
+      "expectedStdout": "2\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "25\n",
+      "expectedStdout": "6\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "100\n",
+      "expectedStdout": "24\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1000\n",
+      "expectedStdout": "249\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "125\n",
+      "expectedStdout": "31\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "50\n",
+      "expectedStdout": "12\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "999\n",
+      "expectedStdout": "246\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n\n    int cnt = 0;\n    while (n >= 5) {\n        n /= 5;\n        cnt += n;\n    }\n\n    cout << cnt << endl;\n    return 0;\n}\n"
+}

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 300" font-family="Segoe UI, STKaiti, 楷体, KaiTi">
+  <defs>
+    <filter id="sbt-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="17" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <rect x="3" y="3" width="674" height="294" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4" filter="url(#sbt-r)"/>
+  <text x="34" y="40" font-size="19" font-weight="700" fill="#26221C">数一数 13 的二进制里有几个 1</text>
+  <text x="34" y="62" font-size="12.5" fill="#8A8073">n &amp; (n−1) 每做一次，灭掉最右边的一盏亮灯</text>
+
+  <!-- 左：8 盏灯（00001101） -->
+  <text x="60" y="112" font-size="15" fill="#26221C">13 =</text>
+  <g filter="url(#sbt-r)">
+    <g transform="translate(108,86)">
+      <circle cx="0" cy="0" r="13" fill="#EFE9DA" stroke="#26221C" stroke-width="2"/>
+      <text x="0" y="27" font-size="11" fill="#8A8073" text-anchor="middle">128</text>
+      <circle cx="46" cy="0" r="13" fill="#EFE9DA" stroke="#26221C" stroke-width="2"/>
+      <text x="46" y="27" font-size="11" fill="#8A8073" text-anchor="middle">64</text>
+      <circle cx="92" cy="0" r="13" fill="#EFE9DA" stroke="#26221C" stroke-width="2"/>
+      <text x="92" y="27" font-size="11" fill="#8A8073" text-anchor="middle">32</text>
+      <circle cx="138" cy="0" r="13" fill="#EFE9DA" stroke="#26221C" stroke-width="2"/>
+      <text x="138" y="27" font-size="11" fill="#8A8073" text-anchor="middle">16</text>
+      <circle cx="184" cy="0" r="13" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+      <circle cx="184" cy="0" r="19" fill="none" stroke="#D0502A" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <text x="184" y="27" font-size="11" fill="#8A8073" text-anchor="middle">8</text>
+      <circle cx="230" cy="0" r="13" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+      <circle cx="230" cy="0" r="19" fill="none" stroke="#D0502A" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <text x="230" y="27" font-size="11" fill="#8A8073" text-anchor="middle">4</text>
+      <circle cx="276" cy="0" r="13" fill="#EFE9DA" stroke="#26221C" stroke-width="2"/>
+      <text x="276" y="27" font-size="11" fill="#8A8073" text-anchor="middle">2</text>
+      <circle cx="322" cy="0" r="13" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+      <circle cx="322" cy="0" r="19" fill="none" stroke="#D0502A" stroke-width="1.6" stroke-dasharray="4 3"/>
+      <text x="322" y="27" font-size="11" fill="#8A8073" text-anchor="middle">1</text>
+    </g>
+  </g>
+  <text x="200" y="140" font-size="13" fill="#57503F">亮着的三盏 = 8 + 4 + 1，正好是 13</text>
+
+  <!-- 中：三步消灯 -->
+  <g filter="url(#sbt-r)" font-size="14" fill="#26221C">
+    <rect x="52" y="170" width="150" height="96" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <text x="127" y="200" text-anchor="middle">13 &amp; 12 = 12</text>
+    <text x="127" y="224" text-anchor="middle" fill="#D0502A">灭掉第 1 盏 → 计 1</text>
+    <text x="127" y="250" text-anchor="middle">还剩 4 和 8 两盏</text>
+
+    <rect x="222" y="170" width="150" height="96" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <text x="297" y="200" text-anchor="middle">12 &amp; 11 = 8</text>
+    <text x="297" y="224" text-anchor="middle" fill="#D0502A">灭掉第 2 盏 → 计 2</text>
+    <text x="297" y="250" text-anchor="middle">还剩 8 一盏</text>
+
+    <rect x="392" y="170" width="150" height="96" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <text x="467" y="200" text-anchor="middle">8 &amp; 7 = 0</text>
+    <text x="467" y="224" text-anchor="middle" fill="#D0502A">灭掉第 3 盏 → 计 3</text>
+    <text x="467" y="250" text-anchor="middle">全灭了，输出 3</text>
+  </g>
+
+  <!-- 右：答案卡 -->
+  <rect x="562" y="86" width="92" height="180" rx="8" fill="#DDEBD8" stroke="#26221C" stroke-width="2" filter="url(#sbt-r)"/>
+  <text x="608" y="120" font-size="13" fill="#3F6B43" text-anchor="middle">输出</text>
+  <text x="608" y="168" font-size="40" font-weight="700" fill="#26221C" text-anchor="middle">3</text>
+  <text x="608" y="204" font-size="12" fill="#57503F" text-anchor="middle">灭了三次灯</text>
+  <text x="608" y="226" font-size="12" fill="#57503F" text-anchor="middle">就有三个 1</text>
+</svg>

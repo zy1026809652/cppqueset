@@ -1,0 +1,74 @@
+{
+  "slug": "drill-container-transpose",
+  "title": "矩阵转置：把两层循环换个位置",
+  "section": "知识配套",
+  "topic": "数组与字符串",
+  "difficulty": 3,
+  "statementMd": "数据一格都不用搬，动一动「先读谁」，行列就换过来了。\n\n第一行给出 `n` 和 `m`，接下来 `n` 行，每行 `m` 个整数，组成一个 `n` 行 `m` 列的矩阵。输出它的转置：`m` 行，每行 `n` 个整数，数与数之间空一格。\n\n```\n输入：\n2 3\n1 2 3\n4 5 6\n输出：\n1 4\n2 5\n3 6\n```\n\n> 这题练的是二维数组：`a[i][j]` 是第 i 行第 j 列，转置后要按列读、按行输出。",
+  "inputFormatMd": "第一行两个整数 `n`、`m`（1 ≤ n, m ≤ 100），接下来 `n` 行，每行 `m` 个整数（-1000 ≤ 每个数 ≤ 1000）。",
+  "outputFormatMd": "`m` 行，每行 `n` 个整数，数与数之间空一格，行末不要多打空格。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "2 3\n1 2 3\n4 5 6\n",
+      "expectedStdout": "1 4\n2 5\n3 6\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 3\n1 2 3\n4 5 6\n7 8 9\n",
+      "expectedStdout": "1 4 7\n2 5 8\n3 6 9\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 1\n5\n",
+      "expectedStdout": "5\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 4\n1 2 3 4\n",
+      "expectedStdout": "1\n2\n3\n4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4 1\n1\n2\n3\n4\n",
+      "expectedStdout": "1 2 3 4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2 2\n1 2\n3 4\n",
+      "expectedStdout": "1 3\n2 4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 5\n1 2 3 4 5\n6 7 8 9 10\n11 12 13 14 15\n",
+      "expectedStdout": "1 6 11\n2 7 12\n3 8 13\n4 9 14\n5 10 15\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2 4\n-1 -2 -3 -4\n5 6 7 8\n",
+      "expectedStdout": "-1 5\n-2 6\n-3 7\n-4 8\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 2\n1 2\n3 4\n5 6\n7 8\n9 10\n",
+      "expectedStdout": "1 3 5 7 9\n2 4 6 8 10\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4 3\n1 1 1\n2 2 2\n3 3 3\n4 4 4\n",
+      "expectedStdout": "1 2 3 4\n1 2 3 4\n1 2 3 4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nconst int R = 105;\nint a[R][R];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++)\n            cin >> a[i][j];\n\n    for (int j = 0; j < m; j++) {\n        for (int i = 0; i < n; i++) {\n            if (i > 0) cout << \" \";\n            cout << a[i][j];\n        }\n        cout << endl;\n    }\n    return 0;\n}\n"
+}

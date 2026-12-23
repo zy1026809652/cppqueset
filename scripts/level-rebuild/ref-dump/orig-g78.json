@@ -1,0 +1,272 @@
+[
+  {
+    "slug": "floyd-path",
+    "orderIndex": 96,
+    "grade": 7,
+    "title": "Floyd：任意两点间的最短路",
+    "section": "拓展",
+    "topic": "最短路",
+    "p1Desc": "## 题目描述\n\n阿零在做一个公交查询的小工具：n 个站点、m 条**单向**线路，每条线路有个票价。用户会问一千次「从 a 到 b 最便宜怎么走」。\n\n一个笨办法是每个问题单独搜一遍。站点只有 100 个，搜一次也不慢；可一千个问题乘上去，就是一千次重复劳动，而且一千次里有九百多次在算同样的东西。\n\nFloyd 的想法反过来：**先一次性把「任意两点之间」的答案全算出来，之后每个问题都只是查表。**\n\n它把一个三维的念头压成了三个循环，核心问题只有一句：**从 i 到 j，允许经过 k 号站点中转，会不会更便宜？**\n\n一开始只允许「直达」；然后放开 1 号站点做中转，把所有点对的答案更新一遍；再放开 2 号……每放开一个中转点，就相当于给全城开了一个新的换乘站。三个循环走完，表里剩下的就",
+    "p1Code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long INF = (long long)4e18;\nlong long d[105][105];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, m;\n    cin >> n >> m;\n    for (int i = 1; i <= n; ++i)\n        for (int j = 1; j <= n; ++j) d[i][j] = (i == j ? 0 : INF);\n    for (int i = 0; i < m; ++i) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        if (w < d[u][v]) d[u][v] = w;\n    }\n    for (int k = 1; k <= n; ++k)\n        for (int i = 1; i <= n; ++i) {\n            if (d[i][k] == INF) continue;\n            for (int j = 1; j <= n; ++j) {\n                if (d[k][j] == INF) continue;\n                if (d[i][k] + d[k][j] < d[i][j]) d[i][j] = d[i][k] + d[k][j];\n            }\n        }\n    int q;\n    cin >> q;\n    while (q--) {\n        int s, t;\n        cin >> s >> t;\n        if (d[s][t] >= INF / 2) cout << -1 << '\\n';\n        else cout << d[s][t] << '\\n';\n    }\n    return 0;\n}\n",
+    "existingParts": [
+      {
+        "slug": "floyd-path-b",
+        "partNo": 2,
+        "title": "Floyd：有多少对点互相到不了",
+        "desc": "## 题目描述\n\n上一题回答多次最短路询问，这一题只统计「互相到不了」的无序点对数量。跑完 Floyd 扫一遍上三角即可。\n\n## 输入格式\n\n第一行两个整数 n 和 m，1 ≤ n ≤ 100，0 ≤ m ≤ 10000。\n接下来 m 行，每行两个整数 u、v，表示一条无向边。\n\n## 输出格式\n\n一行一个整数：互相到不了的无序点对数量。\n\n## 数据范围\n\n1 ≤ n ≤ 100，0 ≤ m "
+      },
+      {
+        "slug": "floyd-path-c",
+        "partNo": 3,
+        "title": "求有向图的直径",
+        "desc": "## 题目描述\n\n上一题回答一个个查询，这一题问的是全图的一个总指标：最远的一对可达点之间有多远？\n\n给出 n 个点和 m 条**带权有向边**，边权都是正数。对所有 i ≠ j 且 i 能走到 j 的点对，取它们之间的最短距离；再在这些距离里取最大值，这个值就是这张图的直径。\n\n请输出这个直径。若图中不存在任何一对可达的不同点（比如只有一个点，或者所有点都孤立），输出 -1。\n\n做法仍是一次性求"
+      },
+      {
+        "slug": "floyd-path-d",
+        "partNo": 4,
+        "title": "Floyd：两点之间有没有直达的路",
+        "desc": "## 题目描述\n\nFloyd 之前，先学会存「直达」这件事：读入 n 个点和 m 条无向边，问 a 和 b 之间有没有一条直达的边。\n\n有就输出 `YES`，没有输出 `NO`。\n\n存法很朴素：一个二维数组 `g[u][v] = true` 表示 u 和 v 之间有边，无向边要两个方向都记。\n\n## 输入格式\n\n第一行 n、m、q，接下来 m 行边，最后一行一次查询。\n\n## 输出格式\n\n一行 Y"
+      }
+    ]
+  },
+  {
+    "slug": "mst-kruskal",
+    "orderIndex": 97,
+    "grade": 7,
+    "title": "最小生成树：修最便宜的路",
+    "section": "拓展",
+    "topic": "最小生成树",
+    "p1Desc": "## 题目描述\n\n乡里要修路。n 个村子，候选的路有 m 条，每条都有自己的造价。要求修完之后**任意两个村子之间都能互相走到**（可以经过别的村子），并且总造价最小。\n\n阿零的第一反应是：每条路都挑最便宜的修。可那样很容易修出一圈——村子是连通了，钱却多花了：三个村子围成一圈，只要修两条边就能全连通，第三条纯属浪费。\n\nKruskal 的办法很朴素：**把所有候选路按造价从小到大排好，从最便宜的看起，一条条决定修不修。**\n\n看到一条路时只问一句：它的两个端点**现在**连通吗？\n\n- 不连通 → 修它。它把两个原本分开的「块」接在了一起，钱花得值。\n- 已经连通 → 跳过。再修就是白花钱，还会绕出一个环。\n\n「连不连通」用并查集判断，就是第 13 关那道「朋友圈」里学过的东西。\n\n当修到",
+    "p1Code": "#include <bits/stdc++.h>\nusing namespace std;\n\nstruct Edge {\n    int u, v, w;\n};\n\nint fa[1005];\n\nint findRoot(int x) {\n    while (fa[x] != x) {\n        fa[x] = fa[fa[x]];\n        x = fa[x];\n    }\n    return x;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, m;\n    cin >> n >> m;\n    vector<Edge> e(m);\n    for (int i = 0; i < m; ++i) cin >> e[i].u >> e[i].v >> e[i].w;\n    sort(e.begin(), e.end(), [](const Edge& a, const Edge& b) { return a.w < b.w; });\n    for (int i = 1; i <= n; ++i) fa[i] = i;\n    long long total = 0;\n    int used = 0;\n    for (int i = 0; i < m && used < n - 1; ++i) {\n        int ru = findRoot(e[i].u), rv = findRoot(e[i].v);\n        if (ru == rv) continue;\n        fa[ru] = rv;\n        total += e[i].w;\n        ++used;\n    }\n    if (used < n - 1) cout << -1 << '\\n';\n    else cout << total << '\\n';\n    return 0;\n}\n",
+    "existingParts": [
+      {
+        "slug": "mst-kruskal-b",
+        "partNo": 2,
+        "title": "最小生成树：最贵的那条路",
+        "desc": "## 题目描述\n\n上一题求总造价，这一题求最小生成树里**最贵的一条边**。Kruskal 选边时顺手记录最大值；图不连通仍然输出 -1。\n\n## 输入格式\n\n第一行两个整数 n 和 m，1 ≤ n ≤ 1000，0 ≤ m ≤ 10000。\n\n## 输出格式\n\n一行一个整数：最小生成树中的最大边权；不连通输出 -1。\n\n## 数据范围\n\n1 ≤ n ≤ 1000；0 ≤ m ≤ 10000；边权"
+      },
+      {
+        "slug": "mst-kruskal-c",
+        "partNo": 3,
+        "title": "最小生成树修了哪几条路",
+        "desc": "## 题目描述\n\n上一题算出最小生成树的总造价，这一题不报钱，只报**修了哪几条路**。\n\n## 输入格式\n\n第一行两个整数 n 和 m，2 ≤ n ≤ 60，0 ≤ m ≤ 200。\n\n## 输出格式\n\n一行若干整数：被选中道路的编号，按升序排列，用空格隔开；不连通输出 -1。\n\n## 数据范围\n\n2 ≤ n ≤ 60；0 ≤ m ≤ 200；1 ≤ w ≤ 1000，权相同时编号小的排在前面。"
+      },
+      {
+        "slug": "mst-kruskal-d",
+        "partNo": 4,
+        "title": "最小生成树：先把路按造价排好",
+        "desc": "## 题目描述\n\nKruskal 的第一步只有一件事：把所有候选路按造价从小到大排好。\n\n## 输入格式\n\n第一行两个整数 n 和 m，保证 1 ≤ n ≤ 1000，0 ≤ m ≤ 10000。\n\n## 输出格式\n\n一行 m 个整数：按造价从小到大排好的造价序列，用空格隔开。\n\n## 数据范围\n\nn 为正整数，0 ≤ m ≤ 10000；边权 w 为整数。"
+      }
+    ]
+  },
+  {
+    "slug": "topo-sort",
+    "orderIndex": 98,
+    "grade": 7,
+    "title": "拓扑排序：先修课表",
+    "section": "拓展",
+    "topic": "拓扑排序",
+    "p1Desc": "## 题目描述\n\n选课系统里有 n 门课，还有 m 条先修关系：`u v` 表示课 u 必须在课 v 之前修完。阿零要排一张 n 门课的顺序表，让所有先修关系都成立。\n\n大部分情况下这样的顺序不止一种。同一时刻可能有好几门课都能修（它们的先修都已经修完了）——先排哪一门都合法。\n\n学校的附加要求是：**在所有合法的顺序里，取字典序最小的那个。** 也就是说，从第一门课开始比，编号尽量小；第一门一样，就让第二门尽量小；依此类推。\n\n做法分两步：\n\n先数出每门课还有几门先修没修完，这个数叫**入度**。入度为 0 的课随时能修，把它们放进一个结构里。每次从里面取出**编号最小**的那门修掉，然后看它后面那些课的入度，各自减一——哪门课的入度减到 0，说明它的先修全修完了，也可以进这个结构。\n\n「",
+    "p1Code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, m;\n    cin >> n >> m;\n    vector<vector<int>> adj(n + 1);\n    vector<int> indeg(n + 1, 0);\n    for (int i = 0; i < m; ++i) {\n        int u, v;\n        cin >> u >> v;\n        adj[u].push_back(v);\n        ++indeg[v];\n    }\n    priority_queue<int, vector<int>, greater<int>> pq;\n    for (int i = 1; i <= n; ++i)\n        if (indeg[i] == 0) pq.push(i);\n    vector<int> order;\n    while (!pq.empty()) {\n        int u = pq.top();\n        pq.pop();\n        order.push_back(u);\n        for (int v : adj[u]) {\n            if (--indeg[v] == 0) pq.push(v);\n        }\n    }\n    if ((int)order.size() != n) {\n        cout << -1 << '\\n';\n        return 0;\n    }\n    for (int i = 0; i < n; ++i) {\n        if (i) cout << ' ';\n        cout << order[i];\n    }\n    cout << '\\n';\n    return 0;\n}\n",
+    "existingParts": [
+      {
+        "slug": "topo-sort-b",
+        "partNo": 2,
+        "title": "拓扑排序：字典序最小的修课顺序",
+        "desc": "## 题目描述\n\n上一题任意给出一个合法顺序即可，这一题要求字典序最小：每次在所有入度为 0 的点里挑编号最小的那个。\n\n## 输入格式\n\n第一行两个整数 n 和 m，1 ≤ n ≤ 1000，0 ≤ m ≤ 10000。\n\n## 输出格式\n\n一行 n 个整数：字典序最小的拓扑序；有环输出 -1。\n\n## 数据范围\n\n1 ≤ n ≤ 1000；0 ≤ m ≤ 10000。"
+      },
+      {
+        "slug": "topo-sort-c",
+        "partNo": 3,
+        "title": "每门课最早第几学期修",
+        "desc": "## 题目描述\n\n上一题排一个顺序，这一题只问**时间**：每门课最早能在第几个学期修？\n\n## 输入格式\n\n第一行两个整数 n 和 m，1 ≤ n ≤ 60，0 ≤ m ≤ 200。\n\n## 输出格式\n\n共 n 行，第 i 行一个整数：课程 i 的最早学期；存在环时只输出一行 -1。\n\n## 数据范围\n\n1 ≤ n ≤ 60；0 ≤ m ≤ 200；1 ≤ u, v ≤ n。"
+      },
+      {
+        "slug": "topo-sort-d",
+        "partNo": 4,
+        "title": "拓扑排序：哪些课可以先修",
+        "desc": "## 题目描述\n\n拓扑排序的第一步：找出所有「没有先修课」的课。\n\n## 输入格式\n\n第一行两个整数 n 和 m，保证 1 ≤ n ≤ 1000，0 ≤ m ≤ 10000。\n\n## 输出格式\n\n一行若干个整数：所有入度为 0 的课程编号，从小到大，用空格隔开。\n\n## 数据范围\n\n1 ≤ n ≤ 1000，0 ≤ m ≤ 10000；每条关系保证 1 ≤ u, v ≤ n。"
+      }
+    ]
+  },
+  {
+    "slug": "lis-linear",
+    "orderIndex": 99,
+    "grade": 7,
+    "title": "线性 DP：最长上升子序列",
+    "section": "拓展",
+    "topic": "线性 DP",
+    "p1Desc": "## 题目描述\n\n体检那天，校医让全班按学号排成一列，一个一个量身高。阿零在旁边负责记录，本子上留下一串数字。\n\n老师看完问他：从这串数字里挑出几个人，要求他们**保持原来的先后顺序**，身高**一个比一个高**（严格大于），最多能挑出几个？\n\n「挑出来」不等于「挨着」。中间的人可以跳过，只要挑中的这些人在队伍里的前后位置没乱就行。\n\n比如身高依次是 `1 3 2 4 5`，挑 1、3、4、5 这四个人，一个比一个高，前后顺序也没变，所以答案是 4。\n\n这一串挑出来的人，叫**最长上升子序列**（LIS，Longest Increasing Subsequence）。\n\n想的时候别从「挑哪几个人」下手，从这个问题入手：**以第 i 个人结尾**，最长能站成多长的队伍？把每个人的答案都算出来，",
+    "p1Code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, a[1005], dp[1005];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    cin >> n;\n    for (int i = 1; i <= n; ++i) cin >> a[i];\n    int best = 0;\n    for (int i = 1; i <= n; ++i) {\n        dp[i] = 1;\n        for (int j = 1; j < i; ++j)\n            if (a[j] < a[i] && dp[j] + 1 > dp[i]) dp[i] = dp[j] + 1;\n        if (dp[i] > best) best = dp[i];\n    }\n    cout << best << '\\n';\n    return 0;\n}\n",
+    "existingParts": [
+      {
+        "slug": "lis-linear-b",
+        "partNo": 2,
+        "title": "线性 DP：最长不下降子序列",
+        "desc": "## 题目描述\n\n上一题要求严格上升，这一题允许相等：`a[i] <= a[j]` 也能接在后面。判断条件把 `<` 改成 `<=` 即可。\n\n## 输入格式\n\n第一行一个整数 n，1 ≤ n ≤ 1000。\n第二行 n 个整数。\n\n## 输出格式\n\n一行一个整数：最长不下降子序列的长度。\n\n## 数据范围\n\n1 ≤ n ≤ 1000；允许相等用 a[j]≤a[i] 转移，O(n²)。"
+      },
+      {
+        "slug": "lis-linear-c",
+        "partNo": 3,
+        "title": "每个人各自能站多长",
+        "desc": "## 题目描述\n\n上一题只问最长的那条有多长，这一题要**每个人的答案**。\n\n给出 n 个数排成一列。对每个位置 i，求「必须以第 i 个数结尾」的上升子序列最长有多长。要求严格上升，下标保持递增，中间的数可以跳过。\n\n请输出 n 个整数，第 i 个就是上面那个长度。每个位置自己单独成串也算一种，所以答案最小是 1。\n\n做法就是最朴素的线性 DP：令 f[i] 表示以 i 结尾的最长上升子序列长"
+      },
+      {
+        "slug": "lis-linear-d",
+        "partNo": 4,
+        "title": "线性 DP：最长连续上升段",
+        "desc": "## 题目描述\n\n上升子序列先放一放，先看最简单的一种：**连续**上升段有多长。\n\n输入 n 个数，找出最长的连续上升段（每一对相邻元素都严格递增）的长度。\n\n扫一遍就行：当前元素比前一个大就接着数，否则重新从 1 开始数。\n\n## 输入格式\n\n第一行 n，第二行 n 个整数。\n\n## 输出格式\n\n一行一个整数。\n\n## 数据范围\n\n1 ≤ n ≤ 1000；只看相邻 a[i]>a[i-1] 就"
+      }
+    ]
+  },
+  {
+    "slug": "knapsack-full",
+    "orderIndex": 100,
+    "grade": 7,
+    "title": "完全背包：每种物资无限件",
+    "section": "拓展",
+    "topic": "完全背包",
+    "p1Desc": "## 题目描述\n\n学校要给山区小学寄文具。这回不是一箱一箱地寄，而是**按种类**寄：仓库里有 n 种物资，第 i 种每件重 wᵢ 千克、价值 vᵢ 元，**每种都堆着一整个货架，要多少有多少**。\n\n一个箱子最多装 V 千克。同一种物资可以塞很多件进去，只要总重量不超标。求箱子能装下的最大总价值。\n\n这就是**完全背包**。它和 01 背包只差一句话：01 背包每种只有一件，完全背包每种有无限件。\n\n写起来也只差一个符号的位置——内层循环的枚举方向。\n\n`dp[j]` 还是表示「容量为 j 时的最大价值」。01 背包的内层写 `for (j = V; j >= w; j--)`，倒着走，保证每件最多被算一次；这一关如果照抄倒序，每样东西就只拿了一件，答案会偏小。\n\n反过来正着走 `for ",
+    "p1Code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, V;\n    cin >> n >> V;\n    vector<long long> dp(V + 1, 0);\n    for (int i = 0; i < n; ++i) {\n        int w, v;\n        cin >> w >> v;\n        if (w > V) continue;\n        for (int j = w; j <= V; ++j)\n            if (dp[j - w] + v > dp[j]) dp[j] = dp[j - w] + v;\n    }\n    cout << dp[V] << '\\n';\n    return 0;\n}\n",
+    "existingParts": [
+      {
+        "slug": "knapsack-full-b",
+        "partNo": 2,
+        "title": "完全背包：每种物资最多带两件",
+        "desc": "## 题目描述\n\n上一题每种物资无限件，这一题每种最多 2 件。把每种物资拆成 2 个独立物品，就回到 01 背包；也可以在内层加一重件数循环。\n\n## 输入格式\n\n第一行两个整数 n 和 V，1 ≤ n ≤ 100，1 ≤ V ≤ 10000。\n接下来 n 行，每行两个整数 w 和 v。\n\n## 输出格式\n\n一行一个整数：箱子能装下的最大总价值。\n\n## 数据范围\n\n1 ≤ n ≤ 100，1 "
+      },
+      {
+        "slug": "knapsack-full-c",
+        "partNo": 3,
+        "title": "箱子必须正好装满",
+        "desc": "## 题目描述\n\n上一题允许装不满，这一题要求**恰好装满**。\n\n仓库里有 n 种物资，第 i 种每件重 wᵢ 千克、价值 vᵢ 元，每种要多少有多少。箱子的容量是 V 千克，要求装进去的总重量**正好**等于 V，在这个前提下让总价值最大。\n\n如果无论怎么装都凑不出正好 V 千克，输出 -1。\n\n写法还是完全背包：dp[j] 表示容量正好为 j 时的最大价值。初始化时除 dp[0] = 0 之"
+      },
+      {
+        "slug": "knapsack-full-d",
+        "partNo": 4,
+        "title": "完全背包：一种物资能装几件",
+        "desc": "## 题目描述\n\n完全背包先算最简单的一种：只有一种物资，每件重 w 千克，箱子能装 V 千克，最多能装几件？\n\n答案就是 `V / w`——每件一样重，能塞几件就塞几件。\n\n## 输入格式\n\n一行两个整数 V 和 w。\n\n## 输出格式\n\n一行一个整数。\n\n## 数据范围\n\n1 ≤ w ≤ V ≤ 10000，答案就是 V/w（向下取整）。"
+      }
+    ]
+  },
+  {
+    "slug": "dijkstra",
+    "orderIndex": 101,
+    "grade": 7,
+    "title": "Dijkstra：一圈一圈往外确定",
+    "section": "拓展",
+    "topic": "最短路",
+    "p1Desc": "## 题目描述\n\n第 41 关的 Floyd 是「所有点对一次算完」，代价是 n³。可很多时候我们只关心**一个起点**：外卖骑手从门店出发，到每个小区最少要走多远？\n\n点一多，Floyd 就撑不住了——n = 5000 时它要做一千多亿次运算。得换个只从一个点出发的算法。\n\nDijkstra 的想法像往水里扔石头：起点就是落水点，涟漪一圈一圈往外扩。每一圈里总有一个点先被「确定」——在还没确定的点里，它离起点最近。确定它之后，用它去更新它周围那些还悬着的点；然后从剩下的里面，再挑一个最近的，继续。\n\n整套算法靠一句话撑着：**边权都是正的，所以已经确定的点，以后不可能被绕远路绕得更近。** 正因为这句成立，我们才敢把它「定死」，再也不回头看它。\n\n请你算出 s 到 1..n 每个点的最短距",
+    "p1Code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long INF = (long long)4e18;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, m, s;\n    cin >> n >> m >> s;\n    vector<vector<pair<int, int>>> adj(n + 1);\n    for (int i = 0; i < m; ++i) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        adj[u].push_back({v, w});\n    }\n    vector<long long> dist(n + 1, INF);\n    priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> pq;\n    dist[s] = 0;\n    pq.push({0, s});\n    while (!pq.empty()) {\n        pair<long long, int> cur = pq.top();\n        pq.pop();\n        long long d = cur.first;\n        int u = cur.second;\n        if (d > dist[u]) continue;\n        for (auto& e : adj[u]) {\n            long long nd = d + e.second;\n            if (nd < dist[e.first]) {\n                dist[e.first] = nd;\n                pq.push({nd, e.first});\n            }\n        }\n    }\n    for (int i = 1; i <= n; ++i) {\n        if (dist[i] >= INF / 2) cout << 2147483647 << '\\n';\n        else cout << dist[i] << '\\n';\n    }\n    return 0;\n}\n",
+    "existingParts": [
+      {
+        "slug": "dijkstra-b",
+        "partNo": 2,
+        "title": "Dijkstra：最远的那个点有多远",
+        "desc": "## 题目描述\n\n上一题输出 s 到每个点的距离，这一题只输出「能走到的最远距离」。走不到的点不算；一个点都走不到时输出 0。\n\n## 输入格式\n\n第一行三个整数 n、m、s，1 ≤ n ≤ 5000，0 ≤ m ≤ 100000。\n接下来 m 行，每行三个整数 u、v、w，表示有向边。\n\n## 输出格式\n\n一行一个整数：s 能到达的点中，最大的最短距离；没有其它点可达时输出 0。\n\n## 数据范"
+      },
+      {
+        "slug": "dijkstra-c",
+        "partNo": 3,
+        "title": "最少走多远、最少过几条街",
+        "desc": "## 题目描述\n\n上一题只问最远有多远，这一题盯住**两点之间**：从起点 s 到终点 t，最少要走多少距离？如果最短距离有好几条路都一样，还要知道其中**最少经过几条边**的那条用了几条边。\n\n给出 n 个点、m 条带权**有向**边，边权都是正数。请输出 s 到 t 的最短距离；如果 s 和 t 之间根本没有路，输出 -1。\n\n距离一样时比较边数，等于把「距离」和「边数」两个关键字按先后顺序比"
+      },
+      {
+        "slug": "dijkstra-d",
+        "partNo": 4,
+        "title": "Dijkstra：起点到邻居的直连距离",
+        "desc": "## 题目描述\n\nDijkstra 之前，先把「直达距离」存对：给 n 个点和 m 条有向边，起点是 s，输出 s 到每个点的**直达**边权最小值；没有直连边的点输出 -1。\n\n这一步就是把邻接矩阵填好，后面 Dijkstra 反复做的「松弛」才有数据可用。\n\n## 输入格式\n\n第一行 n、m、s，接下来 m 行 u v w。\n\n## 输出格式\n\n一行 n 个整数。\n\n## 数据范围\n\n1 ≤ "
+      }
+    ]
+  },
+  {
+    "slug": "interval-dp",
+    "orderIndex": 108,
+    "grade": 8,
+    "title": "区间 DP：石子合并",
+    "section": "拓展",
+    "topic": "区间 DP",
+    "p1Desc": "## 题目描述\n\n操场边有一排石子堆，一共 n 堆排成一条线，第 i 堆有 aᵢ 颗。体育老师让阿零把它们并成一堆，规矩只有一条：\n\n每次只能把**相邻的两堆**并成一堆，花的力气等于这两堆石子数之和。求并成一堆的最小总力气。\n\n比如三堆 `1 2 3`：先并 1 和 2 得到 3，花掉 3 的力气，此时变成 `3 3`；再并成一堆 6，花掉 6 的力气。总共 9。\n\n注意不能「每次都挑最轻的两堆」，因为它们不一定相邻。\n\n这一关的抓手是**最后一次合并**：不管前面怎么并，最后那一下一定把整排石子分成左右两段——左段先并成一堆，右段先并成一堆，最后左右一合。于是要枚举的就是那道「分界线」。\n\n`dp[i][j]` 表示把第 i 堆到第 j 堆并成一堆的最小力气。\n\n## 输入格式\n\n第一行",
+    "p1Code": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long INF = (long long)4e18;\nint a[105];\nlong long sum[105], dp[105][105];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    cin >> n;\n    for (int i = 1; i <= n; ++i) {\n        cin >> a[i];\n        sum[i] = sum[i - 1] + a[i];\n    }\n    for (int len = 2; len <= n; ++len) {\n        for (int i = 1; i + len - 1 <= n; ++i) {\n            int j = i + len - 1;\n            dp[i][j] = INF;\n            long long w = sum[j] - sum[i - 1];\n            for (int k = i; k < j; ++k) {\n                long long cand = dp[i][k] + dp[k + 1][j] + w;\n                if (cand < dp[i][j]) dp[i][j] = cand;\n            }\n        }\n    }\n    cout << (n == 1 ? 0 : dp[1][n]) << '\\n';\n    return 0;\n}\n",
+    "existingParts": [
+      {
+        "slug": "interval-dp-b",
+        "partNo": 2,
+        "title": "区间 DP：石子合并的最大力气",
+        "desc": "## 题目描述\n\n上一题求最小力气，这一题求最大力气。区间 DP 的写法完全一样，只是把 min 换成 max。\n\n## 输入格式\n\n第一行一个整数 n，1 ≤ n ≤ 100。\n第二行 n 个整数，表示每堆石子数。\n\n## 输出格式\n\n一行一个整数：合并成一堆的最大总力气；只有一堆时输出 0。\n\n## 数据范围\n\n1 ≤ n ≤ 100；dp[i][j]=max(dp[i][k]+dp[k+1]"
+      },
+      {
+        "slug": "interval-dp-c",
+        "partNo": 3,
+        "title": "围成一圈的石子合并",
+        "desc": "## 题目描述\n\n上一题的石子排成一条线，这一题把它们**围成一圈**：n 堆石子首尾相接，每次仍然只能合并**相邻**的两堆，花掉的力气等于两堆石子数之和，直到并成一堆。求最小总力气。\n\n注意现在第 1 堆和第 n 堆也是相邻的，「最后一刀」可能落在圈上任意一个位置，所以不能只在 1..n 上做区间 DP。\n\n处理办法很固定：把数组复制一份接在后面，长度变成 2n，然后照常做区间 DP。dp[i"
+      },
+      {
+        "slug": "interval-dp-d",
+        "partNo": 4,
+        "title": "区间 DP：合并两堆石子的力气",
+        "desc": "## 题目描述\n\n区间 DP 从最小的一段开始：只有两堆石子，合并它们要花多少力气？\n\n答案就是两堆之和。输入 a 和 b，输出 a + b。\n\n## 输入格式\n\n一行两个整数 a 和 b。\n\n## 输出格式\n\n一行一个整数。\n\n## 数据范围\n\n1 ≤ a,b ≤ 1000，输出 a+b。"
+      }
+    ]
+  },
+  {
+    "slug": "tree-dp",
+    "orderIndex": 109,
+    "grade": 8,
+    "title": "树形 DP：树上最大权独立集",
+    "section": "拓展",
+    "topic": "树形 DP",
+    "p1Desc": "## 题目描述\n\n期末评优，班主任要在班里的「结对帮扶」关系上挑人。全班 n 个人，每人有一个贡献分 wᵢ。帮扶关系是一棵树：任意两个人之间都有一条唯一的路径，1 号是班主任直接带的组长。\n\n规矩只有一条：**结对帮扶的两个人不能同时被选上**，免得变成「你推荐我、我推荐你」。换成图上的话——任意一条边的两个端点，最多只能有一个被选。\n\n求选出来这组人的贡献分之和最大是多少。\n\n比如三个人的链 1—2—3，贡献分是 10、1、10。选 1 和 3，和是 21；只选中间那个，只有 1。答案是 21。\n\n想的时候别从「一共选几个人」下手，从**每个人自己**下手。第 u 个人只有两种命运：被选，或者不被选。他被选，他的每个直接下属就必须落选；他不被选，下属选不选都行，随便挑好的。\n\n所以要对每个",
+    "p1Code": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n;\nlong long w[10005], dp0[10005], dp1[10005];\nvector<int> g[10005];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    cin >> n;\n    for (int i = 1; i <= n; ++i) cin >> w[i];\n    for (int i = 0; i < n - 1; ++i) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n    vector<int> parent(n + 1, 0), order;\n    order.reserve(n);\n    vector<int> st;\n    st.push_back(1);\n    parent[1] = -1;\n    while (!st.empty()) {\n        int u = st.back();\n        st.pop_back();\n        order.push_back(u);\n        for (int v : g[u]) {\n            if (v == parent[u]) continue;\n            parent[v] = u;\n            st.push_back(v);\n        }\n    }\n    for (int i = (int)order.size() - 1; i >= 0; --i) {\n        int u = order[i];\n        dp0[u] = 0;\n        dp1[u] = w[u];\n        for (int v : g[u]) {\n            if (v == parent[u]) continue;\n            dp0[u] += max(dp0[v], dp1[v]);\n            dp1[u] += dp0[v];\n        }\n    }\n    cout << max(dp0[1], dp1[1]) << '\\n';\n    return 0;\n}\n",
+    "existingParts": [
+      {
+        "slug": "tree-dp-b",
+        "partNo": 2,
+        "title": "树形 DP：可以一个都不选",
+        "desc": "## 题目描述\n\n上一题默认至少选一个人，这一题允许谁都不选：如果所有贡献分都是负数，答案就是 0。其余规则不变（相邻的两个人不能同时选）。\n\n## 输入格式\n\n第一行一个整数 n，1 ≤ n ≤ 10000。\n\n## 输出格式\n\n一行一个整数：最大贡献和，最小为 0。\n\n## 数据范围\n\n1 ≤ n ≤ 10000；贡献分可为负，最大贡献和用 long long。"
+      },
+      {
+        "slug": "tree-dp-c",
+        "partNo": 3,
+        "title": "每条边都要有人看住",
+        "desc": "## 题目描述\n\n上一题是选人拿最大贡献，这一题反过来：要在树上**装摄像头，把每条边都看住**。\n\n## 输入格式\n\n第一行一个整数 n，1 ≤ n ≤ 60。\n\n## 输出格式\n\n一行一个整数：看住所有边的最小总花费。\n\n## 数据范围\n\n1 ≤ n ≤ 60；1 ≤ cᵢ ≤ 10000；最小总花费用 long long。"
+      },
+      {
+        "slug": "tree-dp-d",
+        "partNo": 4,
+        "title": "树形 DP：根节点有几个孩子",
+        "desc": "## 题目描述\n\n树形 DP 从「看清树的结构」开始：1 号是根，数一数根有几个孩子。\n\n## 输入格式\n\n第一行一个整数 n，保证 1 ≤ n ≤ 10000。\n\n## 输出格式\n\n一行一个整数：根节点的孩子个数。\n\n## 数据范围\n\nn 为正整数，输入 n-1 条边；1 ≤ u, v ≤ n。"
+      }
+    ]
+  },
+  {
+    "slug": "bitmask-dp",
+    "orderIndex": 110,
+    "grade": 8,
+    "title": "状压 DP：互不侵犯",
+    "section": "拓展",
+    "topic": "状压 DP",
+    "p1Desc": "## 题目描述\n\n校运会那天，阿零被派去给 n×n 的观众席安排「纪律监督员」。\n\n每个格子最多坐一个监督员。麻烦在于：**任意两个监督员都不能挨着**——上下、左右、以及四个斜角也算挨着。挨着就会聊天，聊天就管不住别人了。\n\n现在要求恰好安排 k 个监督员，问一共有多少种安排方式。\n\n比如 n = 1、k = 1，只有一个格子，只有 1 种；n = 3、k = 2，把 9 个格子里所有「不相邻」的两人组合数出来是 16 种。\n\n如果一行一行地摆，麻烦的地方在于：这一行怎么摆，会限制下一行怎么摆。可是「这一行怎么摆」本身有 2ⁿ 种可能，n = 10 时是一千零二十四种——不算多，可以全部枚举出来当状态。\n\n于是关键的一步是：**把一整行的摆法压成一个二进制数**。第 b 位是 1 表示这一",
+    "p1Code": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long dp[105][1024], ndp[105][1024];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, k;\n    cin >> n >> k;\n    int M = 1 << n;\n    vector<int> bits(M, 0), masks, cnt;\n    for (int s = 1; s < M; ++s) bits[s] = bits[s >> 1] + (s & 1);\n    for (int s = 0; s < M; ++s) {\n        if (s & (s << 1)) continue;\n        masks.push_back(s);\n        cnt.push_back(bits[s]);\n    }\n    int sz = (int)masks.size();\n    for (int a = 0; a < sz; ++a)\n        if (cnt[a] <= k) dp[cnt[a]][masks[a]] = 1;\n    for (int row = 2; row <= n; ++row) {\n        for (int j = 0; j <= k; ++j)\n            for (int s = 0; s < M; ++s) ndp[j][s] = 0;\n        for (int a = 0; a < sz; ++a) {\n            int s = masks[a];\n            for (int b = 0; b < sz; ++b) {\n                int t = masks[b];\n                if ((s & t) || ((s << 1) & t) || (s & (t << 1))) continue;\n                for (int j = 0; j + cnt[a] <= k; ++j)\n                    ndp[j + cnt[a]][s] += dp[j][t];\n            }\n        }\n        for (int j = 0; j <= k; ++j)\n            for (int s = 0; s < M; ++s) dp[j][s] = ndp[j][s];\n    }\n    long long ans = 0;\n    for (int a = 0; a < sz; ++a) ans += dp[k][masks[a]];\n    cout << ans << '\\n';\n    return 0;\n}\n",
+    "existingParts": [
+      {
+        "slug": "bitmask-dp-b",
+        "partNo": 2,
+        "title": "状压 DP：小棋盘上放国王",
+        "desc": "## 题目描述\n\n上一题棋盘到 10×10，这一题只到 4×4，可以把所有格子压成一个状态直接枚举。答案对 1000000007 取模。\n\n## 输入格式\n\n一行两个整数 n 和 k，1 ≤ n ≤ 4，0 ≤ k ≤ n²。\n\n## 输出格式\n\n一行一个整数：恰好放 k 个国王且互不相邻的方案数，对 1000000007 取模。\n\n## 数据范围\n\n1 ≤ n ≤ 4（棋盘 n×n）；0 ≤ k"
+      },
+      {
+        "slug": "bitmask-dp-c",
+        "partNo": 3,
+        "title": "最多能安排几个监督员",
+        "desc": "## 题目描述\n\n上一题要求恰好放 k 个并数方案，这一题不问方案数，问**最多能放几个**。\n\n观众席是 n 行 m 列的格子，任意两个监督员不能上下、左右、斜角相邻。现在不限定人数，只要求在规则允许的范围内安排尽量多的人，输出这个最大人数。\n\n做法还是逐行状压：先把每一行内部合法的摆法筛出来（一行里不能有左右相邻的两个 1），再把「某一行怎么摆」压成一个 0 到 2^m−1 的整数当状态。转移"
+      },
+      {
+        "slug": "bitmask-dp-d",
+        "partNo": 4,
+        "title": "状压 DP：一行最多能放几个",
+        "desc": "## 题目描述\n\n状压 DP 之前，先看一行的情况：一个 1 行 m 列的格子，任意两个监督员不能左右相邻，最多能放几个？\n\n答案是把位置 1、3、5……都放上，也就是 `(m + 1) / 2`。\n\n## 输入格式\n\n一行一个整数 m。\n\n## 输出格式\n\n一行一个整数。\n\n## 数据范围\n\n1 ≤ m ≤ 100。"
+      }
+    ]
+  }
+]

@@ -1,0 +1,939 @@
+{
+  "session": "2026-03",
+  "sessionLabel": "2026 年 3 月",
+  "source": "洛谷 GESP 真题镜像（题面与样例），原始出处为 CCF GESP 官方试卷",
+  "sourcePage": "https://gesp.ccf.org.cn/101/1010/10269.html",
+  "papers": [
+    {
+      "grade": 1,
+      "problems": [
+        {
+          "part": 1,
+          "title": "交朋友",
+          "topic": "",
+          "statementMd": "Alice 班上共有 4 个小朋友，身高分别为 H1, H2, H3, H4，其中 Alice 的身高为 H1。Alice 想要和身高最接近她的人交朋友，如果有多个人符合条件，则 Alice 想和其中较矮的那一人做朋友，你能告诉她这个人的身高是多少吗？\n\n**数据范围与提示**\n\n样例解释\n\n样例 1 中，Alice 身高为 150，第 2、3 个小朋友与 Alice 身高差距为 15，同样最接近，Alice 选较矮的一个即第 3 个身高为 135 的小朋友交朋友。\n\n数据范围\n\n保证 100≤Hi≤199 且 Hi 互不相同。",
+          "inputFormatMd": "输入共 4 行，第 i 行包含一个整数 Hi，表示班上小朋友的身高。",
+          "outputFormatMd": "输出 1 行，包含一个整数 h，表示 Alice 想交的朋友的身高。",
+          "referenceCode": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int H1, H2, H3, H4;\n    cin >> H1 >> H2 >> H3 >> H4;\n\n    int ans = H2;\n    int d = H1 - H2;\n    if (d < 0) d = -d;\n    int mnd = d;\n\n    d = H1 - H3;\n    if (d < 0) d = -d;\n    if (d < mnd || (d == mnd && H3 < ans))\n        ans = H3, mnd = d;\n\n    d = H1 - H4;\n    if (d < 0) d = -d;\n    if (d < mnd || (d == mnd && H4 < ans))\n        ans = H4;\n\n    cout << ans << endl;\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2026-03 1 级第 1 题）考点属于 **枚举 / 计数**。\n\nAlice 班上共有 4 个小朋友，身高分别为 H1, H2, H3, H4，其中 Alice 的身高为 H1。\n\n### 样例解释\n\n样例 1 中，Alice 身高为 150，第 2、3 个小朋友与 Alice 身高差距为 15，同样最接近，Alice 选较矮的一个即第 3 个身高为 135 的小朋友交朋友。\n\n### 数据范围\n\n保证 $H_i$ 且 $H_i$ 互不相同。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int H1, H2, H3, H4;\n    cin >> H1 >> H2 >> H3 >> H4;\n\n    int ans = H2;\n    int d = H1 - H2;\n    if (d < 0) d = -d;\n    int mnd = d;\n\n    d = H1 - H3;\n    if (d < 0) d = -d;\n    if (d < mnd || (d == mnd && H3 < ans))\n        ans = H3, mnd = d;\n\n    d = H1 - H4;\n    if (d < 0) d = -d;\n    if (d < mnd || (d == mnd && H4 < ans))\n        ans = H4;\n\n    cout << ans << endl;\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 1 组官方样例上实跑全部通过。\n> 本题另有 5 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 一级（洛谷 B4495）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "150\n165\n135\n133\n",
+              "expectedStdout": "135\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "150\n165\n135\n130\n",
+              "expectedStdout": "135\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "150\n165\n135\n138\n",
+              "expectedStdout": "138\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "150\n165\n135\n128\n",
+              "expectedStdout": "135\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "150\n165\n135\n120\n",
+              "expectedStdout": "135\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5",
+              "visibility": "hidden",
+              "stdin": "150\n165\n135\n129\n",
+              "expectedStdout": "135\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：输入共 4 行，第 i 行包含一个整数 Hi，表示班上小朋友的身高。\n\n输出：输出 1 行，包含一个整数 h，表示 Alice 想交的朋友的身高。\n\n要算的是：Alice 班上共有 4 个小朋友，身高分别为 H1, H2, H3, H4，其中 Alice 的身高为 H1。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：保证 $H_i$ 且 $H_i$ 互不相同。——范围会决定用不用 `long long`。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **枚举 / 计数**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（枚举 / 计数 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：样例 1 中，Alice 身高为 150，第 2、3 个小朋友与 Alice 身高差距为 15，同样最接近，Alice 选较矮的一个即第 3 个身高为 135 的小朋友交朋友。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\ncin >> H1 >> H2 >> H3 >> H4;\nint ans = H2;\nint d = H1 - H2;\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        },
+        {
+          "part": 2,
+          "title": "数字替换",
+          "topic": "",
+          "statementMd": "Alice 不喜欢数字 4，但觉得数字 8 寓意好，她想把数中的 4 全都替换成 8，若数中不含 4 则无需修改，你能帮帮她吗？\n\n**数据范围与提示**\n\n样例解释\n\n对于样例 1，输入 8459045 中有两个 4，都将其替换为了 8，得到 8859085。\n\n对于样例 2，输入 123 中不包含 4，无需修改输入数字，输出 123。\n\n数据范围\n\n保证 0≤A≤108。",
+          "inputFormatMd": "输入一行，包含一个整数 A，表示替换前的数。",
+          "outputFormatMd": "输出一行，包含一个整数 B，表示替换后的数。",
+          "referenceCode": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int a, b = 0, t = 1;\n    cin >> a;\n    while(a) {\n        if(a % 10 == 4)\n            b += t * 8;\n        else\n            b += t * (a % 10);\n        a /= 10;\n        t *= 10;\n    }\n    cout << b;\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2026-03 1 级第 2 题）考点属于 **模拟 / 按题意逐步计算**。\n\nAlice 不喜欢数字 4，但觉得数字 8 寓意好，她想把数中的 4 全都替换成 8，若数中不含 4 则无需修改，你能帮帮她吗？\n\n### 样例解释\n\n对于样例1，输入 8459045 中有两个 4，都将其替换为了 8，得到 8859085。 对于样例2，输入 123 中不包含 4，无需修改输入数字，输出 123。\n\n### 数据范围\n\n$1 \\le N \\le 10^9$。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int a, b = 0, t = 1;\n    cin >> a;\n    while(a) {\n        if(a % 10 == 4)\n            b += t * 8;\n        else\n            b += t * (a % 10);\n        a /= 10;\n        t *= 10;\n    }\n    cout << b;\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 2 组官方样例上实跑全部通过。\n> 本题另有 8 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 一级（洛谷 B4496）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "8459045\n",
+              "expectedStdout": "8859085\n"
+            },
+            {
+              "seq": 2,
+              "name": "样例 2",
+              "visibility": "sample",
+              "stdin": "123\n",
+              "expectedStdout": "123\n"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "8459048\n",
+              "expectedStdout": "8859088\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "8459050\n",
+              "expectedStdout": "8859050\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "8459043\n",
+              "expectedStdout": "8859083\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "9304950\n",
+              "expectedStdout": "9308950\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 5",
+              "visibility": "hidden",
+              "stdin": "125\n",
+              "expectedStdout": "125\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 6",
+              "visibility": "hidden",
+              "stdin": "124\n",
+              "expectedStdout": "128\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 7",
+              "visibility": "hidden",
+              "stdin": "121\n",
+              "expectedStdout": "121\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 8",
+              "visibility": "hidden",
+              "stdin": "111\n",
+              "expectedStdout": "111\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：输入一行，包含一个整数 A，表示替换前的数。\n\n输出：输出一行，包含一个整数 B，表示替换后的数。\n\n要算的是：Alice 不喜欢数字 4，但觉得数字 8 寓意好，她想把数中的 4 全都替换成 8，若数中不含 4 则无需修改，你能帮帮她吗？\n\n拿这 2 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：$1 \\le N \\le 10^9$。——范围会决定用不用 `long long`。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **模拟 / 按题意逐步计算**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（模拟 / 按题意逐步计算 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：对于样例1，输入 8459045 中有两个 4，都将其替换为了 8，得到 8859085。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nint a, b = 0, t = 1;\ncin >> a;\nwhile(a) {\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 2,
+      "problems": [
+        {
+          "part": 1,
+          "title": "数数",
+          "topic": "",
+          "statementMd": "对于正整数 n，如果 n 的所有数位中包含恰好 3 个 2，Alice 会认为这个正整数是美丽的。例如，正整数 24122 中包含 3 个 2，所以 24122 是美丽的；正整数 132 中包含 1 个 2，所以 132 不是美丽的；正整数 212322 中包含 4 个 2，所以 212322 不是美丽的。\n\nAlice 想知道正整数 L 到正整数 R（包括 L 和 R）中有多少美丽的正整数，你能帮她数一数吗？\n\n**数据范围与提示**\n\n样例解释\n\n2221 到 2223 中，2221 与 2223 是美丽的，2222 不是美丽的。\n\n数据范围\n\n保证 1≤L≤R≤106。",
+          "inputFormatMd": "输入共 2 行，第一行为正整数 L，第二行为正整数 R。",
+          "outputFormatMd": "输出一行，包含一个整数 C，表示 L 到 R 中美丽数的数量。",
+          "referenceCode": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int l, r, ans = 0;\n    cin >> l >> r;\n    for(int i = l; i <= r; i++) {\n        int c = 0, t = i;\n        while(t) {\n            if(t % 10 == 2)\n                c++;\n            t /= 10;\n        }\n        if(c == 3)\n            ans++;\n    }\n    cout << ans;\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2026-03 2 级第 1 题）考点属于 **数论 / 数学计算**。\n\n对于正整数 n，如果 n 的所有数位中包含恰好 3 个 2，Alice 会认为这个正整数是美丽的。\n\n### 样例解释\n\n2221 到 2223 中，2221 与 2223 是美丽的，2222 不是美丽的。\n\n### 数据范围\n\n保证 $l \\le r$。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int l, r, ans = 0;\n    cin >> l >> r;\n    for(int i = l; i <= r; i++) {\n        int c = 0, t = i;\n        while(t) {\n            if(t % 10 == 2)\n                c++;\n            t /= 10;\n        }\n        if(c == 3)\n            ans++;\n    }\n    cout << ans;\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 1 组官方样例上实跑全部通过。\n> 本题另有 5 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 二级（洛谷 B4497）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "2221\n2223\n",
+              "expectedStdout": "2\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "2221\n2220\n",
+              "expectedStdout": "0\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "2221\n2225\n",
+              "expectedStdout": "4\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "2221\n2221\n",
+              "expectedStdout": "1\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "2221\n3112\n",
+              "expectedStdout": "22\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5",
+              "visibility": "hidden",
+              "stdin": "2221\n2219\n",
+              "expectedStdout": "0\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：输入共 2 行，第一行为正整数 L，第二行为正整数 R。\n\n输出：输出一行，包含一个整数 C，表示 L 到 R 中美丽数的数量。\n\n要算的是：对于正整数 n，如果 n 的所有数位中包含恰好 3 个 2，Alice 会认为这个正整数是美丽的。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：保证 $l \\le r$。——范围会决定用不用 `long long`。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **数论 / 数学计算**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（数论 / 数学计算 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：2221 到 2223 中，2221 与 2223 是美丽的，2222 不是美丽的。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nint l, r, ans = 0;\ncin >> l >> r;\nfor(int i = l; i <= r; i++) {\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        },
+        {
+          "part": 2,
+          "title": "画画",
+          "topic": "",
+          "statementMd": "输入一个正整数 n，你需要绘制一个 n 行 n 列的正方形，绘制规则如下：\n\n正方形的四个顶点使用 + 绘制；\n\n除顶点外，第 1 行与第 n 行使用 - 绘制；\n\n除顶点外，第 1 列与第 n 列使用 | 绘制；\n\n正方形内部使用 * 绘制。\n\n**数据范围与提示**\n\n数据范围\n\n保证 3≤n≤100。",
+          "inputFormatMd": "一行，一个正整数 n。",
+          "outputFormatMd": "输出共 n 行，表示对应的正方形。",
+          "referenceCode": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    for(int i = 0; i < n; i++) {\n        for(int j = 0; j < n; j++) {\n            if(j == 0 || j == n - 1) {\n                if(i == 0 || i == n - 1)\n                    cout << '+';\n                else\n                    cout << '|';\n            } else {\n                if(i == 0 || i == n - 1)\n                    cout << '-';\n                else\n                    cout << '*';\n            }\n        }\n        if(i + 1 != n)\n            cout << endl;\n    }\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2026-03 2 级第 2 题）考点属于 **模拟 / 按题意逐步计算**。\n\n输入一个正整数 n，你需要绘制一个 n 行 n 列的正方形，绘制规则如下： 正方形的四个顶点使用 + 绘制；\n\n### 数据范围\n\n保证 $n \\ge 3$。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    for(int i = 0; i < n; i++) {\n        for(int j = 0; j < n; j++) {\n            if(j == 0 || j == n - 1) {\n                if(i == 0 || i == n - 1)\n                    cout << '+';\n                else\n                    cout << '|';\n            } else {\n                if(i == 0 || i == n - 1)\n                    cout << '-';\n                else\n                    cout << '*';\n            }\n        }\n        if(i + 1 != n)\n            cout << endl;\n    }\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 1 组官方样例上实跑全部通过。\n> 本题另有 4 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 二级（洛谷 B4498）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "5\n",
+              "expectedStdout": "+---+\n|***|\n|***|\n|***|\n+---+\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "7\n",
+              "expectedStdout": "+-----+\n|*****|\n|*****|\n|*****|\n|*****|\n|*****|\n+-----+\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "6\n",
+              "expectedStdout": "+----+\n|****|\n|****|\n|****|\n|****|\n+----+\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "1\n",
+              "expectedStdout": "+\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "8\n",
+              "expectedStdout": "+------+\n|******|\n|******|\n|******|\n|******|\n|******|\n|******|\n+------+\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：一行，一个正整数 n。\n\n输出：输出共 n 行，表示对应的正方形。\n\n要算的是：输入一个正整数 n，你需要绘制一个 n 行 n 列的正方形，绘制规则如下： 正方形的四个顶点使用 + 绘制；\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：保证 $n \\ge 3$。——范围会决定用不用 `long long`。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **模拟 / 按题意逐步计算**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（模拟 / 按题意逐步计算 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\ncin >> n;\nfor(int i = 0; i < n; i++) {\nfor(int j = 0; j < n; j++) {\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 3,
+      "problems": [
+        {
+          "part": 1,
+          "title": "二进制回文串",
+          "topic": "",
+          "statementMd": "对于一个正整数 n，我们将其转换为不含前导零的二进制表示，如果这个二进制序列从左向右读与从右向左读完全相同，则称该数为二进制回文数。例如，9 的二进制表示为 (1001)2，是二进制回文数；12 的二进制表示为 (1100)2，不是二进制回文数。\n\n你的任务是：给定一个正整数 n，计算在 1 到 n 的范围内二进制回文数的数量。\n\n**数据范围与提示**\n\n样例解释\n\n样例 1 中，1 到 15 范围内 1、3、5、7、9、15 是二进制回文数。\n\n数据范围\n\n1≤n≤105。",
+          "inputFormatMd": "输入一行，包含一个正整数 n。",
+          "outputFormatMd": "输出一行，包含一个数，表示在 1 到 n 的范围内二进制回文数的数量。",
+          "referenceCode": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int n, a[50] = {0}, ans = 0;\n    cin >> n;\n    for(int i = 1; i <= n; i++) {\n        int t = i, pos = 0;\n        while(t) {\n            a[pos++] = t % 2;\n            t /= 2;\n        }\n        bool ok = true;\n        for(int i = 0; i < pos; i++)\n            if(a[i] != a[pos - i - 1]) {\n                ok = false;\n                break;\n            }\n        ans += ok;\n    }\n    cout << ans;\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2026-03 3 级第 1 题）考点属于 **字符串处理 / 数论 / 数学计算**。\n\n对于一个正整数 n，我们将其转换为不含前导零的二进制表示，如果这个二进制序列从左向右读与从右向左读完全相同，则称该数为二进制回文数。\n\n### 样例解释\n\n样例 1 中，1到15范围内1、3、5、7、9、15是二进制回文数。\n\n### 数据范围\n\n1≤n≤10000。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int n, a[50] = {0}, ans = 0;\n    cin >> n;\n    for(int i = 1; i <= n; i++) {\n        int t = i, pos = 0;\n        while(t) {\n            a[pos++] = t % 2;\n            t /= 2;\n        }\n        bool ok = true;\n        for(int i = 0; i < pos; i++)\n            if(a[i] != a[pos - i - 1]) {\n                ok = false;\n                break;\n            }\n        ans += ok;\n    }\n    cout << ans;\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 1 组官方样例上实跑全部通过。\n> 本题另有 4 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 三级（洛谷 B4499）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "15\n",
+              "expectedStdout": "6\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "16\n",
+              "expectedStdout": "6\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "12\n",
+              "expectedStdout": "5\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "9\n",
+              "expectedStdout": "5\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "13\n",
+              "expectedStdout": "5\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：输入一行，包含一个正整数 n。\n\n输出：输出一行，包含一个数，表示在 1 到 n 的范围内二进制回文数的数量。\n\n要算的是：对于一个正整数 n，我们将其转换为不含前导零的二进制表示，如果这个二进制序列从左向右读与从右向左读完全相同，则称该数为二进制回文数。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：1≤n≤10000。——范围会决定用不用 `long long`。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **字符串处理 / 数论 / 数学计算**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（字符串处理 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：样例 1 中，1到15范围内1、3、5、7、9、15是二进制回文数。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nint n, a[50] = {0}, ans = 0;\ncin >> n;\nfor(int i = 1; i <= n; i++) {\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        },
+        {
+          "part": 2,
+          "title": "凯撒密码",
+          "topic": "",
+          "statementMd": "凯撒密码是一种替换加密技术，明文中的所有字母都在字母表上向后（或向前）按照一个固定数目进行偏移后被替换成密文。例如，当偏移量是 3 的时候，所有的字母 A 将被替换成 D，B 被替换成 E，C 被替换成 F，以此类推，W 被替换成 Z，X 被替换成 A，Y 被替换成 B，Z 被替换成 C。这个加密方法是以罗马共和时期凯撒的名字命名的，据称当年凯撒曾用此方法与其将军们进行联系。\n\n但是和所有的利用字母表进行替换的加密技术一样，凯撒密码非常容易被破解，而且在实际应用中也无法保证通信安全。\n\n现在给你一个已破解的凯撒密码明文与密文，与一个有相同偏移量的未破解凯撒密码密文，请你帮忙破解它。\n\n**数据范围与提示**\n\n样例解释\n\n样例 1 中，通过已破解的密码得出偏移量为 'D' - 'A' = 3，因此，对未破解部分进行逆向偏移：密文中的 W 对应明文中的 T（'W' - 3 = 'T'），密文中的 K 对应明文中的 H（'K' - 3 = 'H'），以此类推。\n\n数据范围\n\n保证密码长度均不超过 1000，所有字符串由大写字母组成。",
+          "inputFormatMd": "输入共三行：\n\n第一行包含一个字符串，表示已破解的凯撒密码明文；\n\n第二行包含一个字符串，表示有相同偏移量的未破解凯撒密码密文；\n\n第三行包含一个字符串，表示待破解的凯撒密码密文。",
+          "outputFormatMd": "输出一行，包含一个字符串，表示待破解的凯撒密码对应的明文。",
+          "referenceCode": "#include <iostream>\n#include <cstring>\n\nusing namespace std;\n\nint main() {\n    string s1, s2, s3;\n    cin >> s1 >> s2 >> s3;\n    int d = s1[0] - s2[0];\n    d = (d % 26 + 26) % 26;\n    for(int i = 0; i < s3.length(); i++) {\n        int ch = (s3[i] - 'A' + d) % 26;\n        cout << (char)(ch + 'A');\n    }\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2026-03 3 级第 2 题）考点属于 **字符串处理**。\n\n凯撒密码是一种替换加密技术，明文中的所有字母都在字母表上向后（或向前）按照一个固定数目进行偏移后被替换成密文。\n\n### 样例解释\n\n样例 1 中，通过已破解的密码得出偏移量为 'D' - 'A' = 3，因此，对未破解部分进行逆向偏移：密文中的 W 对应明文中的 T（'W' - 3 = 'T'），密文中的 K 对应明文中的 H（'K' - 3 = 'H'），以此类推。\n\n### 数据范围\n\n保证密码长度均不超过1000，所有字符串由大写字母组成。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\n#include <cstring>\n\nusing namespace std;\n\nint main() {\n    string s1, s2, s3;\n    cin >> s1 >> s2 >> s3;\n    int d = s1[0] - s2[0];\n    d = (d % 26 + 26) % 26;\n    for(int i = 0; i < s3.length(); i++) {\n        int ch = (s3[i] - 'A' + d) % 26;\n        cout << (char)(ch + 'A');\n    }\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 1 组官方样例上实跑全部通过。\n> 本题暂未生成隐藏评测点，按官方样例判题。",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 三级（洛谷 B4500）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "ABCDEFGVWXYZ\nDEFGHIJYZABC\nWKHTXLFNEURZQIRAMXPSVRYHUWKHODCBGRJ\n",
+              "expectedStdout": "THEQUICKBROWNFOXJUMPSOVERTHELAZYDOG\n"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：输入共三行： 第一行包含一个字符串，表示已破解的凯撒密码明文；\n\n输出：输出一行，包含一个字符串，表示待破解的凯撒密码对应的明文。\n\n要算的是：凯撒密码是一种替换加密技术，明文中的所有字母都在字母表上向后（或向前）按照一个固定数目进行偏移后被替换成密文。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：保证密码长度均不超过1000，所有字符串由大写字母组成。——范围会决定用不用 `long long`。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **字符串处理**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（字符串处理 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：样例 1 中，通过已破解的密码得出偏移量为 'D' - 'A' = 3，因此，对未破解部分进行逆向偏移：密文中的 W 对应明文中的 T（'W' - 3 = 'T'），密文中的 K 对应明文中的 H（'K' - 3 = 'H'），以此类推。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\ncin >> s1 >> s2 >> s3;\nint d = s1[0] - s2[0];\nd = (d % 26 + 26) % 26;\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 4,
+      "problems": [
+        {
+          "part": 1,
+          "title": "山之谷",
+          "topic": "",
+          "statementMd": "现有一片山地，可以视为一个 N 行 M 列的网格图，第 i 行 j 列的海拔为 hi,j。\n\n如果一个单元格的海拔不高于其所有相邻单元格（相邻包括上、下、左、右、左上、右上、左下、右下，最多 8 个方向）的海拔，则称该单元格为山谷。\n\n请你数一数该片山地中有多少山谷。\n\n**数据范围与提示**\n\n样例解释\n\n样例 1 如图所示，绿色单元格代表山谷：\n\n数据范围\n\n保证 1≤N,M≤100，1≤hi,j≤105。",
+          "inputFormatMd": "第一行包含 2 个整数 N,M，表示山地的大小。\n\n之后 N 行，每行包含 M 个整数 hi,1,hi,2,⋯,hi,M，表示海拔。",
+          "outputFormatMd": "输出 1 行，包含 1 个整数 C，表示山谷的数量。",
+          "referenceCode": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int n, m;\n    int h[105][105];\n    cin >> n >> m;\n    for(int i = 1; i <= n; i++)\n        for(int j = 1; j <= m; j++)\n            cin >> h[i][j];\n    for(int i = 0; i <= max(n, m) + 1; i++)\n        h[i][0] = h[0][i] = h[i][m + 1] = h[n + 1][i] = 1e9;\n    int ans = 0;\n    for(int i = 1; i <= n; i++)\n        for(int j = 1; j <= m; j++) {\n            bool ok = true;\n            for(int i2 = i - 1; i2 <= i + 1; i2++)\n                for(int j2 = j - 1; j2 <= j + 1; j2++)\n                    if(h[i][j] > h[i2][j2]) {\n                        ok = false;\n                        break;\n                    }\n            ans += ok;\n        }\n    cout << ans;\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2026-03 4 级第 1 题）考点属于 **图形 / 矩阵输出 / 排序 / 极值 / 数据结构**。\n\n现有一片山地，可以视为一个 N 行 M 列的网格图，第 i 行 j 列的海拔为 hi,j。\n\n### 样例解释\n\n样例1如图所示，绿色单元格代表山谷。\n\n### 数据范围\n\n保证1 <= n, m <= 100。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int n, m;\n    int h[105][105];\n    cin >> n >> m;\n    for(int i = 1; i <= n; i++)\n        for(int j = 1; j <= m; j++)\n            cin >> h[i][j];\n    for(int i = 0; i <= max(n, m) + 1; i++)\n        h[i][0] = h[0][i] = h[i][m + 1] = h[n + 1][i] = 1e9;\n    int ans = 0;\n    for(int i = 1; i <= n; i++)\n        for(int j = 1; j <= m; j++) {\n            bool ok = true;\n            for(int i2 = i - 1; i2 <= i + 1; i2++)\n                for(int j2 = j - 1; j2 <= j + 1; j2++)\n                    if(h[i][j] > h[i2][j2]) {\n                        ok = false;\n                        break;\n                    }\n            ans += ok;\n        }\n    cout << ans;\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 1 组官方样例上实跑全部通过。\n> 本题另有 5 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 四级（洛谷 B4501）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "3 5\n7 6 6 7 9\n6 5 6 7 6\n6 5 7 8 9\n",
+              "expectedStdout": "3\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "3 5\n8 8 3 10 8\n4 5 4 4 6\n5 5 9 6 7\n",
+              "expectedStdout": "2\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "3 5\n9 7 11 8 10\n7 5 11 8 10\n9 5 12 9 13\n",
+              "expectedStdout": "4\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "3 5\n4 1 5 6 6\n1 5 1 3 1\n5 5 6 3 6\n",
+              "expectedStdout": "4\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "3 5\n4 5 8 11 9\n8 5 9 7 5\n8 5 11 12 12\n",
+              "expectedStdout": "3\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5",
+              "visibility": "hidden",
+              "stdin": "3 5\n3 2 8 11 8\n2 5 8 4 9\n9 5 3 7 13\n",
+              "expectedStdout": "3\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含 2 个整数 N,M，表示山地的大小。\n\n输出：输出 1 行，包含 1 个整数 C，表示山谷的数量。\n\n要算的是：现有一片山地，可以视为一个 N 行 M 列的网格图，第 i 行 j 列的海拔为 hi,j。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：保证1 <= n, m <= 100。——范围会决定用不用 `long long`。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **图形 / 矩阵输出 / 排序 / 极值 / 数据结构**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（图形 / 矩阵输出 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：样例1如图所示，绿色单元格代表山谷。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\ncin >> n >> m;\nfor(int i = 1; i <= n; i++)\nfor(int j = 1; j <= m; j++)\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        },
+        {
+          "part": 2,
+          "title": "礼盒排序",
+          "topic": "",
+          "statementMd": "商店推出了许多礼盒，每个礼盒中包含 k 件商品，每件商品都有一个价格。\n\n现在需要对这些礼盒进行排序，排序规则如下：\n\n先按礼盒总价格从小到大排序；\n\n如果总价格相同，按礼盒中最贵商品的价格从小到大排序；\n\n如果仍然相同，按礼盒中最便宜商品的价格从小到大排序；\n\n如果仍然相同，按礼盒编号从小到大排序。\n\n请输出排序后的礼盒编号。\n\n**数据范围与提示**\n\n样例解释\n\n编号商品价格总价最大值最小值\n13 5 21052\n24 1 51051\n32 2 4842\n43 4 31043\n\n排序过程:\n\n按总价排序，3 号礼盒总价最小；\n\n其余总价均为 10，再按最大值排序，4 号最大值更小；\n\n1 号和 2 号最大值相同，再按最小值排序，2 号更小。\n\n最终顺序为：3 4 2 1\n\n数据范围\n\n保证 1≤n≤103，1≤k≤10，1≤ 商品价格 ≤104。",
+          "inputFormatMd": "第一行包含两个整数 n 和 k，分别表示礼盒数量和每个礼盒中商品的数量。\n\n接下来 n 行，每行包含 k 个整数，第 i 行表示第 i 个礼盒中各商品的价格。",
+          "outputFormatMd": "输出一行，包含排序后的礼盒编号（编号从 1 开始），用空格分隔。",
+          "referenceCode": "#include <iostream>\n#include <vector>\n#include <algorithm>\n\nusing namespace std;\n\nstruct Combo {\n    int sum, mx, mn, id;\n};\n\nbool cmp(const Combo &a, const Combo &b) {\n    if (a.sum != b.sum) return a.sum < b.sum;\n    if (a.mx != b.mx) return a.mx < b.mx;\n    if (a.mn != b.mn) return a.mn < b.mn;\n    return a.id < b.id;\n}\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    vector<Combo> v(n);\n    for (int i = 0; i < n; i++) {\n        v[i].sum = 0;\n        v[i].mx = -1;\n        v[i].mn = 1e9;\n        v[i].id = i + 1;\n        for (int j = 0; j < k; j++) {\n            int x;\n            cin >> x;\n            v[i].sum += x;\n            v[i].mx = max(v[i].mx, x);\n            v[i].mn = min(v[i].mn, x);\n        }\n    }\n    sort(v.begin(), v.end(), cmp);\n    for (int i = 0; i < n; i++) {\n        cout << v[i].id;\n        if (i + 1 < n) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2026-03 4 级第 2 题）考点属于 **排序 / 极值**。\n\n商店推出了许多礼盒，每个礼盒中包含 k 件商品，每件商品都有一个价格。\n\n### 样例解释\n\n4个礼盒分别为： - 编号1：商品价格 3 5 2，总价10，最大值5，最小值2 - 编号2：商品价格 4 1 5，总价10，最大值5，最小值1 - 编号3：商品价格 2 2 4，总价8，最大值4，最小值2 - 编号4：商品价格 3 4 3，总价10，最大值4，最小值3 排序过程： 1. 按总价排序，3号礼盒总价最小； 2. 其余总价均为10，再按最大值排序，4号最大值更小； 3. 1号和2号最大值相同，再按最小值排序，2号更小。 最终顺序为：3 4 2 1\n\n### 数据范围\n\n保证1 <= n <= 1000，1 <= k <= 100，商品价格1 <= 价格 <= 10^5。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\n\nusing namespace std;\n\nstruct Combo {\n    int sum, mx, mn, id;\n};\n\nbool cmp(const Combo &a, const Combo &b) {\n    if (a.sum != b.sum) return a.sum < b.sum;\n    if (a.mx != b.mx) return a.mx < b.mx;\n    if (a.mn != b.mn) return a.mn < b.mn;\n    return a.id < b.id;\n}\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    vector<Combo> v(n);\n    for (int i = 0; i < n; i++) {\n        v[i].sum = 0;\n        v[i].mx = -1;\n        v[i].mn = 1e9;\n        v[i].id = i + 1;\n        for (int j = 0; j < k; j++) {\n            int x;\n            cin >> x;\n            v[i].sum += x;\n            v[i].mx = max(v[i].mx, x);\n            v[i].mn = min(v[i].mn, x);\n        }\n    }\n    sort(v.begin(), v.end(), cmp);\n    for (int i = 0; i < n; i++) {\n        cout << v[i].id;\n        if (i + 1 < n) cout << \" \";\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 1 组官方样例上实跑全部通过。\n> 本题另有 5 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 四级（洛谷 B4502）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "4 3\n3 5 2\n4 1 5\n2 2 4\n3 4 3\n",
+              "expectedStdout": "3 4 2 1\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "4 3\n3 8 2\n4 1 5\n2 2 4\n3 4 3\n",
+              "expectedStdout": "3 4 2 1\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "4 3\n3 6 2\n4 1 7\n2 2 4\n3 4 3\n",
+              "expectedStdout": "3 4 1 2\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "4 3\n3 1 2\n4 1 4\n2 2 4\n3 4 3\n",
+              "expectedStdout": "1 3 2 4\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4",
+              "visibility": "hidden",
+              "stdin": "4 3\n3 5 2\n4 1 3\n2 2 4\n3 4 3\n",
+              "expectedStdout": "2 3 4 1\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5",
+              "visibility": "hidden",
+              "stdin": "4 3\n3 8 2\n4 1 1\n2 2 4\n3 4 3\n",
+              "expectedStdout": "2 3 4 1\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含两个整数 n 和 k，分别表示礼盒数量和每个礼盒中商品的数量。\n\n输出：输出一行，包含排序后的礼盒编号（编号从 1 开始），用空格分隔。\n\n要算的是：商店推出了许多礼盒，每个礼盒中包含 k 件商品，每件商品都有一个价格。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：保证1 <= n <= 1000，1 <= k <= 100，商品价格1 <= 价格 <= 10^5。——范围会决定用不用 `long long`。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **排序 / 极值**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（排序 / 极值 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：4个礼盒分别为： - 编号1：商品价格 3 5 2，总价10，最大值5，最小值2 - 编号2：商品价格 4 1 5，总价10，最大值5，最小值1 - 编号3：商品价格 2 2 4，总价8，最大值4，最小值2 - 编号4：商品价格 3 4 3，总价10，最大值4…\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nif (a.sum != b.sum) return a.sum < b.sum;\nif (a.mx != b.mx) return a.mx < b.mx;\nif (a.mn != b.mn) return a.mn < b.mn;\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 5,
+      "problems": [
+        {
+          "part": 1,
+          "title": "有限不循环小数",
+          "topic": "",
+          "statementMd": "若 a1 可化为一个有限的，不循环的小数，则称 a 为终止数。\n\n请你求出在 L 到 R 中终止数的数量。\n\n**数据范围与提示**\n\n样例解释\n\n在 [2,11] 终止数有 2、4、5、8、10。\n\n数据范围\n\n保证 1≤L≤R≤106。",
+          "inputFormatMd": "输入一行，包含两个整数 L,R。",
+          "outputFormatMd": "输出一行，包含一个整数，表示 L 到 R 中终止数的数量。",
+          "referenceCode": "#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int l, r, ans = 0;\n    cin >> l >> r;\n    for(int i = l; i <= r; i++) {\n        int t = i;\n        while(t && t % 2 == 0)\n            t /= 2;\n        while(t && t % 5 == 0)\n            t /= 5;\n        if(t == 1)\n            ans++;\n    }\n    cout << ans;\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n本题（2026-03 5 级第 1 题）考点属于 **模拟 / 按题意逐步计算**。\n\n若 a1 可化为一个有限的，不循环的小数，则称 a 为终止数。\n\n### 样例解释\n\n在 $[2, 11]$ 终止数有 2、4、5、8、10。\n\n### 数据范围\n\n保证 $1 \\le L \\le R \\le 10^6$。\n\n### 参考程序（教师端可见）\n\n```cpp\n#include <iostream>\n\nusing namespace std;\n\nint main() {\n    int l, r, ans = 0;\n    cin >> l >> r;\n    for(int i = l; i <= r; i++) {\n        int t = i;\n        while(t && t % 2 == 0)\n            t /= 2;\n        while(t && t % 5 == 0)\n            t /= 5;\n        if(t == 1)\n            ans++;\n    }\n    cout << ans;\n    return 0;\n}\n```\n\n> 来源：punkkkid/gesp-cpp-markdown（GESP 历年真题 Markdown 版）。\n> 该程序已用 g++ 编译，并在 1 组官方样例上实跑全部通过。\n> 本题另有 3 组隐藏评测点，由该参考程序在合法变体输入上生成，学生提交时会一并判题。",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 五级（洛谷 P15798）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "2 11\n",
+              "expectedStdout": "5\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1",
+              "visibility": "hidden",
+              "stdin": "2 9\n",
+              "expectedStdout": "4\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2",
+              "visibility": "hidden",
+              "stdin": "2 16\n",
+              "expectedStdout": "6\n",
+              "compareMode": "trimmed"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3",
+              "visibility": "hidden",
+              "stdin": "2 13\n",
+              "expectedStdout": "5\n",
+              "compareMode": "trimmed"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：输入一行，包含两个整数 L,R。\n\n输出：输出一行，包含一个整数，表示 L 到 R 中终止数的数量。\n\n要算的是：若 a1 可化为一个有限的，不循环的小数，则称 a 为终止数。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：保证 $1 \\le L \\le R \\le 10^6$。——范围会决定用不用 `long long`。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **模拟 / 按题意逐步计算**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（模拟 / 按题意逐步计算 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：在 $[2, 11]$ 终止数有 2、4、5、8、10。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nint l, r, ans = 0;\ncin >> l >> r;\nfor(int i = l; i <= r; i++) {\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+            }
+          ]
+        },
+        {
+          "part": 2,
+          "title": "找数",
+          "topic": "",
+          "statementMd": "给定一个包含 n 个互不相同的正整数的数组 A 与一个包含 m 个互不相同的正整数的数组 B，请你帮忙计算有多少个数在数组 A 与数组 B 中均出现。\n\n**数据范围与提示**\n\n样例解释\n\n样例 1 中，4、3 在数组 A 与 B 中均出现。\n\n数据范围\n\n对于 40% 的数据，保证 1≤n,m≤1000。\n\n对于 100% 的数据，保证 1≤n,m≤105，1≤ai,bi≤109。",
+          "inputFormatMd": "第一行包含两个整数 n,m。\n\n第二行包含 n 个正整数 a1,a2,⋯,an 表示数组 A。\n\n第三行包含 m 个正整数 b1,b2,⋯,bm 表示数组 B。",
+          "outputFormatMd": "输出一个整数，表示在数组 A 与数组 B 中均出现的数的个数。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nconst int SZ = 262144;    // 2^18，比 2*10^5 大，冲突少\n\nint key[SZ];              // 哈希表里存的值\nint used[SZ];             // 这个位置有没有被占用\nint A[100005];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) cin >> A[i];\n\n    for (int i = 0; i < SZ; i++) used[i] = 0;\n\n    for (int i = 0; i < m; i++) {\n        int v;\n        cin >> v;\n        int h = v & (SZ - 1);                  // 取低 18 位当哈希值\n        while (used[h] && key[h] != v) h = (h + 1) & (SZ - 1);   // 线性探测\n        used[h] = 1;\n        key[h] = v;\n    }\n\n    int ans = 0;\n    for (int i = 0; i < n; i++) {\n        int h = A[i] & (SZ - 1);\n        while (used[h]) {\n            if (key[h] == A[i]) { ans++; break; }\n            h = (h + 1) & (SZ - 1);\n        }\n    }\n    cout << ans << endl;\n    return 0;\n}\n",
+          "solutionMd": "### 解题思路\n\n1. 要判断\"某个数是否同时在两个数组里出现\"，最直接的办法是把 B 里的数放进一个能快速查找的结构里，然后拿 A 的每个数去查一次。\n2. 这里不用标准库，自己写一个哈希表：开一个大小为 2^18 的数组，用\"值 & (SZ-1)\"当下标。\n3. 存入：算出下标，如果这个位置空着就放进去；如果被占了但存的是别的数，就往后挪一格（线性探测），一直到空位或者找到相同的数。\n4. 查找：同样算下标，沿探测链往后找，遇到空位说明没有，找到相同的数就说明存在。\n5. 因为题目保证每个数组内的数互不相同，所以找到一次就计 1，不会重复计数。\n\n### 复杂度\n\n时间：平均 O(n + m)。空间：O(2^18)，约 2 MB。\n\n### 易错点\n\n1. 表的大小要比 2×10^5 大一些（这里用 2^18），太小会让探测链变长，甚至找不到空位。\n2. 探测时下标要用 `(h+1) & (SZ-1)` 绕回表头，不能直接写 `h+1`，否则会越界。\n3. 查找时循环条件是 `while (used[h])`：碰到空位就说明链断了，不能再往下找。\n4. 用哈希下标 `v & (SZ-1)` 而不是 `v % SZ`，是因为 SZ 是 2 的幂，效果一样但更快。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int SZ = 262144;    // 2^18，比 2*10^5 大，冲突少\n\nint key[SZ];              // 哈希表里存的值\nint used[SZ];             // 这个位置有没有被占用\nint A[100005];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < n; i++) cin >> A[i];\n\n    for (int i = 0; i < SZ; i++) used[i] = 0;\n\n    for (int i = 0; i < m; i++) {\n        int v;\n        cin >> v;\n        int h = v & (SZ - 1);                  // 取低 18 位当哈希值\n        while (used[h] && key[h] != v) h = (h + 1) & (SZ - 1);   // 线性探测\n        used[h] = 1;\n        key[h] = v;\n    }\n\n    int ans = 0;\n    for (int i = 0; i < n; i++) {\n        int h = A[i] & (SZ - 1);\n        while (used[h]) {\n            if (key[h] == A[i]) { ans++; break; }\n            h = (h + 1) & (SZ - 1);\n        }\n    }\n    cout << ans << endl;\n    return 0;\n}\n```",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 五级（洛谷 P15799）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "3 5\n4 2 3\n3 1 5 4 6\n",
+              "expectedStdout": "2\n"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含两个整数 n,m。\n\n输出：输出一个整数，表示在数组 A 与数组 B 中均出现的数的个数。\n\n要算的是：给定一个包含 n 个互不相同的正整数的数组 A 与一个包含 m 个互不相同的正整数的数组 B，请你帮忙计算有多少个数在数组 A 与数组 B 中均出现。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **枚举 / 计数**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（枚举 / 计数 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住时先回到题面，把输入、要算什么、输出什么各写一句话，再动手。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 6,
+      "problems": [
+        {
+          "part": 1,
+          "title": "选数",
+          "topic": "",
+          "statementMd": "给定两个包含 n 个整数的数组 a=[a1,…,an] 与 b=[b1,…,bn]。你需要指定若干下标 p1<⋯<pk（1≤k≤n）使得以下条件成立：\n\n1≤pi≤n（1≤i≤k）；\n\npi+1≥pi+bpi（1≤i<k）。\n\n你需要在满足以上条件的前提下最大化 ∑i=1kapi，也即最大化数组 a 对应下标的整数之和。\n\n**数据范围与提示**\n\n对于 40% 的测试点，保证 2≤n≤103。\n\n对于所有测试点，保证 2≤n≤105，0≤ai≤109，0≤bi≤n。",
+          "inputFormatMd": "第一行，一个正整数 n，表示数组长度。\n\n第二行，n 个正整数 a1,a2,…,an，表示数组 a。\n\n第三行，n 个正整数 b1,b2,…,bn，表示数组 b。",
+          "outputFormatMd": "一行，一个整数，表示在满足下标条件的前提下，数组 a 对应下标的整数之和的最大值。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nlong long a[100005];\nint b[100005];\nlong long dp[100005];    // dp[i]：只考虑第 i 到第 n 个数时能得到的最大和\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 1; i <= n; i++) cin >> a[i];\n    for (int i = 1; i <= n; i++) cin >> b[i];\n\n    dp[n + 1] = 0;\n    for (int i = n; i >= 1; i--) {\n        long long take = a[i];                 // 选第 i 个数\n        long long nxt = i + b[i];\n        if (nxt < i + 1) nxt = i + 1;          // b[i]=0 时下一个下标也要比 i 大\n        if (nxt <= n) take += dp[nxt];         // 下一次只能从 i+b[i] 之后选\n        long long not_take = dp[i + 1];        // 不选第 i 个数\n        dp[i] = (take > not_take) ? take : not_take;\n    }\n    cout << dp[1] << endl;\n    return 0;\n}\n",
+          "solutionMd": "### 解题思路\n\n1. 把题目条件翻译一下：如果选了 i，那么下一个选的下标 p 必须满足 `p ≥ i + b[i]`。这就是\"选了 i 之后，i 到 i+b[i]−1 这些位置都不能再选\"。\n2. 定义 `dp[i]` 表示\"只在下标 i、i+1、…、n 里选，能得到的最大 a 之和\"。\n3. 对第 i 个位置有两种选择：\n   - 不选：答案就是 `dp[i+1]`；\n   - 选：得到 `a[i]`，下一个只能从 `i+b[i]` 开始，即加上 `dp[i+b[i]]`（越界算 0）。\n4. 所以 `dp[i] = max(dp[i+1], a[i] + dp[i+b[i]])`。\n5. 因为转移用到的都是更大的下标，所以从 n 倒推到 1，答案就是 `dp[1]`。\n\n### 复杂度\n\n时间：O(n)，空间：O(n)。\n\n### 易错点\n\n1. `dp` 数组要开到 n+1 以上：`i+b[i]` 可能等于 n+1，甚至更大，越界要先判断。\n2. a[i] 可以达到 10^9，n 个加起来会超过 int，必须用 `long long`。\n3. `dp[i+1]`（不选）这一项不能漏，否则遇到很大的 b[i] 时会算小。\n4. b[i] 可以等于 0，这时 `i+b[i]` 就是 i 自己，直接写 `dp[i+b[i]]` 会用到还没算出来的 `dp[i]`；必须把下一个下标兜底成 `i+1`。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nlong long a[100005];\nint b[100005];\nlong long dp[100005];    // dp[i]：只考虑第 i 到第 n 个数时能得到的最大和\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 1; i <= n; i++) cin >> a[i];\n    for (int i = 1; i <= n; i++) cin >> b[i];\n\n    dp[n + 1] = 0;\n    for (int i = n; i >= 1; i--) {\n        long long take = a[i];                 // 选第 i 个数\n        long long nxt = i + b[i];\n        if (nxt < i + 1) nxt = i + 1;          // b[i]=0 时下一个下标也要比 i 大\n        if (nxt <= n) take += dp[nxt];         // 下一次只能从 i+b[i] 之后选\n        long long not_take = dp[i + 1];        // 不选第 i 个数\n        dp[i] = (take > not_take) ? take : not_take;\n    }\n    cout << dp[1] << endl;\n    return 0;\n}\n```",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 六级（洛谷 P15800）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "4\n1 2 3 4\n3 3 1 1\n",
+              "expectedStdout": "7\n"
+            },
+            {
+              "seq": 2,
+              "name": "样例 2",
+              "visibility": "sample",
+              "stdin": "6\n1 1 4 5 1 4\n1 2 3 2 1 0\n",
+              "expectedStdout": "11\n"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行，一个正整数 n，表示数组长度。\n\n输出：一行，一个整数，表示在满足下标条件的前提下，数组 a 对应下标的整数之和的最大值。\n\n要算的是：给定两个包含 n 个整数的数组 a=[a1,…,an] 与 b=[b1,…,bn]。\n\n拿这 2 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **排序 / 极值**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（排序 / 极值 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住时先回到题面，把输入、要算什么、输出什么各写一句话，再动手。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。"
+            }
+          ]
+        },
+        {
+          "part": 2,
+          "title": "完全二叉树",
+          "topic": "",
+          "statementMd": "给定一棵包含 n 个结点的有根二叉树，结点依次以 1,2,…,n 编号，根结点编号为 1。\n\n对于结点 i，其左儿子的编号记为 li，右儿子编号记为 ri。特别地，如果左儿子不存在则 li=0，如果右儿子不存在则 ri=0。\n\n树中每个结点都对应一棵以其为根的子树。请你求出给定有根树的所有 n 棵子树中，有多少棵子树是完全二叉树。\n\n**数据范围与提示**\n\n对于 40% 的测试点，保证 1≤n≤500。\n\n对于所有测试点，保证 1≤n≤105。",
+          "inputFormatMd": "第一行，一个正整数 n，表示有根二叉树结点数量。\n\n接下来 n 行，每行两个正整数 li,ri，表示结点 i 的左儿子编号和右儿子编号。",
+          "outputFormatMd": "输出一行，一个整数，表示所有子树中完全二叉树的数量。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nint lc[100005], rc[100005];\nint h[100005];        // 子树高度（层数），空树为 0\nint sz[100005];       // 子树结点数\nint perfect[100005];  // 是否满二叉树\nint complete[100005]; // 是否完全二叉树\nint order[100005];\nint stk[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 1; i <= n; i++) cin >> lc[i] >> rc[i];\n\n    h[0] = 0; sz[0] = 0; perfect[0] = 1; complete[0] = 1;\n\n    // 从根出发做一次先序遍历，得到顺序；倒序处理就等价于后序\n    int top = 0, cnt = 0;\n    stk[top++] = 1;\n    while (top > 0) {\n        int u = stk[--top];\n        order[cnt++] = u;\n        if (lc[u] != 0) stk[top++] = lc[u];\n        if (rc[u] != 0) stk[top++] = rc[u];\n    }\n\n    for (int i = cnt - 1; i >= 0; i--) {\n        int u = order[i];\n        int L = lc[u], R = rc[u];\n        sz[u] = 1 + sz[L] + sz[R];\n        h[u] = 1 + (h[L] > h[R] ? h[L] : h[R]);\n\n        if (L == 0 && R == 0) perfect[u] = 1;\n        else if (L != 0 && R != 0 && perfect[L] && perfect[R] && h[L] == h[R]) perfect[u] = 1;\n        else perfect[u] = 0;\n\n        if (h[L] > h[R]) {\n            // 最后一层只落在左子树里：左子树必须是完全二叉树，右子树必须是满的\n            complete[u] = (h[L] == h[R] + 1 && complete[L] && perfect[R]);\n        } else if (h[L] == h[R]) {\n            // 最后一层跨在左右之间：左子树必须满，右子树完全即可\n            complete[u] = (perfect[L] && complete[R]);\n        } else {\n            complete[u] = 0;\n        }\n    }\n\n    int ans = 0;\n    for (int u = 1; u <= n; u++) if (complete[u]) ans++;\n    cout << ans << endl;\n    return 0;\n}\n",
+          "solutionMd": "### 解题思路\n\n1. 完全二叉树的定义：除了最后一层，每层都填满，最后一层的结点从左往右连续排列。\n2. 对每个结点 u 记三个量：子树高度 `h[u]`（层数）、子树结点数 `sz[u]`、是否满二叉树 `perfect[u]`（每层都填满）。\n3. 满二叉树好判断：左右孩子都存在，左右都满，且左右高度相同。\n4. 判断\"完全\"要分三种情况：\n   - 左子树比右子树高：最后一层全落在左边，要求左子树是完全二叉树、右子树是满二叉树，且高度只差 1；\n   - 左右一样高：最后一层跨在两棵子树之间，要求左子树是满的、右子树是完全的；\n   - 左比右矮：不可能完全，直接判否。\n5. 因为要先知道孩子才能算父亲，所以从根做一次先序遍历拿到顺序，再倒着处理（等价于后序遍历），最后数一下有多少个结点的 `complete` 为真。\n\n### 复杂度\n\n时间：O(n)，空间：O(n)。\n\n### 易错点\n\n1. 空子树要当成\"高度 0、满、完全\"来处理，所以数组下标 0 的初值要设好（`h[0]=0, perfect[0]=1, complete[0]=1`）。\n2. \"左高右低\"和\"左右等高\"两种情况的条件不一样（一个是 `complete[L] && perfect[R]`，一个是 `perfect[L] && complete[R]`），写反了样例就过不了。\n3. 单结点也是完全二叉树，也会被计入答案，别漏。\n4. 输入可能给出 `l_i, r_i` 但左孩子为空、右孩子不空的情况，这种一定不是完全二叉树。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint lc[100005], rc[100005];\nint h[100005];        // 子树高度（层数），空树为 0\nint sz[100005];       // 子树结点数\nint perfect[100005];  // 是否满二叉树\nint complete[100005]; // 是否完全二叉树\nint order[100005];\nint stk[100005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 1; i <= n; i++) cin >> lc[i] >> rc[i];\n\n    h[0] = 0; sz[0] = 0; perfect[0] = 1; complete[0] = 1;\n\n    // 从根出发做一次先序遍历，得到顺序；倒序处理就等价于后序\n    int top = 0, cnt = 0;\n    stk[top++] = 1;\n    while (top > 0) {\n        int u = stk[--top];\n        order[cnt++] = u;\n        if (lc[u] != 0) stk[top++] = lc[u];\n        if (rc[u] != 0) stk[top++] = rc[u];\n    }\n\n    for (int i = cnt - 1; i >= 0; i--) {\n        int u = order[i];\n        int L = lc[u], R = rc[u];\n        sz[u] = 1 + sz[L] + sz[R];\n        h[u] = 1 + (h[L] > h[R] ? h[L] : h[R]);\n\n        if (L == 0 && R == 0) perfect[u] = 1;\n        else if (L != 0 && R != 0 && perfect[L] && perfect[R] && h[L] == h[R]) perfect[u] = 1;\n        else perfect[u] = 0;\n\n        if (h[L] > h[R]) {\n            // 最后一层只落在左子树里：左子树必须是完全二叉树，右子树必须是满的\n            complete[u] = (h[L] == h[R] + 1 && complete[L] && perfect[R]);\n        } else if (h[L] == h[R]) {\n            // 最后一层跨在左右之间：左子树必须满，右子树完全即可\n            complete[u] = (perfect[L] && complete[R]);\n        } else {\n            complete[u] = 0;\n        }\n    }\n\n    int ans = 0;\n    for (int u = 1; u <= n; u++) if (complete[u]) ans++;\n    cout << ans << endl;\n    return 0;\n}\n```",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 六级（洛谷 P15801）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "4\n2 3\n4 0\n0 0\n0 0\n",
+              "expectedStdout": "4\n"
+            },
+            {
+              "seq": 2,
+              "name": "样例 2",
+              "visibility": "sample",
+              "stdin": "4\n2 3\n0 0\n4 0\n0 0\n",
+              "expectedStdout": "3\n"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行，一个正整数 n，表示有根二叉树结点数量。\n\n输出：输出一行，一个整数，表示所有子树中完全二叉树的数量。\n\n要算的是：给定一棵包含 n 个结点的有根二叉树，结点依次以 1,2,…,n 编号，根结点编号为 1。\n\n拿这 2 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **数据结构**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（数据结构 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住时先回到题面，把输入、要算什么、输出什么各写一句话，再动手。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 7,
+      "problems": [
+        {
+          "part": 1,
+          "title": "拆分",
+          "topic": "",
+          "statementMd": "小 A 想将正整数 n 拆分成若干个正整数之和，并最大化拆分后的正整数之积。小 A 希望你帮他计算出拆分后正整数之积的最大值。由于答案可能很大，你只需要求出答案对 109 取模的结果。\n\n形式化地，n 的拆分是满足 a1+⋯+ak=n 的若干个正整数 a1,…,ak，其中 1≤k≤n。你需要求出 n 的所有拆分中 a1×⋯×ak 的最大值对 109 取模的结果。\n\n**数据范围与提示**\n\n对于 40% 的测试点，保证 n≤50。\n\n对于所有测试点，保证 1≤t≤104，1≤n≤106。",
+          "inputFormatMd": "第一行，一个正整数 t，表示数据组数。\n\n对于每组数据：一行，一个整数 n，表示给定的正整数。",
+          "outputFormatMd": "对于每组数据：输出一行，一个整数，表示 n 拆分后正整数之积的最大值对 109 取模的结果。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nconst long long MOD = 1000000000LL;\nlong long pw[333350];\n\nint main() {\n    pw[0] = 1 % MOD;\n    for (int i = 1; i < 333350; i++) pw[i] = pw[i - 1] * 3 % MOD;\n    int t;\n    cin >> t;\n    while (t--) {\n        long long n;\n        cin >> n;\n        long long ans;\n        if (n == 1) ans = 1 % MOD;\n        else if (n == 2) ans = 2 % MOD;\n        else if (n == 3) ans = 3 % MOD;\n        else if (n % 3 == 0) ans = pw[n / 3];\n        else if (n % 3 == 1) ans = 4 * pw[(n - 4) / 3] % MOD;\n        else ans = 2 * pw[(n - 2) / 3] % MOD;\n        cout << ans << endl;\n    }\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n1. 拆分问题有个经典结论：尽量多拆出 3。因为拆出的数越接近 e 乘积越大，而 4 拆成 2+2 比 3+1 更好（3×1 < 2×2）。\n2. 具体分类：\n   - n = 1 → 1（只能拆成自己）\n   - n = 2 → 2，n = 3 → 3\n   - n % 3 == 0 → 3^(n/3)\n   - n % 3 == 1 → 4×3^((n−4)/3)（最后剩下 4，拆成 2+2）\n   - n % 3 == 2 → 2×3^((n−2)/3)\n3. 数据组数 t 可达 10⁴、n 可达 10⁶，所以先预处理 3 的幂表（对 10⁹ 取模），每组询问 O(1) 直接查表。\n4. 每组输出对应的取模结果。\n\n### 复杂度\n\n预处理 O(n/3)，每组询问 O(1)，空间 O(n/3)。\n\n### 易错点\n\n- 取模是 10⁹，不是常见的 10⁹+7。\n- 余数为 1 时要把最后的 4 留成 2×2（乘 4），不能写成 3^(n/3−1)×1。\n- 乘法要开 `long long`：两个小于 10⁹ 的数相乘接近 10¹⁸，`int` 会溢出。\n- n = 1 时答案是 1，不能套「3 的幂」公式；n = 2、3 也要单独处理。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst long long MOD = 1000000000LL;\nlong long pw[333350];\n\nint main() {\n    pw[0] = 1 % MOD;\n    for (int i = 1; i < 333350; i++) pw[i] = pw[i - 1] * 3 % MOD;\n    int t;\n    cin >> t;\n    while (t--) {\n        long long n;\n        cin >> n;\n        long long ans;\n        if (n == 1) ans = 1 % MOD;\n        else if (n == 2) ans = 2 % MOD;\n        else if (n == 3) ans = 3 % MOD;\n        else if (n % 3 == 0) ans = pw[n / 3];\n        else if (n % 3 == 1) ans = 4 * pw[(n - 4) / 3] % MOD;\n        else ans = 2 * pw[(n - 2) / 3] % MOD;\n        cout << ans << endl;\n    }\n    return 0;\n}\n```",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 七级（洛谷 P15802）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "3\n5\n8\n100\n",
+              "expectedStdout": "6\n18\n755407364\n"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行，一个正整数 t，表示数据组数。\n\n输出：对于每组数据：输出一行，一个整数，表示 n 拆分后正整数之积的最大值对 109 取模的结果。\n\n要算的是：小 A 想将正整数 n 拆分成若干个正整数之和，并最大化拆分后的正整数之积。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **排序 / 极值**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（排序 / 极值 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住时先回到题面，把输入、要算什么、输出什么各写一句话，再动手。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。"
+            }
+          ]
+        },
+        {
+          "part": 2,
+          "title": "物流网络",
+          "topic": "",
+          "statementMd": "一个物流网络由 n 个城市和 m 条双向公路组成。每条公路都有两个属性：\n\n运输费用 wi\n\n景观评分 bi\n\n当一辆运输车从城市 1 运送货物到城市 n 时，需要支付经过道路的运输费用之和。\n\n为了推广旅游线路，物流公司推出了一项优惠政策：在运输路径上，可以免除景观评分最高的那条公路的运输费用。如果有多条公路的景观评分同为最大值，则只免除其中 一条 的费用。\n\n请你计算，从城市 1 到城市 n 的最小运输费用。\n\n**数据范围与提示**\n\n样例解释\n\n路径 1→2→3：费用 10+20，最大美丽值 6（边 2−3）。免除 20，总花费 10。\n\n路径 1→3：费用 100，最大美丽值 1（边 1−3）。免除 100，总花费 0。\n\n数据范围\n\n1≤n≤5000，1≤m≤5000，1≤w,b≤109。",
+          "inputFormatMd": "第一行两个整数 n,m，分别表示城市数量和公路数量。\n\n接下来 m 行，每行四个整数 u,v,w,b，表示存在一条连接城市 u 和城市 v 的双向公路，其中 w 为运输费用，b 为景观评分。",
+          "outputFormatMd": "输出一个整数，表示从城市 1 到城市 n 的最小费用。\n\n如果无法到达，输出 -1。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nconst int MAXN = 5005;\nconst int MAXM = 5005;\nconst long long INF = 1000000000000000000LL;\n\nint n, m;\nint eu[MAXM], ev[MAXM];\nlong long ew[MAXM], eb[MAXM];\n\nint head[MAXN], eto[2 * MAXM], enxt[2 * MAXM], ec;\nlong long ewt[2 * MAXM];\n\nlong long d1[MAXN], dn[MAXN];\nlong long *cd;\n\nint hsz, hp[MAXN], hpos[MAXN];\n\nvoid siftUp(int i) {\n    while (i > 1) {\n        int p = i / 2;\n        if (cd[hp[p]] <= cd[hp[i]]) break;\n        int t = hp[p];\n        hp[p] = hp[i];\n        hp[i] = t;\n        hpos[hp[p]] = p;\n        hpos[hp[i]] = i;\n        i = p;\n    }\n}\n\nvoid siftDown(int i) {\n    while (1) {\n        int l = 2 * i, r = l + 1, s = i;\n        if (l <= hsz && cd[hp[l]] < cd[hp[s]]) s = l;\n        if (r <= hsz && cd[hp[r]] < cd[hp[s]]) s = r;\n        if (s == i) break;\n        int t = hp[s];\n        hp[s] = hp[i];\n        hp[i] = t;\n        hpos[hp[s]] = s;\n        hpos[hp[i]] = i;\n        i = s;\n    }\n}\n\nvoid relax(int v, long long nd) {\n    if (nd >= cd[v]) return;\n    cd[v] = nd;\n    if (hpos[v] == 0) {\n        hsz++;\n        hp[hsz] = v;\n        hpos[v] = hsz;\n        siftUp(hsz);\n    } else {\n        siftUp(hpos[v]);\n    }\n}\n\nvoid drain() {\n    while (hsz > 0) {\n        int u = hp[1];\n        hpos[u] = 0;\n        if (hsz == 1) {\n            hsz = 0;\n        } else {\n            hp[1] = hp[hsz];\n            hpos[hp[1]] = 1;\n            hsz--;\n            siftDown(1);\n        }\n        for (int e = head[u]; e != 0; e = enxt[e]) relax(eto[e], cd[u] + ewt[e]);\n    }\n}\n\nint main() {\n    cin >> n >> m;\n    for (int i = 1; i <= m; i++) cin >> eu[i] >> ev[i] >> ew[i] >> eb[i];\n    if (n == 1) {\n        cout << 0 << endl;\n        return 0;\n    }\n    // 按景观评分从小到大排序（插入排序）\n    for (int i = 2; i <= m; i++) {\n        int u = eu[i], v = ev[i];\n        long long w = ew[i], b = eb[i];\n        int j = i - 1;\n        while (j >= 1 && eb[j] > b) {\n            eu[j + 1] = eu[j];\n            ev[j + 1] = ev[j];\n            ew[j + 1] = ew[j];\n            eb[j + 1] = eb[j];\n            j--;\n        }\n        eu[j + 1] = u;\n        ev[j + 1] = v;\n        ew[j + 1] = w;\n        eb[j + 1] = b;\n    }\n    for (int i = 1; i <= n; i++) {\n        d1[i] = INF;\n        dn[i] = INF;\n        head[i] = 0;\n        hpos[i] = 0;\n    }\n    d1[1] = 0;\n    dn[n] = 0;\n    hsz = 0;\n\n    long long ans = INF;\n    int i = 1;\n    while (i <= m) {\n        int j = i;\n        while (j <= m && eb[j] == eb[i]) j++;\n        for (int k = i; k < j; k++) {\n            ec++;\n            eto[ec] = ev[k];\n            ewt[ec] = ew[k];\n            enxt[ec] = head[eu[k]];\n            head[eu[k]] = ec;\n            ec++;\n            eto[ec] = eu[k];\n            ewt[ec] = ew[k];\n            enxt[ec] = head[ev[k]];\n            head[ev[k]] = ec;\n        }\n        cd = d1;\n        for (int k = i; k < j; k++) {\n            if (d1[eu[k]] < INF) relax(ev[k], d1[eu[k]] + ew[k]);\n            if (d1[ev[k]] < INF) relax(eu[k], d1[ev[k]] + ew[k]);\n        }\n        drain();\n        cd = dn;\n        for (int k = i; k < j; k++) {\n            if (dn[eu[k]] < INF) relax(ev[k], dn[eu[k]] + ew[k]);\n            if (dn[ev[k]] < INF) relax(eu[k], dn[ev[k]] + ew[k]);\n        }\n        drain();\n        for (int k = i; k < j; k++) {\n            if (d1[eu[k]] < INF && dn[ev[k]] < INF) {\n                long long c = d1[eu[k]] + dn[ev[k]];\n                if (c < ans) ans = c;\n            }\n            if (d1[ev[k]] < INF && dn[eu[k]] < INF) {\n                long long c = d1[ev[k]] + dn[eu[k]];\n                if (c < ans) ans = c;\n            }\n        }\n        i = j;\n    }\n    if (ans >= INF) cout << -1 << endl;\n    else cout << ans << endl;\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n1. 走一条路径时被免掉的是**景观评分 b 最大**的那条边的运费 w（并列最大时只免一条，当然会挑运费大的那条免）。\n2. 换个角度：枚举「哪条边被免」，记这条边 e = (u,v)，并要求路径上其它边的 b 都不超过 b_e。这样 e 就一定是路径上 b 最大的边（之一），枚举它不会漏掉最优解。\n3. 对固定的 e，路径可以拆成「1 → u」和「v → n」两段，两段都只能使用 b ≤ b_e 的边，而 e 本身不用付钱。所以这一条边的候选值就是\n   `dist₁(u) + distₙ(v)`，其中 dist 是「只用 b ≤ b_e 的边」时的最短路；反过来走也可以，再取一次 `dist₁(v) + distₙ(u)`。\n4. 把所有边按 b 从小到大排序，一批一批加进图里（同一批 b 相等）。每加完一批，就用当前图更新「1 到各点」和「n 到各点」的最短路 —— 加边只会让距离变小，用堆优化的 Dijkstra 接着松弛即可。\n5. 每批加完后用这一批的边算候选值取最小。最后如果 1 和 n 不连通就输出 -1。\n\n### 复杂度\n\n时间约 O(m log n)（增量 Dijkstra，每条边被松弛常数量级次），空间 O(n+m)。\n\n### 易错点\n\n- 免掉的是「评分最高那条边的**运费 w**」，不是免掉 b。\n- 排序要按 b 从小到大，并且**同一批 b 相等的边要加完再统计**，否则会把 b 更大的边漏在限制之外。\n- 优先级队列（堆）要自己用数组写，别用 STL；松弛时 `dist` 用 `long long`，无穷大设成 10¹⁸。\n- 图可能不连通，输出 -1；n=1 时答案是 0；m 可能非常大，注意数组开够 2m 条有向边。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 5005;\nconst int MAXM = 5005;\nconst long long INF = 1000000000000000000LL;\n\nint n, m;\nint eu[MAXM], ev[MAXM];\nlong long ew[MAXM], eb[MAXM];\n\nint head[MAXN], eto[2 * MAXM], enxt[2 * MAXM], ec;\nlong long ewt[2 * MAXM];\n\nlong long d1[MAXN], dn[MAXN];\nlong long *cd;\n\nint hsz, hp[MAXN], hpos[MAXN];\n\nvoid siftUp(int i) {\n    while (i > 1) {\n        int p = i / 2;\n        if (cd[hp[p]] <= cd[hp[i]]) break;\n        int t = hp[p];\n        hp[p] = hp[i];\n        hp[i] = t;\n        hpos[hp[p]] = p;\n        hpos[hp[i]] = i;\n        i = p;\n    }\n}\n\nvoid siftDown(int i) {\n    while (1) {\n        int l = 2 * i, r = l + 1, s = i;\n        if (l <= hsz && cd[hp[l]] < cd[hp[s]]) s = l;\n        if (r <= hsz && cd[hp[r]] < cd[hp[s]]) s = r;\n        if (s == i) break;\n        int t = hp[s];\n        hp[s] = hp[i];\n        hp[i] = t;\n        hpos[hp[s]] = s;\n        hpos[hp[i]] = i;\n        i = s;\n    }\n}\n\nvoid relax(int v, long long nd) {\n    if (nd >= cd[v]) return;\n    cd[v] = nd;\n    if (hpos[v] == 0) {\n        hsz++;\n        hp[hsz] = v;\n        hpos[v] = hsz;\n        siftUp(hsz);\n    } else {\n        siftUp(hpos[v]);\n    }\n}\n\nvoid drain() {\n    while (hsz > 0) {\n        int u = hp[1];\n        hpos[u] = 0;\n        if (hsz == 1) {\n            hsz = 0;\n        } else {\n            hp[1] = hp[hsz];\n            hpos[hp[1]] = 1;\n            hsz--;\n            siftDown(1);\n        }\n        for (int e = head[u]; e != 0; e = enxt[e]) relax(eto[e], cd[u] + ewt[e]);\n    }\n}\n\nint main() {\n    cin >> n >> m;\n    for (int i = 1; i <= m; i++) cin >> eu[i] >> ev[i] >> ew[i] >> eb[i];\n    if (n == 1) {\n        cout << 0 << endl;\n        return 0;\n    }\n    // 按景观评分从小到大排序（插入排序）\n    for (int i = 2; i <= m; i++) {\n        int u = eu[i], v = ev[i];\n        long long w = ew[i], b = eb[i];\n        int j = i - 1;\n        while (j >= 1 && eb[j] > b) {\n            eu[j + 1] = eu[j];\n            ev[j + 1] = ev[j];\n            ew[j + 1] = ew[j];\n            eb[j + 1] = eb[j];\n            j--;\n        }\n        eu[j + 1] = u;\n        ev[j + 1] = v;\n        ew[j + 1] = w;\n        eb[j + 1] = b;\n    }\n    for (int i = 1; i <= n; i++) {\n        d1[i] = INF;\n        dn[i] = INF;\n        head[i] = 0;\n        hpos[i] = 0;\n    }\n    d1[1] = 0;\n    dn[n] = 0;\n    hsz = 0;\n\n    long long ans = INF;\n    int i = 1;\n    while (i <= m) {\n        int j = i;\n        while (j <= m && eb[j] == eb[i]) j++;\n        for (int k = i; k < j; k++) {\n            ec++;\n            eto[ec] = ev[k];\n            ewt[ec] = ew[k];\n            enxt[ec] = head[eu[k]];\n            head[eu[k]] = ec;\n            ec++;\n            eto[ec] = eu[k];\n            ewt[ec] = ew[k];\n            enxt[ec] = head[ev[k]];\n            head[ev[k]] = ec;\n        }\n        cd = d1;\n        for (int k = i; k < j; k++) {\n            if (d1[eu[k]] < INF) relax(ev[k], d1[eu[k]] + ew[k]);\n            if (d1[ev[k]] < INF) relax(eu[k], d1[ev[k]] + ew[k]);\n        }\n        drain();\n        cd = dn;\n        for (int k = i; k < j; k++) {\n            if (dn[eu[k]] < INF) relax(ev[k], dn[eu[k]] + ew[k]);\n            if (dn[ev[k]] < INF) relax(eu[k], dn[ev[k]] + ew[k]);\n        }\n        drain();\n        for (int k = i; k < j; k++) {\n            if (d1[eu[k]] < INF && dn[ev[k]] < INF) {\n                long long c = d1[eu[k]] + dn[ev[k]];\n                if (c < ans) ans = c;\n            }\n            if (d1[ev[k]] < INF && dn[eu[k]] < INF) {\n                long long c = d1[ev[k]] + dn[eu[k]];\n                if (c < ans) ans = c;\n            }\n        }\n        i = j;\n    }\n    if (ans >= INF) cout << -1 << endl;\n    else cout << ans << endl;\n    return 0;\n}\n```",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 七级（洛谷 P15803）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "3 3\n1 2 10 5\n2 3 20 6\n1 3 100 1\n",
+              "expectedStdout": "0\n"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行两个整数 n,m，分别表示城市数量和公路数量。\n\n输出：输出一个整数，表示从城市 1 到城市 n 的最小费用。\n\n要算的是：一个物流网络由 n 个城市和 m 条双向公路组成。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **排序 / 极值 / 数据结构**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（排序 / 极值 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住时先回到题面，把输入、要算什么、输出什么各写一句话，再动手。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "grade": 8,
+      "problems": [
+        {
+          "part": 1,
+          "title": "消息查找",
+          "topic": "",
+          "statementMd": "小 A 的消息记录中有 n 条消息，依次以 1,2,…,n 编号。编号小的消息发送时间早于编号大的消息。\n\n一条消息可以引用一条编号小于它的消息，也可以不引用消息。小 A 注意到消息记录里有引用的消息数量不会非常多。消息记录的一个例子是：\n\n【消息 1】小 A：有人做了今天的第一题吗？\n\n【消息 2】小 A：我第一题 WA 了，可能是什么原因？\n\n【消息 3：引用消息 1】小 B：我我我\n\n【消息 4：引用消息 2】小 C：我也 WA 了\n\n【消息 5：引用消息 2】小 B：是不是没开 long long？\n\n【消息 6：引用消息 5】小 A：改了就 AC 了，太厉害了！\n\n对于消息 i (1≤i≤n)，小 A 以 ri 标记消息 i 是否有引用，以及所引用的消息编号。如果 ri>0，则消息 i 为引用了消息 ri；如果 ri=0，则消息 i 没有引用消息。\n\n消息记录里有非常多条消息。为了快速查找所需要的消息，小 A 准备实现一个简单的消息查找工具。消息查找工具任意时刻只能定位恰好一条消息，如果当前位于消息 i (1<i≤n)，那么接下来可以选择以下两种操作之一：\n\n定位到消息 i−1；\n\n如果消息 i 引用了消息 ri，定位到消息 ri。\n\n以上操作可以执行任意次（包括零次）。\n\n小 A 有 q 次询问。在第 k (1≤k≤q) 次询问中，小 A 给出消息编号 xk,yk (yk<xk)。小 A 想知道，如果当前消息查找工具位于 xk，至少需要多少次操作才能定位到消息 yk。\n\n**数据范围与提示**\n\n数据范围\n\n对于 40% 的测试点，保证 1≤n≤2000，1≤q≤2000。\n\n对于所有测试点，保证 1≤n≤105，1≤q≤105，0≤ri<i，1≤yk<xk≤n，保证至多有 1000 条引用消息。",
+          "inputFormatMd": "第一行，两个正整数 n,q，分别表示消息条数与询问次数。\n\n第二行，n 个非负整数 r1,r2,…,rn，表示消息的引用关系，具体含义见题目描述。\n\n接下来 q 行中的第 k 行 (1≤k≤q) 包含两个正整数 xk,yk，表示一次询问。\n\n保证至多只有 1000 条引用消息。",
+          "outputFormatMd": "输出 q 行，每行一个整数，表示将界面从消息 xk 切换到消息 yk 所需的最少操作次数。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nconst long long INF = (1LL << 60);\n\nint pos[MAXN], refTo[MAXN];\nint cntSpecial[MAXN];  // number of reference messages with index <= i\nlong long pref[1005];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n    int n, q;\n    cin >> n >> q;\n    int K = 0;\n    for (int i = 1; i <= n; i++) {\n        int r;\n        cin >> r;\n        if (r > 0) {\n            K++;\n            pos[K] = i;\n            refTo[K] = r;\n        }\n    }\n    // cntSpecial[i] and cntSpecial[0] = 0\n    int ptr = 0;\n    cntSpecial[0] = 0;\n    for (int i = 1; i <= n; i++) {\n        cntSpecial[i] = cntSpecial[i - 1];\n        if (ptr < K && pos[ptr + 1] == i) {\n            ptr++;\n            cntSpecial[i]++;\n        }\n    }\n    while (q--) {\n        int x, y;\n        cin >> x >> y;\n        // pref[j] = min over k <= j (and r_k >= y) of (D[k] - pos[k])\n        pref[0] = INF;\n        for (int j = 1; j <= K; j++) {\n            if (pos[j] > x) break;\n            long long val = INF;\n            if (refTo[j] >= y) {\n                // number of special nodes whose position <= refTo[j]\n                int t = cntSpecial[refTo[j]];\n                long long mn = -(long long)y;\n                if (pref[t] < mn) mn = pref[t];\n                long long D = 1 + refTo[j] + mn;  // 1 jump + best cost from refTo[j] to y\n                val = D - pos[j];\n            }\n            pref[j] = pref[j - 1] < val ? pref[j - 1] : val;\n        }\n        int cx = cntSpecial[x];\n        long long mn = -(long long)y;\n        if (pref[cx] < mn) mn = pref[cx];\n        long long ans = x + mn;\n        cout << ans << \"\\n\";\n    }\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n1. 从消息 x 只能往编号小的方向走：i → i-1 花 1 步，i → r_i（若有引用）花 1 步。没有引用时答案就是 x - y。\n2. 只有 r_i > 0 的消息（不超过 1000 条，称为特殊点）能提供捷径。从特殊点 j 跳一次到 r_j，代价 1。\n3. 设 F(p) 为从 p 到 y 的最少步数，D[j] = 1 + F(r_j)。则\n   F(p) = min( p - y,  min over 特殊点 k ≤ p 且 r_k ≥ y 的 (p - k + D[k]) )\n        = p + min( -y, min (D[k] - k) )。\n4. 按位置从小到大处理特殊点。pref[t] = 前 t 个特殊点中（只统计 r_k ≥ y 的）D[k] - k 的最小值。处理第 j 个特殊点时，设 t = 位置 ≤ r_j 的特殊点个数（事先预处理，不随询问变化），则\n   D[j] = 1 + r_j + min(-y, pref[t])，val_j = D[j] - pos_j，pref[j] = min(pref[j-1], val_j)。\n5. 每次询问的答案 = x + min(-y, pref[cntSpecial[x]])，其中 cntSpecial[x] 是位置 ≤ x 的特殊点个数。\n\n### 复杂度\n\n时间：O(n + K + qK)，K ≤ 1000；空间：O(n + K)。\n\n### 易错点\n\n- 只有当 r_j ≥ y 时才能从 j 跳，跳到 y 下方就回不来了。\n- t 是「位置 ≤ r_j 的特殊点个数」，要预处理；注意 t < j 才能保证 pref[t] 已经算好。\n- pref 里只应包含 r_k ≥ y 的特殊点，不合法的赋成 INF。\n- 答案虽然不超过 n，但中间量用 long long 写更稳妥。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 100005;\nconst long long INF = (1LL << 60);\n\nint pos[MAXN], refTo[MAXN];\nint cntSpecial[MAXN];  // number of reference messages with index <= i\nlong long pref[1005];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n    int n, q;\n    cin >> n >> q;\n    int K = 0;\n    for (int i = 1; i <= n; i++) {\n        int r;\n        cin >> r;\n        if (r > 0) {\n            K++;\n            pos[K] = i;\n            refTo[K] = r;\n        }\n    }\n    // cntSpecial[i] and cntSpecial[0] = 0\n    int ptr = 0;\n    cntSpecial[0] = 0;\n    for (int i = 1; i <= n; i++) {\n        cntSpecial[i] = cntSpecial[i - 1];\n        if (ptr < K && pos[ptr + 1] == i) {\n            ptr++;\n            cntSpecial[i]++;\n        }\n    }\n    while (q--) {\n        int x, y;\n        cin >> x >> y;\n        // pref[j] = min over k <= j (and r_k >= y) of (D[k] - pos[k])\n        pref[0] = INF;\n        for (int j = 1; j <= K; j++) {\n            if (pos[j] > x) break;\n            long long val = INF;\n            if (refTo[j] >= y) {\n                // number of special nodes whose position <= refTo[j]\n                int t = cntSpecial[refTo[j]];\n                long long mn = -(long long)y;\n                if (pref[t] < mn) mn = pref[t];\n                long long D = 1 + refTo[j] + mn;  // 1 jump + best cost from refTo[j] to y\n                val = D - pos[j];\n            }\n            pref[j] = pref[j - 1] < val ? pref[j - 1] : val;\n        }\n        int cx = cntSpecial[x];\n        long long mn = -(long long)y;\n        if (pref[cx] < mn) mn = pref[cx];\n        long long ans = x + mn;\n        cout << ans << \"\\n\";\n    }\n    return 0;\n}\n```",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 八级（洛谷 P15804）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "6 3\n0 0 1 2 2 5\n4 1\n6 2\n6 3\n",
+              "expectedStdout": "2\n2\n3\n"
+            },
+            {
+              "seq": 2,
+              "name": "样例 2",
+              "visibility": "sample",
+              "stdin": "5 5\n0 0 0 1 3\n4 1\n4 2\n5 1\n5 2\n5 3\n",
+              "expectedStdout": "1\n2\n2\n2\n1\n"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行，两个正整数 n,q，分别表示消息条数与询问次数。\n\n输出：输出 q 行，每行一个整数，表示将界面从消息 xk 切换到消息 yk 所需的最少操作次数。\n\n要算的是：小 A 的消息记录中有 n 条消息，依次以 1,2,…,n 编号。\n\n拿这 2 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **排序 / 极值 / 枚举 / 计数**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（排序 / 极值 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住时先回到题面，把输入、要算什么、输出什么各写一句话，再动手。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。"
+            }
+          ]
+        },
+        {
+          "part": 2,
+          "title": "子图最短路",
+          "topic": "",
+          "statementMd": "给定包含 n 个结点 m 条边的带权无向图 G，结点依次以 1,2,…,n 编号。第 i (1≤i≤m) 条边连接编号为 ui 与 vi 的两个结点，权值为 wi。\n\n对于指定的 1≤ℓ≤r≤n，按以下方式构造图 G 的子图 G(ℓ,r)：\n\n保留 G 中编号在区间 [ℓ,r] 中的结点。删去其它编号不在 [ℓ,r] 中的结点以及与之相连的边。剩余的结点和边构成子图 G(ℓ,r)。\n\n对于 G(ℓ,r) 中的任意结点 u,v 应有 ℓ≤u,v≤r。记 u,v 在子图 G(ℓ,r) 上的最短距离为 d(ℓ,r,u,v)。特殊地，若 u,v 在子图 G(ℓ,r) 上不连通，则认为 d(ℓ,r,u,v)=0。\n\n你需要求出 ∑ℓ=1n∑r=ℓn∑u=ℓr∑v=urd(ℓ,r,u,v) 对 109 取模的结果。\n\n题目中的英文字母 l 使用了特殊写法 ℓ，以避免英文字母 l 与数字 1 混淆。\n\n**数据范围与提示**\n\n对于 40% 的测试点，保证 2≤n≤20。\n\n对于所有测试点，保证 2≤n≤100，2≤m≤2n(n−1)，1≤ui,vi≤n，1≤wi≤106。图中可能存在重边。",
+          "inputFormatMd": "第一行，两个正整数 n,m，表示结点数与边数。\n\n接下来 m 行，第 i (1≤i≤m) 行包含三个正整数 ui,vi,wi，表示一条连接结点 ui,vi 的权值为 wi 的边。",
+          "outputFormatMd": "输出一行，一个整数，表示 ∑ℓ=1n∑r=ℓn∑u=ℓr∑v=urd(ℓ,r,u,v) 对 109 取模的结果。",
+          "referenceCode": "#include <iostream>\nusing namespace std;\n\nconst long long INF = 1000000000000000LL;\nconst long long MOD = 1000000000LL;\n\nint w[105][105];\nlong long d[105][105];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n    int n, m;\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= n; j++) w[i][j] = -1;\n    }\n    for (int i = 0; i < m; i++) {\n        int u, v, ww;\n        cin >> u >> v >> ww;\n        if (u == v) continue;\n        if (w[u][v] == -1 || ww < w[u][v]) {\n            w[u][v] = ww;\n            w[v][u] = ww;\n        }\n    }\n    long long total = 0;\n    for (int l = 1; l <= n; l++) {\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= n; j++) d[i][j] = INF;\n        }\n        d[l][l] = 0;\n        for (int r = l; r <= n; r++) {\n            if (r > l) {\n                // distances from old nodes to the new node r\n                long long nd[105];\n                for (int i = l; i < r; i++) {\n                    long long best = INF;\n                    if (w[i][r] != -1) best = w[i][r];\n                    for (int j = l; j < r; j++) {\n                        if (d[i][j] < INF && w[j][r] != -1) {\n                            long long cand = d[i][j] + w[j][r];\n                            if (cand < best) best = cand;\n                        }\n                    }\n                    nd[i] = best;\n                }\n                d[r][r] = 0;\n                for (int i = l; i < r; i++) {\n                    d[i][r] = nd[i];\n                    d[r][i] = nd[i];\n                }\n                // use r as the newest intermediate node (Floyd step)\n                for (int i = l; i < r; i++) {\n                    if (d[i][r] >= INF) continue;\n                    for (int j = l; j < r; j++) {\n                        if (d[r][j] >= INF) continue;\n                        long long cand = d[i][r] + d[r][j];\n                        if (cand < d[i][j]) d[i][j] = cand;\n                    }\n                }\n            }\n            for (int i = l; i <= r; i++) {\n                for (int j = i + 1; j <= r; j++) {\n                    if (d[i][j] < INF) total += d[i][j];\n                }\n            }\n        }\n    }\n    cout << total % MOD << \"\\n\";\n    return 0;\n}",
+          "solutionMd": "### 解题思路\n\n1. 先读边，用 w[u][v] 记录 u、v 之间的最小边权（重边取小，自环忽略）。\n2. 枚举左端点 l，让右端点 r 从 l 逐步增加到 n，在过程中维护子图 [l, r] 内所有点对的最短路 d[i][j]。\n3. 加入新点 r 时，先算它到每个老点 i 的距离：最短路径最后一步一定是从某个 j ∈ [l, r-1] 直接走边 (j, r) 到达，所以 nd[i] = min over j ( d[i][j] + w[j][r] )。把 d[i][r] = d[r][i] = nd[i] 填好。\n4. 然后让 r 当一次 Floyd 的中间点：对所有 i, j ∈ [l, r-1]，d[i][j] = min(d[i][j], d[i][r] + d[r][j])。因为 r 之前没用过，更新一遍就够。\n5. 每次加入 r 后，把 [l, r] 内所有 i < j 且 d[i][j] < INF 的 d[i][j] 累加到总和里（不连通的记 0，不加）。\n6. 双重循环结束后把总和模 10^9 输出。\n\n### 复杂度\n\n时间：O(n^4)，n ≤ 100 约 10^8 次简单运算；空间：O(n^2)。\n\n### 易错点\n\n- 不连通的点对距离按 0 计，只累加 d[i][j] < INF 的项。\n- 新点 r 到老点的距离必须在用 r 做 Floyd 之前算好，否则 d[i][r] 还是 INF。\n- 总和用 long long 累加（上界约 2.5×10^15），最后再模 10^9。\n- 重边取较小值。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst long long INF = 1000000000000000LL;\nconst long long MOD = 1000000000LL;\n\nint w[105][105];\nlong long d[105][105];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(0);\n    int n, m;\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= n; j++) w[i][j] = -1;\n    }\n    for (int i = 0; i < m; i++) {\n        int u, v, ww;\n        cin >> u >> v >> ww;\n        if (u == v) continue;\n        if (w[u][v] == -1 || ww < w[u][v]) {\n            w[u][v] = ww;\n            w[v][u] = ww;\n        }\n    }\n    long long total = 0;\n    for (int l = 1; l <= n; l++) {\n        for (int i = 1; i <= n; i++) {\n            for (int j = 1; j <= n; j++) d[i][j] = INF;\n        }\n        d[l][l] = 0;\n        for (int r = l; r <= n; r++) {\n            if (r > l) {\n                // distances from old nodes to the new node r\n                long long nd[105];\n                for (int i = l; i < r; i++) {\n                    long long best = INF;\n                    if (w[i][r] != -1) best = w[i][r];\n                    for (int j = l; j < r; j++) {\n                        if (d[i][j] < INF && w[j][r] != -1) {\n                            long long cand = d[i][j] + w[j][r];\n                            if (cand < best) best = cand;\n                        }\n                    }\n                    nd[i] = best;\n                }\n                d[r][r] = 0;\n                for (int i = l; i < r; i++) {\n                    d[i][r] = nd[i];\n                    d[r][i] = nd[i];\n                }\n                // use r as the newest intermediate node (Floyd step)\n                for (int i = l; i < r; i++) {\n                    if (d[i][r] >= INF) continue;\n                    for (int j = l; j < r; j++) {\n                        if (d[r][j] >= INF) continue;\n                        long long cand = d[i][r] + d[r][j];\n                        if (cand < d[i][j]) d[i][j] = cand;\n                    }\n                }\n            }\n            for (int i = l; i <= r; i++) {\n                for (int j = i + 1; j <= r; j++) {\n                    if (d[i][j] < INF) total += d[i][j];\n                }\n            }\n        }\n    }\n    cout << total % MOD << \"\\n\";\n    return 0;\n}\n```",
+          "sourceName": "CCF GESP 2026 年 3 月 C++ 八级（洛谷 P15805）",
+          "testCases": [
+            {
+              "seq": 1,
+              "name": "样例 1",
+              "visibility": "sample",
+              "stdin": "3 2\n1 2 1\n2 3 2\n",
+              "expectedStdout": "9\n"
+            },
+            {
+              "seq": 2,
+              "name": "样例 2",
+              "visibility": "sample",
+              "stdin": "4 6\n1 2 100\n2 3 100\n3 4 100\n1 3 10\n2 4 10\n1 4 1\n",
+              "expectedStdout": "784\n"
+            }
+          ],
+          "hints": [
+            {
+              "level": 1,
+              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行，两个正整数 n,m，表示结点数与边数。\n\n输出：输出一行，一个整数，表示 ∑ℓ=1n∑r=ℓn∑u=ℓr∑v=urd(ℓ,r,u,v) 对 109 取模的结果。\n\n要算的是：给定包含 n 个结点 m 条边的带权无向图 G，结点依次以 1,2,…,n 编号。\n\n拿这 2 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+            },
+            {
+              "level": 2,
+              "contentMd": "方向：这题属于 **字符串处理 / 数据结构**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（字符串处理 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住时先回到题面，把输入、要算什么、输出什么各写一句话，再动手。"
+            },
+            {
+              "level": 3,
+              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

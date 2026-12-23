@@ -1,0 +1,143 @@
+{
+  "slug": "g6-bfs-grid-2-b",
+  "parentSlug": "g6-bfs-grid-2",
+  "partNo": 2,
+  "title": "DFS 与记忆化拓展：单词接龙最少变换",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定起始单词 `beginWord`、目标单词 `endWord` 和一个包含 `m` 个等长小写字母单词的词典。\n\n每一步操作，你可以改变当前单词中的**恰好一个字母**，但变换后的新单词必须出现在词典中。请计算从 `beginWord` 变换到 `endWord` 所需的**最少变换次数**。如果 `beginWord == endWord` 输出 `0`；如果无法到达，输出 `-1`。\n\n## 输入格式\n\n第一行包含两个字符串 `beginWord endWord` 和一个整数 `m`。\n\n接下来 `m` 行，每行一个长度与 `beginWord` 相同的单词（可能包含 `endWord`）。\n\n## 输出格式\n\n输出一个整数，表示最少变换次数；无法变换到 `endWord` 输出 `-1`。\n\n## 数据范围\n\n`1 ≤ |beginWord| ≤ 8`，`1 ≤ m ≤ 300`。\n\n## 样例说明\n\n样例 1：`hit -> hot -> dot -> dog -> cog`，共需要 4 次单字母变换。\n\n样例 2：`cog` 不在词典中，无法到达，输出 -1。\n\n样例 3：起始词与目标词相同，无需变换，输出 0。\n",
+  "inputFormatMd": "第一行包含两个字符串 `beginWord endWord` 和一个整数 `m`。\n\n接下来 `m` 行，每行一个长度与 `beginWord` 相同的单词（可能包含 `endWord`）。",
+  "outputFormatMd": "输出一个整数，表示最少变换次数；无法变换到 `endWord` 输出 `-1`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    string bg, ed;\n    int m;\n    if (!(cin >> bg >> ed >> m)) return 0;\n    vector<string> words(m);\n    int edIdx = -1;\n    for (int i = 0; i < m; ++i) {\n        cin >> words[i];\n        if (words[i] == ed) edIdx = i;\n    }\n    if (bg == ed) {\n        cout << 0 << \"\\n\";\n        return 0;\n    }\n    if (edIdx == -1) {\n        cout << -1 << \"\\n\";\n        return 0;\n    }\n    auto diff1 = [](const string& a, const string& b) {\n        int d = 0;\n        for (size_t i = 0; i < a.size(); ++i) {\n            if (a[i] != b[i] && ++d > 1) return false;\n        }\n        return d == 1;\n    };\n    vector<int> dist(m, -1);\n    queue<int> q;\n    for (int i = 0; i < m; ++i) {\n        if (diff1(bg, words[i])) {\n            dist[i] = 1;\n            if (i == edIdx) {\n                cout << 1 << \"\\n\";\n                return 0;\n            }\n            q.push(i);\n        }\n    }\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        for (int v = 0; v < m; ++v) {\n            if (dist[v] != -1) continue;\n            if (diff1(words[u], words[v])) {\n                dist[v] = dist[u] + 1;\n                if (v == edIdx) {\n                    cout << dist[v] << \"\\n\";\n                    return 0;\n                }\n                q.push(v);\n            }\n        }\n    }\n    cout << -1 << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先特判 `beginWord == endWord` 返回 `0`，以及 `endWord` 不在词典中返回 `-1`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "写辅助函数 `diff1(a, b)` 判断两个等长单词是否恰好只有一个字符不同。"
+    },
+    {
+      "level": 3,
+      "contentMd": "以所有与 `beginWord` 相差 1 个字符的词典单词作为起点（步数 1）进行 BFS，首次访问到 `endWord` 即是最少次数。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典五词接龙",
+      "visibility": "sample",
+      "stdin": "hit cog 6\nhot\ndot\ndog\nlot\nlog\ncog\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：目标词不在词典",
+      "visibility": "sample",
+      "stdin": "hit cog 5\nhot\ndot\ndog\nlot\nlog\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：起止单词相同",
+      "visibility": "sample",
+      "stdin": "abc abc 2\nabd\nabe\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：一步直达目标",
+      "visibility": "hidden",
+      "stdin": "cat bat 3\nhat\nbat\ncar\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：词典存在断层",
+      "visibility": "hidden",
+      "stdin": "aaa zzz 4\naab\naac\nzzx\nzzz\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：双路径取最短",
+      "visibility": "hidden",
+      "stdin": "aaaa bbbb 6\nbaaa\nbbaa\nbbba\naaba\nabba\nbbbb\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：词典含重复单词",
+      "visibility": "hidden",
+      "stdin": "aa bb 4\nab\nab\nba\nbb\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：长度 3 随机图 A",
+      "visibility": "hidden",
+      "stdin": "bbd fdd 24\naee\ndbd\ncfc\nacf\nfdd\nfea\nddc\neac\nfab\ndfb\nddd\ncac\neeb\nabd\ndab\ncdc\nabe\naae\nacd\ncff\ncba\nbcf\ndcd\nbdf\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：长度 4 随机图 B",
+      "visibility": "hidden",
+      "stdin": "aede cfeb 39\nafda\nccdd\neecb\nfccf\nfeaa\nfcad\ndbfd\nacfe\nccfe\ncfeb\ndbdf\ncfcf\nbfaa\nbece\ndbfc\nbaeb\ncffb\nfdcd\nadea\nefed\nbbba\nbefe\ndfde\ndebf\nbebb\nfdfc\neeeb\ndbbe\ncbab\nbcbf\ncefd\nccfb\nafae\nadaa\nccbd\naefe\nbedf\nfbfb\nebaf\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：长度 4 无解构造",
+      "visibility": "hidden",
+      "stdin": "aaaa ffff 20\nbbbb\ncbcd\naccd\ndbca\ndccd\nbccd\nabbc\naccb\nabdc\ndbdc\nbcdd\ndaab\ndaab\nacba\ndddd\naacd\naaaa\nbbba\nbacb\nffff\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：长度 5 随机图 C",
+      "visibility": "hidden",
+      "stdin": "ccdaf cadcf 79\ncadcf\nafccf\nfeafd\neafdf\nbeeca\nbffae\ncfffe\nbfbfa\ncedcf\ncfdcf\nbaecf\naccdd\nbfcdf\nfdbda\nbfffd\nfcada\naeada\nbaada\nceaae\nebdef\ndabdc\neefcf\ncbacf\ndcede\nddfaa\nafaaa\ncadbb\ncaefe\ndfeeb\nbaadf\ndebeb\nabcfd\ncfdbb\nccdcc\ncdabb\nadeab\nbfefe\ncadaf\nacfda\nfdddc\ncddaf\ndcfdf\nefadc\ncbacc\nddbee\nebefa\ncadbf\nfbbde\neefbd\ncdbed\naecae\ndeaef\nfdabf\nadbaa\ndffcf\ncebad\neefef\nedede\nedbac\ndeedf\ndfaaa\nbaeed\nefabb\nfbeaf\nebdac\nafedc\nffadb\neceed\nadfed\ndfdec\ndbafd\nbaadb\ncaafa\neddbd\nabebb\nebfbb\ncfdbf\ndccab\nfcdae\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：长度 3 稠密词典",
+      "visibility": "hidden",
+      "stdin": "fba fdd 119\ncfd\nfed\nedb\neae\nbdb\nbfb\ndcd\nabd\ncba\necb\nbef\ncad\nfaf\ndba\ncbf\ndbd\nfbd\naaf\nafb\ncac\nece\nfbb\ncbc\nccd\nafe\ncff\nbfa\ndfb\nfcd\ncee\ndbe\nebc\ndbf\ncce\nfce\ndcb\nbab\nffe\nbaa\naee\nddc\nade\nbfe\nbea\nfff\nccc\ncfe\ndaa\nebb\nbec\nfea\naea\nbaf\naed\naec\nacb\nefd\nfbc\ncfa\nddb\naac\nefe\neee\nfdd\nbae\nbba\naaa\ncfc\nfbe\naca\need\nfcf\ncdf\ncdd\neef\nacd\nadd\nace\nebf\nbcf\ncef\ndfe\ncbd\ncaa\ndae\ndee\ncfb\neff\naba\ndca\ndad\nfda\ncea\nced\neec\nefa\ncab\nffb\nadc\nefc\nada\nfef\nabb\nfcb\ndfd\nfee\ncde\nbeb\ncca\ndec\ndcc\nfae\ncda\naeb\ndce\necd\nded\nbce\ncbb\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：长度 6 链式转换",
+      "visibility": "hidden",
+      "stdin": "ffbfdd ecccda 149\nedcbad\ncaeabb\nfcbfdd\ndeeacd\ncaaaff\nccbaea\ndfccfb\nbdefee\nbdebbd\ndddfcc\nfffdca\nbbbfce\nffbaeb\ncaeabd\ndbfebd\nbaedad\ncbaaeb\nfdedbd\nebddce\ncacdad\ncafbfe\naeecfd\ncbafee\nffdbea\nabcedf\nedbacc\nfeedbc\ncbaecb\neefdda\ncbcfce\necfddb\nccdddf\necccda\nfadded\naebfcb\nfcaaea\naadcfa\neffedf\nfddaff\nfcbfda\ndbdfca\ndeecef\nabacbf\nbeddee\nccbccd\naeecaf\ndcbeda\nfdcfdd\ncbabbe\nebecad\nabcdeb\nccadda\nbeecca\nffaeda\ndfafcd\nffbedb\nfacadb\nccfabe\nbebfac\nefbcee\naacefe\ndbbfeb\nceddac\naecfcf\nacceba\ndffeca\ncaaadc\ncedaaa\nfbcbfc\nbcabbd\nabdfcc\nbedaec\nbbdceb\nfccaea\ncaedbc\nfddded\nbbadad\nbeeedd\nccdaaa\ndbfeff\naaefab\nbdeabe\ncbfbee\nbfcfcf\ndcdcbd\nfacfca\nccdbaf\nedcedf\nbbcacb\nadbcdd\nacfdcc\nbdebbf\neccada\nabdfcf\nfeecde\ncbdbee\nfcfbee\nbaedef\ncafdfe\nfadebb\nffebec\nfaffca\nfcbada\naaaefe\ncafeaa\naffcbc\nfeaabc\nbcffba\nfaebad\neccaea\nabedbe\nffdbaf\nbcbfdd\nfbdaff\nfdffbb\ndacacd\nbdfcfe\neefebd\nffdcdc\ncbadaf\nacbcac\ncdadfd\nbfcafb\nfcbaea\nccdeab\ncdaddf\necfdde\nbcbfef\nbddffb\ndfccbf\naefbbc\neecfff\ncecdef\nbbaaaa\neddafc\ncaefbf\nbbeefc\nafdeec\nbfbfdd\nbccdaa\neaedee\ndebfbb\nacfaca\nfaedca\nffccda\nebebef\nefdbfc\ncefddb\ndceaac\n",
+      "expectedStdout": "8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：长度 4 大词典压测",
+      "visibility": "hidden",
+      "stdin": "bcdc fbbb 249\ndaaa\nffba\nbdbe\ncffb\nacaa\ncaaf\nbcbc\nbefc\nbdec\naeaa\nddba\nefcc\necfd\nddca\nadde\nddde\nbaad\nddfc\nafef\neced\ndbbf\ncbea\nadfd\nbfcd\nfaaa\ncced\needd\ndbee\nbdda\nceaf\nfaea\nadfc\ncfeb\nebdd\nbcad\nbcab\ncfef\nabac\nffdf\nccff\nbadc\nadbe\nefab\nbeba\nebdf\naafc\nebec\nccce\naccc\nbfea\ncfac\nbdbc\nfcce\ncadc\nbdcd\nfcac\ncfce\nefba\ncdfe\nfbeb\ncfdd\nceae\nfeae\ncbec\nabbb\nebaa\ncaea\nbdfa\nebef\nadeb\nbdcc\nabee\nbbcb\ncdcf\nfacd\nbffd\nffab\ncfed\nabdc\nfbbb\nfafa\nfecf\naaee\nbcba\nbeed\necaa\nfdbd\nabbf\nccbc\ncccf\neaad\nccba\nebca\ncbaa\ndbdc\ndefa\nafeb\nfeca\nfbfe\ndeee\nbacc\nedbc\ncbed\nfaed\necdf\nefdf\ncaaa\nbdfe\nfebb\nbebb\ncfbd\neafe\nbada\nbbed\nbced\nedef\nfebe\nafae\ndcee\ndecf\naeea\nacaf\ncdfa\ndfbc\nbdbb\nbbac\nafaf\nbfdc\nfbcf\ncebf\nacde\nbbab\necfe\nadab\ndbce\nadfb\nefca\nefce\ncaef\nadce\nbbea\nccbf\ncead\ncecc\nbaed\nadfa\nbbaf\ncbce\ncdce\nabfc\neeff\nbadf\nbecb\ndcdc\ndafe\nccab\nfbed\ndbcc\nffcc\ncbff\nbcec\nfaef\ndeae\nfbbd\nefeb\nbbdc\neccf\ncfff\neeeb\naffb\nbded\nbaea\nefef\ndeec\nfccd\nbeea\nbccd\necfa\nfafc\nfffd\neabb\naeeb\ndcce\nbfae\ncbdd\nfeaf\nbabd\ncffc\nfdcd\nedda\neaca\nafdd\nfddc\nbadb\nfefd\nabba\nccde\nbbda\nbcea\nbedc\nbdcf\nedbe\naaaa\nfdab\nadda\nacdd\nfcdc\nfdee\nacfe\nefff\ndfec\nbfdb\ndaff\nadaa\nfeeb\nebed\necba\neebd\nabcc\nceca\ndeed\nafdb\necdc\nbece\necde\nddef\nbefe\nabdd\nebff\naacf\nceef\nceed\nfdfe\ndfaf\nbbdd\ndbab\necaf\nfccc\ndfcd\ncafd\nedab\nbbdf\ndfaa\necac\nbcaa\ndcef\nfdbe\nbbba\ncdae\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

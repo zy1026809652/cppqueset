@@ -1,0 +1,191 @@
+{
+  "slug": "g3-matrix-1-e",
+  "parentSlug": "g3-matrix-1",
+  "partNo": 5,
+  "title": "编码与进制拓展：负二进制编码",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n负二进制（base `-2`）可以在**不使用负号**的情况下表示任意正负整数：字符串 `d_{m} ... d_1 d_0`（每位 `d_i` 为 `0` 或 `1`）代表的值为 `sum_{i=0}^{m} d_i * (-2)^i`。\n\n给定一个有符号整数 `n`，请输出它的负二进制表示，不得包含多余的前导零（`n = 0` 时输出 `0`）。\n\n## 输入格式\n\n一行一个有符号整数 `n`。\n\n## 输出格式\n\n一行一个仅含 `0` 与 `1` 的字符串，表示 `n` 的负二进制编码。\n\n## 数据范围\n\n`-10^18 <= n <= 10^18`。\n\n## 样例说明\n\n样例 1：`2 = 1*(-2)^2 + 1*(-2)^1 + 0*(-2)^0`，输出 `110`。\n\n样例 2：`-1 = 1*(-2)^1 + 1*(-2)^0`，输出 `11`。\n\n样例 3：`0` 的负二进制编码为 `0`。\n\n样例 4：`3 = 1*(-2)^2 + 1*(-2)^1 + 1*(-2)^0`，输出 `111`。\n",
+  "inputFormatMd": "一行一个有符号整数 `n`。",
+  "outputFormatMd": "一行一个仅含 `0` 与 `1` 的字符串，表示 `n` 的负二进制编码。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    long long n;\n    cin >> n;\n    if (n == 0) {\n        cout << \"0\\n\";\n        return 0;\n    }\n    string res;\n    while (n != 0) {\n        long long r = n % (-2);\n        n /= (-2);\n        if (r < 0) {\n            r += 2;\n            n += 1;\n        }\n        res.push_back(char('0' + r));\n    }\n    reverse(res.begin(), res.end());\n    cout << res << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "类比十进制转二进制，每次对 `-2` 做带余除法：`r = n % (-2)`，`n /= (-2)`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "C++ 中余数 `r` 可能为 `-1`；由于 `n = q*(-2) + (-1) = (q+1)*(-2) + 1`，当 `r < 0` 时应令 `r += 2` 且 `n += 1`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "记得特判 `n == 0` 直接输出 `0`，最后将收集到的数位字符串反转。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：小正数 2",
+      "visibility": "sample",
+      "stdin": "2\n",
+      "expectedStdout": "110\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：最小负数 -1",
+      "visibility": "sample",
+      "stdin": "-1\n",
+      "expectedStdout": "11\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：零值 0",
+      "visibility": "sample",
+      "stdin": "0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：小正数 3",
+      "visibility": "sample",
+      "stdin": "3\n",
+      "expectedStdout": "111\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：小正数 1",
+      "visibility": "hidden",
+      "stdin": "1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：小负数 -2",
+      "visibility": "hidden",
+      "stdin": "-2\n",
+      "expectedStdout": "10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：小负数 -3",
+      "visibility": "hidden",
+      "stdin": "-3\n",
+      "expectedStdout": "1101\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：小正数 4",
+      "visibility": "hidden",
+      "stdin": "4\n",
+      "expectedStdout": "100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：小负数 -13",
+      "visibility": "hidden",
+      "stdin": "-13\n",
+      "expectedStdout": "110111\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：小正数 42",
+      "visibility": "hidden",
+      "stdin": "42\n",
+      "expectedStdout": "1111110\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：经典值 255",
+      "visibility": "hidden",
+      "stdin": "255\n",
+      "expectedStdout": "100000011\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：对称负值 -255",
+      "visibility": "hidden",
+      "stdin": "-255\n",
+      "expectedStdout": "1100000001\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：较大正数 1024",
+      "visibility": "hidden",
+      "stdin": "1024\n",
+      "expectedStdout": "10000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：较大负数 -1024",
+      "visibility": "hidden",
+      "stdin": "-1024\n",
+      "expectedStdout": "110000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机百万正数",
+      "visibility": "hidden",
+      "stdin": "6977436\n",
+      "expectedStdout": "1101111111000100011101100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机百万负数",
+      "visibility": "hidden",
+      "stdin": "-8107963\n",
+      "expectedStdout": "100001000101100001000101\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：大负值 -10^12",
+      "visibility": "hidden",
+      "stdin": "-1000000000000\n",
+      "expectedStdout": "110110101101111100101011110011000000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：大正值 10^15",
+      "visibility": "hidden",
+      "stdin": "1000000000000000\n",
+      "expectedStdout": "100100100101000001111100101110110111000000000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：极小边界 -10^18",
+      "visibility": "hidden",
+      "stdin": "-1000000000000000000\n",
+      "expectedStdout": "11011001100011010110010101110110101001111011000000000000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：极大边界 10^18",
+      "visibility": "hidden",
+      "stdin": "1000000000000000000\n",
+      "expectedStdout": "1001000100001110010111111010011111000101001000000000000000000\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

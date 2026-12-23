@@ -1,0 +1,163 @@
+/* ============================================================
+   Cyber 效果层 · 只在暗色主题生效
+   ------------------------------------------------------------
+   设计纪律：
+   1. 组件皮肤住在 app.css；这里只放「赛博氛围」与「暗色专属效果」，
+      不重复定义按钮/面板/表单/进度条。
+   2. 绝不使用 mix-blend-mode（全屏混合是滚动卡顿的头号来源）。
+   3. 氛围合并为两层：body::before（网格+扫描线，静态）、
+      .cyber-vignette（暗角 + transform 驱动的扫掠亮带）。
+   4. z-index 只走 --z-* 阶梯，禁止出现 ≥100 的魔法数。
+   5. 所有动效尊重 prefers-reduced-motion，并由 html[data-perf] 四档降级。
+   ============================================================ */
+
+/* ---------- 氛围层一：4px CRT 扫描线 + 42px 电路网格 ---------- */
+html[data-theme="dark"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(0, 0, 0, var(--fx-scan)) 3px 4px),
+    linear-gradient(rgba(0, 240, 255, var(--fx-grid)) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 240, 255, var(--fx-grid)) 1px, transparent 1px);
+  background-size: auto, 42px 42px, 42px 42px;
+}
+
+/* ---------- 氛围层二：CRT 暗角 + 缓慢下移的扫掠亮带 ---------- */
+html[data-theme="dark"] .cyber-vignette {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse 120% 90% at 50% 40%,
+    transparent 55%,
+    rgba(4, 4, 12, var(--fx-vignette)) 100%
+  );
+}
+html[data-theme="dark"] .cyber-vignette::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: -25%;
+  height: 18%;
+  background: linear-gradient(180deg, transparent, rgba(0, 240, 255, 0.05), transparent);
+  animation: cyber-sweep 7s linear infinite;
+  will-change: transform;
+}
+@keyframes cyber-sweep {
+  from { transform: translateY(0); }
+  to   { transform: translateY(760%); }
+}
+
+/* ---------- 亮色：只留极淡网格，不要扫描线/暗角 ---------- */
+html[data-theme="light"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-behind);
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 42px 42px;
+}
+html[data-theme="light"] .cyber-vignette { display: none; }
+
+/* ---------- 按钮 hover：色差残影（仅暗色；亮色会糊） ---------- */
+html[data-theme="dark"] .btn-primary:hover,
+html[data-theme="dark"] .btn-amber:hover,
+html[data-theme="dark"] .btn-danger:hover {
+  animation: btn-glitch var(--t-1) var(--e-step) 1;
+}
+@keyframes btn-glitch {
+  0%   { text-shadow: 1.5px 0 var(--magenta), -1.5px 0 var(--cyan); }
+  50%  { text-shadow: -1.5px 0 var(--magenta), 1.5px 0 var(--cyan); }
+  100% { text-shadow: none; }
+}
+
+/* ---------- 故障标题（data-text 由 cyber.js 注入） ---------- */
+.glitch-title { position: relative; }
+.glitch-title::before,
+.glitch-title::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.glitch-title::before { color: var(--magenta); }
+.glitch-title::after { color: var(--cyan); }
+.glitch-title.is-glitching::before { opacity: .75; animation: glitch-a .35s cubic-bezier(0.32, 0.72, 0, 1) 1; }
+.glitch-title.is-glitching::after  { opacity: .75; animation: glitch-b .35s cubic-bezier(0.32, 0.72, 0, 1) 1; }
+@keyframes glitch-a {
+  0%   { clip-path: inset(15% 0 65% 0); transform: translate(-3px, 0); }
+  35%  { clip-path: inset(55% 0 25% 0); transform: translate(3px, 0); }
+  70%  { clip-path: inset(30% 0 45% 0); transform: translate(-2px, 0); }
+  100% { opacity: 0; }
+}
+@keyframes glitch-b {
+  0%   { clip-path: inset(60% 0 15% 0); transform: translate(3px, 0); }
+  35%  { clip-path: inset(10% 0 70% 0); transform: translate(-3px, 0); }
+  70%  { clip-path: inset(40% 0 35% 0); transform: translate(2px, 0); }
+  100% { opacity: 0; }
+}
+
+/* ---------- 点击粒子层（低于顶栏，绝不盖弹窗） ---------- */
+.cy-particle-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+}
+.cy-particle {
+  position: absolute;
+  image-rendering: pixelated;
+}
+
+/* ---------- 暗色滚动条：作用域化 10px（教师端不受影响） ---------- */
+html[data-theme="dark"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-theme="dark"] ::-webkit-scrollbar-track { background: var(--bg); }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: var(--line-2);
+  border: 2px solid var(--bg);
+}
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover { background: var(--cyan); }
+
+/* ============================================================
+   降级门：html[data-perf="full|balanced|lite|static"]
+   ============================================================ */
+html[data-perf="lite"] .cyber-vignette::after,
+html[data-perf="static"] .cyber-vignette::after { animation: none; }
+html[data-perf="static"] .cyber-vignette { display: none; }
+html[data-perf="lite"] body::before,
+html[data-perf="static"] body::before { background-image: none; }
+html[data-perf="lite"] .topbar,
+html[data-perf="static"] .topbar {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--panel);
+}
+html[data-perf="lite"] .brand-mark,
+html[data-perf="static"] .brand-mark { animation: none; }
+html[data-perf="lite"] .code-rain,
+html[data-perf="static"] .code-rain { display: none; }
+html[data-perf="lite"] .map-shell::after,
+html[data-perf="static"] .map-shell::after { display: none; }
+html[data-perf="static"] .btn-primary:hover,
+html[data-perf="static"] .btn-amber:hover,
+html[data-perf="static"] .btn-danger:hover { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="dark"] .cyber-vignette::after { animation: none; }
+  html[data-theme="dark"] .btn-primary:hover,
+  html[data-theme="dark"] .btn-amber:hover,
+  html[data-theme="dark"] .btn-danger:hover { animation: none !important; }
+  .glitch-title::before,
+  .glitch-title::after,
+  .glitch-title.is-glitching::before,
+  .glitch-title.is-glitching::after { animation: none !important; opacity: 0 !important; }
+}

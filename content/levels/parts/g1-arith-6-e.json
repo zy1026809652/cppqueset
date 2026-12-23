@@ -1,0 +1,191 @@
+{
+  "slug": "g1-arith-6-e",
+  "parentSlug": "g1-arith-6",
+  "partNo": 5,
+  "title": "数位拆解与回文数：幸运数区间计数",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n定义一个正整数 `x` 是**幸运数**，当且仅当它同时满足以下两个条件：\n1. `x` 的十进制各位数字之和是一个质数（注意：`0` 和 `1` 都不是质数）；\n2. `x` 的十进制表示中**不存在**相邻两位相同的数字（例如 `112`、`200` 均不满足）。\n\n给定闭区间 `[L, R]`，请统计区间内幸运数的个数，并在第二行输出其中最小与最大的幸运数（若不存在幸运数，第一行输出 `0`，第二行输出 `-1 -1`）。\n\n## 输入格式\n\n一行两个正整数 `L` 和 `R`，用空格隔开。\n\n## 输出格式\n\n第一行一个整数，表示幸运数的个数。\n第二行两个整数，分别表示最小与最大的幸运数，用空格隔开（无解时输出 `-1 -1`）。\n\n## 数据范围\n\n`1 ≤ L ≤ R ≤ 100000`。\n\n## 样例说明\n\n样例 1：`[1, 15]` 中的幸运数为 `2, 3, 5, 7, 12, 14`（11 有相邻相同数字，10 和 13 数位和为 1 与 4 均非质数），共 6 个。\n\n样例 2：`[110, 119]` 所有数都含相邻相同的 `11`，无解。\n\n样例 3：单点 `[23, 23]` 数位和 5 是质数且无相邻同位，符合条件。\n\n样例 4：单点 `[1, 1]` 数位和 1 不是质数，无解。\n",
+  "inputFormatMd": "一行两个正整数 `L` 和 `R`，用空格隔开。",
+  "outputFormatMd": "第一行一个整数，表示幸运数的个数。\n第二行两个整数，分别表示最小与最大的幸运数，用空格隔开（无解时输出 `-1 -1`）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isPrime(int s) {\n    if (s < 2) return false;\n    for (int d = 2; d * d <= s; d++) {\n        if (s % d == 0) return false;\n    }\n    return true;\n}\n\nbool isLucky(int x) {\n    int sum = 0;\n    int prev = -1;\n    while (x > 0) {\n        int cur = x % 10;\n        if (cur == prev) return false;\n        prev = cur;\n        sum += cur;\n        x /= 10;\n    }\n    return isPrime(sum);\n}\n\nint main() {\n    int L, R;\n    cin >> L >> R;\n    int cnt = 0, mn = -1, mx = -1;\n    for (int x = L; x <= R; x++) {\n        if (isLucky(x)) {\n            if (cnt == 0) mn = x;\n            mx = x;\n            cnt++;\n        }\n    }\n    cout << cnt << '\\n';\n    cout << mn << ' ' << mx << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "在一次 `while (x > 0)` 拆位循环中，可以同时累加 `sum` 并用 `prev`（初值 `-1`）检查相邻两位是否相同。"
+    },
+    {
+      "level": 2,
+      "contentMd": "质数判定函数 `isPrime(s)` 记得先排除 `s < 2` 的情况。"
+    },
+    {
+      "level": 3,
+      "contentMd": "注意 100000 的数位和最大只可能到 `9 × 5 = 45`，判定质数非常快。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：小区间示范",
+      "visibility": "sample",
+      "stdin": "1 15\n",
+      "expectedStdout": "6\n2 14\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：含双1无解区间",
+      "visibility": "sample",
+      "stdin": "110 119\n",
+      "expectedStdout": "0\n-1 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：单点幸运数",
+      "visibility": "sample",
+      "stdin": "23 23\n",
+      "expectedStdout": "1\n23 23\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：单点数字1",
+      "visibility": "sample",
+      "stdin": "1 1\n",
+      "expectedStdout": "0\n-1 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：全一位数",
+      "visibility": "hidden",
+      "stdin": "1 9\n",
+      "expectedStdout": "4\n2 7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：双位同数排除",
+      "visibility": "hidden",
+      "stdin": "22 22\n",
+      "expectedStdout": "0\n-1 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：尾数含双零",
+      "visibility": "hidden",
+      "stdin": "100 100\n",
+      "expectedStdout": "0\n-1 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：恰好一个幸运数",
+      "visibility": "hidden",
+      "stdin": "20 22\n",
+      "expectedStdout": "2\n20 21\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：两位数区间",
+      "visibility": "hidden",
+      "stdin": "10 99\n",
+      "expectedStdout": "32\n12 98\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：千位含三连零",
+      "visibility": "hidden",
+      "stdin": "1000 1009\n",
+      "expectedStdout": "0\n-1 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：全三位数",
+      "visibility": "hidden",
+      "stdin": "100 999\n",
+      "expectedStdout": "241\n101 986\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机千级区间",
+      "visibility": "hidden",
+      "stdin": "523 4708\n",
+      "expectedStdout": "977\n524 4708\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机万级一",
+      "visibility": "hidden",
+      "stdin": "7011 21805\n",
+      "expectedStdout": "2922\n7013 21802\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机万级二",
+      "visibility": "hidden",
+      "stdin": "32806 79141\n",
+      "expectedStdout": "7789\n32806 79139\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：无解大段全含11",
+      "visibility": "hidden",
+      "stdin": "11000 11999\n",
+      "expectedStdout": "0\n-1 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：全四位数",
+      "visibility": "hidden",
+      "stdin": "1000 9999\n",
+      "expectedStdout": "1927\n1010 9895\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：全五位数前半",
+      "visibility": "hidden",
+      "stdin": "10000 50000\n",
+      "expectedStdout": "7271\n10101 49897\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：全五位数后半",
+      "visibility": "hidden",
+      "stdin": "50001 99999\n",
+      "expectedStdout": "8196\n50101 98989\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：跨越十万边界",
+      "visibility": "hidden",
+      "stdin": "99900 100000\n",
+      "expectedStdout": "0\n-1 -1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：满区间压测",
+      "visibility": "hidden",
+      "stdin": "1 100000\n",
+      "expectedStdout": "17671\n2 98989\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

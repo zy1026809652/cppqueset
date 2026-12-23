@@ -1,0 +1,74 @@
+{
+  "slug": "drill-gd-kruskal",
+  "title": "Kruskal：用最少的钱连通所有村子",
+  "section": "知识配套",
+  "topic": "最小生成树 Kruskal",
+  "difficulty": 2,
+  "statementMd": "有 n 个村子、m 条候选道路，每条道路连接两个村子并有一个造价。请选出一些道路，把所有村子连通起来，**总造价最小**。\n\nKruskal 的口诀：**便宜的先看，两个头还没连通就修，已经连通就跳过**；选够 n−1 条就收工。判断连通用并查集，修不满 n−1 条说明图不连通。\n\n```\n输入：\n4 5\n1 2 1\n2 3 2\n3 4 3\n4 1 4\n1 3 5\n\n输出：\n6\n```\n\n选 1−2（1）、2−3（2）、3−4（3），总价 6；第四条 4−1 会围成一个圈，跳过。\n\n> 知识点：最小生成树 Kruskal + 并查集判环，复杂度 O(m log m)。",
+  "inputFormatMd": "第一行两个整数 n、m（1 ≤ n ≤ 10，0 ≤ m ≤ 15）。接下来 m 行，每行三个整数 u v w（1 ≤ u < v ≤ n，1 ≤ w ≤ 100），表示 u 和 v 之间有一条造价为 w 的无向道路。可能存在重边。",
+  "outputFormatMd": "输出一行一个整数：连通所有村子的最小总造价。如果图不连通（修不满 n−1 条路），输出 -1。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "4 5\n1 2 1\n2 3 2\n3 4 3\n4 1 4\n1 3 5\n",
+      "expectedStdout": "6\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 6\n1 2 10\n1 3 20\n2 3 5\n2 4 15\n3 5 30\n4 5 8\n",
+      "expectedStdout": "38\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 0\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 1\n1 2 5\n",
+      "expectedStdout": "-1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 3\n1 2 1\n2 3 1\n1 3 1\n",
+      "expectedStdout": "2\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6 7\n1 2 4\n1 2 2\n2 3 7\n3 4 3\n4 5 1\n5 6 6\n2 6 10\n",
+      "expectedStdout": "19\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4 5\n1 2 100\n2 3 1\n3 4 1\n4 1 1\n1 3 50\n",
+      "expectedStdout": "3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 5\n2 3 4\n1 4 6\n3 5 2\n1 5 9\n1 2 8\n",
+      "expectedStdout": "20\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "7 8\n1 2 3\n1 3 8\n2 3 2\n3 4 5\n4 5 1\n5 6 1\n6 7 4\n4 7 9\n",
+      "expectedStdout": "16\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2 1\n1 2 7\n",
+      "expectedStdout": "7\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nstruct Edge { int u, v, w; };\nEdge e[105];\nbool cmp(const Edge& a, const Edge& b) { return a.w < b.w; }\n\nint fa[105];\nint find(int x) { return fa[x] == x ? x : fa[x] = find(fa[x]); }\n\nint main() {\n    int n, m;\n    if (!(cin >> n >> m)) return 0;\n    for (int i = 0; i < m; i++) cin >> e[i].u >> e[i].v >> e[i].w;\n    sort(e, e + m, cmp);\n\n    for (int i = 1; i <= n; i++) fa[i] = i;\n\n    long long total = 0;\n    int used = 0;\n    for (int i = 0; i < m; i++) {\n        int ru = find(e[i].u), rv = find(e[i].v);\n        if (ru == rv) continue;\n        fa[ru] = rv;\n        total += e[i].w;\n        used++;\n        if (used == n - 1) break;\n    }\n\n    if (used != n - 1) cout << -1 << \"\\n\";\n    else cout << total << \"\\n\";\n    return 0;\n}\n"
+}

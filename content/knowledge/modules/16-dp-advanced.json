@@ -1,0 +1,445 @@
+{
+  "slug": "dp-advanced",
+  "orderIndex": 16,
+  "module": "dp-advanced",
+  "title": "把一棵树、一行棋盘塞进状态",
+  "summary": "树形 DP 与状压 DP：状态长在节点上，或者长成一个二进制数",
+  "points": [
+    {
+      "slug": "dp-tree",
+      "orderIndex": 1,
+      "title": "树形 DP：从叶子往上算",
+      "hook": "一个点只有两种命运，那就记两个数。",
+      "storyMd": "> **外号：全村最会分工的族长 · 性格：只管自己这一摊，剩下的问孩子**\n\n村里办年会，n 个人，n 减 1 条直属关系把大家连成一棵树，族长是根。规矩只有一条：直系上下级不能同时到场，怕变成互相敬酒。每人有个面子分，问请哪些人，总分最高。\n\n阿零先试贪心：从族长往下，能请就请。三个人的链 10、1、10，请一号和三号得 20，对了；换成一棵树，族长 5 分、两个儿子各 10 分，能请就请只拿 5，明显亏。\n\n改成「先请分高的」，族长 100 分、两个儿子各 10 分时又反了。他发现自己一直在为这组数据临时改规则。\n\n老师只说了一句：一个点只有两种命运，那就记两个数。\n\n![一棵树从叶子往根汇总：每个节点把两个数交给父亲，父亲挑完再往上交](/img/knowledge/dp-tree-fig1.svg)\n\n## 先把「树形 DP」翻成人话\n\n- **状态长在节点上**：f1[u] 是「请 u」时这棵子树的最好结果，f0[u] 是「不请 u」时的。\n- **只记一个数不够**：一个「子树最优」看不出 u 自己来没来，可 u 来不来，直接决定儿子能不能来。\n- **叶子立刻能写**：f1 就是它自己的分数，f0 就是 0。\n- **父亲由儿子拼出来**：请了 u，孩子一个都别来，所以 f1[u] 等于分数加所有儿子的 f0；不请 u，每个孩子各自挑好的那个，所以 f0[u] 等于所有儿子 f0、f1 里较大者之和。\n- **顺序必须后序**：孩子算完才算父亲。答案两个都要比，族长来和不来都可能是最优。\n\n## 例题：年会请谁\n\n> **输入**：n，n 个分数，再 n−1 条边（1 号是族长）。\n> **输出**：不相邻选点能得到的最大分数和。\n\n### 思路（先想人话，再想代码）\n\n1. 人怎么做？从最底下的叶子开始，每人交两个数给父亲：我去值多少、我不去值多少。\n2. 父亲拿孩子的两个数一拼，又得到自己的两个数，继续往上交。\n3. 递归天然是这个顺序，但退化成一条链会爆栈——先用数组按「父亲在前」排好，再倒着扫。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint n, w[10005], par[10005], ord[10005];\nvector<int> g[10005];\nlong long f0[10005], f1[10005];\nint main() {\n    cin >> n;\n    for (int i = 1; i <= n; i++) cin >> w[i];\n    for (int i = 0; i < n - 1; i++) {\n        int u, v; cin >> u >> v;\n        g[u].push_back(v); g[v].push_back(u);\n    }\n    int top = 0; ord[top++] = 1; par[1] = 0;\n    for (int i = 0; i < top; i++) {          // 父亲排在儿子前面\n        int u = ord[i];\n        for (int v : g[u]) {\n            if (v == par[u]) continue;\n            par[v] = u; ord[top++] = v;\n        }\n    }\n    for (int i = top - 1; i >= 0; i--) {     // 倒着扫就是后序\n        int u = ord[i];\n        f1[u] = w[u]; f0[u] = 0;\n        for (int v : g[u]) {\n            if (v == par[u]) continue;\n            f1[u] += f0[v];\n            f0[u] += max(f0[v], f1[v]);\n        }\n    }\n    cout << max(f0[1], f1[1]) << endl;\n    return 0;\n}\n```\n\n*孩子把两个答案交上来，父亲挑一挑，自己再往上交。*\n\n复杂度：每个点沿边进出一次，**O(n)**；n 是一万时也只有两万次转移。\n\n## 三个翻车现场\n\n**翻车一：只记一个 f[u]。** 「子树最优」里没有「u 选没选」，转移的第一句就写不下去。\n\n**翻车二：只输出 f1[1]。** 族长不来的方案可能更大，两个都要比。\n\n**翻车三：遍历孩子不跳过父亲。** 无向边会原地打转，要么死循环，要么答案翻倍。\n\n## 速查卡\n\n- `f1[u] = w[u] + Σf0[v]`；`f0[u] = Σmax(f0[v], f1[v])`\n- 叶子：f1 等于分数，f0 等于 0\n- 答案 `max(f0[1], f1[1])`\n- 顺序：孩子先于父亲（后序，或倒扫 BFS 序）\n- n 到一万别用递归，一层约 144 字节，1MB 的栈撑不住\n",
+      "conceptMd": "**树形 DP**：状态挂在树的节点上，转移沿父子边进行，先算子节点再算父节点（后序）。\n\n- 每个点记两个状态：`f1[u]`（选 u）、`f0[u]`（不选 u）。只记一个「子树最优」记不住 u 选没选，转移写不出来\n- 转移：`f1[u] = w[u] + Σ f0[v]`；`f0[u] = Σ max(f0[v], f1[v])`\n- 边界在叶子：`f1[叶子] = w`，`f0[叶子] = 0`\n- 答案取 `max(f0[1], f1[1])`，根选不选都要比\n- 顺序必须是后序；n 到 10⁴ 时递归会爆栈（实测一层约 144 字节，1MB 栈在 9500 层前后失败），可改成「按 BFS 顺序排好、倒着扫」的迭代写法\n- 复杂度 O(n)，n = 10000 时只有两万次转移",
+      "codeSample": "#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint w[9] = {0, 10, 1, 10, 1, 7, 3, 6, 2};\nvector<int> g[9];\nlong long f0[9], f1[9];\nint par[9], order[9];\n\nint main() {\n    // 手工造一棵树：1 号是根，8 个点\n    int edges[7][2] = {{1, 2}, {1, 3}, {2, 4}, {2, 5}, {3, 6}, {3, 7}, {5, 8}};\n    for (int i = 0; i < 7; i++) {\n        g[edges[i][0]].push_back(edges[i][1]);\n        g[edges[i][1]].push_back(edges[i][0]);\n    }\n\n    int top = 0;\n    order[top++] = 1;\n    par[1] = 0;\n    for (int i = 0; i < top; i++) {          // 父亲在前、儿子在后\n        int u = order[i];\n        for (size_t j = 0; j < g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            par[v] = u;\n            order[top++] = v;\n        }\n    }\n\n    for (int i = top - 1; i >= 0; i--) {     // 倒着扫 = 后序\n        int u = order[i];\n        f1[u] = w[u];\n        f0[u] = 0;\n        for (size_t j = 0; j < g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            f1[u] += f0[v];\n            f0[u] += max(f0[v], f1[v]);\n        }\n    }\n\n    cout << \"最大权独立集：\" << max(f0[1], f1[1]) << endl;   // 27\n    return 0;\n}",
+      "pitfalls": [
+        "只记一个 f(u) 表示子树最优，丢了「u 自己选没选」，转移根本写不出来",
+        "答案只输出 f1[1]，漏掉根不选的情况；两者都要比",
+        "遍历邻居不跳过父亲，在无向边上原地打转，程序直接死循环或答案翻倍",
+        "n 到 10000 还用递归 DFS：一层约 144 字节，累计 1.4MB，栈浅的评测机直接崩且没有报错信息",
+        "把 0 当成「还没算过」的标记，遇到贡献分为 0 的点会被误判成未访问"
+      ],
+      "estimatedMinutes": 18,
+      "relatedLevelSlugs": [
+        "drill-dpa-digit",
+        "drill-dpa-knapsack1d",
+        "drill-dpa-tree-mis",
+        "drill-dpa-tsp"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜直系上下级不能同时到场时能请到的最大分数和**\n\n一个家族有 n 个人，编号 1 到 n，1 号是族长；其余每个人都有一个直接上级，上下级关系连成一棵以 1 为根的树。每个人到场能带来 w[i] 分，但一个人和他的直接上级不能同时到场。问最多能请到多少分。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10000）。第二行 n 个整数 w[1]…w[n]（1 ≤ w[i] ≤ 10⁹），用空格隔开。接下来 n−1 行，每行两个整数 u、v，表示 u 和 v 之间有一条上下级关系。\n**输出**：一行一个整数，能请到的最大分数和。\n\n**样例输入**\n```text\n8\n10 1 10 1 7 3 6 2\n1 2\n1 3\n2 4\n2 5\n3 6\n3 7\n5 8\n```\n\n**样例输出**\n```text\n27\n```\n\n**问**：写出这个程序。",
+          "a": "状态长在节点上：`f1[u]` 是「请 u」时这棵子树的最好结果，`f0[u]` 是「不请 u」时的。只记一个「子树最优」看不出 u 来没来，而 u 来不来直接决定孩子能不能来，所以必须记两个。转移很直白：请了 u，孩子一个都别来，全都取 `f0`；不请 u，每个孩子各自挑好的那个。顺序是孩子先于父亲，把 BFS 序排好倒着扫就不再需要递归。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint n, par[10005], ord[10005];\nlong long w[10005], f0[10005], f1[10005];\nvector<int> g[10005];\n\nint main() {\n    cin >> n;\n    for (int i = 1; i <= n; i++) cin >> w[i];\n    for (int i = 0; i < n - 1; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n\n    int top = 0;\n    ord[top++] = 1;\n    par[1] = 0;\n    for (int i = 0; i < top; i++) {              // 父亲一定排在儿子前面\n        int u = ord[i];\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;           // 不走回父亲\n            par[v] = u;\n            ord[top++] = v;\n        }\n    }\n\n    for (int i = top - 1; i >= 0; i--) {         // 倒着扫就是「孩子先算」\n        int u = ord[i];\n        f1[u] = w[u];                            // 请 u\n        f0[u] = 0;                               // 不请 u\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            f1[u] += f0[v];                      // 请了父亲，孩子都别来\n            f0[u] += max(f0[v], f1[v]);          // 父亲不来，孩子各自挑好的\n        }\n    }\n\n    cout << max(f0[1], f1[1]) << \"\\n\";          // 27\n    return 0;\n}\n```\n\n坑：答案要 `max(f0[1], f1[1])` 两个一起比，只输出 `f1[1]` 会漏掉「族长不来反而更高」的情况。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜只有两个人且分数一样；整棵树只有一个人**\n\n下面这段程序读入一棵家族树（1 号是族长），输出「直系上下级不能同时到场」时能请到的最大分数和。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint n, par[10005], ord[10005];\nlong long w[10005], f0[10005], f1[10005];\nvector<int> g[10005];\nint main() {\ncin >> n;\nfor (int i = 1; i <= n; i++) cin >> w[i];\nfor (int i = 0; i < n - 1; i++) {\nint u, v;\ncin >> u >> v;\ng[u].push_back(v);\ng[v].push_back(u);\n}\nint top = 0;\nord[top++] = 1;\npar[1] = 0;\nfor (int i = 0; i < top; i++) {\nint u = ord[i];\nfor (int j = 0; j < (int)g[u].size(); j++) {\nint v = g[u][j];\nif (v == par[u]) continue;\npar[v] = u;\nord[top++] = v;\n}\n}\nfor (int i = top - 1; i >= 0; i--) {\nint u = ord[i];\nf1[u] = w[u];\nf0[u] = 0;\nfor (int j = 0; j < (int)g[u].size(); j++) {\nint v = g[u][j];\nif (v == par[u]) continue;\nf1[u] += f0[v];\nf0[u] += max(f0[v], f1[v]);\n}\n}\ncout << max(f0[1], f1[1]) << \"\\n\";\nreturn 0;\n}\n```\n\n**输入**：第一组：n = 2，两个人的分数都是 5，一条边 1 2。第二组：n = 1，这个人的分数是 5，没有边。两组数据分别按第一行 n、第二行 n 个分数、接着 n−1 条边的格式给出。\n**输出**：每组数据一行一个整数。\n\n**问**：分别说出这两组数据下程序输出什么，并说明 n = 1 时读边的循环为什么不会卡住等输入。",
+          "a": "两个人都 5 分，又直接上下级，只能请一个，所以 `f1[1] = 5 + f0[2] = 5`、`f0[1] = max(0, 5) = 5`，两种方案一样好，答案 5。n = 1 时没有边可读，循环 `i < n-1` 一次不进，`f1[1]` 就是分数、`f0[1]` 是 0，答案照样对。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint n, par[10005], ord[10005];\nlong long w[10005], f0[10005], f1[10005];\nvector<int> g[10005];\n\nint main() {\n    cin >> n;\n    for (int i = 1; i <= n; i++) cin >> w[i];\n    for (int i = 0; i < n - 1; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n\n    int top = 0;\n    ord[top++] = 1;\n    par[1] = 0;\n    for (int i = 0; i < top; i++) {              // 父亲一定排在儿子前面\n        int u = ord[i];\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;           // 不走回父亲\n            par[v] = u;\n            ord[top++] = v;\n        }\n    }\n\n    for (int i = top - 1; i >= 0; i--) {         // 倒着扫就是「孩子先算」\n        int u = ord[i];\n        f1[u] = w[u];                            // 请 u\n        f0[u] = 0;                               // 不请 u\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            f1[u] += f0[v];                      // 请了父亲，孩子都别来\n            f0[u] += max(f0[v], f1[v]);          // 父亲不来，孩子各自挑好的\n        }\n    }\n\n    cout << max(f0[1], f1[1]) << \"\\n\";          // 5（只能请一个）\n    return 0;\n}\n```\n\n坑：读边写成 `for (int i = 0; i < n; i++)`，n = 1 时会去读一条不存在的边，程序卡住等输入。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜只打印 f1[1]，漏掉了「族长不来」这一整类方案**\n\n下面这段程序读入一棵家族树（1 号是族长），想输出「直系上下级不能同时到场」时能请到的最大分数和，但最后只打印了 `f1[1]`。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint n, par[10005], ord[10005];\nlong long w[10005], f0[10005], f1[10005];\nvector<int> g[10005];\n\nint main() {\n    cin >> n;\n    for (int i = 1; i <= n; i++) cin >> w[i];\n    for (int i = 0; i < n - 1; i++) { int u, v; cin >> u >> v; g[u].push_back(v); g[v].push_back(u); }\n\n    int top = 0; ord[top++] = 1; par[1] = 0;\n    for (int i = 0; i < top; i++) {\n        int u = ord[i];\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            par[v] = u; ord[top++] = v;\n        }\n    }\n\n    for (int i = top - 1; i >= 0; i--) {\n        int u = ord[i];\n        f1[u] = w[u]; f0[u] = 0;\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            f1[u] += f0[v];\n            f0[u] += max(f0[v], f1[v]);\n        }\n    }\n\n    cout << f1[1] << \"\\n\";\n    return 0;\n}\n```\n\n**输入**：第一行 n，第二行 n 个分数，接着 n−1 条边。这组数据是：n = 3，三个人的分数依次是 1、10、10，边是 1 2 和 1 3。\n**输出**：一行一个整数，即程序打印的数值。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出最后一句该怎么改。",
+          "a": "它输出 `1`，正确答案是 `20`。族长只有 1 分，两个儿子各 10 分，最优是「族长不来、两个儿子都来」，也就是 `f0[1] = 10 + 10 = 20`。两个状态都算出来了，最后却只打印了一个，等于把「不选根」这一整类方案扔掉。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint n, par[10005], ord[10005];\nlong long w[10005], f0[10005], f1[10005];\nvector<int> g[10005];\n\nint main() {\n    cin >> n;\n    for (int i = 1; i <= n; i++) cin >> w[i];\n    for (int i = 0; i < n - 1; i++) { int u, v; cin >> u >> v; g[u].push_back(v); g[v].push_back(u); }\n\n    int top = 0; ord[top++] = 1; par[1] = 0;\n    for (int i = 0; i < top; i++) {\n        int u = ord[i];\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            par[v] = u; ord[top++] = v;\n        }\n    }\n\n    for (int i = top - 1; i >= 0; i--) {\n        int u = ord[i];\n        f1[u] = w[u]; f0[u] = 0;\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            f1[u] += f0[v];\n            f0[u] += max(f0[v], f1[v]);\n        }\n    }\n\n    cout << max(f0[1], f1[1]) << \"\\n\";         // 20\n    return 0;\n}\n```\n\n坑：这组数据里 `f1` 和 `f0` 差了 20 倍，小样例如果是「根分最高」就完全看不出这个错误。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜到场要倒扣分时还能拿到多少总分**\n\n还是那棵家族树，直系上下级依然不能同时到场，但这次分数可以是负数：到场的人按他的分数计入总分（负数就是倒扣），而且可以一个人都不请。问能拿到的最大总分。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10000）。第二行 n 个整数 w[1]…w[n]（−10⁹ ≤ w[i] ≤ 10⁹），用空格隔开。接下来 n−1 行，每行两个整数 u、v，表示一条上下级关系。\n**输出**：一行一个整数，最大总分。\n\n**样例输入**\n```text\n3\n-1 5 5\n1 2\n1 3\n```\n\n**样例输出**\n```text\n10\n```\n\n**问**：写出这个程序。",
+          "a": "转移一字不改，只是 `f1[u]` 现在可能是负数：族长来了要扣 1 分，两个孩子各 5 分却不能来，所以 `f1[1] = -1`。`f0[u]` 只做加法和 max，天生不小于 0，于是最后 `max(f0[1], f1[1])` 自动把「谁也不请」这条路留了下来，不用另写 `max(0, ...)`。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint n, par[10005], ord[10005];\nlong long w[10005], f0[10005], f1[10005];\nvector<int> g[10005];\n\nint main() {\n    cin >> n;\n    for (int i = 1; i <= n; i++) cin >> w[i];\n    for (int i = 0; i < n - 1; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n\n    int top = 0;\n    ord[top++] = 1;\n    par[1] = 0;\n    for (int i = 0; i < top; i++) {              // 父亲一定排在儿子前面\n        int u = ord[i];\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;           // 不走回父亲\n            par[v] = u;\n            ord[top++] = v;\n        }\n    }\n\n    for (int i = top - 1; i >= 0; i--) {         // 倒着扫就是「孩子先算」\n        int u = ord[i];\n        f1[u] = w[u];                            // 请 u\n        f0[u] = 0;                               // 不请 u\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            f1[u] += f0[v];                      // 请了父亲，孩子都别来\n            f0[u] += max(f0[v], f1[v]);          // 父亲不来，孩子各自挑好的\n        }\n    }\n\n    cout << max(f0[1], f1[1]) << \"\\n\";          // 10（族长不来）\n    return 0;\n}\n```\n\n坑：看到负数就想把 `f0[u]` 也改成 `max(0, …)`，那会把「孩子为负就别请」算成「孩子不请但也不省分」，逻辑立刻乱。"
+        }
+      ],
+      "notes": [
+        "f1[u] 记「请 u」，f0[u] 记「不请 u」，只记一个数转移写不下去。",
+        "f1[u] = w[u] + 所有孩子的 f0[v]：请了父亲，孩子都不能来。",
+        "f0[u] = 所有孩子 max(f0[v], f1[v]) 之和：父亲不来，孩子各自挑好的。",
+        "叶子边界：f1 等于自己的分数，f0 等于 0，循环里自然写对。",
+        "答案取 max(f0[1], f1[1])，只输出 f1[1] 会漏掉「族长不来更好」。",
+        "顺序必须孩子先于父亲：把 BFS 序存进 ord，倒着扫一遍就够。",
+        "无向边要 push 两次，遍历孩子时跳过 par[u]，否则原地打转。",
+        "n 到一万别用递归：链状树会把栈吃光，改成迭代扫序。",
+        "用 8 个点、分数 10 1 10 1 7 3 6 2 自查，答案是 27。",
+        "自查一组「根 1 分、两个儿子各 10 分」，答案 20 而不是 1。",
+        "分数可以为负时 f1 可能是负数，答案仍取 max，f0 天生 ≥ 0。",
+        "w、f0、f1 全用 long long，总分很容易超过 int。",
+        "g 用 vector<int> 存邻接表，n 一万时也就两万条边。",
+        "读边是 n−1 条，写成 n 条时 n = 1 会卡在输入上。",
+        "建 ord 前先设 par[1] = 0，根不能被当成孩子再走回来。",
+        "复杂度 O(n)，每个点沿边进出一次就完事。"
+      ]
+    },
+    {
+      "slug": "dp-bitmask",
+      "orderIndex": 2,
+      "title": "状压 DP：把一行的状态压成一个数",
+      "hook": "1024 种摆法，全枚举出来也不过分。",
+      "storyMd": "> **外号：给一整行编号的宿管 · 性格：只记一行，不记单个人**\n\n校运会，n×n 的观众席要排纪律监督员。每格最多一人，任意两人不能挨着，上下、左右、四个斜角都不行。恰好放 k 个，问有几种放法。\n\n阿零先想一格一格试：n² 个格子，每个放或不放，2 的 n² 次方种。n 等于 10 时是 2 的 100 次方，比能写出来的循环多得多。\n\n退一步，按行摆。一行 n 个格子，放或不放，2 的 n 次方种。n 等于 10 时是 1024 种——这个数他终于数得清。\n\n可一行摆完，下一行就被卡住。他先只记一共放了几个人，很快发现不行：同样放 5 个，上一行站的位置不同，这一行能站的地方完全不同。少记了一整行。\n\n他改用二进制记这一行：第 b 格有人，第 b 位就写 1。1010 是一整行的样子，也是一个 0 到 15 的整数。\n\n![一排 10 个格子就是 10 个开关，压成一个 0 到 1023 的整数](/img/knowledge/dp-bitmask-fig1.svg)\n\n## 先把「状压」翻成人话\n\n- **一整行就是一个数**：10 个格子等于 10 个开关，等于一个 0 到 1023 的整数。\n- **行内冲突**：`s & (s << 1)`。自己往左挪一位还撞上，说明有两个 1 挨着。\n- **两行冲突三条**：正上方 `s & t`，左上 `s & (t << 1)`，右上 `t & (s << 1)`。斜角最容易被漏掉。\n- **状态**：dp[行][已放人数][这一行摆法]，转移枚举上一行所有摆法累加。求方案数是加法，不是取 max。\n\n那为什么 n 不超过 10？因为每行 2 的 n 次方种，两行要配对，一轮就是 4 的 n 次方：\n\n- n 等于 10：1024 乘 1024 约**一百万**，再乘 10 行是一千万次，一秒过。\n- n 等于 15：32768 乘 32768 约**十亿**，一行就要十亿。\n- n 等于 20：一百万乘一百万是**一万亿**，机器再快也白搭。\n\n所以「n 不超过 10」不是要背的口诀，是 4 的 n 次方这条曲线：在 10 这里还站在一千万次这边，到 15 就翻过了十亿那堵墙。\n\n## 例题：棋盘上放 k 个国王\n\n> **输入**：n、k（n 不超过 10，k 不超过 n 乘 n）。\n> **输出**：互不攻击的放法数。\n\n### 思路（先想人话，再想代码）\n\n1. 人怎么做？先把「一行自己能站住」的摆法全挑出来，存成 ok 数组。\n2. 逐行往下推，每行枚举上一行，三条冲突都过才累加。\n3. 答案要把最后一行所有合法摆法加起来。方案数很大，必须用 long long。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint n, K;\nlong long dp[11][101][1 << 10];\nint ok[1 << 10], cnt[1 << 10];\nint main() {\n    cin >> n >> K;\n    int full = 1 << n;\n    for (int s = 0; s < full; s++) {\n        ok[s] = ((s & (s << 1)) == 0);   // 行内不挨着\n        int c = 0;\n        for (int b = 0; b < n; b++) if (s >> b & 1) c++;\n        cnt[s] = c;\n    }\n    for (int s = 0; s < full; s++)\n        if (ok[s]) dp[0][cnt[s]][s] = 1;\n    for (int i = 1; i < n; i++)\n        for (int s = 0; s < full; s++) {\n            if (!ok[s]) continue;\n            for (int t = 0; t < full; t++) {\n                if (!ok[t]) continue;\n                if (s & t) continue;              // 正上方\n                if (s & (t << 1)) continue;       // 左上\n                if (t & (s << 1)) continue;       // 右上\n                for (int j = cnt[s]; j <= K; j++)\n                    dp[i][j][s] += dp[i - 1][j - cnt[s]][t];\n            }\n        }\n    long long ans = 0;\n    for (int s = 0; s < full; s++) ans += dp[n - 1][K][s];\n    cout << ans << endl;\n    return 0;\n}\n```\n\n*一行压成一个数，两行配对就是两次枚举。*\n\n复杂度：**O(n · k · 4ⁿ)**；n 等于 10 时被 ok 数组砍掉大半，几十毫秒。\n\n## 三个翻车现场\n\n**翻车一：只判 `s & t`。** 正上方堵住了，两个斜角全漏，样例能过、提交一半分。\n\n**翻车二：把 `s & (t << 1)` 和 `t & (s << 1)` 当成重复只写一个。** 一个管左上、一个管右上，少一个就漏一半。\n\n**翻车三：答案用 int。** n 等于 10 时到 1.8×10¹³，早溢出了，还不报错。\n\n## 速查卡\n\n- 行内合法：`(s & (s << 1)) == 0`\n- 两行合法：正上、左上、右上三条全过\n- dp[i][j][s]：前 i 行、共 j 个、第 i 行摆成 s\n- 方案数用 long long，转移用加等于\n- 看到「每个位置两种选择，n 在十几以内」就想状压；n 上千就换思路\n",
+      "conceptMd": "**状压 DP**：把一个集合的选取情况压成一个二进制整数，作为 DP 的一维状态。\n\n- 行状态 s：第 b 位为 1 表示第 b 格放了国王；n ≤ 10 时一行最多 1024 种状态\n- 行内合法：`(s & (s << 1)) == 0`，没有左右相邻的两个 1\n- 上下兼容三条都要判：`(s & t) == 0`、`(s & (t << 1)) == 0`、`(t & (s << 1)) == 0`，斜角最容易被漏掉\n- 状态 `dp[i][j][s]`：前 i 行、共 j 个国王、第 i 行摆法为 s 的方案数；转移枚举上一行 t 累加\n- 复杂度 O(n·k·4ⁿ)：n = 10 可过，n ≥ 15 就撑不住——状压的前提是状态能压进一个整数且总数不大\n- 方案数用 long long：n = 9 时峰值已到 5.7×10¹⁰，n = 10 时到 1.8×10¹³，int 早在 n = 9 就溢出",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint n = 4, K = 4;\nlong long dp[12][105][1 << 10];\nint ok[1 << 10], cnt[1 << 10];\n\nint main() {\n    int full = 1 << n;\n    for (int s = 0; s < full; s++) {\n        ok[s] = ((s & (s << 1)) == 0);      // 行内不能左右相邻\n        int c = 0;\n        for (int b = 0; b < n; b++) if ((s >> b) & 1) c++;\n        cnt[s] = c;\n    }\n\n    for (int s = 0; s < full; s++)\n        if (ok[s] && cnt[s] <= K) dp[0][cnt[s]][s] = 1;\n\n    for (int i = 1; i < n; i++)\n        for (int s = 0; s < full; s++) {\n            if (!ok[s]) continue;\n            for (int t = 0; t < full; t++) {\n                if (!ok[t]) continue;\n                if (s & t) continue;                 // 正上方\n                if (s & (t << 1)) continue;          // 左上\n                if (t & (s << 1)) continue;          // 右上\n                for (int j = cnt[s]; j <= K; j++)\n                    dp[i][j][s] += dp[i - 1][j - cnt[s]][t];\n            }\n        }\n\n    long long ans = 0;\n    for (int s = 0; s < full; s++) ans += dp[n - 1][K][s];\n    cout << n << \"x\" << n << \" 放 \" << K << \" 个国王的方案数：\" << ans << endl;   // 79\n    return 0;\n}",
+      "pitfalls": [
+        "只判 s & t 就以为处理完了上下冲突，漏掉两个斜角方向，样例能过、提交一半分",
+        "把 s & (t << 1) 和 t & (s << 1) 当成重复写了一个，斜角只堵住一半",
+        "答案用 int：n = 10、k = 10 是 423677826986，溢出成负数且不报错",
+        "k = 0 时提前 return，把「一个都不放」这种唯一方案判成无解",
+        "状态数组开成 1 << n 却按 n = 10 写成 1000，少算了 24 个状态"
+      ],
+      "estimatedMinutes": 18,
+      "relatedLevelSlugs": [
+        "drill-dpa-digit",
+        "drill-dpa-knapsack1d",
+        "drill-dpa-tree-mis",
+        "drill-dpa-tsp"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜n×n 棋盘上恰好放 k 个人、任意两人不相邻的放法数**\n\n有一个 n 行 n 列的棋盘，每格最多站一个人。任意两个人不能相邻——上下、左右、四个斜角都算相邻。问恰好站 k 个人有多少种放法。\n\n**输入**：一行两个整数 n、k（1 ≤ n ≤ 10，0 ≤ k ≤ 100）。\n**输出**：一行一个整数，放法数。\n\n**样例输入**\n```text\n4 4\n```\n\n**样例输出**\n```text\n79\n```\n\n**问**：写出这个程序。",
+          "a": "一整行就是 n 个开关，压成一个 0 到 2ⁿ−1 的整数，于是「一行摆什么样」变成了一个下标。状态是「填到第 i 行、一共放了 j 个、这一行摆成 s」，转移枚举上一行的 t：行内用 `s & (s<<1)` 挡左右相邻，两行之间要同时挡住正上、左上、右上三个方向。求方案数用加法累加。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint n, K;\nlong long dp[11][101][1 << 10];   // dp[行][已放数][这一行的摆法]\nint ok[1 << 10], cnt[1 << 10];\n\nint main() {\n    cin >> n >> K;\n    int full = 1 << n;\n\n    for (int s = 0; s < full; s++) {\n        ok[s] = ((s & (s << 1)) == 0);           // 行内不能左右相邻\n        int c = 0;\n        for (int b = 0; b < n; b++) if ((s >> b) & 1) c++;\n        cnt[s] = c;\n    }\n\n    for (int s = 0; s < full; s++)\n        if (ok[s] && cnt[s] <= K) dp[0][cnt[s]][s] = 1;\n\n    for (int i = 1; i < n; i++)\n        for (int s = 0; s < full; s++) {\n            if (!ok[s]) continue;\n            for (int t = 0; t < full; t++) {\n                if (!ok[t]) continue;\n                if (s & t) continue;              // 正上方\n                if (s & (t << 1)) continue;       // 左上\n                if (t & (s << 1)) continue;       // 右上\n                for (int j = cnt[s]; j <= K; j++)\n                    dp[i][j][s] += dp[i - 1][j - cnt[s]][t];\n            }\n        }\n\n    long long ans = 0;\n    for (int s = 0; s < full; s++) ans += dp[n - 1][K][s];\n    cout << ans << \"\\n\";                         // 79\n    return 0;\n}\n```\n\n坑：三条行间判断一个都不能少，斜角最容易被漏；只写 `s & t` 时样例能过，上机就掉分。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜k 取 0；k 大到根本放不下**\n\n下面这段程序读入 n、k，输出 n×n 棋盘上恰好放 k 个人（任意两人不能上下、左右、斜角相邻）的放法数。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint n, K;\nlong long dp[11][101][1 << 10];\nint ok[1 << 10], cnt[1 << 10];\nint main() {\ncin >> n >> K;\nint full = 1 << n;\nfor (int s = 0; s < full; s++) {\nok[s] = ((s & (s << 1)) == 0);\nint c = 0;\nfor (int b = 0; b < n; b++) if ((s >> b) & 1) c++;\ncnt[s] = c;\n}\nfor (int s = 0; s < full; s++)\nif (ok[s] && cnt[s] <= K) dp[0][cnt[s]][s] = 1;\nfor (int i = 1; i < n; i++)\nfor (int s = 0; s < full; s++) {\nif (!ok[s]) continue;\nfor (int t = 0; t < full; t++) {\nif (!ok[t]) continue;\nif (s & t) continue;\nif (s & (t << 1)) continue;\nif (t & (s << 1)) continue;\nfor (int j = cnt[s]; j <= K; j++)\ndp[i][j][s] += dp[i - 1][j - cnt[s]][t];\n}\n}\nlong long ans = 0;\nfor (int s = 0; s < full; s++) ans += dp[n - 1][K][s];\ncout << ans << \"\\n\";\nreturn 0;\n}\n```\n\n**输入**：一行两个整数 n、k。第一组是 n = 2、k = 2；第二组是 n = 3、k = 0。\n**输出**：每组数据一行一个整数。\n\n**问**：分别说出这两组数据下程序输出什么，并说明为什么 k = 0 时不能直接特判成 0。",
+          "a": "2×2 的棋盘里任意两格都斜着挨着，放不下第二个人，所以 k = 2 时答案是 0，程序不用特判——所有转移都会被行内或斜角判定挡掉。k = 0 时「一个都不放」是一种方案，第 0 行只把 `dp[0][0][0]` 置了 1，最后累加时得到 1。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint n, K;\nlong long dp[11][101][1 << 10];   // dp[行][已放数][这一行的摆法]\nint ok[1 << 10], cnt[1 << 10];\n\nint main() {\n    cin >> n >> K;\n    int full = 1 << n;\n\n    for (int s = 0; s < full; s++) {\n        ok[s] = ((s & (s << 1)) == 0);           // 行内不能左右相邻\n        int c = 0;\n        for (int b = 0; b < n; b++) if ((s >> b) & 1) c++;\n        cnt[s] = c;\n    }\n\n    for (int s = 0; s < full; s++)\n        if (ok[s] && cnt[s] <= K) dp[0][cnt[s]][s] = 1;\n\n    for (int i = 1; i < n; i++)\n        for (int s = 0; s < full; s++) {\n            if (!ok[s]) continue;\n            for (int t = 0; t < full; t++) {\n                if (!ok[t]) continue;\n                if (s & t) continue;              // 正上方\n                if (s & (t << 1)) continue;       // 左上\n                if (t & (s << 1)) continue;       // 右上\n                for (int j = cnt[s]; j <= K; j++)\n                    dp[i][j][s] += dp[i - 1][j - cnt[s]][t];\n            }\n        }\n\n    long long ans = 0;\n    for (int s = 0; s < full; s++) ans += dp[n - 1][K][s];\n    cout << ans << \"\\n\";                         // 0（放不下两个）\n    return 0;\n}\n```\n\n坑：看到 k = 0 就提前 `return 0`，会把「什么都不放」这一种合法方案判成无解，答案少 1。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜行与行之间只判了正上方，漏了斜角**\n\n下面这段程序想输出 n×n 棋盘上恰好放 k 个人（任意两人不能上下、左右、斜角相邻）的放法数，但两行之间只判断了正上方。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint n, K;\nlong long dp[11][101][1 << 10];\nint ok[1 << 10], cnt[1 << 10];\n\nint main() {\n    cin >> n >> K;\n    int full = 1 << n;\n    for (int s = 0; s < full; s++) {\n        ok[s] = ((s & (s << 1)) == 0);\n        int c = 0;\n        for (int b = 0; b < n; b++) if ((s >> b) & 1) c++;\n        cnt[s] = c;\n    }\n    for (int s = 0; s < full; s++)\n        if (ok[s] && cnt[s] <= K) dp[0][cnt[s]][s] = 1;\n\n    for (int i = 1; i < n; i++)\n        for (int s = 0; s < full; s++) {\n            if (!ok[s]) continue;\n            for (int t = 0; t < full; t++) {\n                if (!ok[t]) continue;\n                if (s & t) continue;\n                for (int j = cnt[s]; j <= K; j++)\n                    dp[i][j][s] += dp[i - 1][j - cnt[s]][t];\n            }\n        }\n\n    long long ans = 0;\n    for (int s = 0; s < full; s++) ans += dp[n - 1][K][s];\n    cout << ans << \"\\n\";\n    return 0;\n}\n```\n\n**输入**：一行两个整数 n、k，这里给的是 n = 2、k = 2。\n**输出**：一行一个整数，即程序打印的放法数。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出漏了哪两个方向的判断。",
+          "a": "它输出 `2`，正确答案是 `0`。漏判斜角后，第一行摆 `01`、第二行摆 `10`（以及反过来）被当成合法：正上方没撞，可斜着正好挨住。2×2 棋盘两格全是斜邻，所以正确结果是 0。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint n, K;\nlong long dp[11][101][1 << 10];\nint ok[1 << 10], cnt[1 << 10];\n\nint main() {\n    cin >> n >> K;\n    int full = 1 << n;\n    for (int s = 0; s < full; s++) {\n        ok[s] = ((s & (s << 1)) == 0);\n        int c = 0;\n        for (int b = 0; b < n; b++) if ((s >> b) & 1) c++;\n        cnt[s] = c;\n    }\n    for (int s = 0; s < full; s++)\n        if (ok[s] && cnt[s] <= K) dp[0][cnt[s]][s] = 1;\n\n    for (int i = 1; i < n; i++)\n        for (int s = 0; s < full; s++) {\n            if (!ok[s]) continue;\n            for (int t = 0; t < full; t++) {\n                if (!ok[t]) continue;\n                if (s & t) continue;              // 正上方\n                if (s & (t << 1)) continue;       // 左上\n                if (t & (s << 1)) continue;       // 右上\n                for (int j = cnt[s]; j <= K; j++)\n                    dp[i][j][s] += dp[i - 1][j - cnt[s]][t];\n            }\n        }\n\n    long long ans = 0;\n    for (int s = 0; s < full; s++) ans += dp[n - 1][K][s];\n    cout << ans << \"\\n\";                         // 0\n    return 0;\n}\n```\n\n坑：`s & (t << 1)` 和 `t & (s << 1)` 不是重复——一个管左上、一个管右上，只留一个就漏一半。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜棋盘不是正方形：n 行 m 列**\n\n规则不变（任意两人不能上下、左右、斜角相邻），只是棋盘变成 n 行 m 列。问恰好放 k 个人有多少种放法。\n\n**输入**：一行三个整数 n、m、k（1 ≤ n ≤ 10，1 ≤ m ≤ 10，0 ≤ k ≤ 100）。\n**输出**：一行一个整数，放法数。\n\n**样例输入**\n```text\n3 2 2\n```\n\n**样例输出**\n```text\n4\n```\n\n**问**：写出这个程序。",
+          "a": "图形的形状只影响「一行有几个开关」：状态总数从 `1 << n` 换成 `1 << m`，行内判定还是看这一行的 m 位。行数 n 只是外层循环次数，三行两列时第 1、3 行错开的两格才互不干扰，正好 4 种。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint n, m, K;\nlong long dp[11][101][1 << 10];\nint ok[1 << 10], cnt[1 << 10];\n\nint main() {\n    cin >> n >> m >> K;\n    int full = 1 << m;                            // 一行 m 格，状态按列数算\n\n    for (int s = 0; s < full; s++) {\n        ok[s] = ((s & (s << 1)) == 0);\n        int c = 0;\n        for (int b = 0; b < m; b++) if ((s >> b) & 1) c++;\n        cnt[s] = c;\n    }\n\n    for (int s = 0; s < full; s++)\n        if (ok[s] && cnt[s] <= K) dp[0][cnt[s]][s] = 1;\n\n    for (int i = 1; i < n; i++)\n        for (int s = 0; s < full; s++) {\n            if (!ok[s]) continue;\n            for (int t = 0; t < full; t++) {\n                if (!ok[t]) continue;\n                if (s & t) continue;\n                if (s & (t << 1)) continue;\n                if (t & (s << 1)) continue;\n                for (int j = cnt[s]; j <= K; j++)\n                    dp[i][j][s] += dp[i - 1][j - cnt[s]][t];\n            }\n        }\n\n    long long ans = 0;\n    for (int s = 0; s < full; s++) ans += dp[n - 1][K][s];\n    cout << ans << \"\\n\";                         // 4\n    return 0;\n}\n```\n\n坑：把 `full` 写成 `1 << n`（行数），两列的棋盘就按三列算，多出来的状态全是假的。"
+        }
+      ],
+      "notes": [
+        "一行 n 格压成 0 到 2^n−1 的整数，第 b 位为 1 表示第 b 格有人。",
+        "行内合法：(s & (s << 1)) == 0，挡的是左右相邻的两个 1。",
+        "两行要判三条：正上 s&t、左上 s&(t<<1)、右上 t&(s<<1)。",
+        "dp[i][j][s]：前 i 行、共 j 个、第 i 行摆法 s 的方案数。",
+        "求方案数用加等于 dp[i][j][s] += …，不是取 max。",
+        "方案数用 long long：n = 10 时能到 1.8×10^13，int 早溢出。",
+        "先预处理 ok[s] 与 cnt[s]，内层就不用反复数位。",
+        "K = 0 时答案是 1（一个都不放），别提前 return 0。",
+        "k 超过棋盘上限时答案自然算成 0，不用特判。",
+        "第三维开到 1<<10，n ≤ 10 时够用，别按最大 n 瞎开。",
+        "枚举 s 时先 if (!ok[s]) continue，能省掉大半配对。",
+        "n ≥ 15 时 4^n 撑不住，状态压不进一个整数就换思路。",
+        "用 n = 4、k = 4 自查，答案是 79；算成 405 就是漏了斜角。",
+        "只有正上方判定时 n = 2、k = 2 会输出 2，正确是 0。",
+        "棋盘是 n 行 m 列时，状态上限按列数算：full = 1 << m。",
+        "读入后先算 full = 1 << n，别把 1024 写死进循环。"
+      ]
+    },
+    {
+      "slug": "dp-reroot",
+      "orderIndex": 3,
+      "title": "换根 DP：答案不在根上，在每个点上",
+      "kind": "concept",
+      "hook": "第二次遍历时树根本没变，变的只是你从谁出发。",
+      "storyMd": "### 一、第二次遍历时，树根本没变\n\n> **外号：拿着答案再走一遍的人 · 性格：算过的东西不肯存，活该重算**\n\n阿零做「树上每个点到其余所有点的距离之和」。题目只有一棵树，他老老实实以 1 号为根跑一遍 DFS，算出 1 号点的答案，一百多万次运算，一眨眼就完了。\n\n接着要把 2 号点当根再跑一遍。他复制了一份代码，把起点改成 2，跑完；然后改 3、改 4，改到第七个的时候手指已经有点酸。跑到第 843 个点，屏幕上那个数字跳了两分多钟还没停。\n\n他掐表算了一笔账：单次 DFS 约 0.08 秒，一万个点就是八百多秒，十三分钟。他把 1 号和 2 号的结果并排一看，1 号那行完全一样——这反而更让他坚信自己没写错。\n\n同桌看了一眼说：树从头到尾没变，变的只是你从谁出发。你第一次走的时候，每个点「往下」的答案都算过了，凭什么全扔掉？\n\n阿零愣住。他确实算过，只是算完就随手丢了。\n\n### 二、把「换根」翻成人话\n\n- **第一遍只管子树**：随便定 1 号为根，后序算出每个点的 `down[u]`——只看 u 的子树时，答案是多少。\n- **第二遍把答案搬过去**：从父亲 u 换成儿子 v 当根时，只有「这条边两侧」的点距离变了，公式是 `f[v] = f[u] + (n - size[v]) - size[v]`。\n- **为什么要减**：v 子树里的 `size[v]` 个点各近了一步，外面剩下的 `n - size[v]` 个点各远了一步。\n- **两遍就够**：每遍每个点只进出一次，O(n)；对每个点各跑一次是 O(n²)。\n\n### 三、最小例题：每个点到其他点的距离和\n\n> **输入**：n（不超过 10000）和 n−1 条边（1 号是根）。\n> **输出**：n 个数，第 i 个是 i 号点到其余所有点的距离之和。\n\n先用后序求出子树大小 `sz` 和子树内距离和 `down`，再用前序把答案往下推。\n\n```cpp\nvoid dfs(int u, int p) {\n    sz[u] = 1; down[u] = 0;\n    for (int v : g[u]) {\n        if (v == p) continue;\n        dfs(v, u);\n        sz[u] += sz[v];\n        down[u] += down[v] + sz[v];   // v 子树每个点都多走一步\n    }\n}\nvoid reroot(int u, int p) {\n    for (int v : g[u]) {\n        if (v == p) continue;\n        f[v] = f[u] + (n - sz[v]) - sz[v];   // 里侧近一步，外侧远一步\n        reroot(v, u);\n    }\n}\n```\n\n走一遍三点链 1—2—3：`sz` 是 3、2、1，`down` 是 3、1、0，所以 `f[1] = 3`；换到 2 号，3 加 (3−2) 再减 2 得 2；换到 3 号，2 加 (3−1) 再减 1 得 3。三个答案 3、2、3 与实际距离和一致。\n\n### 四、三个翻车现场\n\n**翻车一：只写第一遍。** 把 `down[u]` 当答案输出，1 号点对，其他点全是「到子树内各点」的距离和，越靠下越小，样例一换就露馅。\n\n**翻车二：换根公式写成加。** 写成 `f[v] = f[u] + n - sz[v]`，等于认为子树里的点也变远了，答案一路上涨，还会超过所有点对距离的总和。\n\n**翻车三：链状树用递归。** n 一万时树退化成一条链，一万层递归把栈吃光，程序直接崩，还没有任何报错信息。改成先存父亲顺序、再倒着扫的迭代写法。\n\n### 五、速查卡\n\n- 换根 = 一次子树统计 + 一次父亲推儿子\n- 先随便定根，根是谁不影响最终答案\n- 换根只改动「这条边两侧」的距离\n- 公式：外侧 n−sz 个点 +1，内侧 sz 个点 −1\n- 状态必须可逆，减不回来就是少记了东西\n- 答案常常是每个点一个数，不是只输出根\n- n 上万且树退化成链时，递归要换迭代\n",
+      "conceptMd": "**换根 DP（rerooting）**：树上每个点都可能要当答案主体时，先以任意点（通常 1 号）为根做一次后序统计，再用一次前序把根的信息沿边搬到相邻点，避免对每个点各跑一遍 DFS。\n\n- 第一遍求子树信息：`sz[u]` 是子树大小，`down[u] = Σ(down[v] + sz[v])` 是子树内距离和\n- 第二遍换根：`f[v] = f[u] + (n − sz[v]) − sz[v]`，v 子树里 sz[v] 个点各近一步，外面剩下的点各远一步\n- 前提是状态可逆：能从整体里减掉一支，还原出其余部分；减不回来就说明状态少记了信息\n- 复杂度 O(n)：两遍遍历；朴素做法每个点各跑一次是 O(n²)，n 一万时差两个数量级\n- 常见用途：每个点的距离和、每个点出发的最远点、以每个点为根时的最大子树",
+      "codeSample": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint n = 5, sz[6];\nlong long down[6], f[6];\nvector<int> g[6];\n\nvoid dfs(int u, int p) {\n    sz[u] = 1; down[u] = 0;\n    for (size_t i = 0; i < g[u].size(); i++) {\n        int v = g[u][i];\n        if (v == p) continue;\n        dfs(v, u);\n        sz[u] += sz[v];\n        down[u] += down[v] + sz[v];          // v 子树每个点多走一步\n    }\n}\n\nvoid reroot(int u, int p) {\n    for (size_t i = 0; i < g[u].size(); i++) {\n        int v = g[u][i];\n        if (v == p) continue;\n        f[v] = f[u] + (n - sz[v]) - sz[v];   // 里侧近一步、外侧远一步\n        reroot(v, u);\n    }\n}\n\nint main() {\n    int e[4][2] = {{1, 2}, {2, 3}, {2, 4}, {4, 5}};\n    for (int i = 0; i < 4; i++) {\n        g[e[i][0]].push_back(e[i][1]);\n        g[e[i][1]].push_back(e[i][0]);\n    }\n    dfs(1, 0);\n    f[1] = down[1];\n    reroot(1, 0);\n    for (int i = 1; i <= n; i++) cout << f[i] << (i == n ? '\\n' : ' ');\n    return 0;\n}\n",
+      "pitfalls": [
+        "只算 down 不做第二遍，除根以外的点输出的是「到子树内各点」的距离和",
+        "换根公式把减号写丢，写成 f[v] = f[u] + n - sz[v]，答案单调虚高",
+        "对每个点各跑一次 DFS，n = 10000 时是 10⁸ 次，必然超时"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-dpa-digit",
+        "drill-dpa-knapsack1d",
+        "drill-dpa-tree-mis",
+        "drill-dpa-tsp"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜每个点到其余所有点的距离之和**\n\n一棵 n 个点的树，编号 1 到 n，每条边的长度都是 1。问每个点到其余所有点的距离之和。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10000）。接下来 n−1 行，每行两个整数 u、v，表示 u 和 v 之间有一条边。\n**输出**：一行 n 个整数，第 i 个数是 i 号点到其余所有点的距离之和；数与数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n5\n1 2\n2 3\n2 4\n4 5\n```\n\n**样例输出**\n```text\n8 5 8 6 9\n```\n\n**问**：写出这个程序。",
+          "a": "第一遍只在子树里算：`sz[u]` 是子树点数，`down[u]` 是子树内距离和，递推时孩子的每个点都要多走一条边，所以 `down[u] += down[v] + sz[v]`。第二遍换根：从 u 挪到儿子 v，v 子树里 `sz[v]` 个点各近一步，外面 `n−sz[v]` 个点各远一步，于是 `f[v] = f[u] + (n − sz[v]) − sz[v]`。两遍都是 O(n)，比每点各跑一次省两个数量级。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint n, sz[10005], par[10005], ord[10005];\nlong long down[10005], f[10005];\nvector<int> g[10005];\n\nint main() {\n    cin >> n;\n    for (int i = 0; i < n - 1; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n\n    int top = 0;\n    ord[top++] = 1;\n    par[1] = 0;\n    for (int i = 0; i < top; i++) {\n        int u = ord[i];\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            par[v] = u;\n            ord[top++] = v;\n        }\n    }\n\n    for (int i = top - 1; i >= 0; i--) {         // 第一遍：倒扫算子树\n        int u = ord[i];\n        sz[u] = 1;\n        down[u] = 0;\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            sz[u] += sz[v];\n            down[u] += down[v] + sz[v];          // v 子树每个点都多走一步\n        }\n    }\n\n    f[1] = down[1];\n    for (int i = 0; i < top; i++) {              // 第二遍：正扫把答案推给儿子\n        int u = ord[i];\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            f[v] = f[u] + (n - sz[v]) - sz[v];   // 外侧远一步，内侧近一步\n        }\n    }\n\n    for (int i = 1; i <= n; i++) cout << f[i] << (i == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：减号写丢、写成 `f[u] + n - sz[v]`，等于认为子树里的点也变远了，答案一路上涨。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜只有一个点、只有一条边时的距离和**\n\n下面这段程序读入一棵边长为 1 的树，输出每个点到其余所有点的距离之和。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\nint n, sz[10005], par[10005], ord[10005];\nlong long down[10005], f[10005];\nvector<int> g[10005];\nint main() {\ncin >> n;\nfor (int i = 0; i < n - 1; i++) {\nint u, v;\ncin >> u >> v;\ng[u].push_back(v);\ng[v].push_back(u);\n}\nint top = 0;\nord[top++] = 1;\npar[1] = 0;\nfor (int i = 0; i < top; i++) {\nint u = ord[i];\nfor (int j = 0; j < (int)g[u].size(); j++) {\nint v = g[u][j];\nif (v == par[u]) continue;\npar[v] = u;\nord[top++] = v;\n}\n}\nfor (int i = top - 1; i >= 0; i--) {\nint u = ord[i];\nsz[u] = 1;\ndown[u] = 0;\nfor (int j = 0; j < (int)g[u].size(); j++) {\nint v = g[u][j];\nif (v == par[u]) continue;\nsz[u] += sz[v];\ndown[u] += down[v] + sz[v];\n}\n}\nf[1] = down[1];\nfor (int i = 0; i < top; i++) {\nint u = ord[i];\nfor (int j = 0; j < (int)g[u].size(); j++) {\nint v = g[u][j];\nif (v == par[u]) continue;\nf[v] = f[u] + (n - sz[v]) - sz[v];\n}\n}\nfor (int i = 1; i <= n; i++) cout << f[i] << (i == n ? '\\n' : ' ');\nreturn 0;\n}\n```\n\n**输入**：第一行 n，接下来 n−1 行每行两个整数 u、v。第一组是 n = 1（没有边）；第二组是 n = 2，一条边 1 2。\n**输出**：每组数据一行，n 个整数用空格隔开。\n\n**问**：分别说出这两组数据下程序输出的内容，并说明 n = 1 时读边循环为什么不会卡住。",
+          "a": "n = 1 时读边循环一次都不进，`ord` 里只有 1 号，第一遍 `sz[1] = 1`、`down[1] = 0`，第二遍没有儿子可推，输出 0——一个人到其余所有点的距离和当然是 0。n = 2 时两个点互相距离 1，第一遍 `down[2] = 0`、`down[1] = 0 + 1 = 1`，换根得 `f[2] = 1 + (2−1) − 1 = 1`。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint n, sz[10005], par[10005], ord[10005];\nlong long down[10005], f[10005];\nvector<int> g[10005];\n\nint main() {\n    cin >> n;\n    for (int i = 0; i < n - 1; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n\n    int top = 0;\n    ord[top++] = 1;\n    par[1] = 0;\n    for (int i = 0; i < top; i++) {\n        int u = ord[i];\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            par[v] = u;\n            ord[top++] = v;\n        }\n    }\n\n    for (int i = top - 1; i >= 0; i--) {         // 第一遍：倒扫算子树\n        int u = ord[i];\n        sz[u] = 1;\n        down[u] = 0;\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            sz[u] += sz[v];\n            down[u] += down[v] + sz[v];          // v 子树每个点都多走一步\n        }\n    }\n\n    f[1] = down[1];\n    for (int i = 0; i < top; i++) {              // 第二遍：正扫把答案推给儿子\n        int u = ord[i];\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            f[v] = f[u] + (n - sz[v]) - sz[v];   // 外侧远一步，内侧近一步\n        }\n    }\n\n    for (int i = 1; i <= n; i++) cout << f[i] << (i == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：循环写成 `for (int i = 0; i < n; i++)` 读边，n = 1 时会去等一条不存在的边，程序卡死。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜只做了第一遍就输出 down**\n\n下面这段程序读入一棵边长为 1 的树，想输出每个点到其余所有点的距离之和，但只做了「在子树里算」的第一遍就直接打印 `down`。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint n, sz[10005], par[10005], ord[10005];\nlong long down[10005];\nvector<int> g[10005];\n\nint main() {\n    cin >> n;\n    for (int i = 0; i < n - 1; i++) { int u, v; cin >> u >> v; g[u].push_back(v); g[v].push_back(u); }\n    int top = 0; ord[top++] = 1; par[1] = 0;\n    for (int i = 0; i < top; i++) {\n        int u = ord[i];\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            par[v] = u; ord[top++] = v;\n        }\n    }\n    for (int i = top - 1; i >= 0; i--) {\n        int u = ord[i];\n        sz[u] = 1; down[u] = 0;\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            sz[u] += sz[v];\n            down[u] += down[v] + sz[v];\n        }\n    }\n    for (int i = 1; i <= n; i++) cout << down[i] << (i == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n**输入**：第一行 n，接下来 n−1 行每行两个整数 u、v。这组数据是 n = 5，边是 1 2、2 3、2 4、4 5。\n**输出**：一行 n 个整数，用空格隔开，即程序打印的内容。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出缺了哪一步。",
+          "a": "它输出 `8 4 0 1 0`，正确是 `8 5 8 6 9`。只有 1 号点对：`down` 算的是「到子树内各点」的距离和，越靠下的点子树越小，所以 3 号、5 号都是 0。补上第二遍换根，把父节点的答案沿边推给儿子，才得到真正的距离和。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nint n, sz[10005], par[10005], ord[10005];\nlong long down[10005], f[10005];\nvector<int> g[10005];\n\nint main() {\n    cin >> n;\n    for (int i = 0; i < n - 1; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n\n    int top = 0;\n    ord[top++] = 1;\n    par[1] = 0;\n    for (int i = 0; i < top; i++) {\n        int u = ord[i];\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            par[v] = u;\n            ord[top++] = v;\n        }\n    }\n\n    for (int i = top - 1; i >= 0; i--) {         // 第一遍：倒扫算子树\n        int u = ord[i];\n        sz[u] = 1;\n        down[u] = 0;\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            sz[u] += sz[v];\n            down[u] += down[v] + sz[v];          // v 子树每个点都多走一步\n        }\n    }\n\n    f[1] = down[1];\n    for (int i = 0; i < top; i++) {              // 第二遍：正扫把答案推给儿子\n        int u = ord[i];\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j];\n            if (v == par[u]) continue;\n            f[v] = f[u] + (n - sz[v]) - sz[v];   // 外侧远一步，内侧近一步\n        }\n    }\n\n    for (int i = 1; i <= n; i++) cout << f[i] << (i == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：`down[1]` 恰好等于答案，最容易让人以为第一遍就算完了；换个 1 号以外的点输出就露馅。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜边带长度时的距离和**\n\n树上的边不再是长度 1，每条边有自己的正整数长度。问每个点到其余所有点的距离之和（按边的长度累加）。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10000）。接下来 n−1 行，每行三个整数 u、v、w（1 ≤ w ≤ 10⁹），表示 u、v 之间有一条长度为 w 的边。\n**输出**：一行 n 个整数，第 i 个数是 i 号点到其余所有点的距离之和；数与数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n3\n1 2 2\n2 3 3\n```\n\n**样例输出**\n```text\n7 5 8\n```\n\n**问**：写出这个程序。",
+          "a": "换根的思想不变，只是「走一步」要乘上这条边的长度 w：第一遍 `down[u] += down[v] + sz[v] * w`，第二遍 `f[v] = f[u] + (n − sz[v]) * w − sz[v] * w`，合并成 `(n − 2·sz[v]) * w`。链 1—2—3 边长 2、3 时，1 号到 2、3 是 2 和 5，合计 7。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <utility>\nusing namespace std;\n\nint n, sz[10005], par[10005], ord[10005];\nlong long down[10005], f[10005], pw[10005];\nvector<pair<int, long long> > g[10005];\n\nint main() {\n    cin >> n;\n    for (int i = 0; i < n - 1; i++) {\n        int u, v; long long w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));\n        g[v].push_back(make_pair(u, w));\n    }\n\n    int top = 0;\n    ord[top++] = 1;\n    par[1] = 0;\n    for (int i = 0; i < top; i++) {\n        int u = ord[i];\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j].first;\n            if (v == par[u]) continue;\n            par[v] = u;\n            pw[v] = g[u][j].second;              // 记下这条边的长度\n            ord[top++] = v;\n        }\n    }\n\n    for (int i = top - 1; i >= 0; i--) {\n        int u = ord[i];\n        sz[u] = 1;\n        down[u] = 0;\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j].first;\n            if (v == par[u]) continue;\n            sz[u] += sz[v];\n            down[u] += down[v] + (long long)sz[v] * pw[v];\n        }\n    }\n\n    f[1] = down[1];\n    for (int i = 0; i < top; i++) {\n        int u = ord[i];\n        for (int j = 0; j < (int)g[u].size(); j++) {\n            int v = g[u][j].first;\n            if (v == par[u]) continue;\n            f[v] = f[u] + (long long)(n - 2 * sz[v]) * pw[v];\n        }\n    }\n\n    for (int i = 1; i <= n; i++) cout << f[i] << (i == n ? '\\n' : ' ');\n    return 0;                                    // 7 5 8\n}\n```\n\n坑：加了边权却忘了乘 `sz[v] * w`，只按点数算，边长 2 和 3 就完全体现不出来。"
+        }
+      ],
+      "notes": [
+        "第一遍后序求 sz[u] 与 down[u]：down = Σ(down[v] + sz[v])。",
+        "第二遍公式 f[v] = f[u] + (n − sz[v]) − sz[v]：里侧近一步、外侧远一步。",
+        "f[1] = down[1]，根的答案就是第一遍的结果。",
+        "减号写丢、写成 n − sz[v]，答案会单调虚高，还会超过所有点对距离和。",
+        "两遍都按 ord 走：倒扫算子树，正扫推答案，不用递归。",
+        "n 一万、树退化成链时递归会崩栈，务必用数组存序。",
+        "只输出 down 时，除根以外的点算的都是「到子树内各点」。",
+        "答案通常是每个点一个数，n 个数空格隔开。",
+        "用 5 个点、边 1-2 2-3 2-4 4-5 自查，输出 8 5 8 6 9。",
+        "n = 1 时没有边，答案是 0，写对循环上界 `n - 1`。",
+        "n = 2 时两个点的距离和都是 1。",
+        "边带长度时公式变成 (n − 2·sz[v]) × w，别漏乘边权。",
+        "down 和 f 都用 long long，一万个点累加会超 int。",
+        "sz 只在第一遍算，第二遍不能再改它。",
+        "对每个点各跑一次是 O(n²)，n 一万时比换根慢两个数量级。",
+        "拿哪个点当根都行，最终每个点的答案与根的选择无关。"
+      ]
+    },
+    {
+      "slug": "dp-space",
+      "orderIndex": 4,
+      "title": "滚动数组：把二维表压成一行",
+      "kind": "concept",
+      "hook": "上一行用完就该扔，你却把一千行都留在内存里。",
+      "storyMd": "### 一、程序在数组定义之后就没动静了\n\n> **外号：非要开满整张表的人 · 性格：上一行用完就扔，他偏要全留着**\n\n阿零写 01 背包，很自然地开了二维表：`long long dp[1005][100005]`，物品数乘容量。数组旁边他还工工整整写了注释：「dp[i][j] 表示前 i 件物品、容量 j 的最大价值」。编译一次就过，他挺得意。\n\n运行到一半，程序被系统杀掉了。他以为是死循环，在每层循环里加打印，结果屏幕上停在「准备开始」之后再没动静，连第一行答案都没出来。\n\n老师让他算一道小学题：1000 乘 100000 再乘 8 个字节，是多少？他按了计算器：八亿字节，八百兆。老师又补一句：评测机的内存限制是 256 兆，你超了三倍多。\n\n他不服气：可我只用到上一行啊。老师点头：那就把上面那些行删掉。\n\n阿零盯着自己的转移方程 `dp[i][j] = max(dp[i-1][j], dp[i-1][j-w] + v)` 看了半天，第一次发现右边只有 `i-1`。他又试着把 long long 改成 int，八百兆变四百兆，还是超标；再改成 short，样例的答案直接溢出成负数。\n\n他在纸上又算了一笔：如果只留「上一行」和「这一行」两张表，内存立刻降到 1.6 兆，连零头都算不上。可他还是舍不得删——总觉得万一以后要用到第 i−2 行呢。\n\n### 二、把「空间压缩」翻成人话\n\n- **先看依赖**：每一行只读上一行，就说明更早的行全是垃圾，可以覆盖。\n- **01 背包压成一行，内层必须倒序**：`j` 从 V 走到 w，`dp[j-w]` 还是上一轮的值，每件物品只用一次。\n- **完全背包正序才是对的**：`j` 从 w 走到 V，`dp[j-w]` 已经是本轮更新过的，等于同一件物品可以再拿。\n- **省的是空间，不是时间**：从 O(nV) 降到 O(V)，循环次数一次没少。\n\n### 三、最小例题：01 背包一维版\n\n> **输入**：n 件物品和容量 V，每件有重量 w 和价值 v（n ≤ 100，V ≤ 100000）。\n> **输出**：容量 V 内能拿到的最大价值。\n\n```cpp\nint dp[100005];                       // dp[j]：容量 j 时的最大价值\nint main() {\n    int n, V; cin >> n >> V;\n    for (int i = 0; i < n; i++) {\n        int w, v; cin >> w >> v;\n        for (int j = V; j >= w; j--)   // 倒着走，保证只用上一轮\n            if (dp[j - w] + v > dp[j]) dp[j] = dp[j - w] + v;\n    }\n    cout << dp[V] << endl;\n}\n```\n\n走一遍：两件物品 (3, 4) 和 (5, 8)，容量 10。先放第一件，`dp[3..10]` 都变成 4；再放第二件，倒着扫到 `j = 8` 时 `dp[3] + 8 = 12`，比 `dp[8] = 4` 大，于是 `dp[10]` 最终是 12——两件都拿，正好 12。\n\n### 四、三个翻车现场\n\n**翻车一：压成一维却正着扫。** `j` 从 w 增到 V，`dp[j-w]` 已经混进本轮结果，01 背包悄悄变成完全背包，答案偏大，小样例还不一定错。\n\n**翻车二：以为压一维能省时间。** 空间从 nV 降到 V，时间仍是 nV 次，n 一百万、V 一千时照样要跑十亿次，得换别的优化。\n\n**翻车三：初始化只写在 main 里。** 一维数组放函数里是随机值，必须手动清零；要「恰好装满」时还得把 `dp[0]` 设 0、其余设成很小的负数。\n\n### 五、速查卡\n\n- 先写二维转移，再问「上一维还用不用」\n- 01 背包一维：内层倒序；完全背包：内层正序\n- 倒序 = 每件只用一次，正序 = 可重复使用\n- 压缩只降空间，时间不变\n- 多维压一维前，确认依赖只在前一层\n- 恰好装满：dp[0] = 0，其余 −INF\n- 要输出具体方案就另存前驱，别急着压\n",
+      "conceptMd": "**滚动数组（空间压缩）**：当 DP 的第 i 层只依赖第 i−1 层时，可以只保留一层数组，边算边覆盖，把空间从 O(n·V) 降到 O(V)。\n\n- 判断依据：转移方程右边只出现 `dp[i-1][...]`，更早的层不再被读取\n- 01 背包：`for (j = V; j >= w; j--)`，倒序保证每件最多用一次\n- 完全背包：`for (j = w; j <= V; j++)`，正序让本轮结果可以被再次使用\n- 只降空间不降时间，复杂度仍是 O(n·V)，nV 太大时要换优化方向\n- 压缩后一维的 `dp[j]` 等价于原表的「当前行」，语义没有变，只是旧行被覆盖\n- 需要输出方案时必须额外记录前驱；若转移依赖同一层的其它状态（如区间 DP），不能直接压成一维",
+      "codeSample": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint dp[100005];\n\nint main() {\n    int V = 10;\n    int w[2] = {3, 5};\n    int v[2] = {4, 8};\n    for (int i = 0; i < 2; i++) {\n        for (int j = V; j >= w[i]; j--) {             // 倒序：01 背包\n            dp[j] = max(dp[j], dp[j - w[i]] + v[i]);\n        }\n    }\n    cout << \"容量 10 的最大价值：\" << dp[V] << endl;   // 12\n    return 0;\n}\n",
+      "pitfalls": [
+        "压成一维时内层写成正序，01 背包变成完全背包，答案偏大",
+        "以为压缩能省时间，其实只把空间从 O(nV) 降到 O(V)",
+        "把一维数组声明在 main 里又不初始化，读到的是随机值"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-dpa-digit",
+        "drill-dpa-knapsack1d",
+        "drill-dpa-tree-mis",
+        "drill-dpa-tsp"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜01 背包：每件物品只能拿一次**\n\n有 n 件物品和一个容量为 V 的箱子，第 i 件物品的重量是 w[i]、价值是 v[i]，每件最多拿一次。问在不超过箱子容量的前提下能装出的最大价值。\n\n**输入**：第一行两个整数 n、V（1 ≤ n ≤ 100，1 ≤ V ≤ 100000）。接下来 n 行，每行两个整数 w、v（1 ≤ w ≤ 10⁹，1 ≤ v ≤ 10⁹）。\n**输出**：一行一个整数，最大价值。\n\n**样例输入**\n```text\n2 10\n3 4\n5 8\n```\n\n**样例输出**\n```text\n12\n```\n\n**问**：写出这个程序，要求只开一维数组（空间 O(V)）。",
+          "a": "二维转移 `dp[i][j] = max(dp[i-1][j], dp[i-1][j-w] + v)` 的右边只出现上一行，所以更早的行全是垃圾，可以直接覆盖。压成一行后，「`dp[j-w]` 必须是上一轮的旧值」这件事由内层倒序来保证：j 从 V 往 w 走，`j-w` 还没被本轮改过。空间从 O(nV) 降到 O(V)，循环次数一次没少。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint dp[100005];   // dp[j]：容量为 j 时的最大价值（当前这一行的旧值会被覆盖）\n\nint main() {\n    int n, V;\n    cin >> n >> V;\n\n    for (int i = 0; i < n; i++) {\n        int w, v;\n        cin >> w >> v;\n        for (int j = V; j >= w; j--)              // 倒序：保证读到的是上一轮的值\n            if (dp[j - w] + v > dp[j]) dp[j] = dp[j - w] + v;\n    }\n\n    cout << dp[V] << \"\\n\";                        // 12\n    return 0;\n}\n```\n\n坑：压成一维后内层写成正序，`dp[j-w]` 混进本轮结果，01 背包悄悄变成完全背包，答案偏大。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜每件物品都比箱子容量重**\n\n下面这段程序用一维数组做 01 背包：读入 n 件物品和箱子容量 V，输出能装出的最大价值。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint dp[100005];\nint main() {\n    int n, V;\n    cin >> n >> V;\n    for (int i = 0; i < n; i++) {\n        int w, v;\n        cin >> w >> v;\n        for (int j = V; j >= w; j--)\n            if (dp[j - w] + v > dp[j]) dp[j] = dp[j - w] + v;\n    }\n    cout << dp[V] << \"\\n\";\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、V，接下来 n 行每行两个整数 w、v。这组数据是 n = 2、V = 3，两件物品是 5 9 和 4 7。\n**输出**：一行一个整数，即程序打印的最大价值。\n\n**问**：说出程序输出什么，并说明为什么这种数据不需要特判、程序为什么也不会出错。",
+          "a": "内层 `for (int j = V; j >= w; j--)` 在 w > V 时初值就是 V < w，一次都不进，所以这两件物品天然被跳过，`dp[V]` 保持 0。这也说明边界不必特判：把循环的三段写对，边界自己就对了。V = 0 时同理，j 从 0 走到 w 也不进。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint dp[100005];   // dp[j]：容量为 j 时的最大价值（当前这一行的旧值会被覆盖）\n\nint main() {\n    int n, V;\n    cin >> n >> V;\n\n    for (int i = 0; i < n; i++) {\n        int w, v;\n        cin >> w >> v;\n        for (int j = V; j >= w; j--)              // 倒序：保证读到的是上一轮的值\n            if (dp[j - w] + v > dp[j]) dp[j] = dp[j - w] + v;\n    }\n\n    cout << dp[V] << \"\\n\";                        // 0（两件都装不下）\n    return 0;\n}\n```\n\n坑：数组放在 main 里又没初始化，读到的就是随机值，这组「答案是 0」的数据会打出乱七八糟的大数。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜内层循环写成正序，01 背包悄悄变成完全背包**\n\n下面这段程序想用一维数组做 01 背包（每件物品只能拿一次），但内层循环写成了正序。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint dp[100005];\n\nint main() {\n    int n, V;\n    cin >> n >> V;\n    for (int i = 0; i < n; i++) {\n        int w, v;\n        cin >> w >> v;\n        for (int j = w; j <= V; j++)\n            if (dp[j - w] + v > dp[j]) dp[j] = dp[j - w] + v;\n    }\n    cout << dp[V] << \"\\n\";\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、V，接下来 n 行每行两个整数 w、v。这组数据是 n = 1、V = 10，唯一的一件物品是 3 5。\n**输出**：一行一个整数，即程序打印的数值。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出内层循环应该写成什么顺序。",
+          "a": "它输出 `15`。正序时 `dp[j-w]` 已经是这一轮刚更新过的值，同一件物品被反复拿：`dp[3]=5`、`dp[6]=10`、`dp[9]=15`，一路加到 `dp[10] = dp[7] + 5`。01 背包要的是「每件只用一次」，这里只有一件，正确结果 5。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint dp[100005];\n\nint main() {\n    int n, V;\n    cin >> n >> V;\n    for (int i = 0; i < n; i++) {\n        int w, v;\n        cin >> w >> v;\n        for (int j = V; j >= w; j--)              // 倒序：每件只用一次\n            if (dp[j - w] + v > dp[j]) dp[j] = dp[j - w] + v;\n    }\n    cout << dp[V] << \"\\n\";                        // 5\n    return 0;\n}\n```\n\n坑：这组数据只有一件物品，正序倒序在小样例上差别不明显时才最危险，一定要拿「能装好几件」的数据试。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜要求恰好把箱子装满**\n\n还是 01 背包（每件物品最多拿一次），但这次要求装进去的物品重量和恰好等于容量 V。问这样能得到的最大价值；如果怎么选都凑不出 V，就输出 -1。\n\n**输入**：第一行两个整数 n、V（1 ≤ n ≤ 100，1 ≤ V ≤ 100000）。接下来 n 行，每行两个整数 w、v。\n**输出**：一行一个整数：恰好装满 V 时的最大价值，凑不出 V 则输出 -1。\n\n**样例输入**\n```text\n2 8\n3 4\n5 8\n```\n\n**样例输出**\n```text\n12\n```\n\n**问**：写出这个程序。",
+          "a": "滚动数组的写法不变，变的是初始值：`dp[0] = 0` 表示「容量 0 恰好装满」，其余先记成一个很小的负数表示「还装不满」。转移时先判 `dp[j-w]` 不是那个负数再加价值，否则负数会被当成合法答案一路加下去。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int NEG = -1000000000;\nint dp[100005];\n\nint main() {\n    int n, V;\n    cin >> n >> V;\n\n    dp[0] = 0;                                    // 恰好装满 0 才合法\n    for (int j = 1; j <= V; j++) dp[j] = NEG;     // 其余先宣布「装不满」\n\n    for (int i = 0; i < n; i++) {\n        int w, v;\n        cin >> w >> v;\n        for (int j = V; j >= w; j--)              // 01 背包，仍然倒序\n            if (dp[j - w] != NEG && dp[j - w] + v > dp[j])\n                dp[j] = dp[j - w] + v;\n    }\n\n    if (dp[V] == NEG) cout << -1 << \"\\n\";\n    else cout << dp[V] << \"\\n\";                   // 12\n    return 0;\n}\n```\n\n坑：只把 `dp[0]` 设成 0，其余忘了改成 NEG，所有格子都从 0 起跳，「装不满」的答案会冒充 0 分。"
+        }
+      ],
+      "notes": [
+        "判断能不能压：转移右边只出现 dp[i-1][…] 就能压成一行。",
+        "01 背包一维：内层 for (int j = V; j >= w; j--) 倒序。",
+        "完全背包一维：内层 for (int j = w; j <= V; j++) 正序。",
+        "压缩只降空间（O(nV)→O(V)），循环次数一次都没少。",
+        "一维数组放全局，天然全 0，正好当「一件都不拿」。",
+        "一维数组写在 main 里又不初始化，读到的是随机值。",
+        "「恰好装满」：dp[0] = 0，其余设成很小的负数。",
+        "要输出具体方案就别急着压，必须先另存前驱。",
+        "区间 DP 那种依赖同一层其它格的，不能直接压成一维。",
+        "用物品 (3,4)、(5,8)、容量 10 自查，答案是 12。",
+        "一件 3 千克 5 元、容量 10 时，正序会算成 15，倒序才是 5。",
+        "dp 按最大 V 开（100005），V 十万时 int 约 400 KB。",
+        "值可能很大时 dp 用 long long，别只改 NEG 的类型。",
+        "先写二维转移，再问一句「上一行用完还用吗」，压不压就清楚了。",
+        "V 比所有物品都小时答案是 0，循环一次都不进。",
+        "物品在外层、容量在内层，这两层顺序不能互换。"
+      ]
+    },
+    {
+      "slug": "dp-bitmask-ops",
+      "orderIndex": 5,
+      "title": "状压的位运算：lowbit 与子集枚举",
+      "kind": "concept",
+      "hook": "只要子集，却把全集扫了三遍，一晚只跑完开头。",
+      "storyMd": "### 一、一晚上只跑完了开头一点\n\n> **外号：把所有 t 都试一遍的人 · 性格：明明只要子集，却把全集扫了三遍**\n\n阿零做一道 n ≤ 20 的集合 DP：对每个集合 s，要枚举它的所有子集 t，做一次转移。他很自然地写了双层循环：外层 s 从 0 到 2ⁿ−1，内层 t 也从 0 到 2ⁿ−1，再用 `if ((s & t) == t)` 判断 t 是不是 s 的子集。\n\nn 等于 18 时他按下运行，去吃了顿饭，回来还在跑。他把进度打印出来：一秒钟才走三个 s。他算了一下：2 的 18 次方是 26 万，两层就是 687 亿次，一晚上只跑完了开头一点点。\n\n他把 n 从 18 调到 12 再试，两秒就跑完了，于是误以为「n 大起来本来就这样」。第二天他把每个 s 的子集个数打出来数了数，发现绝大多数 s 里只有两三个 1，子集少得可怜——他的循环一次都没省下来。\n\n同桌拿笔在纸上写：s 是 10110 的时候，里面的 1 只有三个，它的子集一共 8 个，你凭什么扫 26 万个？\n\n阿零说：那我怎么知道是哪 8 个。同桌写下一行：`for (int t = s; ; t = (t - 1) & s)`，每次都在 s 的 1 里面挑，扫完就停。还补了一句：3 的 18 次方不到四亿，你这一晚上白烧了。\n\n### 二、把「位运算枚举」翻成人话\n\n- **`s & (s - 1)` 抹掉最低位的 1**：10110 变成 10100，用来数 1 的个数最快。\n- **`s & -s` 取出最低位的 1**：得到 00010，配合 `__builtin_ctz` 就能知道这是第几位。\n- **判断子集**：`(s & t) == t` 表示 t 的每个 1 在 s 里都有；少写括号就全错。\n- **枚举子集**：`for (int t = s; ; t = (t - 1) & s) { ...; if (t == 0) break; }`，t 每次都落在 s 的 1 里面，一个不漏；所有 s 加起来是 3ⁿ 次。\n\n### 三、最小例题：把物品分成两堆，让重量差最小\n\n> **输入**：n（不超过 20）和 n 个正整数重量。\n> **输出**：分成两堆后，两堆重量之差的最小值。\n\n每个子集就是一「堆」，重量用最低位递推：`sum[s] = sum[去掉最低位] + 这一位的重量`。\n\n```cpp\nfor (int s = 1; s < full; s++) {\n    int low = s & -s;                 // 最低位的 1\n    int b = __builtin_ctz(s);         // 这一位是第几件\n    sum[s] = sum[s ^ low] + a[b];     // 去掉这一位，加上它的重量\n    int d = abs(total - 2 * sum[s]);\n    if (d < best) best = d;\n}\n```\n\n走一遍 1、2、4：总和 7，子集 {1,2} 的重量是 3，差是 |7 − 6| = 1，这就是答案。整个过程 2³ = 8 个子集，每个只花 O(1)。注意 sum 是从小到大算的：算 s 的时候，「s 去掉最低位」一定比 s 小，早就填好了。\n\n### 四、三个翻车现场\n\n**翻车一：`1 << n` 溢出。** int 只有 31 位可用，n 到 31 时 `1 << 31` 变成负数，循环一次都不进；n 超过 30 就该换算法，而不是换类型硬撑。\n\n**翻车二：括号漏写。** 写成 `s & t == t`，编译器按 `s & (t == t)` 算，等于 `s & 1`，判断永远错，而且不报警告。养成习惯：一行里同时出现位运算和比较，就把位运算那一段整段括起来。\n\n**翻车三：子集还按全集扫。** 双层 2ⁿ × 2ⁿ，n = 18 时 687 亿次；换成枚举子集总共 3¹⁸ ≈ 3.9 亿次，差 170 多倍。这种错在评测机上表现成「答案对但超时」，很难一眼看出是循环写错了，只能先估量级。\n\n### 五、速查卡\n\n- `s & (s-1)` 抹掉最低位 1，`s & -s` 取出它\n- 判断子集：`(s & t) == t`，括号不能省\n- 枚举子集：`for (t = s; ; t = (t-1) & s)`\n- 枚举所有 s 的子集总代价是 3ⁿ，不是 4ⁿ\n- `__builtin_ctz` 把最低位换成下标，别自己写循环\n- n ≤ 20 用 int 位集，再大就换思路\n- 压状态前先确认状态总数不超过几百万，否则换搜索\n",
+      "conceptMd": "**状压位运算**：用整数的二进制位表示集合，用按位与、或、异或完成集合运算，是状压 DP 的基本功。\n\n- `s & (s-1)`：抹掉最低位的 1；`s & -s`：取出最低位的 1（lowbit）\n- `__builtin_ctz(s)`：最低位 1 的下标，把位号映射回元素编号\n- 开关单个元素：`s | (1<<i)` 置 1，`s & ~(1<<i)` 清 0，`s ^ (1<<i)` 翻转\n- 子集判断 `(s & t) == t`；包含判断 `(s | t) == s`\n- 枚举 s 的全部子集：`for (int t = s; ; t = (t-1) & s) { ...; if (!t) break; }`，s 的每个 1 挑或不挑，总次数 3ⁿ\n- 位运算优先级低于 `==`、`<`，涉及判断时必须加括号；子集总数 3ⁿ 是常用的复杂度标尺\n- 子集和、子集大小都能用 lowbit 递推：`sum[s] = sum[s ^ lowbit] + a[bit]`\n- n ≤ 20 时状态数约 10⁶ 可用；n ≥ 25 时 2ⁿ 已无法枚举",
+      "codeSample": "#include <iostream>\n#include <cstdlib>\nusing namespace std;\n\nint n = 4, a[22] = {1, 5, 6, 9};\nint sum[1 << 20];\n\nint main() {\n    int full = 1 << n, total = 0, best = 1 << 30;\n    for (int i = 0; i < n; i++) total += a[i];\n\n    for (int s = 1; s < full; s++) {\n        int low = s & -s;                  // 最低位的 1\n        int b = __builtin_ctz(s);          // 这一位对应第几件\n        sum[s] = sum[s ^ low] + a[b];      // 去掉最低位，再加上它\n        int d = abs(total - 2 * sum[s]);\n        if (d < best) best = d;\n    }\n\n    cout << \"最小重量差：\" << best << endl;   // 1\n    return 0;\n}\n",
+      "pitfalls": [
+        "`s & t == t` 少写一层括号，被解析成 `s & (t == t)`，判断恒错",
+        "子集用双层 2ⁿ × 2ⁿ 枚举，n = 18 时 687 亿次，必然超时",
+        "`1 << n` 用 int，n ≥ 31 时溢出成负数，循环一次都不进"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-dpa-digit",
+        "drill-dpa-knapsack1d",
+        "drill-dpa-tree-mis",
+        "drill-dpa-tsp"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜把物品分成两堆使重量差最小**\n\n有 n 件物品，第 i 件的重量是 a[i]。要把它们全部分进两堆（每件必须进其中一堆，可以有一堆是空的），问两堆重量之差的绝对值最小是多少。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 20）。第二行 n 个正整数 a[1]…a[n]（1 ≤ a[i] ≤ 10⁹），用空格隔开。\n**输出**：一行一个整数，最小差值。\n\n**样例输入**\n```text\n4\n1 5 6 9\n```\n\n**样例输出**\n```text\n1\n```\n\n**问**：写出这个程序（用 lowbit 递推每个子集的重量和）。",
+          "a": "每个子集 s 就是「第一堆放哪些」，它的重量用最低位递推：`sum[s] = sum[s ^ low] + a[位号]`，其中 `low = s & -s` 是最低位的 1，`__builtin_ctz(s)` 把它换回第几件。算 s 的时候，「s 去掉最低位」一定比 s 小，早就填好了。总重减两倍子集重就是两堆之差。\n\n```cpp\n#include <iostream>\n#include <cstdlib>\nusing namespace std;\n\nint n, a[25];\nlong long sum[1 << 20];   // sum[s]：子集 s 的重量和\n\nint main() {\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    int full = 1 << n;\n    long long total = 0;\n    for (int i = 0; i < n; i++) total += a[i];\n\n    int best = 1 << 30;\n    for (int s = 1; s < full; s++) {\n        int low = s & -s;                     // 最低位的 1\n        int b = __builtin_ctz(s);             // 这一位是第几件\n        sum[s] = sum[s ^ low] + a[b];         // 去掉最低位，再加上它的重量\n        int d = (int)abs((long long)total - 2 * sum[s]);\n        if (d < best) best = d;\n    }\n\n    cout << best << \"\\n\";                    // 1\n    return 0;\n}\n```\n\n坑：把 `low`（位值 1、2、4…）直接当元素下标，写成 `a[low]`，只有第一件对得上。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜只有一件物品；两件一样重**\n\n下面这段程序读入 n 件物品的重量，输出把它们分成两堆后重量差的最小值。\n\n```cpp\n#include <iostream>\n#include <cstdlib>\nusing namespace std;\nint n, a[25];\nlong long sum[1 << 20];\nint main() {\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    int full = 1 << n;\n    long long total = 0;\n    for (int i = 0; i < n; i++) total += a[i];\n    int best = 1 << 30;\n    for (int s = 1; s < full; s++) {\n        int low = s & -s;\n        int b = __builtin_ctz(s);\n        sum[s] = sum[s ^ low] + a[b];\n        int d = (int)abs((long long)total - 2 * sum[s]);\n        if (d < best) best = d;\n    }\n    cout << best << \"\\n\";\n    return 0;\n}\n```\n\n**输入**：第一行 n，第二行 n 个重量。第一组是 n = 1、重量 7；第二组是 n = 2、重量 5 5。\n**输出**：每组数据一行一个整数。\n\n**问**：分别说出这两组数据下程序输出什么，并说明 `best` 的初值为什么不能写成 0。",
+          "a": "只有一件时唯一的非空子集是 {7}，总重 7，差是 |7 − 14| = 7——一整堆对空堆，这就是最小规模下的答案。两件一样重时，一件放一堆、另一件放另一堆，差 0，子集 `{第一件}` 的差是 |10 − 10| = 0。`sum[0]` 保持 0 是整张表的种子，空集合的重量就是 0。\n\n```cpp\n#include <iostream>\n#include <cstdlib>\nusing namespace std;\n\nint n, a[25];\nlong long sum[1 << 20];\n\nint main() {\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    int full = 1 << n;\n    long long total = 0;\n    for (int i = 0; i < n; i++) total += a[i];\n\n    int best = 1 << 30;\n    for (int s = 1; s < full; s++) {\n        int low = s & -s;\n        int b = __builtin_ctz(s);\n        sum[s] = sum[s ^ low] + a[b];\n        int d = (int)abs((long long)total - 2 * sum[s]);\n        if (d < best) best = d;\n    }\n\n    cout << best << \"\\n\";                    // 7\n    return 0;\n}\n```\n\n坑：`best` 初值写成 0，任何差值都比它大，最后输出 0，看着像「完美平分」。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜s & t == t 少了括号**\n\n下面这段程序想数一数 n = 3 时有多少组 (s, t) 满足 t 是 s 的子集，其中 s 和 t 都取遍 0 到 2ⁿ−1。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n = 3;\n    int full = 1 << n;\n    long long cnt = 0;\n    for (int s = 0; s < full; s++)\n        for (int t = 0; t < full; t++)\n            if (s & t == t) cnt++;      // 想判断 t 是 s 的子集\n    cout << cnt << \"\\n\";\n    return 0;\n}\n```\n\n**输入**：没有输入，n = 3 写死在代码里。\n**输出**：一行一个整数，即程序打印的计数。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出那一行错在哪。",
+          "a": "它输出 `32`，正确答案是 `27`（也就是 3³）。`s & t == t` 里 `==` 的优先级比 `&` 高，编译器的算法是 `s & (t == t)`，而 `t == t` 恒为 1，于是变成「s 是奇数就计数」：8 个 s 里有 4 个奇数，乘 8 个 t 得 32。给位运算整段加括号就对了。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n = 3;\n    int full = 1 << n;\n    long long cnt = 0;\n    for (int s = 0; s < full; s++)\n        for (int t = s; ; t = (t - 1) & s) {       // 只枚举 s 的子集\n            cnt++;\n            if (t == 0) break;\n        }\n    cout << cnt << \"\\n\";                          // 27\n    return 0;\n}\n```\n\n坑：`for (int t = s; ; t = (t - 1) & s)` 这是死循环写法，出口只能靠循环体里的 `if (t == 0) break;`。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜数一数重量和不超过 W 的子集有多少个**\n\n有 n 件物品，第 i 件的重量是 a[i]。问有多少个子集（含空集）的重量和不超过 W。\n\n**输入**：第一行两个整数 n、W（1 ≤ n ≤ 20，0 ≤ W ≤ 10⁹）。第二行 n 个正整数 a[1]…a[n]，用空格隔开。\n**输出**：一行一个整数，满足条件的子集个数。\n\n**样例输入**\n```text\n3 4\n1 2 4\n```\n\n**样例输出**\n```text\n5\n```\n\n**问**：写出这个程序。",
+          "a": "还是用最低位递推重量和，只是判断从「取最小差」变成「和 ≤ W 就计数」。空集重量 0 一定不超过 W，所以答案至少是 1，`sum[0]` 不用特殊处理。这一题里 s 从小到大扫，`s ^ low` 必然更小，顺序天然合法。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint n, W, a[25];\nlong long sum[1 << 20];\n\nint main() {\n    cin >> n >> W;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    int full = 1 << n;\n    int cnt = 0;\n    for (int s = 0; s < full; s++) {\n        if (s > 0) {\n            int low = s & -s;\n            int b = __builtin_ctz(s);\n            sum[s] = sum[s ^ low] + a[b];\n        }\n        if (sum[s] <= W) cnt++;               // 空集 sum[0] = 0 也算一个\n    }\n\n    cout << cnt << \"\\n\";                     // 5\n    return 0;\n}\n```\n\n坑：`__builtin_ctz(0)` 是未定义行为，所以 s = 0 必须单独跳过，不能直接算 `low`。"
+        }
+      ],
+      "notes": [
+        "s & (s−1) 抹掉最低位的 1，可用于数 1 的个数或递推。",
+        "s & −s 取出最低位的 1，配合 __builtin_ctz 得到位号。",
+        "判断子集写成 (s & t) == t，位运算那一段必须整段括起来。",
+        "s & t == t 会被解析成 s & (t == t)，判断恒错还不报警告。",
+        "枚举子集：for (int t = s; ; t = (t−1) & s)，出口写 if (t == 0) break;",
+        "所有 s 的子集加起来是 3^n 次，不是 4^n。",
+        "双层 2^n × 2^n 在 n = 18 时是 687 亿次，必然超时。",
+        "置位 s | (1<<i)，清位 s & ~(1<<i)，翻转 s ^ (1<<i)。",
+        "n ≥ 31 时 1 << n 溢出成负数，循环一次都不进。",
+        "n ≤ 20 可用，状态数约一百万；再大就换思路。",
+        "子集和递推：sum[s] = sum[s ^ lowbit] + a[位号]。",
+        "算 s 时「s 去掉最低位」一定比 s 小，早就算好了。",
+        "用 1 5 6 9 自查最小差，答案是 1。",
+        "空集 sum[0] = 0，是整张表的种子，别漏。",
+        "__builtin_ctz(0) 是未定义行为，s = 0 要单独跳过。",
+        "子集总数 3^n 是估复杂度的标尺，写循环前先估一遍。"
+      ]
+    },
+    {
+      "slug": "dp-tree-knapsack",
+      "orderIndex": 6,
+      "title": "树上背包：每个孩子是一组物品",
+      "kind": "concept",
+      "hook": "选儿子必须先选爹，一维数组装不下这层关系。",
+      "storyMd": "### 一、选课表里出现了「选了儿子没选爹」\n\n> **外号：把树拍平的人 · 性格：一维数组装不下父子关系，他偏要装**\n\n阿零做选课：n 门课组成一棵树，选了儿子必须先选父亲，一共只能选 m 门，每门有学分，求最大学分。\n\n他第一反应是把树按 DFS 序拍平成一维，然后套 01 背包。样例过了，第二组数据答案比标准答案大了 6 分。他把选中的课一门门打印出来，发现里面有一门课选了，它的先修课却没选——按规则根本不可能。\n\n他先怀疑数据读错，把每门课的父亲和学分重新核对了一遍，编号一个不差；又怀疑 m 的限制没生效，数了数选中的门数，正好 m 门。最后才想到「合法性」这三个字：背包只保证数量，从来不保证依赖。\n\n他盯着自己的一维数组：拍平之后，「父亲」和「儿子」在数组里看着挨着，实际隔了两百多个位置，中间夹着整棵别的子树。可背包只认「选或不选」，不认「谁是谁的爹」。\n\n老师在纸上画了个圈，把「以 u 为根的子树」圈起来：这一圈里能选几门，只有 0 到 size[u] 这几种可能。你就把它当成一件一件的物品组，每组装几件，由你分。孩子有几个就合并几次，合并的是「选几门」，不是「选不选」。\n\n### 二、把「树上背包」翻成人话\n\n- **状态**：`dp[u][j]` 表示在 u 的子树里选 j 门、且 u 必选的最大学分。\n- **合并一个孩子**：把它当成一组物品，枚举分给它 k 门（0 到 size[v]），做一次 01 背包。\n- **倒序枚举 j**：和 01 背包一样，防止同一个孩子的方案被用两次。\n- **顺序**：先递归孩子、再合并；孩子没算完，父亲没法合并。\n\n### 三、最小例题：选课\n\n> **输入**：n 门课、限选 m 门；每门课给父亲编号（0 表示无父亲）和学分。\n> **输出**：合法选 m 门的最大学分。\n\n```cpp\nvoid dfs(int u) {\n    sz[u] = 1; dp[u][1] = w[u];\n    for (int v : ch[u]) {\n        dfs(v);\n        for (int j = min(m, sz[u] + sz[v]); j >= 1; j--)\n            for (int k = 0; k <= min(sz[v], j - 1); k++)\n                dp[u][j] = max(dp[u][j], dp[u][j - k] + dp[v][k]);\n        sz[u] += sz[v];\n    }\n}\n```\n\n走一遍两门课的链：1 号学分 3，2 号的父亲是 1、学分 5，只能选 2 门。2 号只选自己得 5；合并到 1 号时 `j = 2`、`k = 1`，得到 3 + 5 = 8，答案 8。注意 `dp[u][0]` 全程是 0，它代表「u 不选」，合并时只能由孩子贡献价值——这里干脆不允许它出现。\n\n### 四、三个翻车现场\n\n**翻车一：忘了「u 必选」。** 允许 `dp[u][0]` 自由挑孩子，就会出现选了儿子不选父亲的非法方案，答案偏大而且很难查。\n\n**翻车二：合并时 j 正序。** 同一个孩子被反复叠加，等于把子树里的课选了两遍，小数据都可能直接翻倍。\n\n**翻车三：k 的上界写成 m。** k 超过 size[v] 时 `dp[v][k]` 本是 0，等于把「不可能」当成「价值 0」混进答案，复杂度还会退化到 n·m²。\n\n### 五、速查卡\n\n- 「选父亲才能选儿子」= 树上依赖背包\n- 状态必须带「u 选不选」，这里固定 u 必选\n- 每个孩子是一次 01 背包合并，j 倒序\n- k 的范围 0 到 min(size[v], j−1)\n- 先递归后合并，顺序不能倒\n- 复杂度 O(n·m²)，内层 k 用子树大小剪枝后常能过\n- 森林就加一个虚拟根 0，把所有树连成一片再算\n",
+      "conceptMd": "**树上背包（依赖背包）**：物品之间的选择有父子依赖——选了子节点必须先选父节点。把子树当成一组物品，在 DFS 里做背包合并。\n\n- 状态：`dp[u][j]` 表示 u 的子树中选 j 个、且 u 必选的最优值\n- 初值：`dp[u][1] = w[u]`，其余按题意取 0 或 −INF\n- 合并孩子 v：`dp[u][j] = max(dp[u][j], dp[u][j-k] + dp[v][k])`，`j` 倒序，`k` 取 0..min(size[v], j−1)\n- 顺序：后序，先算孩子再合并，合并完再累加 size[u]\n- 答案：根必须选时取 `dp[root][m]`；根可不选时对所有 j ≤ m 取最大值\n- 复杂度 O(n·m²)；用子树大小限制枚举上界后，实际远小于该上界\n- 森林可加虚拟根 0，把根的权值设为 0，统一成单棵树处理",
+      "codeSample": "#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint n = 5, m = 3, w[6] = {0, 3, 5, 4, 2, 6};\nint sz[6], dp[6][6];\nvector<int> ch[6];\n\nvoid dfs(int u) {\n    sz[u] = 1;\n    dp[u][1] = w[u];                    // u 必选\n    for (size_t i = 0; i < ch[u].size(); i++) {\n        int v = ch[u][i];\n        dfs(v);\n        for (int j = min(m, sz[u] + sz[v]); j >= 1; j--)\n            for (int k = 0; k <= min(sz[v], j - 1); k++)\n                dp[u][j] = max(dp[u][j], dp[u][j - k] + dp[v][k]);\n        sz[u] += sz[v];\n    }\n}\n\nint main() {\n    ch[1].push_back(2);\n    ch[1].push_back(3);\n    ch[2].push_back(4);\n    ch[2].push_back(5);\n    dfs(1);\n    cout << \"选 3 门的最大学分：\" << dp[1][m] << endl;   // 14\n    return 0;\n}\n",
+      "pitfalls": [
+        "忘记「u 必选」，dp[u][0] 允许随便挑孩子，出现有儿子没父亲的非法方案",
+        "合并孩子时 j 正序，同一棵子树被合并多次，答案翻倍",
+        "k 的上界写成 m，把 dp[v][k] = 0 的非法状态当成「价值 0」混进答案"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-dpa-digit",
+        "drill-dpa-knapsack1d",
+        "drill-dpa-tree-mis",
+        "drill-dpa-tsp"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜选课：选儿子必须先选父亲，最多选 m 门**\n\n有 n 门课，每门课最多有一门先修课，这些先修关系连成一棵以 1 号课为根的树（1 号课没有先修课）。选了某门课就必须先选它的先修课。问最多选 m 门课时能拿到的最大学分。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 100，0 ≤ m ≤ n）。接下来 n 行，第 i 行两个整数 p、c：p 是 i 号课的先修课编号（1 号课写 0），c 是它的学分（1 ≤ c ≤ 10⁹）。\n**输出**：一行一个整数，选 m 门课的最大学分。\n\n**样例输入**\n```text\n5 3\n0 3\n1 5\n1 4\n2 2\n2 6\n```\n\n**样例输出**\n```text\n14\n```\n\n**问**：写出这个程序。",
+          "a": "状态是「在 u 的子树里选 j 门、且 u 必选」，因为不选 u 的话孩子一个都不能选，这一维根本没必要留。合并孩子 v 时，把它当成一组物品，枚举分给它 k 门，做一次 01 背包；j 倒序保证同一个孩子的方案只用一次，k 的上界留一位给 u 自己。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint n, m, w[105], sz[105], dp[105][105], par[105];\nvector<int> ch[105];\n\nvoid dfs(int u) {\n    sz[u] = 1;\n    dp[u][1] = w[u];                              // u 必选\n    for (int i = 0; i < (int)ch[u].size(); i++) {\n        int v = ch[u][i];\n        dfs(v);\n        for (int j = min(m, sz[u] + sz[v]); j >= 1; j--)          // j 必须倒序\n            for (int k = 0; k <= min(sz[v], j - 1); k++)          // 至少留 1 位给 u\n                if (dp[u][j - k] + dp[v][k] > dp[u][j])\n                    dp[u][j] = dp[u][j - k] + dp[v][k];\n        sz[u] += sz[v];\n    }\n}\n\nint main() {\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++) {\n        int p, c;\n        cin >> p >> c;                            // 父亲的编号（0 表示没有）与学分\n        par[i] = p;\n        w[i] = c;\n        if (p != 0) ch[p].push_back(i);\n    }\n    dfs(1);\n    cout << dp[1][m] << \"\\n\";                    // 14\n    return 0;\n}\n```\n\n坑：j 写成正序，同一个孩子会被反复叠加，等于把子树的课选了两遍，答案直接虚高。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜一门课都不许选；整棵树只有一门课**\n\n下面这段程序读入选课树和选课上限 m，输出选 m 门课的最大学分。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nint n, m, w[105], sz[105], dp[105][105], par[105];\nvector<int> ch[105];\nvoid dfs(int u) {\n    sz[u] = 1;\n    dp[u][1] = w[u];\n    for (int i = 0; i < (int)ch[u].size(); i++) {\n        int v = ch[u][i];\n        dfs(v);\n        for (int j = min(m, sz[u] + sz[v]); j >= 1; j--)\n            for (int k = 0; k <= min(sz[v], j - 1); k++)\n                if (dp[u][j - k] + dp[v][k] > dp[u][j])\n                    dp[u][j] = dp[u][j - k] + dp[v][k];\n        sz[u] += sz[v];\n    }\n}\nint main() {\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++) {\n        int p, c;\n        cin >> p >> c;\n        par[i] = p;\n        w[i] = c;\n        if (p != 0) ch[p].push_back(i);\n    }\n    dfs(1);\n    cout << dp[1][m] << \"\\n\";\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m，接下来 n 行「先修课编号 学分」。第一组是 n = 1、m = 0，唯一一行是 0 7；第二组是 n = 1、m = 1，同样一行 0 7。\n**输出**：每组数据一行一个整数。\n\n**问**：分别说出这两组数据下程序输出什么，并说明为什么 m = 0 不需要特判。",
+          "a": "m = 0 时合并循环的上界 `min(m, …)` 是 0，一次都不进，`dp[1][0]` 保持全局默认的 0，正好表示「一门都不选」。n = 1 时没有孩子可合并，`dp[1][1] = 7`，m = 1 就输出 7。边界不用特判，靠 `dp[u][1]` 这一句初值和循环上界就够了。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint n, m, w[105], sz[105], dp[105][105], par[105];\nvector<int> ch[105];\n\nvoid dfs(int u) {\n    sz[u] = 1;\n    dp[u][1] = w[u];                              // u 必选\n    for (int i = 0; i < (int)ch[u].size(); i++) {\n        int v = ch[u][i];\n        dfs(v);\n        for (int j = min(m, sz[u] + sz[v]); j >= 1; j--)          // j 必须倒序\n            for (int k = 0; k <= min(sz[v], j - 1); k++)          // 至少留 1 位给 u\n                if (dp[u][j - k] + dp[v][k] > dp[u][j])\n                    dp[u][j] = dp[u][j - k] + dp[v][k];\n        sz[u] += sz[v];\n    }\n}\n\nint main() {\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++) {\n        int p, c;\n        cin >> p >> c;                            // 父亲的编号（0 表示没有）与学分\n        par[i] = p;\n        w[i] = c;\n        if (p != 0) ch[p].push_back(i);\n    }\n    dfs(1);\n    cout << dp[1][m] << \"\\n\";                    // 0（一门都不选）\n    return 0;\n}\n```\n\n坑：把初值写成 `dp[u][0] = w[u]`（下标错位），m = 0 时会输出 7，而题目要的是 0。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜合并孩子时 j 的循环写成了正序**\n\n下面这段程序做树上背包（选课：选儿子必须先选父亲），但合并孩子时 j 的循环写成了正序。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint n, m, w[105], sz[105], dp[105][105];\nvector<int> ch[105];\n\nvoid dfs(int u) {\n    sz[u] = 1;\n    dp[u][1] = w[u];\n    for (int i = 0; i < (int)ch[u].size(); i++) {\n        int v = ch[u][i];\n        dfs(v);\n        for (int j = 1; j <= min(m, sz[u] + sz[v]); j++)\n            for (int k = 0; k <= min(sz[v], j - 1); k++)\n                dp[u][j] = max(dp[u][j], dp[u][j - k] + dp[v][k]);\n        sz[u] += sz[v];\n    }\n}\n\nint main() {\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++) {\n        int p, c; cin >> p >> c;\n        w[i] = c;\n        if (p != 0) ch[p].push_back(i);\n    }\n    dfs(1);\n    cout << dp[1][m] << \"\\n\";\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m，接下来 n 行「先修课编号 学分」。这组数据是 n = 5、m = 4，五行依次是 0 3、1 5、1 4、2 2、2 6。\n**输出**：一行一个整数，即程序打印的最大学分。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出该把哪个循环改成倒序。",
+          "a": "它输出 `20`，正确答案是 `18`。j 正序时，`dp[u][j-k]` 可能已经是「合并过这个孩子之后」的值，于是同一个孩子的学分被加了两遍，凭空多出 2 分。把 j 改成从 `min(m, sz[u]+sz[v])` 倒着走到 1，每个孩子就只被合并一次。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint n, m, w[105], sz[105], dp[105][105];\nvector<int> ch[105];\n\nvoid dfs(int u) {\n    sz[u] = 1;\n    dp[u][1] = w[u];\n    for (int i = 0; i < (int)ch[u].size(); i++) {\n        int v = ch[u][i];\n        dfs(v);\n        for (int j = min(m, sz[u] + sz[v]); j >= 1; j--)      // 倒序，孩子只合并一次\n            for (int k = 0; k <= min(sz[v], j - 1); k++)\n                dp[u][j] = max(dp[u][j], dp[u][j - k] + dp[v][k]);\n        sz[u] += sz[v];\n    }\n}\n\nint main() {\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++) {\n        int p, c; cin >> p >> c;\n        w[i] = c;\n        if (p != 0) ch[p].push_back(i);\n    }\n    dfs(1);\n    cout << dp[1][m] << \"\\n\";                    // 18\n    return 0;\n}\n```\n\n坑：m = 3 时正序倒序碰巧都算出 14，非要用 m = 4 这组才看得出差 2 分。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜先修关系是一片森林**\n\n选课规则不变（选了某门课必须先选它的先修课），但这次有的课没有先修课，整片先修关系可能是好几棵树组成的森林。问最多选 m 门课时能拿到的最大学分。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 100，0 ≤ m ≤ n）。接下来 n 行，第 i 行两个整数 p、c：p 是 i 号课的先修课编号，没有先修课就写 0；c 是它的学分。\n**输出**：一行一个整数，选 m 门课的最大学分。\n\n**样例输入**\n```text\n4 2\n0 5\n0 4\n1 10\n2 1\n```\n\n**样例输出**\n```text\n15\n```\n\n**问**：写出这个程序。",
+          "a": "森林不好直接做，就加一个 0 号虚拟根，学分设 0，把所有没有先修的课都挂到它下面，森林立刻变成一棵树。因为 0 号也算作「选中的一位」，答案取 `dp[0][m+1]`：虚拟根白占一格，真正的选课数还是 m。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint n, m, w[105], sz[105], dp[105][105];\nvector<int> ch[105];\n\nvoid dfs(int u) {\n    sz[u] = 1;\n    dp[u][1] = w[u];                              // 0 号虚拟根的学分为 0\n    for (int i = 0; i < (int)ch[u].size(); i++) {\n        int v = ch[u][i];\n        dfs(v);\n        for (int j = min(m + 1, sz[u] + sz[v]); j >= 1; j--)\n            for (int k = 0; k <= min(sz[v], j - 1); k++)\n                if (dp[u][j - k] + dp[v][k] > dp[u][j])\n                    dp[u][j] = dp[u][j - k] + dp[v][k];\n        sz[u] += sz[v];\n    }\n}\n\nint main() {\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++) {\n        int p, c;\n        cin >> p >> c;\n        w[i] = c;\n        ch[p].push_back(i);                       // 父亲是 0 的直接挂到虚拟根下\n    }\n    dfs(0);\n    cout << dp[0][m + 1] << \"\\n\";                // 15\n    return 0;\n}\n```\n\n坑：加了虚拟根却还取 `dp[0][m]`，等于只让选 m−1 门真课，答案平白少一门。"
+        }
+      ],
+      "notes": [
+        "dp[u][j]：u 的子树里选 j 个、且 u 必选的最优值。",
+        "初值 dp[u][1] = w[u]，其余 0；不要把「u 不选」当成一种合法状态。",
+        "合并孩子 v：dp[u][j] = max(dp[u][j], dp[u][j−k] + dp[v][k])。",
+        "j 必须倒序，否则同一个孩子的方案会被用两次。",
+        "k 的范围是 0 到 min(sz[v], j−1)，永远留一位给 u 自己。",
+        "先递归孩子再合并，顺序反了 dp[v][*] 还是空的。",
+        "合并完再 sz[u] += sz[v]，剪枝用的上界才准。",
+        "m = 0 时答案是 0，靠 min(m, …) 上界自然实现，不用特判。",
+        "学分可能为负时，其余 j 要初始成极小值，不能留 0。",
+        "森林加一个 0 号虚拟根，学分 0，答案取 dp[0][m+1]。",
+        "用 5 门课、m = 3、学分 3 5 4 2 6 自查，答案是 14。",
+        "同组数据 m = 4 时，j 正序会算出 20，正确是 18。",
+        "dp 开 dp[105][105]，n、m ≤ 100 时够用。",
+        "复杂度 O(n·m²)，用子树大小剪枝后实际小得多。",
+        "输入是「父亲 学分」一行一门，1 号的父亲写 0。",
+        "只在根必须选时直接取 dp[1][m]，否则要对所有 j ≤ m 取最大值。"
+      ]
+    },
+    {
+      "slug": "dp-digit",
+      "orderIndex": 7,
+      "title": "数位 DP：一位一位往下填",
+      "kind": "concept",
+      "hook": "一亿个数逐个试会跑到天亮，按位看规律只要二十步。",
+      "storyMd": "### 一、一亿个数，跑到天亮\n\n> **外号：一位一位试的人 · 性格：把数字当位串看，才看得见规律**\n\n题目很短：统计 1 到 10⁹ 之间，有多少个数不含有相邻的两个 1（十进制下）。阿零写了个 for 循环，每轮拆位判断，n 等于一百万时还挺快。\n\n他把上界调到 10⁹，按下运行，泡了杯面，回来发现才跑到三亿多，风扇已经吹得桌面发烫。他又试了开编译优化、把拆位改成除法和取模混着来，速度快了不到两倍，仍然是「跑不完」。\n\n他在循环里加了句进度打印，屏幕上那行数字十分钟才跳一次。同桌翻他的草稿纸，上面密密麻麻抄着 1、11、21、31……他一直在列举，而不是在归纳。\n\n老师路过看了他一眼：你在数数，还是在算规律？这题的数字有一位一位的结构，最高位定下来，剩下的位只跟两件事有关——上一位是不是 1，以及有没有顶到上界。\n\n阿零试着按位填：第一位填 0 到上界的第一位，后面的位只要不违反规则随便填。填到 1234 这种前缀时他突然发现，后面那位填什么，其实只受前面那一位影响，再往前的数字早就不用管了。\n\n### 二、把「数位 DP」翻成人话\n\n- **拆位**：把上界按十进制拆成数组，从最高位往下填，一位一位决定。\n- **三件套状态**：填到第几位、上一位填了什么、有没有贴住上界（limit）。\n- **limit 的两副面孔**：贴住上界时这一位最多填到原数的这一位；一旦填小了，后面 0 到 9 随便填。\n- **只记忆 limit 为假的情况**：贴住上界的分支天然只有一条路径，记下来反而会被别的分支误用。\n\n### 三、最小例题：不含相邻两个 1 的数有多少个\n\n> **输入**：L 和 R（1 ≤ L ≤ R ≤ 10¹⁸）。\n> **输出**：区间 [L, R] 内，十进制表示不含相邻两个 1 的数的个数。\n\n```cpp\nlong long dfs(int pos, int prev, bool limit) {\n    if (pos < 0) return 1;\n    if (!limit && f[pos][prev] != -1) return f[pos][prev];\n    int up = limit ? d[pos] : 9;\n    long long res = 0;\n    for (int x = 0; x <= up; x++) {\n        if (prev == 1 && x == 1) continue;        // 相邻两个 1，非法\n        res += dfs(pos - 1, x == 1, limit && x == up);\n    }\n    if (!limit) f[pos][prev] = res;\n    return res;\n}\n```\n\n走一遍 [1, 20]：1 到 20 里只有 11 含有相邻的两个 1，其余 19 个都合法，所以答案是 19。`solve(20) - solve(0)` 正好得到 19。如果题目还要求「不能有前导零」，就再加一维「是否已经开始填数」，这题不需要。\n\n### 四、三个翻车现场\n\n**翻车一：只记「填到第几位」。** 忘了上一位是不是 1，记忆化之后 11 这种数也会被算成合法，答案偏大。\n\n**翻车二：limit 为真也记忆化。** 贴住上界的结果被后面「不贴边」的分支复用，相当于凭空放宽了上界，答案偏小且随数据变化。\n\n**翻车三：solve(L−1) 没处理 0。** L 等于 0 时传进去负数，取模和除法得到负的位数，数组越界读，程序时对时错。\n\n### 五、速查卡\n\n- 数位 DP = 把数字拆成位，从高往低填\n- 三要素：第几位、上一状态、有没有贴住上界，缺一个就错\n- limit 为真只走一条路，不需要记忆\n- 答案 = solve(R) − solve(L−1)\n- 记忆数组开「位 × 状态」，不要把 limit 塞进下标\n- 注意 0 和前导零，必要时在记忆里加一维\n- 上界到 10¹⁸ 时位数与记忆值一律 long long\n",
+      "conceptMd": "**数位 DP**：把整数按位拆开，从高位到低位逐位决策，用记忆化搜索统计满足某类位模式约束的数的个数。\n\n- 状态通常为 `dfs(pos, 上一位状态, limit)`：填到第 pos 位、前一位的取值、当前前缀是否等于上界前缀\n- `limit == true` 时这一位只能枚举到 `d[pos]`；填小之后 limit 变 false，后续 0..9 任意\n- 只在 `limit == false` 时记忆化，避免把「受限」的结果复用给「自由」的分支\n- 区间答案用前缀和思想：`solve(R) − solve(L−1)`\n- 复杂度 O(位数 × 状态数 × 10)，上界到 10¹⁸ 也只有约 20 位\n- 常见约束：不含某数字、相邻位关系、整除性、数位和上限；注意 0 与前导零的处理",
+      "codeSample": "#include <iostream>\n#include <cstring>\nusing namespace std;\n\nlong long f[20][2];        // f[位][上一位是否为 1]\nint d[20];\n\nlong long dfs(int pos, int prev, bool limit) {\n    if (pos < 0) return 1;\n    if (!limit && f[pos][prev] != -1) return f[pos][prev];\n    int up = limit ? d[pos] : 9;\n    long long res = 0;\n    for (int x = 0; x <= up; x++) {\n        if (prev == 1 && x == 1) continue;      // 相邻两位都是 1，跳过\n        res += dfs(pos - 1, x == 1, limit && x == up);\n    }\n    if (!limit) f[pos][prev] = res;\n    return res;\n}\n\nlong long solve(long long n) {\n    if (n < 0) return 0;\n    int len = 0;\n    while (n) { d[len++] = n % 10; n /= 10; }\n    memset(f, -1, sizeof f);\n    return dfs(len - 1, 0, true);\n}\n\nint main() {\n    cout << \"1..20 中合法个数：\" << solve(20) - solve(0) << endl;   // 19\n    return 0;\n}\n",
+      "pitfalls": [
+        "只记「第几位」不记「上一位是不是 1」，记忆化会把 11 也算成合法",
+        "limit 为真时也写入记忆数组，受限结果被自由分支复用，答案偏小",
+        "solve(L−1) 未处理 0，L = 0 时出现负的位数，数组越界"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-dpa-digit",
+        "drill-dpa-knapsack1d",
+        "drill-dpa-tree-mis",
+        "drill-dpa-tsp"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜统计区间内十进制表示不含相邻两个 1 的数**\n\n给定区间 [L, R]，统计其中有多少个整数的十进制表示里没有相邻的两个 1（也就是不出现「11」）。\n\n**输入**：一行两个整数 L、R（1 ≤ L ≤ R ≤ 10¹⁸）。\n**输出**：一行一个整数，区间内满足条件的整数个数。\n\n**样例输入**\n```text\n1 20\n```\n\n**样例输出**\n```text\n19\n```\n\n**问**：写出这个程序。",
+          "a": "把上界按十进制拆成数组，从最高位往下一位一位填。状态只需要三样：填到第几位、上一位是不是 1、有没有贴住上界（limit）。贴上界时这一位最多填到 `d[pos]`，一旦填小，后面 0 到 9 随便填。只有 `limit` 为假的分支才记忆化，因为贴边的路径天然只有一条。区间答案用前缀思想：`solve(R) - solve(L-1)`。\n\n```cpp\n#include <iostream>\n#include <cstring>\nusing namespace std;\n\nlong long f[20][2];        // f[位][上一位是不是 1]，只记 limit 为假的情况\nint d[20];                 // 上界按十进制拆开，低位在前\n\nlong long dfs(int pos, int prev, bool limit) {\n    if (pos < 0) return 1;                              // 前缀填完，算一个合法数\n    if (!limit && f[pos][prev] != -1) return f[pos][prev];\n    int up = limit ? d[pos] : 9;                        // 贴边时只能到上界这一位\n    long long res = 0;\n    for (int x = 0; x <= up; x++) {\n        if (prev == 1 && x == 1) continue;              // 相邻两个 1，跳过\n        res += dfs(pos - 1, x == 1 ? 1 : 0, limit && x == up);\n    }\n    if (!limit) f[pos][prev] = res;                     // 只在自由时记忆\n    return res;\n}\n\nlong long solve(long long n) {\n    if (n < 0) return 0;\n    int len = 0;\n    while (n > 0) { d[len++] = n % 10; n /= 10; }\n    memset(f, -1, sizeof f);\n    return dfs(len - 1, 0, true);\n}\n\nint main() {\n    long long L, R;\n    cin >> L >> R;\n    cout << solve(R) - solve(L - 1) << \"\\n\";           // 19\n    return 0;\n}\n```\n\n坑：`solve` 里忘了 `if (n < 0) return 0`，L = 0 时拆位循环一次都不进，位数变成 0，递归从 -1 开始算。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜区间里只有一个数，而且它正好含相邻的两个 1**\n\n下面这段程序读入 L、R，输出区间内十进制表示不含相邻两个 1 的整数个数。\n\n```cpp\n#include <iostream>\n#include <cstring>\nusing namespace std;\nlong long f[20][2];\nint d[20];\nlong long dfs(int pos, int prev, bool limit) {\n    if (pos < 0) return 1;\n    if (!limit && f[pos][prev] != -1) return f[pos][prev];\n    int up = limit ? d[pos] : 9;\n    long long res = 0;\n    for (int x = 0; x <= up; x++) {\n        if (prev == 1 && x == 1) continue;\n        res += dfs(pos - 1, x == 1 ? 1 : 0, limit && x == up);\n    }\n    if (!limit) f[pos][prev] = res;\n    return res;\n}\nlong long solve(long long n) {\n    if (n < 0) return 0;\n    int len = 0;\n    while (n > 0) { d[len++] = n % 10; n /= 10; }\n    memset(f, -1, sizeof f);\n    return dfs(len - 1, 0, true);\n}\nint main() {\n    long long L, R;\n    cin >> L >> R;\n    cout << solve(R) - solve(L - 1) << \"\\n\";\n    return 0;\n}\n```\n\n**输入**：一行两个整数 L、R。第一组是 11 11；第二组是 1 1。\n**输出**：每组数据一行一个整数。\n\n**问**：分别说出这两组数据下程序输出什么，并说明 L = 1 时 `solve(L - 1)` 为什么不会出错。",
+          "a": "`solve(11) - solve(10)` 只统计 11 这一个数，而 11 的两位都是 1，递归在第二位就被 `continue` 挡掉，返回 0。L = R = 1 时只有 1 本身，它的「上一位」按 0 起算，所以合法，答案 1。`solve(0)` 返回 1（0 本身没有相邻 1），两式相减时会被自动约掉。\n\n```cpp\n#include <iostream>\n#include <cstring>\nusing namespace std;\n\nlong long f[20][2];        // f[位][上一位是不是 1]，只记 limit 为假的情况\nint d[20];                 // 上界按十进制拆开，低位在前\n\nlong long dfs(int pos, int prev, bool limit) {\n    if (pos < 0) return 1;                              // 前缀填完，算一个合法数\n    if (!limit && f[pos][prev] != -1) return f[pos][prev];\n    int up = limit ? d[pos] : 9;                        // 贴边时只能到上界这一位\n    long long res = 0;\n    for (int x = 0; x <= up; x++) {\n        if (prev == 1 && x == 1) continue;              // 相邻两个 1，跳过\n        res += dfs(pos - 1, x == 1 ? 1 : 0, limit && x == up);\n    }\n    if (!limit) f[pos][prev] = res;                     // 只在自由时记忆\n    return res;\n}\n\nlong long solve(long long n) {\n    if (n < 0) return 0;\n    int len = 0;\n    while (n > 0) { d[len++] = n % 10; n /= 10; }\n    memset(f, -1, sizeof f);\n    return dfs(len - 1, 0, true);\n}\n\nint main() {\n    long long L, R;\n    cin >> L >> R;\n    cout << solve(R) - solve(L - 1) << \"\\n\";           // 0（11 不合法）\n    return 0;\n}\n```\n\n坑：把边界写成 `solve(R) - solve(L)`，L = 11 时会把这个不合法的数自己减掉一次，答案错成 -1。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜状态里少了「上一位是不是 1」**\n\n下面这段程序想统计区间 [L, R] 内十进制表示不含相邻两个 1 的整数个数，但记忆化数组只记了「填到第几位」，没有记「上一位是不是 1」。\n\n```cpp\n#include <iostream>\n#include <cstring>\nusing namespace std;\n\nlong long f[20];\nint d[20];\n\nlong long dfs(int pos, bool limit) {\n    if (pos < 0) return 1;\n    if (!limit && f[pos] != -1) return f[pos];\n    int up = limit ? d[pos] : 9;\n    long long res = 0;\n    for (int x = 0; x <= up; x++)\n        res += dfs(pos - 1, limit && x == up);\n    if (!limit) f[pos] = res;\n    return res;\n}\n\nlong long solve(long long n) {\n    if (n < 0) return 0;\n    int len = 0;\n    while (n > 0) { d[len++] = n % 10; n /= 10; }\n    memset(f, -1, sizeof f);\n    return dfs(len - 1, true);\n}\n\nint main() {\n    long long L, R;\n    cin >> L >> R;\n    cout << solve(R) - solve(L - 1) << \"\\n\";\n    return 0;\n}\n```\n\n**输入**：一行两个整数 L、R，这里给的是 1 20。\n**输出**：一行一个整数，即程序打印的个数。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出状态里缺了哪一维。",
+          "a": "它输出 `20`，正确答案是 `19`。状态里丢掉了「上一位是不是 1」，所有数字都被当成合法，于是 [1,20] 里的 11 也被数了进去。补上这一维之后，递归到第二位发现上一位是 1、这一位也想填 1 时会直接跳过。\n\n```cpp\n#include <iostream>\n#include <cstring>\nusing namespace std;\n\nlong long f[20][2];        // f[位][上一位是不是 1]，只记 limit 为假的情况\nint d[20];                 // 上界按十进制拆开，低位在前\n\nlong long dfs(int pos, int prev, bool limit) {\n    if (pos < 0) return 1;                              // 前缀填完，算一个合法数\n    if (!limit && f[pos][prev] != -1) return f[pos][prev];\n    int up = limit ? d[pos] : 9;                        // 贴边时只能到上界这一位\n    long long res = 0;\n    for (int x = 0; x <= up; x++) {\n        if (prev == 1 && x == 1) continue;              // 相邻两个 1，跳过\n        res += dfs(pos - 1, x == 1 ? 1 : 0, limit && x == up);\n    }\n    if (!limit) f[pos][prev] = res;                     // 只在自由时记忆\n    return res;\n}\n\nlong long solve(long long n) {\n    if (n < 0) return 0;\n    int len = 0;\n    while (n > 0) { d[len++] = n % 10; n /= 10; }\n    memset(f, -1, sizeof f);\n    return dfs(len - 1, 0, true);\n}\n\nint main() {\n    long long L, R;\n    cin >> L >> R;\n    cout << solve(R) - solve(L - 1) << \"\\n\";           // 19\n    return 0;\n}\n```\n\n坑：这一维少了不会报错，只是答案恒等于区间长度减一，一看就该怀疑状态不够。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜统计区间内数位和是 3 的倍数的数**\n\n给定区间 [L, R]，统计其中有多少个整数的各位数字之和是 3 的倍数。\n\n**输入**：一行两个整数 L、R（1 ≤ L ≤ R ≤ 10¹⁸）。\n**输出**：一行一个整数，满足条件的整数个数。\n\n**样例输入**\n```text\n1 20\n```\n\n**样例输出**\n```text\n6\n```\n\n**问**：写出这个程序。",
+          "a": "骨架完全一样，只是状态里的「上一位」换成「当前数位和对 3 取模的余数」。每填一位就把余数更新成 `(rem + x) % 3`，递归到底时余数 0 才算一个合法数。记忆数组跟着变成 `f[位][余数]`，其它（limit 处理、前缀相减）一个字都不用改。\n\n```cpp\n#include <iostream>\n#include <cstring>\nusing namespace std;\n\nlong long f[20][3];        // f[位][当前数位和模 3]\nint d[20];\n\nlong long dfs(int pos, int rem, bool limit) {\n    if (pos < 0) return rem == 0 ? 1 : 0;               // 数位和能被 3 整除\n    if (!limit && f[pos][rem] != -1) return f[pos][rem];\n    int up = limit ? d[pos] : 9;\n    long long res = 0;\n    for (int x = 0; x <= up; x++)\n        res += dfs(pos - 1, (rem + x) % 3, limit && x == up);\n    if (!limit) f[pos][rem] = res;\n    return res;\n}\n\nlong long solve(long long n) {\n    if (n < 0) return 0;\n    int len = 0;\n    while (n > 0) { d[len++] = n % 10; n /= 10; }\n    memset(f, -1, sizeof f);\n    return dfs(len - 1, 0, true);\n}\n\nint main() {\n    long long L, R;\n    cin >> L >> R;\n    cout << solve(R) - solve(L - 1) << \"\\n\";            // 6\n    return 0;\n}\n```\n\n坑：余数维度只开 3 格，更新时写成 `rem + x` 不加 `% 3`，下标会直接越界。"
+        }
+      ],
+      "notes": [
+        "状态三件套：第几位、上一位的状态、有没有贴住上界 limit。",
+        "limit 为真时这一位最多填到 d[pos]，填小之后 0 到 9 随便填。",
+        "只在 !limit 时记忆化，贴边的分支天然只有一条路。",
+        "记忆数组开 f[位][状态]，不要把 limit 塞进下标。",
+        "区间答案 = solve(R) − solve(L−1)，减一别忘。",
+        "solve 里 n < 0 先返回 0，否则拆位一次都不进。",
+        "拆位用 while (n > 0) { d[len++] = n % 10; n /= 10; }。",
+        "每次 solve 都要 memset(f, -1, sizeof f)，不同上界不能共用。",
+        "用 [1,20] 自查答案是 19，只有 11 这一个数非法。",
+        "只记位、不记上一位时，[1,20] 会算成 20。",
+        "limit 为真也写记忆数组，答案偏小且随数据乱跳。",
+        "计数结果用 long long，10¹⁸ 以内的答案可能到 10¹⁸ 量级。",
+        "上界到 10¹⁸ 只有 19 位，递归深度完全不用担心。",
+        "pos < 0 的边界返回 1，表示这一串前缀凑成了一个合法数。",
+        "换成「不含数字 4」时，只需在 for 里把 x == 4 跳过去。",
+        "有前导零要求时再加一维「是否已经开始填数」。"
+      ]
+    }
+  ]
+}

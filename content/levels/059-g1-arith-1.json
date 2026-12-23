@@ -1,0 +1,133 @@
+{
+  "slug": "g1-arith-1",
+  "orderIndex": 11,
+  "unlockAfterSlug": "loop-countdown",
+  "title": "温度与单位换算：摄氏转华氏",
+  "section": "GESP 1",
+  "topic": "温度与单位换算",
+  "difficulty": 1,
+  "grade": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n气象站记录了当天的摄氏温度 `c`，需要将其换算为华氏温度 `F`。\n\n换算公式为：\n\n`F = c × 9 / 5 + 32`\n\n请你读入一个实数 `c`，输出对应的华氏温度 `F`，保留 2 位小数。若结果数值上为 0，请输出 `0.00` 而非 `-0.00`。\n\n## 输入格式\n\n一行一个实数 `c`，表示摄氏温度。\n\n## 输出格式\n\n一行一个实数，表示换算后的华氏温度，保留 2 位小数。\n\n## 数据范围\n\n`-273.15 ≤ c ≤ 1000.00`，输入最多包含 2 位小数。\n\n## 样例说明\n\n样例 1：`0 × 9 / 5 + 32 = 32.00`，即冰水混合物温度为 32.00。\n\n样例 2：`100 × 9 / 5 + 32 = 212.00`，即标准大气压下水的沸点。\n\n样例 3：`-40` 是摄氏度与华氏度恰好相等的温度点，输出 -40.00。\n",
+  "inputFormatMd": "一行一个实数 `c`，表示摄氏温度。",
+  "outputFormatMd": "一行一个实数，表示换算后的华氏温度，保留 2 位小数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    double c;\n    cin >> c;\n    double f = c * 9.0 / 5.0 + 32.0;\n    if (fabs(f) < 1e-9) f = 0.0;\n    cout << fixed << setprecision(2) << f << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "使用 `double` 类型存储温度，避免整数除法截断 `9 / 5`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "写为 `c * 9.0 / 5.0 + 32.0`，不要写成 `9 / 5 * c + 32`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "用 `fixed << setprecision(2)` 控制输出两位小数，并对接近 0 的值规避 `-0.00`。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：冰点零度",
+      "visibility": "sample",
+      "stdin": "0\n",
+      "expectedStdout": "32.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：沸点一百度",
+      "visibility": "sample",
+      "stdin": "100\n",
+      "expectedStdout": "212.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：摄氏华氏相等点",
+      "visibility": "sample",
+      "stdin": "-40\n",
+      "expectedStdout": "-40.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：正常室温",
+      "visibility": "hidden",
+      "stdin": "25\n",
+      "expectedStdout": "77.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：人体正常体温",
+      "visibility": "hidden",
+      "stdin": "36.5\n",
+      "expectedStdout": "97.70\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：零下小温度",
+      "visibility": "hidden",
+      "stdin": "-12.5\n",
+      "expectedStdout": "9.50\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：华氏零度对应摄氏",
+      "visibility": "hidden",
+      "stdin": "-17.78\n",
+      "expectedStdout": "-0.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：绝对零度边界",
+      "visibility": "hidden",
+      "stdin": "-273.15\n",
+      "expectedStdout": "-459.67\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机低温",
+      "visibility": "hidden",
+      "stdin": "-72.64\n",
+      "expectedStdout": "-98.75\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机常温",
+      "visibility": "hidden",
+      "stdin": "35.83\n",
+      "expectedStdout": "96.49\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机高温",
+      "visibility": "hidden",
+      "stdin": "202.15\n",
+      "expectedStdout": "395.87\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：最高温度边界",
+      "visibility": "hidden",
+      "stdin": "1000.00\n",
+      "expectedStdout": "1832.00\n",
+      "compareMode": "float"
+    }
+  ],
+  "typeId": "arith",
+  "scopeLevel": 1
+}

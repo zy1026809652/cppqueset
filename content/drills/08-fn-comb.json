@@ -1,0 +1,74 @@
+{
+  "slug": "drill-fn-comb",
+  "title": "组合数：把一段算法打包成一台机器",
+  "section": "知识配套",
+  "topic": "函数与递归",
+  "difficulty": 2,
+  "statementMd": "同一套计算要用很多次，就该把它收进一个有名字的盒子里。\n\n读入两个整数 `n` 和 `k`，输出从 `n` 个不同东西里选出 `k` 个的方案数 C(n, k)。要求把计算写成一个函数，在 `main` 里调用它。\n\n```\n输入：5 2\n输出：10\n```\n\n> 这题练的是函数：投进去两个参数，取货口吐出一个答案；`C(30,15)` 已经超过 `int`，返回值用 `long long`。",
+  "inputFormatMd": "一行两个整数 `n`、`k`（0 ≤ k ≤ n ≤ 30），用空格隔开。",
+  "outputFormatMd": "一行，C(n, k) 的值。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "5 2\n",
+      "expectedStdout": "10\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10 3\n",
+      "expectedStdout": "120\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "0 0\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 0\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "30 15\n",
+      "expectedStdout": "155117520\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "20 10\n",
+      "expectedStdout": "184756\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "30 0\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "12 6\n",
+      "expectedStdout": "924\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "25 12\n",
+      "expectedStdout": "5200300\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "30 29\n",
+      "expectedStdout": "30\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nlong long comb(int n, int k) {\n    if (k > n - k) k = n - k;\n    long long r = 1;\n    for (int i = 1; i <= k; i++) {\n        r = r * (n - k + i) / i;\n    }\n    return r;\n}\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    cout << comb(n, k) << endl;\n    return 0;\n}\n"
+}

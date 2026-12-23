@@ -1,0 +1,84 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="lp-r" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#lp-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#lp-r)">
+    <text x="34" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">跑道边那个记圈员：你只管迈腿，数圈它来</text>
+  </g>
+
+  <!-- 跑道 -->
+  <g filter="url(#lp-r)">
+    <rect x="42" y="62" width="330" height="146" rx="73" fill="#F6D9CF" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="68" y="88" width="278" height="94" rx="47" fill="#FBF6EC" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="55" y="75" width="304" height="120" rx="60" fill="none" stroke="#FFFCF4" stroke-width="1.3" stroke-dasharray="9 8" opacity=".6"/>
+  </g>
+
+  <!-- 起跑线 -->
+  <g filter="url(#lp-r)">
+    <g fill="#26221C" opacity=".72">
+      <rect x="100" y="62" width="7" height="6.5"/>
+      <rect x="107" y="68.5" width="7" height="6.5"/>
+      <rect x="100" y="75" width="7" height="6.5"/>
+      <rect x="107" y="81.5" width="7" height="6.5"/>
+    </g>
+  </g>
+
+  <!-- 跑步的人 -->
+  <g filter="url(#lp-r)">
+    <path d="M224 70 h-12 M230 79 h-9" stroke="#C09A86" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>
+    <circle cx="252" cy="69" r="5.6" fill="#DE8194" stroke="#26221C" stroke-width="1.9"/>
+    <path d="M252 75 v9" stroke="#26221C" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M252 78 l-8 -4 M252 78 l9 3" stroke="#26221C" stroke-width="2.1" stroke-linecap="round"/>
+    <path d="M252 84 l-6 7 M252 84 l7 6" stroke="#26221C" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+
+  <!-- 跑道内的记圈手账 -->
+  <g filter="url(#lp-r)">
+    <text x="207" y="110" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073" text-anchor="middle">记圈员替你记着：</text>
+    <text x="196" y="153" font-family="Segoe UI, monospace" font-size="40" fill="#D0502A" text-anchor="middle">3</text>
+    <text x="222" y="151" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">圈</text>
+    <g stroke="#26221C" stroke-width="1.6">
+      <rect x="152" y="162" width="16" height="9" fill="#F3C24B"/>
+      <rect x="174" y="162" width="16" height="9" fill="#F3C24B"/>
+      <rect x="196" y="162" width="16" height="9" fill="#F3C24B"/>
+      <rect x="218" y="162" width="16" height="9" fill="none" stroke-dasharray="4 3" opacity=".55"/>
+      <rect x="240" y="162" width="16" height="9" fill="none" stroke-dasharray="4 3" opacity=".55"/>
+    </g>
+  </g>
+
+  <!-- 右侧三个格子 -->
+  <g filter="url(#lp-r)">
+    <rect x="392" y="62" width="256" height="146" rx="10" fill="#FFFCF4" stroke="#26221C" stroke-width="2.2"/>
+    <text x="406" y="86" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#26221C">for 的三个格子，三个问题</text>
+
+    <rect x="404" y="104" width="11" height="11" rx="2" fill="#A9C48A" stroke="#26221C" stroke-width="1.5"/>
+    <text x="424" y="114" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#57503F">从哪开始</text>
+    <text x="492" y="114" font-family="Segoe UI, monospace" font-size="11.5" fill="#3F6B43">int i = 1</text>
+
+    <rect x="404" y="134" width="11" height="11" rx="2" fill="#F3C24B" stroke="#26221C" stroke-width="1.5"/>
+    <text x="424" y="144" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#57503F">到哪才停</text>
+    <text x="492" y="144" font-family="Segoe UI, monospace" font-size="11.5" fill="#8A6A18">i &lt;= n</text>
+
+    <rect x="404" y="164" width="11" height="11" rx="2" fill="#7FB4C9" stroke="#26221C" stroke-width="1.5"/>
+    <text x="424" y="174" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#57503F">每步多远</text>
+    <text x="492" y="174" font-family="Segoe UI, monospace" font-size="11.5" fill="#2E7C9E">i++</text>
+
+    <path d="M404 188 h232" stroke="#26221C" stroke-width="1" stroke-dasharray="6 5" opacity=".3"/>
+    <text x="406" y="203" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#8A8073">答不清楚，它就多半圈或半圈</text>
+  </g>
+
+  <!-- 底部 -->
+  <g filter="url(#lp-r)">
+    <text x="36" y="238" font-family="Segoe UI, monospace" font-size="13" fill="#2E7C9E">for (int i = 1; i &lt;= n; i++)   sum += i;</text>
+    <text x="36" y="264" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#8A8073">动作只写一次，变的那份交给 i —— 这就是循环省下来的九十九行。</text>
+  </g>
+</svg>

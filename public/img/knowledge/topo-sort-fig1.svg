@@ -1,0 +1,106 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="ts-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="31" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="ts-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".2"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#ts-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#ts-r)">
+    <text x="34" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">欠条划到 0 才轮到你：小根堆每次先修编号最小的</text>
+  </g>
+
+  <!-- 有向边 -->
+  <g filter="url(#ts-r)">
+    <path d="M134 112 L246 82" stroke="#57503F" stroke-width="2.2" fill="none"/>
+    <path d="M240 76 l12 4 l-10 8 z" fill="#57503F"/>
+    <path d="M134 126 L246 154" stroke="#57503F" stroke-width="2.2" fill="none"/>
+    <path d="M240 162 l12 -4 l-10 -8 z" fill="#57503F"/>
+    <path d="M118 200 L246 196" stroke="#2E7C9E" stroke-width="2.4" fill="none"/>
+    <path d="M240 190 l12 6 l-10 7 z" fill="#2E7C9E"/>
+  </g>
+
+  <!-- 点 -->
+  <g filter="url(#ts-r)">
+    <circle cx="118" cy="118" r="19" fill="#F3C24B" stroke="#26221C" stroke-width="2.2"/>
+    <text x="118" y="124" font-family="Consolas,monospace" font-size="13" fill="#26221C" text-anchor="middle">5</text>
+
+    <circle cx="268" cy="78" r="17" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <text x="268" y="84" font-family="Consolas,monospace" font-size="12.5" fill="#26221C" text-anchor="middle">1</text>
+
+    <circle cx="268" cy="160" r="17" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <text x="268" y="166" font-family="Consolas,monospace" font-size="12.5" fill="#26221C" text-anchor="middle">2</text>
+
+    <circle cx="104" cy="202" r="19" fill="#F3C24B" stroke="#26221C" stroke-width="2.2"/>
+    <text x="104" y="208" font-family="Consolas,monospace" font-size="13" fill="#26221C" text-anchor="middle">3</text>
+
+    <circle cx="268" cy="200" r="17" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <text x="268" y="206" font-family="Consolas,monospace" font-size="12.5" fill="#26221C" text-anchor="middle">4</text>
+  </g>
+
+  <!-- 入度徽章 -->
+  <g filter="url(#ts-r)">
+    <circle cx="286" cy="62" r="10" fill="#FAE3DE" stroke="#D0502A" stroke-width="1.8"/>
+    <text x="286" y="66" font-family="Consolas,monospace" font-size="10.5" fill="#8A4030" text-anchor="middle">1</text>
+
+    <circle cx="286" cy="144" r="10" fill="#FAE3DE" stroke="#D0502A" stroke-width="1.8"/>
+    <text x="286" y="148" font-family="Consolas,monospace" font-size="10.5" fill="#8A4030" text-anchor="middle">1</text>
+
+    <circle cx="286" cy="216" r="10" fill="#FAE3DE" stroke="#D0502A" stroke-width="1.8"/>
+    <text x="286" y="220" font-family="Consolas,monospace" font-size="10.5" fill="#8A4030" text-anchor="middle">1</text>
+
+    <circle cx="100" cy="99" r="10" fill="#DDEBD8" stroke="#3F6B43" stroke-width="1.8"/>
+    <text x="100" y="103" font-family="Consolas,monospace" font-size="10.5" fill="#3F6B43" text-anchor="middle">0</text>
+
+    <circle cx="84" cy="185" r="10" fill="#DDEBD8" stroke="#3F6B43" stroke-width="1.8"/>
+    <text x="84" y="189" font-family="Consolas,monospace" font-size="10.5" fill="#3F6B43" text-anchor="middle">0</text>
+    <text x="34" y="62" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#8A8073">角上的小圈 = 还欠几门先修（入度）</text>
+  </g>
+
+  <!-- 右：堆与结果 -->
+  <g filter="url(#ts-r)">
+    <line x1="336" y1="56" x2="336" y2="248" stroke="#26221C" stroke-width="1.4" stroke-dasharray="6 6" opacity=".3"/>
+    <text x="356" y="70" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#57503F">待办（小根堆）</text>
+
+    <rect x="354" y="78" width="88" height="52" rx="6" fill="#FDF0C8" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="362" y="84" width="34" height="20" rx="3" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4"/>
+    <text x="379" y="99" font-family="Consolas,monospace" font-size="11.5" fill="#26221C" text-anchor="middle">3</text>
+    <rect x="400" y="84" width="34" height="20" rx="3" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4"/>
+    <text x="417" y="99" font-family="Consolas,monospace" font-size="11.5" fill="#26221C" text-anchor="middle">5</text>
+    <text x="398" y="122" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#8A6A18" text-anchor="middle">取编号最小的 3</text>
+
+    <path d="M452 104 q18 0 26 0" stroke="#D0502A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M474 98 l10 6 l-10 6 z" fill="#D0502A"/>
+
+    <rect x="492" y="88" width="150" height="26" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.6"/>
+    <text x="502" y="106" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#3F6B43">3 修完 → 4 的欠条减到 0</text>
+
+    <text x="356" y="160" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#57503F">排出来的顺序</text>
+    <g>
+      <rect x="354" y="170" width="30" height="26" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.6"/>
+      <text x="369" y="188" font-family="Consolas,monospace" font-size="12" fill="#26221C" text-anchor="middle">3</text>
+      <rect x="390" y="170" width="30" height="26" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.6"/>
+      <text x="405" y="188" font-family="Consolas,monospace" font-size="12" fill="#26221C" text-anchor="middle">4</text>
+      <rect x="426" y="170" width="30" height="26" rx="4" fill="#FDF0C8" stroke="#26221C" stroke-width="1.6"/>
+      <text x="441" y="188" font-family="Consolas,monospace" font-size="12" fill="#26221C" text-anchor="middle">5</text>
+      <rect x="462" y="170" width="30" height="26" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6"/>
+      <text x="477" y="188" font-family="Consolas,monospace" font-size="12" fill="#26221C" text-anchor="middle">1</text>
+      <rect x="498" y="170" width="30" height="26" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6"/>
+      <text x="513" y="188" font-family="Consolas,monospace" font-size="12" fill="#26221C" text-anchor="middle">2</text>
+    </g>
+    <text x="356" y="220" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073">排出来 5 门，才说明没有环；</text>
+    <text x="356" y="238" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073">少于 n 门就是互相欠着，输出 -1。</text>
+  </g>
+
+  <g filter="url(#ts-r)">
+    <text x="34" y="278" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">入度 = 还欠几门先修；进堆不等于修完，只等于「现在能修」。</text>
+  </g>
+</svg>

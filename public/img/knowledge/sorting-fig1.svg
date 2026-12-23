@@ -1,0 +1,104 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="so-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="21" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="so-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#so-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#so-r)">
+    <text x="34" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">同样五张牌：左边随手摊着，右边按「先比分、再比号」理齐</text>
+  </g>
+
+  <!-- 左：乱摊 -->
+  <g filter="url(#so-r)">
+    <text x="36" y="68" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#8A4030">理之前 · 谁在前，全看运气</text>
+
+    <g transform="translate(48,78) rotate(-8)">
+      <rect x="0" y="0" width="56" height="70" rx="4" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+      <text x="28" y="42" text-anchor="middle" font-family="Consolas,monospace" font-size="24" fill="#26221C">95</text>
+      <text x="28" y="61" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#57503F">学号 1</text>
+    </g>
+
+    <g transform="translate(112,92) rotate(6)">
+      <rect x="0" y="0" width="56" height="70" rx="4" fill="#D6E9F0" stroke="#26221C" stroke-width="2"/>
+      <text x="28" y="42" text-anchor="middle" font-family="Consolas,monospace" font-size="24" fill="#26221C">90</text>
+      <text x="28" y="61" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#57503F">学号 3</text>
+    </g>
+
+    <g transform="translate(170,72) rotate(-3)">
+      <rect x="0" y="0" width="56" height="70" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+      <text x="28" y="42" text-anchor="middle" font-family="Consolas,monospace" font-size="24" fill="#26221C">60</text>
+      <text x="28" y="61" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#57503F">学号 4</text>
+    </g>
+
+    <g transform="translate(66,152) rotate(10)">
+      <rect x="0" y="0" width="56" height="70" rx="4" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+      <text x="28" y="42" text-anchor="middle" font-family="Consolas,monospace" font-size="24" fill="#26221C">95</text>
+      <text x="28" y="61" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#57503F">学号 2</text>
+    </g>
+
+    <g transform="translate(144,160) rotate(-12)">
+      <rect x="0" y="0" width="56" height="70" rx="4" fill="#D6E9F0" stroke="#26221C" stroke-width="2"/>
+      <text x="28" y="42" text-anchor="middle" font-family="Consolas,monospace" font-size="24" fill="#26221C">90</text>
+      <text x="28" y="61" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#57503F">学号 5</text>
+    </g>
+  </g>
+
+  <!-- 中间箭头 -->
+  <g filter="url(#so-r)">
+    <path d="M242 150 q26 -18 52 -2" fill="none" stroke="#D0502A" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M288 142 l12 6 l-11 7 z" fill="#D0502A"/>
+    <text x="240" y="126" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#D0502A">sort</text>
+    <text x="234" y="186" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A4030">按规矩比</text>
+  </g>
+
+  <!-- 右：理好 -->
+  <g filter="url(#so-r)">
+    <text x="308" y="68" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#3F6B43">理之后 · 跑一百次，一模一样</text>
+
+    <g>
+      <rect x="308" y="94" width="54" height="68" rx="4" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+      <text x="335" y="134" text-anchor="middle" font-family="Consolas,monospace" font-size="23" fill="#26221C">95</text>
+      <text x="335" y="152" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="10" fill="#57503F">学号 1</text>
+
+      <rect x="366" y="94" width="54" height="68" rx="4" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+      <text x="393" y="134" text-anchor="middle" font-family="Consolas,monospace" font-size="23" fill="#26221C">95</text>
+      <text x="393" y="152" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="10" fill="#57503F">学号 2</text>
+
+      <rect x="424" y="94" width="54" height="68" rx="4" fill="#D6E9F0" stroke="#26221C" stroke-width="2"/>
+      <text x="451" y="134" text-anchor="middle" font-family="Consolas,monospace" font-size="23" fill="#26221C">90</text>
+      <text x="451" y="152" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="10" fill="#57503F">学号 3</text>
+
+      <rect x="482" y="94" width="54" height="68" rx="4" fill="#D6E9F0" stroke="#26221C" stroke-width="2"/>
+      <text x="509" y="134" text-anchor="middle" font-family="Consolas,monospace" font-size="23" fill="#26221C">90</text>
+      <text x="509" y="152" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="10" fill="#57503F">学号 5</text>
+
+      <rect x="540" y="94" width="54" height="68" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+      <text x="567" y="134" text-anchor="middle" font-family="Consolas,monospace" font-size="23" fill="#26221C">60</text>
+      <text x="567" y="152" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="10" fill="#57503F">学号 4</text>
+    </g>
+
+    <!-- 同分那一对 -->
+    <path d="M316 168 v6 h96 v-6" fill="none" stroke="#5E9A63" stroke-width="1.6"/>
+    <text x="364" y="190" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#3F6B43"
+          paint-order="stroke" stroke="#FBF6EC" stroke-width="4">都是 95 分 → 比学号</text>
+
+    <path d="M432 168 v6 h96 v-6" fill="none" stroke="#2E7C9E" stroke-width="1.6"/>
+    <text x="480" y="190" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#2E7C9E"
+          paint-order="stroke" stroke="#FBF6EC" stroke-width="4">都是 90 分 → 比学号</text>
+  </g>
+
+  <g filter="url(#so-r)">
+    <text x="34" y="240" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#57503F">排序只干一件事：拿两张牌问你「谁在前」，然后照着你的回答把牌放下。</text>
+    <text x="34" y="266" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#8A8073">所以规则缺一条，程序就替你瞎猜一条 —— 名次每次都不一样，不是电脑抽风。</text>
+  </g>
+</svg>

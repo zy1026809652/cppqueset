@@ -1,0 +1,74 @@
+{
+  "slug": "drill-graphdp-stairs",
+  "title": "DP 入门：爬楼梯有几种走法",
+  "section": "知识配套",
+  "topic": "动态规划",
+  "difficulty": 1,
+  "statementMd": "每次只能走 1 阶或 2 阶，那么走到第 i 阶的方法，就是「走到 i-1 再迈一步」加「走到 i-2 再迈两步」。\n\n### 题目\n有 n 阶楼梯，从地面出发，每次可以走 1 阶或 2 阶。\n请输出走到第 n 阶一共有多少种不同的走法。\n\n### 示例\n```\n输入：\n3\n输出：\n3\n```\n（1+1+1、1+2、2+1，共 3 种。）\n\n**知识点：动态规划** —— 状态 f[i] 是走到第 i 阶的方法数，转移 f[i] = f[i-1] + f[i-2]，边界 f[1] = 1、f[2] = 2。",
+  "inputFormatMd": "一个整数 n（1 ≤ n ≤ 40）。",
+  "outputFormatMd": "一个整数：走到第 n 阶的走法总数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 开一个 long long 数组，从 f[1]、f[2] 推到 f[n]\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "3\n",
+      "expectedStdout": "3\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10\n",
+      "expectedStdout": "89\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2\n",
+      "expectedStdout": "2\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5\n",
+      "expectedStdout": "8\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "7\n",
+      "expectedStdout": "21\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "20\n",
+      "expectedStdout": "10946\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "30\n",
+      "expectedStdout": "1346269\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "35\n",
+      "expectedStdout": "14930352\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "40\n",
+      "expectedStdout": "165580141\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n\n    vector<long long> f(n + 2, 0);       // 方法数长得快，用 long long\n    f[1] = 1;                            // 只迈一步\n    f[2] = 2;                            // 1+1 或 2\n    for (int i = 3; i <= n; i++)\n        f[i] = f[i - 1] + f[i - 2];      // 从下一阶上来，或从下两阶上来\n\n    cout << f[n] << '\\n';\n    return 0;\n}\n"
+}

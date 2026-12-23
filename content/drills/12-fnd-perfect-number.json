@@ -1,0 +1,74 @@
+{
+  "slug": "drill-fnd-perfect",
+  "title": "枚举：找出 n 以内的完数",
+  "section": "知识配套",
+  "topic": "枚举",
+  "difficulty": 2,
+  "statementMd": "完数就是「所有真因子加起来正好等于自己」的数，比如 6 = 1 + 2 + 3。\n\n### 题目\n给出一个整数 n，请找出 n 以内（含 n）的所有完数，从小到大输出。\n真因子指除它自己以外的因子，1 的真因子之和记为 1。\n如果 n 以内没有完数，输出 `0`。\n\n### 示例\n```\n输入：\n30\n输出：\n6 28\n```\n\n**知识点：枚举** —— 把 2 到 n 的每个数都试一遍，对每个数再枚举它的因子求和，解空间全覆盖就不重不漏。",
+  "inputFormatMd": "一个整数 n（1 ≤ n ≤ 10000）。",
+  "outputFormatMd": "一行：n 以内所有完数，从小到大空格分隔；没有则输出 0。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 对每个数枚举因子求和，和等于自己就记下来\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "30\n",
+      "expectedStdout": "6 28\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10000\n",
+      "expectedStdout": "6 28 496 8128\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6\n",
+      "expectedStdout": "6\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "28\n",
+      "expectedStdout": "6 28\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "496\n",
+      "expectedStdout": "6 28 496\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "8000\n",
+      "expectedStdout": "6 28 496\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "8128\n",
+      "expectedStdout": "6 28 496 8128\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n\n    vector<int> ans;\n    for (int i = 2; i <= n; i++) {          // 1 不是完数，从 2 开始\n        long long sum = 1;                   // 1 一定是真因子\n        for (int d = 2; (long long)d * d <= i; d++) {   // 只枚举到根号，避免浮点\n            if (i % d == 0) {\n                sum += d;\n                if (d != i / d) sum += i / d;           // 另一半因子\n            }\n        }\n        if (sum == i) ans.push_back(i);\n    }\n\n    if (ans.empty()) {\n        cout << 0 << '\\n';\n    } else {\n        for (int i = 0; i < (int)ans.size(); i++) {\n            if (i) cout << ' ';\n            cout << ans[i];\n        }\n        cout << '\\n';\n    }\n    return 0;\n}\n"
+}

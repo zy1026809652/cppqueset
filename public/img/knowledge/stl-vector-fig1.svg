@@ -1,0 +1,110 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="sv-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="sv-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#sv-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#sv-r)">
+    <text x="34" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">座位不够了：整排搬进更大的教室，座号一个不变</text>
+  </g>
+
+  <!-- 旧教室 -->
+  <g filter="url(#sv-r)">
+    <text x="40" y="76" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#8A4030">旧教室 · 4 个座位</text>
+    <rect x="30" y="86" width="228" height="104" rx="8" fill="#FAE3DE" stroke="#26221C" stroke-width="2"/>
+    <rect x="52" y="104" width="42" height="62" rx="5" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="102" y="104" width="42" height="62" rx="5" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="152" y="104" width="42" height="62" rx="5" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="202" y="104" width="42" height="62" rx="5" fill="#FDF0C8" stroke="#D0502A" stroke-width="2.2"/>
+  </g>
+
+  <!-- 旧教室的四个人 -->
+  <g filter="url(#sv-r)">
+    <circle cx="73" cy="130" r="13" fill="#7FB4C9" stroke="#26221C" stroke-width="2"/>
+    <circle cx="69" cy="127" r="1.8" fill="#26221C"/><circle cx="77" cy="127" r="1.8" fill="#26221C"/>
+    <path d="M69 135 q4 3 8 0" fill="none" stroke="#26221C" stroke-width="1.6" stroke-linecap="round"/>
+
+    <circle cx="123" cy="130" r="13" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <circle cx="119" cy="127" r="1.8" fill="#26221C"/><circle cx="127" cy="127" r="1.8" fill="#26221C"/>
+    <path d="M119 136 q4 2 8 0" fill="none" stroke="#26221C" stroke-width="1.6" stroke-linecap="round"/>
+
+    <circle cx="173" cy="130" r="13" fill="#DE8194" stroke="#26221C" stroke-width="2"/>
+    <circle cx="169" cy="127" r="1.8" fill="#26221C"/><circle cx="177" cy="127" r="1.8" fill="#26221C"/>
+    <path d="M169 135 q4 3 8 0" fill="none" stroke="#26221C" stroke-width="1.6" stroke-linecap="round"/>
+
+    <circle cx="223" cy="130" r="13" fill="#A9C48A" stroke="#26221C" stroke-width="2"/>
+    <circle cx="219" cy="127" r="1.8" fill="#26221C"/><circle cx="227" cy="127" r="1.8" fill="#26221C"/>
+    <path d="M219 136 q4 2 8 0" fill="none" stroke="#26221C" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <g filter="url(#sv-r)">
+    <text x="196" y="190" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#D0502A">满了</text>
+  </g>
+
+  <!-- 搬家箭头 -->
+  <g filter="url(#sv-r)">
+    <path d="M266 138 q22 -20 44 -2" stroke="#D0502A" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    <path d="M306 130 l12 2 l-10 9 z" fill="#D0502A"/>
+    <text x="258" y="176" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A4030">搬家</text>
+  </g>
+
+  <!-- 新教室 -->
+  <g filter="url(#sv-r)">
+    <text x="338" y="76" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#3F6B43">新教室 · 8 个座位（容量翻倍）</text>
+    <rect x="330" y="86" width="318" height="104" rx="8" fill="#DDEBD8" stroke="#26221C" stroke-width="2"/>
+    <rect x="342" y="104" width="34" height="62" rx="5" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="380" y="104" width="34" height="62" rx="5" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="418" y="104" width="34" height="62" rx="5" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="456" y="104" width="34" height="62" rx="5" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="494" y="104" width="34" height="62" rx="5" fill="url(#sv-hatch)" stroke="#26221C" stroke-width="1.4" stroke-dasharray="5 4" opacity=".55"/>
+    <rect x="532" y="104" width="34" height="62" rx="5" fill="url(#sv-hatch)" stroke="#26221C" stroke-width="1.4" stroke-dasharray="5 4" opacity=".55"/>
+    <rect x="570" y="104" width="34" height="62" rx="5" fill="url(#sv-hatch)" stroke="#26221C" stroke-width="1.4" stroke-dasharray="5 4" opacity=".55"/>
+    <rect x="608" y="104" width="34" height="62" rx="5" fill="url(#sv-hatch)" stroke="#26221C" stroke-width="1.4" stroke-dasharray="5 4" opacity=".55"/>
+  </g>
+
+  <!-- 新教室里的同一批人 -->
+  <g filter="url(#sv-r)">
+    <circle cx="359" cy="130" r="11" fill="#7FB4C9" stroke="#26221C" stroke-width="2"/>
+    <circle cx="356" cy="128" r="1.6" fill="#26221C"/><circle cx="362" cy="128" r="1.6" fill="#26221C"/>
+    <path d="M356 135 q3 2 6 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+
+    <circle cx="397" cy="130" r="11" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <circle cx="394" cy="128" r="1.6" fill="#26221C"/><circle cx="400" cy="128" r="1.6" fill="#26221C"/>
+    <path d="M394 135 q3 2 6 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+
+    <circle cx="435" cy="130" r="11" fill="#DE8194" stroke="#26221C" stroke-width="2"/>
+    <circle cx="432" cy="128" r="1.6" fill="#26221C"/><circle cx="438" cy="128" r="1.6" fill="#26221C"/>
+    <path d="M432 135 q3 2 6 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+
+    <circle cx="473" cy="130" r="11" fill="#A9C48A" stroke="#26221C" stroke-width="2"/>
+    <circle cx="470" cy="128" r="1.6" fill="#26221C"/><circle cx="476" cy="128" r="1.6" fill="#26221C"/>
+    <path d="M470 135 q3 2 6 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+
+  <!-- 座号标注 -->
+  <g filter="url(#sv-r)">
+    <text x="352" y="200" font-family="Segoe UI, monospace" font-size="10.5" fill="#57503F">0</text>
+    <text x="390" y="200" font-family="Segoe UI, monospace" font-size="10.5" fill="#57503F">1</text>
+    <text x="428" y="200" font-family="Segoe UI, monospace" font-size="10.5" fill="#57503F">2</text>
+    <text x="466" y="200" font-family="Segoe UI, monospace" font-size="10.5" fill="#57503F">3</text>
+    <text x="504" y="200" font-family="Segoe UI, monospace" font-size="10.5" fill="#57503F">4</text>
+    <text x="542" y="200" font-family="Segoe UI, monospace" font-size="10.5" fill="#57503F">5</text>
+    <text x="580" y="200" font-family="Segoe UI, monospace" font-size="10.5" fill="#57503F">6</text>
+    <text x="618" y="200" font-family="Segoe UI, monospace" font-size="10.5" fill="#57503F">7</text>
+  </g>
+
+  <g filter="url(#sv-r)">
+    <text x="34" y="236" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#57503F">人还是四个，座号还是 0 到 3 —— 但空位多了一倍，下一个来的不用站门口了。</text>
+    <text x="34" y="264" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#8A8073">这就是 vector 干的事：你只管 push_back，搬家它自己扛。虚线格子是还没用上的容量。</text>
+  </g>
+</svg>

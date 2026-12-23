@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 360" width="100%" role="img" aria-labelledby="stack-fig1-t">
+  <title id="stack-fig1-t">一条规矩，就是栈的全部</title>
+  <rect width="680" height="360" fill="#0f0d1e"/>
+  <rect y="296" width="680" height="64" fill="#14122a"/>
+  <circle cx="56" cy="52" r="3" fill="#2a2745"/><circle cx="646" cy="44" r="3" fill="#2a2745"/>
+  <circle cx="30" cy="180" r="2.5" fill="#2a2745"/><circle cx="656" cy="160" r="2.5" fill="#2a2745"/>
+  
+    <rect x="322" y="292" width="96" height="8" rx="3" fill="#444441"/>
+    <ellipse cx="370" cy="284" rx="48" ry="8" fill="#3a3760"/>
+    <ellipse cx="370" cy="272" rx="48" ry="8" fill="#3a3760"/>
+    <ellipse cx="370" cy="260" rx="48" ry="8" fill="#3a3760"/>
+    <ellipse cx="370" cy="248" rx="48" ry="9" fill="#ffd166" stroke="#ff2e97" stroke-width="2"/>
+    <text x="370" y="244" text-anchor="middle" font-family="monospace" font-size="11" font-weight="700" fill="#0f0d1e">top</text>
+  <g transform="translate(38,104) scale(1.06)">
+  <path d="M52 150 Q20 148 26 118 L40 130 Q34 142 58 142 Z" fill="#ffd166"/>
+  <path d="M24 122 L14 106 L34 112 Z" fill="#fff3d6"/>
+  <ellipse cx="105" cy="132" rx="52" ry="46" fill="#ffd166"/>
+  <ellipse cx="105" cy="146" rx="30" ry="26" fill="#fff3d6"/>
+  <circle cx="128" cy="158" r="12" fill="#ffd166"/>
+  <circle cx="82" cy="158" r="12" fill="#ffd166"/>
+  <circle cx="66" cy="172" r="10" fill="#f4c66b"/>
+  <circle cx="96" cy="176" r="10" fill="#f4c66b"/>
+  <circle cx="135" cy="72" r="42" fill="#ffd166"/>
+  <path d="M116 40 L110 22 L128 34 Z" fill="#fff3d6"/>
+  <path d="M154 40 L162 22 L144 34 Z" fill="#fff3d6"/>
+  <ellipse cx="101" cy="94" rx="9" ry="5" fill="#ff9f9f" opacity="0.75"/>
+  <ellipse cx="169" cy="94" rx="9" ry="5" fill="#ff9f9f" opacity="0.75"/>
+  <circle cx="118" cy="74" r="11" fill="#fff" stroke="#0f0d1e" stroke-width="2"/>
+             <circle cx="118" cy="76" r="3.6" fill="#0f0d1e"/>
+             <circle cx="152" cy="74" r="11" fill="#fff" stroke="#0f0d1e" stroke-width="2"/>
+             <circle cx="152" cy="76" r="3.6" fill="#0f0d1e"/>
+  <ellipse cx="135" cy="100" rx="9" ry="12" fill="#0f0d1e"/></g>
+  <text x="108" y="330" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#ecebff">龙墩墩</text><rect x="208" y="60" width="148" height="40" rx="12" fill="#07060f"/>
+  <rect x="204" y="56" width="148" height="40" rx="12" fill="#ecebff"/><text x="217" y="82" font-family="sans-serif" font-size="15" font-weight="700" fill="#0f0d1e">栈？听起来好玄乎</text><path d="M210 96 l-22 28 l6 -30 Z" fill="#ecebff"/><g transform="translate(496,104) scale(1.06)">
+  <path d="M88 152 Q64 158 52 148" fill="none" stroke="#e24b4a" stroke-width="14" stroke-linecap="round"/>
+       <circle cx="48" cy="146" r="11" fill="#c9cdd6"/>
+  <path d="M120 152 Q148 158 162 148" fill="none" stroke="#e24b4a" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="166" cy="146" r="11" fill="#c9cdd6"/>
+  <rect x="82" y="118" width="76" height="78" rx="26" fill="#e24b4a"/>
+  <circle cx="120" cy="150" r="17" fill="#ffd166" stroke="#fff" stroke-width="3"/>
+  <circle cx="120" cy="150" r="8" fill="#fff3d6"/>
+  <circle cx="120" cy="86" r="44" fill="#c9cdd6"/>
+  <path d="M78 76 Q80 44 120 42 Q160 44 162 76 L156 80 Q120 62 84 80 Z" fill="#e24b4a"/>
+  <ellipse cx="104" cy="88" rx="13" ry="7" fill="#fff"/>
+  <ellipse cx="138" cy="88" rx="13" ry="7" fill="#fff"/>
+  <path d="M100 88 L110 88" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+       <path d="M132 88 L142 88" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+  <path d="M112 106 Q120 112 130 106" fill="none" stroke="#5f5e5a" stroke-width="2.5" stroke-linecap="round"/></g>
+    <text x="566" y="330" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#ecebff">光仔</text><rect x="399" y="48" width="179" height="62" rx="12" fill="#07060f"/>
+  <rect x="395" y="44" width="179" height="62" rx="12" fill="#ecebff"/><text x="408" y="70" font-family="sans-serif" font-size="15" font-weight="700" fill="#0f0d1e">就一条规矩：</text><text x="408" y="92" font-family="sans-serif" font-size="15" font-weight="700" fill="#0f0d1e">最后进来的，最先出去</text><path d="M399 84 l26 26 l-8 -28 Z" fill="#ecebff"/>
+  <text x="340" y="22" text-anchor="middle" font-family="sans-serif" font-size="12" fill="#a9a2d4">一条规矩，就是栈的全部</text>
+  <text x="340" y="334" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#00f0ff">push：只能摞在最上面</text><text x="340" y="352" text-anchor="middle" font-family="monospace" font-size="13" font-weight="700" fill="#ff2e97">pop：只能从最上面拿</text>
+  <text x="668" y="352" text-anchor="end" font-family="sans-serif" font-size="9" fill="#2a2745">龙墩墩 / 光仔 / 蛋娃 —— 本站原创角色</text>
+</svg>

@@ -1,0 +1,113 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="iv-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.031" numOctaves="3" seed="37" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="iv-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#iv-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#iv-r)">
+    <text x="34" y="40" font-family="Segoe UI, STKaiti, 楷体" font-size="13.5" fill="#57503F">先并相邻两堆，再并三堆，一路并到整排</text>
+  </g>
+
+  <!-- 原来的四堆 -->
+  <g filter="url(#iv-r)">
+    <text x="44" y="64" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073">① 原来的四堆</text>
+    <ellipse cx="70" cy="90" rx="15" ry="11" fill="#DCD5C6" stroke="#26221C" stroke-width="1.8"/>
+    <ellipse cx="130" cy="90" rx="15" ry="11" fill="#DCD5C6" stroke="#26221C" stroke-width="1.8"/>
+    <ellipse cx="182" cy="90" rx="11" ry="8" fill="#DCD5C6" stroke="#26221C" stroke-width="1.6"/>
+    <ellipse cx="250" cy="90" rx="15" ry="11" fill="#DCD5C6" stroke="#26221C" stroke-width="1.8"/>
+  </g>
+  <g filter="url(#iv-r)" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#26221C" text-anchor="middle">
+    <text x="70" y="94">2</text><text x="130" y="94">2</text><text x="182" y="94">1</text><text x="250" y="94">2</text>
+  </g>
+
+  <g filter="url(#iv-r)" stroke="#8A8073" stroke-width="1.3" stroke-dasharray="5 4" opacity=".8">
+    <path d="M70 104 L74 116"/>
+    <path d="M130 104 L124 116"/>
+    <path d="M182 100 L208 116"/>
+    <path d="M250 104 L244 116"/>
+  </g>
+
+  <!-- 切成两段，各自先并好 -->
+  <g filter="url(#iv-r)">
+    <text x="44" y="126" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073">② 两段各自并</text>
+    <rect x="54" y="132" width="92" height="48" rx="7" fill="#FDF0C8" stroke="#26221C" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <rect x="196" y="132" width="80" height="48" rx="7" fill="#DDEBD8" stroke="#26221C" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <ellipse cx="76" cy="150" rx="9" ry="7" fill="#DCD5C6" stroke="#26221C" stroke-width="1.5"/>
+    <ellipse cx="118" cy="150" rx="9" ry="7" fill="#DCD5C6" stroke="#26221C" stroke-width="1.5"/>
+    <ellipse cx="212" cy="150" rx="6" ry="5" fill="#DCD5C6" stroke="#26221C" stroke-width="1.4"/>
+    <ellipse cx="246" cy="150" rx="9" ry="7" fill="#DCD5C6" stroke="#26221C" stroke-width="1.5"/>
+    <text x="100" y="172" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A4030" text-anchor="middle">并成 4</text>
+    <text x="236" y="172" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#3F6B43" text-anchor="middle">并成 3</text>
+  </g>
+
+  <!-- 最后并成一堆 -->
+  <g filter="url(#iv-r)">
+    <path d="M104 182 q26 22 52 30" stroke="#D0502A" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M232 182 q-26 22 -50 30" stroke="#D0502A" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M163 208 l4 12 l-13 -2 z" fill="#D0502A"/>
+    <ellipse cx="166" cy="234" rx="17" ry="13" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <text x="166" y="266" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#D0502A" text-anchor="middle">③ 再花 7，共 14</text>
+  </g>
+
+  <!-- 分界线 -->
+  <g filter="url(#iv-r)">
+    <path d="M320 60 V264" stroke="#26221C" stroke-width="1" stroke-dasharray="5 5" opacity=".25"/>
+  </g>
+
+  <!-- 按长度填表 -->
+  <g filter="url(#iv-r)">
+    <text x="342" y="62" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#2E7C9E">表按「区间长度」一层层填</text>
+  </g>
+
+  <g filter="url(#iv-r)" font-family="Segoe UI, STKaiti, 楷体" font-size="10" fill="#8A8073" text-anchor="end">
+    <text x="356" y="86">长度 1</text>
+    <text x="356" y="118">长度 2</text>
+    <text x="356" y="150">长度 3</text>
+    <text x="356" y="182">长度 4</text>
+  </g>
+
+  <g filter="url(#iv-r)">
+    <rect x="364" y="70" width="46" height="24" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.5"/>
+    <rect x="416" y="70" width="46" height="24" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.5"/>
+    <rect x="468" y="70" width="46" height="24" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.5"/>
+    <rect x="520" y="70" width="46" height="24" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.5"/>
+
+    <rect x="390" y="102" width="46" height="24" rx="4" fill="#D6E9F0" stroke="#26221C" stroke-width="1.5"/>
+    <rect x="442" y="102" width="46" height="24" rx="4" fill="#D6E9F0" stroke="#26221C" stroke-width="1.5"/>
+    <rect x="494" y="102" width="46" height="24" rx="4" fill="#D6E9F0" stroke="#26221C" stroke-width="1.5"/>
+
+    <rect x="416" y="134" width="46" height="24" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.5"/>
+    <rect x="468" y="134" width="46" height="24" rx="4" fill="#DDEBD8" stroke="#26221C" stroke-width="1.5"/>
+
+    <rect x="442" y="166" width="46" height="24" rx="4" fill="#FDF0C8" stroke="#D0502A" stroke-width="2"/>
+  </g>
+  <g filter="url(#iv-r)" font-family="Segoe UI, monospace" font-size="11.5" fill="#26221C" text-anchor="middle">
+    <text x="387" y="86">0</text><text x="439" y="86">0</text><text x="491" y="86">0</text><text x="543" y="86">0</text>
+    <text x="413" y="118">4</text><text x="465" y="118">3</text><text x="517" y="118">3</text>
+    <text x="439" y="150">8</text><text x="491" y="150">8</text>
+    <text x="465" y="182">14</text>
+  </g>
+
+  <g filter="url(#iv-r)">
+    <path d="M566 82 H588" stroke="#26221C" stroke-width="1.4" stroke-dasharray="4 4" opacity=".6"/>
+    <text x="594" y="86" font-family="Segoe UI, STKaiti, 楷体" font-size="10" fill="#8A8073">一堆</text>
+    <path d="M566 178 H588" stroke="#D0502A" stroke-width="1.4" stroke-dasharray="4 4"/>
+    <text x="594" y="182" font-family="Segoe UI, STKaiti, 楷体" font-size="10" fill="#D0502A">整排</text>
+  </g>
+
+  <g filter="url(#iv-r)">
+    <text x="342" y="216" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#57503F">算 [1,4] 要用 [1,2] 和 [3,4]——</text>
+    <text x="342" y="236" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#57503F">更短的没算完，长区间就只能读到 0。</text>
+    <text x="342" y="258" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#2E7C9E">所以外层是长度，不是左端点。</text>
+  </g>
+</svg>

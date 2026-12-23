@@ -1,0 +1,321 @@
+/* ============================================================================
+ * admin-dock-home.css —— 教师后台底部 Dock + 首页精简工作台（新增层）
+ *
+ * 作用域：body.admin-scope（独立 /admin.html 与主站 #/admin 共用）。
+ * 只新增样式，不覆盖 admin.css / admin-v4.css / admin-v6.css / premium.css。
+ * 颜色全部走 --ad-* / --desk-* token，浅色与深色主题自动适配。
+ * ========================================================================== */
+
+body:is(.admin, .admin-mode).admin-scope {
+  --ad-dock-h: 62px;
+}
+
+/* 给固定 Dock 让位：表格最后一页与分页不被压住 */
+body:is(.admin, .admin-mode).admin-scope #app {
+  padding-bottom: calc(var(--ad-dock-h) + env(safe-area-inset-bottom) + 16px);
+}
+
+/* --------------------------------------------------------------------------
+ * 1. 底部 Dock
+ * ------------------------------------------------------------------------ */
+.ad-dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;                       /* 低于弹窗(80)/抽屉(90)，高于表格(30) */
+  transform: translateX(-50%);
+  display: flex;
+  align-items: stretch;
+  gap: 4px;
+  width: min(560px, calc(100vw - 24px));
+  min-height: var(--ad-dock-h);
+  padding: 6px;
+  border: 1px solid var(--ad-line-strong);
+  border-radius: calc(var(--ad-r-lg) + 4px);
+  background: var(--ad-panel-solid);
+  box-shadow: var(--ad-shadow-float);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.ad-dock-item {
+  position: relative;
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: var(--ad-r);
+  background: transparent;
+  color: var(--ad-muted);
+  font: inherit;
+  font-size: var(--ad-fs-1);
+  line-height: 1.35;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.ad-dock-item:hover {
+  color: var(--ad-ink);
+  background: var(--ad-panel-2);
+}
+.ad-dock-item:focus-visible {
+  outline: 2px solid var(--ad-accent);
+  outline-offset: 2px;
+}
+.ad-dock-item.is-active {
+  color: var(--ad-accent);
+  background: var(--ad-accent-soft);
+  border-color: var(--ad-line);
+  font-weight: 700;
+}
+.ad-dock-ico {
+  font-size: calc(var(--ad-fs-4) * 0.92);
+  line-height: 1;
+  font-variant-emoji: text;
+}
+.ad-dock-txt {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ad-dock-dot {
+  position: absolute;
+  top: 5px;
+  right: calc(50% - 18px);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ad-bad);
+  box-shadow: 0 0 0 2px var(--ad-panel-solid);
+}
+.ad-dock-dot[hidden] { display: none; }
+
+/* 「更多」按钮：靠右侧，图标用省略号，避免和文字挤在一起 */
+.ad-dock-more .ad-dock-ico { letter-spacing: 1px; }
+
+/* 更多面板：浮在 Dock 上方，不随页面滚动 */
+.ad-dock-panel {
+  position: absolute;
+  right: 6px;
+  bottom: calc(100% + 10px);
+  z-index: 41;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: min(300px, calc(100vw - 32px));
+  padding: 10px;
+  border: 1px solid var(--ad-line-strong);
+  border-radius: var(--ad-r-lg);
+  background: var(--ad-panel-solid);
+  box-shadow: var(--ad-shadow-float);
+}
+.ad-dock-panel[hidden] { display: none; }
+
+.ad-dock-act {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--ad-r-sm);
+  background: transparent;
+  color: var(--ad-ink-2);
+  font: inherit;
+  font-size: var(--ad-fs-2);
+  text-align: left;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.ad-dock-act:hover,
+.ad-dock-act:focus-visible {
+  color: var(--ad-ink);
+  background: var(--ad-panel-2);
+}
+.ad-dock-act:focus-visible {
+  outline: 2px solid var(--ad-accent);
+  outline-offset: 1px;
+}
+.ad-dock-act.is-active {
+  color: var(--ad-accent);
+  background: var(--ad-accent-soft);
+}
+.ad-dock-act-badge {
+  flex: none;
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--ad-bad);
+  color: var(--ad-accent-ink);
+  font-size: var(--ad-fs-1);
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.ad-dock-act-badge[hidden] { display: none; }
+
+/* 投屏讲评全屏层出现时，Dock 让位（键盘焦点也不落到它上面） */
+body.ad-casting .ad-dock { display: none !important; }
+
+/* --------------------------------------------------------------------------
+ * 2. 首页精简工作台：关键数字 + 现在就做
+ * ------------------------------------------------------------------------ */
+.ad-home-hero {
+  display: grid;
+  gap: 10px;
+  margin: 4px 0 14px;
+}
+
+.ad-home-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.ad-home-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--ad-line, rgba(20, 32, 56, 0.14));
+  border-radius: var(--ad-r, 14px);
+  background: var(--ad-panel-solid, rgba(255, 255, 255, 0.96));
+  box-shadow: var(--ad-shadow);
+  color: var(--ad-ink, #111622);
+  font: inherit;
+  text-align: left;
+}
+button.ad-home-stat { cursor: pointer; }
+button.ad-home-stat:hover { border-color: var(--ad-accent, #0a58ca); }
+.ad-home-stat:focus-visible {
+  outline: 2px solid var(--ad-accent, #0a58ca);
+  outline-offset: 2px;
+}
+.ad-home-stat-k {
+  color: var(--ad-muted, #4b5563);
+  font-size: var(--ad-fs-1);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.ad-home-stat-v {
+  color: var(--ad-ink, #111622);
+  font-size: var(--ad-fs-6);
+  font-weight: 750;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.ad-home-stat-v[data-home-v="grade"],
+.ad-home-stat-v[data-home-v="risk"] { color: var(--ad-warn, #8f5300); }
+.ad-home-stat-s {
+  color: var(--ad-muted, #4b5563);
+  font-size: var(--ad-fs-1);
+  line-height: 1.4;
+}
+.ad-home-stat-s:empty { display: none; }
+
+.ad-home-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--ad-line, rgba(20, 32, 56, 0.14));
+  border-radius: var(--ad-r, 14px);
+  background: var(--ad-panel-2, rgba(244, 247, 253, 0.88));
+}
+.ad-home-actions-h {
+  margin-right: 2px;
+  color: var(--ad-ink, #111622);
+  font-size: var(--ad-fs-2);
+  font-weight: 700;
+}
+.ad-home-action {
+  padding: 7px 14px;
+  border: 1px solid var(--ad-line-strong, rgba(20, 32, 56, 0.22));
+  border-radius: 999px;
+  background: var(--ad-panel-solid, rgba(255, 255, 255, 0.96));
+  color: var(--ad-ink, #111622);
+  font: inherit;
+  font-size: var(--ad-fs-2);
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.ad-home-action:hover { border-color: var(--ad-accent, #0a58ca); color: var(--ad-accent, #0a58ca); }
+.ad-home-action:focus-visible { outline: 2px solid var(--ad-accent, #0a58ca); outline-offset: 2px; }
+.ad-home-action.is-primary {
+  border-color: var(--ad-accent, #0a58ca);
+  background: var(--ad-accent, #0a58ca);
+  color: var(--ad-accent-ink, #ffffff);
+  font-weight: 700;
+}
+.ad-home-action.is-primary:hover { filter: brightness(1.06); }
+
+/* 原有详细看板整体下沉：默认收起，点开仍在，功能入口一个不删 */
+.ad-home-details {
+  margin-top: 16px;
+  border: 1px solid var(--ad-line);
+  border-radius: var(--ad-r-lg);
+  background: var(--ad-panel);
+}
+.ad-home-details > summary {
+  padding: 12px 16px;
+  color: var(--ad-muted);
+  font-size: var(--ad-fs-2);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+  border-radius: var(--ad-r-lg);
+}
+.ad-home-details > summary::-webkit-details-marker { display: none; }
+.ad-home-details > summary::before {
+  content: '›';
+  display: inline-block;
+  margin-right: 8px;
+  color: var(--ad-accent);
+  transition: transform 140ms ease;
+}
+.ad-home-details[open] > summary::before { transform: rotate(90deg); }
+.ad-home-details > summary:hover { color: var(--ad-ink); }
+.ad-home-details > summary:focus-visible { outline: 2px solid var(--ad-accent); outline-offset: 2px; }
+.ad-home-details-body > :first-child { margin-top: 0; }
+
+/* --------------------------------------------------------------------------
+ * 3. 移动端 / 打印 / 低动效
+ * ------------------------------------------------------------------------ */
+@media (max-width: 720px) {
+  html:has(body.admin-scope) { overflow-x: clip; }
+  body:is(.admin, .admin-mode).admin-scope { --ad-dock-h: 58px; overflow-x: clip; }
+  body:is(.admin, .admin-mode).admin-scope > canvas { max-width: 100vw !important; }
+  body:is(.admin, .admin-mode).admin-scope :is(main, section[id^="tab-"], .card, .ad-msg-list) { min-width: 0; max-width: 100%; overflow-x: hidden; }
+  .ad-dock { width: calc(100vw - 16px); bottom: calc(6px + env(safe-area-inset-bottom, 0px)); gap: 2px; padding: 4px; }
+  .ad-dock-item { padding: 5px 2px; font-size: var(--ad-fs-1); }
+  .ad-dock-ico { font-size: var(--ad-fs-3); }
+  .ad-dock-panel { right: 4px; bottom: calc(100% + 8px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-home-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ad-home-actions-h { flex-basis: 100%; }
+  .ad-home-action { flex: 1 1 auto; text-align: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ad-dock-item,
+  .ad-dock-act,
+  .ad-home-action,
+  .ad-home-details > summary::before { transition: none; }
+}
+
+@media print {
+  .ad-dock,
+  .ad-dock-panel,
+  .ad-home-hero,
+  .ad-home-details > summary { display: none !important; }
+  body:is(.admin, .admin-mode).admin-scope #app { padding-bottom: 0; }
+  .ad-home-details > .ad-home-details-body { display: block !important; }
+}

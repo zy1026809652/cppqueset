@@ -1,0 +1,159 @@
+{
+  "slug": "prime-sieve-c",
+  "parentSlug": "prime-sieve",
+  "partNo": 3,
+  "title": "数论：素数的和",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n使用筛法计算 `1` 到 `n`（包含 `n`）之间所有素数之和。\n\n## 输入格式\n\n一行一个整数 `n`。\n\n## 输出格式\n\n一行一个整数，表示所有不超过 `n` 的素数之和（用 `long long`）。\n\n## 数据范围\n\n2 ≤ n ≤ 1000000。\n\n## 样例说明\n\n样例 1（10以内素数和17）：输入 `10`，按题意计算得到输出 `17`。\n\n样例 2（20以内）：输入 `20`，按题意计算得到输出 `77`。\n\n样例 3（最小2）：输入 `2`，按题意计算得到输出 `2`。\n\n样例 4（3）：输入 `3`，按题意计算得到输出 `5`。\n",
+  "inputFormatMd": "一行一个整数 `n`。",
+  "outputFormatMd": "一行一个整数，表示所有不超过 `n` 的素数之和（用 `long long`）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    cin >> n;\n    vector<char> comp(n + 1, 0);\n    long long sum = 0;\n    for (int i = 2; i <= n; ++i) {\n        if (comp[i]) continue;\n        sum += i;\n        if ((long long)i * i <= n) {\n            for (long long j = (long long)i * i; j <= n; j += i)\n                comp[(int)j] = 1;\n        }\n    }\n    cout << sum << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "一百万以内的素数总和超过三百七十亿，必须使用 `long long` 存储累加和。"
+    },
+    {
+      "level": 2,
+      "contentMd": "每当枚举到未被划掉的 `i`，将其加进 `sum`，再从 `i * i` 开始划掉倍数。"
+    },
+    {
+      "level": 3,
+      "contentMd": "不要忘记 `n` 本身也可能是素数，外层循环条件是 `i <= n`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：10以内素数和17",
+      "visibility": "sample",
+      "stdin": "10\n",
+      "expectedStdout": "17\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：20以内",
+      "visibility": "sample",
+      "stdin": "20\n",
+      "expectedStdout": "77\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：最小2",
+      "visibility": "sample",
+      "stdin": "2\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：3",
+      "visibility": "sample",
+      "stdin": "3\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：50",
+      "visibility": "hidden",
+      "stdin": "50\n",
+      "expectedStdout": "328\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：100",
+      "visibility": "hidden",
+      "stdin": "100\n",
+      "expectedStdout": "1060\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：500",
+      "visibility": "hidden",
+      "stdin": "500\n",
+      "expectedStdout": "21536\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：1000",
+      "visibility": "hidden",
+      "stdin": "1000\n",
+      "expectedStdout": "76127\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：5000",
+      "visibility": "hidden",
+      "stdin": "5000\n",
+      "expectedStdout": "1548136\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：10000",
+      "visibility": "hidden",
+      "stdin": "10000\n",
+      "expectedStdout": "5736396\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：50000",
+      "visibility": "hidden",
+      "stdin": "50000\n",
+      "expectedStdout": "121013308\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：100000",
+      "visibility": "hidden",
+      "stdin": "100000\n",
+      "expectedStdout": "454396537\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：300000",
+      "visibility": "hidden",
+      "stdin": "300000\n",
+      "expectedStdout": "3709507114\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：500000",
+      "visibility": "hidden",
+      "stdin": "500000\n",
+      "expectedStdout": "9914236195\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：777777",
+      "visibility": "hidden",
+      "stdin": "777777\n",
+      "expectedStdout": "23164047710\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：一百万压力",
+      "visibility": "hidden",
+      "stdin": "1000000\n",
+      "expectedStdout": "37550402023\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

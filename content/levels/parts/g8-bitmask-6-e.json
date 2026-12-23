@@ -1,0 +1,97 @@
+{
+  "slug": "g8-bitmask-6-e",
+  "title": "位运算与状压：区间里 1 的个数",
+  "statementMd": "## 题目描述\n\n给定两个整数 L 和 R，请统计从 L 到 R（含两端）的所有整数，它们的二进制表示中 1 的个数之和。\n\n例如 5 的二进制是 101，含两个 1；6 是 110，也含两个 1。本题上界较小，逐个枚举区间里的每个数、用位运算统计其 1 的个数再累加即可。\n\n## 输入格式\n\n一行两个整数 L 和 R。\n\n## 输出格式\n\n一行一个整数，表示区间内所有数二进制中 1 的总个数。\n\n## 数据范围\n\n- 1 ≤ L ≤ R ≤ 100000；\n- 每个数不超过 100000，小于 2^17，二进制最多 17 位；\n- 总个数最大约为 17×100000≈1.7×10^6，建议用 long long 保存。\n\n## 样例说明\n\n样例 1：1、2、3、4、5、6、7、8、9、10 的 1 的个数依次为 1、1、2、1、2、2、3、1、2、2，累加得 17，输出 17。\n\n样例 2：区间只有一个数 1，它的二进制就是 1，含 1 个 1，输出 1。\n\n样例 3：区间只有 5，5 的二进制是 101，含两个 1，输出 2。\n\n样例 4：999 的二进制是 1111100111，含 8 个 1；1000 是 1111101000，含 6 个 1。两者相加 8+6=14，输出 14。\n",
+  "inputFormatMd": "一行两个整数 L 和 R。",
+  "outputFormatMd": "一行一个整数，表示区间内所有数二进制中 1 的总个数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：1 到 10 共 17 个",
+      "visibility": "sample",
+      "stdin": "1 10\n",
+      "expectedStdout": "17\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：区间只有数字 1",
+      "visibility": "sample",
+      "stdin": "1 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：区间只有数字 5",
+      "visibility": "sample",
+      "stdin": "5 5\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：跨 999 与 1000 得 14",
+      "visibility": "sample",
+      "stdin": "999 1000\n",
+      "expectedStdout": "14\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5",
+      "visibility": "hidden",
+      "stdin": "1 100\n",
+      "expectedStdout": "319\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6",
+      "visibility": "hidden",
+      "stdin": "100 200\n",
+      "expectedStdout": "419\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7",
+      "visibility": "hidden",
+      "stdin": "1000 1100\n",
+      "expectedStdout": "492\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8",
+      "visibility": "hidden",
+      "stdin": "1 1000\n",
+      "expectedStdout": "4938\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9",
+      "visibility": "hidden",
+      "stdin": "7 7\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10",
+      "visibility": "hidden",
+      "stdin": "1 10000\n",
+      "expectedStdout": "64613\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){int L,R;cin>>L>>R;long long c=0;for(int i=L;i<=R;i++){int x=i;while(x){c+=x&1;x>>=1;}}cout<<c<<endl;return 0;}",
+  "hints": [],
+  "difficulty": 5,
+  "typeId": "bitmask",
+  "scopeLevel": 8,
+  "parentSlug": "g8-bitmask-6",
+  "partNo": 5
+}

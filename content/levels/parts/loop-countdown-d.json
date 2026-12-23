@@ -1,0 +1,175 @@
+{
+  "slug": "loop-countdown-d",
+  "parentSlug": "loop-countdown",
+  "partNo": 4,
+  "title": "单层循环：倒数检索前 K 大质数",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定整数 `n` 和 `k`，请你从 `n` 开始向下倒数到 `2`，收集最先遇到的最多 `k` 个质数。\n\n- 第一行按从大到小的顺序输出收集到的质数（空格隔开）。\n- 第二行输出这些收集到的质数的总和。\n\n## 输入格式\n\n一行两个整数 `n k`，用空格隔开。\n\n## 输出格式\n\n第一行输出收集到的质数（从大到小，空格隔开）。\n第二行输出它们的总和。\n\n## 数据范围\n\n`2 ≤ n ≤ 100000`，`1 ≤ k ≤ 50`。\n\n## 样例说明\n\n样例 1：从 10 往下找最多 3 个质数，依次为 7, 5, 3，总和 15。\n\n样例 2：小于等于 5 的质数不足 10 个，实际只收集到 5, 3, 2。\n\n样例 3：n = 2 是最小质数，只找到 2。\n\n样例 4：判断质数使用 `d * d <= x` 试除，大 `n` 下速度很快。\n",
+  "inputFormatMd": "一行两个整数 `n k`，用空格隔开。",
+  "outputFormatMd": "第一行输出收集到的质数（从大到小，空格隔开）。\n第二行输出它们的总和。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isPrime(int x) {\n    if (x < 2) return false;\n    if (x == 2) return true;\n    if (x % 2 == 0) return false;\n    for (int d = 3; d * d <= x; d += 2) {\n        if (x % d == 0) return false;\n    }\n    return true;\n}\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    int cnt = 0;\n    long long sum = 0;\n    for (int x = n; x >= 2 && cnt < k; --x) {\n        if (isPrime(x)) {\n            if (cnt > 0) cout << ' ';\n            cout << x;\n            sum += x;\n            cnt++;\n        }\n    }\n    cout << '\\n' << sum << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "外层循环 `x` 从 `n` 递减到 `2`，同时在循环条件里加上 `&& cnt < k` 凑够就立刻停。"
+    },
+    {
+      "level": 2,
+      "contentMd": "写 `isPrime(x)` 函数：先特判 `2` 和偶数，再用奇数 `d = 3, 5, ...` 试除到 `d * d <= x`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "如果 `2..n` 中的质数总数少于 `k`，按实际找到的个数输出即可。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：10 以内前 3 大",
+      "visibility": "sample",
+      "stdin": "10 3\n",
+      "expectedStdout": "7 5 3\n15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：质数数量不足 k",
+      "visibility": "sample",
+      "stdin": "5 10\n",
+      "expectedStdout": "5 3 2\n10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：最小质数 2",
+      "visibility": "sample",
+      "stdin": "2 1\n",
+      "expectedStdout": "2\n2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：100 以内前 5 大",
+      "visibility": "sample",
+      "stdin": "100 5\n",
+      "expectedStdout": "97 89 83 79 73\n421\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：n=2 k=50 不足",
+      "visibility": "hidden",
+      "stdin": "2 50\n",
+      "expectedStdout": "2\n2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：n=3 k=1",
+      "visibility": "hidden",
+      "stdin": "3 1\n",
+      "expectedStdout": "3\n3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：n=20 k=8",
+      "visibility": "hidden",
+      "stdin": "20 8\n",
+      "expectedStdout": "19 17 13 11 7 5 3 2\n77\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：恰好含双质数",
+      "visibility": "hidden",
+      "stdin": "13 2\n",
+      "expectedStdout": "13 11\n24\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：最大质数前差 1",
+      "visibility": "hidden",
+      "stdin": "96 5\n",
+      "expectedStdout": "89 83 79 73 71\n395\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：1000 以内前 10",
+      "visibility": "hidden",
+      "stdin": "1000 10\n",
+      "expectedStdout": "997 991 983 977 971 967 953 947 941 937\n9664\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：10000 以内前 15",
+      "visibility": "hidden",
+      "stdin": "10000 15\n",
+      "expectedStdout": "9973 9967 9949 9941 9931 9929 9923 9907 9901 9887 9883 9871 9859 9857 9851\n148629\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：质数大间隙前",
+      "visibility": "hidden",
+      "stdin": "31468 5\n",
+      "expectedStdout": "31397 31393 31391 31387 31379\n156947\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机 1",
+      "visibility": "hidden",
+      "stdin": "2130 12\n",
+      "expectedStdout": "2129 2113 2111 2099 2089 2087 2083 2081 2069 2063 2053 2039\n25016\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机 2",
+      "visibility": "hidden",
+      "stdin": "18605 35\n",
+      "expectedStdout": "18593 18587 18583 18553 18541 18539 18523 18521 18517 18503 18493 18481 18461 18457 18451 18443 18439 18433 18427 18413 18401 18397 18379 18371 18367 18353 18341 18329 18313 18311 18307 18301 18289 18287 18269\n644973\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机 3",
+      "visibility": "hidden",
+      "stdin": "37044 33\n",
+      "expectedStdout": "37039 37021 37019 37013 37003 36997 36979 36973 36947 36943 36931 36929 36923 36919 36913 36901 36899 36887 36877 36871 36857 36847 36833 36821 36809 36793 36791 36787 36781 36779 36767 36761 36749\n1217359\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：接近上界 k=1",
+      "visibility": "hidden",
+      "stdin": "99999 1\n",
+      "expectedStdout": "99991\n99991\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：100000 前 20",
+      "visibility": "hidden",
+      "stdin": "100000 20\n",
+      "expectedStdout": "99991 99989 99971 99961 99929 99923 99907 99901 99881 99877 99871 99859 99839 99833 99829 99823 99817 99809 99793 99787\n1997590\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：最大规模压测",
+      "visibility": "hidden",
+      "stdin": "100000 50\n",
+      "expectedStdout": "99991 99989 99971 99961 99929 99923 99907 99901 99881 99877 99871 99859 99839 99833 99829 99823 99817 99809 99793 99787 99767 99761 99733 99721 99719 99713 99709 99707 99689 99679 99667 99661 99643 99623 99611 99607 99581 99577 99571 99563 99559 99551 99529 99527 99523 99497 99487 99469 99439 99431\n4985904\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

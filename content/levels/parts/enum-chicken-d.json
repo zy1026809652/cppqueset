@@ -1,0 +1,175 @@
+{
+  "slug": "enum-chicken-d",
+  "parentSlug": "enum-chicken",
+  "partNo": 4,
+  "title": "枚举：阿姆斯特朗数区间检索",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n一个 `k` 位正整数如果等于它各位数字的 `k` 次方之和（例如三位数 `153 = 1³ + 5³ + 3³` 称为水仙花数），就称为阿姆斯特朗数（自幂数）。\n\n给定闭区间 `[l, r]`，请你找出区间内所有的阿姆斯特朗数：\n- 第一行按从小到大的顺序输出它们（空格隔开）；若没有则输出 `NONE`。\n- 第二行输出个数。\n\n## 输入格式\n\n一行两个整数 `l r`，用空格隔开。\n\n## 输出格式\n\n第一行输出找到的自幂数或 `NONE`。\n第二行输出个数。\n\n## 数据范围\n\n`1 ≤ l ≤ r ≤ 100000`。\n\n## 样例说明\n\n样例 1：100..999 中有经典四个水仙花数：153, 370, 371, 407。\n\n样例 2：所有 1 位数（1..9）都是 1 次自幂数。\n\n样例 3：10..99 之间没有任何两位数自幂数，输出 `NONE`。\n\n样例 4：请用整数连乘求幂，不要使用浮点 `pow` 防止精度误差。\n",
+  "inputFormatMd": "一行两个整数 `l r`，用空格隔开。",
+  "outputFormatMd": "第一行输出找到的自幂数或 `NONE`。\n第二行输出个数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint ipow(int base, int exp) {\n    int r = 1;\n    for (int i = 0; i < exp; ++i) r *= base;\n    return r;\n}\n\nbool isArm(int x) {\n    int digits[10], len = 0, t = x;\n    while (t > 0) {\n        digits[len++] = t % 10;\n        t /= 10;\n    }\n    int sum = 0;\n    for (int i = 0; i < len; ++i) sum += ipow(digits[i], len);\n    return sum == x;\n}\n\nint main() {\n    int l, r;\n    cin >> l >> r;\n    int cnt = 0;\n    for (int x = l; x <= r; ++x) {\n        if (isArm(x)) {\n            if (cnt > 0) cout << ' ';\n            cout << x;\n            cnt++;\n        }\n    }\n    if (cnt == 0) cout << \"NONE\";\n    cout << '\\n' << cnt << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先拆出 `x` 的所有十进制数字并数清位数 `k`，再对每位用整数乘法求 `d^k` 并累加。"
+    },
+    {
+      "level": 2,
+      "contentMd": "切忌直接写 `pow(d, k)`：在某些编译器下 `pow(5, 3)` 可能得到 `124.999999` 强制转整变成 `124`！"
+    },
+    {
+      "level": 3,
+      "contentMd": "别忘了两位数区间无解时第一行输出 `NONE`、第二行输出 `0`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典三位数水仙花",
+      "visibility": "sample",
+      "stdin": "100 999\n",
+      "expectedStdout": "153 370 371 407\n4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：所有一位数",
+      "visibility": "sample",
+      "stdin": "1 9\n",
+      "expectedStdout": "1 2 3 4 5 6 7 8 9\n9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：两位数无解",
+      "visibility": "sample",
+      "stdin": "10 99\n",
+      "expectedStdout": "NONE\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：四位数玫瑰花数",
+      "visibility": "sample",
+      "stdin": "1000 9999\n",
+      "expectedStdout": "1634 8208 9474\n3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单点命中 153",
+      "visibility": "hidden",
+      "stdin": "153 153\n",
+      "expectedStdout": "153\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：单点未命中 154",
+      "visibility": "hidden",
+      "stdin": "154 154\n",
+      "expectedStdout": "NONE\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：1 到 100",
+      "visibility": "hidden",
+      "stdin": "1 100\n",
+      "expectedStdout": "1 2 3 4 5 6 7 8 9\n9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：五位数区间",
+      "visibility": "hidden",
+      "stdin": "10000 99999\n",
+      "expectedStdout": "54748 92727 93084\n3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：恰好含 54748",
+      "visibility": "hidden",
+      "stdin": "54740 54750\n",
+      "expectedStdout": "54748\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：恰好含 92727 与 93084",
+      "visibility": "hidden",
+      "stdin": "92727 93084\n",
+      "expectedStdout": "92727 93084\n2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：区间无解大段",
+      "visibility": "hidden",
+      "stdin": "10000 54747\n",
+      "expectedStdout": "NONE\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：仅含边界 1",
+      "visibility": "hidden",
+      "stdin": "1 1\n",
+      "expectedStdout": "1\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机小段",
+      "visibility": "hidden",
+      "stdin": "277 313\n",
+      "expectedStdout": "NONE\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机四位段",
+      "visibility": "hidden",
+      "stdin": "2629 4903\n",
+      "expectedStdout": "NONE\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机五位段 1",
+      "visibility": "hidden",
+      "stdin": "20748 41037\n",
+      "expectedStdout": "NONE\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机五位段 2",
+      "visibility": "hidden",
+      "stdin": "59484 76047\n",
+      "expectedStdout": "NONE\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：100 到 100000",
+      "visibility": "hidden",
+      "stdin": "100 100000\n",
+      "expectedStdout": "153 370 371 407 1634 8208 9474 54748 92727 93084\n10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：全范围 1 到 100000",
+      "visibility": "hidden",
+      "stdin": "1 100000\n",
+      "expectedStdout": "1 2 3 4 5 6 7 8 9 153 370 371 407 1634 8208 9474 54748 92727 93084\n19\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

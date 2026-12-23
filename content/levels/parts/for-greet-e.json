@@ -1,0 +1,191 @@
+{
+  "slug": "for-greet-e",
+  "parentSlug": "for-greet",
+  "partNo": 5,
+  "title": "循环：FizzBuzzBang 三规则报数",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n经典报数游戏的升级版！给定 `n, a, b, c`，请从 `1` 到 `n` 逐行报数：\n- 若 `i` 能被 `a` 整除，拼接 `Fizz`\n- 若 `i` 能被 `b` 整除，拼接 `Buzz`\n- 若 `i` 能被 `c` 整除，拼接 `Bang`\n- 若以上三条都不满足，直接输出数字 `i`\n\n（例如若同时被 `a` 和 `c` 整除，输出 `FizzBang`；按 `Fizz`、`Buzz`、`Bang` 的顺序拼接。）\n\n报数结束后，再输出一行统计，格式为：\n`CNT <fizz次数> <buzz次数> <bang次数> <三者同时整除次数>`\n（注意只要某数触发了对应单词，就计入该单词次数。）\n\n## 输入格式\n\n一行四个整数 `n a b c`，用空格隔开。\n\n## 输出格式\n\n前 `n` 行为报数结果，第 `n+1` 行为统计行。\n\n## 数据范围\n\n`1 ≤ n ≤ 500`，`2 ≤ a, b, c ≤ 20`。\n\n## 样例说明\n\n样例 1：6 触发 FizzBuzz，15 触发 FizzBang，30 同时触发三词。\n\n样例 2：三个除数相同时每个倍数都会输出 FizzBuzzBang。\n\n样例 3：n 小于最小除数时全部输出数字，统计全 0。\n\n样例 4：注意是三个**独立**的 `if`，不能写成 `else if`。\n",
+  "inputFormatMd": "一行四个整数 `n a b c`，用空格隔开。",
+  "outputFormatMd": "前 `n` 行为报数结果，第 `n+1` 行为统计行。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, a, b, c;\n    cin >> n >> a >> b >> c;\n    int cf = 0, cu = 0, cg = 0, call = 0;\n    for (int i = 1; i <= n; ++i) {\n        string s;\n        bool fa = (i % a == 0);\n        bool fb = (i % b == 0);\n        bool fc = (i % c == 0);\n        if (fa) { s += \"Fizz\"; cf++; }\n        if (fb) { s += \"Buzz\"; cu++; }\n        if (fc) { s += \"Bang\"; cg++; }\n        if (fa && fb && fc) call++;\n        if (s.empty()) cout << i << '\\n';\n        else cout << s << '\\n';\n    }\n    cout << \"CNT \" << cf << ' ' << cu << ' ' << cg << ' ' << call << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用空字符串 `s` 和三个独立的 `if` 依次追加 `\"Fizz\"`、`\"Buzz\"`、`\"Bang\"`，避免枚举 8 种组合。"
+    },
+    {
+      "level": 2,
+      "contentMd": "循环结束后判断 `s.empty()` 来决定输出数字 `i` 还是字符串 `s`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "统计 `call` 时检查三个布尔条件同时为真，不要漏掉 `a, b, c` 不互质的情况。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典 2,3,5 到 30",
+      "visibility": "sample",
+      "stdin": "30 2 3 5\n",
+      "expectedStdout": "1\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n7\nFizz\nBuzz\nFizzBang\n11\nFizzBuzz\n13\nFizz\nBuzzBang\nFizz\n17\nFizzBuzz\n19\nFizzBang\nBuzz\nFizz\n23\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n29\nFizzBuzzBang\nCNT 15 10 6 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：三个除数相同",
+      "visibility": "sample",
+      "stdin": "10 3 3 3\n",
+      "expectedStdout": "1\n2\nFizzBuzzBang\n4\n5\nFizzBuzzBang\n7\n8\nFizzBuzzBang\n10\nCNT 3 3 3 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：无人触发",
+      "visibility": "sample",
+      "stdin": "5 7 9 11\n",
+      "expectedStdout": "1\n2\n3\n4\n5\nCNT 0 0 0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：不互质除数 4,6,8",
+      "visibility": "sample",
+      "stdin": "24 4 6 8\n",
+      "expectedStdout": "1\n2\n3\nFizz\n5\nBuzz\n7\nFizzBang\n9\n10\n11\nFizzBuzz\n13\n14\n15\nFizzBang\n17\nBuzz\n19\nFizz\n21\n22\n23\nFizzBuzzBang\nCNT 6 4 3 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：最小 n=1",
+      "visibility": "hidden",
+      "stdin": "1 2 3 4\n",
+      "expectedStdout": "1\nCNT 0 0 0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：a=b=c=2",
+      "visibility": "hidden",
+      "stdin": "20 2 2 2\n",
+      "expectedStdout": "1\nFizzBuzzBang\n3\nFizzBuzzBang\n5\nFizzBuzzBang\n7\nFizzBuzzBang\n9\nFizzBuzzBang\n11\nFizzBuzzBang\n13\nFizzBuzzBang\n15\nFizzBuzzBang\n17\nFizzBuzzBang\n19\nFizzBuzzBang\nCNT 10 10 10 10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：a=b≠c",
+      "visibility": "hidden",
+      "stdin": "30 3 3 5\n",
+      "expectedStdout": "1\n2\nFizzBuzz\n4\nBang\nFizzBuzz\n7\n8\nFizzBuzz\nBang\n11\nFizzBuzz\n13\n14\nFizzBuzzBang\n16\n17\nFizzBuzz\n19\nBang\nFizzBuzz\n22\n23\nFizzBuzz\nBang\n26\nFizzBuzz\n28\n29\nFizzBuzzBang\nCNT 10 10 6 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：最大除数 20",
+      "visibility": "hidden",
+      "stdin": "20 20 20 20\n",
+      "expectedStdout": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\nFizzBuzzBang\nCNT 1 1 1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：三个大质数",
+      "visibility": "hidden",
+      "stdin": "100 11 13 17\n",
+      "expectedStdout": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\nFizz\n12\nBuzz\n14\n15\n16\nBang\n18\n19\n20\n21\nFizz\n23\n24\n25\nBuzz\n27\n28\n29\n30\n31\n32\nFizz\nBang\n35\n36\n37\n38\nBuzz\n40\n41\n42\n43\nFizz\n45\n46\n47\n48\n49\n50\nBang\nBuzz\n53\n54\nFizz\n56\n57\n58\n59\n60\n61\n62\n63\n64\nBuzz\nFizz\n67\nBang\n69\n70\n71\n72\n73\n74\n75\n76\nFizz\nBuzz\n79\n80\n81\n82\n83\n84\nBang\n86\n87\nFizz\n89\n90\nBuzz\n92\n93\n94\n95\n96\n97\n98\nFizz\n100\nCNT 9 7 5 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：含 2 和 4",
+      "visibility": "hidden",
+      "stdin": "40 2 4 10\n",
+      "expectedStdout": "1\nFizz\n3\nFizzBuzz\n5\nFizz\n7\nFizzBuzz\n9\nFizzBang\n11\nFizzBuzz\n13\nFizz\n15\nFizzBuzz\n17\nFizz\n19\nFizzBuzzBang\n21\nFizz\n23\nFizzBuzz\n25\nFizz\n27\nFizzBuzz\n29\nFizzBang\n31\nFizzBuzz\n33\nFizz\n35\nFizzBuzz\n37\nFizz\n39\nFizzBuzzBang\nCNT 20 10 4 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机小规模",
+      "visibility": "hidden",
+      "stdin": "24 2 4 9\n",
+      "expectedStdout": "1\nFizz\n3\nFizzBuzz\n5\nFizz\n7\nFizzBuzz\nBang\nFizz\n11\nFizzBuzz\n13\nFizz\n15\nFizzBuzz\n17\nFizzBang\n19\nFizzBuzz\n21\nFizz\n23\nFizzBuzz\nCNT 12 6 2 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机中规模 1",
+      "visibility": "hidden",
+      "stdin": "113 4 10 15\n",
+      "expectedStdout": "1\n2\n3\nFizz\n5\n6\n7\nFizz\n9\nBuzz\n11\nFizz\n13\n14\nBang\nFizz\n17\n18\n19\nFizzBuzz\n21\n22\n23\nFizz\n25\n26\n27\nFizz\n29\nBuzzBang\n31\nFizz\n33\n34\n35\nFizz\n37\n38\n39\nFizzBuzz\n41\n42\n43\nFizz\nBang\n46\n47\nFizz\n49\nBuzz\n51\nFizz\n53\n54\n55\nFizz\n57\n58\n59\nFizzBuzzBang\n61\n62\n63\nFizz\n65\n66\n67\nFizz\n69\nBuzz\n71\nFizz\n73\n74\nBang\nFizz\n77\n78\n79\nFizzBuzz\n81\n82\n83\nFizz\n85\n86\n87\nFizz\n89\nBuzzBang\n91\nFizz\n93\n94\n95\nFizz\n97\n98\n99\nFizzBuzz\n101\n102\n103\nFizz\nBang\n106\n107\nFizz\n109\nBuzz\n111\nFizz\n113\nCNT 28 11 7 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机中规模 2",
+      "visibility": "hidden",
+      "stdin": "240 9 15 16\n",
+      "expectedStdout": "1\n2\n3\n4\n5\n6\n7\n8\nFizz\n10\n11\n12\n13\n14\nBuzz\nBang\n17\nFizz\n19\n20\n21\n22\n23\n24\n25\n26\nFizz\n28\n29\nBuzz\n31\nBang\n33\n34\n35\nFizz\n37\n38\n39\n40\n41\n42\n43\n44\nFizzBuzz\n46\n47\nBang\n49\n50\n51\n52\n53\nFizz\n55\n56\n57\n58\n59\nBuzz\n61\n62\nFizz\nBang\n65\n66\n67\n68\n69\n70\n71\nFizz\n73\n74\nBuzz\n76\n77\n78\n79\nBang\nFizz\n82\n83\n84\n85\n86\n87\n88\n89\nFizzBuzz\n91\n92\n93\n94\n95\nBang\n97\n98\nFizz\n100\n101\n102\n103\n104\nBuzz\n106\n107\nFizz\n109\n110\n111\nBang\n113\n114\n115\n116\nFizz\n118\n119\nBuzz\n121\n122\n123\n124\n125\nFizz\n127\nBang\n129\n130\n131\n132\n133\n134\nFizzBuzz\n136\n137\n138\n139\n140\n141\n142\n143\nFizzBang\n145\n146\n147\n148\n149\nBuzz\n151\n152\nFizz\n154\n155\n156\n157\n158\n159\nBang\n161\nFizz\n163\n164\nBuzz\n166\n167\n168\n169\n170\nFizz\n172\n173\n174\n175\nBang\n177\n178\n179\nFizzBuzz\n181\n182\n183\n184\n185\n186\n187\n188\nFizz\n190\n191\nBang\n193\n194\nBuzz\n196\n197\nFizz\n199\n200\n201\n202\n203\n204\n205\n206\nFizz\nBang\n209\nBuzz\n211\n212\n213\n214\n215\nFizz\n217\n218\n219\n220\n221\n222\n223\nBang\nFizzBuzz\n226\n227\n228\n229\n230\n231\n232\n233\nFizz\n235\n236\n237\n238\n239\nBuzzBang\nCNT 26 16 15 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机大规模 1",
+      "visibility": "hidden",
+      "stdin": "257 5 14 13\n",
+      "expectedStdout": "1\n2\n3\n4\nFizz\n6\n7\n8\n9\nFizz\n11\n12\nBang\nBuzz\nFizz\n16\n17\n18\n19\nFizz\n21\n22\n23\n24\nFizz\nBang\n27\nBuzz\n29\nFizz\n31\n32\n33\n34\nFizz\n36\n37\n38\nBang\nFizz\n41\nBuzz\n43\n44\nFizz\n46\n47\n48\n49\nFizz\n51\nBang\n53\n54\nFizz\nBuzz\n57\n58\n59\nFizz\n61\n62\n63\n64\nFizzBang\n66\n67\n68\n69\nFizzBuzz\n71\n72\n73\n74\nFizz\n76\n77\nBang\n79\nFizz\n81\n82\n83\nBuzz\nFizz\n86\n87\n88\n89\nFizz\nBang\n92\n93\n94\nFizz\n96\n97\nBuzz\n99\nFizz\n101\n102\n103\nBang\nFizz\n106\n107\n108\n109\nFizz\n111\nBuzz\n113\n114\nFizz\n116\nBang\n118\n119\nFizz\n121\n122\n123\n124\nFizz\nBuzz\n127\n128\n129\nFizzBang\n131\n132\n133\n134\nFizz\n136\n137\n138\n139\nFizzBuzz\n141\n142\nBang\n144\nFizz\n146\n147\n148\n149\nFizz\n151\n152\n153\nBuzz\nFizz\nBang\n157\n158\n159\nFizz\n161\n162\n163\n164\nFizz\n166\n167\nBuzz\nBang\nFizz\n171\n172\n173\n174\nFizz\n176\n177\n178\n179\nFizz\n181\nBuzzBang\n183\n184\nFizz\n186\n187\n188\n189\nFizz\n191\n192\n193\n194\nFizzBang\nBuzz\n197\n198\n199\nFizz\n201\n202\n203\n204\nFizz\n206\n207\nBang\n209\nFizzBuzz\n211\n212\n213\n214\nFizz\n216\n217\n218\n219\nFizz\nBang\n222\n223\nBuzz\nFizz\n226\n227\n228\n229\nFizz\n231\n232\n233\nBang\nFizz\n236\n237\nBuzz\n239\nFizz\n241\n242\n243\n244\nFizz\n246\nBang\n248\n249\nFizz\n251\nBuzz\n253\n254\nFizz\n256\n257\nCNT 51 18 19 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机大规模 2",
+      "visibility": "hidden",
+      "stdin": "380 2 8 8\n",
+      "expectedStdout": "1\nFizz\n3\nFizz\n5\nFizz\n7\nFizzBuzzBang\n9\nFizz\n11\nFizz\n13\nFizz\n15\nFizzBuzzBang\n17\nFizz\n19\nFizz\n21\nFizz\n23\nFizzBuzzBang\n25\nFizz\n27\nFizz\n29\nFizz\n31\nFizzBuzzBang\n33\nFizz\n35\nFizz\n37\nFizz\n39\nFizzBuzzBang\n41\nFizz\n43\nFizz\n45\nFizz\n47\nFizzBuzzBang\n49\nFizz\n51\nFizz\n53\nFizz\n55\nFizzBuzzBang\n57\nFizz\n59\nFizz\n61\nFizz\n63\nFizzBuzzBang\n65\nFizz\n67\nFizz\n69\nFizz\n71\nFizzBuzzBang\n73\nFizz\n75\nFizz\n77\nFizz\n79\nFizzBuzzBang\n81\nFizz\n83\nFizz\n85\nFizz\n87\nFizzBuzzBang\n89\nFizz\n91\nFizz\n93\nFizz\n95\nFizzBuzzBang\n97\nFizz\n99\nFizz\n101\nFizz\n103\nFizzBuzzBang\n105\nFizz\n107\nFizz\n109\nFizz\n111\nFizzBuzzBang\n113\nFizz\n115\nFizz\n117\nFizz\n119\nFizzBuzzBang\n121\nFizz\n123\nFizz\n125\nFizz\n127\nFizzBuzzBang\n129\nFizz\n131\nFizz\n133\nFizz\n135\nFizzBuzzBang\n137\nFizz\n139\nFizz\n141\nFizz\n143\nFizzBuzzBang\n145\nFizz\n147\nFizz\n149\nFizz\n151\nFizzBuzzBang\n153\nFizz\n155\nFizz\n157\nFizz\n159\nFizzBuzzBang\n161\nFizz\n163\nFizz\n165\nFizz\n167\nFizzBuzzBang\n169\nFizz\n171\nFizz\n173\nFizz\n175\nFizzBuzzBang\n177\nFizz\n179\nFizz\n181\nFizz\n183\nFizzBuzzBang\n185\nFizz\n187\nFizz\n189\nFizz\n191\nFizzBuzzBang\n193\nFizz\n195\nFizz\n197\nFizz\n199\nFizzBuzzBang\n201\nFizz\n203\nFizz\n205\nFizz\n207\nFizzBuzzBang\n209\nFizz\n211\nFizz\n213\nFizz\n215\nFizzBuzzBang\n217\nFizz\n219\nFizz\n221\nFizz\n223\nFizzBuzzBang\n225\nFizz\n227\nFizz\n229\nFizz\n231\nFizzBuzzBang\n233\nFizz\n235\nFizz\n237\nFizz\n239\nFizzBuzzBang\n241\nFizz\n243\nFizz\n245\nFizz\n247\nFizzBuzzBang\n249\nFizz\n251\nFizz\n253\nFizz\n255\nFizzBuzzBang\n257\nFizz\n259\nFizz\n261\nFizz\n263\nFizzBuzzBang\n265\nFizz\n267\nFizz\n269\nFizz\n271\nFizzBuzzBang\n273\nFizz\n275\nFizz\n277\nFizz\n279\nFizzBuzzBang\n281\nFizz\n283\nFizz\n285\nFizz\n287\nFizzBuzzBang\n289\nFizz\n291\nFizz\n293\nFizz\n295\nFizzBuzzBang\n297\nFizz\n299\nFizz\n301\nFizz\n303\nFizzBuzzBang\n305\nFizz\n307\nFizz\n309\nFizz\n311\nFizzBuzzBang\n313\nFizz\n315\nFizz\n317\nFizz\n319\nFizzBuzzBang\n321\nFizz\n323\nFizz\n325\nFizz\n327\nFizzBuzzBang\n329\nFizz\n331\nFizz\n333\nFizz\n335\nFizzBuzzBang\n337\nFizz\n339\nFizz\n341\nFizz\n343\nFizzBuzzBang\n345\nFizz\n347\nFizz\n349\nFizz\n351\nFizzBuzzBang\n353\nFizz\n355\nFizz\n357\nFizz\n359\nFizzBuzzBang\n361\nFizz\n363\nFizz\n365\nFizz\n367\nFizzBuzzBang\n369\nFizz\n371\nFizz\n373\nFizz\n375\nFizzBuzzBang\n377\nFizz\n379\nFizz\nCNT 190 47 47 47\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：500 密集触发",
+      "visibility": "hidden",
+      "stdin": "500 2 3 5\n",
+      "expectedStdout": "1\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n7\nFizz\nBuzz\nFizzBang\n11\nFizzBuzz\n13\nFizz\nBuzzBang\nFizz\n17\nFizzBuzz\n19\nFizzBang\nBuzz\nFizz\n23\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n29\nFizzBuzzBang\n31\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n37\nFizz\nBuzz\nFizzBang\n41\nFizzBuzz\n43\nFizz\nBuzzBang\nFizz\n47\nFizzBuzz\n49\nFizzBang\nBuzz\nFizz\n53\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n59\nFizzBuzzBang\n61\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n67\nFizz\nBuzz\nFizzBang\n71\nFizzBuzz\n73\nFizz\nBuzzBang\nFizz\n77\nFizzBuzz\n79\nFizzBang\nBuzz\nFizz\n83\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n89\nFizzBuzzBang\n91\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n97\nFizz\nBuzz\nFizzBang\n101\nFizzBuzz\n103\nFizz\nBuzzBang\nFizz\n107\nFizzBuzz\n109\nFizzBang\nBuzz\nFizz\n113\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n119\nFizzBuzzBang\n121\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n127\nFizz\nBuzz\nFizzBang\n131\nFizzBuzz\n133\nFizz\nBuzzBang\nFizz\n137\nFizzBuzz\n139\nFizzBang\nBuzz\nFizz\n143\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n149\nFizzBuzzBang\n151\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n157\nFizz\nBuzz\nFizzBang\n161\nFizzBuzz\n163\nFizz\nBuzzBang\nFizz\n167\nFizzBuzz\n169\nFizzBang\nBuzz\nFizz\n173\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n179\nFizzBuzzBang\n181\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n187\nFizz\nBuzz\nFizzBang\n191\nFizzBuzz\n193\nFizz\nBuzzBang\nFizz\n197\nFizzBuzz\n199\nFizzBang\nBuzz\nFizz\n203\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n209\nFizzBuzzBang\n211\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n217\nFizz\nBuzz\nFizzBang\n221\nFizzBuzz\n223\nFizz\nBuzzBang\nFizz\n227\nFizzBuzz\n229\nFizzBang\nBuzz\nFizz\n233\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n239\nFizzBuzzBang\n241\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n247\nFizz\nBuzz\nFizzBang\n251\nFizzBuzz\n253\nFizz\nBuzzBang\nFizz\n257\nFizzBuzz\n259\nFizzBang\nBuzz\nFizz\n263\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n269\nFizzBuzzBang\n271\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n277\nFizz\nBuzz\nFizzBang\n281\nFizzBuzz\n283\nFizz\nBuzzBang\nFizz\n287\nFizzBuzz\n289\nFizzBang\nBuzz\nFizz\n293\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n299\nFizzBuzzBang\n301\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n307\nFizz\nBuzz\nFizzBang\n311\nFizzBuzz\n313\nFizz\nBuzzBang\nFizz\n317\nFizzBuzz\n319\nFizzBang\nBuzz\nFizz\n323\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n329\nFizzBuzzBang\n331\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n337\nFizz\nBuzz\nFizzBang\n341\nFizzBuzz\n343\nFizz\nBuzzBang\nFizz\n347\nFizzBuzz\n349\nFizzBang\nBuzz\nFizz\n353\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n359\nFizzBuzzBang\n361\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n367\nFizz\nBuzz\nFizzBang\n371\nFizzBuzz\n373\nFizz\nBuzzBang\nFizz\n377\nFizzBuzz\n379\nFizzBang\nBuzz\nFizz\n383\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n389\nFizzBuzzBang\n391\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n397\nFizz\nBuzz\nFizzBang\n401\nFizzBuzz\n403\nFizz\nBuzzBang\nFizz\n407\nFizzBuzz\n409\nFizzBang\nBuzz\nFizz\n413\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n419\nFizzBuzzBang\n421\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n427\nFizz\nBuzz\nFizzBang\n431\nFizzBuzz\n433\nFizz\nBuzzBang\nFizz\n437\nFizzBuzz\n439\nFizzBang\nBuzz\nFizz\n443\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n449\nFizzBuzzBang\n451\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n457\nFizz\nBuzz\nFizzBang\n461\nFizzBuzz\n463\nFizz\nBuzzBang\nFizz\n467\nFizzBuzz\n469\nFizzBang\nBuzz\nFizz\n473\nFizzBuzz\nBang\nFizz\nBuzz\nFizz\n479\nFizzBuzzBang\n481\nFizz\nBuzz\nFizz\nBang\nFizzBuzz\n487\nFizz\nBuzz\nFizzBang\n491\nFizzBuzz\n493\nFizz\nBuzzBang\nFizz\n497\nFizzBuzz\n499\nFizzBang\nCNT 250 166 100 16\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：500 全相同最小除数",
+      "visibility": "hidden",
+      "stdin": "500 2 2 2\n",
+      "expectedStdout": "1\nFizzBuzzBang\n3\nFizzBuzzBang\n5\nFizzBuzzBang\n7\nFizzBuzzBang\n9\nFizzBuzzBang\n11\nFizzBuzzBang\n13\nFizzBuzzBang\n15\nFizzBuzzBang\n17\nFizzBuzzBang\n19\nFizzBuzzBang\n21\nFizzBuzzBang\n23\nFizzBuzzBang\n25\nFizzBuzzBang\n27\nFizzBuzzBang\n29\nFizzBuzzBang\n31\nFizzBuzzBang\n33\nFizzBuzzBang\n35\nFizzBuzzBang\n37\nFizzBuzzBang\n39\nFizzBuzzBang\n41\nFizzBuzzBang\n43\nFizzBuzzBang\n45\nFizzBuzzBang\n47\nFizzBuzzBang\n49\nFizzBuzzBang\n51\nFizzBuzzBang\n53\nFizzBuzzBang\n55\nFizzBuzzBang\n57\nFizzBuzzBang\n59\nFizzBuzzBang\n61\nFizzBuzzBang\n63\nFizzBuzzBang\n65\nFizzBuzzBang\n67\nFizzBuzzBang\n69\nFizzBuzzBang\n71\nFizzBuzzBang\n73\nFizzBuzzBang\n75\nFizzBuzzBang\n77\nFizzBuzzBang\n79\nFizzBuzzBang\n81\nFizzBuzzBang\n83\nFizzBuzzBang\n85\nFizzBuzzBang\n87\nFizzBuzzBang\n89\nFizzBuzzBang\n91\nFizzBuzzBang\n93\nFizzBuzzBang\n95\nFizzBuzzBang\n97\nFizzBuzzBang\n99\nFizzBuzzBang\n101\nFizzBuzzBang\n103\nFizzBuzzBang\n105\nFizzBuzzBang\n107\nFizzBuzzBang\n109\nFizzBuzzBang\n111\nFizzBuzzBang\n113\nFizzBuzzBang\n115\nFizzBuzzBang\n117\nFizzBuzzBang\n119\nFizzBuzzBang\n121\nFizzBuzzBang\n123\nFizzBuzzBang\n125\nFizzBuzzBang\n127\nFizzBuzzBang\n129\nFizzBuzzBang\n131\nFizzBuzzBang\n133\nFizzBuzzBang\n135\nFizzBuzzBang\n137\nFizzBuzzBang\n139\nFizzBuzzBang\n141\nFizzBuzzBang\n143\nFizzBuzzBang\n145\nFizzBuzzBang\n147\nFizzBuzzBang\n149\nFizzBuzzBang\n151\nFizzBuzzBang\n153\nFizzBuzzBang\n155\nFizzBuzzBang\n157\nFizzBuzzBang\n159\nFizzBuzzBang\n161\nFizzBuzzBang\n163\nFizzBuzzBang\n165\nFizzBuzzBang\n167\nFizzBuzzBang\n169\nFizzBuzzBang\n171\nFizzBuzzBang\n173\nFizzBuzzBang\n175\nFizzBuzzBang\n177\nFizzBuzzBang\n179\nFizzBuzzBang\n181\nFizzBuzzBang\n183\nFizzBuzzBang\n185\nFizzBuzzBang\n187\nFizzBuzzBang\n189\nFizzBuzzBang\n191\nFizzBuzzBang\n193\nFizzBuzzBang\n195\nFizzBuzzBang\n197\nFizzBuzzBang\n199\nFizzBuzzBang\n201\nFizzBuzzBang\n203\nFizzBuzzBang\n205\nFizzBuzzBang\n207\nFizzBuzzBang\n209\nFizzBuzzBang\n211\nFizzBuzzBang\n213\nFizzBuzzBang\n215\nFizzBuzzBang\n217\nFizzBuzzBang\n219\nFizzBuzzBang\n221\nFizzBuzzBang\n223\nFizzBuzzBang\n225\nFizzBuzzBang\n227\nFizzBuzzBang\n229\nFizzBuzzBang\n231\nFizzBuzzBang\n233\nFizzBuzzBang\n235\nFizzBuzzBang\n237\nFizzBuzzBang\n239\nFizzBuzzBang\n241\nFizzBuzzBang\n243\nFizzBuzzBang\n245\nFizzBuzzBang\n247\nFizzBuzzBang\n249\nFizzBuzzBang\n251\nFizzBuzzBang\n253\nFizzBuzzBang\n255\nFizzBuzzBang\n257\nFizzBuzzBang\n259\nFizzBuzzBang\n261\nFizzBuzzBang\n263\nFizzBuzzBang\n265\nFizzBuzzBang\n267\nFizzBuzzBang\n269\nFizzBuzzBang\n271\nFizzBuzzBang\n273\nFizzBuzzBang\n275\nFizzBuzzBang\n277\nFizzBuzzBang\n279\nFizzBuzzBang\n281\nFizzBuzzBang\n283\nFizzBuzzBang\n285\nFizzBuzzBang\n287\nFizzBuzzBang\n289\nFizzBuzzBang\n291\nFizzBuzzBang\n293\nFizzBuzzBang\n295\nFizzBuzzBang\n297\nFizzBuzzBang\n299\nFizzBuzzBang\n301\nFizzBuzzBang\n303\nFizzBuzzBang\n305\nFizzBuzzBang\n307\nFizzBuzzBang\n309\nFizzBuzzBang\n311\nFizzBuzzBang\n313\nFizzBuzzBang\n315\nFizzBuzzBang\n317\nFizzBuzzBang\n319\nFizzBuzzBang\n321\nFizzBuzzBang\n323\nFizzBuzzBang\n325\nFizzBuzzBang\n327\nFizzBuzzBang\n329\nFizzBuzzBang\n331\nFizzBuzzBang\n333\nFizzBuzzBang\n335\nFizzBuzzBang\n337\nFizzBuzzBang\n339\nFizzBuzzBang\n341\nFizzBuzzBang\n343\nFizzBuzzBang\n345\nFizzBuzzBang\n347\nFizzBuzzBang\n349\nFizzBuzzBang\n351\nFizzBuzzBang\n353\nFizzBuzzBang\n355\nFizzBuzzBang\n357\nFizzBuzzBang\n359\nFizzBuzzBang\n361\nFizzBuzzBang\n363\nFizzBuzzBang\n365\nFizzBuzzBang\n367\nFizzBuzzBang\n369\nFizzBuzzBang\n371\nFizzBuzzBang\n373\nFizzBuzzBang\n375\nFizzBuzzBang\n377\nFizzBuzzBang\n379\nFizzBuzzBang\n381\nFizzBuzzBang\n383\nFizzBuzzBang\n385\nFizzBuzzBang\n387\nFizzBuzzBang\n389\nFizzBuzzBang\n391\nFizzBuzzBang\n393\nFizzBuzzBang\n395\nFizzBuzzBang\n397\nFizzBuzzBang\n399\nFizzBuzzBang\n401\nFizzBuzzBang\n403\nFizzBuzzBang\n405\nFizzBuzzBang\n407\nFizzBuzzBang\n409\nFizzBuzzBang\n411\nFizzBuzzBang\n413\nFizzBuzzBang\n415\nFizzBuzzBang\n417\nFizzBuzzBang\n419\nFizzBuzzBang\n421\nFizzBuzzBang\n423\nFizzBuzzBang\n425\nFizzBuzzBang\n427\nFizzBuzzBang\n429\nFizzBuzzBang\n431\nFizzBuzzBang\n433\nFizzBuzzBang\n435\nFizzBuzzBang\n437\nFizzBuzzBang\n439\nFizzBuzzBang\n441\nFizzBuzzBang\n443\nFizzBuzzBang\n445\nFizzBuzzBang\n447\nFizzBuzzBang\n449\nFizzBuzzBang\n451\nFizzBuzzBang\n453\nFizzBuzzBang\n455\nFizzBuzzBang\n457\nFizzBuzzBang\n459\nFizzBuzzBang\n461\nFizzBuzzBang\n463\nFizzBuzzBang\n465\nFizzBuzzBang\n467\nFizzBuzzBang\n469\nFizzBuzzBang\n471\nFizzBuzzBang\n473\nFizzBuzzBang\n475\nFizzBuzzBang\n477\nFizzBuzzBang\n479\nFizzBuzzBang\n481\nFizzBuzzBang\n483\nFizzBuzzBang\n485\nFizzBuzzBang\n487\nFizzBuzzBang\n489\nFizzBuzzBang\n491\nFizzBuzzBang\n493\nFizzBuzzBang\n495\nFizzBuzzBang\n497\nFizzBuzzBang\n499\nFizzBuzzBang\nCNT 250 250 250 250\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：500 大除数",
+      "visibility": "hidden",
+      "stdin": "500 17 19 20\n",
+      "expectedStdout": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\nFizz\n18\nBuzz\nBang\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30\n31\n32\n33\nFizz\n35\n36\n37\nBuzz\n39\nBang\n41\n42\n43\n44\n45\n46\n47\n48\n49\n50\nFizz\n52\n53\n54\n55\n56\nBuzz\n58\n59\nBang\n61\n62\n63\n64\n65\n66\n67\nFizz\n69\n70\n71\n72\n73\n74\n75\nBuzz\n77\n78\n79\nBang\n81\n82\n83\n84\nFizz\n86\n87\n88\n89\n90\n91\n92\n93\n94\nBuzz\n96\n97\n98\n99\nBang\n101\nFizz\n103\n104\n105\n106\n107\n108\n109\n110\n111\n112\n113\nBuzz\n115\n116\n117\n118\nFizz\nBang\n121\n122\n123\n124\n125\n126\n127\n128\n129\n130\n131\n132\nBuzz\n134\n135\nFizz\n137\n138\n139\nBang\n141\n142\n143\n144\n145\n146\n147\n148\n149\n150\n151\nBuzz\nFizz\n154\n155\n156\n157\n158\n159\nBang\n161\n162\n163\n164\n165\n166\n167\n168\n169\nFizz\nBuzz\n172\n173\n174\n175\n176\n177\n178\n179\nBang\n181\n182\n183\n184\n185\n186\nFizz\n188\n189\nBuzz\n191\n192\n193\n194\n195\n196\n197\n198\n199\nBang\n201\n202\n203\nFizz\n205\n206\n207\n208\nBuzz\n210\n211\n212\n213\n214\n215\n216\n217\n218\n219\nBang\nFizz\n222\n223\n224\n225\n226\n227\nBuzz\n229\n230\n231\n232\n233\n234\n235\n236\n237\nFizz\n239\nBang\n241\n242\n243\n244\n245\n246\nBuzz\n248\n249\n250\n251\n252\n253\n254\nFizz\n256\n257\n258\n259\nBang\n261\n262\n263\n264\n265\nBuzz\n267\n268\n269\n270\n271\nFizz\n273\n274\n275\n276\n277\n278\n279\nBang\n281\n282\n283\n284\nBuzz\n286\n287\n288\nFizz\n290\n291\n292\n293\n294\n295\n296\n297\n298\n299\nBang\n301\n302\n303\nBuzz\n305\nFizz\n307\n308\n309\n310\n311\n312\n313\n314\n315\n316\n317\n318\n319\nBang\n321\n322\nFizzBuzz\n324\n325\n326\n327\n328\n329\n330\n331\n332\n333\n334\n335\n336\n337\n338\n339\nFizzBang\n341\nBuzz\n343\n344\n345\n346\n347\n348\n349\n350\n351\n352\n353\n354\n355\n356\nFizz\n358\n359\nBang\nBuzz\n362\n363\n364\n365\n366\n367\n368\n369\n370\n371\n372\n373\nFizz\n375\n376\n377\n378\n379\nBuzzBang\n381\n382\n383\n384\n385\n386\n387\n388\n389\n390\nFizz\n392\n393\n394\n395\n396\n397\n398\nBuzz\nBang\n401\n402\n403\n404\n405\n406\n407\nFizz\n409\n410\n411\n412\n413\n414\n415\n416\n417\nBuzz\n419\nBang\n421\n422\n423\n424\nFizz\n426\n427\n428\n429\n430\n431\n432\n433\n434\n435\n436\nBuzz\n438\n439\nBang\n441\nFizz\n443\n444\n445\n446\n447\n448\n449\n450\n451\n452\n453\n454\n455\nBuzz\n457\n458\nFizz\nBang\n461\n462\n463\n464\n465\n466\n467\n468\n469\n470\n471\n472\n473\n474\nBuzz\nFizz\n477\n478\n479\nBang\n481\n482\n483\n484\n485\n486\n487\n488\n489\n490\n491\n492\nFizz\nBuzz\n495\n496\n497\n498\n499\nBang\nCNT 29 26 25 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：500 倍数链",
+      "visibility": "hidden",
+      "stdin": "500 3 6 12\n",
+      "expectedStdout": "1\n2\nFizz\n4\n5\nFizzBuzz\n7\n8\nFizz\n10\n11\nFizzBuzzBang\n13\n14\nFizz\n16\n17\nFizzBuzz\n19\n20\nFizz\n22\n23\nFizzBuzzBang\n25\n26\nFizz\n28\n29\nFizzBuzz\n31\n32\nFizz\n34\n35\nFizzBuzzBang\n37\n38\nFizz\n40\n41\nFizzBuzz\n43\n44\nFizz\n46\n47\nFizzBuzzBang\n49\n50\nFizz\n52\n53\nFizzBuzz\n55\n56\nFizz\n58\n59\nFizzBuzzBang\n61\n62\nFizz\n64\n65\nFizzBuzz\n67\n68\nFizz\n70\n71\nFizzBuzzBang\n73\n74\nFizz\n76\n77\nFizzBuzz\n79\n80\nFizz\n82\n83\nFizzBuzzBang\n85\n86\nFizz\n88\n89\nFizzBuzz\n91\n92\nFizz\n94\n95\nFizzBuzzBang\n97\n98\nFizz\n100\n101\nFizzBuzz\n103\n104\nFizz\n106\n107\nFizzBuzzBang\n109\n110\nFizz\n112\n113\nFizzBuzz\n115\n116\nFizz\n118\n119\nFizzBuzzBang\n121\n122\nFizz\n124\n125\nFizzBuzz\n127\n128\nFizz\n130\n131\nFizzBuzzBang\n133\n134\nFizz\n136\n137\nFizzBuzz\n139\n140\nFizz\n142\n143\nFizzBuzzBang\n145\n146\nFizz\n148\n149\nFizzBuzz\n151\n152\nFizz\n154\n155\nFizzBuzzBang\n157\n158\nFizz\n160\n161\nFizzBuzz\n163\n164\nFizz\n166\n167\nFizzBuzzBang\n169\n170\nFizz\n172\n173\nFizzBuzz\n175\n176\nFizz\n178\n179\nFizzBuzzBang\n181\n182\nFizz\n184\n185\nFizzBuzz\n187\n188\nFizz\n190\n191\nFizzBuzzBang\n193\n194\nFizz\n196\n197\nFizzBuzz\n199\n200\nFizz\n202\n203\nFizzBuzzBang\n205\n206\nFizz\n208\n209\nFizzBuzz\n211\n212\nFizz\n214\n215\nFizzBuzzBang\n217\n218\nFizz\n220\n221\nFizzBuzz\n223\n224\nFizz\n226\n227\nFizzBuzzBang\n229\n230\nFizz\n232\n233\nFizzBuzz\n235\n236\nFizz\n238\n239\nFizzBuzzBang\n241\n242\nFizz\n244\n245\nFizzBuzz\n247\n248\nFizz\n250\n251\nFizzBuzzBang\n253\n254\nFizz\n256\n257\nFizzBuzz\n259\n260\nFizz\n262\n263\nFizzBuzzBang\n265\n266\nFizz\n268\n269\nFizzBuzz\n271\n272\nFizz\n274\n275\nFizzBuzzBang\n277\n278\nFizz\n280\n281\nFizzBuzz\n283\n284\nFizz\n286\n287\nFizzBuzzBang\n289\n290\nFizz\n292\n293\nFizzBuzz\n295\n296\nFizz\n298\n299\nFizzBuzzBang\n301\n302\nFizz\n304\n305\nFizzBuzz\n307\n308\nFizz\n310\n311\nFizzBuzzBang\n313\n314\nFizz\n316\n317\nFizzBuzz\n319\n320\nFizz\n322\n323\nFizzBuzzBang\n325\n326\nFizz\n328\n329\nFizzBuzz\n331\n332\nFizz\n334\n335\nFizzBuzzBang\n337\n338\nFizz\n340\n341\nFizzBuzz\n343\n344\nFizz\n346\n347\nFizzBuzzBang\n349\n350\nFizz\n352\n353\nFizzBuzz\n355\n356\nFizz\n358\n359\nFizzBuzzBang\n361\n362\nFizz\n364\n365\nFizzBuzz\n367\n368\nFizz\n370\n371\nFizzBuzzBang\n373\n374\nFizz\n376\n377\nFizzBuzz\n379\n380\nFizz\n382\n383\nFizzBuzzBang\n385\n386\nFizz\n388\n389\nFizzBuzz\n391\n392\nFizz\n394\n395\nFizzBuzzBang\n397\n398\nFizz\n400\n401\nFizzBuzz\n403\n404\nFizz\n406\n407\nFizzBuzzBang\n409\n410\nFizz\n412\n413\nFizzBuzz\n415\n416\nFizz\n418\n419\nFizzBuzzBang\n421\n422\nFizz\n424\n425\nFizzBuzz\n427\n428\nFizz\n430\n431\nFizzBuzzBang\n433\n434\nFizz\n436\n437\nFizzBuzz\n439\n440\nFizz\n442\n443\nFizzBuzzBang\n445\n446\nFizz\n448\n449\nFizzBuzz\n451\n452\nFizz\n454\n455\nFizzBuzzBang\n457\n458\nFizz\n460\n461\nFizzBuzz\n463\n464\nFizz\n466\n467\nFizzBuzzBang\n469\n470\nFizz\n472\n473\nFizzBuzz\n475\n476\nFizz\n478\n479\nFizzBuzzBang\n481\n482\nFizz\n484\n485\nFizzBuzz\n487\n488\nFizz\n490\n491\nFizzBuzzBang\n493\n494\nFizz\n496\n497\nFizzBuzz\n499\n500\nCNT 166 83 41 41\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：500 互质 7,11,13",
+      "visibility": "hidden",
+      "stdin": "500 7 11 13\n",
+      "expectedStdout": "1\n2\n3\n4\n5\n6\nFizz\n8\n9\n10\nBuzz\n12\nBang\nFizz\n15\n16\n17\n18\n19\n20\nFizz\nBuzz\n23\n24\n25\nBang\n27\nFizz\n29\n30\n31\n32\nBuzz\n34\nFizz\n36\n37\n38\nBang\n40\n41\nFizz\n43\nBuzz\n45\n46\n47\n48\nFizz\n50\n51\nBang\n53\n54\nBuzz\nFizz\n57\n58\n59\n60\n61\n62\nFizz\n64\nBang\nBuzz\n67\n68\n69\nFizz\n71\n72\n73\n74\n75\n76\nFizzBuzz\nBang\n79\n80\n81\n82\n83\nFizz\n85\n86\n87\nBuzz\n89\n90\nFizzBang\n92\n93\n94\n95\n96\n97\nFizz\nBuzz\n100\n101\n102\n103\nBang\nFizz\n106\n107\n108\n109\nBuzz\n111\nFizz\n113\n114\n115\n116\nBang\n118\nFizz\n120\nBuzz\n122\n123\n124\n125\nFizz\n127\n128\n129\nBang\n131\nBuzz\nFizz\n134\n135\n136\n137\n138\n139\nFizz\n141\n142\nBuzzBang\n144\n145\n146\nFizz\n148\n149\n150\n151\n152\n153\nFizzBuzz\n155\nBang\n157\n158\n159\n160\nFizz\n162\n163\n164\nBuzz\n166\n167\nFizz\nBang\n170\n171\n172\n173\n174\nFizz\nBuzz\n177\n178\n179\n180\n181\nFizzBang\n183\n184\n185\n186\nBuzz\n188\nFizz\n190\n191\n192\n193\n194\nBang\nFizz\n197\nBuzz\n199\n200\n201\n202\nFizz\n204\n205\n206\n207\nBang\nBuzz\nFizz\n211\n212\n213\n214\n215\n216\nFizz\n218\n219\nBuzz\nBang\n222\n223\nFizz\n225\n226\n227\n228\n229\n230\nFizzBuzz\n232\n233\nBang\n235\n236\n237\nFizz\n239\n240\n241\nBuzz\n243\n244\nFizz\n246\nBang\n248\n249\n250\n251\nFizz\nBuzz\n254\n255\n256\n257\n258\nFizz\nBang\n261\n262\n263\nBuzz\n265\nFizz\n267\n268\n269\n270\n271\n272\nFizzBang\n274\nBuzz\n276\n277\n278\n279\nFizz\n281\n282\n283\n284\n285\nBuzzBang\nFizz\n288\n289\n290\n291\n292\n293\nFizz\n295\n296\nBuzz\n298\nBang\n300\nFizz\n302\n303\n304\n305\n306\n307\nFizzBuzz\n309\n310\n311\nBang\n313\n314\nFizz\n316\n317\n318\nBuzz\n320\n321\nFizz\n323\n324\nBang\n326\n327\n328\nFizz\nBuzz\n331\n332\n333\n334\n335\nFizz\n337\nBang\n339\n340\nBuzz\n342\nFizz\n344\n345\n346\n347\n348\n349\nFizz\nBang\nBuzz\n353\n354\n355\n356\nFizz\n358\n359\n360\n361\n362\nBuzz\nFizzBang\n365\n366\n367\n368\n369\n370\nFizz\n372\n373\nBuzz\n375\n376\nBang\nFizz\n379\n380\n381\n382\n383\n384\nFizzBuzz\n386\n387\n388\n389\nBang\n391\nFizz\n393\n394\n395\nBuzz\n397\n398\nFizz\n400\n401\n402\nBang\n404\n405\nFizz\nBuzz\n408\n409\n410\n411\n412\nFizz\n414\n415\nBang\n417\nBuzz\n419\nFizz\n421\n422\n423\n424\n425\n426\nFizz\n428\nBuzzBang\n430\n431\n432\n433\nFizz\n435\n436\n437\n438\n439\nBuzz\nFizz\nBang\n443\n444\n445\n446\n447\nFizz\n449\n450\nBuzz\n452\n453\n454\nFizzBang\n456\n457\n458\n459\n460\n461\nFizzBuzz\n463\n464\n465\n466\n467\nBang\nFizz\n470\n471\n472\nBuzz\n474\n475\nFizz\n477\n478\n479\n480\nBang\n482\nFizz\nBuzz\n485\n486\n487\n488\n489\nFizz\n491\n492\n493\nBang\nBuzz\n496\nFizz\n498\n499\n500\nCNT 71 45 38 0\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "slug": "gcd-lcm-c",
+  "parentSlug": "gcd-lcm",
+  "partNo": 3,
+  "title": "数论：把一个分数约分",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定正整数分子 `p` 和正整数分母 `q`，请把分数 `p / q` 约分成**最简分数**（分子分母互质），输出约分后的分子和分母。\n\n## 输入格式\n\n一行两个正整数 `p` 和 `q`。\n\n## 输出格式\n\n一行两个整数 `p' q'`，表示约分后的分子与分母，空格隔开。\n\n## 数据范围\n\n1 ≤ p, q ≤ 10^{12}。\n\n## 样例说明\n\n样例 1（真分数约分）：输入 `6 8`，按题意计算得到输出 `3 4`。\n\n样例 2（假分数约分）：输入 `18 12`，按题意计算得到输出 `3 2`。\n\n样例 3（已经最简）：输入 `7 13`，按题意计算得到输出 `7 13`。\n\n样例 4（相等得1/1）：输入 `42 42`，按题意计算得到输出 `1 1`。\n",
+  "inputFormatMd": "一行两个正整数 `p` 和 `q`。",
+  "outputFormatMd": "一行两个整数 `p' q'`，表示约分后的分子与分母，空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long gcdll(long long a, long long b) {\n    while (b) {\n        long long t = a % b;\n        a = b;\n        b = t;\n    }\n    return a;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    long long p, q;\n    cin >> p >> q;\n    long long g = gcdll(p, q);\n    cout << (p / g) << ' ' << (q / g) << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "算出 `g = gcdll(p, q)` 后，同时把分子和分母除以 `g`，得到的就是最简分数。"
+    },
+    {
+      "level": 2,
+      "contentMd": "分子分母范围高达 `10^{12}`，必须用 `long long` 读入和计算。"
+    },
+    {
+      "level": 3,
+      "contentMd": "即使 `p >= q`（假分数）或 `p == q`，规则也完全一样（例如 `6/6` 约分后是 `1 1`）。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：真分数约分",
+      "visibility": "sample",
+      "stdin": "6 8\n",
+      "expectedStdout": "3 4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：假分数约分",
+      "visibility": "sample",
+      "stdin": "18 12\n",
+      "expectedStdout": "3 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：已经最简",
+      "visibility": "sample",
+      "stdin": "7 13\n",
+      "expectedStdout": "7 13\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：相等得1/1",
+      "visibility": "sample",
+      "stdin": "42 42\n",
+      "expectedStdout": "1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：分子为1",
+      "visibility": "hidden",
+      "stdin": "1 100\n",
+      "expectedStdout": "1 100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：分母为1",
+      "visibility": "hidden",
+      "stdin": "99 1\n",
+      "expectedStdout": "99 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：整除关系",
+      "visibility": "hidden",
+      "stdin": "100 25\n",
+      "expectedStdout": "4 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：大质数倍",
+      "visibility": "hidden",
+      "stdin": "2999999811 1999999874\n",
+      "expectedStdout": "3 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：十的十二次方",
+      "visibility": "hidden",
+      "stdin": "250000000000 1000000000000\n",
+      "expectedStdout": "1 4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：互质超大数",
+      "visibility": "hidden",
+      "stdin": "999999999989 999999999961\n",
+      "expectedStdout": "999999999989 999999999961\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：超大斐波那契",
+      "visibility": "hidden",
+      "stdin": "676500000000 418100000000\n",
+      "expectedStdout": "6765 4181\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：同除大因子",
+      "visibility": "hidden",
+      "stdin": "987654321000 123456789000\n",
+      "expectedStdout": "109739369 13717421\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：质因子幂",
+      "visibility": "hidden",
+      "stdin": "536870912 805306368\n",
+      "expectedStdout": "2 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：偶数超大",
+      "visibility": "hidden",
+      "stdin": "999999999998 999999999996\n",
+      "expectedStdout": "499999999999 499999999998\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：一万亿最简",
+      "visibility": "hidden",
+      "stdin": "999999999999 1000000000000\n",
+      "expectedStdout": "999999999999 1000000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：极值相等",
+      "visibility": "hidden",
+      "stdin": "1000000000000 1000000000000\n",
+      "expectedStdout": "1 1\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

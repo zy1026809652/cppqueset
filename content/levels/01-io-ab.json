@@ -1,0 +1,146 @@
+{
+  "slug": "io-ab",
+  "orderIndex": 1,
+  "unlockAfterSlug": null,
+  "title": "输入输出：两个整数求和",
+  "section": "基础",
+  "topic": "输入输出",
+  "difficulty": 1,
+  "grade": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n开学第一天，同桌把作业本推过来，上面写着两个整数：「你先算算它们的和。」\n\n请你编写一个程序：读入两个用空格隔开的整数 `a` 和 `b`，输出 `a + b` 的值。\n\n注意使用标准输入输出流，不要忘记头文件和命名空间。\n\n## 输入格式\n\n一行两个整数 `a` 和 `b`，用空格隔开。\n\n## 输出格式\n\n一行一个整数，表示 `a + b` 的值。\n\n## 数据范围\n\n`-1000 ≤ a, b ≤ 1000`。\n\n## 样例说明\n\n样例 1：3 + 5 = 8。\n\n样例 2：-7 + 12 = 5，包含负数也能直接相加。\n\n样例 3：0 + 0 = 0，两个零相加仍为零。\n",
+  "inputFormatMd": "一行两个整数 `a` 和 `b`，用空格隔开。",
+  "outputFormatMd": "一行一个整数，表示 `a + b` 的值。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long a, b;\n    cin >> a >> b;\n    cout << a + b << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "使用 `cin >> a >> b;` 读入两个由空格隔开的整数。"
+    },
+    {
+      "level": 2,
+      "contentMd": "直接计算 `a + b` 并通过 `cout << a + b << '\\n';` 输出结果。"
+    },
+    {
+      "level": 3,
+      "contentMd": "输入可能是负数或零，不要假设两数都是正数。"
+    }
+  ],
+  "resources": [
+    {
+      "seq": 1,
+      "kind": "luogu",
+      "title": "P1001 A+B Problem",
+      "url": "https://www.luogu.com.cn/problem/P1001",
+      "note": "编程入门第一题，就是读两个数输出和"
+    },
+    {
+      "seq": 2,
+      "kind": "oiwiki",
+      "title": "OI Wiki：Hello, World!",
+      "url": "https://oi-wiki.org/lang/helloworld/",
+      "note": "从头文件、main 函数到输入输出的一整套最小程序"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：两个正整数相加",
+      "visibility": "sample",
+      "stdin": "3 5\n",
+      "expectedStdout": "8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：一负一正相加",
+      "visibility": "sample",
+      "stdin": "-7 12\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：两个零相加",
+      "visibility": "sample",
+      "stdin": "0 0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：两个小负数相加",
+      "visibility": "hidden",
+      "stdin": "-4 -9\n",
+      "expectedStdout": "-13\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：互为相反数",
+      "visibility": "hidden",
+      "stdin": "25 -25\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：其中一个为零",
+      "visibility": "hidden",
+      "stdin": "0 -18\n",
+      "expectedStdout": "-18\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：中等随机正数",
+      "visibility": "hidden",
+      "stdin": "36 129\n",
+      "expectedStdout": "165\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：中等随机异号",
+      "visibility": "hidden",
+      "stdin": "-137 154\n",
+      "expectedStdout": "17\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：较大随机两数",
+      "visibility": "hidden",
+      "stdin": "-769 473\n",
+      "expectedStdout": "-296\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：上界边界值",
+      "visibility": "hidden",
+      "stdin": "1000 1000\n",
+      "expectedStdout": "2000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：下界边界值",
+      "visibility": "hidden",
+      "stdin": "-1000 -1000\n",
+      "expectedStdout": "-2000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：极值异号相消",
+      "visibility": "hidden",
+      "stdin": "1000 -1000\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

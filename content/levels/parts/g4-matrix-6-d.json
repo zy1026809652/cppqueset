@@ -1,0 +1,175 @@
+{
+  "slug": "g4-matrix-6-d",
+  "parentSlug": "g4-matrix-6",
+  "partNo": 4,
+  "title": "递归回溯与排列组合：数独检验与回溯填补",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个 `9 × 9` 的数独棋盘，数字 `1~9` 表示已填数字，`0` 表示待填的空缺格子。\n\n请你完成以下两步：\n1. 首先检验**初始已填数字**是否符合数独规则（每行、每列、每个 `3×3` 九宫格内均不能出现重复的非零数字）。若违反规则，直接输出一行 `INVALID`；\n2. 若初始合法，则使用回溯搜索尝试填补全部空缺。若无解输出一行 `UNSOLVABLE`；若有解，输出补全后的 `9 × 9` 数独矩阵（保证有解测试点均存在**唯一解**）。\n\n## 输入格式\n\n共 `9` 行，每行 `9` 个整数（范围 `0~9`），用单个空格隔开。\n\n## 输出格式\n\n若初始不合法输出 `INVALID`；若无解输出 `UNSOLVABLE`；否则输出 `9` 行，每行 `9` 个用空格隔开的整数。\n\n## 数据范围\n\n输入固定为 `9 × 9` 网格，空缺格子数不超过 `25`。\n\n## 样例说明\n\n样例 1：仅挖空 1 格的合法残局，直接填入缺失的数字即可。\n\n样例 2：第 1 行出现两个相同的 `5`，初始即违反行规则，输出 `INVALID`。\n\n样例 3：第 1 个 `3×3` 宫内出现重复数字，输出 `INVALID`。\n\n样例 4：合法残局挖空多格后通过回溯补全唯一解。\n",
+  "inputFormatMd": "共 `9` 行，每行 `9` 个整数（范围 `0~9`），用单个空格隔开。",
+  "outputFormatMd": "若初始不合法输出 `INVALID`；若无解输出 `UNSOLVABLE`；否则输出 `9` 行，每行 `9` 个用空格隔开的整数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint g[9][9];\nbool rowU[9][10], colU[9][10], boxU[9][10];\nvector<pair<int, int> > blanks;\n\nbool solve(int idx) {\n    if (idx == (int)blanks.size()) return true;\n    int r = blanks[idx].first;\n    int c = blanks[idx].second;\n    int b = (r / 3) * 3 + (c / 3);\n    for (int d = 1; d <= 9; d++) {\n        if (rowU[r][d] || colU[c][d] || boxU[b][d]) continue;\n        g[r][c] = d;\n        rowU[r][d] = colU[c][d] = boxU[b][d] = true;\n        if (solve(idx + 1)) return true;\n        g[r][c] = 0;\n        rowU[r][d] = colU[c][d] = boxU[b][d] = false;\n    }\n    return false;\n}\n\nint main() {\n    for (int i = 0; i < 9; i++) {\n        for (int j = 0; j < 9; j++) {\n            cin >> g[i][j];\n            if (g[i][j] != 0) {\n                int d = g[i][j];\n                int b = (i / 3) * 3 + (j / 3);\n                if (rowU[i][d] || colU[j][d] || boxU[b][d]) {\n                    cout << \"INVALID\\n\";\n                    return 0;\n                }\n                rowU[i][d] = colU[j][d] = boxU[b][d] = true;\n            } else {\n                blanks.push_back(make_pair(i, j));\n            }\n        }\n    }\n    if (!solve(0)) {\n        cout << \"UNSOLVABLE\\n\";\n        return 0;\n    }\n    for (int i = 0; i < 9; i++) {\n        for (int j = 0; j < 9; j++) {\n            if (j) cout << ' ';\n            cout << g[i][j];\n        }\n        cout << '\\n';\n    }\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "使用 `rowU[r][d]`、`colU[c][d]`、`boxU[b][d]`（其中 `b = (r/3)*3 + c/3`）在读入阶段同时完成合法性校验和状态初始化。"
+    },
+    {
+      "level": 2,
+      "contentMd": "将所有空缺坐标存入 `blanks` 列表，回溯时只需按顺序填充 `blanks[idx]`，尝试 `1..9` 并及时回滚标记。"
+    },
+    {
+      "level": 3,
+      "contentMd": "先判 `INVALID`，合法但 `solve(0)` 返回 `false` 时输出 `UNSOLVABLE`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：挖空 1 格填补",
+      "visibility": "sample",
+      "stdin": "5 3 4 6 7 8 9 1 2\n6 7 2 1 9 5 3 4 8\n0 9 8 3 4 2 5 6 7\n8 5 9 7 6 1 4 2 3\n4 2 6 8 5 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 9\n",
+      "expectedStdout": "5 3 4 6 7 8 9 1 2\n6 7 2 1 9 5 3 4 8\n1 9 8 3 4 2 5 6 7\n8 5 9 7 6 1 4 2 3\n4 2 6 8 5 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：行冲突非法",
+      "visibility": "sample",
+      "stdin": "5 5 4 6 7 8 9 1 2\n6 7 2 1 9 5 3 4 8\n1 9 8 3 4 2 5 6 7\n8 5 9 7 6 1 4 2 3\n4 2 6 8 0 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 0\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：宫冲突非法",
+      "visibility": "sample",
+      "stdin": "5 3 4 6 7 8 9 1 2\n6 5 2 1 9 5 3 4 8\n1 9 8 3 4 2 5 6 7\n8 5 9 7 6 1 4 2 3\n4 2 6 8 0 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 0\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：挖空 6 格回溯",
+      "visibility": "sample",
+      "stdin": "5 3 4 6 7 8 9 1 2\n6 0 2 1 9 5 3 0 8\n0 9 0 0 4 2 5 6 7\n8 5 9 7 6 1 4 2 3\n4 2 6 8 5 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 0 9 6 3 5\n3 4 5 2 8 6 1 7 9\n",
+      "expectedStdout": "5 3 4 6 7 8 9 1 2\n6 7 2 1 9 5 3 4 8\n1 9 8 3 4 2 5 6 7\n8 5 9 7 6 1 4 2 3\n4 2 6 8 5 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：列冲突非法",
+      "visibility": "hidden",
+      "stdin": "5 3 4 6 7 8 9 1 2\n6 7 2 1 9 5 3 4 8\n1 9 8 3 4 2 5 6 7\n8 5 4 7 6 1 4 2 3\n4 2 6 8 0 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 0\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：已填满合法终盘",
+      "visibility": "hidden",
+      "stdin": "5 3 4 6 7 8 9 1 2\n6 7 2 1 9 5 3 4 8\n1 9 8 3 4 2 5 6 7\n8 5 9 7 6 1 4 2 3\n4 2 6 8 5 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 9\n",
+      "expectedStdout": "5 3 4 6 7 8 9 1 2\n6 7 2 1 9 5 3 4 8\n1 9 8 3 4 2 5 6 7\n8 5 9 7 6 1 4 2 3\n4 2 6 8 5 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：对角双空唯一解",
+      "visibility": "hidden",
+      "stdin": "0 3 4 6 7 8 9 1 2\n6 7 2 1 9 5 3 4 8\n1 9 8 3 4 2 5 6 7\n8 5 9 7 6 1 4 2 3\n4 2 6 8 5 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 0\n",
+      "expectedStdout": "5 3 4 6 7 8 9 1 2\n6 7 2 1 9 5 3 4 8\n1 9 8 3 4 2 5 6 7\n8 5 9 7 6 1 4 2 3\n4 2 6 8 5 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 8 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：初始合法但严格无解",
+      "visibility": "hidden",
+      "stdin": "0 3 4 6 7 8 9 1 2\n6 7 2 1 9 5 3 4 8\n1 9 8 3 4 2 5 6 7\n5 8 9 7 6 1 4 2 3\n4 2 6 8 5 3 7 9 1\n7 1 3 9 2 4 8 5 6\n9 6 1 5 3 7 2 8 4\n2 0 7 4 1 9 6 3 5\n3 4 5 2 8 6 1 7 9\n",
+      "expectedStdout": "UNSOLVABLE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：挖空 3 格置换",
+      "visibility": "hidden",
+      "stdin": "7 8 1 3 9 4 6 5 2\n3 9 2 5 6 7 8 1 4\n0 6 4 8 1 2 7 3 9\n4 7 6 9 3 5 1 2 8\n1 2 0 4 7 8 9 6 5\n9 5 8 6 2 1 4 7 3\n6 3 5 7 8 9 2 4 1\n2 4 9 1 5 6 3 8 7\n8 1 7 2 4 3 0 9 6\n",
+      "expectedStdout": "7 8 1 3 9 4 6 5 2\n3 9 2 5 6 7 8 1 4\n5 6 4 8 1 2 7 3 9\n4 7 6 9 3 5 1 2 8\n1 2 3 4 7 8 9 6 5\n9 5 8 6 2 1 4 7 3\n6 3 5 7 8 9 2 4 1\n2 4 9 1 5 6 3 8 7\n8 1 7 2 4 3 5 9 6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：挖空 5 格置换",
+      "visibility": "hidden",
+      "stdin": "2 1 7 5 4 3 9 8 0\n5 4 6 8 9 2 1 7 3\n8 9 3 1 7 6 2 5 4\n3 2 9 4 0 8 7 6 1\n7 6 0 3 2 1 4 9 8\n4 8 1 9 6 7 3 2 5\n9 5 8 2 1 4 6 3 7\n0 3 0 7 8 9 5 1 2\n1 7 2 6 3 5 8 4 9\n",
+      "expectedStdout": "2 1 7 5 4 3 9 8 6\n5 4 6 8 9 2 1 7 3\n8 9 3 1 7 6 2 5 4\n3 2 9 4 5 8 7 6 1\n7 6 5 3 2 1 4 9 8\n4 8 1 9 6 7 3 2 5\n9 5 8 2 1 4 6 3 7\n6 3 4 7 8 9 5 1 2\n1 7 2 6 3 5 8 4 9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：挖空 8 格置换",
+      "visibility": "hidden",
+      "stdin": "8 2 5 6 7 0 3 4 9\n6 7 9 4 0 8 2 5 1\n4 3 1 2 0 9 8 6 7\n1 8 3 7 0 4 5 9 2\n0 9 6 1 8 2 7 3 4\n7 4 2 3 9 5 0 8 6\n3 6 0 8 2 7 9 1 5\n9 1 7 5 4 3 6 2 8\n2 5 0 9 1 6 4 7 3\n",
+      "expectedStdout": "8 2 5 6 7 1 3 4 9\n6 7 9 4 3 8 2 5 1\n4 3 1 2 5 9 8 6 7\n1 8 3 7 6 4 5 9 2\n5 9 6 1 8 2 7 3 4\n7 4 2 3 9 5 1 8 6\n3 6 4 8 2 7 9 1 5\n9 1 7 5 4 3 6 2 8\n2 5 8 9 1 6 4 7 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：挖空 10 格置换",
+      "visibility": "hidden",
+      "stdin": "1 2 5 6 9 4 7 3 8\n6 9 8 3 7 1 2 5 4\n3 7 0 2 5 8 1 6 0\n4 1 7 0 6 3 5 8 2\n5 8 6 4 1 2 0 0 3\n9 3 0 7 8 5 4 1 6\n7 6 3 1 0 0 8 4 5\n0 4 9 5 3 0 6 2 1\n2 5 1 8 4 6 3 9 7\n",
+      "expectedStdout": "1 2 5 6 9 4 7 3 8\n6 9 8 3 7 1 2 5 4\n3 7 4 2 5 8 1 6 9\n4 1 7 9 6 3 5 8 2\n5 8 6 4 1 2 9 7 3\n9 3 2 7 8 5 4 1 6\n7 6 3 1 2 9 8 4 5\n8 4 9 5 3 7 6 2 1\n2 5 1 8 4 6 3 9 7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：挖空 12 格置换",
+      "visibility": "hidden",
+      "stdin": "0 5 6 4 2 9 1 0 8\n4 2 8 7 1 0 5 6 9\n7 0 9 5 6 8 3 4 2\n9 3 1 2 4 7 6 8 5\n6 0 4 0 3 5 2 1 7\n2 7 5 1 8 6 9 3 4\n1 4 7 0 5 2 8 0 6\n8 9 0 6 7 1 0 5 3\n5 6 3 8 0 4 0 2 1\n",
+      "expectedStdout": "3 5 6 4 2 9 1 7 8\n4 2 8 7 1 3 5 6 9\n7 1 9 5 6 8 3 4 2\n9 3 1 2 4 7 6 8 5\n6 8 4 9 3 5 2 1 7\n2 7 5 1 8 6 9 3 4\n1 4 7 3 5 2 8 9 6\n8 9 2 6 7 1 4 5 3\n5 6 3 8 9 4 7 2 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：挖空 14 格置换",
+      "visibility": "hidden",
+      "stdin": "0 9 4 1 0 5 7 2 6\n1 3 0 2 7 0 9 4 5\n2 7 0 0 4 6 0 1 3\n5 8 7 3 1 2 4 0 9\n4 6 1 5 8 0 3 7 2\n3 2 0 7 6 4 5 8 1\n7 1 2 8 9 0 6 5 4\n6 5 0 4 2 7 1 9 8\n9 4 8 6 5 0 2 0 7\n",
+      "expectedStdout": "8 9 4 1 3 5 7 2 6\n1 3 6 2 7 8 9 4 5\n2 7 5 9 4 6 8 1 3\n5 8 7 3 1 2 4 6 9\n4 6 1 5 8 9 3 7 2\n3 2 9 7 6 4 5 8 1\n7 1 2 8 9 3 6 5 4\n6 5 3 4 2 7 1 9 8\n9 4 8 6 5 1 2 3 7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：挖空 16 格置换",
+      "visibility": "hidden",
+      "stdin": "1 7 0 0 3 9 0 0 2\n0 3 2 6 5 1 0 8 9\n6 5 9 7 8 2 1 0 0\n9 0 5 3 4 6 8 2 7\n8 2 4 9 0 7 3 5 6\n3 6 7 5 2 8 0 1 4\n5 0 6 1 7 3 0 9 8\n2 9 0 8 6 5 0 7 1\n7 8 0 2 9 4 6 3 5\n",
+      "expectedStdout": "1 7 8 4 3 9 5 6 2\n4 3 2 6 5 1 7 8 9\n6 5 9 7 8 2 1 4 3\n9 1 5 3 4 6 8 2 7\n8 2 4 9 1 7 3 5 6\n3 6 7 5 2 8 9 1 4\n5 4 6 1 7 3 2 9 8\n2 9 3 8 6 5 4 7 1\n7 8 1 2 9 4 6 3 5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：挖空 18 格置换",
+      "visibility": "hidden",
+      "stdin": "0 0 8 6 5 1 4 0 7\n6 0 7 0 4 2 0 8 1\n9 4 0 3 0 7 2 6 0\n1 2 0 5 6 0 8 7 0\n8 7 6 1 2 0 5 4 9\n5 0 3 4 7 8 1 2 6\n4 6 9 0 0 5 7 1 8\n7 1 0 8 9 4 6 3 2\n3 8 2 7 1 6 0 5 4\n",
+      "expectedStdout": "2 3 8 6 5 1 4 9 7\n6 5 7 9 4 2 3 8 1\n9 4 1 3 8 7 2 6 5\n1 2 4 5 6 9 8 7 3\n8 7 6 1 2 3 5 4 9\n5 9 3 4 7 8 1 2 6\n4 6 9 2 3 5 7 1 8\n7 1 5 8 9 4 6 3 2\n3 8 2 7 1 6 9 5 4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：挖空 20 格置换",
+      "visibility": "hidden",
+      "stdin": "5 6 0 8 9 1 0 0 7\n8 9 0 4 3 5 0 0 1\n4 3 1 6 0 0 5 8 0\n1 5 3 9 8 4 2 0 6\n2 7 8 1 5 6 9 3 0\n9 4 6 0 7 2 1 5 8\n0 0 0 5 6 9 0 1 0\n7 1 9 2 0 3 8 0 5\n6 2 5 7 0 8 4 9 3\n",
+      "expectedStdout": "5 6 2 8 9 1 3 4 7\n8 9 7 4 3 5 6 2 1\n4 3 1 6 2 7 5 8 9\n1 5 3 9 8 4 2 7 6\n2 7 8 1 5 6 9 3 4\n9 4 6 3 7 2 1 5 8\n3 8 4 5 6 9 7 1 2\n7 1 9 2 4 3 8 6 5\n6 2 5 7 1 8 4 9 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：挖空 22 格压测",
+      "visibility": "hidden",
+      "stdin": "7 0 2 5 8 4 9 1 3\n0 8 3 1 9 0 0 2 4\n1 9 4 6 2 3 7 5 8\n4 7 9 8 0 1 2 3 0\n2 3 0 0 0 0 0 0 1\n0 1 0 9 3 2 0 7 5\n9 5 1 7 6 8 0 4 0\n3 4 8 2 0 9 0 6 0\n0 2 7 3 0 5 1 8 9\n",
+      "expectedStdout": "7 6 2 5 8 4 9 1 3\n5 8 3 1 9 7 6 2 4\n1 9 4 6 2 3 7 5 8\n4 7 9 8 5 1 2 3 6\n2 3 5 4 7 6 8 9 1\n8 1 6 9 3 2 4 7 5\n9 5 1 7 6 8 3 4 2\n3 4 8 2 1 9 5 6 7\n6 2 7 3 4 5 1 8 9\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

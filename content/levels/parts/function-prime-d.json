@@ -1,0 +1,175 @@
+{
+  "slug": "function-prime-d",
+  "parentSlug": "function-prime",
+  "partNo": 4,
+  "title": "函数：区间质数个数与之和",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定闭区间 `[l, r]`，请复用 `isPrime` 函数或筛法，统计区间内共有多少个质数，以及这些质数的总和。\n\n## 输入格式\n\n一行两个整数 `l` 和 `r`，用空格隔开。\n\n## 输出格式\n\n一行两个整数，用空格隔开，依次表示区间 `[l, r]` 内质数的个数与总和。\n\n## 数据范围\n\n`1 <= l <= r <= 200000`。\n\n## 样例说明\n\n样例 1：`[1, 10]` 中质数为 `2, 3, 5, 7`，共 `4` 个，和为 `17`。\n\n样例 2：`[14, 16]` 中没有质数，输出 `0 0`。\n\n样例 3：`[2, 2]` 中只有质数 `2`，输出 `1 2`。\n\n样例 4：`[10, 20]` 中质数为 `11, 13, 17, 19`，输出 `4 60`。\n",
+  "inputFormatMd": "一行两个整数 `l` 和 `r`，用空格隔开。",
+  "outputFormatMd": "一行两个整数，用空格隔开，依次表示区间 `[l, r]` 内质数的个数与总和。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int l, r;\n    cin >> l >> r;\n    vector<bool> isP(r + 1, true);\n    if (r >= 0) isP[0] = false;\n    if (r >= 1) isP[1] = false;\n    for (int i = 2; (long long)i * i <= r; ++i) {\n        if (isP[i]) {\n            for (int j = i * i; j <= r; j += i) isP[j] = false;\n        }\n    }\n    long long cnt = 0, sum = 0;\n    for (int i = max(2, l); i <= r; ++i) {\n        if (isP[i]) {\n            ++cnt;\n            sum += i;\n        }\n    }\n    cout << cnt << ' ' << sum << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "区间最大到 `200000`，用埃氏筛一次性标出所有质数比逐个试除更快。"
+    },
+    {
+      "level": 2,
+      "contentMd": "注意区间内可能一个质数也没有，此时个数和总和都是 `0`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "区间质数之和可达数十亿，总和变量必须使用 `long long`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：1 到 10 小区间",
+      "visibility": "sample",
+      "stdin": "1 10\n",
+      "expectedStdout": "4 17\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：无质数区间",
+      "visibility": "sample",
+      "stdin": "14 16\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：单点质数",
+      "visibility": "sample",
+      "stdin": "2 2\n",
+      "expectedStdout": "1 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：10 到 20",
+      "visibility": "sample",
+      "stdin": "10 20\n",
+      "expectedStdout": "4 60\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单点 1",
+      "visibility": "hidden",
+      "stdin": "1 1\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：单点合数",
+      "visibility": "hidden",
+      "stdin": "100 100\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：包含 1 和 2",
+      "visibility": "hidden",
+      "stdin": "1 2\n",
+      "expectedStdout": "1 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：1 到 100",
+      "visibility": "hidden",
+      "stdin": "1 100\n",
+      "expectedStdout": "25 1060\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：质数空隙区间",
+      "visibility": "hidden",
+      "stdin": "90 96\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：中等区间 500~1000",
+      "visibility": "hidden",
+      "stdin": "500 1000\n",
+      "expectedStdout": "73 54591\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机窄区间",
+      "visibility": "hidden",
+      "stdin": "2781 3081\n",
+      "expectedStdout": "36 105340\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机中区间",
+      "visibility": "hidden",
+      "stdin": "11459 13459\n",
+      "expectedStdout": "214 2666656\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：1 到 10000",
+      "visibility": "hidden",
+      "stdin": "1 10000\n",
+      "expectedStdout": "1229 5736396\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：30000 到 50000",
+      "visibility": "hidden",
+      "stdin": "30000 50000\n",
+      "expectedStdout": "1888 75337444\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机大区间",
+      "visibility": "hidden",
+      "stdin": "41437 91437\n",
+      "expectedStdout": "4508 298121098\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：1 到 100000",
+      "visibility": "hidden",
+      "stdin": "1 100000\n",
+      "expectedStdout": "9592 454396537\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：后半大区间",
+      "visibility": "hidden",
+      "stdin": "100000 200000\n",
+      "expectedStdout": "8392 1255204276\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：全范围极限压力",
+      "visibility": "hidden",
+      "stdin": "1 200000\n",
+      "expectedStdout": "17984 1709600813\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

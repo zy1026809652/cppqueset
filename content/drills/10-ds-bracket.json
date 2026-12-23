@@ -1,0 +1,74 @@
+{
+  "slug": "drill-ds-bracket",
+  "title": "栈：括号到底合不合法",
+  "section": "知识配套",
+  "topic": "栈",
+  "difficulty": 2,
+  "statementMd": "最近打开的那个左括号，必须最先被关上 —— 这句话翻译成代码，就是一个栈。\n\n### 题目\n给出一个只由 `(`、`)`、`[`、`]`、`{`、`}` 组成的字符串，判断括号是否合法配对。\n合法要求两点：每个右括号都能找到同类型的左括号；最后不能剩下没关上的左括号。\n合法输出 `YES`，不合法输出 `NO`。\n\n### 示例\n```\n输入：\n()[]{}\n输出：\nYES\n```\n\n**知识点：栈** —— 左括号压栈，右括号就弹出栈顶比对；栈空时来右括号、结束时栈非空，都判不合法。",
+  "inputFormatMd": "一行字符串，只含 ()[]{} 六种字符，长度 1–1000，不含空格。",
+  "outputFormatMd": "一行：`YES` 或 `NO`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 用一个 stack<char> 从左到右扫一遍\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "()\n",
+      "expectedStdout": "YES\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "([)]\n",
+      "expectedStdout": "NO\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "((()))\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "(()\n",
+      "expectedStdout": "NO\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": ")\n",
+      "expectedStdout": "NO\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "{[()]}\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "()[]{}\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "{[}]\n",
+      "expectedStdout": "NO\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "([]{})\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "[[[((()))]]]\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n\n    stack<char> st;\n    bool ok = true;\n    for (char c : s) {\n        if (c == '(' || c == '[' || c == '{') {\n            st.push(c);                          // 左括号压栈\n        } else {\n            if (st.empty()) { ok = false; break; }   // 没有对应的左括号\n            char t = st.top();\n            st.pop();                            // 最近打开的那个先关\n            if ((c == ')' && t != '(') ||\n                (c == ']' && t != '[') ||\n                (c == '}' && t != '{')) ok = false;\n        }\n    }\n    if (!st.empty()) ok = false;                 // 左括号多出来也不行\n\n    cout << (ok ? \"YES\" : \"NO\") << '\\n';\n    return 0;\n}\n"
+}

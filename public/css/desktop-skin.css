@@ -1,0 +1,80 @@
+/* ============================================================================
+ * desktop-skin.css —— macOS 皮肤的变量映射（必须排在 skins-v3.css 之后）
+ *
+ * 把皮肤体系用到的变量（--bg / --panel / --ink / --accent / --glass-* / --r-* …）
+ * 全部指向 desktop-hig.css 里的库变量。于是 macOS 皮肤不再自带任何数值：
+ * 换主题时库变量自己变（浅色 / 深色两套），皮肤只是「库的接线」。
+ *
+ * 与 skins-v3.css 的关系：那里仍然会为 sk-desktop 输出一份 hex 色板，本文件后加载、
+ * 特异性相同（0,2,0），稳定覆盖它 —— 保留那份是为了没有本文件时也能正常显示。
+ * ========================================================================== */
+
+html[data-skin="sk-desktop"][data-theme] {
+  /* ---- 颜色：全部来自库 ---- */
+  --bg: var(--desk-bg-window);
+  --bg-2: var(--desk-bg-secondary);
+  --panel: var(--desk-system-background);
+  --panel-2: var(--desk-secondary-system-background);
+  --line: var(--desk-separator);
+  --ink: var(--desk-label);
+  --ink-2: var(--desk-secondary-label);
+  --ink-3: var(--desk-tertiary-label);
+  --code-bg: var(--desk-text-background);
+  --code-ink: var(--desk-label);
+  --accent: var(--desk-control-accent);
+
+  /* 主题强调色与极光三色 */
+  --cyan: var(--desk-blue);
+  --magenta: var(--desk-pink);
+  --amber: var(--desk-orange);
+  --sk-a1: var(--desk-blue);
+  --sk-a2: var(--desk-green);
+  --sk-a3: var(--desk-orange);
+
+  /* ---- 玻璃：材质与阴影来自库 ---- */
+  --glass-bg: var(--desk-material-window);
+  --glass-bg-2: var(--desk-material-sidebar);
+  --glass-border: var(--desk-separator);
+  --glass-shadow: var(--desk-shadow-window);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  --sh: var(--desk-shadow-card);
+  --sh-sm: var(--desk-shadow-control);
+
+  /* ---- 圆角：库的桌面尺度 ---- */
+  --r-xs: var(--desk-radius-badge);
+  --r-sm: var(--desk-radius-input);
+  --r-md: var(--desk-radius-button);
+  --r-lg: var(--desk-radius-card);
+  --r-soft: var(--desk-radius-button-lg);
+  --r-xl: var(--desk-radius-window);
+  --r-2xl: var(--desk-radius-sheet);
+
+  /* ---- 模糊：库的材质分档 ---- */
+  --blur-sm: var(--desk-blur-tooltip);
+  --blur-md: var(--desk-blur-sidebar);
+
+  /* ---- 赛博氛围层：macOS 桌面不要网格 / 扫描线 / 暗角 ---- */
+  --fx-grid: 0;
+  --fx-scan: 0;
+  --fx-vignette: 0;
+}
+
+/* macOS 的焦点光环：3px 强调色半透明，贴着元素外沿（不是默认的黑色 outline） */
+html[data-skin="sk-desktop"][data-theme] :focus-visible {
+  outline: var(--desk-focus-ring) solid color-mix(in srgb, var(--desk-control-accent) 45%, transparent);
+  outline-offset: 1px;
+}
+
+/* 程序化聚焦到容器 #view 时不显示焦点框 */
+#view:focus,
+#view:focus-visible,
+.view:focus,
+.view:focus-visible {
+  outline: none !important;
+}
+
+/* 文本选中：macOS 的选中底色 */
+html[data-skin="sk-desktop"][data-theme] ::selection {
+  background: var(--desk-selected-content-background);
+  color: var(--desk-selected-text);
+}

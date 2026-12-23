@@ -1,0 +1,74 @@
+{
+  "slug": "drill-graphdp-components",
+  "title": "连通块：这片网格有几座岛",
+  "section": "知识配套",
+  "topic": "连通块",
+  "difficulty": 2,
+  "statementMd": "从每个还没访问过的 `1` 出发，把整块染完；出发了几次，就是几块。\n\n### 题目\n给一个 n 行 m 列的网格，`1` 表示陆地，`0` 表示水。\n上下左右相连的陆地算同一块。请输出陆地连通块的个数。\n\n### 示例\n```\n输入：\n3 3\n110\n010\n001\n输出：\n2\n```\n\n**知识点：连通块** —— 对每个未访问的点启动一次 DFS/BFS，把整块标记掉；启动次数就是块数，O(V+E)。",
+  "inputFormatMd": "第一行两个整数 n、m（1 ≤ n, m ≤ 20）。接下来 n 行，每行 m 个字符，只含 0 和 1。",
+  "outputFormatMd": "一个整数：陆地连通块的个数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 双重循环找还没访问过的 1，每找到一次就整块标记\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "3 3\n110\n010\n001\n",
+      "expectedStdout": "2\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 4\n1010\n0101\n1010\n",
+      "expectedStdout": "6\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 3\n000\n000\n000\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3 3\n111\n111\n111\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4 4\n1111\n1001\n1001\n1111\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 5\n10101\n01010\n10101\n01010\n10101\n",
+      "expectedStdout": "13\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2 2\n11\n11\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 5\n10101\n",
+      "expectedStdout": "3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10 10\n0010111010\n0110010101\n1010001010\n0100000000\n1000100010\n0011101110\n1001001000\n0110100000\n0110000100\n1110100000\n",
+      "expectedStdout": "17\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6 6\n111111\n100100\n100100\n111111\n100100\n100100\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, m;\nvector<string> g;\n\nvoid dfs(int x, int y) {\n    g[x][y] = '0';                          // 标记已访问（把陆地变成水）\n    int dx[4] = {1, -1, 0, 0};\n    int dy[4] = {0, 0, 1, -1};\n    for (int d = 0; d < 4; d++) {\n        int nx = x + dx[d], ny = y + dy[d];\n        if (nx < 0 || ny < 0 || nx >= n || ny >= m) continue;\n        if (g[nx][ny] != '1') continue;\n        dfs(nx, ny);\n    }\n}\n\nint main() {\n    cin >> n >> m;\n    g.resize(n);\n    for (int i = 0; i < n; i++) cin >> g[i];\n\n    int cnt = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++)\n            if (g[i][j] == '1') {\n                cnt++;                       // 每启动一次，就多一块\n                dfs(i, j);\n            }\n\n    cout << cnt << '\\n';\n    return 0;\n}\n"
+}

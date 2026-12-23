@@ -1,0 +1,74 @@
+{
+  "slug": "drill-container-max",
+  "title": "最大值在第几个：下标要加一",
+  "section": "知识配套",
+  "topic": "数组与字符串",
+  "difficulty": 2,
+  "statementMd": "数组的第一个元素是 `a[0]`，可题目里问的「第几个」是从 1 开始数的。\n\n第一行给出整数 `n`，第二行是 `n` 个互不相同的整数。输出最大值，以及它是第几个数（从 1 开始数），中间空一格。\n\n```\n输入：\n5\n3 9 2 7 4\n输出：9 2\n```\n\n> 这题练的是下标从 0 开始：擂主坐在 `a[0]`，但输出位置时要把它换回人的叫法 `pos + 1`。",
+  "inputFormatMd": "第一行一个整数 `n`（1 ≤ n ≤ 1000），第二行 `n` 个互不相同的整数（-1000 ≤ 每个数 ≤ 1000）。",
+  "outputFormatMd": "一行：最大值和它的位置（从 1 开始数），中间空一格。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "5\n3 9 2 7 4\n",
+      "expectedStdout": "9 2\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3\n10 20 30\n",
+      "expectedStdout": "30 3\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1\n42\n",
+      "expectedStdout": "42 1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6\n-5 -1 -9 -3 -7 -2\n",
+      "expectedStdout": "-1 2\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4\n7 3 9 1\n",
+      "expectedStdout": "9 3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5\n0 -1 -2 -3 -4\n",
+      "expectedStdout": "0 1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6\n1000 -1000 500 -500 0 1\n",
+      "expectedStdout": "1000 1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2\n5 6\n",
+      "expectedStdout": "6 2\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "8\n2 4 6 8 10 12 14 16\n",
+      "expectedStdout": "16 8\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3\n-7 -8 -9\n",
+      "expectedStdout": "-7 1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nconst int N = 1005;\nint a[N];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    int mx = a[0], pos = 0;\n    for (int i = 1; i < n; i++) {\n        if (a[i] > mx) {\n            mx = a[i];\n            pos = i;\n        }\n    }\n\n    cout << mx << \" \" << pos + 1 << endl;\n    return 0;\n}\n"
+}

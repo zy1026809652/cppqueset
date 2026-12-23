@@ -1,0 +1,133 @@
+{
+  "slug": "g1-arith-4",
+  "orderIndex": 14,
+  "unlockAfterSlug": "g1-arith-3",
+  "title": "奇偶与整除判定：三五公倍数校验",
+  "section": "GESP 1",
+  "topic": "奇偶与整除判定",
+  "difficulty": 1,
+  "grade": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个整数 `n`（可以是正数、零或负数），请判断它是否能同时被 `3` 和 `5` 整除。如果可以，输出 `YES`；否则输出 `NO`。\n\n## 输入格式\n\n一行一个整数 `n`。\n\n## 输出格式\n\n一行字符串，`YES` 或 `NO`。\n\n## 数据范围\n\n`-10^9 ≤ n ≤ 10^9`。\n\n## 样例说明\n\n样例 1：15 既能被 3 整除又能被 5 整除，输出 YES。\n\n样例 2：9 只能被 3 整除，不能被 5 整除，输出 NO。\n\n样例 3：0 能被任何非零整数整除，因此输出 YES。\n",
+  "inputFormatMd": "一行一个整数 `n`。",
+  "outputFormatMd": "一行字符串，`YES` 或 `NO`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n;\n    cin >> n;\n    if (n % 3 == 0 && n % 5 == 0) cout << \"YES\\n\";\n    else cout << \"NO\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "在 C++ 中，余数为 0 即表示整除，同时满足 `n % 3 == 0 && n % 5 == 0`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "3 和 5 互质，所以等价于 `n % 15 == 0`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "别忘了 0 和负的 15 的倍数（如 -30）都满足条件。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：最小正公倍数",
+      "visibility": "sample",
+      "stdin": "15\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：仅被3整除",
+      "visibility": "sample",
+      "stdin": "9\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：零值边界",
+      "visibility": "sample",
+      "stdin": "0\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：仅被5整除",
+      "visibility": "hidden",
+      "stdin": "25\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：均不整除",
+      "visibility": "hidden",
+      "stdin": "14\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：负公倍数",
+      "visibility": "hidden",
+      "stdin": "-30\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：负仅被3整除",
+      "visibility": "hidden",
+      "stdin": "-12\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：负仅被5整除",
+      "visibility": "hidden",
+      "stdin": "-20\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机大公倍数",
+      "visibility": "hidden",
+      "stdin": "788656275\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机非公倍数",
+      "visibility": "hidden",
+      "stdin": "-4228820018\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：下界极值",
+      "visibility": "hidden",
+      "stdin": "-1000000000\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：上界极值",
+      "visibility": "hidden",
+      "stdin": "1000000000\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "arith",
+  "scopeLevel": 1
+}

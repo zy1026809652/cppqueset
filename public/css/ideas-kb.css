@@ -1,0 +1,74 @@
+/* ============================================================
+   知识库 · 零号口吻（创意 43 / 25 / 40 / 70）
+   三处都很轻：一枚路牌 chip、一句文末吐槽、一行终端开机日志。
+   全部只在知识库故事页出现，样式只挂在自己的类名上，不碰 app.css。
+   ============================================================ */
+
+/* ---------- 43 · 「现在是谁在说话」路牌 ---------- */
+/* 纯指示不是按钮：无 cursor、无按下态、无 focus 环，读屏也跳过 */
+.tone-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--desk-space-2);
+  padding: var(--desk-space-1) var(--desk-space-2);
+  font: 500 calc(15px * var(--font-scale))/1.4 var(--font-mono);
+  color: var(--ink-2);
+  letter-spacing: .04em;
+  white-space: nowrap;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  user-select: none;
+}
+.tone-chip::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  background: currentColor;
+  opacity: .7;
+}
+[data-kb="term"] .tone-chip {
+  color: var(--cyan);
+  border-color: var(--cyan);
+  border-style: dashed;
+  background: var(--cyan-soft);
+}
+
+/* ---------- 25 · 严谨定义文末的「零号悄悄说」 ---------- */
+.kb-psst {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--desk-space-2);
+  margin: var(--desk-space-4) 0 0;
+  padding-top: var(--desk-space-3);
+  border-top: 1px dashed var(--line);
+  font-size: calc(15px * var(--font-scale));
+  font-style: italic;
+  line-height: 1.7;
+  color: var(--ink-3);
+}
+/* 10px 零号像素点：切掉一个角，看起来像一枚小方块 */
+.kb-zero-px {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 3px;
+  background: var(--ink-3);
+  clip-path: polygon(0 2px, 2px 0, 100% 0, 100% 100%, 0 100%);
+}
+
+/* ---------- 40 · 终端模式页首开机日志 ---------- */
+.kb-boot {
+  margin: var(--desk-space-2) 0 0;
+  font: calc(15px * var(--font-scale))/1.6 var(--font-mono);
+  color: var(--cyan);
+  letter-spacing: .02em;
+}
+
+/* 夜读皮肤里把这两处压得更轻：夜读要的是安静 */
+[data-kb="night"] .kb-psst { color: var(--paper-ink-3, var(--ink-3)); }
+[data-kb="night"] .kb-zero-px { background: var(--paper-ink-3, var(--ink-3)); }
+
+@media (prefers-contrast: more) {
+  .tone-chip { border-width: 1.5px; }
+}

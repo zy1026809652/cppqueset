@@ -1,0 +1,191 @@
+{
+  "slug": "string-palindrome-e",
+  "parentSlug": "string-palindrome",
+  "partNo": 5,
+  "title": "字符串：最长回文子串与首次定位",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个不含空格的字符串 `s`，请你找出它最长的回文**连续子串**。\n\n输出两行：第一行是最长回文子串的长度，第二行是该子串本身（若有多个长度相同的最长回文子串，输出**最先出现**的那个）。\n\n## 输入格式\n\n一行一个非空字符串 `s`（仅含可见非空白 ASCII 字符）。\n\n## 输出格式\n\n第一行一个整数，表示最长回文子串长度。\n第二行输出该最长回文子串。\n\n## 数据范围\n\n`1 ≤ |s| ≤ 1000`。\n\n## 样例说明\n\n样例 1：`babad` 有 `bab` 和 `aba` 两个长度 3 的回文子串，最先出现的是 `bab`。\n\n样例 2：`cbbd` 的最长回文子串是偶数长度的 `bb`。\n\n样例 3：所有字符两两不同时最长回文长度为 1，取第一个字符。\n\n样例 4：别忘了同时枚举奇数中心 `(i, i)` 和偶数中心 `(i, i+1)`。\n",
+  "inputFormatMd": "一行一个非空字符串 `s`（仅含可见非空白 ASCII 字符）。",
+  "outputFormatMd": "第一行一个整数，表示最长回文子串长度。\n第二行输出该最长回文子串。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n    int n = (int)s.size();\n    int bestL = 0, bestLen = 1;\n    auto expand = [&](int l, int r) {\n        while (l >= 0 && r < n && s[l] == s[r]) {\n            int len = r - l + 1;\n            if (len > bestLen || (len == bestLen && l < bestL)) {\n                bestLen = len;\n                bestL = l;\n            }\n            l--; r++;\n        }\n    };\n    for (int i = 0; i < n; ++i) {\n        expand(i, i);\n        expand(i, i + 1);\n    }\n    cout << bestLen << '\\n' << s.substr(bestL, bestLen) << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "使用中心扩展法：枚举每个下标 `i`，分别向两侧扩展奇数长度回文 `(i, i)` 和偶数长度回文 `(i, i + 1)`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "时间复杂度 `O(n^2)`，在 `n ≤ 1000` 时只需百万次字符比较，远快于枚举所有子串再逐个检验的 `O(n^3)`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "并列长度时用 `len == bestLen && l < bestL` 确保选到最左端出现的子串。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：奇数并列取最左",
+      "visibility": "sample",
+      "stdin": "babad\n",
+      "expectedStdout": "3\nbab\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：偶数长度最长",
+      "visibility": "sample",
+      "stdin": "cbbd\n",
+      "expectedStdout": "2\nbb\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：全互异取首字符",
+      "visibility": "sample",
+      "stdin": "abcdef\n",
+      "expectedStdout": "1\na\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：整体就是回文",
+      "visibility": "sample",
+      "stdin": "abccba\n",
+      "expectedStdout": "6\nabccba\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单字符",
+      "visibility": "hidden",
+      "stdin": "Q\n",
+      "expectedStdout": "1\nQ\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：全相同字符",
+      "visibility": "hidden",
+      "stdin": "aaaaaaaaaa\n",
+      "expectedStdout": "10\naaaaaaaaaa\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：回文在最开头",
+      "visibility": "hidden",
+      "stdin": "racecarxyz\n",
+      "expectedStdout": "7\nracecar\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：回文在最末尾",
+      "visibility": "hidden",
+      "stdin": "xyzracecar\n",
+      "expectedStdout": "7\nracecar\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：两等长偶回文取左",
+      "visibility": "hidden",
+      "stdin": "xabbaycddcz\n",
+      "expectedStdout": "4\nabba\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：嵌套短回文",
+      "visibility": "hidden",
+      "stdin": "abacdfgdcaba\n",
+      "expectedStdout": "3\naba\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：大小写敏感",
+      "visibility": "hidden",
+      "stdin": "Ababa\n",
+      "expectedStdout": "3\nbab\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：数字与字母混合",
+      "visibility": "hidden",
+      "stdin": "1234321abccba\n",
+      "expectedStdout": "7\n1234321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机串 100",
+      "visibility": "hidden",
+      "stdin": "bbbdddcdaabcbaddabbbdbdcdcddbbccdadcbbdcdbdccbadddcbddcbdccbdcaccdbadbcdbdbbdbbbddaadcaddabacababddb\n",
+      "expectedStdout": "7\nabacaba\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机嵌长偶回文",
+      "visibility": "hidden",
+      "stdin": "xyxxyxxzzyzxzzxyzxxxyxzxyyzzyxabacacabaaacbccbabbaaaaccabbacabcbcacbcbbcbcacbcbacabbaccaaaabbabccbcaaabacacabauvvvuvwwwvvwuuvuvuvwwuwwvwuvvw\n",
+      "expectedStdout": "80\nabacacabaaacbccbabbaaaaccabbacabcbcacbcbbcbcacbcbacabbaccaaaabbabccbcaaabacacaba\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机嵌长奇回文",
+      "visibility": "hidden",
+      "stdin": "fgfheegheheheehfgehfhggeeegeefeffeffehhfgggfgheehebdabcbcdaadcaaacdcdbdddcdabbadddcddadbbadbddadcbaadabaddcdbadaaabdabbbcaabdabbbbZbbbbadbaacbbbadbaaadabdcddabadaabcdaddbdabbdaddcdddabbadcdddbdcdcaaacdaadcbcbadbiillkijllljikkkkljiijjjijjjijjliklkkikkijkkjikliii\n",
+      "expectedStdout": "161\nbdabcbcdaadcaaacdcdbdddcdabbadddcddadbbadbddadcbaadabaddcdbadaaabdabbbcaabdabbbbZbbbbadbaacbbbadbaaadabdcddabadaabcdaddbdabbdaddcdddabbadcdddbdcdcaaacdaadcbcbadb\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机 500 字符",
+      "visibility": "hidden",
+      "stdin": "ddcdcecbeecccdcaccedcaacbaaeacbbeadbdeedbdaaeebabaedabddebbcbeecaddcdcabcdeddabcabbbcbadabbcdeeeebecbbbdecdbedececceceeddaccdbadaedcdebdcabecddedbbcabeddadeecbebccadadbbebcddedddaccceccedacabaeebbeeabdacdcdebdcbeeeeebdbbdebeceeeabebadebcbaaddadacebcedddadbbbacaaceaabaeeaeebdacecdbbbbedbdedabdaabaddabcaeacbebaeeaadeccccdedcccdbebcabebdbdcabaaeadbccdbcdadaabdcebaaaabaadbebdcddedcebbcbcbaeaedbabadbedeeecdaecbeedeeaceeebccebbdcbeddbdbebeceebbeebbdbdddbaceededcecdcdbeaceeadaeaeeceddacedebacdbbbaeecaa\n",
+      "expectedStdout": "10\nadbdeedbda\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：1000 全相同",
+      "visibility": "hidden",
+      "stdin": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+      "expectedStdout": "1000\naaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：1000 无长回文",
+      "visibility": "hidden",
+      "stdin": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijkl\n",
+      "expectedStdout": "1\na\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：1000 交替双字符",
+      "visibility": "hidden",
+      "stdin": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab\n",
+      "expectedStdout": "999\nabababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababa\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：1000 嵌套大回文",
+      "visibility": "hidden",
+      "stdin": "xyzxxzyxyxzxxxyyxxzzxzyzyxxzxyxxxzzxzxzzxxzyzyyzzxxzxzzxxxxyzzyxzyxxyxxxzxxzzzyxxzyyzyzyxzyxxxxyxzzzebacdcecadcabadbaeadeeecaccbaabedaeabdeadadcdebbdbbdbecccdeaabcadacaaecedbedccaccecdeaebbeccadbeccbdebeecaadeeebdcaadaaababcbeabeaeacbddddbbcecadebcdcbccdceceddaaabddbedccbbbccedeeaaaedabcedbaeeeddeddddaccdaeaadeccbccadbdccdddecaedaeccabccaabbadbbdaaabcbaadceaaddabcabcccccecddeeceeaabcdacdbbdddacbeebdcdeacadcedbecdedccccdecaacdabadcabbdbecdbaaebdcddeacacbdacbdedbbdeaabdcccaaaeeeeadeedddbabcadeceeaaeecedacbabdddeedaeeeeaaacccdbaaedbbdedbcadbcacaeddcdbeaabdcebdbbacdabadcaacedccccdedcebdecdacaedcdbeebcadddbbdcadcbaaeeceeddcecccccbacbaddaaecdaabcbaaadbbdabbaaccbacceadeacedddccdbdaccbccedaaeadccaddddeddeeeabdecbadeaaaeedeccbbbccdebddbaaaddececdccbcdcbedacecbbddddbcaeaebaebcbabaaadaacdbeeedaaceebedbccebdaccebbeaedceccaccdebdeceaacadacbaaedcccebdbbdbbedcdadaedbaeadebaabccaceeedaeabdabacdacecdcabexyxzzyyyxzxxyyyxzzyyxxzxyyxyyzzzzxzyxxyzxyyxzzzxyzyzxxzyyzyyxxxzxyzyzyzxzxxxzyzxzxyyxxxzyyzxzxxyzyyy\n",
+      "expectedStdout": "800\nebacdcecadcabadbaeadeeecaccbaabedaeabdeadadcdebbdbbdbecccdeaabcadacaaecedbedccaccecdeaebbeccadbeccbdebeecaadeeebdcaadaaababcbeabeaeacbddddbbcecadebcdcbccdceceddaaabddbedccbbbccedeeaaaedabcedbaeeeddeddddaccdaeaadeccbccadbdccdddecaedaeccabccaabbadbbdaaabcbaadceaaddabcabcccccecddeeceeaabcdacdbbdddacbeebdcdeacadcedbecdedccccdecaacdabadcabbdbecdbaaebdcddeacacbdacbdedbbdeaabdcccaaaeeeeadeedddbabcadeceeaaeecedacbabdddeedaeeeeaaacccdbaaedbbdedbcadbcacaeddcdbeaabdcebdbbacdabadcaacedccccdedcebdecdacaedcdbeebcadddbbdcadcbaaeeceeddcecccccbacbaddaaecdaabcbaaadbbdabbaaccbacceadeacedddccdbdaccbccedaaeadccaddddeddeeeabdecbadeaaaeedeccbbbccdebddbaaaddececdccbcdcbedacecbbddddbcaeaebaebcbabaaadaacdbeeedaaceebedbccebdaccebbeaedceccaccdebdeceaacadacbaaedcccebdbbdbbedcdadaedbaeadebaabccaceeedaeabdabacdacecdcabe\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

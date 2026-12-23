@@ -1,0 +1,75 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="m1-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="58" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="m1-h" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#m1-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <text x="34" y="44" font-family="Segoe UI, STKaiti, 楷体" font-size="14.5" fill="#26221C">第 2 排第 3 座：一个下标指不出座位，得两个一起</text>
+  <text x="34" y="66" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#8A8073">排在前、座在后；写反了不报错，只是整张表沿对角线翻过去</text>
+
+  <g filter="url(#m1-r)" font-family="Consolas,monospace" font-size="12" fill="#26221C" text-anchor="middle">
+    <text x="150" y="94">0</text><text x="222" y="94">1</text>
+    <text x="294" y="94">2</text><text x="366" y="94" fill="#D0502A">3</text>
+    <text x="100" y="130" text-anchor="end">0</text>
+    <text x="100" y="178" text-anchor="end">1</text>
+    <text x="100" y="226" text-anchor="end" fill="#D0502A">2</text>
+  </g>
+  <text x="118" y="80" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#2E7C9E">座号 j →</text>
+  <text x="70" y="196" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#2E7C9E" transform="rotate(-90 70 196)">排号 i</text>
+
+  <g filter="url(#m1-r)">
+    <g fill="#FFFCF4" stroke="#26221C" stroke-width="2">
+      <rect x="118" y="104" width="64" height="40" rx="6"/>
+      <rect x="190" y="104" width="64" height="40" rx="6"/>
+      <rect x="262" y="104" width="64" height="40" rx="6"/>
+      <rect x="334" y="104" width="64" height="40" rx="6"/>
+      <rect x="118" y="152" width="64" height="40" rx="6"/>
+      <rect x="190" y="152" width="64" height="40" rx="6"/>
+      <rect x="262" y="152" width="64" height="40" rx="6"/>
+      <rect x="334" y="152" width="64" height="40" rx="6"/>
+      <rect x="118" y="200" width="64" height="40" rx="6"/>
+      <rect x="190" y="200" width="64" height="40" rx="6"/>
+      <rect x="262" y="200" width="64" height="40" rx="6"/>
+    </g>
+
+    <rect x="334" y="200" width="64" height="40" rx="6" fill="#FDF0C8" stroke="#D0502A" stroke-width="2.6"/>
+    <circle cx="360" cy="216" r="2.2" fill="#26221C"/>
+    <circle cx="372" cy="216" r="2.2" fill="#26221C"/>
+    <path d="M360 226 q6 5 12 0" fill="none" stroke="#26221C" stroke-width="1.7" stroke-linecap="round"/>
+  </g>
+
+  <g filter="url(#m1-r)">
+    <text x="428" y="100" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#2E7C9E">内存里其实是一根线</text>
+    <g stroke="#26221C" stroke-width="1.4" fill="#FFFCF4">
+      <rect x="430" y="112" width="15" height="24"/><rect x="445" y="112" width="15" height="24"/>
+      <rect x="460" y="112" width="15" height="24"/><rect x="475" y="112" width="15" height="24"/>
+      <rect x="490" y="112" width="15" height="24"/><rect x="505" y="112" width="15" height="24"/>
+      <rect x="520" y="112" width="15" height="24"/><rect x="535" y="112" width="15" height="24"/>
+      <rect x="550" y="112" width="15" height="24"/><rect x="565" y="112" width="15" height="24"/>
+      <rect x="580" y="112" width="15" height="24"/>
+    </g>
+    <rect x="595" y="108" width="19" height="32" fill="#FDF0C8" stroke="#D0502A" stroke-width="2"/>
+    <text x="604" y="130" font-family="Consolas,monospace" font-size="10" fill="#D0502A" text-anchor="middle">11</text>
+
+    <text x="430" y="166" font-family="Consolas,monospace" font-size="12.5" fill="#26221C">a[2][3] → 2 × 4 + 3 = 11</text>
+    <text x="430" y="190" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#57503F">先跨过 2 整排（8 格），</text>
+    <text x="430" y="208" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#57503F">再走 3 格 —— 一步就算到。</text>
+    <text x="430" y="230" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073">「排」是真的，「座」是读法。</text>
+  </g>
+
+  <g filter="url(#m1-r)">
+    <path d="M34 238 H648" stroke="#26221C" stroke-width="1.2" stroke-dasharray="7 6" opacity=".22"/>
+    <text x="34" y="254" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#26221C">把数学里的 (x, y) 直接写成 a[x][y]，它就斜着翻过去了 —— 编译、运行都不吭声。</text>
+    <text x="34" y="272" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#2E7C9E">所以第二维不能省：不知道一行多长，就算不出该跳多远。</text>
+  </g>
+</svg>

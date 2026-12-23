@@ -1,0 +1,191 @@
+{
+  "slug": "g1-arith-3-e",
+  "parentSlug": "g1-arith-3",
+  "partNo": 5,
+  "title": "几何周长与面积：三点共线与面积",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定平面上的三个整点 `A(x1, y1)`、`B(x2, y2)`、`C(x3, y3)`。\n\n请判定这三个点的位置关系：\n- 若三点完全重合，输出两行：`COLLINEAR` 和 `POINT`；\n- 若三点共线但并非全部重合（包含有两点重合的情形），输出两行：`COLLINEAR` 和 `LINE`；\n- 若三点不共线，输出两行：`TRIANGLE` 和三角形 `ABC` 的面积（精确保留 1 位小数，由于顶点为整数，小数部分必然为 `.0` 或 `.5`）。\n\n## 输入格式\n\n三行，每行两个整数，依次表示 `A`、`B`、`C` 的坐标。\n\n## 输出格式\n\n两行，按上述规则输出判定结果及补充信息。\n\n## 数据范围\n\n`-10^6 ≤ xi, yi ≤ 10^6`。\n\n## 样例说明\n\n样例 1：直角三角形底 3 高 4，面积为 `6.0`。\n\n样例 2：三点均在直线 `y = x` 上且不全重合，输出 `COLLINEAR` 和 `LINE`。\n\n样例 3：三点坐标完全相同，输出 `COLLINEAR` 和 `POINT`。\n\n样例 4：两点重合 `(0,0)` 与第三点 `(5,0)`，属于 `COLLINEAR` 和 `LINE`。\n",
+  "inputFormatMd": "三行，每行两个整数，依次表示 `A`、`B`、`C` 的坐标。",
+  "outputFormatMd": "两行，按上述规则输出判定结果及补充信息。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long x1, y1, x2, y2, x3, y3;\n    cin >> x1 >> y1 >> x2 >> y2 >> x3 >> y3;\n    long long cross = (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1);\n    if (cross == 0) {\n        cout << \"COLLINEAR\\n\";\n        if (x1 == x2 && y1 == y2 && x2 == x3 && y2 == y3) {\n            cout << \"POINT\\n\";\n        } else {\n            cout << \"LINE\\n\";\n        }\n    } else {\n        long long area2 = cross < 0 ? -cross : cross;\n        cout << \"TRIANGLE\\n\";\n        cout << (area2 / 2) << (area2 % 2 == 0 ? \".0\" : \".5\") << '\\n';\n    }\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "使用向量叉积 `cross = (x2 - x1)*(y3 - y1) - (y2 - y1)*(x3 - x1)` 判断共线，绝对精确且无除零风险。"
+    },
+    {
+      "level": 2,
+      "contentMd": "`|cross|` 恰好等于三角形面积的 2 倍，用 `area2 / 2` 配上 `.0` 或 `.5` 输出可彻底避免浮点精度误差。"
+    },
+    {
+      "level": 3,
+      "contentMd": "坐标可达 `10^6`，差值乘积可达 `4 × 10^12`，必须使用 `long long`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：整面积直角三角",
+      "visibility": "sample",
+      "stdin": "0 0\n3 0\n0 4\n",
+      "expectedStdout": "TRIANGLE\n6.0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：斜线共线",
+      "visibility": "sample",
+      "stdin": "0 0\n2 2\n5 5\n",
+      "expectedStdout": "COLLINEAR\nLINE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：三点完全重合",
+      "visibility": "sample",
+      "stdin": "1 1\n1 1\n1 1\n",
+      "expectedStdout": "COLLINEAR\nPOINT\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：两点重合",
+      "visibility": "sample",
+      "stdin": "0 0\n0 0\n5 0\n",
+      "expectedStdout": "COLLINEAR\nLINE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：半整数面积三角",
+      "visibility": "hidden",
+      "stdin": "0 0\n1 0\n0 1\n",
+      "expectedStdout": "TRIANGLE\n0.5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：水平共线",
+      "visibility": "hidden",
+      "stdin": "5 7\n-3 7\n12 7\n",
+      "expectedStdout": "COLLINEAR\nLINE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：垂直共线",
+      "visibility": "hidden",
+      "stdin": "-4 1\n-4 9\n-4 -8\n",
+      "expectedStdout": "COLLINEAR\nLINE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：另两点重合",
+      "visibility": "hidden",
+      "stdin": "3 4\n7 8\n7 8\n",
+      "expectedStdout": "COLLINEAR\nLINE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：首尾两点重合",
+      "visibility": "hidden",
+      "stdin": "2 -5\n9 1\n2 -5\n",
+      "expectedStdout": "COLLINEAR\nLINE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：负斜率共线",
+      "visibility": "hidden",
+      "stdin": "0 10\n2 4\n5 -5\n",
+      "expectedStdout": "COLLINEAR\nLINE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：负叉积大三角",
+      "visibility": "hidden",
+      "stdin": "0 0\n0 100\n101 0\n",
+      "expectedStdout": "TRIANGLE\n5050.0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：极扁近共线三角",
+      "visibility": "hidden",
+      "stdin": "0 0\n1000000 1000000\n999999 1000000\n",
+      "expectedStdout": "TRIANGLE\n500000.0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：极值水平共线",
+      "visibility": "hidden",
+      "stdin": "-1000000 0\n0 0\n1000000 0\n",
+      "expectedStdout": "COLLINEAR\nLINE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机小三角一",
+      "visibility": "hidden",
+      "stdin": "-4 -5\n-13 -18\n4 14\n",
+      "expectedStdout": "TRIANGLE\n33.5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机小三角二",
+      "visibility": "hidden",
+      "stdin": "-31 20\n31 0\n-8 -2\n",
+      "expectedStdout": "TRIANGLE\n452.0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机大三角一",
+      "visibility": "hidden",
+      "stdin": "35355 -32322\n1828 -48432\n-22558 21394\n",
+      "expectedStdout": "TRIANGLE\n1366957381.0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：构造大斜线共线",
+      "visibility": "hidden",
+      "stdin": "-123456 -246912\n0 0\n345678 691356\n",
+      "expectedStdout": "COLLINEAR\nLINE\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：最大奇叉积三角",
+      "visibility": "hidden",
+      "stdin": "-1000000 -1000000\n1000000 -1000000\n0 999999\n",
+      "expectedStdout": "TRIANGLE\n1999999000000.0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：大坐标斜置三角",
+      "visibility": "hidden",
+      "stdin": "-1000000 1000000\n1000000 -999999\n999999 1000000\n",
+      "expectedStdout": "TRIANGLE\n1999998000000.5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：全极值最大面积",
+      "visibility": "hidden",
+      "stdin": "-1000000 -1000000\n1000000 -1000000\n-1000000 1000000\n",
+      "expectedStdout": "TRIANGLE\n2000000000000.0\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

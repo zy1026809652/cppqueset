@@ -1,0 +1,74 @@
+{
+  "slug": "drill-fnd-bitcount",
+  "title": "位运算：数一数二进制里有几个 1",
+  "section": "知识配套",
+  "topic": "位运算",
+  "difficulty": 1,
+  "statementMd": "`n & (n-1)` 每做一次就抹掉最低位的那个 1，抹几次就有几个 1。\n\n### 题目\n给出一个非负整数 n，输出它的二进制表示中 `1` 的个数。\n\n### 示例\n```\n输入：\n13\n输出：\n3\n```\n（13 的二进制是 1101，里面有 3 个 1。）\n\n**知识点：位运算** —— `n & (n-1)` 抹掉最低位的 1，循环几次就数出几个 1，比逐位判断更快。",
+  "inputFormatMd": "一个整数 n（0 ≤ n ≤ 1000000）。",
+  "outputFormatMd": "一个整数：n 的二进制中 1 的个数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 用 n &= (n - 1) 抹掉最低位的 1，同时计数\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "13\n",
+      "expectedStdout": "3\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "7\n",
+      "expectedStdout": "3\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "0\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "255\n",
+      "expectedStdout": "8\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1023\n",
+      "expectedStdout": "10\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "512\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "65535\n",
+      "expectedStdout": "16\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1000000\n",
+      "expectedStdout": "7\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "999999\n",
+      "expectedStdout": "12\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n\n    int cnt = 0;\n    while (n > 0) {\n        n = n & (n - 1);    // 抹掉最低位的 1\n        cnt++;\n    }\n\n    cout << cnt << '\\n';\n    return 0;\n}\n"
+}

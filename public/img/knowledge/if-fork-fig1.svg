@@ -1,0 +1,83 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="bf-r" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="5" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="bf-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#bf-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <text x="34" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">四个岔道口排成一排：你只走第一个亮着的</text>
+
+  <!-- 大路 -->
+  <g filter="url(#bf-r)">
+    <rect x="26" y="196" width="628" height="44" rx="5" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <rect x="26" y="196" width="628" height="44" rx="5" fill="url(#bf-hatch)" opacity=".5"/>
+    <line x1="26" y1="218" x2="654" y2="218" stroke="#26221C" stroke-width="1.5" stroke-dasharray="12 10" opacity=".3"/>
+  </g>
+
+  <!-- 岔道 1：亮的 -->
+  <g filter="url(#bf-r)">
+    <rect x="132" y="146" width="36" height="50" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <line x1="150" y1="134" x2="150" y2="148" stroke="#26221C" stroke-width="2.2"/>
+    <rect x="91" y="92" width="118" height="42" rx="6" fill="#FDF0C8" stroke="#26221C" stroke-width="2.4"/>
+    <path d="M150 150 v-8 m-5 5 l5 -5 l5 5" stroke="#5E9A63" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  </g>
+  <text x="150" y="110" font-family="Consolas, monospace" font-size="12.5" fill="#8A3B1E" text-anchor="middle">s &gt;= 90 &#8594; A</text>
+  <text x="150" y="127" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#3F6B43" text-anchor="middle">成立，进门</text>
+
+  <!-- 岔道 2 / 3 / 4：暗的 -->
+  <g filter="url(#bf-r)" opacity=".45">
+    <rect x="282" y="146" width="36" height="50" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4" stroke-dasharray="6 5"/>
+    <line x1="300" y1="134" x2="300" y2="148" stroke="#26221C" stroke-width="1.6"/>
+    <rect x="241" y="92" width="118" height="42" rx="6" fill="none" stroke="#26221C" stroke-width="1.4" stroke-dasharray="7 5"/>
+
+    <rect x="432" y="146" width="36" height="50" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4" stroke-dasharray="6 5"/>
+    <line x1="450" y1="134" x2="450" y2="148" stroke="#26221C" stroke-width="1.6"/>
+    <rect x="391" y="92" width="118" height="42" rx="6" fill="none" stroke="#26221C" stroke-width="1.4" stroke-dasharray="7 5"/>
+
+    <rect x="582" y="146" width="36" height="50" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4" stroke-dasharray="6 5"/>
+    <line x1="600" y1="134" x2="600" y2="148" stroke="#26221C" stroke-width="1.6"/>
+    <rect x="541" y="92" width="118" height="42" rx="6" fill="none" stroke="#26221C" stroke-width="1.4" stroke-dasharray="7 5"/>
+  </g>
+  <g opacity=".45" font-family="Consolas, monospace" font-size="12.5" fill="#57503F" text-anchor="middle">
+    <text x="300" y="118">s &gt;= 80 &#8594; B</text>
+    <text x="450" y="118">s &gt;= 70 &#8594; C</text>
+    <text x="600" y="118">s &gt;= 60 &#8594; D</text>
+  </g>
+  <g opacity=".5" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#8A8073" text-anchor="middle">
+    <text x="300" y="174">跳过</text>
+    <text x="450" y="174">跳过</text>
+    <text x="600" y="174">跳过</text>
+  </g>
+
+  <!-- 小人 -->
+  <g filter="url(#bf-r)">
+    <rect x="40" y="160" width="60" height="22" rx="4" fill="#F3C24B" stroke="#26221C" stroke-width="1.8"/>
+    <path d="M70 182 l-4 8 l8 0 z" fill="#F3C24B" stroke="#26221C" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="70" cy="210" r="10.5" fill="#DE8194" stroke="#26221C" stroke-width="2"/>
+    <circle cx="66.5" cy="208" r="1.7" fill="#26221C"/>
+    <circle cx="73.5" cy="208" r="1.7" fill="#26221C"/>
+    <path d="M66 214 q4 3 8 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M62 221 h16 l3 13 h-22 z" fill="#7FB4C9" stroke="#26221C" stroke-width="2"/>
+    <path d="M66 234 v4 M78 234 v4" stroke="#26221C" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <text x="70" y="176" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#5C3A0E" text-anchor="middle">95 分</text>
+
+  <!-- 指向第一个岔口的箭头 -->
+  <g filter="url(#bf-r)">
+    <path d="M90 194 q10 -30 46 -40" fill="none" stroke="#D0502A" stroke-width="2.2" stroke-dasharray="7 5" stroke-linecap="round"/>
+    <path d="M139 149 l4 12 l-13 -2 z" fill="#D0502A"/>
+  </g>
+
+  <!-- 尾部说明 -->
+  <text x="34" y="258" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">第一个成立的口子进去了，整条 if 就走完了。</text>
+  <text x="34" y="278" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#8A8073">后面三块牌子还立在路上，可它们一个字都不会被算。</text>
+</svg>

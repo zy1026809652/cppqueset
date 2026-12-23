@@ -1,0 +1,442 @@
+{
+  "slug": "graph-deep",
+  "orderIndex": 14,
+  "title": "图论后半场",
+  "summary": "邻接表、Floyd、最小生成树与拓扑排序",
+  "points": [
+    {
+      "slug": "graph-storage",
+      "orderIndex": 1,
+      "title": "图怎么存：邻接矩阵和邻接表",
+      "hook": "两种记账法：一张大表格查得快却占满整面墙，每人一张小纸条省地方却要一张张翻。",
+      "storyMd": "> **外号：两本记人情的账 · 性格：一本摊满整面墙，一本揣在各人口袋里**\n\n班里要统计好友关系：n 个同学，m 对好友。阿零找了面墙贴一张大表，横竖都是全班的名字，谁跟谁是好友，就在交叉那一格点个点。问「甲和乙熟不熟」，眼睛顺着行和列走两步就落到那格，快得不用想。\n\n老师说，把 n 改成十万再试试。他刚改完，程序还没跑就挂了：一百亿个格子，四十个 G，机器装不下。他以为是电脑小气，把 1005 改成 100005 又编译了一次，这回一行红字直接指着那句声明。\n\n后来他换了本账：每人一张小纸条，只写「我认识谁」。纸条薄得很，全部加起来才 n 个名字加 2m 个名字，几兆就够。可再问「甲和乙熟不熟」，他得把甲的纸条从头翻到尾。\n\n![左：一张 n×n 的大表，格子大多空着；右：每人一张小纸条，只写自己认识的人](/img/knowledge/graph-storage-fig1.svg)\n\n## 先把「图的存法」翻成人话\n\n同样是记关系，两种记账法的成本完全不同。三条并排比：\n\n- **邻接矩阵 · 存多少 / 查多快**：存 n×n 个格子，跟边数无关，n 到十万就是四十个 G；查「u 和 v 有没有边」一格到位，O(1)。\n- **邻接表 · 存多少 / 查多快**：存 n 张纸条加每条边两个名字，O(n+m)，一万点两万边几兆收工；查「u 和 v 有没有边」得翻 u 的纸条，O(u 的度数)——但问「u 都认识谁」时，翻一遍正好是答案。\n- **怎么选**：点少边多（n ≤ 500 的稠密图）用矩阵，Floyd 那种扫格子的算法正合适；点多边少用表，几乎是唯一选择。\n\n## 例题：谁有几个好友\n\n> **输入**：n、m，接着 m 行，每行一对好友 a b（1 ≤ a, b ≤ n）。\n> **输出**：n 行，第 i 行是「i 的好友个数：按升序排好的好友编号」。\n\n### 思路（先想人话，再想代码）\n\n1. 人怎么做？拿一张纸，每读到一对 a b，就在 a 名下添一个 b，在 b 名下添一个 a。\n2. 「a 和 b 是好友」对两个人同时成立，所以一条边要记两次；a 等于 b 时是自环，只记一次。\n3. 交卷前每人的名单按编号排一下——题目要升序，而加进去的顺序是乱的。\n\n```cpp\nvector<int> g[MAXN];                 // g[u]：u 认识的所有人\nfor (int i = 0; i < m; i++) {\n    int u, v; cin >> u >> v;\n    g[u].push_back(v);\n    if (u != v) g[v].push_back(u);   // 自环只记一次\n}\nfor (int u = 1; u <= n; u++) {       // 编号 1..n，0 号位空着\n    sort(g[u].begin(), g[u].end());  // 题目要升序\n    cout << g[u].size() << \"：\";     // 度数是纸条的长度\n    for (int v : g[u]) cout << v << \" \";\n    cout << endl;\n}\n```\n\n*每人的小纸条只写自己认识的人；一条无向边写两遍，自环写一遍。*\n\n复杂度：建表 O(n+m)，把所有名单各排一次总共 O(m log m)，空间 O(n+m)。\n\n## 三个翻车现场\n\n**翻车一：无向边只 `push_back` 了一次。** 程序不报错，样例看着也合理，可整张图悄悄变成了单向的——a 认识 b，b 的名单里却没有 a，度数一半全错。无向图加两次，只有「a 关注 b」这种有向关系才加一次。\n\n**翻车二：n 上万还开矩阵。** `int g[100005][100005]` 是 4×10¹⁰ 字节，四十个 G，编译或运行必挂。点数过千就老老实实用邻接表。\n\n**翻车三：编号 1..n，循环写 `0..n-1`。** 多访问一个不存在的 0 号点（通常是空行，看不出破绽），又漏掉 n 号点，要等一组「1 2、2 3」的数据才逼出来。数组开 n+1，循环写 1..n。\n\n## 速查卡\n\n- `vector<int> g[MAXN];` —— 邻接表，`g[u]` 是 u 的邻居\n- `g[u].push_back(v); g[v].push_back(u);` —— 无向边写两次\n- `if (u != v) g[v].push_back(u);` —— 自环只写一次\n- `int g[505][505]` —— 稠密图才用矩阵，一格一个答案\n- 数组开 n+1、循环 1..n —— 编号和下标那道坎\n- 度数就是 `g[u].size()`；有向图分入度和出度",
+      "conceptMd": "**图（graph）**：由顶点集 V 和边集 E 组成，记作 G = (V, E)。n 个点、m 条边。\n\n- **邻接矩阵**：`g[u][v]` 记「有没有边」或边权，空间 O(n²)，判边 O(1)，适合稠密图和小 n（一般 n ≤ 500）\n- **邻接表**：`vector<int> g[n+1]`，`g[u]` 只存 u 的邻居，空间 O(n+m)，遍历邻居 O(度数)，适合稀疏图\n- 无向图一条边加两次；有向图只加一次；**自环只加一次**\n- 顶点编号 1..n 时数组开 n+1，循环写 1..n，别漏点也别越界\n- n = 1e5 时 `int g[100000][100000]` 要约 40GB，必然崩溃\n- 度的定义：无向图是相连边数，有向图分入度与出度",
+      "codeSample": "#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nconst int MAXN = 100005;\nvector<int> g[MAXN];    // 邻接表：g[u] 里是所有和 u 直接相连的点\n\nint main() {\n    int n = 5, m = 5;\n    int edges[5][2] = {{1, 2}, {2, 3}, {2, 3}, {4, 4}, {4, 5}};\n\n    for (int i = 0; i < m; i++) {\n        int u = edges[i][0], v = edges[i][1];\n        g[u].push_back(v);                 // 无向图：一条边记两次\n        if (u != v) g[v].push_back(u);     // 自环只记一次\n    }\n\n    for (int u = 1; u <= n; u++) {\n        sort(g[u].begin(), g[u].end());    // 不去重，重边照留\n        cout << \"点\" << u << \" 的度数是 \" << g[u].size() << \"：\";\n        for (int i = 0; i < (int)g[u].size(); i++) {\n            if (i) cout << \" \";\n            cout << g[u][i];\n        }\n        cout << \"\\n\";\n    }\n    return 0;\n}",
+      "pitfalls": [
+        "无向图只写了一条 push_back，查出来 a 认识 b 而 b 不认识 a，程序不报错但整张图都变了向",
+        "n = 1e5 还开 int g[100000][100000] 的邻接矩阵，要 40GB 内存，程序还没跑就挂了",
+        "顶点编号 1..n，遍历却写 for (i = 0; i < n; i++)，多访问点 0 又漏掉点 n",
+        "把自环 u u 也按「无向边加两次」处理，这个点的邻居列表里出现两个自己"
+      ],
+      "estimatedMinutes": 14,
+      "relatedLevelSlugs": [
+        "drill-gd-bipartite",
+        "drill-gd-floyd",
+        "drill-gd-kruskal",
+        "drill-gd-topo"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜用邻接表存一张无向图**\n\n有 n 个人，编号 1 到 n，给出 m 对好友关系（无向）。请用邻接表存下这张图，并按编号顺序输出每个人的好友名单。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 10⁵，0 ≤ m ≤ 2×10⁵）。接下来 m 行，每行两个整数 a、b（1 ≤ a, b ≤ n），表示 a 和 b 是好友。\n**输出**：共 n 行。第 u 行先输出 u 的好友个数，再按从小到大输出 u 的好友编号，数字之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n4 3\n1 2\n2 3\n2 4\n```\n\n**样例输出**\n```text\n1 2\n3 1 3 4\n1 2\n1 2\n```\n\n**问**：写出这个程序。",
+          "a": "思路：拿 n 张纸条，每读到一对 a b，就在 a 名下添 b，也在 b 名下添 a，一条友谊对两个人同时成立。输出时每张纸条先排一下序，人多的纸条靠 `size()` 直接给出度数。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];                 // g[u]：u 认识的所有人\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        if (u != v) g[v].push_back(u);   // 自环只记一次\n    }\n    for (int u = 1; u <= n; u++) {       // 编号 1..n，0 号位空着\n        sort(g[u].begin(), g[u].end());  // 题目要升序\n        cout << g[u].size();             // 度数是纸条的长度\n        for (int v : g[u]) cout << \" \" << v;\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n坑：无向边只 `push_back` 一次，图就悄悄变成单向的，a 认识 b 而 b 的名单里没有 a，度数全错一半。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜自环和重边会把度数算成什么样**\n\n下面这段程序读入一张无向图，用邻接表存下来，再输出每个人的好友个数和升序好友编号。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        if (u != v) g[v].push_back(u);\n    }\n    for (int u = 1; u <= n; u++) {\n        sort(g[u].begin(), g[u].end());\n        cout << g[u].size();\n        for (int v : g[u]) cout << \" \" << v;\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m；接下来 m 行，每行两个整数 a、b（1 ≤ a, b ≤ n），其中可能出现 a 等于 b 的自环，同一对好友也可能重复出现。这组边界数据是 `2 2`，后接 `1 1`、`1 2`。\n**输出**：共 n 行，每行「好友个数 + 升序好友编号」。\n\n**问**：按这组数据，这段程序输出的两行分别是什么？自环为什么不能两头各记一次？",
+          "a": "思路：人不能和自己交朋友，所以自环只往自己的纸条上写一次，不要两边都写。重边不用特殊处理，出现几次就记几次，`size()` 自然算对。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];                 // g[u]：u 认识的所有人\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        if (u != v) g[v].push_back(u);   // 自环只记一次\n    }\n    for (int u = 1; u <= n; u++) {       // 编号 1..n，0 号位空着\n        sort(g[u].begin(), g[u].end());  // 题目要升序\n        cout << g[u].size();             // 度数是纸条的长度\n        for (int v : g[u]) cout << \" \" << v;\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n坑：自环写成两边各加一次，1 号点的度数会凭空多 1，样例都对不上。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜无向边只记了一次**\n\n下面这段程序想统计每个人的好友，输入是 `3 2`，后接 `1 2`、`2 3`。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);      // 只加了一次\n    }\n    for (int u = 1; u <= n; u++) {\n        sort(g[u].begin(), g[u].end());\n        cout << g[u].size();\n        for (int v : g[u]) cout << \" \" << v;\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m；接下来 m 行，每行两个整数 a、b（1 ≤ a, b ≤ n），表示无向好友关系。这组数据是 `3 2`，后接 `1 2`、`2 3`。\n**输出**：共 n 行，每行「好友个数 + 升序好友编号」。\n\n**问**：按「度数 + 好友编号」输出，这段程序打出什么？正确结果应该是多少？错在哪、怎么改？",
+          "a": "思路：只往 u 的纸条上写，整张图变成单向的。输出变成 1 号 1 个、2 号 1 个、3 号 0 个，可正确答案是 1、2、1。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];                 // g[u]：u 认识的所有人\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        if (u != v) g[v].push_back(u);   // 自环只记一次\n    }\n    for (int u = 1; u <= n; u++) {       // 编号 1..n，0 号位空着\n        sort(g[u].begin(), g[u].end());  // 题目要升序\n        cout << g[u].size();             // 度数是纸条的长度\n        for (int v : g[u]) cout << \" \" << v;\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n坑：无向图一条边必须写两次，只有「a 关注 b」这种单向关系才写一次。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜判断两个人是不是直接好友**\n\n有 n 个人和 m 对无向好友关系，接着有 q 次询问，每次问 a 和 b 是否直接相连。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 10⁵，0 ≤ m ≤ 2×10⁵）。接下来 m 行，每行两个整数 a、b（1 ≤ a, b ≤ n）。然后一行一个整数 q（1 ≤ q ≤ 10⁵），再接下来 q 行，每行两个整数 a、b（1 ≤ a, b ≤ n）。\n**输出**：共 q 行。a 与 b 之间有边就输出 `YES`，否则输出 `NO`。\n\n**样例输入**\n```text\n4 3\n1 2\n2 3\n2 4\n3\n1 2\n1 3\n2 4\n```\n\n**样例输出**\n```text\nYES\nNO\nYES\n```\n\n**问**：写出这个程序。",
+          "a": "思路：邻接表建好后，问「a 和 b 有没有边」就翻 a 的纸条挨个比，翻到就是有。好友关系少的图里这张纸条很短，翻一遍几乎不花时间。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        if (u != v) g[v].push_back(u);\n    }\n    int q;\n    cin >> q;\n    while (q--) {\n        int a, b, cnt = 0;\n        cin >> a >> b;\n        for (int v : g[a]) if (v == b) cnt++;   // 翻 a 的纸条\n        cout << (cnt > 0 ? \"YES\" : \"NO\") << endl;\n    }\n    return 0;\n}\n```\n\n坑：把 `cnt++` 写成 `cnt = 1` 看不出区别，但拿它去统计重边数就会恒为 1。"
+        }
+      ],
+      "notes": [
+        "要存稀疏图，写 `vector<int> g[MAXN];`，`g[u]` 就是 u 的邻居名单。",
+        "无向边写两次：`g[u].push_back(v); g[v].push_back(u);`。",
+        "自环只写一次，两边都写会把度数算成 2。",
+        "点数过千就别开矩阵，`int g[100005][100005]` 是四十个 G，机器装不下。",
+        "稠密图（n 不超过 500）才用矩阵，查一条边 O(1)。",
+        "数组开 n 加 1，循环写 1 到 n，别用 0 到 n 减 1。",
+        "度数就是 `g[u].size()`，有向图要另开数组分入度和出度。",
+        "要按升序输出邻居，先 `sort(g[u].begin(), g[u].end())`。",
+        "读入前没有清空 `g` 时，多组数据会让上一组的邻居留在这组里。",
+        "自查 `3 2` 与两条边：度数应是 1、2、1，出现 1、1、0 就是只加了一次。",
+        "问「a 和 b 直接相连」时翻 `g[a]` 找 b，别去翻 b 的名单。",
+        "邻接表存 n 加 m 级别，几万点几万边只要几兆。",
+        "`g[u].size()` 的类型是 size_t，参与减法前先转 int。",
+        "边数 m 很大而点数 n 很小时，重边会让名单变长，需要时先去重。",
+        "建表前把 `g[u]` 当成空纸条，不要预先塞东西进去。",
+        "交卷前数一遍所有度数之和，无向图必须等于 2m。"
+      ]
+    },
+    {
+      "slug": "floyd",
+      "orderIndex": 2,
+      "title": "Floyd：三个循环解决所有点对",
+      "hook": "从 A 到 B 太贵，就试试绕一站：每多开一个中转站，全城的票价刷新一遍。",
+      "storyMd": "> **外号：一个一个开门的换乘站 · 性格：只往前开，从不关门**\n\n阿零写了个公交查询小工具：100 个站、几百条单向线路，每条一个票价。用户报起点终点，它算最便宜多少钱。第一版很老实：每来一个问题，就从起点往外扩一圈算一次最短路。\n\n然后用户说，他要问一千次。\n\n一千次也就一千万次运算，机器都不眨。可阿零心里不舒服：这一千次里有九百多次在重复算同一件事——1 号站到 30 号站，问几遍都是同一个数。\n\n老师让他掉个头想：别一次算一对，一次把所有点对全算出来。\n\nFloyd 只问一句：从 i 到 j，允许在 k 号站换乘，会不会更便宜？一开始谁都不许换乘，表里只剩直达；然后开放 1 号站，全表刷一遍；再开 2 号，再刷一遍……每多开一个站，答案只会变好。一百个站开完，表里剩的就是全部最短路——之后每句询问，都只是查一次表。\n\n![从 i 到 j 直达 10；开放 k 号换乘站后 3+2=5，格子里那个 10 被划掉改成 5](/img/knowledge/floyd-fig1.svg)\n\n## 先把「所有点对最短路」翻成人话\n\n一句话：**把中转站一个一个放进来，每放一个，全城票价刷新一遍。** 三个关键词：\n\n- **一轮只多开一个站**：第 k 轮开始时，表里存的是「只许经过 1..k-1 中转」的答案，全都算完了、不会再变。这一轮才把 k 放进来。\n- **k 站守在循环最外层**：算 `d[i][j]` 要用 `d[i][k]` 和 `d[k][j]`，这两个值必须是上一轮的成品。k 在外层，才保证它们是成品；k 塞进最里层，同一轮里这两格可能刚被改过，等于拿半成品去算另一个答案，需要转两次的路就永远找不出来。\n- **只开不关**：开过的站永远留着。n² 个点对共用同一个 k，n 个中转点乘 n² 个点对，正好 n³，不是 n⁴。\n\n收尾一句：**一千次询问的解法不是算得更快，是只算一遍。**\n\n## 例题：任意两站的最低价\n\n> **输入**：n、m，接着 m 行 u v w，表示 u 到 v 有一条票价 w 的单向线路（重边取小的）。\n> **输出**：n 行，第 i 行第 j 个数是 i 到 j 的最低价，走不到输出 -1。\n\n### 思路（先想人话，再想代码）\n\n1. 人怎么做？先立一张 n×n 的大表，自己到自己写 0，其余写「无穷」；读一条线路就把那格填上票价。\n2. 再按编号一个一个放中转站，每放一个，就把每一格都拿「绕过它」试一次。\n3. 全放完，表里就是答案；还是无穷的格子，说明真的走不到。\n\n```cpp\nfor (int i = 1; i <= n; i++)\n    for (int j = 1; j <= n; j++)\n        d[i][j] = (i == j ? 0 : INF);          // 自己到自己 0\n\nfor (int i = 0; i < m; i++)                    // 重边取小的\n    if (w[i] < d[u[i]][v[i]]) d[u[i]][v[i]] = w[i];\n\nfor (int k = 1; k <= n; k++)                   // 中转点，最外层\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= n; j++)\n            if (d[i][k] + d[k][j] < d[i][j])\n                d[i][j] = d[i][k] + d[k][j];\n\ncout << (d[i][j] >= INF ? -1 : d[i][j]);       // 走不到就 -1\n```\n\n*同一个 k 刷全表：n² 个格子共用这一轮新开的中转站。*\n\n复杂度：三层循环，**O(n³)**；存 n² 个答案要 **O(n²)** 空间。\n\n## 三个翻车现场\n\n**翻车一：k 写进最里层。** 循环按「起点、终点、中转点」排，看着顺，实际在算 `d[i][k]` 时它可能正被同一轮改动。拿四个点试：1→2、2→3、3→4 各 1。k 在里层时，算 1 到 4 要用 `d[2][4]` 和 `d[1][3]`，那会儿这两格还是「不通」，于是 1 到 4 永远查不出 3。样例常对，随机数据一测就露馅，答案全偏大。\n\n**翻车二：INF 用 `INT_MAX`。** 两格都不通时相加溢出成负数，负数比谁都小，「走不到」被当成最短路灌进表里，再一路传下去。INF 取 1e9：比任何真答案都大，两个相加还不到二十亿，仍在 int 里。\n\n**翻车三：初始化漏了两处。** `d[i][i]` 忘了写 0，原地到原地全输出 -1；重边直接赋值不取 min，后读的贵票把便宜票盖掉了。\n\n## 速查卡\n\n- `d[i][j] = (i == j ? 0 : INF);` —— 先立表，自己到自己 0\n- `d[u][v] = min(d[u][v], w);` —— 读边，重边取最小\n- `for (k) for (i) for (j)` —— k 在最外层，一步都不能挪\n- `if (d[i][k] + d[k][j] < d[i][j]) d[i][j] = ...` —— 全部家当就这一行\n- `const int INF = 1e9;` —— 够大又不溢出，别用 INT_MAX\n- 走不到输出 -1：`d[i][j] >= INF ? -1 : d[i][j]`",
+      "conceptMd": "**Floyd–Warshall**：在 O(n³) 时间内求出所有点对的最短距离。\n\n- 状态 `d[i][j]`：只允许经过 1..k 这些点中转时，i 到 j 的最短距离\n- 转移：`d[i][j] = min(d[i][j], d[i][k] + d[k][j])`\n- **k 必须在最外层循环**，否则用到的 `d[i][k]`、`d[k][j]` 是没算完的半成品，答案偏大\n- 初始化：`d[i][i] = 0`，其余 INF；同方向重边取最小\n- INF 要选「够大又加不溢出」的值（如 1e9），用 INT_MAX 相加会溢出成负数\n- 空间 O(n²)，n 一般 ≤ 500；n 再大就该用 Dijkstra 跑 n 次\n- 允许负权边，不能有负环",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nconst int MAXN = 105;\nconst int INF = 1000000000;    // 够大，两个相加也不会溢出\nint d[MAXN][MAXN];\n\nint main() {\n    int n = 4, m = 5;\n    int ea[5] = {1, 2, 3, 1, 2};\n    int eb[5] = {2, 3, 4, 4, 4};\n    int ew[5] = {3, 4, 5, 100, 10};\n\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= n; j++)\n            d[i][j] = (i == j ? 0 : INF);\n\n    for (int i = 0; i < m; i++)\n        if (ew[i] < d[ea[i]][eb[i]]) d[ea[i]][eb[i]] = ew[i];\n\n    for (int k = 1; k <= n; k++)                 // 中转点放最外层\n        for (int i = 1; i <= n; i++)\n            for (int j = 1; j <= n; j++)\n                if (d[i][k] + d[k][j] < d[i][j])\n                    d[i][j] = d[i][k] + d[k][j];\n\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= n; j++) {\n            if (j > 1) cout << \" \";\n            cout << (d[i][j] >= INF ? -1 : d[i][j]);\n        }\n        cout << \"\\n\";\n    }\n    return 0;\n}",
+      "pitfalls": [
+        "把 k 写进最里层（循环顺序写成 i、j、k），中转两次的最短路算不出来，答案偏大",
+        "INF 用 INT_MAX，两个 INF 相加溢出成负数，被当成最短路塞进表里",
+        "忘了 d[i][i] = 0，起点等于终点的询问全都输出 -1",
+        "重边直接赋值而不是取 min，最后读入的那条把更便宜的覆盖掉了"
+      ],
+      "estimatedMinutes": 15,
+      "relatedLevelSlugs": [
+        "drill-gd-bipartite",
+        "drill-gd-floyd",
+        "drill-gd-kruskal",
+        "drill-gd-topo"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜Floyd 求所有点对最短路**\n\n有 n 个城市，编号 1 到 n，给出 m 条有向航线 u 到 v、票价 w。求任意两个城市之间的最低票价。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 500，0 ≤ m ≤ 10⁵）。接下来 m 行，每行三个整数 u、v、w（1 ≤ u, v ≤ n，1 ≤ w ≤ 10⁹）；同一对 u、v 出现多次时取票价最小的。\n**输出**：共 n 行，每行 n 个整数。第 i 行第 j 个数表示 i 到 j 的最低票价，i 到 j 走不到时输出 `-1`；同一行的数用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n3 2\n1 2 1\n2 3 1\n```\n\n**样例输出**\n```text\n0 1 2\n-1 0 1\n-1 -1 0\n```\n\n**问**：写出这个程序。",
+          "a": "思路：先立一张 n×n 的大表，自己到自己写 0，其余写无穷，读一条线路就把那格填上。然后一个一个放中转站，每放一个就把每一格拿「绕过它」试一次，全放完表里就是答案。\n\n```cpp\n#include <iostream>\nusing namespace std;\nconst int MAXN = 505;\nconst int INF = 1e9;\nint d[MAXN][MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= n; j++)\n            d[i][j] = (i == j ? 0 : INF);        // 自己到自己 0\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        if (w < d[u][v]) d[u][v] = w;            // 重边取小的\n    }\n    for (int k = 1; k <= n; k++)                 // 中转点，最外层\n        for (int i = 1; i <= n; i++)\n            for (int j = 1; j <= n; j++)\n                if (d[i][k] + d[k][j] < d[i][j])\n                    d[i][j] = d[i][k] + d[k][j];\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= n; j++) {\n            if (j > 1) cout << \" \";\n            cout << (d[i][j] >= INF ? -1 : d[i][j]);   // 走不到就 -1\n        }\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n坑：把 k 写进最里层，算 `d[i][k]` 时它可能正被这一轮改过，等于拿半成品算答案。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜重边和不连通时表里是什么**\n\n下面这段程序用 Floyd 求所有点对最短路，读边时取重边里较小的票价，输出时把走不到的格子换成 -1。\n\n```cpp\n#include <iostream>\nusing namespace std;\nconst int MAXN = 505;\nconst int INF = 1e9;\nint d[MAXN][MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= n; j++)\n            d[i][j] = (i == j ? 0 : INF);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        if (w < d[u][v]) d[u][v] = w;\n    }\n    for (int k = 1; k <= n; k++)\n        for (int i = 1; i <= n; i++)\n            for (int j = 1; j <= n; j++)\n                if (d[i][k] + d[k][j] < d[i][j])\n                    d[i][j] = d[i][k] + d[k][j];\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= n; j++) {\n            if (j > 1) cout << \" \";\n            cout << (d[i][j] >= INF ? -1 : d[i][j]);\n        }\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m；接下来 m 行，每行三个整数 u、v、w，表示有向边 u 到 v、票价 w，可能出现重边，也可能整张图不连通。这组边界数据是 `2 2`，后接 `1 2 5`、`1 2 3`。\n**输出**：共 n 行，每行 n 个整数，走不到的格子输出 `-1`。\n\n**问**：按这组数据，这段程序输出的两行分别是什么？如果读边时不用 `if (w < d[u][v])` 而直接赋值，结果会变吗？",
+          "a": "思路：读边时用 `if (w < d[u][v])` 把贵的票挡掉，晚读到的便宜票才生效。表里剩下的无穷就是不连通，输出时统一换成 -1。\n\n```cpp\n#include <iostream>\nusing namespace std;\nconst int MAXN = 505;\nconst int INF = 1e9;\nint d[MAXN][MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= n; j++)\n            d[i][j] = (i == j ? 0 : INF);        // 自己到自己 0\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        if (w < d[u][v]) d[u][v] = w;            // 重边取小的\n    }\n    for (int k = 1; k <= n; k++)                 // 中转点，最外层\n        for (int i = 1; i <= n; i++)\n            for (int j = 1; j <= n; j++)\n                if (d[i][k] + d[k][j] < d[i][j])\n                    d[i][j] = d[i][k] + d[k][j];\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= n; j++) {\n            if (j > 1) cout << \" \";\n            cout << (d[i][j] >= INF ? -1 : d[i][j]);   // 走不到就 -1\n        }\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n坑：读边直接赋值不取 min，后读的贵票会把便宜票盖掉，答案偏大。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜中转点被放进了最里层**\n\n下面这段程序把 Floyd 的中转点 k 放在了最里层循环，输入是 `4 3`，后接 `1 2 1`、`2 4 1`、`4 3 1`。\n\n```cpp\n#include <iostream>\nusing namespace std;\nconst int MAXN = 505;\nconst int INF = 1e9;\nint d[MAXN][MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= n; j++)\n            d[i][j] = (i == j ? 0 : INF);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        if (w < d[u][v]) d[u][v] = w;\n    }\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= n; j++)\n            for (int k = 1; k <= n; k++)\n                if (d[i][k] + d[k][j] < d[i][j])\n                    d[i][j] = d[i][k] + d[k][j];\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= n; j++) {\n            if (j > 1) cout << \" \";\n            cout << (d[i][j] >= INF ? -1 : d[i][j]);\n        }\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m；接下来 m 行，每行三个整数 u、v、w，表示有向边 u 到 v、票价 w。这组数据是 `4 3`，后接 `1 2 1`、`2 4 1`、`4 3 1`。\n**输出**：共 n 行，每行 n 个整数，走不到的格子输出 `-1`。\n\n**问**：按这组数据，表里第 1 行第 3 个数输出什么？正确答案是多少？三层循环的顺序该怎么排？",
+          "a": "思路：1 到 3 要转两站，一格只被算一次。k 等于 2 时要用 `d[2][3]`，第 2 行还没轮到；k 等于 4 时要用 `d[1][4]`，那一格排在 j 等于 4，比 j 等于 3 还晚。两头都不就绪，它输出 -1，正确答案是 3。\n\n```cpp\n#include <iostream>\nusing namespace std;\nconst int MAXN = 505;\nconst int INF = 1e9;\nint d[MAXN][MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= n; j++)\n            d[i][j] = (i == j ? 0 : INF);        // 自己到自己 0\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        if (w < d[u][v]) d[u][v] = w;            // 重边取小的\n    }\n    for (int k = 1; k <= n; k++)                 // 中转点，最外层\n        for (int i = 1; i <= n; i++)\n            for (int j = 1; j <= n; j++)\n                if (d[i][k] + d[k][j] < d[i][j])\n                    d[i][j] = d[i][k] + d[k][j];\n    for (int i = 1; i <= n; i++) {\n        for (int j = 1; j <= n; j++) {\n            if (j > 1) cout << \" \";\n            cout << (d[i][j] >= INF ? -1 : d[i][j]);   // 走不到就 -1\n        }\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n坑：`for (k) for (i) for (j)` 三层顺序一步都不能挪，k 必须在最外面。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜所有点对最短路里最长的那个值**\n\n有 n 个城市和 m 条有向航线，求所有点对最短路里最长的那个值；只要有一对城市互相走不到，就输出 -1。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 500，0 ≤ m ≤ 10⁵）。接下来 m 行，每行三个整数 u、v、w（1 ≤ u, v ≤ n，1 ≤ w ≤ 10⁹），表示有向边 u 到 v、权值 w，重边取较小的。\n**输出**：一行一个整数。所有点对（i ≠ j）最短路的最大值；存在走不到的点对时输出 `-1`。\n\n**样例输入**\n```text\n3 4\n1 2 2\n2 3 3\n3 1 4\n2 1 1\n```\n\n**样例输出**\n```text\n6\n```\n\n**问**：写出这个程序。",
+          "a": "思路：表算完以后扫一遍，跳过自己到自己那些格，遇到无穷就说明有走不到的点对，直接输出 -1；否则把最大值记下来。\n\n```cpp\n#include <iostream>\nusing namespace std;\nconst int MAXN = 505;\nconst int INF = 1e9;\nint d[MAXN][MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= n; j++)\n            d[i][j] = (i == j ? 0 : INF);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        if (w < d[u][v]) d[u][v] = w;\n    }\n    for (int k = 1; k <= n; k++)\n        for (int i = 1; i <= n; i++)\n            for (int j = 1; j <= n; j++)\n                if (d[i][k] + d[k][j] < d[i][j])\n                    d[i][j] = d[i][k] + d[k][j];\n    int far = 0;\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= n; j++) {\n            if (i == j) continue;\n            if (d[i][j] >= INF) { cout << -1 << endl; return 0; }   // 有走不到的点对\n            if (d[i][j] > far) far = d[i][j];\n        }\n    cout << far << endl;\n    return 0;\n}\n```\n\n坑：忘了跳过 `i == j`，自己到自己是 0，不影响最大值，但一旦那里写成无穷就会误报 -1。"
+        }
+      ],
+      "notes": [
+        "Floyd 的骨架是 `for (k) for (i) for (j)`，k 放最外层。",
+        "初始化写 `d[i][j] = (i == j ? 0 : INF);`，自己到自己是 0。",
+        "读边时用 `if (w < d[u][v])` 取最小，重边不能覆盖。",
+        "`const int INF = 1e9;` 够大又不溢出，别用 INT_MAX。",
+        "两条无穷边相加会溢出成负数，所以 INF 要留出加法余量。",
+        "走不到输出 -1：`d[i][j] >= INF ? -1 : d[i][j]`。",
+        "三层循环共 n³ 次，n 到 500 是 1.25 亿次，再大就该换算法。",
+        "表要开 `d[505][505]`，n 到 500 时刚好够，别开 105。",
+        "把 k 塞进最里层，需要转两次的最短路永远查不出来。",
+        "自查 `3 2` 与 1-2、2-3：1 到 3 应是 2，输出 -1 就是 k 的位置错了。",
+        "自查重边样例：1 到 2 应取 3 而不是 5。",
+        "原地到原地输出必须是 0，出现 -1 就是初始化漏了 `i == j`。",
+        "数组从 1 用到 n，下标 0 那一行一列空着不参与。",
+        "核心只有一句：`if (d[i][k] + d[k][j] < d[i][j])`。",
+        "点少边多、还要算多个起点时用 Floyd，比每个点跑一次单源省事。",
+        "交卷前数一数输出有没有多出空格，每行最后一个数后面不该有。"
+      ]
+    },
+    {
+      "slug": "mst-kruskal",
+      "orderIndex": 3,
+      "title": "最小生成树：修最便宜的路",
+      "hook": "修路从最便宜的看起：能接通就修，已经通了就撒手——圈一分钱都不花。",
+      "storyMd": "> **外号：挑最便宜路的包工头 · 性格：便宜的先看，成了圈就撒手**\n\n暑假阿零回老家，正赶上乡里修路。二十几个村子，候选的道路几十条，每条都有自己的造价。村长摊开图问他：怎么修最省钱，还能让随便哪两个村子都走到？\n\n他脱口而出：挑最便宜的修呗。\n\n他真挑了：最便宜的一条、第二便宜的、第三条……挑到第七条时，他顺手画了一笔，纸上忽然出现一个三角——第三个角纯属白修，那两个村子早就通过别的路连上了。\n\n他改了个做法：还是从便宜的开始，但每条动手之前先问一句——这两个村子，现在连通吗？不通就修，它把分开的两块接上了；已经通了就跳过，再修只是多花钱，还绕出一个圈。\n\n判连通他一开始用笨办法：从 u 沿修好的路走一遍，看能不能到 v。每挑一条边都走一遍全图，村子一多就慢得离谱。老师提醒：这正是并查集干的活——两个人在不在一伙，`find` 一下就知道，快到几乎免费。\n\n![候选路按造价排开，便宜的先修成绿色实线；会围成三角的那条被红笔划掉](/img/knowledge/mst-kruskal-fig1.svg)\n\n## 先把「最小生成树」翻成人话\n\n连通、没有圈、包含全部 n 个点的一堆边，叫树。树里任意两点之间有且只有一条路，而且 **n 个点正好 n-1 条边**。三件事：\n\n- **按造价升序**：先给所有候选边排一次序，便宜的在前面——贪心的胆子全来自这一步。\n- **不成圈才修**：两端已经连通，这条边修了就是白花钱还绕出环，直接跳过。判连通靠并查集，`find(u) == find(v)` 就是「已经通了」。\n- **凑够 n-1 条就收手**：一开始 n 个连通块，每选一条少一块，减到一块正好 n-1 步。全部边看完还不到 n-1 条，说明有村子压根接不进来，输出 -1。\n\n## 例题：修路最省钱\n\n> **输入**：n、m，接着 m 行 u v w，表示村子 u 和 v 之间修路要 w 块钱。\n> **输出**：连通所有村子的最小总造价；修不通输出 -1。\n\n### 思路（先想人话，再想代码）\n\n1. 人怎么做？把候选路按造价从小到大摊在桌上，从最便宜的看起。\n2. 每看一条先问：这两头现在通了吗？通了就跳过，不通就修上，钱记进总账。\n3. 修满 n-1 条就停手；全部看完还不够，说明修不通。\n\n```cpp\nsort(e, e + m, cmp);                       // 便宜的先看\nfor (int i = 1; i <= n; i++) fa[i] = i;    // 每村自成一伙\n\nlong long total = 0; int used = 0;\nfor (int i = 0; i < m; i++) {\n    int ru = find(e[i].u), rv = find(e[i].v);\n    if (ru == rv) continue;                // 已经连通，这条会成圈\n    fa[ru] = rv; total += e[i].w; used++;\n    if (used == n - 1) break;              // 够数了，收手\n}\nif (used != n - 1) cout << -1 << endl;     // 有村子接不进来\nelse cout << total << endl;\n```\n\n*便宜的先修，围成圈的那条用红笔划掉——一分钱都不花在圈上。*\n\n复杂度：排序 **O(m log m)** 是主要开销，并查集几次 `find` 近似常数，空间 O(n+m)。\n\n## 三个翻车现场\n\n**翻车一：拿 `visited` 当「连通」。** 修了 1-2 和 3-4，四个点全都「访问过」，可 1 和 4 根本不连通。程序认定它们通了，把真正能接起两半的那条边跳过，最后报「修不成」。访问过是状态，连通是关系，只有并查集答得对。\n\n**翻车二：边不够还照样输出。** 全部边看完只选了 3 条，n 是 5，程序默默打了个空行，自己测时还以为有输出。必须核一句 `used != n - 1` 就输出 -1。\n\n**翻车三：忘了排序，或者排反了。** 边按输入顺序挑，得到的只是「随便一棵生成树」，不一定最便宜；从大到小排更离谱。`sort` 那一行是整道题的地基。\n\n## 速查卡\n\n- `sort(e, e + m, cmp);` —— 按边权升序，贪心的第一步\n- `if (find(u) == find(v)) continue;` —— 已经连通，跳过\n- `fa[find(u)] = find(v); total += w; used++;` —— 修上这条\n- `if (used == n - 1) break;` —— 够 n-1 条就收手\n- `if (used != n - 1) cout << -1;` —— 判不连通，只看这个数\n- 自环必被跳过、重边便宜的先中，都不用特判",
+      "conceptMd": "**最小生成树（MST）**：连通无向图中，边权和最小的那棵生成树。\n\n- 生成树：包含全部 n 个点、恰好 n-1 条边、连通、无环\n- **Kruskal**：边按权值升序，用并查集判环，不成环就选入；选够 n-1 条即停\n- 复杂度 O(m log m)，由排序主导\n- 判断「图不连通」看选中的边数是否等于 n-1，不等就输出 -1\n- 重边无影响（便宜的先进）；自环必被跳过（两端同根）\n- 不能用「点是否访问过」代替并查集判连通\n- 另一种做法是 Prim（从一个点开始扩展），适合稠密图",
+      "codeSample": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nstruct Edge { int u, v, w; };\nEdge e[100];\nbool cmp(const Edge& a, const Edge& b) { return a.w < b.w; }\n\nint fa[100];\nint find(int x) { return fa[x] == x ? x : fa[x] = find(fa[x]); }\n\nint main() {\n    int n = 4, m = 5;\n    int raw[5][3] = {{1, 2, 1}, {2, 3, 2}, {3, 4, 3}, {4, 1, 4}, {1, 3, 5}};\n    for (int i = 0; i < m; i++) {\n        e[i].u = raw[i][0]; e[i].v = raw[i][1]; e[i].w = raw[i][2];\n    }\n    sort(e, e + m, cmp);                       // 便宜的先看\n\n    for (int i = 1; i <= n; i++) fa[i] = i;\n\n    long long total = 0;\n    int used = 0;\n    for (int i = 0; i < m; i++) {\n        int ru = find(e[i].u), rv = find(e[i].v);\n        if (ru == rv) continue;                // 已经连通，跳过\n        fa[ru] = rv;\n        total += e[i].w;\n        used++;\n        if (used == n - 1) break;\n    }\n\n    if (used != n - 1) cout << -1 << \"\\n\";\n    else cout << \"总造价 \" << total << \"\\n\";   // 1 + 2 + 3 = 6\n    return 0;\n}",
+      "pitfalls": [
+        "用 visited 数组代替并查集判连通，四个点「都访问过」却分成两块，能连通的图被判成不连通",
+        "边全部看完也没凑够 n-1 条，却不输出 -1（直接输出 0 或空行）",
+        "排序写反（从大到小）或忘了排序，选出来的是「随便一棵生成树」而不是最小的",
+        "把自环和重边当特例处理，其实自环两端同根必被跳过、重边便宜的先选中，不用特判"
+      ],
+      "estimatedMinutes": 15,
+      "relatedLevelSlugs": [
+        "drill-gd-bipartite",
+        "drill-gd-floyd",
+        "drill-gd-kruskal",
+        "drill-gd-topo"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜用 Kruskal 求最小生成树**\n\n有 n 个村子，编号 1 到 n，给出 m 条可以修的路 u-v、造价 w。求把所有村子连通起来的最小总造价。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 10⁵，0 ≤ m ≤ 2×10⁵）。接下来 m 行，每行三个整数 u、v、w（1 ≤ u, v ≤ n，1 ≤ w ≤ 10⁹）。\n**输出**：一行一个整数，把所有村子连通起来的最小总造价；无法连通时输出 `-1`。\n\n**样例输入**\n```text\n4 5\n1 2 1\n2 3 2\n3 4 3\n1 4 10\n2 4 5\n```\n\n**样例输出**\n```text\n6\n```\n\n**问**：写出这个程序。",
+          "a": "思路：把路按造价从小到大摊开，从最便宜的看起。每条动手之前先用并查集问一句「两头通了吗」，通了就跳过，不通就修上并把钱记进总账，够 n 减 1 条就收手。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005, MAXM = 200005;\nstruct Edge { int u, v, w; };\nEdge e[MAXM];\nint fa[MAXN];\nbool cmp(Edge a, Edge b) { return a.w < b.w; }   // 便宜的先看\nint find(int x) {\n    while (fa[x] != x) x = fa[x] = fa[fa[x]];\n    return x;\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) cin >> e[i].u >> e[i].v >> e[i].w;\n    sort(e, e + m, cmp);\n    for (int i = 1; i <= n; i++) fa[i] = i;      // 每村自成一伙\n    long long total = 0;\n    int used = 0;\n    for (int i = 0; i < m; i++) {\n        int ru = find(e[i].u), rv = find(e[i].v);\n        if (ru == rv) continue;                  // 已经连通，会成圈\n        fa[ru] = rv;\n        total += e[i].w;\n        used++;\n        if (used == n - 1) break;                // 够数了，收手\n    }\n    if (used != n - 1) cout << -1 << endl;       // 有村子接不进来\n    else cout << total << endl;\n    return 0;\n}\n```\n\n坑：拿「访问过」当「连通」用，修了 1-2 和 3-4 就以为四个点一伙，会把真正接通两半的那条边跳过。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜边不够时必须报 -1**\n\n下面这段程序用 Kruskal 求最小生成树，最后会核对用上的边数是不是 n 减 1。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005, MAXM = 200005;\nstruct Edge { int u, v, w; };\nEdge e[MAXM];\nint fa[MAXN];\nbool cmp(Edge a, Edge b) { return a.w < b.w; }\nint find(int x) {\n    while (fa[x] != x) x = fa[x] = fa[fa[x]];\n    return x;\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) cin >> e[i].u >> e[i].v >> e[i].w;\n    sort(e, e + m, cmp);\n    for (int i = 1; i <= n; i++) fa[i] = i;\n    long long total = 0;\n    int used = 0;\n    for (int i = 0; i < m; i++) {\n        int ru = find(e[i].u), rv = find(e[i].v);\n        if (ru == rv) continue;\n        fa[ru] = rv;\n        total += e[i].w;\n        used++;\n        if (used == n - 1) break;\n    }\n    if (used != n - 1) cout << -1 << endl;\n    else cout << total << endl;\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m；接下来 m 行，每行三个整数 u、v、w。可能是完全修不通的图，也可能只有一两个村子。这组边界数据是 `3 1`，后接 `1 2 5`。\n**输出**：一行一个整数：能连通就输出总造价，接不全输出 `-1`。\n\n**问**：按这组数据，这段程序输出什么？如果把 `if (used != n - 1)` 那一句删掉，会输出什么？",
+          "a": "思路：只有一条边的三个村子，修完只用了 1 条，而 n 减 1 是 2，判据一句 `used != n - 1` 就能报 -1。全部边看完还不够，说明有村子压根接不进来。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005, MAXM = 200005;\nstruct Edge { int u, v, w; };\nEdge e[MAXM];\nint fa[MAXN];\nbool cmp(Edge a, Edge b) { return a.w < b.w; }   // 便宜的先看\nint find(int x) {\n    while (fa[x] != x) x = fa[x] = fa[fa[x]];\n    return x;\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) cin >> e[i].u >> e[i].v >> e[i].w;\n    sort(e, e + m, cmp);\n    for (int i = 1; i <= n; i++) fa[i] = i;      // 每村自成一伙\n    long long total = 0;\n    int used = 0;\n    for (int i = 0; i < m; i++) {\n        int ru = find(e[i].u), rv = find(e[i].v);\n        if (ru == rv) continue;                  // 已经连通，会成圈\n        fa[ru] = rv;\n        total += e[i].w;\n        used++;\n        if (used == n - 1) break;                // 够数了，收手\n    }\n    if (used != n - 1) cout << -1 << endl;       // 有村子接不进来\n    else cout << total << endl;\n    return 0;\n}\n```\n\n坑：忘了核 `used != n - 1`，边不够时程序默默打出 0，自己测时还以为过了。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜挑边之前忘了排序**\n\n下面这段程序按输入顺序挑边，没有先按造价排序。输入是 `4 5`，依次是 `1 4 10`、`2 4 5`、`3 4 3`、`1 2 1`、`2 3 2`。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005, MAXM = 200005;\nstruct Edge { int u, v, w; };\nEdge e[MAXM];\nint fa[MAXN];\nint find(int x) {\n    while (fa[x] != x) x = fa[x] = fa[fa[x]];\n    return x;\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) cin >> e[i].u >> e[i].v >> e[i].w;\n    for (int i = 1; i <= n; i++) fa[i] = i;\n    long long total = 0; int used = 0;\n    for (int i = 0; i < m; i++) {\n        int ru = find(e[i].u), rv = find(e[i].v);\n        if (ru == rv) continue;\n        fa[ru] = rv; total += e[i].w; used++;\n        if (used == n - 1) break;\n    }\n    if (used != n - 1) cout << -1 << endl;\n    else cout << total << endl;\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m；接下来 m 行，每行三个整数 u、v、w。这组数据是 `4 5`，依次是 `1 4 10`、`2 4 5`、`3 4 3`、`1 2 1`、`2 3 2`。\n**输出**：一行一个整数：能连通就输出总造价，接不全输出 `-1`。\n\n**问**：按这组数据，这段程序输出多少？正确答案是多少？错在哪、怎么改？",
+          "a": "思路：三条 10、5、3 的边正好把 4 个点连成一棵树，凑够 3 条就收手，总价 18。正确做法排序后应先修 1 块钱那条，总价是 6。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005, MAXM = 200005;\nstruct Edge { int u, v, w; };\nEdge e[MAXM];\nint fa[MAXN];\nbool cmp(Edge a, Edge b) { return a.w < b.w; }   // 便宜的先看\nint find(int x) {\n    while (fa[x] != x) x = fa[x] = fa[fa[x]];\n    return x;\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) cin >> e[i].u >> e[i].v >> e[i].w;\n    sort(e, e + m, cmp);\n    for (int i = 1; i <= n; i++) fa[i] = i;      // 每村自成一伙\n    long long total = 0;\n    int used = 0;\n    for (int i = 0; i < m; i++) {\n        int ru = find(e[i].u), rv = find(e[i].v);\n        if (ru == rv) continue;                  // 已经连通，会成圈\n        fa[ru] = rv;\n        total += e[i].w;\n        used++;\n        if (used == n - 1) break;                // 够数了，收手\n    }\n    if (used != n - 1) cout << -1 << endl;       // 有村子接不进来\n    else cout << total << endl;\n    return 0;\n}\n```\n\n坑：`sort(e, e + m, cmp);` 那一行是整道题的地基，删了它只剩「随便一棵生成树」。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜最大生成树的总造价**\n\n有 n 个村子和 m 条可以修的路，求把所有村子连通起来的最大总造价（也就是最大生成树）。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 10⁵，0 ≤ m ≤ 2×10⁵）。接下来 m 行，每行三个整数 u、v、w（1 ≤ u, v ≤ n，1 ≤ w ≤ 10⁹）。\n**输出**：一行一个整数，把所有村子连通起来的最大总造价；无法连通时输出 `-1`。\n\n**样例输入**\n```text\n4 5\n1 2 1\n2 3 2\n3 4 3\n1 4 10\n2 4 5\n```\n\n**样例输出**\n```text\n18\n```\n\n**问**：写出这个程序。",
+          "a": "思路：和最小生成树只差一个方向，排序规则反过来，贵的先看。其余一字不改：会成圈就跳过，凑够 n 减 1 条就停。\n\n```cpp\n#include <iostream>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005, MAXM = 200005;\nstruct Edge { int u, v, w; };\nEdge e[MAXM];\nint fa[MAXN];\nbool cmp(Edge a, Edge b) { return a.w > b.w; }   // 贵的先看\nint find(int x) {\n    while (fa[x] != x) x = fa[x] = fa[fa[x]];\n    return x;\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) cin >> e[i].u >> e[i].v >> e[i].w;\n    sort(e, e + m, cmp);\n    for (int i = 1; i <= n; i++) fa[i] = i;      // 每村自成一伙\n    long long total = 0;\n    int used = 0;\n    for (int i = 0; i < m; i++) {\n        int ru = find(e[i].u), rv = find(e[i].v);\n        if (ru == rv) continue;                  // 已经连通，会成圈\n        fa[ru] = rv;\n        total += e[i].w;\n        used++;\n        if (used == n - 1) break;                // 够数了，收手\n    }\n    if (used != n - 1) cout << -1 << endl;       // 有村子接不进来\n    else cout << total << endl;\n    return 0;\n}\n```\n\n坑：只改排序忘了改注释不要紧，忘了改 `cmp` 里的比较方向，答案就是最小值。"
+        }
+      ],
+      "notes": [
+        "Kruskal 第一步永远是 `sort(e, e + m, cmp);`，按边权升序。",
+        "判连通靠并查集：`if (find(u) == find(v)) continue;`。",
+        "选中一条边就 `fa[find(u)] = find(v); total += w; used++;`。",
+        "够 `n - 1` 条边就 `break`，剩下的边不用看。",
+        "判不连通只看一句：`used != n - 1` 就输出 -1。",
+        "并查集初始化 `for (i = 1; i <= n; i++) fa[i] = i;`，别忘。",
+        "自环一定被跳过，重边里便宜的先中，这两种都不用特判。",
+        "总造价用 `long long`，边数是 10 万时求和会超过 int。",
+        "边表结构体存 u、v、w 三个数，别用邻接矩阵装边。",
+        "「访问过」不等于「连通」，判连通只能问并查集。",
+        "自查 `3 1` 与一条边：必须输出 -1，输出 5 就是漏了条数判断。",
+        "自查样例：排序后总价应是 6，输出 18 说明忘了排序。",
+        "求最大生成树只改比较方向：`return a.w > b.w;`。",
+        "并查集 find 写成路径压缩，`x = fa[x] = fa[fa[x]]` 一行就够。",
+        "边数最多几十万时，排序是主要开销，O(m log m)。",
+        "交卷前数一数 used：它必须正好等于 n 减 1 才输出总价。"
+      ]
+    },
+    {
+      "slug": "topo-sort",
+      "orderIndex": 4,
+      "title": "拓扑排序：先修课表",
+      "hook": "每门课都欠着几门先修，谁不欠人了谁先走；每修掉一门，就有人少欠一张。",
+      "storyMd": "> **外号：一张欠条清单 · 性格：谁不欠人谁先走**\n\n选课前，教务系统给一张课表，某些课标着先修，比如「数据结构」必须在「算法」之前修。阿零要排一个顺序，让每门课的先修都排在它前面。\n\n他先想排序：按编号排一遍不就完了？可先修关系一加进来，编号顺序就未必合法——3 号课可能要求先修 7 号课。\n\n老师给了个朴素办法：先数每门课还欠几门先修没修完，这个数叫入度。入度是 0 的，说明先修全清了，现在就能修，把它们放进待办。每次从待办里取一门修掉，再看它后面那些课——各自的欠条少一张，入度减一；谁减到 0，谁就解锁，也进待办。\n\n待办空了、课却没修完，说明剩下的课互相欠着：你等我，我等你。这就是环。\n\n![左边是先修关系，5 号和 3 号入度为 0 先进堆；每修一门，后继的欠条划掉一张](/img/knowledge/topo-sort-fig1.svg)\n\n## 先把「拓扑排序」翻成人话\n\n一句话：**反复找出「没人卡着」的点，取走它，再放开它卡着的人。** 三个关键词：\n\n- **入度就是还欠几门先修**：读一条 u→v，就给 v 的入度加一，不用另外数。\n- **入度 0 才进待办**：进待办不等于「修完了」，意思是「现在可以修了」。\n- **小根堆就是每次挑编号最小的**：假设取了 x，而更小的 y 也在待办里——y 随时能修，把它挪到 x 前面不破坏任何先修关系，字典序只会更小。所以每步取最小，最后一定最小。\n\n换句话：**要求一变，容器就跟着变。** 只要「随便一个合法顺序」，队列就行；要字典序最小，必须小根堆。\n\n## 例题：排出先修课表\n\n> **输入**：n、m，接着 m 行 u v，表示 u 是 v 的先修课。\n> **输出**：一行，字典序最小的合法顺序；关系里出现环就输出 -1。\n\n### 思路（先想人话，再想代码）\n\n1. 人怎么做？先列出每门课欠几门，把欠 0 的挑出来。\n2. 从欠 0 的里取编号最小的一门，记进答案，再给它后面的每门课划掉一张欠条。\n3. 划到 0 的进待办；待办空了还没排完 n 门，就是有环。\n\n```cpp\npriority_queue<int, vector<int>, greater<int> > pq;   // 小根堆\nfor (int i = 1; i <= n; i++)\n    if (indeg[i] == 0) pq.push(i);\n\nvector<int> ans;\nwhile (!pq.empty()) {\n    int u = pq.top(); pq.pop();\n    ans.push_back(u);\n    for (int v : g[u])\n        if (--indeg[v] == 0) pq.push(v);\n}\nif ((int)ans.size() != n) { cout << -1 << endl; return 0; }\n```\n\n*欠条划到 0 的人立刻进堆；堆空而课没排完，就是死锁成环。*\n\n复杂度：每条边、每个点各看一次，堆里每次进出 O(log n)，总共 **O((n+m) log n)**。\n\n## 三个翻车现场\n\n**翻车一：用 `queue` 代替小根堆。** 队列按「谁先解锁」出队，不是「谁编号小」。1、2 都没有先修，1 卡着 4、2 卡着 3，队列给出 1 2 4 3，而最小的是 1 2 3 4——两个都合法，判题只认后者。\n\n**翻车二：漏写 `greater<int>`。** `priority_queue<int>` 默认是大根堆，输出整个反成从大到小。三个参数一起才是小根堆。\n\n**翻车三：在主循环里判环。** 环上的点入度永远大于 0，压根进不了待办，那句「取到修过的点」的判断永远不触发。判环只能看最后：`ans.size() != n` 就是有环，输出 -1 后直接 return。\n\n## 速查卡\n\n- `indeg[v]++` —— 读一条 u→v 就记一笔，不用另数\n- `if (indeg[i] == 0) pq.push(i);` —— 欠 0 的先入堆\n- `priority_queue<int, vector<int>, greater<int> >` —— 小根堆，三个参数\n- `if (--indeg[v] == 0) pq.push(v);` —— 划欠条，减到 0 就进堆\n- `ans.size() != n` —— 唯一的判环方式\n- 自环 u→u 一读入就是死锁，同样输出 -1",
+      "conceptMd": "**拓扑排序**：把有向无环图（DAG）的所有点排成一个序列，使每条边 u→v 都满足 u 排在 v 之前。\n\n- **Kahn 算法**：统计入度 → 入度为 0 的点入集合 → 取出一个、把它后继的入度减一 → 减到 0 的入集合\n- 用**小根堆**代替队列，得到的就是字典序最小的拓扑序；普通队列只能保证某个合法顺序\n- 判环：排出来的点数小于 n 就说明有环（环上的点入度永远不为 0）\n- 复杂度 O(n + m)；用堆是 O((n + m) log n)\n- 自环 u→u 直接构成环；重边不影响结果\n- 有向图存在拓扑序，当且仅当它无环",
+      "codeSample": "#include <iostream>\n#include <vector>\n#include <queue>\n#include <functional>\nusing namespace std;\n\nconst int MAXN = 1005;\nvector<int> g[MAXN];\nint indeg[MAXN];\n\nint main() {\n    int n = 5, m = 3;\n    int eu[3] = {5, 5, 3};\n    int ev[3] = {1, 2, 4};\n\n    for (int i = 0; i < m; i++) {\n        g[eu[i]].push_back(ev[i]);\n        indeg[ev[i]]++;\n    }\n\n    priority_queue<int, vector<int>, greater<int> > pq;   // 小根堆\n    for (int i = 1; i <= n; i++)\n        if (indeg[i] == 0) pq.push(i);\n\n    vector<int> ans;\n    while (!pq.empty()) {\n        int u = pq.top(); pq.pop();\n        ans.push_back(u);\n        for (int i = 0; i < (int)g[u].size(); i++) {\n            int v = g[u][i];\n            if (--indeg[v] == 0) pq.push(v);\n        }\n    }\n\n    if ((int)ans.size() != n) {\n        cout << -1 << \"\\n\";            // 有环\n        return 0;\n    }\n    for (int i = 0; i < n; i++) {\n        if (i) cout << \" \";\n        cout << ans[i];\n    }\n    cout << \"\\n\";\n    return 0;\n}",
+      "pitfalls": [
+        "用普通 queue 代替小根堆，得到的是一个合法顺序但不是字典序最小，样例能过却判错",
+        "priority_queue 漏写第三个参数 greater<int>，变成大根堆，输出从大到小",
+        "在主循环里找环，而环上的点入度永远大于 0，根本不会进循环，那个判断永远不触发",
+        "排出来的点数不足 n 却照样输出序列（或忘了 return -1 后直接 return）"
+      ],
+      "estimatedMinutes": 15,
+      "relatedLevelSlugs": [
+        "drill-gd-bipartite",
+        "drill-gd-floyd",
+        "drill-gd-kruskal",
+        "drill-gd-topo"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜输出字典序最小的拓扑序**\n\n有 n 门课，编号 1 到 n，给出 m 条先修关系 u v（u 是 v 的先修课）。请排出一个合法的修课顺序。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 10⁵，0 ≤ m ≤ 2×10⁵）。接下来 m 行，每行两个整数 u、v（1 ≤ u, v ≤ n），表示 u 是 v 的先修课。\n**输出**：一行 n 个整数，用一个空格隔开，表示字典序最小的合法修课顺序，行末没有多余空格；关系成环排不出时输出 `-1`。\n\n**样例输入**\n```text\n4 3\n1 4\n2 4\n4 3\n```\n\n**样例输出**\n```text\n1 2 4 3\n```\n\n**问**：写出这个程序。",
+          "a": "思路：先数每门课还欠几门先修，欠 0 的先放进小根堆。每次从堆里取编号最小的一门修掉，给它后面每门课划掉一张欠条，谁减到 0 谁进堆。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\n#include <functional>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint indeg[MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        indeg[v]++;                              // 读一条就记一笔\n    }\n    priority_queue<int, vector<int>, greater<int> > pq;   // 小根堆\n    for (int i = 1; i <= n; i++) if (indeg[i] == 0) pq.push(i);\n    vector<int> ans;\n    while (!pq.empty()) {\n        int u = pq.top();\n        pq.pop();\n        ans.push_back(u);\n        for (int v : g[u]) if (--indeg[v] == 0) pq.push(v);\n    }\n    if ((int)ans.size() != n) { cout << -1 << endl; return 0; }   // 有环\n    for (int i = 0; i < n; i++) cout << ans[i] << (i + 1 == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：用 `queue` 代替小根堆，缺省按解锁先后出队，给出的顺序合法但不是字典序最小。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜关系成环时必须报 -1**\n\n下面这段程序用小根堆做拓扑排序，最后核对排出来的课数是否等于 n。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\n#include <functional>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint indeg[MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        indeg[v]++;\n    }\n    priority_queue<int, vector<int>, greater<int> > pq;\n    for (int i = 1; i <= n; i++) if (indeg[i] == 0) pq.push(i);\n    vector<int> ans;\n    while (!pq.empty()) {\n        int u = pq.top();\n        pq.pop();\n        ans.push_back(u);\n        for (int v : g[u]) if (--indeg[v] == 0) pq.push(v);\n    }\n    if ((int)ans.size() != n) { cout << -1 << endl; return 0; }\n    for (int i = 0; i < n; i++) {\n        if (i) cout << \" \";\n        cout << ans[i];\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m；接下来 m 行，每行两个整数 u、v，表示 u 是 v 的先修课，关系里可能出现互相欠着的环。这组边界数据是 `3 3`，后接 `1 2`、`2 3`、`3 1`。\n**输出**：能排完就输出字典序最小的顺序（一行 n 个整数，空格隔开），排不完输出 `-1`。\n\n**问**：按这组数据，这段程序输出什么？为什么不能在主循环里用「取到已修过的点」来判环？",
+          "a": "思路：环上的点入度永远大于 0，一个都进不了堆，堆早早空了，排出来的课数不足 n。判环只能看最后这一句 `ans.size() != n`。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\n#include <functional>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint indeg[MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        indeg[v]++;                              // 读一条就记一笔\n    }\n    priority_queue<int, vector<int>, greater<int> > pq;   // 小根堆\n    for (int i = 1; i <= n; i++) if (indeg[i] == 0) pq.push(i);\n    vector<int> ans;\n    while (!pq.empty()) {\n        int u = pq.top();\n        pq.pop();\n        ans.push_back(u);\n        for (int v : g[u]) if (--indeg[v] == 0) pq.push(v);\n    }\n    if ((int)ans.size() != n) { cout << -1 << endl; return 0; }   // 有环\n    for (int i = 0; i < n; i++) cout << ans[i] << (i + 1 == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：在主循环里加「取到修过的点就报环」，环上的点压根进不了堆，这个判断永远不触发。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜用普通队列代替了小根堆**\n\n下面这段程序用普通队列做拓扑排序，输入是 `4 2`，后接 `1 4`、`2 3`。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint indeg[MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        indeg[v]++;\n    }\n    queue<int> q;\n    for (int i = 1; i <= n; i++) if (indeg[i] == 0) q.push(i);\n    while (!q.empty()) {\n        int u = q.front(); q.pop();\n        if (u != 1) cout << \" \";\n        cout << u;\n        for (int v : g[u]) if (--indeg[v] == 0) q.push(v);\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m；接下来 m 行，每行两个整数 u、v，表示 u 是 v 的先修课。这组数据是 `4 2`，后接 `1 4`、`2 3`。\n**输出**：一行 n 个整数，用空格隔开，表示程序给出的修课顺序。\n\n**问**：按这组数据，这段程序输出什么？字典序最小的正确答案是多少？错在哪、怎么改？",
+          "a": "思路：1 和 2 都没有先修，先出 1，4 跟着进队；再出 2，3 进队。队列里剩 4、3，按先进先出打出 4，得到 1 2 4 3，而字典序最小的是 1 2 3 4。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\n#include <functional>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint indeg[MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        indeg[v]++;                              // 读一条就记一笔\n    }\n    priority_queue<int, vector<int>, greater<int> > pq;   // 小根堆\n    for (int i = 1; i <= n; i++) if (indeg[i] == 0) pq.push(i);\n    vector<int> ans;\n    while (!pq.empty()) {\n        int u = pq.top();\n        pq.pop();\n        ans.push_back(u);\n        for (int v : g[u]) if (--indeg[v] == 0) pq.push(v);\n    }\n    if ((int)ans.size() != n) { cout << -1 << endl; return 0; }   // 有环\n    for (int i = 0; i < n; i++) cout << ans[i] << (i + 1 == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：要字典序最小就必须用小根堆，队列只保证合法，不保证最小。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜每门课最早第几学期能修**\n\n有 n 门课和 m 条先修关系 u v。没有先修课的课第 1 学期就能修，一门课要等它所有先修课都修完才能修。请算出每门课最早在第几学期修。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 10⁵，0 ≤ m ≤ 2×10⁵）。接下来 m 行，每行两个整数 u、v（1 ≤ u, v ≤ n），表示 u 是 v 的先修课。\n**输出**：一行 n 个整数，用空格隔开，第 i 个数表示第 i 门课最早的第几学期，行末没有多余空格；关系成环时输出 `-1`。\n\n**样例输入**\n```text\n4 3\n1 3\n2 3\n3 4\n```\n\n**样例输出**\n```text\n1 1 2 3\n```\n\n**问**：写出这个程序。",
+          "a": "思路：没有先修的课从第 1 学期开始；每划掉一张欠条，就把后继的学期更新成「自己的学期加 1」和原值的较大者，多个先修里最晚的那个说了算。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\n#include <functional>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint indeg[MAXN], level[MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        indeg[v]++;\n    }\n    priority_queue<int, vector<int>, greater<int> > pq;\n    for (int i = 1; i <= n; i++)\n        if (indeg[i] == 0) { pq.push(i); level[i] = 1; }   // 没有先修的从第 1 学期开始\n    int done = 0;\n    while (!pq.empty()) {\n        int u = pq.top();\n        pq.pop();\n        done++;\n        for (int v : g[u]) {\n            level[v] = max(level[v], level[u] + 1);   // 取最晚的那个约束\n            if (--indeg[v] == 0) pq.push(v);\n        }\n    }\n    if (done != n) { cout << -1 << endl; return 0; }\n    for (int i = 1; i <= n; i++) cout << level[i] << (i == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：`level[v] = level[u] + 1` 直接赋值，遇到两个先修时会取到较早的那个，学期算少一。"
+        }
+      ],
+      "notes": [
+        "拓扑排序第一步：读一条 u 到 v 就给 `indeg[v]++`。",
+        "入度为 0 的点先入堆：`if (indeg[i] == 0) pq.push(i);`。",
+        "要字典序最小，写 `priority_queue<int, vector<int>, greater<int> >`。",
+        "划欠条写 `if (--indeg[v] == 0) pq.push(v);`，减到 0 才进堆。",
+        "判环只看 `ans.size() != n`，别在循环里找环。",
+        "自环 u 到 u 一读入就死锁，答案同样是 -1。",
+        "输出一行数时最后一项不带空格，用 `(i == n ? \n : )` 收尾。",
+        "队列按解锁先后出队，只能给合法顺序，给不了字典序最小。",
+        "堆里三个参数缺一个就退回大根堆，输出会整个反成从大到小。",
+        "自查 `4 2` 与 1-4、2-3：答案应是 1 2 3 4。",
+        "自查三角形环：必须输出 -1，输出三个数说明漏了 `size()` 判断。",
+        "求最早学期时，没有先修的点先写 `level[i] = 1`。",
+        "`level[v] = max(level[v], level[u] + 1)`，两个先修里取晚的那个。",
+        "复数入度要开 int 数组，别用 bool 存。",
+        "复杂度是 O((n+m) log n)，堆的每次进出都要 log n。",
+        "图不连通也有序可排，别把「排不满」一律当成环，先确认关系是否真的成了环。"
+      ]
+    },
+    {
+      "slug": "bipartite-color",
+      "orderIndex": 5,
+      "title": "二分图染色：两种颜色够不够分",
+      "kind": "concept",
+      "hook": "一对死对头不能同队，就一人涂红一人涂蓝；涂不下去，就是分不开。",
+      "storyMd": "### 一、拔河分队：两种颜色够不够\n\n> **外号：只肯涂两色的裁判 · 性格：我涂 1，我的邻居必须涂 2**\n\n体育课拔河，班里有 n 个同学，另有一张 m 行的名单，每行是一对「死对头」——这两人不能分在同一队。老师问阿零：能不能把全班分成两队，让名单上每一对都分开？\n\n阿零想得很直接：1 号去 A 队，2 号去 B 队，3 号看自己的仇人在哪队，就去另一队。他一个个往下派，派到第五个人时笔停住了：5 号和 2 号有仇，2 号在 B 队，5 号只能去 A；可 5 号又和 1 号有仇，而 1 号也在 A 队。他把 5 号硬塞进 B 队，心想「就这一对，应该看不出来」。两队站好一数，2 号和 5 号肩并肩站在同一根绳子上。\n\n老师把名单画成一张图：每人一个点，一对死对头连一条边。题目其实只问一件事：能不能用两种颜色涂这些点，让每条边的两头颜色不同。\n\n他换了做法：从 1 号涂红，1 号的仇人立刻涂蓝；蓝色的仇人只能涂红。颜色像水波一样一层层荡开，每个人涂什么全由前一个人定死；荡到一个涂过的点，只检查它跟我现在的颜色是否相同。\n\n后来他还在第七组数据上翻车：班里其实分成两拨人，互相之间一个仇都没有。第一拨染完他就收工，第二拨从头到尾没被碰过。\n\n### 二、翻成人话\n\n- **二分图 = 能分成两堆**：把点分成左右两堆，所有边都跨在两堆之间，堆里面一条边都没有。「能分成两队」和「能涂两种颜色」是同一句话的两种说法。\n- **染色 = 用 1、2 两个编号**：一条边两端必须不同色。给一个点定了色，它所有邻居的颜色就全被锁死，没有第二选择。\n- **撞色就是真的不行**：连通块里涂法唯一（只有整体把两种颜色对调这一种变化），所以发现「邻居和我一样」，不是这一条路走错了，而是整道题无解。\n- **每块都要单独开工**：图不连通时，没染过的点必须自己当一次起点，否则那一整块根本没被检查过。\n\n### 三、最小例题：能不能分成两队\n\n> **输入**：n、m，接着 m 行 u v，表示 u 和 v 是死对头。**输出**：能分成两队输出 YES，不能输出 NO。\n\n```cpp\nbool dfs(int u, int c) {\n    color[u] = c;                        // 先给自己涂上\n    for (int v : g[u]) {\n        if (color[v] == 0) {             // 邻居没涂过：涂成另一种\n            if (!dfs(v, 3 - c)) return false;\n        } else if (color[v] == c) {      // 邻居跟我同色：撞了\n            return false;\n        }\n    }\n    return true;\n}\n// 主函数里对每个没染色的点各调用一次 dfs(i, 1)\n```\n\n**走一遍**：四个点、四条边 1-2、2-3、3-4、4-1。1 涂红，2 涂蓝，3 涂红，4 涂蓝；最后一条边 4-1 是蓝对红，通过，输出 YES。换成三角形 1-2、2-3、3-1：1 红、2 蓝、3 红，回到边 3-1 时两头都是红，立刻返回 false，输出 NO。\n\n### 四、三个翻车现场\n\n**翻车一：只从 1 号点染一次。** 图不连通时，从 1 号出发能碰到的只是第一块，第二块里的点 color 全是 0，程序压根没访问，最后照样输出 YES。数据是「1-2 一条边，4-5-6 组成一个三角形」时，正确答案是 NO，它答 YES。必须外层再套一层 `for (i = 1..n) if (color[i] == 0) dfs(i, 1)`。\n\n**翻车二：0 同时当「没染色」和「第一种颜色」。** 有人把颜色记成 0/1，又用 0 表示未访问，于是第一个点涂 0 之后，下一次检查发现「它没染过」，又涂一遍，死循环或者答案随机。颜色从 1 开始，0 只留给「没染过」。\n\n**翻车三：无向边只 push 了一次。** 图被悄悄改成有向的，本该撞色的那条边没有反向检查，三角形也能通过。无向图一条边加两次，这是所有图算法的共同前提。\n\n### 五、速查卡\n\n- 二分图 = 点能分成两堆，边全跨在两堆之间 = 没有奇环\n- 染色：起点涂 1，邻居涂 3 - c\n- 撞色（邻居与我同色）立即判否，不用换起点重试\n- 图不连通：每个 color 为 0 的点都要当一次起点\n- color 从 1 开始，0 只表示「没染过」\n- 自环 u u 必不是二分图；重边不影响\n- 复杂度 O(n + m)，每个点每条边各看一次",
+      "conceptMd": "**二分图（bipartite graph）**：能把顶点分成两个集合，使每条边的两个端点分别落在不同集合中的无向图。\n\n- 判定：DFS/BFS 染色，起点涂 1，邻居涂 3 - c；一条边两端已同色即判否，不必换起点重试（连通块内颜色由起点唯一确定）\n- 等价条件：不存在奇环（长度为奇数的环），三角形是最小的奇环\n- 图不连通时必须对每个未染色点各染一次，否则漏检整块\n- 自环必不是二分图；重边不影响判定\n- 复杂度 O(n + m)\n\n应用：把「不能共存」的关系分成两类，如冲突分组、双色着色。",
+      "codeSample": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nconst int MAXN = 1005;\nvector<int> g[MAXN];\nint color[MAXN];          // 0 = 没染过，1 / 2 = 两种颜色\n\nbool dfs(int u, int c) {\n    color[u] = c;\n    for (int v : g[u]) {\n        if (color[v] == 0) {\n            if (!dfs(v, 3 - c)) return false;   // 3 - c 就是「另一种颜色」\n        } else if (color[v] == c) {\n            return false;                       // 邻居和我同色，撞了\n        }\n    }\n    return true;\n}\n\nint main() {\n    int n = 4, m = 4;\n    int eu[4] = {1, 2, 3, 4};\n    int ev[4] = {2, 3, 4, 1};\n\n    for (int i = 0; i < m; i++) {\n        g[eu[i]].push_back(ev[i]);              // 无向边记两次\n        g[ev[i]].push_back(eu[i]);\n    }\n\n    bool ok = true;\n    for (int i = 1; i <= n && ok; i++)          // 每个连通块都要开工\n        if (color[i] == 0 && !dfs(i, 1)) ok = false;\n\n    cout << (ok ? \"YES\" : \"NO\") << \"\\n\";\n    return 0;\n}",
+      "pitfalls": [
+        "只从 1 号点染色一次，图不连通时第二块完全没被检查，藏着奇环也照样输出 YES",
+        "把 color 记成 0/1 又用 0 表示「没染过」，于是涂完第一个点后仍被当成未访问，反复重涂",
+        "无向边只 push_back 了一次，图被改成有向，本该撞色的边没有反向检查，三角形也能通过"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-gd-bipartite",
+        "drill-gd-floyd",
+        "drill-gd-kruskal",
+        "drill-gd-topo"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜判断能不能分成两队**\n\n有 n 个人，编号 1 到 n，给出 m 对死对头关系（无向）。要分成两队，要求每对死对头都不同队，判断能不能做到。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 10⁵，0 ≤ m ≤ 2×10⁵）。接下来 m 行，每行两个整数 u、v（1 ≤ u, v ≤ n），表示 u 和 v 是死对头。\n**输出**：一行，能分成两队输出 `YES`，不能输出 `NO`。\n\n**样例输入**\n```text\n4 4\n1 2\n2 3\n3 4\n4 1\n```\n\n**样例输出**\n```text\nYES\n```\n\n**问**：写出这个程序。",
+          "a": "思路：从某个点涂 1，它的邻居全涂 2，邻居的邻居再涂回 1，颜色像水波一层层荡开。荡到一个涂过的点，只检查它跟我现在的颜色是否相同，相同就说明分不开。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint color[MAXN];\nbool dfs(int u, int c) {\n    color[u] = c;                        // 先给自己涂上\n    for (int v : g[u]) {\n        if (color[v] == 0) {             // 邻居没涂过：涂成另一种\n            if (!dfs(v, 3 - c)) return false;\n        } else if (color[v] == c) {      // 邻居跟我同色：撞了\n            return false;\n        }\n    }\n    return true;\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        if (u != v) g[v].push_back(u);\n    }\n    for (int i = 1; i <= n; i++)         // 每块都要单独开工\n        if (color[i] == 0 && !dfs(i, 1)) { cout << \"NO\" << endl; return 0; }\n    cout << \"YES\" << endl;\n    return 0;\n}\n```\n\n坑：颜色记成 0 和 1，又用 0 表示「没染过」，第一个点涂 0 之后会被反复重涂。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜自环和空图时答案是什么**\n\n下面这段程序用 DFS 染色判断一张无向图能不能分成两队。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint color[MAXN];\nbool dfs(int u, int c) {\n    color[u] = c;\n    for (int v : g[u]) {\n        if (color[v] == 0) {\n            if (!dfs(v, 3 - c)) return false;\n        } else if (color[v] == c) {\n            return false;\n        }\n    }\n    return true;\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        if (u != v) g[v].push_back(u);\n    }\n    for (int i = 1; i <= n; i++)\n        if (color[i] == 0 && !dfs(i, 1)) { cout << \"NO\" << endl; return 0; }\n    cout << \"YES\" << endl;\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m；接下来 m 行，每行两个整数 u、v（1 ≤ u, v ≤ n），可能一条边都没有，也可能出现 u 等于 v 的自环。这组边界数据是 `3 1`，后接 `2 2`。\n**输出**：一行，能分成两队输出 `YES`，不能输出 `NO`。\n\n**问**：按这组数据，这段程序输出什么？为什么自己跟自己当死对头永远分不开？",
+          "a": "思路：一条边都没有时每个人随便站，答案是 YES；自己跟自己是死对头，等于要求这个点和自己不同色，永远做不到。自环在读入时就能判掉。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint color[MAXN];\nbool dfs(int u, int c) {\n    color[u] = c;                        // 先给自己涂上\n    for (int v : g[u]) {\n        if (color[v] == 0) {             // 邻居没涂过：涂成另一种\n            if (!dfs(v, 3 - c)) return false;\n        } else if (color[v] == c) {      // 邻居跟我同色：撞了\n            return false;\n        }\n    }\n    return true;\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        if (u != v) g[v].push_back(u);\n    }\n    for (int i = 1; i <= n; i++)         // 每块都要单独开工\n        if (color[i] == 0 && !dfs(i, 1)) { cout << \"NO\" << endl; return 0; }\n    cout << \"YES\" << endl;\n    return 0;\n}\n```\n\n坑：把自环按普通无向边只加一次，染色时读到「邻居就是我且同色」，其实也会返回 false，但一旦加了去重逻辑就漏了。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜只从 1 号点染了一次**\n\n下面这段程序只从 1 号点开始染色，输入是 `6 4`，后接 `1 2`、`4 5`、`5 6`、`6 4`。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint color[MAXN];\nbool dfs(int u, int c) {\n    color[u] = c;\n    for (int v : g[u]) {\n        if (color[v] == 0) { if (!dfs(v, 3 - c)) return false; }\n        else if (color[v] == c) return false;\n    }\n    return true;\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        if (u != v) g[v].push_back(u);\n    }\n    if (dfs(1, 1)) cout << \"YES\" << endl;\n    else cout << \"NO\" << endl;\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m；接下来 m 行，每行两个整数 u、v（1 ≤ u, v ≤ n）。这组数据是 `6 4`，后接 `1 2`、`4 5`、`5 6`、`6 4`。\n**输出**：一行，能分成两队输出 `YES`，不能输出 `NO`。\n\n**问**：按这组数据，这段程序输出什么？正确答案是多少？错在哪、怎么改？",
+          "a": "思路：从 1 号出发只碰到 1、2 两个点，4、5、6 组成的三角形压根没被访问，程序照样说 YES。正确答案是 NO。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint color[MAXN];\nbool dfs(int u, int c) {\n    color[u] = c;                        // 先给自己涂上\n    for (int v : g[u]) {\n        if (color[v] == 0) {             // 邻居没涂过：涂成另一种\n            if (!dfs(v, 3 - c)) return false;\n        } else if (color[v] == c) {      // 邻居跟我同色：撞了\n            return false;\n        }\n    }\n    return true;\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        if (u != v) g[v].push_back(u);\n    }\n    for (int i = 1; i <= n; i++)         // 每块都要单独开工\n        if (color[i] == 0 && !dfs(i, 1)) { cout << \"NO\" << endl; return 0; }\n    cout << \"YES\" << endl;\n    return 0;\n}\n```\n\n坑：外层必须写成 `for (i = 1..n) if (color[i] == 0) dfs(i, 1)`，每个连通块都要当一次起点。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜输出每个人分到第几队**\n\n有 n 个人和 m 对死对头关系，保证可以分成两队。请给出一个分法：每个连通块里编号最小的那个点分到 1 队。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 10⁵，0 ≤ m ≤ 2×10⁵）。接下来 m 行，每行两个整数 u、v（1 ≤ u, v ≤ n），表示 u 和 v 是死对头。保证存在合法分法。\n**输出**：一行 n 个整数，用空格隔开，第 i 个数是第 i 个人分到的队号（1 或 2），行末没有多余空格。\n\n**样例输入**\n```text\n5 3\n1 2\n2 3\n4 5\n```\n\n**样例输出**\n```text\n1 2 1 1 2\n```\n\n**问**：写出这个程序。",
+          "a": "思路：模板里染色已经把颜色写进数组，只要把 YES/NO 那句话换成输出每个点的颜色。注意图不连通时要按编号顺序给每块重新起头，起点都涂 1。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint color[MAXN];\nbool dfs(int u, int c) {\n    color[u] = c;\n    for (int v : g[u]) {\n        if (color[v] == 0) { if (!dfs(v, 3 - c)) return false; }\n        else if (color[v] == c) return false;\n    }\n    return true;\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        if (u != v) g[v].push_back(u);\n    }\n    for (int i = 1; i <= n; i++)\n        if (color[i] == 0) dfs(i, 1);     // 每块的起点都涂 1\n    for (int i = 1; i <= n; i++) cout << color[i] << (i == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：只在 1 号点那一块染色就输出，第二块的点颜色还是 0，打出来的队伍编号里会冒出一串 0。"
+        }
+      ],
+      "notes": [
+        "染色写 `color[u] = c;`，邻居涂 `3 - c`，两种颜色用 1 和 2。",
+        "邻居同色就立即返回失败，不用换起点重试。",
+        "0 只表示「没染过」，颜色必须从 1 开始编。",
+        "图不连通时，每个 `color[i] == 0` 的点都要当一次起点。",
+        "无向边要加两次，只加一次会让三角形也通过检查。",
+        "自环一定不是二分图，可以直接输出 NO。",
+        "二分图等价于没有奇数条边的环，等价于点能分成两堆。",
+        "重边不影响判定，同一条边检查两遍结果一样。",
+        "复杂度 O(n 加 m)，每个点每条边各看一次。",
+        "递归深度可能到 n，10 万点的链会爆栈，必要时改写成手写栈。",
+        "自查 4 个点的方形：应是 YES；三角形：应是 NO。",
+        "自查不连通样例：第二块里的三角形必须让答案变成 NO。",
+        "染色结果与起点颜色对调等价，两种涂法都合法。",
+        "要输出队伍时，每块起点统一涂 1，答案才唯一。",
+        "`dfs` 返回 bool 时，递归调用要写成 `if (!dfs(v, 3 - c)) return false;`。",
+        "交卷前确认输出 YES/NO 全是大写，判题常常只认大写。"
+      ]
+    },
+    {
+      "slug": "bellman-ford",
+      "orderIndex": 6,
+      "title": "Bellman-Ford：负权边怎么办",
+      "kind": "concept",
+      "hook": "绕远路反而更便宜时 Dijkstra 会算错；多松几轮，连负环都能抓出来。",
+      "storyMd": "### 一、一条返现的顺风车\n\n> **外号：把每条边都松一遍的会计 · 性格：从不提前定死，n-1 轮才敢交卷**\n\n阿零接了个私活：一张城市间的顺风车价目表，求 1 号城到各个城市的最低价。他刚学了 Dijkstra，把模板抄过来改了两个变量名，样例一遍过，交上去，第三个测试点挂了。\n\n他把数据打印出来，发现有一条边是负的：从 7 号城回 3 号城，车主返现 4 元，坐一段反而赚钱。Dijkstra 的规矩是「每次挑当前最近的点，把它定死，以后不再改」。可这条负边让一个早就定死的点变得更近了——先到 7 号再回 3 号，比直接到 3 号便宜，而 Dijkstra 那时已经把 3 号写进答案、锁上了锁。\n\n老师说，换个笨办法，别急着定死谁。所有点先写上「无穷」，起点写 0；然后把 m 条边从头到尾过一遍，每条边都问一句：先到 u，再走这条边到 v，会不会比现在记的到 v 更便宜？会就把 v 改小。走完这一遍，叫一轮松弛（relax，就是「松一松，看能不能再短」）。\n\n一轮不够。一条三段组成的最短路，第一轮最多铺好「一段以内」的部分，第二轮才有机会把第三段接上。最短路最多经过 n-1 条边——重复经过一个点就是绕圈，而绕正圈只会更贵——所以 n-1 轮一定够。\n\n阿零追问：那要是第 n 轮还有边能被改小呢？老师说，那说明存在一个越走越便宜的圈，叫负环。这时候「最短路」根本不存在，因为可以绕着它一直降下去，题目一般要求你输出 -1。\n\n### 二、翻成人话\n\n- **松弛是什么**：拿一条边 (u, v, w) 去问「先到 u 再走这条边，会不会比现在到 v 更便宜」，会就把 d[v] 改小。整张表就是被这样一条边一条边磨下来的。\n- **为什么是 n-1 轮**：第 k 轮结束时，所有「最多 k 条边」的最短路都已经铺好。最短路不绕圈，最多 n-1 条边，所以 n-1 轮之后必然收敛。\n- **第 n 轮还能改 = 负环**：这时最短路无定义，绕一圈就便宜一点，永远没有最小。所以只多跑一轮就能顺手把负环查出来，这是它比 Dijkstra 多出来的本事。\n- **代价**：O(nm)，比 Dijkstra 慢；换来的是允许负权边，还能报负环。负权且点少时，它就是首选。\n\n### 三、最小例题：带返现的最低价\n\n> **输入**：n、m，接着 m 行 u v w（有向边，w 可以为负）。**输出**：1 号点到每个点的最低价，走不到输出 -1；有负环输出「有负环」。\n\n```cpp\nfor (int i = 1; i <= n; i++) d[i] = INF;\nd[1] = 0;                                    // 起点到自己是 0\n\nfor (int round = 1; round <= n - 1; round++) // 最多 n-1 轮\n    for (int i = 0; i < m; i++)\n        if (d[eu[i]] + ew[i] < d[ev[i]])     // 松一下这条边\n            d[ev[i]] = d[eu[i]] + ew[i];\n\nfor (int i = 0; i < m; i++)                  // 第 n 轮：还能松就是负环\n    if (d[eu[i]] + ew[i] < d[ev[i]]) { /* 报负环 */ }\n```\n\n**走一遍**：四条边 1→2 (4)、2→3 (5)、3→4 (-3)、1→4 (100)。第 1 轮结束，d[2]=4、d[3]=9（4+5）、d[4]=6（9-3，比直达 100 便宜）。第 2 轮再扫一遍没有任何格子变好，说明已经收敛，答案是 0、4、9、6。注意 d[4]=6 这条最短路是靠负边才赢过 100 的，这正是 Dijkstra 会漏掉的情况。\n\n### 四、三个翻车现场\n\n**翻车一：只跑一轮。** 三点链 1→2→3，第一轮只能拿到「1 到 2」，d[3] 还是无穷；第二轮才把 3 接上。有人写成「一条边最多松一次」，于是三跳以上的路径全查不出来，短链数据照样能过。\n\n**翻车二：不查负环。** 负环上的距离每一轮都在降，表格永远不会收敛，最后输出一个巨大的负数当作「最短路」。必须老老实实多跑第 n 轮，一旦还能改小就报错，而不是硬把表打印出来。\n\n**翻车三：无向图加负边。** 无向边要加两次，负权时就成了「v→u 也返现」，来回走一趟就便宜一截——程序正确地报出负环，可图本身并没有问题。无向图遇负权，通常意味着题意理解错了。\n\n### 五、速查卡\n\n- 松弛：`if (d[u] + w < d[v]) d[v] = d[u] + w;`\n- 轮数：n-1 轮，一轮扫全部 m 条边，O(nm)\n- 用边表存图，不要用邻接矩阵——每轮要遍历的是「边」，不是「点对的格子」\n- 第 n 轮还能松，就是负环，最短路无定义\n- `d[u]` 为 INF 时不要拿去加 w，溢出会变成负数\n- 无向图不能有负边，否则等于自带负环\n- 点少边多的稠密负权图，用 Floyd；单源就用它",
+      "conceptMd": "**Bellman-Ford**：允许负权边的单源最短路算法，同时能判定负环。\n\n- 初始化 d[s] = 0，其余 INF；迭代 n-1 轮，每轮对全部 m 条边松弛：d[v] = min(d[v], d[u] + w)\n- 第 k 轮之后，所有「边数 ≤ k」的最短路已确定；最短路不含环，最多 n-1 条边\n- 第 n 轮若仍能松弛，说明存在从源点可达的负环，最短路无定义\n- 复杂度 O(nm)；队列优化版是 SPFA，最坏仍 O(nm)\n- 无向图含负权边等价于自带负环；负权图不能用 Dijkstra\n- 松弛前跳过 d[u] 为 INF 的边，避免相加溢出",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nconst int MAXN = 105, MAXM = 10005;\nconst long long INF = 1000000000000000000LL;   // 足够大且相加不溢出\nint eu[MAXM], ev[MAXM], ew[MAXM];\nlong long d[MAXN];\n\nint main() {\n    int n = 4, m = 4;\n    int a[4] = {1, 2, 3, 1};\n    int b[4] = {2, 3, 4, 4};\n    int w[4] = {4, 5, -3, 100};\n    for (int i = 0; i < m; i++) { eu[i] = a[i]; ev[i] = b[i]; ew[i] = w[i]; }\n\n    for (int i = 1; i <= n; i++) d[i] = INF;\n    d[1] = 0;                                   // 起点到自己是 0\n\n    for (int round = 1; round <= n - 1; round++)     // 最多 n-1 轮\n        for (int i = 0; i < m; i++)\n            if (d[eu[i]] != INF && d[eu[i]] + ew[i] < d[ev[i]])\n                d[ev[i]] = d[eu[i]] + ew[i];     // 松一松\n\n    for (int i = 0; i < m; i++)                      // 第 n 轮：还能松就是负环\n        if (d[eu[i]] != INF && d[eu[i]] + ew[i] < d[ev[i]]) {\n            cout << \"有负环，最短路不存在\\n\";\n            return 0;\n        }\n\n    for (int i = 1; i <= n; i++) {\n        if (d[i] == INF) cout << i << \": 走不到\\n\";\n        else cout << i << \": \" << d[i] << \"\\n\";     // 0 4 9 6\n    }\n    return 0;\n}",
+      "pitfalls": [
+        "只跑一轮就输出：三点链 1→2→3 里 d[3] 还是无穷，跳数多的路径永远算不出来",
+        "不跑第 n 轮查负环，负环上的距离一直下降，最后输出一个巨大的负数当成最短路",
+        "把无向边的负权当普通边加两次，等于自造负环，程序报错而图本身没问题"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-gd-bipartite",
+        "drill-gd-floyd",
+        "drill-gd-kruskal",
+        "drill-gd-topo"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜Bellman-Ford 求单源最短路**\n\n有 n 个点，编号 1 到 n，给出 m 条有向边 u 到 v、权值 w（w 可以是负数）。求从 1 号点出发到 2 到 n 号点的最低价。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 10⁵，0 ≤ m ≤ 2×10⁵）。接下来 m 行，每行三个整数 u、v、w（1 ≤ u, v ≤ n，-10⁹ ≤ w ≤ 10⁹）。\n**输出**：一行 n 减 1 个整数，用空格隔开，依次是 2 号到 n 号点的最低价，走不到的点输出 `-1`；图中存在负环时输出 `NEGATIVE`。\n\n**样例输入**\n```text\n4 4\n1 2 4\n2 3 5\n3 4 -3\n1 4 100\n```\n\n**样例输出**\n```text\n4 9 6\n```\n\n**问**：写出这个程序。",
+          "a": "思路：所有点先写无穷，起点写 0，然后把 m 条边从头到尾过一遍，每条都问「先到 u 再走这条边，会不会更便宜」。这样扫 n 减 1 轮，第 n 轮再扫一遍，还能改小就说明有负环。\n\n```cpp\n#include <iostream>\nusing namespace std;\nconst int MAXN = 100005, MAXM = 200005;\nconst long long INF = (long long)4e18;\nint eu[MAXM], ev[MAXM];\nlong long ew[MAXM], d[MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) cin >> eu[i] >> ev[i] >> ew[i];\n    for (int i = 1; i <= n; i++) d[i] = INF;\n    d[1] = 0;                                     // 起点到自己是 0\n    for (int r = 1; r <= n - 1; r++)              // 最多 n-1 轮\n        for (int i = 0; i < m; i++)\n            if (d[eu[i]] < INF && d[eu[i]] + ew[i] < d[ev[i]])\n                d[ev[i]] = d[eu[i]] + ew[i];      // 松一下这条边\n    bool neg = false;\n    for (int i = 0; i < m; i++)                   // 第 n 轮：还能松就是负环\n        if (d[eu[i]] < INF && d[eu[i]] + ew[i] < d[ev[i]]) neg = true;\n    if (neg) { cout << \"NEGATIVE\" << endl; return 0; }\n    for (int i = 2; i <= n; i++) {\n        if (i > 2) cout << \" \";\n        cout << (d[i] >= INF / 2 ? -1 : d[i]);\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：只跑一轮，三点链 1 到 2 到 3 里第三条边永远接不上，两跳以上的路全查不出来。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜零权边和走不到的点**\n\n下面这段程序用 Bellman-Ford 求 1 号点到 2 到 n 号点的最低价，走不到的点输出 -1。\n\n```cpp\n#include <iostream>\nusing namespace std;\nconst int MAXN = 100005, MAXM = 200005;\nconst long long INF = (long long)4e18;\nint eu[MAXM], ev[MAXM];\nlong long ew[MAXM], d[MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) cin >> eu[i] >> ev[i] >> ew[i];\n    for (int i = 1; i <= n; i++) d[i] = INF;\n    d[1] = 0;\n    for (int r = 1; r <= n - 1; r++)\n        for (int i = 0; i < m; i++)\n            if (d[eu[i]] < INF && d[eu[i]] + ew[i] < d[ev[i]])\n                d[ev[i]] = d[eu[i]] + ew[i];\n    bool neg = false;\n    for (int i = 0; i < m; i++)\n        if (d[eu[i]] < INF && d[eu[i]] + ew[i] < d[ev[i]]) neg = true;\n    if (neg) { cout << \"NEGATIVE\" << endl; return 0; }\n    for (int i = 2; i <= n; i++) {\n        if (i > 2) cout << \" \";\n        cout << (d[i] >= INF / 2 ? -1 : d[i]);\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m；接下来 m 行，每行三个整数 u、v、w，表示有向边 u 到 v、权值 w，边权可能是 0，也可能根本没有从 1 号出发的边。这组边界数据是 `4 2`，后接 `1 2 0`、`3 4 5`。\n**输出**：一行 n 减 1 个整数，空格隔开，走不到的点输出 `-1`。\n\n**问**：按这组数据，这段程序输出什么？如果去掉 `d[eu[i]] < INF` 那个判断，让无穷直接加边权，会发生什么？",
+          "a": "思路：0 权边是合法的，`d[u] + 0 < d[v]` 照样能更新。3、4 两个点从 1 号根本到不了，表里一直是无穷，输出前统一换成 -1。\n\n```cpp\n#include <iostream>\nusing namespace std;\nconst int MAXN = 100005, MAXM = 200005;\nconst long long INF = (long long)4e18;\nint eu[MAXM], ev[MAXM];\nlong long ew[MAXM], d[MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) cin >> eu[i] >> ev[i] >> ew[i];\n    for (int i = 1; i <= n; i++) d[i] = INF;\n    d[1] = 0;                                     // 起点到自己是 0\n    for (int r = 1; r <= n - 1; r++)              // 最多 n-1 轮\n        for (int i = 0; i < m; i++)\n            if (d[eu[i]] < INF && d[eu[i]] + ew[i] < d[ev[i]])\n                d[ev[i]] = d[eu[i]] + ew[i];      // 松一下这条边\n    bool neg = false;\n    for (int i = 0; i < m; i++)                   // 第 n 轮：还能松就是负环\n        if (d[eu[i]] < INF && d[eu[i]] + ew[i] < d[ev[i]]) neg = true;\n    if (neg) { cout << \"NEGATIVE\" << endl; return 0; }\n    for (int i = 2; i <= n; i++) {\n        if (i > 2) cout << \" \";\n        cout << (d[i] >= INF / 2 ? -1 : d[i]);\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：拿无穷去加边权，一旦溢出成负数，走不到的点会被当成「特别近」，答案全乱。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜只跑了一轮松弛**\n\n下面这段程序只跑了一轮松弛，输入是 `3 2`，后接 `2 3 1`、`1 2 1`。\n\n```cpp\n#include <iostream>\nusing namespace std;\nconst int MAXN = 100005, MAXM = 200005;\nconst long long INF = (long long)4e18;\nint eu[MAXM], ev[MAXM];\nlong long ew[MAXM], d[MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) cin >> eu[i] >> ev[i] >> ew[i];\n    for (int i = 1; i <= n; i++) d[i] = INF;\n    d[1] = 0;\n    for (int i = 0; i < m; i++)\n        if (d[eu[i]] < INF && d[eu[i]] + ew[i] < d[ev[i]])\n            d[ev[i]] = d[eu[i]] + ew[i];\n    for (int i = 2; i <= n; i++) {\n        if (i > 2) cout << \" \";\n        cout << (d[i] >= INF / 2 ? -1 : d[i]);\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m；接下来 m 行，每行三个整数 u、v、w，表示有向边 u 到 v、权值 w。这组数据是 `3 2`，后接 `2 3 1`、`1 2 1`。\n**输出**：一行 n 减 1 个整数，空格隔开，依次是 2 号到 n 号点的最低价，走不到的点输出 `-1`。\n\n**问**：按这组数据，2 号、3 号点各输出多少？正确答案是多少？错在哪、怎么改？",
+          "a": "思路：第一轮扫到 2 到 3 那条边时，2 号还是无穷，这条更新不了；等扫到 1 到 2，2 号才变成 1，可这一轮已经结束。输出 `1 -1`，正确答案是 `1 2`。\n\n```cpp\n#include <iostream>\nusing namespace std;\nconst int MAXN = 100005, MAXM = 200005;\nconst long long INF = (long long)4e18;\nint eu[MAXM], ev[MAXM];\nlong long ew[MAXM], d[MAXN];\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) cin >> eu[i] >> ev[i] >> ew[i];\n    for (int i = 1; i <= n; i++) d[i] = INF;\n    d[1] = 0;                                     // 起点到自己是 0\n    for (int r = 1; r <= n - 1; r++)              // 最多 n-1 轮\n        for (int i = 0; i < m; i++)\n            if (d[eu[i]] < INF && d[eu[i]] + ew[i] < d[ev[i]])\n                d[ev[i]] = d[eu[i]] + ew[i];      // 松一下这条边\n    bool neg = false;\n    for (int i = 0; i < m; i++)                   // 第 n 轮：还能松就是负环\n        if (d[eu[i]] < INF && d[eu[i]] + ew[i] < d[ev[i]]) neg = true;\n    if (neg) { cout << \"NEGATIVE\" << endl; return 0; }\n    for (int i = 2; i <= n; i++) {\n        if (i > 2) cout << \" \";\n        cout << (d[i] >= INF / 2 ? -1 : d[i]);\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：至少跑 n 减 1 轮，一轮扫全部边只够铺好「一条边以内」的部分。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜最多经过 k 条边的最低价**\n\n有 n 个点和 m 条有向边，从 1 号点出发，最多只能经过 k 条边，求 2 到 n 号点的最低价。\n\n**输入**：第一行三个整数 n、m、k（1 ≤ n ≤ 10⁵，0 ≤ m ≤ 2×10⁵，1 ≤ k ≤ n）。接下来 m 行，每行三个整数 u、v、w（1 ≤ u, v ≤ n，-10⁹ ≤ w ≤ 10⁹）。\n**输出**：一行 n 减 1 个整数，用空格隔开，依次是 2 号到 n 号点最多经过 k 条边的最低价，走不到的点输出 `-1`。\n\n**样例输入**\n```text\n4 4 1\n1 2 4\n2 3 5\n3 4 -3\n1 4 100\n```\n\n**样例输出**\n```text\n4 -1 100\n```\n\n**问**：写出这个程序。",
+          "a": "思路：轮数从 n 减 1 改成 k 就完事，但每轮必须基于上一轮的表。所以先复制一份旧表，用旧表算出新值写进新表，一轮结束再整体换回来。\n\n```cpp\n#include <iostream>\nusing namespace std;\nconst int MAXN = 100005, MAXM = 200005;\nconst long long INF = (long long)4e18;\nint eu[MAXM], ev[MAXM];\nlong long ew[MAXM], d[MAXN], nd[MAXN];\nint main() {\n    int n, m, k;\n    cin >> n >> m >> k;\n    for (int i = 0; i < m; i++) cin >> eu[i] >> ev[i] >> ew[i];\n    for (int i = 1; i <= n; i++) d[i] = INF;\n    d[1] = 0;\n    for (int r = 0; r < k; r++) {\n        for (int i = 1; i <= n; i++) nd[i] = d[i];      // 先复制上一轮的表\n        for (int i = 0; i < m; i++)\n            if (d[eu[i]] < INF && d[eu[i]] + ew[i] < nd[ev[i]])\n                nd[ev[i]] = d[eu[i]] + ew[i];\n        for (int i = 1; i <= n; i++) d[i] = nd[i];      // 本轮结果才生效\n    }\n    for (int i = 2; i <= n; i++) {\n        if (i > 2) cout << \" \";\n        cout << (d[i] >= INF / 2 ? -1 : d[i]);\n    }\n    cout << endl;\n    return 0;\n}\n```\n\n坑：不复制直接在原表上松弛，同一轮里能连走两条边，k 等于 1 却算出两跳的答案。"
+        }
+      ],
+      "notes": [
+        "松弛就一句：`if (d[u] + w < d[v]) d[v] = d[u] + w;`。",
+        "轮数是 n 减 1，每轮扫全部 m 条边，复杂度 O(nm)。",
+        "用边表存图，每轮要遍历的是边，不是点对的格子。",
+        "第 n 轮还能松小，就说明有负环，最短路不存在。",
+        "`d[u]` 是无穷时不许拿去加边权，先判 `d[u] < INF`。",
+        "无穷写 `(long long)4e18` 或 `1e18`，别用 INT_MAX 相加。",
+        "输出不可达时判 `d[i] >= INF / 2`，比等号稳。",
+        "起点自己写 `d[1] = 0`，其余全写无穷。",
+        "无向图不能有负边，加了两次等于自带负环。",
+        "负权图点少时可以换 Floyd，算所有点对更省事。",
+        "自查 `3 2` 与 2-3、1-2：答案应是 `1 2`，输出 `1 -1` 就是只跑了一轮。",
+        "自查负环样例：必须输出 NEGATIVE，不能硬把表打出来。",
+        "限制最多 k 条边时，每轮要复制旧表，用旧值更新新值。",
+        "w 可以是 0，`d[u] + 0 < d[v]` 依然是一条合法松弛。",
+        "跑完可以顺手判一次收敛：整轮没有更新就提前收工。",
+        "d 数组开 `long long`，10 万条负边累加会超过 int。"
+      ]
+    },
+    {
+      "slug": "articulation-bridge",
+      "orderIndex": 7,
+      "title": "割点与桥：删掉它，图就断成两半",
+      "kind": "concept",
+      "hook": "哪个中转站一拆，网络就裂成两半？一次 DFS 顺手记下两个时间戳。",
+      "storyMd": "### 一、村里唯一的那座桥\n\n> **外号：专门数「关键路口」的巡检员 · 性格：只走一遍，却记得谁能绕回来**\n\n暑假阿零帮乡里做网络巡检。十几个村子用光缆连成一张图，县里只给了很少的抢修队，想先知道：哪几个中转站一旦停电，就会有两个村子互相联系不上？哪几段光缆一旦被挖断，整张网就裂成两块？\n\n他先用了最老实的办法：把 1 号站删掉，跑一次 BFS 数一数还剩几块；再把 2 号删掉，再跑一次……十几个村子、几十条线路，跑十几遍也就几秒，还挺得意。\n\n数据一加到十万个点、二十万条线，程序跑了半分钟还没出结果。他算了一下：每个点都要遍历全图一次，O(n(n+m))，两百万乘以二十万，太大了。\n\n老师让他只跑一次 DFS。从 1 号村子出发，一路深入，每到一个新点就打个时间戳，记下「这是我第几个到的」，叫 dfn（访问序号）。走到底退回来，退的过程里再记一个数：从我这个点出发，绕开我来的那条路（回父节点的那条树边），最多能摸回多早的点，这个数叫 low。\n\n有了这两个数，判断就变得很短：如果我的某个孩子 v，它的 low 值比我的 dfn 还大或者相等，说明从 v 那一支出去，怎么绕都绕不回我这里或者更早的地方——那我一走，v 那一整支就和我这边断了，我就是割点。要是 low 比 dfn 严格更大，连那条边都断不得，那条边就是桥。\n\n阿零盯着这两个数组看了半天，忽然觉得它很像「谁能绕回老家」：dfn 是出发顺序，low 是回头能摸到的最早的门牌号。\n\n### 二、翻成人话\n\n- **dfn（时间戳）**：DFS 里第一次走到这个点是第几步。它顺便定义了 DFS 树：每个点（除根）都有一个父节点，新点是通过一条树边被发现的。\n- **low**：从这个点往下走，只允许走一条「回头路」（连向已访问点的非树边），最多能回到多早的点。绕得回去，说明这一支不是唯一通道。\n- **割点判据**：非根点 u，只要有儿子 v 满足 low[v] >= dfn[u]，删掉 u 就断开；根节点特殊，要有两个以上儿子才算。\n- **桥判据**：low[v] > dfn[u]，注意没有等号——等号说明还能从别处绕回来，只是 u 本身不能少。\n- **图不连通要逐块开工**：和染色一样，每个没访问过的点都要当一次根。\n\n### 三、最小例题：找出所有割点\n\n> **输入**：n、m，接着 m 行 u v（无向边）。**输出**：所有割点的编号，升序，空格分隔。\n\n```cpp\nvoid dfs(int u, int fa) {\n    dfn[u] = low[u] = ++timer;              // 时间戳\n    int child = 0;\n    for (int v : g[u]) {\n        if (v == fa) continue;              // 不走回父节点的那条树边\n        if (dfn[v]) low[u] = min(low[u], dfn[v]);   // 回头路：能回到 v\n        else {\n            dfs(v, u);\n            low[u] = min(low[u], low[v]);\n            child++;\n            if (fa != 0 && low[v] >= dfn[u]) isCut[u] = true;\n        }\n    }\n    if (fa == 0 && child >= 2) isCut[u] = true;   // 根要两个以上儿子\n}\n```\n\n**走一遍**：五个点、四条边 1-2、2-3、2-4、3-4。从 1 出发：dfn 依次是 1、2、3、4；4 号有一条连回 2 的回头路，于是 low[4] = 2，low[3] = 2。回到 2 号，孩子 3 的 low 是 2，等于 dfn[2] = 2，判定 2 号是割点；1 号只有一个儿子，不算。5 号点孤立，单独当根，也不产生割点。输出只有 2。\n\n### 四、三个翻车现场\n\n**翻车一：根节点不特判。** 一条链 1-2-3，1 号是根，它只有一个儿子，删掉它剩下的图仍然连通，不是割点。可如果用 `low[v] >= dfn[u]` 一路套下去，1 号会被判成割点。根必须单独看「儿子数是否 ≥ 2」。\n\n**翻车二：把割点和桥的符号混用。** 割点是 `>=`，桥是 `>`，差一个等号。写成 `>` 会漏掉「两条路都经过 u」的割点；写成 `>=` 判桥会把根本不是桥的边报出来，尤其是三角形里的边。\n\n**翻车三：只从 1 号点 DFS。** 图不连通时，第二块的点 dfn 全是 0，`if (dfn[v])` 恒假，它们的 low 全是 0，判据看起来还能算出结果，实际全错。外层必须补 `for (i = 1..n) if (!dfn[i]) dfs(i, 0)`。\n\n### 五、速查卡\n\n- `dfn[u]`：u 是第几个被访问的；`low[u]`：u 这一支能绕回的最早时间戳\n- 割点：非根点存在儿子 v 使 `low[v] >= dfn[u]`\n- 桥：存在儿子 v 使 `low[v] > dfn[u]`（没有等号）\n- 根节点：儿子数 ≥ 2 才是割点\n- `if (v == fa) continue;` 跳过的是「来的那条树边」，不是所有通向父节点的边\n- 每个未访问的点都要当一次根，否则漏掉整块\n- 复杂度 O(n + m)，一次 DFS 搞定，比「删点重跑 BFS」的 O(n(n+m)) 快一个量级\n- 求桥时若要处理重边，得按边的编号跳过，而不是按父节点编号跳过",
+      "conceptMd": "**割点**：删掉它及相邻边后，连通块数量增加的顶点。**桥**：删掉后连通块数量增加的边。\n\n- 一次 DFS 求 dfn（访问时间戳）与 low（不经过父边能绕回的最早时间戳）\n- 转移：遇到已访问点 v 时 low[u] = min(low[u], dfn[v])；回溯后 low[u] = min(low[u], low[v])\n- 割点：非根点 u 存在儿子 v 使 low[v] >= dfn[u]；根节点需儿子数 ≥ 2\n- 桥：存在儿子 v 使 low[v] > dfn[u]（没有等号）\n- 图不连通时对每个未访问点各跑一次 DFS\n- 复杂度 O(n + m)，优于逐点删除重算的 O(n(n+m))",
+      "codeSample": "#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nconst int MAXN = 1005;\nvector<int> g[MAXN];\nint dfn[MAXN], low[MAXN], timer = 0;\nbool isCut[MAXN];\n\nvoid dfs(int u, int fa) {\n    dfn[u] = low[u] = ++timer;\n    int child = 0;\n    for (int v : g[u]) {\n        if (v == fa) continue;                  // 跳过回去的那条树边\n        if (dfn[v]) low[u] = min(low[u], dfn[v]);   // 回头边：能绕到多早\n        else {\n            dfs(v, u);\n            low[u] = min(low[u], low[v]);\n            child++;\n            if (fa != 0 && low[v] >= dfn[u]) isCut[u] = true;\n        }\n    }\n    if (fa == 0 && child >= 2) isCut[u] = true; // 根：两个以上儿子\n}\nint main() {\n    int n = 5, m = 4;\n    int a[4] = {1, 2, 2, 3}, b[4] = {2, 3, 4, 4};\n    for (int i = 0; i < m; i++) {\n        g[a[i]].push_back(b[i]);\n        g[b[i]].push_back(a[i]);\n    }\n    for (int i = 1; i <= n; i++)                 // 不连通时每块各跑一次\n        if (dfn[i] == 0) dfs(i, 0);\n    for (int i = 1; i <= n; i++)\n        if (isCut[i]) cout << i << \" \";          // 输出：2\n    cout << \"\\n\";\n    return 0;\n}",
+      "pitfalls": [
+        "根节点不特判儿子数，一条链 1-2-3 的 1 号被误判成割点",
+        "割点用 >、桥用 >=，符号写反：桥的条件是 low[v] > dfn[u]，等号表示还能绕回来",
+        "只从 1 号点 DFS，图不连通时第二块 dfn 全是 0，判断全错还照样输出"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-gd-bipartite",
+        "drill-gd-floyd",
+        "drill-gd-kruskal",
+        "drill-gd-topo"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜找出图里所有的割点**\n\n有 n 个点，编号 1 到 n，给出 m 条无向边。找出所有割点（删掉它之后图会变得不连通）。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 10⁵，0 ≤ m ≤ 2×10⁵）。接下来 m 行，每行两个整数 u、v（1 ≤ u, v ≤ n），表示一条无向边。\n**输出**：一行，把所有割点的编号按从小到大输出，用空格隔开，行末没有多余空格；一个割点都没有就输出 `none`。\n\n**样例输入**\n```text\n5 4\n1 2\n2 3\n2 4\n3 4\n```\n\n**样例输出**\n```text\n2\n```\n\n**问**：写出这个程序。",
+          "a": "思路：一次 DFS 边走边打时间戳 dfn，退回来时记下 low，也就是这一支绕回头路能摸到多早的点。某个儿子的 low 不比我早，删掉我就把它那一支隔开了，我就是割点。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint dfn[MAXN], low[MAXN], timer_;\nbool isCut[MAXN];\nvoid dfs(int u, int fa) {\n    dfn[u] = low[u] = ++timer_;              // 时间戳\n    int child = 0;\n    for (int v : g[u]) {\n        if (v == fa) continue;               // 不走回父节点那条树边\n        if (dfn[v]) low[u] = min(low[u], dfn[v]);   // 回头路\n        else {\n            dfs(v, u);\n            low[u] = min(low[u], low[v]);\n            child++;\n            if (fa != 0 && low[v] >= dfn[u]) isCut[u] = true;\n        }\n    }\n    if (fa == 0 && child >= 2) isCut[u] = true;     // 根要两个以上儿子\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n    for (int i = 1; i <= n; i++) if (!dfn[i]) dfs(i, 0);   // 每块都要开工\n    int cnt = 0;\n    for (int i = 1; i <= n; i++) if (isCut[i]) { cout << (cnt++ ? \" \" : \"\") << i; }\n    if (cnt == 0) cout << \"none\";\n    cout << endl;\n    return 0;\n}\n```\n\n坑：根节点不特判，一条 1-2-3 的链会把 1 号也判成割点，它其实只有一个儿子。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜只有一条边时谁是割点**\n\n下面这段程序用 Tarjan 的 dfn / low 求无向图的所有割点。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint dfn[MAXN], low[MAXN], timer_;\nbool isCut[MAXN];\nvoid dfs(int u, int fa) {\n    dfn[u] = low[u] = ++timer_;\n    int child = 0;\n    for (int v : g[u]) {\n        if (v == fa) continue;\n        if (dfn[v]) low[u] = min(low[u], dfn[v]);\n        else {\n            dfs(v, u);\n            low[u] = min(low[u], low[v]);\n            child++;\n            if (fa != 0 && low[v] >= dfn[u]) isCut[u] = true;\n        }\n    }\n    if (fa == 0 && child >= 2) isCut[u] = true;\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n    for (int i = 1; i <= n; i++) if (!dfn[i]) dfs(i, 0);\n    int cnt = 0;\n    for (int i = 1; i <= n; i++) if (isCut[i]) { cout << (cnt++ ? \" \" : \"\") << i; }\n    if (cnt == 0) cout << \"none\";\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m；接下来 m 行，每行两个整数 u、v，表示一条无向边，可能只有一条边，也可能有孤立点。这组边界数据是 `2 1`，后接 `1 2`。\n**输出**：一行，升序输出所有割点编号，空格隔开；没有割点就输出 `none`。\n\n**问**：按这组数据，这段程序输出什么？如果把根节点的判据从「儿子数大于等于 2」改成「儿子数大于等于 1」，答案会怎样？",
+          "a": "思路：两个点一条边，两头都只有一个儿子，根的儿子数不到 2，非根点又没有子节点可判，谁都不是割点。删掉任意一个点，剩下的图仍然连通。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint dfn[MAXN], low[MAXN], timer_;\nbool isCut[MAXN];\nvoid dfs(int u, int fa) {\n    dfn[u] = low[u] = ++timer_;              // 时间戳\n    int child = 0;\n    for (int v : g[u]) {\n        if (v == fa) continue;               // 不走回父节点那条树边\n        if (dfn[v]) low[u] = min(low[u], dfn[v]);   // 回头路\n        else {\n            dfs(v, u);\n            low[u] = min(low[u], low[v]);\n            child++;\n            if (fa != 0 && low[v] >= dfn[u]) isCut[u] = true;\n        }\n    }\n    if (fa == 0 && child >= 2) isCut[u] = true;     // 根要两个以上儿子\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n    for (int i = 1; i <= n; i++) if (!dfn[i]) dfs(i, 0);   // 每块都要开工\n    int cnt = 0;\n    for (int i = 1; i <= n; i++) if (isCut[i]) { cout << (cnt++ ? \" \" : \"\") << i; }\n    if (cnt == 0) cout << \"none\";\n    cout << endl;\n    return 0;\n}\n```\n\n坑：把根节点的判据写成「儿子数大于等于 1」，一条边就有两个割点，n 等于 1 时还会把自己算进去。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜判割点时漏了根节点特判**\n\n下面这段程序判割点时没有排除根节点，输入是 `3 2`，后接 `1 2`、`2 3`。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint dfn[MAXN], low[MAXN], timer_;\nbool isCut[MAXN];\nvoid dfs(int u, int fa) {\n    dfn[u] = low[u] = ++timer_;\n    int child = 0;\n    for (int v : g[u]) {\n        if (v == fa) continue;\n        if (dfn[v]) low[u] = min(low[u], dfn[v]);\n        else {\n            dfs(v, u);\n            low[u] = min(low[u], low[v]);\n            child++;\n            if (low[v] >= dfn[u]) isCut[u] = true;   // 少了 fa != 0\n        }\n    }\n    if (fa == 0 && child >= 2) isCut[u] = true;\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n    for (int i = 1; i <= n; i++) if (!dfn[i]) dfs(i, 0);\n    int cnt = 0;\n    for (int i = 1; i <= n; i++) if (isCut[i]) { cout << (cnt++ ? \" \" : \"\") << i; }\n    if (cnt == 0) cout << \"none\";\n    cout << endl;\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、m；接下来 m 行，每行两个整数 u、v，表示一条无向边。这组数据是 `3 2`，后接 `1 2`、`2 3`。\n**输出**：一行，升序输出所有割点编号，空格隔开；没有割点就输出 `none`。\n\n**问**：按这组数据，这段程序输出什么？正确答案是多少？错在哪、怎么改？",
+          "a": "思路：1 号是根，它唯一的儿子 2 绕不回更早的点，`low[2]` 是 2、`dfn[1]` 是 1，判据成立，1 号被误判。输出 `1 2`，正确答案只有 `2`。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint dfn[MAXN], low[MAXN], timer_;\nbool isCut[MAXN];\nvoid dfs(int u, int fa) {\n    dfn[u] = low[u] = ++timer_;              // 时间戳\n    int child = 0;\n    for (int v : g[u]) {\n        if (v == fa) continue;               // 不走回父节点那条树边\n        if (dfn[v]) low[u] = min(low[u], dfn[v]);   // 回头路\n        else {\n            dfs(v, u);\n            low[u] = min(low[u], low[v]);\n            child++;\n            if (fa != 0 && low[v] >= dfn[u]) isCut[u] = true;\n        }\n    }\n    if (fa == 0 && child >= 2) isCut[u] = true;     // 根要两个以上儿子\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n    for (int i = 1; i <= n; i++) if (!dfn[i]) dfs(i, 0);   // 每块都要开工\n    int cnt = 0;\n    for (int i = 1; i <= n; i++) if (isCut[i]) { cout << (cnt++ ? \" \" : \"\") << i; }\n    if (cnt == 0) cout << \"none\";\n    cout << endl;\n    return 0;\n}\n```\n\n坑：割点判据要加 `fa != 0`，根节点单独按「儿子数大于等于 2」判。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜数一数图里有几条桥**\n\n有 n 个点和 m 条无向边，求桥的条数：断掉这条边，图就分成两块。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 10⁵，0 ≤ m ≤ 2×10⁵）。接下来 m 行，每行两个整数 u、v（1 ≤ u, v ≤ n），表示一条无向边。\n**输出**：一行一个整数，图中桥的条数。\n\n**样例输入**\n```text\n5 5\n1 2\n2 3\n3 1\n3 4\n4 5\n```\n\n**样例输出**\n```text\n2\n```\n\n**问**：写出这个程序。",
+          "a": "思路：跑同一趟 DFS，只把判据从「大于等于」换成「严格大于」：儿子的 low 比我大，说明这一支连我这边都回不去，这条树边一断就分家。每命中一次就计数加一。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint dfn[MAXN], low[MAXN], timer_, bridges;\nvoid dfs(int u, int fa) {\n    dfn[u] = low[u] = ++timer_;\n    for (int v : g[u]) {\n        if (v == fa) continue;\n        if (dfn[v]) low[u] = min(low[u], dfn[v]);\n        else {\n            dfs(v, u);\n            low[u] = min(low[u], low[v]);\n            if (low[v] > dfn[u]) bridges++;   // 没有等号\n        }\n    }\n}\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n    for (int i = 1; i <= n; i++) if (!dfn[i]) dfs(i, 0);\n    cout << bridges << endl;\n    return 0;\n}\n```\n\n坑：桥的判据是 `low[v] > dfn[u]`，写成 `>=` 会把三角形里的边也报成桥。"
+        }
+      ],
+      "notes": [
+        "进入 DFS 先写 `dfn[u] = low[u] = ++timer_;`。",
+        "走回头路时 `low[u] = min(low[u], dfn[v])`，用的是 dfn 不是 low。",
+        "递归返回后 `low[u] = min(low[u], low[v])`，用的是 low。",
+        "割点判据：非根点有儿子满足 `low[v] >= dfn[u]`。",
+        "桥判据：`low[v] > dfn[u]`，没有等号。",
+        "根节点单独判，儿子数大于等于 2 才是割点。",
+        "`if (v == fa) continue;` 跳过的是来时那条树边。",
+        "每个 `dfn` 为 0 的点都要当一次根，否则整块被漏掉。",
+        "复杂度 O(n 加 m)，一次 DFS 就能拿到全部答案。",
+        "割点和桥的等号只差一个字符，写错就整道题作废。",
+        "自查链 1-2-3：割点只有 2；输出 1 2 就是根没特判。",
+        "自查两点一边：割点是 none，一个都不该有。",
+        "输出前用一个计数器控制空格，最后一个数后面不要多空格。",
+        "没有任何割点时记得输出 none，不能打空行。",
+        "有重边时 `v == fa` 会误跳过另一条边，要按边的编号跳过。",
+        "`low` 和 `dfn` 都用 int，n 到 10 万够用，别开数组到 1e9。"
+      ]
+    }
+  ]
+}

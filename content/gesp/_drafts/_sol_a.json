@@ -1,0 +1,90 @@
+[
+ {
+  "session": "2023-06",
+  "grade": 2,
+  "part": 1,
+  "title": "找素数",
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int A, B;\n    cin >> A >> B;\n    int ans = 0;\n    for (int i = A; i <= B; i++) {\n        if (i < 2) continue;\n        bool prime = true;\n        for (int j = 2; j * j <= i; j++) {\n            if (i % j == 0) {\n                prime = false;\n                break;\n            }\n        }\n        if (prime) ans++;\n    }\n    cout << ans << endl;\n    return 0;\n}\n",
+  "solutionMd": "### 解题思路\n\n1. 读入两个整数 A 和 B。\n2. 用一个 for 循环让 i 从 A 一直走到 B，逐个检查 i 是不是素数。\n3. 判断素数：用 j 从 2 开始试除 i，只要 j*j <= i 就一直试；如果某个 j 能整除 i，说明 i 不是素数，马上停止试除。\n4. 一次试除都没成功，说明 i 只有 1 和它本身两个因数，是素数，答案加一。\n5. 循环结束后输出答案。\n\n### 复杂度\n\n- 时间复杂度：O((B-A+1)*sqrt(B))，最坏约 1000*32 次试除，非常快。\n- 空间复杂度：O(1)，只用了几个变量。\n\n### 易错点\n\n- 1 不是素数。本题 A>=2 所以不会出现，但如果范围含 1，必须跳过（i < 2 时 continue）。\n- 内层循环条件写 j*j <= i，不要写 j <= i，也不要写 j <= sqrt(i)（浮点可能有误差）。\n- i = 2 时内层循环一次都不执行，要保证这种情况判成素数，所以 prime 初值必须是 true。\n- 找到因数后要 break，否则虽然结果不错但会白跑很多次。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int A, B;\n    cin >> A >> B;\n    int ans = 0;\n    for (int i = A; i <= B; i++) {\n        if (i < 2) continue;\n        bool prime = true;\n        for (int j = 2; j * j <= i; j++) {\n            if (i % j == 0) {\n                prime = false;\n                break;\n            }\n        }\n        if (prime) ans++;\n    }\n    cout << ans << endl;\n    return 0;\n}\n```"
+ },
+ {
+  "session": "2023-06",
+  "grade": 2,
+  "part": 2,
+  "title": "自幂数判断",
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int M;\n    cin >> M;\n    for (int t = 0; t < M; t++) {\n        long long x;\n        cin >> x;\n        long long y = x;\n        int d = 0;\n        while (y > 0) {\n            d++;\n            y = y / 10;\n        }\n        if (d == 0) d = 1;\n        long long sum = 0;\n        y = x;\n        while (y > 0) {\n            int dig = (int)(y % 10);\n            long long p = 1;\n            for (int k = 0; k < d; k++) p = p * dig;\n            sum = sum + p;\n            y = y / 10;\n        }\n        if (sum == x) cout << \"T\" << endl;\n        else cout << \"F\" << endl;\n    }\n    return 0;\n}\n",
+  "solutionMd": "### 解题思路\n\n1. 读入 M，表示要判断 M 个数。\n2. 循环 M 次，每次读入一个数 x，先把它复制一份到 y。\n3. 用 y 反复除以 10，数一数除了几次，得到 x 的位数 d（这一步会改掉 y，所以第 2 步先备份）。\n4. 再把 y 恢复成 x，反复取 y%10 拿出最低位，把这个数字乘 d 次得到它的 d 次方，累加到 sum 里，然后 y 除以 10。\n5. 拆完后比较 sum 和 x：相等输出 T，否则输出 F，并且每判断一个数就输出一行。\n\n### 复杂度\n\n- 时间复杂度：O(M*d*d)，位数 d<=8，约几万次乘法，完全够用。\n- 空间复杂度：O(1)。\n\n### 易错点\n\n- 必须先算位数再拆位：算位数时 y 已经被除成 0，忘了备份就会全部判错。\n- 求 d 次方要用循环连乘，不要用浮点的 pow，否则大数会丢精度。\n- 是每读一个数输出一行，不要先存起来最后一起输出（题目提示可以边读边输出）。\n- 输入保证是正整数，如果遇到 0 要特殊处理位数为 1，否则 d 会是 0。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int M;\n    cin >> M;\n    for (int t = 0; t < M; t++) {\n        long long x;\n        cin >> x;\n        long long y = x;\n        int d = 0;\n        while (y > 0) {\n            d++;\n            y = y / 10;\n        }\n        if (d == 0) d = 1;\n        long long sum = 0;\n        y = x;\n        while (y > 0) {\n            int dig = (int)(y % 10);\n            long long p = 1;\n            for (int k = 0; k < d; k++) p = p * dig;\n            sum = sum + p;\n            y = y / 10;\n        }\n        if (sum == x) cout << \"T\" << endl;\n        else cout << \"F\" << endl;\n    }\n    return 0;\n}\n```"
+ },
+ {
+  "session": "2023-09",
+  "grade": 2,
+  "part": 1,
+  "title": "小杨的 X 字矩阵",
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int N;\n    cin >> N;\n    for (int i = 1; i <= N; i++) {\n        for (int j = 1; j <= N; j++) {\n            if (i == j || i + j == N + 1) cout << \"+\";\n            else cout << \"-\";\n        }\n        cout << endl;\n    }\n    return 0;\n}\n",
+  "solutionMd": "### 解题思路\n\n1. 读入奇数 N。\n2. 用两层 for 循环枚举第 i 行第 j 列（行列都从 1 开始编号）。\n3. 判断这一格是否在两条对角线上：主对角线满足 i == j，副对角线满足 i + j == N + 1。\n4. 只要满足其中一个条件就输出 +，否则输出 -。\n5. 每输出完一行就换行，共输出 N 行。\n\n### 复杂度\n\n- 时间复杂度：O(N*N)，N<=49，最多 2401 个格子。\n- 空间复杂度：O(1)，边判断边输出，不需要存矩阵。\n\n### 易错点\n\n- 副对角线的下标关系是 i + j == N + 1（行列从 1 开始），写成 i + j == N 会整体错开一格。\n- 只能输出 + 和 -，字符之间不能加空格，行末也不能有空格。\n- 每行结束必须换行，最后一行也要有换行。\n- N 是奇数，正中间那一格同时属于两条对角线，只输出一个 + 就行，用逻辑或刚好保证这一点。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int N;\n    cin >> N;\n    for (int i = 1; i <= N; i++) {\n        for (int j = 1; j <= N; j++) {\n            if (i == j || i + j == N + 1) cout << \"+\";\n            else cout << \"-\";\n        }\n        cout << endl;\n    }\n    return 0;\n}\n```"
+ },
+ {
+  "session": "2023-12",
+  "grade": 2,
+  "part": 1,
+  "title": "小杨做题",
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a, b, m, N;\n    cin >> a >> b >> m >> N;\n    long long total = 0;\n    long long p = a, q = b;\n    total = total + a;\n    if (N >= 2) total = total + b;\n    for (long long d = 3; d <= N; d++) {\n        long long c = p + q;\n        total = total + c;\n        if (c >= m) break;\n        p = q;\n        q = c;\n    }\n    cout << total << endl;\n    return 0;\n}\n",
+  "solutionMd": "### 解题思路\n\n1. 读入 a、b、m、N 四个数。\n2. 第 1 天做 a 题、第 2 天做 b 题，先把它们加进总和 total。\n3. 用 p 记住前天的题数、q 记住昨天的题数，从第 3 天开始循环。\n4. 当天的题数 c = p + q，把 c 加进 total；如果 c 已经大于等于 m，就 break 结束循环（这一天仍然算进总和）。\n5. 没有达到 m 就往后挪：p = q、q = c，继续下一天，最后输出 total。\n\n### 复杂度\n\n- 时间复杂度：O(N)，N<=364。\n- 空间复杂度：O(1)。\n\n### 易错点\n\n- 达到 m 的那一天题目要算进答案，只是之后不再做，所以要先加再判断，顺序不能反。\n- break 之后不要再累加，否则会多算后面的天数。\n- a 或 b 可能是 0，前两天的 0 也要正常加进去，不要因为 0 就跳过。\n- 题数是指数增长的，但一旦 >= m 就退出，数值不会爆炸；仍建议用 long long 存总和。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    long long a, b, m, N;\n    cin >> a >> b >> m >> N;\n    long long total = 0;\n    long long p = a, q = b;\n    total = total + a;\n    if (N >= 2) total = total + b;\n    for (long long d = 3; d <= N; d++) {\n        long long c = p + q;\n        total = total + c;\n        if (c >= m) break;\n        p = q;\n        q = c;\n    }\n    cout << total << endl;\n    return 0;\n}\n```"
+ },
+ {
+  "session": "2024-03",
+  "grade": 2,
+  "part": 2,
+  "title": "小杨的日字矩阵",
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nchar g[55][55];\n\nint main() {\n    int N;\n    cin >> N;\n    for (int i = 1; i <= N; i++)\n        for (int j = 1; j <= N; j++)\n            g[i][j] = 'x';\n    for (int i = 1; i <= N; i++) {\n        g[i][1] = '|';\n        g[i][N] = '|';\n    }\n    int mid = (N + 1) / 2;\n    for (int j = 2; j <= N - 1; j++) {\n        g[1][j] = '-';\n        g[N][j] = '-';\n        g[mid][j] = '-';\n    }\n    for (int i = 1; i <= N; i++) {\n        for (int j = 1; j <= N; j++) cout << g[i][j];\n        cout << endl;\n    }\n    return 0;\n}\n",
+  "solutionMd": "### 解题思路\n\n1. 读入奇数 N。\n2. 开一个二维字符数组，把 1 到 N 行、1 到 N 列全部填成字母 x。\n3. 把第 1 列和第 N 列整列改成竖线 |，这样左右两条边就有了。\n4. 中间那一行的行号是 (N+1)/2；把第 1 行、第 N 行和中间行的第 2 到 N-1 列改成减号 -。\n5. 按行输出整个矩阵，每行末尾换行。\n\n### 复杂度\n\n- 时间复杂度：O(N*N)，N<=49。\n- 空间复杂度：O(N*N)，数组开 55*55 就够。\n\n### 易错点\n\n- 中间行的行号是 (N+1)/2，不是 N/2（N 为奇数时两者不同）。\n- 四个角既在首末行又在首末列，按上面的顺序先填 x 再填 | 再填 -，最后角上是 |，与样例一致。\n- 字符之间不能加空格，每行恰好 N 个字符。\n- 数组下标从 1 开始用，记得开到 50 以上，不要越界。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nchar g[55][55];\n\nint main() {\n    int N;\n    cin >> N;\n    for (int i = 1; i <= N; i++)\n        for (int j = 1; j <= N; j++)\n            g[i][j] = 'x';\n    for (int i = 1; i <= N; i++) {\n        g[i][1] = '|';\n        g[i][N] = '|';\n    }\n    int mid = (N + 1) / 2;\n    for (int j = 2; j <= N - 1; j++) {\n        g[1][j] = '-';\n        g[N][j] = '-';\n        g[mid][j] = '-';\n    }\n    for (int i = 1; i <= N; i++) {\n        for (int j = 1; j <= N; j++) cout << g[i][j];\n        cout << endl;\n    }\n    return 0;\n}\n```"
+ },
+ {
+  "session": "2026-06",
+  "grade": 1,
+  "part": 1,
+  "title": "去旅行",
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int p1, p2, p3, p4;\n    cin >> p1 >> p2 >> p3 >> p4;\n    int ans = p1;\n    if (p2 + p3 < ans) ans = p2 + p3;\n    if (p2 + p4 < ans) ans = p2 + p4;\n    cout << ans << endl;\n    return 0;\n}\n",
+  "solutionMd": "### 解题思路\n\n1. 读入 4 个价格：p1 是直飞，p2 是 A 到 C 的高铁，p3 是 C 到 B 的飞机，p4 是 C 到 B 的高铁。\n2. 三种方案的花费分别是 p1、p2+p3、p2+p4。\n3. 先把 ans 设成 p1，再分别用 p2+p3 和 p2+p4 去和 ans 比较，谁小就换成谁。\n4. 输出 ans。\n\n### 复杂度\n\n- 时间复杂度：O(1)。\n- 空间复杂度：O(1)。\n\n### 易错点\n\n- 方案 3 是两段高铁，第二段用第 4 个数 p4，不要错用第 3 个数。\n- 输入是 4 行，用 cin 依次读入即可，不必关心换行。\n- 求最小值用 if 比较，不要漏掉直飞这种方案。\n- 输入都是正整数且不超过 10000，两数相加也不会溢出 int。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int p1, p2, p3, p4;\n    cin >> p1 >> p2 >> p3 >> p4;\n    int ans = p1;\n    if (p2 + p3 < ans) ans = p2 + p3;\n    if (p2 + p4 < ans) ans = p2 + p4;\n    cout << ans << endl;\n    return 0;\n}\n```"
+ },
+ {
+  "session": "2026-06",
+  "grade": 1,
+  "part": 2,
+  "title": "交税",
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    double x, sum = 0.0;\n    for (int i = 0; i < 12; i++) {\n        cin >> x;\n        if (x > 800.0) sum = sum + (x - 800.0) * 0.2;\n    }\n    long long cents = (long long)(sum * 100.0 + 0.5);\n    cout << cents / 100 << \".\";\n    long long r = cents % 100;\n    if (r < 10) cout << \"0\";\n    cout << r << endl;\n    return 0;\n}\n",
+  "solutionMd": "### 解题思路\n\n1. 用一个循环读入 12 个月的收入 x。\n2. 如果 x 不超过 800，这个月不用交税；如果超过 800，税额是 (x-800)*0.2。\n3. 把 12 个月的税额都累加到 sum 里。\n4. 输出要保留两位小数：先把 sum 乘 100 加 0.5 再取整，得到以分为单位的整数 cents。\n5. 先输出 cents/100（元的整数部分）和一个小数点，再输出 cents%100（分），不足两位就在前面补一个 0。\n\n### 复杂度\n\n- 时间复杂度：O(1)，固定 12 次循环。\n- 空间复杂度：O(1)。\n\n### 易错点\n\n- 只有超过 800 的那部分要交税，不是全部收入乘 20%。\n- 输出必须保留两位小数，像 40 这样的结果要输出 40.00，所以要自己补 0。\n- 直接 cout 输出 double 可能打出很长的小数或科学计数法，先换算成以分为单位的整数更保险。\n- 四舍五入用乘 100 加 0.5 再取整，别直接截断，否则会少 1 分。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    double x, sum = 0.0;\n    for (int i = 0; i < 12; i++) {\n        cin >> x;\n        if (x > 800.0) sum = sum + (x - 800.0) * 0.2;\n    }\n    long long cents = (long long)(sum * 100.0 + 0.5);\n    cout << cents / 100 << \".\";\n    long long r = cents % 100;\n    if (r < 10) cout << \"0\";\n    cout << r << endl;\n    return 0;\n}\n```"
+ },
+ {
+  "session": "2026-09",
+  "grade": 1,
+  "part": 1,
+  "title": "新龟兔赛跑",
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    double t, v, s;\n    cin >> t >> v >> s;\n    double rt = 1000.0 / v + s;\n    if (rt < t - 1e-9) cout << \"rabbit\" << endl;\n    else if (rt > t + 1e-9) cout << \"turtle\" << endl;\n    else cout << \"tie\" << endl;\n    long long cents = (long long)(rt * 100.0 + 0.5);\n    cout << cents / 100 << \".\";\n    long long r = cents % 100;\n    if (r < 10) cout << \"0\";\n    cout << r << endl;\n    return 0;\n}\n",
+  "solutionMd": "### 解题思路\n\n1. 读入三个浮点数：乌龟用时 t、兔子速度 v、兔子睡觉时间 s。\n2. 全程 1000.0，兔子跑的时间是 1000.0/v，再加上睡觉时间 s，得到兔子总用时 rt。\n3. 比较 rt 和 t：rt 更小输出 rabbit，rt 更大输出 turtle，差不多相等输出 tie。\n4. 第二行输出兔子总用时：同样先换算成以百分之一为单位的整数，再手工打印两位小数。\n5. 注意先输出胜负那一行，再输出时间那一行。\n\n### 复杂度\n\n- 时间复杂度：O(1)。\n- 空间复杂度：O(1)。\n\n### 易错点\n\n- 兔子总时间 = 跑步时间 + 睡觉时间，容易漏掉睡觉那一段。\n- 浮点数不要用 == 直接比较，留 1e-9 的误差，否则 20.0 和 19.999999 这类情况会判错。\n- 输出顺序固定：第一行是 turtle/rabbit/tie，第二行是时间，不能颠倒。\n- 时间要保留两位小数，21.0 必须输出 21.00，所以要补零。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    double t, v, s;\n    cin >> t >> v >> s;\n    double rt = 1000.0 / v + s;\n    if (rt < t - 1e-9) cout << \"rabbit\" << endl;\n    else if (rt > t + 1e-9) cout << \"turtle\" << endl;\n    else cout << \"tie\" << endl;\n    long long cents = (long long)(rt * 100.0 + 0.5);\n    cout << cents / 100 << \".\";\n    long long r = cents % 100;\n    if (r < 10) cout << \"0\";\n    cout << r << endl;\n    return 0;\n}\n```"
+ },
+ {
+  "session": "2026-09",
+  "grade": 1,
+  "part": 2,
+  "title": "棋盘上的奖赏",
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    long long cur = 1;\n    long long total = 0;\n    for (int i = 1; i <= n; i++) {\n        total = total + cur;\n        cur = cur * 2;\n    }\n    cout << total << endl;\n    return 0;\n}\n",
+  "solutionMd": "### 解题思路\n\n1. 读入格子数 n。\n2. 第 1 格是 1 粒，用变量 cur 表示当前这一格的麦子数，初值 1。\n3. 循环 n 次：每轮先把 cur 加进总和 total，再让 cur 乘 2（下一格是这一格的两倍）。\n4. 循环结束后 total 就是前 n 格的总数，输出它。\n\n### 复杂度\n\n- 时间复杂度：O(n)，n<=30。\n- 空间复杂度：O(1)。\n\n### 易错点\n\n- 第 1 格是 1 粒（2 的 0 次方），不是 2 粒，cur 的初值要是 1。\n- 循环里必须先把 cur 加进 total 再乘 2，顺序反了会多算一格。\n- 总和等于 2^n-1，n=30 时是 1073741823，接近 int 上限，建议用 long long 存。\n- 只输出一行一个整数，不要输出单位或提示文字。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    long long cur = 1;\n    long long total = 0;\n    for (int i = 1; i <= n; i++) {\n        total = total + cur;\n        cur = cur * 2;\n    }\n    cout << total << endl;\n    return 0;\n}\n```"
+ },
+ {
+  "session": "2026-09",
+  "grade": 2,
+  "part": 1,
+  "title": "直角三角形",
+  "referenceCode": "#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    double a, b, L;\n    cin >> a >> b >> L;\n    if (a > L) {\n        cout << 1 << endl;\n        return 0;\n    }\n    if (b > L) {\n        cout << 2 << endl;\n        return 0;\n    }\n    double p = a, q = b;\n    int k = 2;\n    while (true) {\n        double c = sqrt(p * p + q * q);\n        k++;\n        if (c > L) {\n            cout << k << endl;\n            break;\n        }\n        p = q;\n        q = c;\n    }\n    return 0;\n}\n",
+  "solutionMd": "### 解题思路\n\n1. 读入前两项 a、b 和上限 L。\n2. 先单独判断前两项：如果 a 已经超过 L，答案是 1；否则如果 b 超过 L，答案是 2。\n3. 否则令 p = a、q = b 记住相邻两项，项号 k 从 2 开始。\n4. 进入 while 循环：下一项 c = sqrt(p*p + q*q)，项号 k 加 1。\n5. 如果 c 超过 L，就输出 k 并结束；否则把 p 挪成 q、q 挪成 c，继续算下一项。\n\n### 复杂度\n\n- 时间复杂度：O(k)，每项大致按勾股方式增长，项数很少（几千以内就超上限）。\n- 空间复杂度：O(1)。\n\n### 易错点\n\n- 题目问的是超过上限（严格大于），等于上限不算超过，所以用 c > L。\n- 平方用 p*p 而不是 pow，开方要用 sqrt，别忘了 include <cmath>。\n- 每算出一项要先让项号加 1 再判断，否则会少算一位。\n- 前两项也要判断，输入的第一项本身就可能已经超过上限。\n\n### 参考程序\n\n```cpp\n#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint main() {\n    double a, b, L;\n    cin >> a >> b >> L;\n    if (a > L) {\n        cout << 1 << endl;\n        return 0;\n    }\n    if (b > L) {\n        cout << 2 << endl;\n        return 0;\n    }\n    double p = a, q = b;\n    int k = 2;\n    while (true) {\n        double c = sqrt(p * p + q * q);\n        k++;\n        if (c > L) {\n            cout << k << endl;\n            break;\n        }\n        p = q;\n        q = c;\n    }\n    return 0;\n}\n```"
+ },
+ {
+  "session": "2026-09",
+  "grade": 2,
+  "part": 2,
+  "title": "字符变换",
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nchar g[10][20];\n\nint main() {\n    for (int i = 0; i < 8; i++)\n        for (int j = 0; j < 16; j++)\n            g[i][j] = '*';\n    for (int k = 0; k < 3; k++) {\n        int x;\n        cin >> x;\n        int r = (x - 1) / 16;\n        int c = (x - 1) % 16;\n        g[r][c] = (char)x;\n    }\n    for (int i = 0; i < 8; i++) {\n        for (int j = 0; j < 16; j++) cout << g[i][j];\n        cout << endl;\n    }\n    return 0;\n}\n",
+  "solutionMd": "### 解题思路\n\n1. 开一个 8 行 16 列的字符数组，全部填成星号 *。\n2. 循环 3 次读入三个正整数 x，这个数既是格子编号，也是要填入的 ASCII 码。\n3. 编号从 1 开始按行排列：先减 1，再除以 16 得到行号 r，对 16 取余得到列号 c（都从 0 开始）。\n4. 把 g[r][c] 改成字符 (char)x。\n5. 逐行输出 8 行，每行 16 个字符，行末换行。\n\n### 复杂度\n\n- 时间复杂度：O(1)，画布固定 128 个格子。\n- 空间复杂度：O(1)，数组 8*16。\n\n### 易错点\n\n- 编号从 1 开始，要先减 1 再除 16 和取余，否则会整体错一格。\n- 行号、列号是 0 开始的下标，减过一次 1 就不要再减。\n- 输入的数既当位置又当 ASCII 码，不要以为还要再读一个字符。\n- 每行必须恰好 16 个字符，不能多打空格，8 行都要输出（含全星号的行）。\n\n### 参考程序\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nchar g[10][20];\n\nint main() {\n    for (int i = 0; i < 8; i++)\n        for (int j = 0; j < 16; j++)\n            g[i][j] = '*';\n    for (int k = 0; k < 3; k++) {\n        int x;\n        cin >> x;\n        int r = (x - 1) / 16;\n        int c = (x - 1) % 16;\n        g[r][c] = (char)x;\n    }\n    for (int i = 0; i < 8; i++) {\n        for (int j = 0; j < 16; j++) cout << g[i][j];\n        cout << endl;\n    }\n    return 0;\n}\n```"
+ }
+]

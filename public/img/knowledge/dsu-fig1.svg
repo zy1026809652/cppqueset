@@ -1,0 +1,80 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="d1-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="33" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <marker id="d1-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#26221C"/>
+    </marker>
+    <marker id="d1-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#D0502A"/>
+    </marker>
+  </defs>
+
+  <g filter="url(#d1-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#d1-r)">
+    <text x="34" y="44" font-family="Segoe UI, STKaiti, 楷体" font-size="14.5" fill="#26221C">朋友的朋友也是朋友：问一句「你的老大是谁」，问到没人管他为止</text>
+  </g>
+
+  <g filter="url(#d1-r)">
+    <circle cx="118" cy="156" r="64" fill="none" stroke="#26221C" stroke-width="1.4" stroke-dasharray="6 5" opacity=".45"/>
+    <circle cx="258" cy="156" r="48" fill="none" stroke="#26221C" stroke-width="1.4" stroke-dasharray="6 5" opacity=".45"/>
+    <text x="118" y="84" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#2E7C9E">两伙人，各有一个根</text>
+  </g>
+
+  <g filter="url(#d1-r)">
+    <path d="M88 176 L111 132" stroke="#26221C" stroke-width="1.6" marker-end="url(#d1-a)"/>
+    <path d="M148 176 L125 132" stroke="#26221C" stroke-width="1.6" marker-end="url(#d1-a)"/>
+    <path d="M258 178 V135" stroke="#26221C" stroke-width="1.6" marker-end="url(#d1-a)"/>
+  </g>
+
+  <g filter="url(#d1-r)">
+    <circle cx="118" cy="120" r="15" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <text x="118" y="125" text-anchor="middle" font-family="Consolas,monospace" font-size="13" fill="#26221C">1</text>
+    <circle cx="82" cy="188" r="14" fill="#7FB4C9" stroke="#26221C" stroke-width="2"/>
+    <text x="82" y="193" text-anchor="middle" font-family="Consolas,monospace" font-size="12.5" fill="#26221C">2</text>
+    <circle cx="154" cy="188" r="14" fill="#DE8194" stroke="#26221C" stroke-width="2"/>
+    <text x="154" y="193" text-anchor="middle" font-family="Consolas,monospace" font-size="12.5" fill="#26221C">3</text>
+    <circle cx="258" cy="120" r="15" fill="#A9C48A" stroke="#26221C" stroke-width="2"/>
+    <text x="258" y="125" text-anchor="middle" font-family="Consolas,monospace" font-size="13" fill="#26221C">4</text>
+    <circle cx="258" cy="192" r="14" fill="#8676AE" stroke="#26221C" stroke-width="2"/>
+    <text x="258" y="197" text-anchor="middle" font-family="Consolas,monospace" font-size="12.5" fill="#FFFCF4">5</text>
+  </g>
+
+  <g filter="url(#d1-r)">
+    <path d="M310 150 H356" stroke="#D0502A" stroke-width="2.4" marker-end="url(#d1-b)"/>
+    <text x="333" y="134" text-anchor="middle" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#D0502A">合并</text>
+    <text x="340" y="182" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#2E7C9E">unite(3,4)</text>
+  </g>
+
+  <g filter="url(#d1-r)">
+    <circle cx="500" cy="160" r="100" fill="none" stroke="#26221C" stroke-width="1.4" stroke-dasharray="6 5" opacity=".45"/>
+    <path d="M428 200 L489 126" stroke="#26221C" stroke-width="1.6" marker-end="url(#d1-a)"/>
+    <path d="M477 215 L496 129" stroke="#26221C" stroke-width="1.6" marker-end="url(#d1-a)"/>
+    <path d="M523 215 L504 129" stroke="#26221C" stroke-width="1.6" marker-end="url(#d1-a)"/>
+    <path d="M572 200 L511 126" stroke="#26221C" stroke-width="1.6" marker-end="url(#d1-a)"/>
+  </g>
+
+  <g filter="url(#d1-r)">
+    <circle cx="500" cy="116" r="16" fill="#F3C24B" stroke="#26221C" stroke-width="2.2"/>
+    <text x="500" y="121" text-anchor="middle" font-family="Consolas,monospace" font-size="13" fill="#26221C">1</text>
+    <text x="530" y="96" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#D0502A">根</text>
+    <circle cx="420" cy="210" r="14" fill="#7FB4C9" stroke="#26221C" stroke-width="2"/>
+    <text x="420" y="215" text-anchor="middle" font-family="Consolas,monospace" font-size="12.5" fill="#26221C">2</text>
+    <circle cx="474" cy="228" r="14" fill="#DE8194" stroke="#26221C" stroke-width="2"/>
+    <text x="474" y="233" text-anchor="middle" font-family="Consolas,monospace" font-size="12.5" fill="#26221C">3</text>
+    <circle cx="526" cy="228" r="14" fill="#A9C48A" stroke="#26221C" stroke-width="2"/>
+    <text x="526" y="233" text-anchor="middle" font-family="Consolas,monospace" font-size="12.5" fill="#26221C">4</text>
+    <circle cx="580" cy="210" r="14" fill="#8676AE" stroke="#26221C" stroke-width="2"/>
+    <text x="580" y="215" text-anchor="middle" font-family="Consolas,monospace" font-size="12.5" fill="#FFFCF4">5</text>
+  </g>
+
+  <g filter="url(#d1-r)">
+    <text x="34" y="278" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#26221C">合并只改一根线；查完顺手压缩，下次一步到根。</text>
+  </g>
+</svg>

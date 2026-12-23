@@ -1,0 +1,143 @@
+{
+  "slug": "loop-countdown-b",
+  "parentSlug": "loop-countdown",
+  "partNo": 2,
+  "title": "单层循环：变步长倒数并跳过禁数",
+  "difficulty": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定起点 `n`、步长 `step` 和禁数因子 `skip`。请你从 `n` 开始每次减少 `step` 倒数（只要当前数 `>= 1`）：\n- 如果当前数是 `skip` 的倍数，就跳过不输出；\n- 否则单独一行输出该数字并计数。\n\n倒数结束后，在最后一行输出 `GO! <实际输出的数字个数>`。\n\n## 输入格式\n\n一行三个整数 `n step skip`，用空格隔开。\n\n## 输出格式\n\n若干行有效倒数数字，最后一行输出 `GO! <计数>`。\n\n## 数据范围\n\n`1 ≤ n ≤ 200`，`1 ≤ step ≤ 20`，`1 ≤ skip ≤ 20`。\n\n## 样例说明\n\n样例 1：10,8,6,4,2 中跳过 4 的倍数(8,4)，剩下 10,6,2，共 3 个。\n\n样例 2：skip=1 时所有数都被跳过，仅输出 `GO! 0`。\n\n样例 3：step > n 时只检查起点 n 一次。\n",
+  "inputFormatMd": "一行三个整数 `n step skip`，用空格隔开。",
+  "outputFormatMd": "若干行有效倒数数字，最后一行输出 `GO! <计数>`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, step, skip;\n    cin >> n >> step >> skip;\n    int cnt = 0;\n    for (int i = n; i >= 1; i -= step) {\n        if (i % skip == 0) continue;\n        cout << i << '\\n';\n        cnt++;\n    }\n    cout << \"GO! \" << cnt << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "使用 `for (int i = n; i >= 1; i -= step)` 控制递减步长。"
+    },
+    {
+      "level": 2,
+      "contentMd": "遇到 `i % skip == 0` 时使用 `continue` 直接跳到下一轮，不输出也不计数。"
+    },
+    {
+      "level": 3,
+      "contentMd": "所有数字被跳过时仍要输出 `GO! 0`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：常规变步长跳过",
+      "visibility": "sample",
+      "stdin": "10 2 4\n",
+      "expectedStdout": "10\n6\n2\nGO! 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：skip=1 全部跳过",
+      "visibility": "sample",
+      "stdin": "15 3 1\n",
+      "expectedStdout": "GO! 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：step 大于 n",
+      "visibility": "sample",
+      "stdin": "5 20 3\n",
+      "expectedStdout": "5\nGO! 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：最小边界全跳过",
+      "visibility": "hidden",
+      "stdin": "1 1 1\n",
+      "expectedStdout": "GO! 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：最小边界输出 1",
+      "visibility": "hidden",
+      "stdin": "1 1 2\n",
+      "expectedStdout": "1\nGO! 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：步长 1 跳过奇数",
+      "visibility": "hidden",
+      "stdin": "9 1 2\n",
+      "expectedStdout": "9\n7\n5\n3\n1\nGO! 5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：恰好踏到 1",
+      "visibility": "hidden",
+      "stdin": "11 5 3\n",
+      "expectedStdout": "11\n1\nGO! 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：不会踏到 1",
+      "visibility": "hidden",
+      "stdin": "12 5 7\n",
+      "expectedStdout": "12\n2\nGO! 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：skip 大于 n 无跳过",
+      "visibility": "hidden",
+      "stdin": "10 3 20\n",
+      "expectedStdout": "10\n7\n4\n1\nGO! 4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机 1",
+      "visibility": "hidden",
+      "stdin": "32 5 5\n",
+      "expectedStdout": "32\n27\n22\n17\n12\n7\n2\nGO! 7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机 2",
+      "visibility": "hidden",
+      "stdin": "104 5 7\n",
+      "expectedStdout": "104\n99\n94\n89\n79\n74\n69\n64\n59\n54\n44\n39\n34\n29\n24\n19\n9\n4\nGO! 18\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机 3",
+      "visibility": "hidden",
+      "stdin": "158 13 10\n",
+      "expectedStdout": "158\n145\n132\n119\n106\n93\n67\n54\n41\n28\n15\n2\nGO! 12\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：200 步长 2 跳过 3",
+      "visibility": "hidden",
+      "stdin": "200 2 3\n",
+      "expectedStdout": "200\n196\n194\n190\n188\n184\n182\n178\n176\n172\n170\n166\n164\n160\n158\n154\n152\n148\n146\n142\n140\n136\n134\n130\n128\n124\n122\n118\n116\n112\n110\n106\n104\n100\n98\n94\n92\n88\n86\n82\n80\n76\n74\n70\n68\n64\n62\n58\n56\n52\n50\n46\n44\n40\n38\n34\n32\n28\n26\n22\n20\n16\n14\n10\n8\n4\n2\nGO! 67\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：最大 200 步长 1 跳过 20",
+      "visibility": "hidden",
+      "stdin": "200 1 20\n",
+      "expectedStdout": "199\n198\n197\n196\n195\n194\n193\n192\n191\n190\n189\n188\n187\n186\n185\n184\n183\n182\n181\n179\n178\n177\n176\n175\n174\n173\n172\n171\n170\n169\n168\n167\n166\n165\n164\n163\n162\n161\n159\n158\n157\n156\n155\n154\n153\n152\n151\n150\n149\n148\n147\n146\n145\n144\n143\n142\n141\n139\n138\n137\n136\n135\n134\n133\n132\n131\n130\n129\n128\n127\n126\n125\n124\n123\n122\n121\n119\n118\n117\n116\n115\n114\n113\n112\n111\n110\n109\n108\n107\n106\n105\n104\n103\n102\n101\n99\n98\n97\n96\n95\n94\n93\n92\n91\n90\n89\n88\n87\n86\n85\n84\n83\n82\n81\n79\n78\n77\n76\n75\n74\n73\n72\n71\n70\n69\n68\n67\n66\n65\n64\n63\n62\n61\n59\n58\n57\n56\n55\n54\n53\n52\n51\n50\n49\n48\n47\n46\n45\n44\n43\n42\n41\n39\n38\n37\n36\n35\n34\n33\n32\n31\n30\n29\n28\n27\n26\n25\n24\n23\n22\n21\n19\n18\n17\n16\n15\n14\n13\n12\n11\n10\n9\n8\n7\n6\n5\n4\n3\n2\n1\nGO! 190\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

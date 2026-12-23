@@ -1,0 +1,191 @@
+{
+  "slug": "recursion-fib-e",
+  "parentSlug": "recursion-fib",
+  "partNo": 5,
+  "title": "递归：斐波那契串第 k 个字符",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n定义斐波那契字符串序列如下：`S(1) = \"a\"`，`S(2) = \"b\"`，对于 `n >= 3`，`S(n) = S(n - 1) + S(n - 2)`（将 `S(n-2)` 接在 `S(n-1)` 后面）。\n\n例如：`S(3) = \"ba\"`，`S(4) = \"bab\"`，`S(5) = \"babba\"`。\n\n给定 `n` 和 `k`，请不要真正拼接字符串，而是利用递归直接求出 `S(n)` 的第 `k` 个字符（从 `1` 开始编号）。\n\n## 输入格式\n\n一行两个整数 `n` 和 `k`，用空格隔开。\n\n## 输出格式\n\n一行一个字符（`a` 或 `b`），表示 `S(n)` 的第 `k` 个字符。\n\n## 数据范围\n\n`1 <= n <= 80`，`1 <= k <= len(S(n))`（保证 `len(S(n))` 在 `long long` 范围内）。\n\n## 样例说明\n\n样例 1：`S(1) = \"a\"`，第 1 个字符是 `a`。\n\n样例 2：`S(3) = \"ba\"`，第 2 个字符是 `a`。\n\n样例 3：`S(5) = \"babba\"`，第 4 个字符是 `b`。\n\n样例 4：`S(6) = \"babbabab\"`，第 7 个字符是 `a`。\n",
+  "inputFormatMd": "一行两个整数 `n` 和 `k`，用空格隔开。",
+  "outputFormatMd": "一行一个字符（`a` 或 `b`），表示 `S(n)` 的第 `k` 个字符。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long len[85];\n\nchar solve(int n, long long k) {\n    if (n == 1) return 'a';\n    if (n == 2) return 'b';\n    if (k <= len[n - 1]) return solve(n - 1, k);\n    return solve(n - 2, k - len[n - 1]);\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    len[1] = 1;\n    len[2] = 1;\n    for (int i = 3; i <= 82; ++i) len[i] = len[i - 1] + len[i - 2];\n    int n;\n    long long k;\n    cin >> n >> k;\n    cout << solve(n, k) << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "`S(n)` 的长度正好就是斐波那契数 `len[n]`，可以提前用 `long long` 数组算好。"
+    },
+    {
+      "level": 2,
+      "contentMd": "如果 `k <= len[n - 1]`，说明目标字符在左半部分 `S(n - 1)` 中；否则在右半部分 `S(n - 2)` 的第 `k - len[n - 1]` 位。"
+    },
+    {
+      "level": 3,
+      "contentMd": "注意 `n = 80` 时长度达 `2.3 × 10^16`，不会超过 `long long` 最大值 `9.2 × 10^18`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：S(1) 首字符",
+      "visibility": "sample",
+      "stdin": "1 1\n",
+      "expectedStdout": "a\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：S(3) 末字符",
+      "visibility": "sample",
+      "stdin": "3 2\n",
+      "expectedStdout": "a\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：S(5) 第 4 位",
+      "visibility": "sample",
+      "stdin": "5 4\n",
+      "expectedStdout": "b\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：S(6) 第 7 位",
+      "visibility": "sample",
+      "stdin": "6 7\n",
+      "expectedStdout": "a\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：S(2) 唯一字符",
+      "visibility": "hidden",
+      "stdin": "2 1\n",
+      "expectedStdout": "b\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：S(4) 第 1 位",
+      "visibility": "hidden",
+      "stdin": "4 1\n",
+      "expectedStdout": "b\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：S(4) 第 3 位",
+      "visibility": "hidden",
+      "stdin": "4 3\n",
+      "expectedStdout": "b\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：S(5) 第 5 位",
+      "visibility": "hidden",
+      "stdin": "5 5\n",
+      "expectedStdout": "a\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：S(7) 第 8 位",
+      "visibility": "hidden",
+      "stdin": "7 8\n",
+      "expectedStdout": "b\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：S(10) 中间",
+      "visibility": "hidden",
+      "stdin": "10 27\n",
+      "expectedStdout": "b\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：S(15) 末位",
+      "visibility": "hidden",
+      "stdin": "15 610\n",
+      "expectedStdout": "a\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：S(20) 首位",
+      "visibility": "hidden",
+      "stdin": "20 1\n",
+      "expectedStdout": "b\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：S(30) 随机位",
+      "visibility": "hidden",
+      "stdin": "30 500000\n",
+      "expectedStdout": "b\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：S(45) 边界切换",
+      "visibility": "hidden",
+      "stdin": "45 701408733\n",
+      "expectedStdout": "b\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：S(45) 跨界右侧",
+      "visibility": "hidden",
+      "stdin": "45 701408734\n",
+      "expectedStdout": "b\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：S(60) 大数位置",
+      "visibility": "hidden",
+      "stdin": "60 123456789012\n",
+      "expectedStdout": "a\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：S(70) 接近末尾",
+      "visibility": "hidden",
+      "stdin": "70 190392490709130\n",
+      "expectedStdout": "b\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：S(75) 切分点",
+      "visibility": "hidden",
+      "stdin": "75 1304969544928657\n",
+      "expectedStdout": "b\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：S(80) 首位",
+      "visibility": "hidden",
+      "stdin": "80 1\n",
+      "expectedStdout": "b\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：S(80) 最大末位",
+      "visibility": "hidden",
+      "stdin": "80 23416728348467685\n",
+      "expectedStdout": "b\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

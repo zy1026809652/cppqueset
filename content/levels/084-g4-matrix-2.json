@@ -1,0 +1,133 @@
+{
+  "slug": "g4-matrix-2",
+  "orderIndex": 58,
+  "unlockAfterSlug": "g4-matrix-1",
+  "title": "递推与记忆化进阶：杨辉三角斜线路径",
+  "section": "GESP 4",
+  "topic": "递推与记忆化进阶",
+  "difficulty": 3,
+  "grade": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n一个杨辉三角共有 `n + 1` 行（行号 `0` 到 `n`），第 `i` 行有 `i + 1` 个格子，列号 `0` 到 `i`。\n\n一只小虫从顶端 `(0, 0)` 出发，每一步只能沿着斜线向**左下** `(i + 1, j)` 或**右下** `(i + 1, j + 1)` 移动。三角中存在 `m` 个障碍格，小虫不能踏入任何障碍格。\n\n请你用递推计算小虫从顶端到达**最后一行（第 `n` 行）所有非障碍格子**的路径总数，结果对 `1000000007` 取模。\n\n## 输入格式\n\n第一行两个整数 `n m`，表示三角最后一行行号为 `n`，有 `m` 个障碍格。\n\n接下来 `m` 行，每行两个整数 `r c`（`0 ≤ r ≤ n`, `0 ≤ c ≤ r`），表示一个障碍格的坐标（可能有重复，保证 `(0,0)` 不是障碍）。\n\n## 输出格式\n\n一行一个整数，表示到达第 `n` 行任意可行格子的路径总数对 `1000000007` 取模后的结果。\n\n## 数据范围\n\n`0 ≤ n ≤ 1000`，`0 ≤ m ≤ 2000`。\n\n## 样例说明\n\n样例 1：没有障碍时，杨辉三角第 3 行元素为 `1 3 3 1`，路径总数为 `2^3 = 8`。\n\n样例 2：挡住 `(1, 0)` 后，只能先走到 `(1, 1)` 再向下走，第 2 行只能到 `(2,1)` 与 `(2,2)` 各 1 条，共 2 条。\n\n样例 3：第 2 行三个格子全部被堵死时，无法到达最后一行，输出 0。\n",
+  "inputFormatMd": "第一行两个整数 `n m`，表示三角最后一行行号为 `n`，有 `m` 个障碍格。\n\n接下来 `m` 行，每行两个整数 `r c`（`0 ≤ r ≤ n`, `0 ≤ c ≤ r`），表示一个障碍格的坐标（可能有重复，保证 `(0,0)` 不是障碍）。",
+  "outputFormatMd": "一行一个整数，表示到达第 `n` 行任意可行格子的路径总数对 `1000000007` 取模后的结果。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int MOD = 1000000007;\nbool blocked[1005][1005];\nint dp[1005][1005];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    int n, m;\n    if (!(cin >> n >> m)) return 0;\n    for (int i = 0; i < m; i++) {\n        int r, c;\n        cin >> r >> c;\n        if (r >= 0 && r <= n && c >= 0 && c <= r) blocked[r][c] = true;\n    }\n    dp[0][0] = blocked[0][0] ? 0 : 1;\n    for (int i = 1; i <= n; i++) {\n        for (int j = 0; j <= i; j++) {\n            if (blocked[i][j]) {\n                dp[i][j] = 0;\n                continue;\n            }\n            long long val = 0;\n            if (j > 0) val += dp[i - 1][j - 1];\n            if (j <= i - 1) val += dp[i - 1][j];\n            dp[i][j] = (int)(val % MOD);\n        }\n    }\n    long long ans = 0;\n    for (int j = 0; j <= n; j++) {\n        ans = (ans + dp[n][j]) % MOD;\n    }\n    cout << ans << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "状态定义：`dp[i][j]` 表示从 `(0, 0)` 走到 `(i, j)` 的合法路径数。"
+    },
+    {
+      "level": 2,
+      "contentMd": "若 `(i, j)` 是障碍则 `dp[i][j] = 0`；否则由上一行的左上 `(i-1, j-1)` 和右上 `(i-1, j)` 累加而来。"
+    },
+    {
+      "level": 3,
+      "contentMd": "每次相加后对 `1000000007` 取模；最终答案是 `dp[n][0] + dp[n][1] + ... + dp[n][n]` 之和再取模。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：无障碍第 3 行",
+      "visibility": "sample",
+      "stdin": "3 0\n",
+      "expectedStdout": "8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：挡住一个分支",
+      "visibility": "sample",
+      "stdin": "2 1\n1 0\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：测试点 3：整行封死无路",
+      "visibility": "sample",
+      "stdin": "2 3\n2 0\n2 1\n2 2\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：零行起点即终点",
+      "visibility": "hidden",
+      "stdin": "0 0\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单步无障碍",
+      "visibility": "hidden",
+      "stdin": "1 0\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：单步封死两边",
+      "visibility": "hidden",
+      "stdin": "1 2\n1 0\n1 1\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：重复障碍坐标",
+      "visibility": "hidden",
+      "stdin": "4 4\n2 1\n2 1\n1 0\n1 0\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：无障碍 30 行取模测试",
+      "visibility": "hidden",
+      "stdin": "30 0\n",
+      "expectedStdout": "73741817\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：小规模随机障碍",
+      "visibility": "hidden",
+      "stdin": "12 20\n1 0\n1 1\n2 0\n3 1\n3 2\n4 1\n4 2\n4 3\n5 0\n6 1\n7 2\n8 2\n8 5\n9 1\n9 8\n10 0\n10 7\n11 10\n12 8\n12 12\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：中等随机障碍",
+      "visibility": "hidden",
+      "stdin": "40 113\n4 1\n6 4\n7 4\n8 1\n8 4\n9 6\n9 9\n10 2\n10 9\n11 6\n12 3\n12 4\n13 8\n14 6\n14 7\n15 5\n15 7\n15 8\n16 0\n16 11\n17 5\n17 9\n17 14\n19 13\n19 16\n20 1\n20 7\n20 11\n21 12\n22 5\n22 14\n22 16\n22 18\n23 0\n23 4\n23 10\n24 2\n24 6\n24 24\n25 6\n25 7\n25 14\n25 16\n26 17\n27 3\n27 4\n27 9\n27 21\n27 26\n28 4\n28 9\n28 13\n28 23\n28 26\n28 27\n29 8\n29 13\n29 16\n30 6\n30 17\n31 8\n31 13\n32 0\n32 1\n32 2\n32 9\n32 10\n32 13\n32 16\n32 19\n32 20\n32 24\n32 31\n33 18\n33 21\n33 24\n33 25\n33 28\n33 31\n34 8\n34 11\n34 14\n34 22\n34 32\n35 20\n35 21\n35 24\n35 29\n35 32\n36 0\n36 6\n36 11\n36 18\n36 26\n36 34\n37 8\n37 9\n37 10\n37 13\n37 21\n37 28\n37 29\n37 31\n38 0\n38 4\n38 9\n39 3\n39 25\n39 28\n39 30\n39 36\n40 6\n40 34\n",
+      "expectedStdout": "135103929\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：百行稀疏障碍",
+      "visibility": "hidden",
+      "stdin": "100 245\n9 7\n13 5\n13 9\n17 1\n17 13\n18 3\n20 13\n22 16\n23 9\n25 7\n27 10\n30 1\n30 25\n32 0\n32 3\n32 10\n32 20\n32 27\n32 28\n33 7\n33 15\n33 32\n34 0\n34 7\n34 18\n34 31\n35 18\n36 13\n36 19\n37 21\n37 30\n39 29\n40 21\n41 15\n42 24\n42 31\n42 32\n43 34\n43 39\n43 42\n44 25\n44 30\n46 0\n46 17\n46 30\n47 6\n47 10\n47 41\n48 28\n48 34\n49 13\n50 17\n51 10\n51 15\n51 44\n51 48\n52 40\n53 9\n53 19\n53 22\n53 24\n53 46\n53 47\n54 5\n54 13\n54 50\n55 14\n55 21\n55 23\n56 4\n56 5\n56 17\n56 24\n56 51\n57 1\n58 9\n58 24\n58 40\n59 45\n60 23\n60 28\n60 52\n61 2\n61 60\n62 1\n62 4\n62 17\n62 26\n62 27\n62 48\n62 62\n63 36\n64 38\n64 41\n64 43\n64 54\n65 13\n65 25\n65 35\n66 20\n66 21\n66 28\n66 33\n67 3\n67 24\n67 41\n68 28\n68 50\n68 67\n69 15\n69 43\n69 51\n70 15\n70 49\n70 54\n70 62\n70 69\n71 12\n71 43\n71 67\n72 1\n72 50\n73 14\n73 26\n73 31\n73 33\n74 6\n74 15\n74 32\n75 3\n75 16\n75 18\n75 34\n75 54\n75 63\n76 0\n76 6\n76 56\n76 62\n76 71\n77 2\n77 25\n77 32\n77 73\n78 0\n78 7\n78 9\n78 39\n78 42\n78 47\n78 71\n79 10\n79 39\n79 46\n79 60\n79 74\n80 2\n80 33\n80 36\n81 1\n81 25\n81 34\n81 57\n82 12\n82 31\n82 32\n82 71\n82 80\n83 36\n83 42\n84 16\n84 21\n84 40\n84 46\n84 66\n84 73\n85 1\n85 2\n85 24\n85 45\n85 69\n86 8\n86 23\n87 23\n87 51\n87 56\n87 68\n88 46\n88 54\n88 69\n89 9\n89 41\n89 43\n89 50\n90 1\n90 23\n90 31\n90 43\n90 57\n90 77\n91 2\n91 61\n91 64\n91 76\n92 6\n92 49\n92 61\n92 64\n92 92\n93 13\n93 69\n94 19\n94 94\n95 37\n95 41\n95 53\n95 85\n96 5\n96 39\n96 46\n96 58\n96 87\n96 95\n97 4\n97 27\n97 41\n97 45\n97 49\n97 87\n98 0\n98 6\n98 22\n98 35\n98 64\n98 76\n99 23\n99 26\n99 29\n99 51\n99 80\n100 2\n100 4\n100 12\n100 16\n100 22\n",
+      "expectedStdout": "779481142\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：无障碍千行压测",
+      "visibility": "hidden",
+      "stdin": "1000 0\n",
+      "expectedStdout": "688423210\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "matrix",
+  "scopeLevel": 3
+}

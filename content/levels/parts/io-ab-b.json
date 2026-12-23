@@ -1,0 +1,143 @@
+{
+  "slug": "io-ab-b",
+  "parentSlug": "io-ab",
+  "partNo": 2,
+  "title": "输入输出：表达式三连算",
+  "difficulty": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n在掌握两数求和之后，我们一次输出三个常用运算结果。给定两个整数 `a` 和 `b`，请依次计算并分三行输出它们的和（`a + b`）、差（`a - b`）和积（`a * b`）。\n\n## 输入格式\n\n一行两个整数 `a` 和 `b`，用空格隔开。\n\n## 输出格式\n\n共三行，第一行是 `a + b`，第二行是 `a - b`，第三行是 `a * b`。\n\n## 数据范围\n\n`-100000 ≤ a, b ≤ 100000`。\n\n## 样例说明\n\n样例 1：6+2=8，6-2=4，6×2=12，结果依次为 8 / 4 / 12。\n\n样例 2：注意负数减法和乘法符号：-5-3=-8，(-5)×3=-15。\n\n样例 3：任何数乘 0 都得 0。\n",
+  "inputFormatMd": "一行两个整数 `a` 和 `b`，用空格隔开。",
+  "outputFormatMd": "共三行，第一行是 `a + b`，第二行是 `a - b`，第三行是 `a * b`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long a, b;\n    cin >> a >> b;\n    cout << a + b << '\\n';\n    cout << a - b << '\\n';\n    cout << a * b << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "两个数绝对值可达 100000，乘积可达 10^10，必须用 `long long`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "依次输出 `a + b`、`a - b`、`a * b`，每输出一个就换行。"
+    },
+    {
+      "level": 3,
+      "contentMd": "差是第一个数减第二个数，顺序不要写反。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：两个小正数",
+      "visibility": "sample",
+      "stdin": "6 2\n",
+      "expectedStdout": "8\n4\n12\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：一负一正",
+      "visibility": "sample",
+      "stdin": "-5 3\n",
+      "expectedStdout": "-2\n-8\n-15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：含零运算",
+      "visibility": "sample",
+      "stdin": "0 42\n",
+      "expectedStdout": "42\n-42\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：两个相等正数",
+      "visibility": "hidden",
+      "stdin": "7 7\n",
+      "expectedStdout": "14\n0\n49\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：两个负数",
+      "visibility": "hidden",
+      "stdin": "-12 -8\n",
+      "expectedStdout": "-20\n-4\n96\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：一正一负较大差",
+      "visibility": "hidden",
+      "stdin": "150 -30\n",
+      "expectedStdout": "120\n180\n-4500\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：随机两位数",
+      "visibility": "hidden",
+      "stdin": "52 95\n",
+      "expectedStdout": "147\n-43\n4940\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：随机三位数异号",
+      "visibility": "hidden",
+      "stdin": "-320 898\n",
+      "expectedStdout": "578\n-1218\n-287360\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机四位数",
+      "visibility": "hidden",
+      "stdin": "2532 -1937\n",
+      "expectedStdout": "595\n4469\n-4904484\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：乘积超过 int 上限",
+      "visibility": "hidden",
+      "stdin": "50000 50000\n",
+      "expectedStdout": "100000\n0\n2500000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：负数乘积边界",
+      "visibility": "hidden",
+      "stdin": "-100000 100000\n",
+      "expectedStdout": "0\n-200000\n-10000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：双上界极值",
+      "visibility": "hidden",
+      "stdin": "100000 100000\n",
+      "expectedStdout": "200000\n0\n10000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：双下界极值",
+      "visibility": "hidden",
+      "stdin": "-100000 -100000\n",
+      "expectedStdout": "-200000\n0\n10000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：一方为 1 边界",
+      "visibility": "hidden",
+      "stdin": "-99999 1\n",
+      "expectedStdout": "-99998\n-100000\n-99999\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

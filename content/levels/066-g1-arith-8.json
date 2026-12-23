@@ -1,0 +1,133 @@
+{
+  "slug": "g1-arith-8",
+  "orderIndex": 18,
+  "unlockAfterSlug": "g1-arith-7",
+  "title": "一级综合应用题：购物满减最优付款",
+  "section": "GESP 1",
+  "topic": "一级综合应用题",
+  "difficulty": 1,
+  "grade": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n超市推出了两种**互斥**的优惠方案（只能选其一）：\n- **方案 1（满减）**：如果商品原价 `p ≥ a`，则立减 `b` 元（仅减一次，不叠加）；否则按原价付款。\n- **方案 2（折扣）**：无论原价多少，直接打 `d` 折，实付金额为 `p × d / 10` 元。\n\n请你帮顾客计算最省钱的方案编号和实付金额（保留 2 位小数）。如果方案 1 更便宜输出 `1`；如果方案 2 更便宜输出 `2`；如果两者实付完全相同输出 `0`。\n\n## 输入格式\n\n一行四个正整数 `p a b d`，用空格隔开。\n\n## 输出格式\n\n一行，先输出一个整数（`1`、`2` 或 `0`），再输出一个实数表示最低实付金额（保留 2 位小数），中间用空格隔开。\n\n## 数据范围\n\n`1 ≤ p ≤ 10^5`，`1 ≤ b < a ≤ 10^5`，`1 ≤ d ≤ 9`。\n\n## 样例说明\n\n样例 1：原价 100：方案 1 满 100 减 20 得 80.00，方案 2 打 8 折得 80.00，相等输出 0 80.00。\n\n样例 2：原价 120：方案 1 得 100.00，方案 2 打 8 折得 96.00，方案 2 更省。\n\n样例 3：原价 200：方案 1 减 60 得 140.00，方案 2 打 8 折得 160.00，方案 1 更省。\n",
+  "inputFormatMd": "一行四个正整数 `p a b d`，用空格隔开。",
+  "outputFormatMd": "一行，先输出一个整数（`1`、`2` 或 `0`），再输出一个实数表示最低实付金额（保留 2 位小数），中间用空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long p, a, b, d;\n    cin >> p >> a >> b >> d;\n    long long cost1_10 = (p >= a ? p - b : p) * 10;\n    long long cost2_10 = p * d;\n    int choice = 0;\n    long long best_10 = cost1_10;\n    if (cost1_10 < cost2_10) {\n        choice = 1;\n        best_10 = cost1_10;\n    } else if (cost2_10 < cost1_10) {\n        choice = 2;\n        best_10 = cost2_10;\n    }\n    cout << choice << ' ' << fixed << setprecision(2) << (best_10 / 10.0) << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "比较两种方案是否相等时，强烈建议两边同时乘以 10 用**整数**比较：`(p >= a ? p - b : p) * 10` vs `p * d`，彻底避开浮点误差。"
+    },
+    {
+      "level": 2,
+      "contentMd": "只有当 `p >= a` 时方案 1 才能享受减免，否则方案 1 等于原价 `p`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "输出实付金额时用 `best_10 / 10.0` 并配合 `fixed << setprecision(2)`。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：两方案相等",
+      "visibility": "sample",
+      "stdin": "100 100 20 8\n",
+      "expectedStdout": "0 80.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：折扣更划算",
+      "visibility": "sample",
+      "stdin": "120 100 20 8\n",
+      "expectedStdout": "2 96.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：满减更划算",
+      "visibility": "sample",
+      "stdin": "200 150 60 8\n",
+      "expectedStdout": "1 140.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：未达满减门槛",
+      "visibility": "hidden",
+      "stdin": "99 100 30 9\n",
+      "expectedStdout": "2 89.10\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：恰好1折超便宜",
+      "visibility": "hidden",
+      "stdin": "500 100 99 1\n",
+      "expectedStdout": "2 50.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：小额小数实付",
+      "visibility": "hidden",
+      "stdin": "15 20 5 7\n",
+      "expectedStdout": "2 10.50\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：差0.1元胜出",
+      "visibility": "hidden",
+      "stdin": "101 100 11 9\n",
+      "expectedStdout": "1 90.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：刚好差一毛相等",
+      "visibility": "hidden",
+      "stdin": "10 10 1 9\n",
+      "expectedStdout": "0 9.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机中等一",
+      "visibility": "hidden",
+      "stdin": "277 438 47 1\n",
+      "expectedStdout": "2 27.70\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机中等二",
+      "visibility": "hidden",
+      "stdin": "36789 24250 237 8\n",
+      "expectedStdout": "2 29431.20\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：大额满减胜",
+      "visibility": "hidden",
+      "stdin": "100000 100000 99999 1\n",
+      "expectedStdout": "1 1.00\n",
+      "compareMode": "float"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：大额相等边界",
+      "visibility": "hidden",
+      "stdin": "100000 50000 50000 5\n",
+      "expectedStdout": "0 50000.00\n",
+      "compareMode": "float"
+    }
+  ],
+  "typeId": "arith",
+  "scopeLevel": 1
+}

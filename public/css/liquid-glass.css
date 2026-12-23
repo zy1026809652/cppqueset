@@ -1,0 +1,37 @@
+/* ============================================================================
+ * liquid-glass.css —— 自研 WebGL2 液态玻璃的宿主样式
+ *
+ * 只做三件事：
+ *   1) 给全屏折射画布一个不挡交互、不挡内容的层（z 94：高于商城 75 / 弹窗 90，
+ *      低于启动遮罩 9998；pointer-events:none 所以点击全部穿透）
+ *   2) 被 WebGL 接管的容器，关掉 CSS 的斜向反光（避免与着色器双高光叠加）
+ *   3) 打印与降级时彻底隐藏
+ * ========================================================================= */
+
+.lg-stage {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: 94;
+  pointer-events: none;
+  /* 画布只画面板边缘 14–22px 的玻璃厚度，中心透明，不遮正文 */
+}
+
+/* WebGL 已接管的容器：撤掉 CSS 的斜向反光，玻璃厚度交给着色器 */
+.lg-live::before {
+  opacity: 1 !important;
+}
+
+html.lg-off .lg-stage {
+  display: none;
+}
+
+@media print {
+  .lg-stage { display: none !important; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .lg-stage { display: none !important; }
+}

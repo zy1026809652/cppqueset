@@ -1,0 +1,74 @@
+{
+  "slug": "drill-nt-comb",
+  "title": "组合数取模：把除法换成乘逆元",
+  "section": "知识配套",
+  "topic": "数论",
+  "difficulty": 3,
+  "statementMd": "求组合数 C(n, m) 对 1000000007 取余的结果。\n\n```\n输入：\n5 2\n\n输出：\n10\n```\n\n> 知识点：模世界里的除法要换成乘逆元——`n! × (m!)^-1 × ((n-m)!)^-1`，阶乘的逆元用快速幂求一次再倒推。",
+  "inputFormatMd": "一行两个整数 n 和 m（0 ≤ m ≤ n ≤ 1000），用一个空格隔开。模数固定为 1000000007。",
+  "outputFormatMd": "一行一个整数：C(n, m) 对 1000000007 取余的结果。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 预处理阶乘，用快速幂求逆元再相乘\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "5 2\n",
+      "expectedStdout": "10\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "20 6\n",
+      "expectedStdout": "38760\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "0 0\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10 0\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10 10\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "100 50\n",
+      "expectedStdout": "538992043\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1000 500\n",
+      "expectedStdout": "159835829\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6 3\n",
+      "expectedStdout": "20\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "999 1\n",
+      "expectedStdout": "999\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "50 25\n",
+      "expectedStdout": "605552882\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nconst int MAXN = 1005;\nconst long long MOD = 1000000007LL;\nlong long fact[MAXN], invFact[MAXN];\n\nlong long qpow(long long a, long long b) {\n    long long ans = 1 % MOD;\n    a %= MOD;\n    while (b > 0) {\n        if (b & 1) ans = ans * a % MOD;\n        a = a * a % MOD;\n        b >>= 1;\n    }\n    return ans;\n}\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    if (m < 0 || m > n) {\n        cout << 0 << endl;\n        return 0;\n    }\n    fact[0] = 1;\n    for (int i = 1; i <= n; i++) fact[i] = fact[i - 1] * i % MOD;\n    invFact[n] = qpow(fact[n], MOD - 2);\n    for (int i = n; i >= 1; i--) invFact[i - 1] = invFact[i] * i % MOD;\n    long long ans = fact[n] * invFact[m] % MOD * invFact[n - m] % MOD;\n    cout << ans << endl;\n    return 0;\n}\n"
+}

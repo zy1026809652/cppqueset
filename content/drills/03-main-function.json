@@ -1,0 +1,74 @@
+{
+  "slug": "drill-main-function",
+  "title": "只有被 main 调用的函数才会跑",
+  "section": "知识配套",
+  "topic": "函数",
+  "difficulty": 2,
+  "statementMd": "你可以在 `main` 外面定义函数，但**定义本身不会执行任何东西**——\n只有 `main` 里调用它的那一行，才会真正跑起来。\n\n请定义一个函数 `int myMax(int a, int b)`，返回较大的那个数；\n然后在 `main` 里读入两个整数，调用它并输出结果。\n\n```\n输入：3 7\n输出：7\n```",
+  "inputFormatMd": "一行两个整数 a、b（-10^6 ≤ a,b ≤ 10^6）。",
+  "outputFormatMd": "一行一个整数，表示较大的那个数（相等时输出任意一个，值相同）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\n// 在这里定义 myMax\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    // 在这里调用 myMax 并输出\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "3 7\n",
+      "expectedStdout": "7\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "-5 -9\n",
+      "expectedStdout": "-5\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "12 12\n",
+      "expectedStdout": "12\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "100 1\n",
+      "expectedStdout": "100\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "0 -1\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "-200 200\n",
+      "expectedStdout": "200\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "45 54\n",
+      "expectedStdout": "54\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "7 3\n",
+      "expectedStdout": "7\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "-8 -8\n",
+      "expectedStdout": "-8\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "999 1000\n",
+      "expectedStdout": "1000\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nint myMax(int a, int b) {\n    return a > b ? a : b;\n}\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n    cout << myMax(a, b) << endl;\n    return 0;\n}\n"
+}

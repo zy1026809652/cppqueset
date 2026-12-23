@@ -1,0 +1,108 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="tp-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.033" numOctaves="3" seed="61" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="tp-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#tp-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#tp-r)">
+    <text x="34" y="44" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">和偏小就让左边那位往右挪，和偏大就让右边那位往左挪</text>
+  </g>
+
+  <g filter="url(#tp-r)">
+    <rect x="548" y="26" width="96" height="24" rx="12" fill="#DDEBD8" stroke="#26221C" stroke-width="1.6"/>
+    <text x="596" y="43" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#3F6B43" text-anchor="middle">必须有序</text>
+  </g>
+
+  <!-- 绳子 -->
+  <g filter="url(#tp-r)">
+    <path d="M52 152 q144 -6 288 0 q144 6 288 0" stroke="#26221C" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    <circle cx="52" cy="152" r="2.6" fill="#26221C"/>
+    <circle cx="628" cy="152" r="2.6" fill="#26221C"/>
+    <path d="M52 152 q-8 -10 -2 -18" stroke="#26221C" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/>
+    <path d="M628 152 q8 -10 2 -18" stroke="#26221C" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/>
+  </g>
+
+  <!-- 吊牌 -->
+  <g filter="url(#tp-r)" stroke="#26221C" stroke-width="1.4" opacity=".55">
+    <path d="M110 128 v20"/><path d="M200 128 v20"/><path d="M290 128 v20"/>
+    <path d="M380 128 v20"/><path d="M470 128 v20"/><path d="M560 128 v20"/>
+  </g>
+
+  <g filter="url(#tp-r)">
+    <rect x="81" y="84" width="58" height="44" rx="6" fill="#FFFCF4" stroke="#26221C" stroke-width="2.2"/>
+    <rect x="171" y="84" width="58" height="44" rx="6" fill="#FDF0C8" stroke="#26221C" stroke-width="2.2"/>
+    <rect x="261" y="84" width="58" height="44" rx="6" fill="#D6E9F0" stroke="#26221C" stroke-width="2.2"/>
+    <rect x="351" y="84" width="58" height="44" rx="6" fill="#DDEBD8" stroke="#26221C" stroke-width="2.2"/>
+    <rect x="441" y="84" width="58" height="44" rx="6" fill="#FADDE3" stroke="#26221C" stroke-width="2.2"/>
+    <rect x="531" y="84" width="58" height="44" rx="6" fill="#EDE7F6" stroke="#26221C" stroke-width="2.2"/>
+  </g>
+
+  <g filter="url(#tp-r)" font-family="Consolas,monospace" font-size="21" fill="#26221C" text-anchor="middle">
+    <text x="110" y="116">2</text>
+    <text x="200" y="116">5</text>
+    <text x="290" y="116">9</text>
+    <text x="380" y="116">14</text>
+    <text x="470" y="116">20</text>
+    <text x="560" y="116">27</text>
+  </g>
+
+  <!-- 左人 i -->
+  <g filter="url(#tp-r)">
+    <ellipse cx="38" cy="242" rx="17" ry="3" fill="#26221C" opacity=".13"/>
+    <path d="M26 193 q12 -8 24 0 l3 36 q-15 5 -30 0 z" fill="#7FB4C9" stroke="#26221C" stroke-width="2"/>
+    <path d="M50 199 q10 -16 6 -42" stroke="#26221C" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <circle cx="56" cy="155" r="4.5" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <circle cx="38" cy="180" r="13" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <circle cx="33" cy="178" r="1.8" fill="#26221C"/><circle cx="43" cy="178" r="1.8" fill="#26221C"/>
+    <path d="M34 186 q4 3 8 0" fill="none" stroke="#26221C" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M31 229 v11 M45 229 v11" stroke="#26221C" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="38" y="216" font-family="Consolas,monospace" font-size="13" fill="#26221C" text-anchor="middle">i</text>
+  </g>
+
+  <!-- 右人 j -->
+  <g filter="url(#tp-r)">
+    <ellipse cx="644" cy="242" rx="17" ry="3" fill="#26221C" opacity=".13"/>
+    <path d="M632 193 q12 -8 24 0 l3 36 q-15 5 -30 0 z" fill="#DE8194" stroke="#26221C" stroke-width="2"/>
+    <path d="M632 199 q-10 -16 -6 -42" stroke="#26221C" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <circle cx="624" cy="155" r="4.5" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <circle cx="644" cy="180" r="13" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <circle cx="639" cy="178" r="1.8" fill="#26221C"/><circle cx="649" cy="178" r="1.8" fill="#26221C"/>
+    <path d="M640 186 q4 3 8 0" fill="none" stroke="#26221C" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M637 229 v11 M651 229 v11" stroke="#26221C" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="644" y="216" font-family="Consolas,monospace" font-size="13" fill="#26221C" text-anchor="middle">j</text>
+  </g>
+
+  <!-- 两个方向 -->
+  <g filter="url(#tp-r)">
+    <path d="M118 174 h48" stroke="#D0502A" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M164 167 l12 7 l-12 7 z" fill="#D0502A"/>
+    <text x="150" y="198" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A4030" text-anchor="middle">和偏小 → i++</text>
+  </g>
+  <g filter="url(#tp-r)">
+    <path d="M538 174 h-48" stroke="#2E7C9E" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M492 167 l-12 7 l12 7 z" fill="#2E7C9E"/>
+    <text x="507" y="198" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#2E7C9E" text-anchor="middle">和偏大 → j--</text>
+  </g>
+
+  <!-- 中间：撞上就停 -->
+  <g filter="url(#tp-r)">
+    <rect x="254" y="192" width="172" height="46" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8" stroke-dasharray="7 5"/>
+    <text x="340" y="212" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#57503F" text-anchor="middle">撞上就停：i &lt; j</text>
+    <text x="340" y="230" font-family="Consolas,monospace" font-size="11.5" fill="#D0502A" text-anchor="middle">2 + 27 = 29 &lt; 34</text>
+  </g>
+
+  <g filter="url(#tp-r)">
+    <text x="34" y="254" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#57503F">和偏小时，左边那人与右边任何人都凑不够——一整排组合作废，他才敢永不回头。</text>
+    <text x="34" y="274" font-family="Segoe UI, STKaiti, 楷体" font-size="13" fill="#8A8073">前提是「有序」：乱了序，往右不再更大，划掉的那排里就藏着答案。总共走不到 n 步。</text>
+  </g>
+</svg>

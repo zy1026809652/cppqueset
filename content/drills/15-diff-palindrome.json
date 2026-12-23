@@ -1,0 +1,74 @@
+{
+  "slug": "drill-diff-palindrome",
+  "title": "回文：两头一对一对往里比",
+  "section": "知识配套",
+  "topic": "差分与双指针",
+  "difficulty": 1,
+  "statementMd": "判断一个字符串正着读和反着读是否一样。\n\n```\n输入：\nlevel\n\n输出：\nYES\n```\n\n> 知识点：`i` 从头、`j` 从尾，一对一对往中间比，只要有一对不同就立刻判否，额外空间 O(1)。",
+  "inputFormatMd": "一行，仅由小写字母组成的字符串（长度 1–1000）。",
+  "outputFormatMd": "是回文输出 `YES`，否则输出 `NO`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // i 从头、j 从尾，相向比较\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "level\n",
+      "expectedStdout": "YES\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "abc\n",
+      "expectedStdout": "NO\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "a\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "abba\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "abcba\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "abca\n",
+      "expectedStdout": "NO\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "noon\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "civic\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "hello\n",
+      "expectedStdout": "NO\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "racecar\n",
+      "expectedStdout": "YES\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n    int i = 0, j = (int)s.size() - 1;\n    while (i < j) {\n        if (s[i] != s[j]) {\n            cout << \"NO\" << endl;\n            return 0;\n        }\n        i++;\n        j--;\n    }\n    cout << \"YES\" << endl;\n    return 0;\n}\n"
+}

@@ -1,0 +1,104 @@
+{
+  "slug": "g7-dijkstra-4",
+  "title": "GESP 7 · 最短路 4",
+  "statementMd": "## 题目描述\n\n给定一张 n 个点（编号 1 到 n）、m 条边的无向图，每条边有一个正整数边权。请你求出从 1 号点到 n 号点的最短路径长度，并统计有多少条不同的路径长度恰好等于这个最短路长度（路径条数对 1000000007 取模）。\n\n约定：路径由依次经过的边组成；如果两点之间有多条重边，每条边分别算作不同的选择，因此重边会带来不同的路径。如果 1 号点无法到达 n 号点，输出 -1 0。\n\n## 输入格式\n\n第一行两个整数 n 和 m，表示点数和边数。\n接下来 m 行，每行三个整数 u、v、w，表示 u 号点与 v 号点之间有一条边权为 w 的无向边。\n\n## 输出格式\n\n输出一行两个整数，用空格隔开：第一个是最短路径长度，第二个是最短路径的条数对 1000000007 取模的结果。如果 1 号点到 n 号点不可达，输出 -1 0。\n\n## 数据范围\n\n2 ≤ n ≤ 1000，1 ≤ m ≤ 5000，1 ≤ u, v ≤ n，u ≠ v，1 ≤ w ≤ 100。边权均为正整数，图中可能存在重边，1 号点与 n 号点不一定连通。路径条数可能很大，统计过程中要随时对 1000000007 取模，并使用 64 位整数存储距离与计数。\n\n## 样例说明\n\n样例 1：输入 `3 3`，三条边为 1-2(1)、2-3(1)、1-3(2)。从 1 到 3 有两条路：1→2→3 长度为 1+1=2，直达 1→3 长度也是 2。最短路长度是 2，达到最短路的路径有 2 条，所以输出 `2 2`。\n\n样例 2：输入 `2 1`，只有一条边 1-2(5)。只有 1 号和 2 号两个点，唯一的一条路长度是 5，最短路径条数是 1，所以输出 `5 1`。\n\n样例 3：输入 `2 2`，两条边都是 1-2(1)。两条重边的边权都为 1，最短路长度是 1；每条边各算一条不同的路径，所以最短路径有 2 条，输出 `1 2`。\n\n样例 4：输入 `4 4`，四条边为 1-2(2)、2-3(2)、3-4(2)、1-4(6)。从 1 到 4 可以走 1→2→3→4，长度为 2+2+2=6；也可以直达 1→4，长度为 6。两条路径都等于最短路长度 6，所以输出 `6 2`。",
+  "inputFormatMd": "第一行两个整数 n 和 m（2 ≤ n ≤ 1000，1 ≤ m ≤ 5000）；接下来 m 行，每行三个整数 u、v、w（1 ≤ u, v ≤ n，u ≠ v，1 ≤ w ≤ 100），表示一条无向边。",
+  "outputFormatMd": "输出一行两个整数：最短路长度和最短路径条数（对 1000000007 取模）；若不可达输出 -1 0。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：两条最短路长度同为 2",
+      "visibility": "sample",
+      "stdin": "3 3\n1 2 1\n2 3 1\n1 3 2\n",
+      "expectedStdout": "2 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：n=2 单边，仅 1 条路径",
+      "visibility": "sample",
+      "stdin": "2 1\n1 2 5\n",
+      "expectedStdout": "5 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：重边算两条不同路径",
+      "visibility": "sample",
+      "stdin": "2 2\n1 2 1\n1 2 1\n",
+      "expectedStdout": "1 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：直达边与三段链等长",
+      "visibility": "sample",
+      "stdin": "4 4\n1 2 2\n2 3 2\n3 4 2\n1 4 6\n",
+      "expectedStdout": "6 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "3 2\n1 2 1\n2 3 1\n",
+      "expectedStdout": "2 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "4 4\n1 2 1\n1 3 1\n2 4 1\n3 4 1\n",
+      "expectedStdout": "2 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "3 3\n1 2 2\n2 3 2\n1 3 5\n",
+      "expectedStdout": "4 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "4 3\n1 2 1\n2 4 1\n1 3 5\n",
+      "expectedStdout": "2 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "5 5\n1 2 1\n2 3 1\n3 5 1\n1 4 1\n4 5 3\n",
+      "expectedStdout": "3 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "",
+      "visibility": "hidden",
+      "stdin": "3 3\n1 2 3\n2 3 3\n1 3 3\n",
+      "expectedStdout": "3 1\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){int n,m;cin>>n>>m;vector<vector<pair<int,int>>>g(n+1);while(m--){int u,v,w;cin>>u>>v>>w;g[u].push_back({v,w});g[v].push_back({u,w});}vector<long long>d(n+1,1e18),c(n+1);d[1]=0;c[1]=1;priority_queue<pair<int,int>,vector<pair<int,int>>,greater<pair<int,int>>>q;q.push({0,1});while(!q.empty()){pair<int,int> _p=q.top();q.pop();int du=_p.first,u=_p.second;if(du>d[u])continue;for(auto &_e:g[u]){int v=_e.first,w=_e.second;if(d[u]+w<d[v]){d[v]=d[u]+w;c[v]=c[u];q.push({d[v],v});}else if(d[u]+w==d[v])c[v]=(c[v]+c[u])%1000000007;}}cout<<(d[n]>=1e18?-1:d[n])<<\" \"<<c[n]<<endl;return 0;}",
+  "hints": [],
+  "difficulty": 4,
+  "typeId": "dijkstra",
+  "scopeLevel": 7,
+  "orderIndex": 105,
+  "unlockAfterSlug": "g7-dijkstra-3",
+  "section": "GESP 7",
+  "topic": "最短路",
+  "grade": 7,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "resources": []
+}

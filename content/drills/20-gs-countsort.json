@@ -1,0 +1,74 @@
+{
+  "slug": "drill-gs-countsort",
+  "title": "计数排序：不比较也能把数排好",
+  "section": "知识配套",
+  "topic": "计数排序",
+  "difficulty": 1,
+  "statementMd": "给 n 个 0 到 50 之间的整数，请把它们**从小到大**排序后输出。\n\n数据值域很小，不需要两两比较：开一个大小为 51 的桶数组 `cnt`，读到 x 就让 `cnt[x]++`；最后从 0 到 50 扫一遍，每个值 v 输出 `cnt[v]` 次。这就是**计数排序**，复杂度 O(n + K)。\n\n```\n输入：\n8\n5 3 5 1 0 3 9 5\n\n输出：\n0 1 3 3 5 5 5 9\n```\n\n桶里 0 号有 1 个、1 号有 1 个、3 号有 2 个、5 号有 3 个、9 号有 1 个，按桶号顺序倒出来就是答案。\n\n> 知识点：用「值当下标」的桶计数代替比较，值域大时内存会爆，值域小时极快。",
+  "inputFormatMd": "第一行一个整数 n（1 ≤ n ≤ 20）。第二行 n 个整数，每个都在 0 到 50 之间，用空格隔开。",
+  "outputFormatMd": "输出一行 n 个整数：从小到大排好序的结果，用空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "8\n5 3 5 1 0 3 9 5\n",
+      "expectedStdout": "0 1 3 3 5 5 5 9\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "3\n2 2 2\n",
+      "expectedStdout": "2 2 2\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1\n50\n",
+      "expectedStdout": "50\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4\n0 0 0 1\n",
+      "expectedStdout": "0 0 0 1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10\n9 8 7 6 5 4 3 2 1 0\n",
+      "expectedStdout": "0 1 2 3 4 5 6 7 8 9\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "16\n0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15\n",
+      "expectedStdout": "0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6\n50 0 25 50 0 25\n",
+      "expectedStdout": "0 0 25 25 50 50\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "9\n7 7 8 8 9 9 7 8 9\n",
+      "expectedStdout": "7 7 7 8 8 8 9 9 9\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10\n12 45 3 27 45 3 12 0 50 27\n",
+      "expectedStdout": "0 3 3 12 12 27 27 45 45 50\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "12\n31 5 17 42 8 23 36 11 49 2 28 14\n",
+      "expectedStdout": "2 5 8 11 14 17 23 28 31 36 42 49\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nint cnt[55];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        cnt[x]++;                 // 值当下标，累计出现次数\n    }\n    bool first = true;\n    for (int v = 0; v <= 50; v++)\n        for (int k = 0; k < cnt[v]; k++) {\n            if (!first) cout << \" \";\n            first = false;\n            cout << v;\n        }\n    cout << \"\\n\";\n    return 0;\n}\n"
+}

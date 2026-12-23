@@ -1,0 +1,139 @@
+{
+  "slug": "loop-table",
+  "orderIndex": 9,
+  "unlockAfterSlug": "branch-season",
+  "title": "单层循环：乘法口诀一行",
+  "section": "基础",
+  "topic": "for 循环",
+  "difficulty": 1,
+  "grade": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n输入正整数 `k`，请你输出 `k` 的那一整行乘法口诀：共 9 段，格式为 `i*k=积`（`i` 从 `1` 到 `9`），段与段之间用一个空格隔开，行末不要有多余空格。\n\n## 输入格式\n\n一行一个整数 `k`。\n\n## 输出格式\n\n一行 9 段乘法口诀，以单个空格分隔。\n\n## 数据范围\n\n`1 ≤ k ≤ 100`。\n\n## 样例说明\n\n样例 1：k=3 输出 1*3=3 到 9*3=27 共 9 段。\n\n样例 2：k=1 输出 1*1=1 到 9*1=9。\n\n样例 3：k=9 最大积为 81；k>9 时同样按 `i*k=积` 输出 9 段。\n",
+  "inputFormatMd": "一行一个整数 `k`。",
+  "outputFormatMd": "一行 9 段乘法口诀，以单个空格分隔。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int k;\n    cin >> k;\n    for (int i = 1; i <= 9; ++i) {\n        if (i > 1) cout << ' ';\n        cout << i << '*' << k << '=' << i * k;\n    }\n    cout << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用 `for (int i = 1; i <= 9; ++i)` 依次输出 `i << '*' << k << '=' << i * k`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "使用 `if (i > 1) cout << ' ';` 控制段间空格，避免行末多余空格。"
+    },
+    {
+      "level": 3,
+      "contentMd": "注意 `*` 和 `=` 前后都没有空格。"
+    }
+  ],
+  "resources": [
+    {
+      "seq": 1,
+      "kind": "oiwiki",
+      "title": "OI Wiki：循环语句",
+      "url": "https://oi-wiki.org/lang/for/",
+      "note": "循环与输出格式控制"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：k = 3",
+      "visibility": "sample",
+      "stdin": "3\n",
+      "expectedStdout": "1*3=3 2*3=6 3*3=9 4*3=12 5*3=15 6*3=18 7*3=21 8*3=24 9*3=27\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：k = 1",
+      "visibility": "sample",
+      "stdin": "1\n",
+      "expectedStdout": "1*1=1 2*1=2 3*1=3 4*1=4 5*1=5 6*1=6 7*1=7 8*1=8 9*1=9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：k = 9",
+      "visibility": "sample",
+      "stdin": "9\n",
+      "expectedStdout": "1*9=9 2*9=18 3*9=27 4*9=36 5*9=45 6*9=54 7*9=63 8*9=72 9*9=81\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：k = 2",
+      "visibility": "hidden",
+      "stdin": "2\n",
+      "expectedStdout": "1*2=2 2*2=4 3*2=6 4*2=8 5*2=10 6*2=12 7*2=14 8*2=16 9*2=18\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：k = 5",
+      "visibility": "hidden",
+      "stdin": "5\n",
+      "expectedStdout": "1*5=5 2*5=10 3*5=15 4*5=20 5*5=25 6*5=30 7*5=35 8*5=40 9*5=45\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：k = 7",
+      "visibility": "hidden",
+      "stdin": "7\n",
+      "expectedStdout": "1*7=7 2*7=14 3*7=21 4*7=28 5*7=35 6*7=42 7*7=49 8*7=56 9*7=63\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：k = 10",
+      "visibility": "hidden",
+      "stdin": "10\n",
+      "expectedStdout": "1*10=10 2*10=20 3*10=30 4*10=40 5*10=50 6*10=60 7*10=70 8*10=80 9*10=90\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：k = 12",
+      "visibility": "hidden",
+      "stdin": "12\n",
+      "expectedStdout": "1*12=12 2*12=24 3*12=36 4*12=48 5*12=60 6*12=72 7*12=84 8*12=96 9*12=108\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机两位数 1",
+      "visibility": "hidden",
+      "stdin": "32\n",
+      "expectedStdout": "1*32=32 2*32=64 3*32=96 4*32=128 5*32=160 6*32=192 7*32=224 8*32=256 9*32=288\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机两位数 2",
+      "visibility": "hidden",
+      "stdin": "83\n",
+      "expectedStdout": "1*83=83 2*83=166 3*83=249 4*83=332 5*83=415 6*83=498 7*83=581 8*83=664 9*83=747\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：k = 99",
+      "visibility": "hidden",
+      "stdin": "99\n",
+      "expectedStdout": "1*99=99 2*99=198 3*99=297 4*99=396 5*99=495 6*99=594 7*99=693 8*99=792 9*99=891\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：最大 k = 100",
+      "visibility": "hidden",
+      "stdin": "100\n",
+      "expectedStdout": "1*100=100 2*100=200 3*100=300 4*100=400 5*100=500 6*100=600 7*100=700 8*100=800 9*100=900\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

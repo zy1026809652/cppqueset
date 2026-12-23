@@ -1,0 +1,175 @@
+{
+  "slug": "recurrence-stairs-d",
+  "parentSlug": "recurrence-stairs",
+  "partNo": 4,
+  "title": "递推：环形涂色方案数",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n把 `n` 块扇形木板围成一个**圆环**，有 `k` 种颜色可以给每块木板涂色。要求**任意两块相邻的木板颜色不能相同**（包括第 `n` 块和第 `1` 块）。请问一共有多少种合法的涂色方案？结果对 `1000000007` 取模。\n\n## 输入格式\n\n一行两个正整数 `n` 和 `k`。\n\n## 输出格式\n\n一行一个整数，表示合法涂色方案数模 `1000000007`。\n\n## 数据范围\n\n1 ≤ n ≤ 100000，1 ≤ k ≤ 100000。\n\n## 样例说明\n\n样例 1（三格三色）：输入 `3 3`，按题意计算得到输出 `6`。\n\n样例 2（四格二色）：输入 `4 2`，按题意计算得到输出 `2`。\n\n样例 3（三格二色无解）：输入 `3 2`，按题意计算得到输出 `0`。\n\n样例 4（单格五色）：输入 `1 5`，按题意计算得到输出 `5`。\n",
+  "inputFormatMd": "一行两个正整数 `n` 和 `k`。",
+  "outputFormatMd": "一行一个整数，表示合法涂色方案数模 `1000000007`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long MOD = 1000000007LL;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    long long k;\n    cin >> n >> k;\n    if (n == 1) {\n        cout << (k % MOD) << '\\n';\n        return 0;\n    }\n    if (k == 1) {\n        cout << 0 << '\\n';\n        return 0;\n    }\n    if (n == 2) {\n        cout << (k * (k - 1) % MOD) << '\\n';\n        return 0;\n    }\n    long long same = 0;\n    long long diff = k * (k - 1) % MOD;\n    for (int i = 3; i <= n; ++i) {\n        long long nSame = diff;\n        long long nDiff = (same * (k - 1) % MOD + diff * ((k - 2) % MOD) % MOD) % MOD;\n        same = nSame;\n        diff = nDiff;\n    }\n    cout << diff << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "环形问题的关键在于第 `n` 块还要和第 `1` 块不同色，所以记录两种状态：`same[i]`（第 `i` 块与第 `1` 块同色）和 `diff[i]`（异色）。"
+    },
+    {
+      "level": 2,
+      "contentMd": "从第 `i-1` 块推到第 `i` 块：想要与第 `1` 块同色，上一块必须异色（`same = oldDiff`）；想要与第 `1` 块异色，若上一块同色有 `k-1` 种选法，若异色有 `k-2` 种选法。"
+    },
+    {
+      "level": 3,
+      "contentMd": "特判 `n == 1` 输出 `k`，`n == 2` 输出 `k*(k-1)`，以及 `k == 1` 且 `n >= 2` 时答案应为 `0`（注意 `k-2` 不能变成负数，只在 `n >= 3` 且 `k >= 2` 时循环，或 `k==1` 特判返回 0）。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：三格三色",
+      "visibility": "sample",
+      "stdin": "3 3\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：四格二色",
+      "visibility": "sample",
+      "stdin": "4 2\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：三格二色无解",
+      "visibility": "sample",
+      "stdin": "3 2\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：单格五色",
+      "visibility": "sample",
+      "stdin": "1 5\n",
+      "expectedStdout": "5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：双格一色无解",
+      "visibility": "hidden",
+      "stdin": "2 1\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：双格三色",
+      "visibility": "hidden",
+      "stdin": "2 3\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：五格一色无解",
+      "visibility": "hidden",
+      "stdin": "5 1\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：五格二色无解",
+      "visibility": "hidden",
+      "stdin": "5 2\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：五格三色",
+      "visibility": "hidden",
+      "stdin": "5 3\n",
+      "expectedStdout": "30\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：十格四色",
+      "visibility": "hidden",
+      "stdin": "10 4\n",
+      "expectedStdout": "59052\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：二十格二色",
+      "visibility": "hidden",
+      "stdin": "20 2\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：一百格十色",
+      "visibility": "hidden",
+      "stdin": "100 10\n",
+      "expectedStdout": "136318174\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：千格三色",
+      "visibility": "hidden",
+      "stdin": "1000 3\n",
+      "expectedStdout": "688423212\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：五千格千色",
+      "visibility": "hidden",
+      "stdin": "5000 1000\n",
+      "expectedStdout": "730829537\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：万格二色",
+      "visibility": "hidden",
+      "stdin": "10000 2\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：万格万色",
+      "visibility": "hidden",
+      "stdin": "10000 10000\n",
+      "expectedStdout": "616683011\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：十万格三色",
+      "visibility": "hidden",
+      "stdin": "100000 3\n",
+      "expectedStdout": "607723522\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：十万格十万色",
+      "visibility": "hidden",
+      "stdin": "100000 100000\n",
+      "expectedStdout": "609648255\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

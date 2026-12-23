@@ -1,0 +1,159 @@
+{
+  "slug": "recursion-fib-c",
+  "parentSlug": "recursion-fib",
+  "partNo": 3,
+  "title": "递归：三步走楼梯方案数",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n小明要爬到第 `n` 级台阶，每次可以爬 `1` 级、`2` 级或 `3` 级。请用记忆化递归计算他从第 `0` 级走到第 `n` 级共有多少种不同的走法。\n\n## 输入格式\n\n一行一个整数 `n`。\n\n## 输出格式\n\n一行一个整数，表示不同走法的总数。\n\n## 数据范围\n\n`1 <= n <= 50`。\n\n## 样例说明\n\n样例 1：`1` 级只有 `1` 种走法：`1`。\n\n样例 2：`2` 级有 `2` 种走法：`1+1`、`2`。\n\n样例 3：`3` 级有 `4` 种走法：`1+1+1`、`1+2`、`2+1`、`3`。\n\n样例 4：`4` 级有 `4+2+1 = 7` 种走法。\n",
+  "inputFormatMd": "一行一个整数 `n`。",
+  "outputFormatMd": "一行一个整数，表示不同走法的总数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long memo[55];\n\nlong long ways(int n) {\n    if (n == 0) return 1;\n    if (n < 0) return 0;\n    if (memo[n] != 0) return memo[n];\n    return memo[n] = ways(n - 1) + ways(n - 2) + ways(n - 3);\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    cin >> n;\n    cout << ways(n) << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "到达第 `n` 级台阶的最后一步只能是从 `n-1`、`n-2` 或 `n-3` 爬上来的。"
+    },
+    {
+      "level": 2,
+      "contentMd": "终止条件可以设为 `n == 0` 返回 `1`，`n < 0` 返回 `0`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "第 `50` 级的结果超过 `10^13`，务必使用 `long long` 与记忆化。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：1 级台阶",
+      "visibility": "sample",
+      "stdin": "1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：2 级台阶",
+      "visibility": "sample",
+      "stdin": "2\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：3 级台阶",
+      "visibility": "sample",
+      "stdin": "3\n",
+      "expectedStdout": "4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：4 级台阶",
+      "visibility": "sample",
+      "stdin": "4\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：5 级台阶",
+      "visibility": "hidden",
+      "stdin": "5\n",
+      "expectedStdout": "13\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：6 级台阶",
+      "visibility": "hidden",
+      "stdin": "6\n",
+      "expectedStdout": "24\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：8 级台阶",
+      "visibility": "hidden",
+      "stdin": "8\n",
+      "expectedStdout": "81\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：10 级台阶",
+      "visibility": "hidden",
+      "stdin": "10\n",
+      "expectedStdout": "274\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：12 级台阶",
+      "visibility": "hidden",
+      "stdin": "12\n",
+      "expectedStdout": "927\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：15 级台阶",
+      "visibility": "hidden",
+      "stdin": "15\n",
+      "expectedStdout": "5768\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：20 级台阶",
+      "visibility": "hidden",
+      "stdin": "20\n",
+      "expectedStdout": "121415\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：25 级台阶",
+      "visibility": "hidden",
+      "stdin": "25\n",
+      "expectedStdout": "2555757\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：30 级台阶",
+      "visibility": "hidden",
+      "stdin": "30\n",
+      "expectedStdout": "53798080\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：38 级台阶",
+      "visibility": "hidden",
+      "stdin": "38\n",
+      "expectedStdout": "7046319384\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：44 级台阶",
+      "visibility": "hidden",
+      "stdin": "44\n",
+      "expectedStdout": "272809183135\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：上限 50 级台阶",
+      "visibility": "hidden",
+      "stdin": "50\n",
+      "expectedStdout": "10562230626642\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "slug": "g4-matrix-2-b",
+  "parentSlug": "g4-matrix-2",
+  "partNo": 2,
+  "title": "递推与记忆化进阶：过河卒避马路径",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n棋盘上点 `A(0, 0)` 有一个卒，需要走到目标点 `B(n, m)`。卒每一步只能**向下** `(x + 1, y)` 或**向右** `(x, y + 1)` 移动一格。\n\n同时棋盘上的点 `C(hx, hy)` 有一匹对方的马，该马**所在位置**以及它**一步能跳到的所有位置**（最多 8 个“日”字格）均为禁区，卒不能进入任何禁区。\n\n请计算卒从 `A` 安全走到 `B` 的不同路径条数（保证答案不超过 `2^63 - 1`）。\n\n## 输入格式\n\n一行四个整数 `n m hx hy`，分别表示终点坐标 `(n, m)` 和马的坐标 `(hx, hy)`。\n\n## 输出格式\n\n一行一个整数，表示合法路径总数。\n\n## 数据范围\n\n`1 ≤ n, m ≤ 20`，`0 ≤ hx ≤ n`，`0 ≤ hy ≤ m`。\n\n## 样例说明\n\n样例 1：经典 6×6 棋盘、马在 `(3, 3)`，共有 6 条安全路径。\n\n样例 2：马恰好站在起点 `(0, 0)` 上，卒寸步难行，输出 0。\n\n样例 3：马站在 `(2, 2)` 时，终点 `(4, 4)` 没有被直接封住，仍有 4 条绕行路径。\n",
+  "inputFormatMd": "一行四个整数 `n m hx hy`，分别表示终点坐标 `(n, m)` 和马的坐标 `(hx, hy)`。",
+  "outputFormatMd": "一行一个整数，表示合法路径总数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int DX[9] = {0, -2, -2, -1, -1, 1, 1, 2, 2};\nconst int DY[9] = {0, -1, 1, -2, 2, -2, 2, -1, 1};\n\nbool ban[25][25];\nlong long dp[25][25];\n\nint main() {\n    int n, m, hx, hy;\n    if (!(cin >> n >> m >> hx >> hy)) return 0;\n    for (int k = 0; k < 9; k++) {\n        int x = hx + DX[k], y = hy + DY[k];\n        if (x >= 0 && x <= n && y >= 0 && y <= m) ban[x][y] = true;\n    }\n    for (int i = 0; i <= n; i++) {\n        for (int j = 0; j <= m; j++) {\n            if (ban[i][j]) {\n                dp[i][j] = 0;\n                continue;\n            }\n            if (i == 0 && j == 0) dp[i][j] = 1;\n            else {\n                long long v = 0;\n                if (i > 0) v += dp[i - 1][j];\n                if (j > 0) v += dp[i][j - 1];\n                dp[i][j] = v;\n            }\n        }\n    }\n    cout << dp[n][m] << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用偏移数组列出马的 9 个控制点（自身 + 8 个“日”字方向），越界坐标忽略即可。"
+    },
+    {
+      "level": 2,
+      "contentMd": "状态转移：`dp[i][j] = dp[i-1][j] + dp[i][j-1]`；若 `(i, j)` 被马控制则强制 `dp[i][j] = 0`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "路径数最大可达 `C(40, 20) ≈ 1.37 × 10^11`，必须使用 `long long`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典 6x6 马在 (3,3)",
+      "visibility": "sample",
+      "stdin": "6 6 3 3\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：马封住起点",
+      "visibility": "sample",
+      "stdin": "4 4 0 0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：马在中心 4x4",
+      "visibility": "sample",
+      "stdin": "4 4 2 2\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：马封住终点",
+      "visibility": "hidden",
+      "stdin": "5 5 5 5\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：最小棋盘无阻挡",
+      "visibility": "hidden",
+      "stdin": "1 1 0 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：狭长 1x20 棋盘",
+      "visibility": "hidden",
+      "stdin": "1 20 1 10\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：10x10 角落马",
+      "visibility": "hidden",
+      "stdin": "10 10 0 10\n",
+      "expectedStdout": "183927\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：8x8 马在 (4,4)",
+      "visibility": "hidden",
+      "stdin": "8 8 4 4\n",
+      "expectedStdout": "278\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：12x12 随机马",
+      "visibility": "hidden",
+      "stdin": "12 12 2 7\n",
+      "expectedStdout": "1604198\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：15x15 马在中心",
+      "visibility": "hidden",
+      "stdin": "15 15 7 7\n",
+      "expectedStdout": "15318718\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：16x14 随机马",
+      "visibility": "hidden",
+      "stdin": "16 14 11 4\n",
+      "expectedStdout": "104117942\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：18x18 随机马",
+      "visibility": "hidden",
+      "stdin": "18 18 12 6\n",
+      "expectedStdout": "6336904990\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：20x20 角落马接近最大",
+      "visibility": "hidden",
+      "stdin": "20 20 0 20\n",
+      "expectedStdout": "137846521561\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：20x20 马在中心",
+      "visibility": "hidden",
+      "stdin": "20 20 10 10\n",
+      "expectedStdout": "21388094780\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "slug": "char-ascii-e",
+  "parentSlug": "char-ascii",
+  "partNo": 5,
+  "title": "字符统计：变位词判定与字母频次差",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n读入两行文本 `s1` 和 `s2`（可能包含字母、数字、空格与标点）。忽略所有非英文字母的字符，并把英文字母统一转为小写后，统计每个字母 `a..z` 在两行中各自的出现次数 `c1[ch]` 与 `c2[ch]`。\n\n请你输出三行：\n1. 如果所有 26 个字母的频次完全相等且至少出现过一个字母，输出 `ANAGRAM`；否则输出 `DIFF`；\n2. 两个整数：字母频次总差异距离 `Σ |c1[i] - c2[i]|`，以及在两行中**都至少出现过一次**的不同字母种数；\n3. 差异值 `|c1[i] - c2[i]|` 最大的那个小写字母和对应差异值（并列取字典序最小；如果差异总距离为 `0`，输出 `NONE 0`）。\n\n## 输入格式\n\n共两行文本，分别为 `s1` 和 `s2`。\n\n## 输出格式\n\n共三行，按上述规则输出结果。\n\n## 数据范围\n\n`1 ≤ |s1|, |s2| ≤ 2000`。\n\n## 样例说明\n\n样例 1：`Listen!` 与 `Silent.` 忽略大小写和标点后字母频次完全一致，为 `ANAGRAM`。\n\n样例 2：`Apple` 与 `Pales` 差异距离 2，共有字母 a,e,l,p 共 4 种，最大差异字母为 `p`（或 `s`，取小）。\n\n样例 3：两行都不含任何字母时按规则第一行输出 `DIFF`，第二行 `0 0`，第三行 `NONE 0`。\n\n样例 4：注意本题只把字母转小写参与统计，数字和标点全部忽略。\n",
+  "inputFormatMd": "共两行文本，分别为 `s1` 和 `s2`。",
+  "outputFormatMd": "共三行，按上述规则输出结果。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    string s1, s2;\n    getline(cin, s1);\n    getline(cin, s2);\n    if (!s1.empty() && s1.back() == '\\r') s1.pop_back();\n    if (!s2.empty() && s2.back() == '\\r') s2.pop_back();\n    int c1[26] = {}, c2[26] = {};\n    int totalLetters = 0;\n    for (size_t i = 0; i < s1.size(); ++i) {\n        unsigned char c = (unsigned char)s1[i];\n        if (isalpha(c)) { c1[tolower(c) - 'a']++; totalLetters++; }\n    }\n    for (size_t i = 0; i < s2.size(); ++i) {\n        unsigned char c = (unsigned char)s2[i];\n        if (isalpha(c)) { c2[tolower(c) - 'a']++; totalLetters++; }\n    }\n    int dist = 0, common = 0, maxD = 0, maxIdx = -1;\n    for (int i = 0; i < 26; ++i) {\n        int d = abs(c1[i] - c2[i]);\n        dist += d;\n        if (c1[i] > 0 && c2[i] > 0) common++;\n        if (d > maxD) { maxD = d; maxIdx = i; }\n    }\n    cout << (dist == 0 && totalLetters > 0 ? \"ANAGRAM\" : \"DIFF\") << '\\n';\n    cout << dist << ' ' << common << '\\n';\n    if (maxIdx == -1) cout << \"NONE 0\\n\";\n    else cout << (char)('a' + maxIdx) << ' ' << maxD << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "分别用两个长度为 `26` 的数组 `c1[26]`、`c2[26]` 统计两行中每个小写化字母的频次。"
+    },
+    {
+      "level": 2,
+      "contentMd": "单次遍历 `0..25` 就能同步求出总差异距离 `dist`、共同字母种数 `common`、以及最大差异字母。"
+    },
+    {
+      "level": 3,
+      "contentMd": "别忘了两行全为非字母符号时的特判：此时虽然 `dist == 0`，但题目要求输出 `DIFF`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典变位词句",
+      "visibility": "sample",
+      "stdin": "Listen!\nSilent.\n",
+      "expectedStdout": "ANAGRAM\n0 6\nNONE 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：部分差异",
+      "visibility": "sample",
+      "stdin": "Apple\nPales\n",
+      "expectedStdout": "DIFF\n2 4\np 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：两行均无字母",
+      "visibility": "sample",
+      "stdin": "123 !@#\n456 $%^\n",
+      "expectedStdout": "DIFF\n0 0\nNONE 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：完全不相交",
+      "visibility": "sample",
+      "stdin": "abc\nxyz\n",
+      "expectedStdout": "DIFF\n6 0\na 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：仅一行无字母",
+      "visibility": "hidden",
+      "stdin": "12345\nHello\n",
+      "expectedStdout": "DIFF\n5 0\nl 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：大小写全等变位词",
+      "visibility": "hidden",
+      "stdin": "Astronomer\nMoon starer!\n",
+      "expectedStdout": "ANAGRAM\n0 8\nNONE 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：重复字母频次不同",
+      "visibility": "hidden",
+      "stdin": "aabbcc\naaabbc\n",
+      "expectedStdout": "DIFF\n2 3\na 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：所有差异全并列",
+      "visibility": "hidden",
+      "stdin": "aabb\nccdd\n",
+      "expectedStdout": "DIFF\n8 0\na 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：单字母相同",
+      "visibility": "hidden",
+      "stdin": "Q\nq\n",
+      "expectedStdout": "ANAGRAM\n0 1\nNONE 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：全字母表变位词",
+      "visibility": "hidden",
+      "stdin": "The quick brown fox jumps over the lazy dog\nGod yzal eht revo spmuj xof nworb kciuq ehT\n",
+      "expectedStdout": "ANAGRAM\n0 26\nNONE 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机变位词含噪声",
+      "visibility": "hidden",
+      "stdin": "i1JJCH g GD EBBGF1DAaF!IC1J!gc iIjajiEiFhe1hhBgDFEc!fdg!BA!hd!bE1EIBcBE!fJaGhcAic C!GIb A1a h1hgac1ABcA\nHc,Jd9hCCD,b,D-a-ifjgbb,bjaHF,JdG9jAAac9G,II-A,H-Ihc9CI-ic,FII-deJE-GHFa-gE-e9BGbACGa,GHCeAbGbBF9haCIefE\n",
+      "expectedStdout": "ANAGRAM\n0 10\nNONE 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机差异 100",
+      "visibility": "hidden",
+      "stdin": "BeCbedACA!1EDA2fFba3 B!dFcff3d1b2d31d3c3!DAd3Daa!c f2AE!fFbC!FF11f2!1AAcBAF2 A!Db!fF!bBEfCfbf1eF a1a\n eae32EC12DDDB!D!Fa !1b BAffDE1fE DEE cc!bf2f bFD!A  CEEcf3c32Ec3CEF2 !baB !CDe32!Dc3A3f2dcEbc1fD Cc\n",
+      "expectedStdout": "DIFF\n32 6\na 8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机差异 300",
+      "visibility": "hidden",
+      "stdin": "sseuhlqmp2e2kk3ljx0shy1ji xdy0w1oko0 tpjxzih3wcfiu2keukzjuqy1ul1hlaqchramynh1fjjnzsb3dv2d12prorn1bti3pye1lrn 0 otyrfr1p0wtmxjof1xcil1srsf zmez ar202bqxwfylkea13 nejmnphjtyhkbsp2ptqm0jpgdywx2i qzttzdge2ulkeppoytn2ias0bih syzjfxxu3udlsxbpqguc vqezgch1viowxvue2dklvw3sodfpqyhqqmn1gdmqdtxojte003ipjbyhlfk\nzixjzb3mp3nbsmqlnlvwfrmab3xoic0xyf3we10ed2 ajn z3mgbhmaz0cap0myx2ehgsln1i3tbxing1pa1cydpe ndp2pcgwmcfzwwhtpiflpa1ucdelvewtqv2c1ptpmqw f3ml2z2ys  zboehr1dfdbrd1ifzf2gwsjatfos kba0eg13emuxgmrevkwhx3oqp dxnh  hnmqioehx gkmkqeltxwqm3ianybviydfxyffscdg1g3p00uvb32f0wy tpkiwskoy0tbtmtvvrnprfrn3wadvzjk3 fjm\n",
+      "expectedStdout": "DIFF\n90 26\nj 8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机偏斜分布",
+      "visibility": "hidden",
+      "stdin": "aY X cbaYbYaabYXaaaZaY XXaacZbbaabacaabYaacabaXaaYZa aaababZZabZbaaabaaaZbZabX aXcbaYaYa XZbbXbcaZZaYaaaZbY a abbcbaYcbYXaca aacbbYbZcbacbaXaccabXb YbaZYa aXaYccYac bYbXbcbacaXcXccXY  bZZYabXbYbZcaaYbYaYaXca ZaXXZaabbbXXabXXbacZXbb bbXaaXaZbYZZbbcaXbabXZcZZaZbYca a aa aaYXbaabZXaba ZaZc aXbYbabcc acaZaaaaaZZYXZaca XbbacbaZbbXc XXaabXaa aabYY b Y XbXc  caaYbaaaXcYYaba bbZaYZac aaaacbZabaaXYYabcabaabbaaaX abba aaa  aXa caaab Yabb  abZbbZa  aaaXYaZaaaZYaYbYaYXbZXaca  aaXcaaZZaZXba  bZZbcYZaaaaabYaZ\nXcYadYdYcdccda  dcdXdbbb dbdZaaa Xd  Ydbadc dcZd dcYcYcaddcadcYdbddccYdXcccYc YdccXbZcdaccdacabcabddYcddaccYYXd ccabbcdcZYadY XadYccbcZdcc dcZXdaacacYXaZdddZcdZc ZdbcYad dddb dbdcdb ZddddcddbacYZdXcdaYcXbbadacZ Ybd ddXcaccaddc bYYbadacc  dY dc ddcb aZdcabZdcdYddZca aZYYbZdYdbdddZYdZbcZabYd YddYcXbd cYdcYbaYZXdabddcdcZaYdZaZXXdXaadbcdcdccXc bc bcccZZdccXd aZccdcadcc dZcdcdZdcbdcY d cdbdZaZXccZXXcdcdbddXcZbd aZYZdddYdcZ cdZaadcY dcZ cdbdccdccXXcXcY  dcdcbdca cbcYddXcb  XXb ad bccdc dcccXbcdddaZb b\n",
+      "expectedStdout": "DIFF\n402 6\nd 130\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：仅一处多一个 z",
+      "visibility": "hidden",
+      "stdin": "uqnwsygxxxhvqkrhfluvadpyjpkcaiacyfdiduviifxfldaevntbtwyynborpnilyoieqacnwpdbnokwdnhhvxnfrqpfwkknocphfqdwitfaistvdtdmicmtjueyhefstrdquiljcdeofnfvxgquyshgihiyclvnromurfwiumiogmjeobvjpoifbxmuyehlhgbwnshjmpjftqhoigrqfjhluklpfgjynlbrlgtqsxpmwmariygagovlispymllaxcwhvkiafnskkhxdesvymuymhbrwsykaqcprtjuongwbpbfilntokxjpluvtgahedhggfaekcwnbqgfbexwwnnbrxigafrruldgmgypkrobjkpssdvhfdcyhrjtebcecikrkpmsgehsfaqjxeuhwqacwgwxwpototnfiivdqhkintcywrkakrvrghselyuummeubpfqighkwdcnknuxmmqaospotnrsqmhvrlfupjrljrhodsytv\nuqnwsygxxxhvqkrhfluvadpyjpkcaiacyfdiduviifxfldaevntbtwyynborpnilyoieqacnwpdbnokwdnhhvxnfrqpfwkknocphfqdwitfaistvdtdmicmtjueyhefstrdquiljcdeofnfvxgquyshgihiyclvnromurfwiumiogmjeobvjpoifbxmuyehlhgbwnshjmpjftqhoigrqfjhluklpfgjynlbrlgtqsxpmwmariygagovlispymllaxcwhvkiafnskkhxdesvymuymhbrwsykaqcprtjuongwbpbfilntokxjpluvtgahedhggfaekcwnbqgfbexwwnnbrxigafrruldgmgypkrobjkpssdvhfdcyhrjtebcecikrkpmsgehsfaqjxeuhwqacwgwxwpototnfiivdqhkintcywrkakrvrghselyuummeubpfqighkwdcnknuxmmqaospotnrsqmhvrlfupjrljrhodsytvZ\n",
+      "expectedStdout": "DIFF\n1 25\nz 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机 1000",
+      "visibility": "hidden",
+      "stdin": "pp4tsXvyGp9aZlaSjpicyMJ2QSPBqgGwa5.n.mQB6BJmYVBg ZCabcs Lb3wwSf3Q479AKjRnjRKUzrMsMwv5C2VDPY5bGtFW1AeUPFQXZcCsmsa0hIhb!hxPB4cL ugFEh,JH.5KdO5CFWpHsVLJiQ5Bh5WDFAjsnBuyLXa3MyRP096fHJkQm01Gj5tpRNT,1C6qg o1hVCSbRjoIqlDQTOZ OmRBuMWHzfLrtaKBxK7BnJAjz5g6Yj!hkXRG2dlDD,tD,m4duNeuTm4s3S7hbafL55BsVrjEo24c1q vf il6Oz9Yay5tJXZhT heH9L2gC.eVpGjLzB36 0iueLd4tdATVV5m6dNqR!BRWBnUIL!FjvfN6vVrPGQoif1OWReCZCaGaOgdO15QEoBh6Uaevg3WIT 9vZZvEH!RP!hzIOkMTJ3Kfg1VcTovP.ypy a qUp,pBrZviDswwguSYRU4BoBZmNFqHXHpXSbMb,z1jAEcX6VMHsAhmdw3RxPaFjf5vCm5TlKbrhrDtHumoAdmoUb8FeAsbv0ntZcaWUvJArZs7pMT.HA34ZHbSqEAKPx.KDS,iM,p0Ao0NbwvkdHRvKlUOToqiVeWuW9H.qQHtOJmyT0bnNVmXYUMdxhRcj3QybnZkalgG6RpXQSZ3NpC KYlV42C0kMXa9JnWO 27q2ltMrnSNHUJ5HeOoLIajreVNUa1HS7bGnHzSe0a.nGTGC47f2HsS4Yok Sn0oITyMb5!JPleXgI2ZaAhKBIQiKYW 4UgM,nmAtJK7, e.7ZbGfqqKsHhmvZHYziynTJ 0pJ,UdNIpIBtDKxtuT0NrTfIpsbADCtYflS8O3HeIeneGAYs, CumgmAZfVkQNkkILy.rXxUxqg,4i6qB4ziffnEojkiSKaldoWRZtSg6cSzxWzm82Az!wlidSo7VQnXvEgd13gt2HIP,6zjN5P0hNdH,UG7IO!aLnjxZo!jD.mn790A8u1EySKLN\n0GcKeOOGCP,d0alLSoYAm0l0dz39.IzRGYs!SePjCgXVuFL32RB5p0r1BEPeOwSqEflJl1byVO!WiloR4h7ck2uLMYC7hHBwu,znocxLt7,2Vv!jPHXyByJnEyqnGcoH4hXU8ZCzZAllOo1lySEbBffWm2rDJsfpnAPSPbu0JtKrSJVnNxLYtB8XLY4,Rj6d4t6 3XK2ai78MmCCjkb6GQGQpTDM1OP4yb2XK21SiUXawHaFEATD9KFAbgjbqRh0Ve33cb8pRMS,CPTZgGBdgiPk1Ve1EC7!93iJ8nZcMWzzuaeVrMhU7WGICaVIibXAu1IvNQpOmhgpuS9RnfEjnX eGeIf80xQHgookZaAwscmwUTI2aGmP14Rvoz4E.lNcBtdsmwjwj7j7P4ZJM5IjDYPN8W2GzvY3tVmC.mPH3dsiXB!AWZBZvGboqCCqxxez17mVUbCvDlT682yvKpmQT6ZxCXym3Qi OPvhNe0b N,62y9bl4raUveWSi.X2nGzpUsWxf9BOFS.92tsty Cn,xQv27F5nZ JC3SkVwCcY!SWdcyGJUPSO7zMp5,qblRBnhfot7 oFGIwV8Oz 4w3g1x5nXaI7zpWSgSD96NBKUzsvCaZvus1tN9,gz4U3HEAA2MFUOHe,9bDlXkzYsM3ilQP!Wrmxtzdi.srUGDST9 QMBFzRnCsZQ2wTj3UoJFZjkjVqluD.QJOGbFrU7n3AQawj2goNSFJJ2x5fTUDq!82YKIY7hfQm9admiabz 1nOPVG3qC,!VQN!ebIcyZnYbyE2QAztvRD32W4eiySIDpe02qasjUkGMXBgJYZ!D,rC9ha wDRD4,xLGS9HuawscH.fR6sNr8V7iOqFjXBDzXX8a0GEfoxmW YaxRy1.QYq19wxzM2,nSREqtcJQJKQZqUCRTYr,k8Z8rMLH54RnSSP5U5XyM!6l14FMjs9NguA7yqczV43AgMnx.YDsgsQxZD.,plnIEFTTlAQ3\n",
+      "expectedStdout": "DIFF\n134 26\nh 22\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：1999 变位词压测",
+      "visibility": "hidden",
+      "stdin": "edcbcsfjmfiijnvzpbmzudaivzhizcwjmugvlqmiofvpiiwdardqsohbbxbbrrxuvhguuixfldulcdtmtlciiqiwextpfvzoxkcikpmzfetzirirlybdvhzohwubmtdywrlhxlxutggdeaaojjcljmzxkinsvyjgoxphtosbekbkwxgtqmtkaiewliguxntgxjdptfjtwhfeljakyzxqbkyxkorwtkfzwtwovzujusufptayavhhyhkhzaazvpjnntnyzjlpzxcqwzaoagtuefiohcckllqyxwsbbycaikpavfyfpvpodgwypohwblspjfftxmolbhfeleamuqqmwdvopcxnwxqkzthmwuehmvuxiwblgtgnhskhpuzagzsxnvmsgtdvfjextmkvlsfowhadihzqxezctjzhktsdbomdbgnqjigpsjhyiwurrdnjfamjtsyfsrqsamltiappyjczgaelshdatpxnsjlycuwnbdhinkttlcpiikauerqnopnvitqycjepbfimdmdqttnxgofbrwsxkmrersuzggrxaltpxfesmdfurnifgpuwcrpsriaqofzwxzjwxriaygudozjilaznxbsccvkmjgktigjocbkddjbuzfdkmjdsiatrazvwxijynyqrkdkddfbasgntzpbutqfdsikrdzimrgmqaermhcuaqxdwrfbvilbpknxruzwgeqwrymjycxgvyqsggiljbecpvzxjzgxatrtvnmelbtmlmkabveskxesgyfhmlyaixheieeugxrntjemcwpmzligpqfvmfsbxzkhsdchtmgzgktirkoqbnijgpogococxsfxstfegfecgzazcejiwzazddgjlveboqvsrqpoviwzuoukfhvpbgfiinqclbvnbcprlhpxojskbwobzqyfvomykthpbswejibfeyatifxnaewzjihxofrrgijqqavvcthjzxpxedakcwnjsyzodftigvvqygwiucwlyeqvbeqdsmmbdjevnhnwkhpyicuxrccosyiwtkdqookyvdfkisqhvoiobcksmuvhricvvhvsyxdumpsosjlrhuszybagggmotsseyaaxkmxrfykbcpbjkmovhjpduzulgvulletdkrwmthsgkrkgudjlqfnrmuelmzjazgkjavbscaquzcqvyaohypgoxbaqiyxqmvqinbobebagkfuhkvrxfjnmaivhxfmmefnyyymhqvmfedxaclunjfgichpqblixtbyzjldddrlhtwuuhezurjpztznxuagnkqahedfafapkufcazrbezihfnmtifnevpajrzvoecvueoscondqswynjrrpeddfyqztzxhudchfbvtxardxqknlsscwtrngbejemucciufkegjqsyfhwlxrfzjiolsbwxbhfirhdrcogzjrfzcfhyhdhyuvyueetdwqmxrakykduickmwthkipjtvdzqkvzppfytywlta\nlwjmiywrijkdkujlnuukgvoslfxwwnwaguokjitcwadfthslaaimvathdqoymipbjnumjjfokbajsrgnhrpyoftqnexggefavnstuawelfkepaiwaytrwrvslxzwhpwsrpptyiebhuedisdgterdcbxsklrqyvkbujbxenujfyxbhdfltpvamtdqegzsaccwuliqghvrknijywifxggismoqmaruzfcfihrvdhdihhdwrcfjnwitibkmsjsbosmcdalrjgtbxsauzuvwivhlqzhvfcfenpjdnqkzssucaamrxtqbjwacsfkctrqqvzykcfmazvhanzpsfyvowkfgbmexeiqztgbsndymocdcjpkgoowlretnkujscpkxsozorlkaxmjyzyewaaismsnentnknbzwyydcfyjdylloifamxibfgxatcwklepqixaqumhxxrpqbhlbzziibdyvsukukroipuseoehbdpjiocmfrxcqfcvdzqgeoehmjazhwtvymkfvqttlumklmrtbvppzsbcgpmtxljcgpfnicvetcxntfqjgwplgzbevmhgknhmbtsjaabidzugazrhriseiayzzbtzdghqouheaoyhxrozwkxumvysszbpgopzhfbzzihrfiswmydolaynggzlslfcxgmqjrzrkkdrmjygumayfaiocnuxbahowtghlmoycvfjdsqinvhsaxszkirrffjhrjphebfixqovynamctmgiufzzroxnaoyhychkzwgpotkytvsxcleqcuyibpmngfmddnfcvqkcbmgjjbhbkbzpferyyacuabhbtjxycfrnlzcufjijotzbhnzhmbujkxrtjzdwgbelfyfhnfknatkkizxzcypqpqdwqvajxaqwspcxucqjixgsivlibokoomijzxifikbdibdvjttebkavcfzftnaxomwmwgzgdvisxggejvorcmyidzppqctmttwqdicjovjyexbrugywgyudhxfxibdbnwdbqkdrextldnbiqemfzxqkdadpyydjklivjsnwvhxurrejhnzoxtzvaeyxufuxthmcptgtjpuklumdjxnuvlwsyehedxqgxkiqzsekiwavmxcmteftlqevkswfdwekqdjpzpltgvzwuuzqhhhrpgcfcxwyhrzbteepbhbjtxvmdymrkkvepgsfriirvrhanxdulrosppvsgxovdckidhxifeslcdlboeisjjvticgmeewezfgnpvekfzjbhcmiumvbdpehkhzgvgtzpflhxyxorrflsfdiuxrltuxustolctylvfdffvfnhbubhsptztkedlqdwqaqkcaauixdxjgtzckiyjnulgzllftvmxbburypfmuqpoujtyjaxdumqarhsgdjmmzqvkyneogokoqsqecqajhovqsfwivvvsdwvaptbjprnthedegprzkxihwrgzezziqwioilkzwouvixgutayuiaamapg\n",
+      "expectedStdout": "ANAGRAM\n0 26\nNONE 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：2000 全无字母",
+      "visibility": "hidden",
+      "stdin": "*#91@72(0*(8124(^(164@!)&%(@$6)^8^7!1( ((**#)68((@)89^4(@6(402# *302&593@@64)59! %%#31)3 $648 # 1076^138# 9830&3#*(9(29)*703(!6*# @*$ 8!$(&(39#%*3#449 %1(09&0(&%&3^^ (30(4710)$1@) &2*%%&!)5%%$))79^$30^)37(0$$368@@&7$(8$3(9!^%%5(%^^96167()@@0&!^9#*9^7^16&7$6&&638  4)$06&#@949)!*(046)#6#87$$)#52@*!72#70!!&*2287#8@2@!30^003)@*1#2551)30@#(28&8!*)^!^8!43)0(@)&!543)20%(^*161!&6139^ 17^ %(6%6&&07437%!&3!)&%6^0%1 $13%9!!*878@)&32(!1!9& 83(9@(9#**$8)7^@! $94!^9)11^!8&#3@9&^@^$66%20958@!*%5!0%$5$8^ 4#984@&91$5)28 838&08$^*14)#%%81799#&6(!53*7^ @@66%$6)5!%7)6&2&4%%3 **@9*@^()865#6*%%^%2(&%(3##^(2&337(@932!1 51#$ 7(&8&)410331!031347@4)^2^ 54  3*#0#8^$@&!^3)#*^08 3*2!  ^@$)^411 66479)!9%)6$1&1%041981$38!@11840%$4*8$3$71@(*2*&* 41@%!@^%3)#7$6*!)!39^(^@52)#*8040793#5!6%$26)7 11^^188200^07 5@)07$&2%1@&#(% &7400234#4$#8(44 86#3&!6(@3@!1 ))49)39!( 439^&50!5#%@1#*%^()!(6&)!&75730558^ 9  (& )137044$)#5*2 1&16 ^0&0 4^#%52%^1))62&8& $#788!3@ 9%0&00 *@!1%623)5^7 @5%&&9 @^!87233 09*4&3@#4#&3^& 3$*7!53#77^6#2 !)(&7#79!$ 9&938$95#179&#0^2 $8%5)%12&!6 ^%$3)*926&!&&(%(93&1$!(#1@)($*#5&&5)538)6!99!$$5322$@3297!20 6#3967%!#4) )8^$)5!2*(#37&1#6^5069!  &47&%86$!97*#@@@@8@@#& %$ )@$^6%161#(7!59&7 ! 5 9$3!)2#(773%(4!561^(39%6)3*& 5)9^&@3$)#8(@92^^!1!%522%613&1$#3*^1$1&7(5@59*3(90!!%547 3082@21#0)(3%6#)^)&&!7^4^^17^(22^!$*9*(7@201466(0% #)830#4690@&)$73&145  %5 533(18#&%*)(#3)(9156!2%*#85^)(604(7$1@82135^)985#43%96%6)^((  @$&52$%$3!^^)094!^%&)07#$2)29!!$&5%7@^# (!91(7!&3)6(6$&839$ ^44^!^62)7%190!2^** )#$%!@ 498882@@76&91$!*6$$@31 )4*%&*(6 ##1*%8*7*&@^41*%1*76 !0! @81) ^5!%8@(9@^^5^@69888 *) $66$#1&(#)9$6$0@@81^$22%#)56@#*8)##! #587%2%^*501(648872$0!2 *1^ %2*^$)8901#@94@&%6@@1)**00#217@^8) 9(8%$60%74&70@0)@563*!(1!^16(!#^!863%&1(%(0)@03!3^892!%^ 984$!77^!%*6$7@5(!!4979$%0!@94$^%%8 %*98%@6 %2%3&@271)($42^)55890@8411 !!$(*#*^%9#&*224@)563&*86*&5!&79^%$9929)@88(!6@265&!&23^ )88)09&#01%74#7118!7$319(6! 366 !9^04^5(*(5 6#%(# 12623#9@2862(2@!5!#^)03%^9!!#48#2^$$4$ %8#*3(^59)!3! (*47#295*0 )93#44(%1@53&6^02@\n3!#%8649$301@^8!^^8&0*$2@9)1^981(02&2@*62*2)7@%4^#)93%(^*%@&8!95(&220(#5591)3 796^9)%*^&57!$(1)2847*#7#@ 52)8259#$&$@$8*%1^25)85@^570*^*1%%^*0!^0$$%4^(2%7#2!@1291^80018##$ *2^@$1)0*!)51!66(@41^08!(&3!8&!838^)8)193252#$#98$^*^0)48$()9^2^@307 7& 73#9&)%^2**#)7*079)& 14#@6$#&90%63*108^86)@#&1%6#68@8^*8252*#&*! &&$$976%6)9409%56(737&37)91$82!3510&44&5@^#376^$!#7@%&@&5@1%)$0@07$3((@2^7%9(^@^2&66!3^^043*7&$1@*@ ^3!324) 049(#% #93(^#^$!&8*12@8826(*#^91$*61$427!()9)#!87@873$7 &!0)1$(@1%^4)478)^@8 @##!*($1!@$0**0(#2&29*61#@%^9557!9@@$35((9!)5)1^&05%^))! 9 &05**34(288(3%)@!97@)4#$9& $6@8*&5(24$0(50644^*7*7^50((^^13$858@3244@!&*8&4153)14&@646$&)6*^97&^154)&3*!@9004@68^20984%#@259%$5$7& *(619#5@86%*^20**507&8&30 $9&6 *&4()5* #*%0#2^%3^13*85!8$(8&% 5^&2@6&3*!6 25!8#*!1%@%770@4*164#57%(&38 ^##8812@4#$#238409 ^&48(!&76^846632!06332901@#0!9  2640@9* $7)13%#@^^8^126*52%4!37)39!*($)&(%716138117@8)15@%^! 92&@056!34$*(2@8870)4*)2*@^&@!75 0 !6!@368194$!*^ 5%*9%^@^&2!(486# 5(3%57%7)98)%*6#56 ^$83)0%4@^7 &$78^@2(!1#80(!23$$3*%@22))1271 7&#4%@*169150&92*0234@5@77@$! $@8 !%83$&3!)))&!8))%#1%0&4$@09^8686)@264)*5431^!@!8(6@@6&9*%3&386^84&8% #3*(*96!%24%9(294#52$21 &*1^%8%&^(39975!)576$6%5$1(&23(6$16)15$&)*0430%67%(#3&566031&%$@9^5)@835$!7*2&79^9^6%544*(4%@%@)!30)05$3!5!#^$807)#81(@  5($%8^%6#7(%9420^305067(107144123^* $(&2#@(4620$@&&7$*(0 87!8 !658#$^3&83*6(9*565)6067^5$54! &)!9^9) 1816 )#@8#$7$(3&98196^*9)( 24!67172%3614&!9&1#)%*7@^#0*^983&(193&*654)74$@5*)26 *)6%(110#07@0(15^6*756526()!428%116239^3%&0# 436%8($!$394)#%& 3*9297!9()328%28) !$#*&4@$4!^4)9532!$@&&69&%$01()!^0#^!)86$0&5%)##)*&8$&3! )8^95^@)3(*@8(5^&42548$)21#4)!&%88^4^ &#7*584 *8!02634!!*)6@%281@!9 2$4&00%1^*2&2^%438$6(4%084!^7%345@$156@5##5$98$107&5&*7@0#071*1#^37^6^2)96)9*0%(58!)4$8)2117& 7#5(8644!72357(^@^0$%88^19(^#(1^0#^27)*1!(&!&^553$99 17^)&*)&# %*49$)0@@#616 &)^( ^4!*6^300260* (39@)^3%72 %*4%4&%(2%8##1&6)09#37(@#1447*0(&#)#66$961$8140758@8$45&&7%4*#1) 5839945)$&22%@%^@*(9@88951 @7109@82^81*$4*3#*&8!2*!3$22@#8&0*$* 4474^06\n",
+      "expectedStdout": "DIFF\n0 0\nNONE 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：2000 最大差异",
+      "visibility": "hidden",
+      "stdin": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\nzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\n",
+      "expectedStdout": "DIFF\n4000 0\na 2000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：最大规模随机 2000",
+      "visibility": "hidden",
+      "stdin": "BUBjevwZt9KGKKbHKKWdA7s1yuCoWtiNGiI65qRrXoLwsg99UkvZLr9N7U5sGiBVsPyKJBzpkvBgL8gL36gXA85CGiXunisZjL68iBL6RaJ0W!dgvHMx4bwx4szlzuk vhhBhMsB0g3T05?gLjdEAv79OZNknR5Jl2Wvd?mwf5ofks8?UVaGA8tI8sBhoKkDEpbB46efM20F72Vc1nCiPuNZFofomIYt?PvRq8wY1aKQuyJ9cB3?CpZMHBM LXGFbY0ahUajp?QjrsxjUcKHdQ5uSVV1QbnGCu8ClimoekBloslABn XYQithdei2AvwgWFnuJZEGE dTFEsDgKh3eF?F8g03dyBvylXdvwBWUZtWPWwOwSbVjztg N59RCbrYF0wHO6O vxKyCA5ZEzJsjT0NPWSqDBBivL57g sv!yA8K0jecKJkS?a29ZPCMrT?epsmFzvTLO!dZFbjVB3ZoerQdM2NsBP6HpBaRtz!n7!pPfdmnMc51Vat3N!sePzrS6Q9T!xVhVqznhzaVtsFlU6JedkEHx5PRFrUkLHKqw7Nt!tKkrTGxLDSqEHsxyLvh6z1kiZbBGwkbqPs044S0ZvUrMabQB6VdO4En!HXG!Jv7xSL GNNBT?nlbW1UhdJFPespQ2INXYQ 3vglBByax3pqc7wglYZBErdA41ACJcSjni3aOkZzsIxDcSEvkP0N 2O7rALPsu4gMZKbXYZUCSp2 FJxsJ5r9gYHF7zB0e8fkq1Yh!rFt5BPmrr OvqFM6ANbIkbCDVH XisZ8 a9jYzv0L4Dsxuxnnzxoi8KjqrHGSZpIw zNEfloIXZ4pkGRkfpsSSPQe?9Gyi0WocFDGg1UY!hDBp0OfKaTVMDzWQDuUQ4lHnQR8!vKSdZ69UyHOirnpFy?prMrHokFZqH8bbToX3mHLCIiMMg1BGSmqFB!9UOB9k2Y13J0PlgWgPtdTSOcGR57YdlIMmQiIBrssmt jw0g!mi4SfmoNiixo6w25KQ6wwfQD?2!ZT9 Q7cuEPiFG6mE8C9ojj!TU763C6fqmyMTwbfI?bJQjH1IVl1h06C2FA6re Bi7yPeorvTm3tRmJiUP9v3xt bc  4tMlUMSFAl0QDm86hcedFGJg0K3GzS HrInDAYDqJo!8ll?yqUPJeCQ7L6Q2dULW7pB80QAxYmGVP6b!EOfBnJADgy6zg2ABvdMSt G5ZEXHyFZnuufS5H5sEW5h KwkVoWto6C0X1uP9DYlWmJzP!?A!WZizaq Z3fTVhPYx!OWnb3iUD9fJAICt2AeCHolSBAfw81ibnQ9KA!lkGa7h!zRK7LghXn Yjg9 xTyFBwdvQfep9dhJ9eJSpLakoRvwOXrOyaoD6ztCqtRmDbEiaKqhw6q55j7vHrUJPhq2lM !kCxAXuajTPqqRZMuzBrBgwFK!nz3recgNkVpfQQ8Zgj1nMIUvHT164QXGWA!G0SdXCKi3dIyD9Ix0RZ9P?PPgP6UvnLWJykWTBkFXs7TKjnUkqOSizaI0tFv8QeNi7CyEcmi3 d0Rt1rR wLqYHjO8m8UXLq98jiMsW!vU5JvpfPSmCWM!yo8oHBTMJEQsM?hsAUh8DZ3XsodAlO2vY208By?Aa1SI3wU5JYYt9lb5L8N2Z893TRGFH9?GdIlaJ4ryDYcIS oImrW5k0O7lBNZqUOX1N5s9v4SV5 T4JPRvW?lNlXv7kj d!BtFnVcJy2ggWne8G3KCyWRV kDuv0U0zzUUlqnlL0smbVxU3u6DYANVSZoCkynbMrPAMQnL20UTle2HA0Fb26P809tk PQ3TdT4gxJM79PHVxgfVZ2MWkqN!bsEkWpbkrzOzk93OieBLny5iIRIQc8efctCwR9cPQU6htHv2KYmEGqtgJZIFKHo7tO34v8rv2prAgxzjCshfhOV!XPcDsOZZLhdP?s5E90dDSQTsckK64rMh90rBErl?xe oS?acyVA6VJ7fPQe4BfEBm?r\n!OsWzo?OccaWmO3zhNIlkSQvL1uF8S08WTJY2BY0Ajvqn7mDTUDvKr8OU19nEHr42?HNR5qihGWNm9I0R7n56no6dTzjJb4ulCzHJtlLBvlA7KrOPpXK7ksR3oShITcKlXorNHcf6JZWdDHPFc5b5Ai6FlMBFU gw!sA1U5hIc7jlBvWtGfMhSu1fm7ZDTyEXUC4TfK 2OYglzpLKZVsViH0Ut1vEqDdetLqpEPhHSFPSVzclXHaHZnJK!FSrRK690071tlH5o2FRFMfE8kgmlXaqS5sUGLaROfIIuekZX0QAThtV0!SqzLepfR2xzu88nVPIcqhmcD0LIhwfdF5WvWRk6AV4c61eFzl P 2C31Awmltda yG5Zf8xnUx?jT CoqnMPKwGm1hVw8XAVxmMcCz2rj?WUy1rDxnchVSLh!grtEcAgXENBEpP3Kd0z0A11dzS86m1MS9oI9 gZvrWw PY tRhu!t7i93VhGFCKgEZFwpYAQBNwcadstZGCvDl36jqwEnxbXVrde9RzBUk1NmgBC9C2n8NrUtnSaTxkRIv?u5hZcC1IWLOD?Z6IDRAtRpWm0s?WLH4CwWR8sFvp eVChydPK?40HJEqe?HLk3RcW?3lFD TtVN3Xcj8YnKroNfCAJi QMrAXNzSqMp33Yf3BfX44Gfm30TGjIJ6km804v7KvODRGJWQLzZ?AD2 8DPMGAItkjIMZGNLvM?FQlXOtdErnl5DEGna!bfKndtdgCrgQ3MzFj9W3GKk7EHqgjXm?Z!5cZJIjo7FitDuCebHoBHl Is0Yy9cGzlTSFCmVWdNyDzbvBK60gODJ31qm?rS2PoY?nxEj9FplPgP9NcygyrchBAPnYK931uP1?L5D0QUmPgvMU3B1U7ZSQXftBV9ewNWiWzremHi6szhWcbbwkf!AcVS?vkz62 PRyTuEAcUZi3OW75Kao!jkJgS5hFVKPV5cQ4StBJme7ENGk4DjRnYDVOiWAkAMdwmj22q83vnwKM4adHvxFzU5KCAas AXmafJrOAOmf0vHu4LZy4HFHD5QTlt?FKhEDzZFqy06PYxh 24oArHcXgQ795mgpfp?uay6ciZY45fWnfbKAPYrWTlChFp22uIC huBC?fbGtECg5VUzeA?y?2XQnnOzCDiLw6Q d43OhZJrv?yKU2w9BnakxnNNmbI PhfFNfoilBPgC1R5P1yHhUANzqr3ZMKNwSAF4DFMlwukpN2jT6eV0Qm6uRN29HJ49q8IKYLGPZrdln!Sw Wag5K6FWURiQFFqNeO NH9w?kBFJMc2K?iqKH5D02wNIyASnAMpXnSQ85CrlgUrfjNIZsomqPg5M5fxLmz1iK?2lCxMM2OUtkm7u0!sl xAXPORIqyLwBr57w5yWQGETzu271Jqt2fomCJ1nUuD6m9!!mBatOkNMm9X3Y9r dLSop38KZfJAcx5LyEKgnFy8NkDj683YgVL7SdCWZd6F U7gRBbdJjiAw54NGQ9NbUu76JkELUcazqyUz03NjLhXFvUL?JHBPTcgDsIztLCXvuGqf3?Uf8Jnu8h3FyTG29w3 1A4G4iZTkCVaUQhRaCYMFFq3QQ4CNYMYoGJdwSbzyHgtj3XCJqWaing0pRZ9mifikEQFjw 2p9vF0o6bnOiV2uAkKfXOQ?sZpQr qDPo8Hzfag9YDgzS!cc26j1021NcpCwhAswH5mAJyL3TkfcgnbqRbaHb!lLVeRHD05TvscljUTXcDKrqEUcBrWpZYnSo70TGFkrexZjB2YuWaq x2gmrWqmp1Mk05ukEgFJmyk!HXdYd4hOmgeA?YqzqwrW 6t?VeA?klxuM0KwtGHYJGlKBRymHdQcrAdfcIgMWseI5xKDo 3PpwpLiEEM7cuz77Gr ek3aWzbyU4Ldkni1mhi y80xGSPXMgis4owOcUpqSJzOVpaEKesL!Nz?k9UViTQOQi1 u4FO?gt5pmmm6EDih7bbMDv4Kg0SmiJ\n",
+      "expectedStdout": "DIFF\n236 26\nb 34\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

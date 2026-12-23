@@ -1,0 +1,191 @@
+{
+  "slug": "interval-dp-e",
+  "parentSlug": "interval-dp",
+  "partNo": 5,
+  "title": "区间 DP：能量项链最大释放能量",
+  "difficulty": 5,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n一条环形项链上有 n 颗能量珠，按顺时针给出头标记数组 `a[1..n]`。第 i 颗珠子的头标记为 `a[i]`，尾标记等于下一颗珠子的头标记 `a[i+1]`（第 n 颗的尾标记为 `a[1]`）。\n\n每次可以将两颗相邻的珠子 `(m, r)` 与 `(r, k)` 聚合成一颗 `(m, k)` 的新珠子，同时释放 `m * r * k` 单位的能量。求把所有珠子聚合成最后一颗时，能释放的**最大总能量**。\n\n## 输入格式\n\n第一行一个整数 n。\n第二行 n 个正整数 `a[1..n]`。\n\n## 输出格式\n\n一行一个整数：最大总释放能量。\n\n## 数据范围\n\n2 ≤ n ≤ 100，1 ≤ a[i] ≤ 1000。\n答案可能超出 `int`，请使用 `long long`。\n\n## 样例说明\n\n样例 1（NOIP 经典四珠）：输入 `4 | 2 3 5 10`，按题意计算得到输出 `710`。\n\n样例 2（两颗珠子仅一种）：输入 `2 | 10 20`，按题意计算得到输出 `4000`。\n\n样例 3（三颗珠子选顺序）：输入 `3 | 2 10 3`，按题意计算得到输出 `360`。\n\n样例 4（全相等四珠）：输入 `4 | 5 5 5 5`，按题意计算得到输出 `375`。\n",
+  "inputFormatMd": "第一行一个整数 n。\n第二行 n 个正整数 `a[1..n]`。",
+  "outputFormatMd": "一行一个整数：最大总释放能量。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long a[205], dp[205][205];\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    if (!(cin >> n)) return 0;\n    for (int i = 1; i <= n; ++i) {\n        cin >> a[i];\n        a[i + n] = a[i];\n    }\n    for (int len = 2; len <= n; ++len) {\n        for (int i = 1; i + len - 1 <= 2 * n - 1; ++i) {\n            int j = i + len - 1;\n            dp[i][j] = 0;\n            for (int k = i; k < j; ++k) {\n                long long cand = dp[i][k] + dp[k + 1][j] + a[i] * a[k + 1] * a[j + 1];\n                if (cand > dp[i][j]) dp[i][j] = cand;\n            }\n        }\n    }\n    long long ans = 0;\n    for (int i = 1; i <= n; ++i)\n        if (dp[i][i + n - 1] > ans) ans = dp[i][i + n - 1];\n    cout << ans << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "同样使用「破环成链」技巧把 `a` 复制一份接到后面，令 `a[i+n] = a[i]`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "状态 `dp[i][j]` 表示把第 `i` 颗到第 `j` 颗珠子聚合成一颗所释放的最大能量。注意珠子 `k` 的尾标记是 `a[k+1]`，因此区间 `[i, j]` 对应的标记头尾分别是 `a[i]` 和 `a[j+1]`！"
+    },
+    {
+      "level": 3,
+      "contentMd": "分割点 `k`（`i ≤ k < j`）的最后一次聚合释放的能量是 `a[i] * a[k+1] * a[j+1]`；最终取 `max_{1≤i≤n} dp[i][i+n-1]`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：NOIP 经典四珠",
+      "visibility": "sample",
+      "stdin": "4\n2 3 5 10\n",
+      "expectedStdout": "710\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：两颗珠子仅一种",
+      "visibility": "sample",
+      "stdin": "2\n10 20\n",
+      "expectedStdout": "4000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：三颗珠子选顺序",
+      "visibility": "sample",
+      "stdin": "3\n2 10 3\n",
+      "expectedStdout": "360\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：全相等四珠",
+      "visibility": "sample",
+      "stdin": "4\n5 5 5 5\n",
+      "expectedStdout": "375\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：全 1 珠子",
+      "visibility": "hidden",
+      "stdin": "10\n1 1 1 1 1 1 1 1 1 1\n",
+      "expectedStdout": "9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：一大夹多小",
+      "visibility": "hidden",
+      "stdin": "6\n1000 1 1 1 1 1\n",
+      "expectedStdout": "1004000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：三大均分环",
+      "visibility": "hidden",
+      "stdin": "6\n1000 1 1000 1 1000 1\n",
+      "expectedStdout": "2003000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：递增十珠",
+      "visibility": "hidden",
+      "stdin": "10\n1 2 3 4 5 6 7 8 9 10\n",
+      "expectedStdout": "3300\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：旋转输入仍等价",
+      "visibility": "hidden",
+      "stdin": "4\n5 10 2 3\n",
+      "expectedStdout": "710\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：双峰交替八珠",
+      "visibility": "hidden",
+      "stdin": "8\n100 5 200 4 300 3 400 2\n",
+      "expectedStdout": "80780000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：两珠极大值",
+      "visibility": "hidden",
+      "stdin": "2\n1000 1000\n",
+      "expectedStdout": "1000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：小规模随机",
+      "visibility": "hidden",
+      "stdin": "12\n71 42 44 38 1 81 8 14 64 29 14 99\n",
+      "expectedStdout": "2711772\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：中规模随机",
+      "visibility": "hidden",
+      "stdin": "25\n324 406 255 287 186 170 378 79 222 25 333 410 243 64 452 320 264 13 473 405 135 413 204 204 326\n",
+      "expectedStdout": "1014268954\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：中等极值全满",
+      "visibility": "hidden",
+      "stdin": "30\n1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000\n",
+      "expectedStdout": "29000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：较大规模交替",
+      "visibility": "hidden",
+      "stdin": "50\n1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1 1000 1\n",
+      "expectedStdout": "24025000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：较大规模随机",
+      "visibility": "hidden",
+      "stdin": "60\n13 599 934 560 653 43 590 782 649 821 531 175 832 964 870 40 746 306 700 325 304 663 903 489 920 577 5 821 226 499 358 351 29 206 188 452 813 476 983 32 87 156 160 870 818 702 876 408 696 165 203 567 117 926 409 862 856 849 219 505\n",
+      "expectedStdout": "21991399874\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：八十珠高波动",
+      "visibility": "hidden",
+      "stdin": "80\n691 809 905 732 783 644 160 673 890 282 827 495 418 674 126 665 358 749 663 210 114 849 935 298 795 712 673 278 328 711 588 771 608 698 525 329 668 368 339 319 141 313 670 872 506 187 191 807 659 655 816 153 220 395 106 267 989 142 407 861 561 202 509 523 685 576 931 400 324 392 154 287 257 855 624 465 609 690 624 863\n",
+      "expectedStdout": "27496424929\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：九十珠随机",
+      "visibility": "hidden",
+      "stdin": "90\n660 332 537 984 56 424 714 407 902 534 222 813 338 800 229 629 198 427 890 121 1000 813 307 800 857 115 809 506 686 734 250 880 596 824 493 43 452 876 711 771 272 764 15 486 611 156 415 763 323 937 461 149 239 754 157 936 518 712 461 72 374 96 6 572 712 571 525 617 150 671 451 378 578 246 338 708 780 774 134 813 519 374 870 619 252 350 412 622 723 301\n",
+      "expectedStdout": "31757953318\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：满规模全千防溢出",
+      "visibility": "hidden",
+      "stdin": "100\n1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000\n",
+      "expectedStdout": "99000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：满规模随机压力",
+      "visibility": "hidden",
+      "stdin": "100\n358 159 500 677 332 325 680 355 171 465 743 210 904 929 513 216 823 858 937 430 549 494 934 234 877 851 934 124 730 205 709 198 558 657 612 826 19 795 89 408 887 616 623 435 50 464 726 197 758 87 501 700 739 321 263 31 359 418 384 396 637 33 441 570 437 316 510 383 439 162 705 141 174 956 471 336 583 432 434 402 213 33 178 707 721 782 310 297 891 875 623 383 952 82 469 513 287 64 920 457\n",
+      "expectedStdout": "31006022172\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

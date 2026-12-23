@@ -1,0 +1,74 @@
+{
+  "slug": "drill-dpa-knapsack1d",
+  "title": "滚动数组：0/1 背包压成一行",
+  "section": "知识配套",
+  "topic": "滚动数组（0/1 背包）",
+  "difficulty": 2,
+  "statementMd": "有一个容量为 W 的背包和 n 件物品，第 i 件物品重 wᵢ、价值 vᵢ，**每件物品最多拿一次**。求能装下的最大总价值。\n\n二维写法是 `dp[i][j]`（前 i 件、容量 j），但第 i 层只依赖第 i−1 层，所以可以压成一维。\n关键只有一句：**容量 j 必须从大到小枚举**。这样 `dp[j-w]` 还是「上一件物品时的旧值」，同一件物品不会被拿第二次；反过来从小到大就变成了完全背包。\n\n```\n输入：\n3 10\n5 10\n4 40\n6 30\n\n输出：\n70\n```\n\n拿 4 和 6 两件，正好装满 10，价值 40 + 30 = 70。\n\n> 知识点：滚动数组的空间压缩，以及 0/1 背包「容量倒序」的原因。",
+  "inputFormatMd": "第一行两个整数 n、W（1 ≤ n ≤ 20，1 ≤ W ≤ 50）。接下来 n 行，每行两个整数 w v（1 ≤ w ≤ 50，1 ≤ v ≤ 100），表示物品的重量和价值。",
+  "outputFormatMd": "输出一行一个整数：背包能装下的最大总价值。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "3 10\n5 10\n4 40\n6 30\n",
+      "expectedStdout": "70\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 5\n6 100\n",
+      "expectedStdout": "0\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 3\n3 7\n",
+      "expectedStdout": "7\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 20\n2 3\n3 4\n4 5\n5 6\n9 10\n",
+      "expectedStdout": "24\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 50\n10 30\n20 50\n30 60\n40 70\n50 80\n",
+      "expectedStdout": "110\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4 8\n3 5\n4 6\n5 7\n6 9\n",
+      "expectedStdout": "12\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2 1\n1 1\n1 2\n",
+      "expectedStdout": "2\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 15\n7 12\n8 14\n9 15\n6 10\n10 16\n",
+      "expectedStdout": "26\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "5 12\n12 20\n11 19\n6 10\n5 8\n4 7\n",
+      "expectedStdout": "20\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6 30\n5 9\n8 14\n12 20\n15 25\n20 33\n25 40\n",
+      "expectedStdout": "49\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <algorithm>\nusing namespace std;\n\nint dp[55];\n\nint main() {\n    int n, W;\n    cin >> n >> W;\n    for (int i = 0; i < n; i++) {\n        int w, v;\n        cin >> w >> v;\n        for (int j = W; j >= w; j--)        // 倒序：保证每件只用一次\n            dp[j] = max(dp[j], dp[j - w] + v);\n    }\n    cout << dp[W] << \"\\n\";\n    return 0;\n}\n"
+}

@@ -1,0 +1,191 @@
+{
+  "slug": "loop-countdown-e",
+  "parentSlug": "loop-countdown",
+  "partNo": 5,
+  "title": "单层循环：火箭倒计时与延误燃料模拟",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n火箭发射倒计时从 `t = n` 秒开始，每秒正常倒数并消耗 `1` 单位冷却燃料，直至 `t = 0` 点火升空。\n\n倒计时中共有 `m` 条故障保持指令 `(at, hold)`：每当倒计时到达时刻 `at`（同一时刻可能有多条指令，按累加计算总保持时长 `holdSum`），系统会先暂停在 `at`，持续消耗 `holdSum` 秒，且**保持期间每秒消耗 `2` 单位燃料**。\n\n- 模拟顺序：到达每个时刻 `t`（从 `n` 依次到 `0`）时，先检查并执行 `t` 处的全部保持指令（若燃料不足以完成该时刻的保持，立刻在 `t` 中止，并计入中止前实际完整消耗的秒数）；然后若 `t > 0`，再消耗 `1` 秒、`1` 燃料倒数到 `t - 1`（若燃料 `< 1` 则立刻在 `t` 中止）。\n- 如果顺利在 `t = 0` 完成保持指令（若有）并点火成功，输出：`LAUNCH <总耗时秒> <剩余燃料>`。\n- 如果中途燃料耗尽中止，输出：`ABORT <中止时的倒计时 t> <已完整耗时秒>`。\n\n## 输入格式\n\n第一行三个整数 `n m fuel`。\n接下来 `m` 行，每行两个整数 `at hold`（输入不保证有序，同一 `at` 可重复出现）。\n\n## 输出格式\n\n一行：`LAUNCH <总耗时> <剩余燃料>` 或 `ABORT <中止时刻> <已耗时>`。\n\n## 数据范围\n\n`0 ≤ n ≤ 1000`，`0 ≤ m ≤ 200`，`0 ≤ at ≤ n`，`1 ≤ hold ≤ 100`，`0 ≤ fuel ≤ 1000000`。\n\n## 样例说明\n\n样例 1：n=5 无故障，需 5 秒 5 燃料，余 5。\n\n样例 2：t=3 保持 2 秒耗 4 燃料，正常 5 秒耗 5 燃料，总耗时 7，余 1。\n\n样例 3：t=4 保持 3 秒需 6 燃料，初始只有 4，在 t=4 仅完成 2 秒保持后燃料归零中止。\n\n样例 4：t=0 处若有保持指令，燃料充足才能最终 LAUNCH。\n",
+  "inputFormatMd": "第一行三个整数 `n m fuel`。\n接下来 `m` 行，每行两个整数 `at hold`（输入不保证有序，同一 `at` 可重复出现）。",
+  "outputFormatMd": "一行：`LAUNCH <总耗时> <剩余燃料>` 或 `ABORT <中止时刻> <已耗时>`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, m;\n    long long fuel;\n    cin >> n >> m >> fuel;\n    vector<long long> hold(n + 1, 0);\n    for (int i = 0; i < m; ++i) {\n        int at;\n        long long h;\n        cin >> at >> h;\n        hold[at] += h;\n    }\n    long long elapsed = 0;\n    for (int t = n; t >= 0; --t) {\n        if (hold[t] > 0) {\n            long long need = hold[t] * 2;\n            if (fuel < need) {\n                long long canSec = fuel / 2;\n                elapsed += canSec;\n                cout << \"ABORT \" << t << ' ' << elapsed << '\\n';\n                return 0;\n            }\n            fuel -= need;\n            elapsed += hold[t];\n        }\n        if (t > 0) {\n            if (fuel < 1) {\n                cout << \"ABORT \" << t << ' ' << elapsed << '\\n';\n                return 0;\n            }\n            fuel -= 1;\n            elapsed += 1;\n        }\n    }\n    cout << \"LAUNCH \" << elapsed << ' ' << fuel << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "由于 `at ∈ [0, n]` 且 `n ≤ 1000`，直接开数组 `hold[n + 1]` 把同一时刻的延误时长累加合并即可，无需排序。"
+    },
+    {
+      "level": 2,
+      "contentMd": "在时刻 `t` 的保持期间燃料不足时，最多还能完整维持 `fuel / 2` 秒（整数除法），并立刻输出 `ABORT t elapsed`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "别忘了 `t = 0` 点火瞬间虽然不再正常倒数 1 秒，但仍要先检查并执行 `hold[0]`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：无故障顺利发射",
+      "visibility": "sample",
+      "stdin": "5 0 10\n",
+      "expectedStdout": "LAUNCH 5 5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：单次延误顺利发射",
+      "visibility": "sample",
+      "stdin": "5 1 10\n3 2\n",
+      "expectedStdout": "LAUNCH 7 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：保持期间燃料耗尽",
+      "visibility": "sample",
+      "stdin": "5 1 4\n4 3\n",
+      "expectedStdout": "ABORT 4 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：t=0 处保持指令",
+      "visibility": "sample",
+      "stdin": "3 1 9\n0 3\n",
+      "expectedStdout": "LAUNCH 6 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：n=0 零燃料无故障",
+      "visibility": "hidden",
+      "stdin": "0 0 0\n",
+      "expectedStdout": "LAUNCH 0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：n=0 有保持但燃料不足",
+      "visibility": "hidden",
+      "stdin": "0 1 1\n0 1\n",
+      "expectedStdout": "ABORT 0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：恰好燃料归零成功",
+      "visibility": "hidden",
+      "stdin": "10 1 14\n5 2\n",
+      "expectedStdout": "LAUNCH 12 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：差 1 燃料失败",
+      "visibility": "hidden",
+      "stdin": "10 1 13\n5 2\n",
+      "expectedStdout": "ABORT 1 11\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：同一时刻多条指令累加",
+      "visibility": "hidden",
+      "stdin": "6 3 20\n4 2\n4 3\n2 1\n",
+      "expectedStdout": "LAUNCH 12 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：倒序多事件刚好够",
+      "visibility": "hidden",
+      "stdin": "8 3 16\n1 1\n5 2\n8 1\n",
+      "expectedStdout": "LAUNCH 12 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：起跑 t=n 燃料为 0",
+      "visibility": "hidden",
+      "stdin": "5 0 0\n",
+      "expectedStdout": "ABORT 5 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：奇数燃料保持耗尽",
+      "visibility": "hidden",
+      "stdin": "4 1 5\n4 4\n",
+      "expectedStdout": "ABORT 4 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机小规模发射",
+      "visibility": "hidden",
+      "stdin": "20 5 200\n18 2\n19 5\n2 4\n3 4\n16 1\n",
+      "expectedStdout": "LAUNCH 36 148\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机小规模中止",
+      "visibility": "hidden",
+      "stdin": "20 6 25\n9 8\n9 7\n13 7\n19 5\n16 2\n15 2\n",
+      "expectedStdout": "ABORT 13 16\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机中规模",
+      "visibility": "hidden",
+      "stdin": "100 30 800\n40 5\n54 2\n96 2\n75 6\n55 4\n51 4\n26 5\n48 5\n46 7\n73 1\n37 4\n23 7\n13 9\n69 6\n62 9\n41 2\n49 3\n89 6\n99 5\n99 8\n26 6\n89 8\n13 9\n33 2\n55 10\n53 3\n99 7\n1 8\n92 4\n66 1\n",
+      "expectedStdout": "LAUNCH 258 384\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机中规模紧张燃料",
+      "visibility": "hidden",
+      "stdin": "100 35 220\n3 8\n10 4\n56 7\n16 1\n93 9\n37 3\n56 3\n45 10\n52 2\n63 8\n91 8\n75 9\n88 6\n95 9\n23 2\n76 3\n56 5\n47 3\n13 8\n55 9\n22 8\n40 3\n92 8\n38 10\n29 5\n17 7\n65 5\n59 3\n75 3\n21 4\n33 10\n22 6\n20 2\n29 10\n59 10\n",
+      "expectedStdout": "ABORT 56 132\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：随机大规模 1",
+      "visibility": "hidden",
+      "stdin": "500 100 6000\n172 11\n65 14\n130 2\n190 11\n432 9\n374 4\n439 1\n405 19\n269 12\n375 3\n32 11\n35 13\n194 3\n42 15\n198 13\n19 16\n66 15\n361 6\n385 15\n405 12\n442 1\n295 7\n4 3\n456 16\n192 13\n450 17\n290 13\n411 3\n320 7\n458 14\n301 6\n300 12\n479 3\n254 7\n23 16\n416 7\n456 5\n139 20\n19 8\n482 1\n142 6\n341 20\n284 11\n191 3\n495 20\n262 18\n362 4\n380 3\n363 10\n341 19\n40 2\n90 7\n32 7\n412 13\n391 1\n344 19\n34 2\n211 1\n332 20\n441 1\n10 20\n285 17\n25 11\n212 17\n202 5\n172 14\n349 13\n34 6\n222 7\n135 2\n348 20\n128 13\n246 4\n40 18\n209 4\n432 16\n429 15\n136 17\n57 15\n446 14\n301 13\n220 13\n48 17\n160 12\n143 15\n399 5\n61 20\n241 8\n469 15\n391 2\n95 10\n278 9\n493 13\n433 17\n453 5\n346 16\n485 12\n342 6\n322 3\n51 17\n",
+      "expectedStdout": "LAUNCH 1547 3406\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：随机大规模中止",
+      "visibility": "hidden",
+      "stdin": "500 120 3500\n360 27\n354 15\n46 15\n376 19\n157 17\n438 2\n452 18\n214 6\n376 2\n84 19\n202 16\n430 15\n5 6\n161 15\n238 30\n235 11\n422 6\n312 15\n342 30\n187 5\n334 10\n344 8\n380 16\n488 7\n310 23\n496 1\n47 10\n293 15\n123 10\n338 28\n459 13\n213 24\n126 8\n469 25\n393 2\n55 23\n488 21\n262 22\n317 17\n377 22\n165 14\n43 14\n323 13\n337 8\n338 11\n423 23\n129 7\n170 20\n399 9\n227 21\n202 5\n425 10\n492 16\n380 17\n132 2\n382 3\n293 29\n324 5\n413 22\n467 23\n403 18\n455 18\n302 11\n159 10\n216 27\n397 10\n462 2\n206 26\n339 28\n157 5\n142 18\n454 2\n455 16\n188 8\n224 11\n19 14\n302 2\n92 15\n66 13\n55 11\n410 15\n158 24\n172 15\n113 11\n70 2\n126 15\n468 19\n434 22\n403 4\n389 2\n352 3\n339 11\n321 20\n264 22\n221 5\n27 4\n439 12\n316 19\n272 28\n433 22\n286 2\n110 24\n11 23\n376 10\n414 14\n458 14\n415 18\n461 28\n82 4\n430 20\n289 25\n472 17\n412 11\n291 28\n361 13\n450 21\n76 20\n101 24\n364 26\n15 16\n",
+      "expectedStdout": "ABORT 101 1949\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：最大 n 无故障",
+      "visibility": "hidden",
+      "stdin": "1000 0 1000\n",
+      "expectedStdout": "LAUNCH 1000 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：最大规模压力",
+      "visibility": "hidden",
+      "stdin": "1000 200 50000\n968 52\n9 95\n812 94\n509 26\n41 34\n456 96\n81 77\n237 6\n49 72\n775 26\n144 49\n696 100\n265 80\n41 74\n28 35\n634 74\n697 48\n102 36\n920 46\n146 22\n582 60\n498 46\n143 54\n657 91\n102 24\n912 38\n572 66\n252 28\n415 31\n370 52\n383 19\n891 3\n924 11\n428 31\n772 48\n321 45\n296 36\n130 20\n219 54\n878 44\n855 18\n995 1\n686 12\n867 55\n378 3\n442 61\n416 76\n29 35\n496 96\n801 3\n977 41\n332 50\n306 48\n257 58\n586 9\n598 85\n911 99\n879 80\n602 39\n125 39\n416 87\n892 62\n407 38\n791 37\n406 91\n463 45\n409 88\n936 19\n376 63\n928 69\n220 19\n928 9\n725 76\n870 16\n497 18\n246 87\n631 56\n139 91\n165 91\n544 58\n886 33\n683 41\n904 72\n910 9\n643 16\n392 45\n238 42\n298 96\n535 35\n93 96\n338 62\n14 65\n615 23\n45 4\n250 7\n825 73\n463 96\n220 94\n16 13\n71 98\n599 47\n42 13\n439 98\n677 54\n60 72\n21 28\n222 40\n289 88\n986 78\n98 54\n168 10\n455 5\n201 65\n221 20\n842 79\n378 48\n694 78\n52 42\n239 19\n118 70\n408 8\n14 98\n701 89\n369 79\n398 36\n476 72\n597 52\n814 41\n581 33\n276 88\n542 18\n153 26\n940 68\n662 19\n798 100\n334 12\n908 52\n230 74\n33 43\n39 37\n233 8\n682 27\n968 34\n306 87\n999 89\n605 100\n293 48\n660 45\n621 19\n502 20\n476 59\n132 78\n246 9\n260 51\n866 2\n777 23\n693 51\n992 6\n948 50\n331 65\n297 72\n296 14\n496 92\n241 3\n648 19\n970 71\n981 39\n444 90\n33 9\n91 5\n240 20\n218 8\n1000 86\n361 19\n33 63\n578 34\n407 93\n723 54\n7 97\n536 35\n425 19\n630 27\n696 73\n120 14\n343 89\n962 74\n485 44\n932 1\n857 24\n860 11\n381 93\n195 56\n368 24\n530 8\n979 25\n286 13\n942 33\n183 42\n862 12\n278 15\n",
+      "expectedStdout": "LAUNCH 10535 29930\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

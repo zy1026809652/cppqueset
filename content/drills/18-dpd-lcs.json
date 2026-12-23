@@ -1,0 +1,74 @@
+{
+  "slug": "drill-dpd-lcs",
+  "title": "最长公共子序列：两串一起往后退",
+  "section": "知识配套",
+  "topic": "LCS 最长公共子序列",
+  "difficulty": 2,
+  "statementMd": "给两个只含大写字母的字符串 a、b，求它们的**最长公共子序列**长度。子序列不要求连续，但两个串里取出的字符顺序都要保持不变。\n\n二维 DP：`dp[i][j]` 表示 a 的前 i 个字符和 b 的前 j 个字符的 LCS 长度。\n- 若 `a[i] == b[j]`：`dp[i][j] = dp[i-1][j-1] + 1`\n- 否则：`dp[i][j] = max(dp[i-1][j], dp[i][j-1])`\n\n```\n输入：\nABCBDAB\nBDCABA\n\n输出：\n4\n```\n\n一条公共子序列是 BCBA，长度 4；注意它并不连续。\n\n> 知识点：二维线性 DP，`dp[i][0]` 和 `dp[0][j]` 全为 0 是递推的边界。",
+  "inputFormatMd": "两行，每行一个只含大写字母 A–Z 的字符串（长度 1 ≤ len ≤ 30），分别表示 a 和 b。",
+  "outputFormatMd": "输出一行一个整数：两个字符串的最长公共子序列长度。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "ABCBDAB\nBDCABA\n",
+      "expectedStdout": "4\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "ABC\nABC\n",
+      "expectedStdout": "3\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "ABC\nDEF\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "A\nA\n",
+      "expectedStdout": "1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "A\nB\n",
+      "expectedStdout": "0\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "ABAB\nBABA\n",
+      "expectedStdout": "3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "HELLO\nYELLOW\n",
+      "expectedStdout": "4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "ABCDEFG\nACEG\n",
+      "expectedStdout": "4\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "XXXX\nXX\n",
+      "expectedStdout": "2\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "PROGRAMMING\nALGORITHM\n",
+      "expectedStdout": "3\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <string>\n#include <algorithm>\nusing namespace std;\n\nint dp[35][35];\n\nint main() {\n    string a, b;\n    cin >> a >> b;\n    int n = a.size(), m = b.size();\n\n    for (int i = 0; i <= n; i++) dp[i][0] = 0;   // 边界\n    for (int j = 0; j <= m; j++) dp[0][j] = 0;\n\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++) {\n            if (a[i - 1] == b[j - 1])\n                dp[i][j] = dp[i - 1][j - 1] + 1;\n            else\n                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);\n        }\n\n    cout << dp[n][m] << \"\\n\";\n    return 0;\n}\n"
+}

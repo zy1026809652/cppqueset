@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="docx-page-size" content="A4">
+<title>小铁匠 · C++ 闯关站 详细使用指南</title>
+<style>
+:root {
+  --color-primary: #0E7490;
+  --color-primary-dark: #155E75;
+  --color-accent: #06B6D4;
+  --color-text: #1E293B;
+  --color-muted: #64748B;
+  --color-border: #CBD5E1;
+  --color-panel: #ECFEFF;
+  --color-cover-bg: #0B1220;
+  --color-cover-text: #E2E8F0;
+  --fs-cover-title: 32pt;
+  --fs-cover-sub: 17pt;
+  --fs-h1: 19pt;
+  --fs-h2: 13.5pt;
+  --fs-h3: 12pt;
+  --fs-body: 12pt;
+  --fs-small: 9.8pt;
+  --ff-heading: "Microsoft YaHei";
+  --ff-body: "Microsoft YaHei";
+  --ff-mono: "Consolas";
+  --spacing-section: 15pt;
+  --spacing-paragraph: 4pt;
+  --page-content-width: 16.6cm;
+}
+@page {
+  margin: 2.1cm 2.0cm 1.9cm 2.2cm;
+  @bottom-center { content: "第 " counter(page) " 页"; font-family: var(--ff-body); font-size: 9pt; color: #64748B; }
+}
+@page cover {
+  margin: 2.1cm 2.0cm 1.9cm 2.2cm;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+@page short {
+  margin: 1.8cm 2.0cm 1.6cm 2.0cm;
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: "第 " counter(page) " 页"; font-family: var(--ff-body); font-size: 9pt; color: #64748B; }
+}
+section[role="cover"] { page: cover; }
+section[role="body"] { page: body; }
+@page body {
+  @top-left { content: "小铁匠 · C++ 闯关站"; font-family: var(--ff-body); font-size: 9pt; color: #64748B; }
+  @top-right { content: "使用指南 · 内部资料"; font-family: var(--ff-body); font-size: 9pt; color: #64748B; }
+}
+section[role="short"] { page: short; }
+body {
+  max-width: var(--page-content-width);
+  margin: 0 auto;
+  font-family: var(--ff-body);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  color: var(--color-text);
+}
+p {
+  margin: 0 0 var(--spacing-paragraph);
+  text-indent: 2em;
+  text-align: justify;
+  font-size: var(--fs-body);
+  color: var(--color-text);
+}
+section[role="cover"] p { text-indent: 0; text-align: left; }
+h1 {
+  margin: var(--spacing-section) 0 7pt;
+  padding-bottom: 3pt;
+  border-bottom: 1.5pt solid var(--color-primary);
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h1);
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  text-indent: 0;
+}
+h2 {
+  margin: 12pt 0 4pt;
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h2);
+  font-weight: 700;
+  color: var(--color-primary);
+  text-indent: 0;
+}
+h3 {
+  margin: 9pt 0 3pt;
+  font-family: var(--ff-heading);
+  font-size: var(--fs-h3);
+  font-weight: 700;
+  color: var(--color-text);
+  text-indent: 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 6pt 0 9pt;
+  font-size: var(--fs-small);
+}
+th {
+  background: var(--color-primary);
+  color: #FFFFFF;
+  border: 0.75pt solid var(--color-border);
+  padding: 3.5pt 5pt;
+  font-family: var(--ff-heading);
+  font-weight: 700;
+  text-align: left;
+  font-size: var(--fs-small);
+}
+td {
+  border: 0.75pt solid var(--color-border);
+  padding: 3.5pt 5pt;
+  vertical-align: top;
+  color: var(--color-text);
+  font-size: var(--fs-small);
+  text-indent: 0;
+}
+td p, th p, li p { text-indent: 0; margin: 0; }
+tbody tr:nth-child(even) td { background: #F8FAFC; }
+ul, ol { margin: 4pt 0 10pt 18pt; padding: 0; }
+li { margin: 2pt 0; font-size: var(--fs-body); text-indent: 0; }
+code {
+  font-family: var(--ff-mono);
+  font-size: 10.5pt;
+  background: #F1F5F9;
+  padding: 0 2pt;
+}
+.callout {
+  margin: 8pt 0 12pt;
+  padding: 7pt 10pt;
+  border-left: 3pt solid var(--color-accent);
+  background: var(--color-panel);
+  text-indent: 0;
+  font-size: var(--fs-small);
+  color: var(--color-primary-dark);
+}
+.cover-band { width: 100%; border-collapse: collapse; margin: 24pt 0 0; }
+.cover-band td {
+  background: var(--color-cover-bg);
+  padding: 46pt 40pt 40pt;
+  border: none;
+}
+.cover-meta { width: 100%; border-collapse: collapse; margin: 22pt 0 0; }
+.cover-meta td { border: none; border-bottom: 0.5pt solid var(--color-border); padding: 7pt 4pt; font-size: 10.5pt; }
+.cover-meta-k { color: var(--color-muted); width: 22%; }
+.cover-meta-v { color: var(--color-text); }
+.cover-kicker {
+  font-family: var(--ff-body);
+  font-size: 11pt;
+  letter-spacing: 3pt;
+  color: #67E8F9;
+  margin-bottom: 18pt;
+}
+.cover-title {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover-title);
+  font-weight: 700;
+  color: #FFFFFF;
+  line-height: 1.3;
+  margin-bottom: 8pt;
+}
+.cover-sub {
+  font-family: var(--ff-heading);
+  font-size: var(--fs-cover-sub);
+  color: #A5F3FC;
+  margin-bottom: 26pt;
+}
+.cover-note {
+  margin-top: 28pt;
+  font-size: 10pt;
+  color: var(--color-muted);
+  border-top: 0.75pt solid var(--color-border);
+  padding-top: 12pt;
+}
+.toc-page { padding: 36pt 42pt; }
+.toc-title {
+  font-family: var(--ff-heading);
+  font-size: 20pt;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  margin-bottom: 16pt;
+  text-indent: 0;
+}
+.toc-list, .toc-list ol { list-style: none; margin: 0; padding: 0; }
+.toc-list li {
+  margin: 5pt 0;
+  font-size: 11pt;
+  color: var(--color-text);
+  text-indent: 0;
+}
+.toc-list li a { color: var(--color-text); text-decoration: none; }
+.toc-list > li > a { font-weight: 700; color: var(--color-primary-dark); }
+.toc-list ol { margin: 3pt 0 3pt 16pt; }
+.toc-list ol li { font-size: 10.5pt; color: var(--color-muted); margin: 2pt 0; }
+</style>
+</head>
+<body class="detailed">
+
+<section role="cover">
+  <table class="cover-band"><tr><td>
+    <p class="cover-kicker">INTERNAL · TEACHING TOOLKIT</p>
+    <p class="cover-title">小铁匠 · C++ 闯关站</p>
+    <p class="cover-sub">详细使用指南</p>
+  </td></tr></table>
+  <table class="cover-meta">
+    <tr><td class="cover-meta-k">版本</td><td class="cover-meta-v">2026-11-23</td></tr><tr><td class="cover-meta-k">适用对象</td><td class="cover-meta-v">任课老师 / 备课组 / 机房管理员</td></tr><tr><td class="cover-meta-k">站点</td><td class="cover-meta-v">http://129.204.5.3</td></tr><tr><td class="cover-meta-k">内容规模</td><td class="cover-meta-v">52 关 · 104 题 · 59 篇知识故事</td></tr>
+  </table>
+  <p class="cover-note">本手册供校内任课老师、备课组与机房管理员使用。账号与密码仅限校内传阅，对外分享前请删除账号章节。</p>
+</section>
+<section role="cover">
+  <div class="toc-page">
+    <nav class="doc-toc" aria-label="文档目录">
+      <p class="toc-title">目录</p>
+      <ol class="toc-list">
+        <li><a href="#section-1">一、平台是什么</a></li><li><a href="#section-2">二、三分钟上手</a></li><li><a href="#section-3">三、学生端怎么用</a></li><li><a href="#section-4">四、教师后台怎么用</a></li><li><a href="#section-5">五、多老师账号与数据隔离</a></li><li><a href="#section-6">六、课堂落地建议</a></li><li><a href="#section-7">七、管理员 / 技术维护</a></li><li><a href="#section-8">八、常见问题</a></li>
+      </ol>
+    </nav>
+  </div>
+</section>
+<section role="body" data-page-restart="1">
+<h1 id="section-1">一、平台是什么</h1>
+<p>小铁匠 C++ 闯关站是一套面向初中生的<strong>浏览器端 C++ 练习系统</strong>。它把「读知识、写代码、跑测试、看反馈」放在同一个页面里，学生不用装编译器，老师不用收作业文件。</p>
+<p><strong>已就绪的内容规模（截至 2026-11-23）</strong></p>
+<table>
+<thead><tr><th>项目</th><th>数量</th><th>说明</th></tr></thead>
+<tbody><tr><td>知识模块</td><td>18 个</td><td>从「程序开口说话」到「状压 DP」</td></tr><tr><td>知识故事</td><td>59 篇</td><td>18 个模块，每篇含故事、定义、代码样例与易错点；6 套阅读皮肤</td></tr><tr><td>关卡</td><td>52 关</td><td>地图上按章节排成一条学习路线</td></tr><tr><td>题目</td><td>104 道</td><td>每关两道：基础题 + 进阶题</td></tr><tr><td>测试点</td><td>1353 组</td><td>主关 728 组（6 组判题 + 8 组展示）、第二题 625 组（4 组判题 + 8 组展示）；结果卡上的 N/M 中，M 是判题点数</td></tr><tr><td>编辑器工具</td><td>43 项</td><td>搜索替换、格式化、历史版本、代码检查等</td></tr><tr><td>外观预设</td><td>160 套</td><td>全局皮肤 / 鼠标 / 拖尾 / 零号形象各 40 套</td></tr></tbody>
+</table>
+<p>日常信息技术课、社团延时服务、寒暑假作业都能用：老师讲 10 分钟，学生在关卡里练 25 分钟，后台实时看谁卡住。</p>
+<h1 id="section-2">二、三分钟上手</h1>
+<h3>2.1 打开与登录</h3>
+<ol><li>浏览器输入 <strong>http://129.204.5.3</strong>（建议 Chrome / Edge，机房与家用电脑均可）。</li><li>输入<strong>学号或昵称</strong>，再输密码。昵称重名时，系统会提示改用学号。</li><li>登录成功后默认进入<strong>知识库</strong>，不是地图——先读故事，再去做题。</li></ol>
+<p class="callout">&nbsp;&nbsp;安全设定：关闭浏览器即退出登录，服务端会话最长 12 小时。机房共用电脑时，下一位同学不会接着上一位的账号。</p>
+<h3>2.2 学生第一次使用</h3>
+<ol><li>在登录页点「注册」。</li><li>填学号、昵称、密码。</li><li><strong>班级必须从下拉框选择</strong>，不能手填。下拉里会显示「班级名（任课老师）」。</li><li>注册成功自动登录，直接进入知识库。</li></ol>
+<p class="callout">&nbsp;&nbsp;班级决定学生归哪位老师管理。请老师先建班，再让学生注册；班级名建议带老师标识，例如「王老师-初一 3 班」，避免同名混淆。</p>
+<h3>2.3 老师第一次使用</h3>
+<ol><li>用老师账号登录，顶栏会出现「教师后台」。</li><li>后台地址：<strong>http://129.204.5.3/admin.html</strong>，也可以从顶栏点进去。</li><li>先到「开班」建班，再到「学生」批量建号或让学生自己注册。</li></ol>
+<h1 id="section-3">三、学生端怎么用</h1>
+<h3>3.1 知识库：先读故事，再动手</h3>
+<p>知识库是登录后的第一站。每篇知识故事都用生活比喻开场，再给严谨定义、代码样例和易错点；底部会关联「去做这一关」。</p>
+<ul><li>右上角可切换 <strong>6 套阅读皮肤</strong>：纸页、终端、夜读、护眼、高对比、代码雨。</li><li>手机窄屏自动单列排版，代码块可横向滚动。</li><li>读完会自动记为「已读」，方便老师看阅读进度。</li></ul>
+<h3>3.2 关卡地图：一条看得见的学习路线</h3>
+<p>地图把 52 关串成一条路线，分为基础、基础算法、数据结构、图论、动态规划、拓展六个章节。</p>
+<p>已过关青色点亮、可闯琥珀呼吸、未解锁灰色。每关两道题，用顶部「第一题 / 第二题」切换；按顺序解锁，老师账号默认全开。</p>
+<h3>3.3 关卡页：题面、样例、提示、编辑器</h3>
+<p>题面区从上到下是：</p>
+<p>题面上方标「这关要你做的」，样例上方标「给的例子，不用抄进代码」，提示上方标「想看再点，不扣分」。题面下方还有「卡住了？先听这一段」，不离开页面就能展开对应故事。编辑器支持语法高亮、括号匹配、自动缩进、行号、字号调节与手机符号条。</p>
+<h3>3.4 编辑器 43 项工具：最常用的几项</h3>
+<table>
+<thead><tr><th>工具</th><th>怎么用</th><th>什么时候用</th></tr></thead>
+<tbody><tr><td>搜索 / 替换</td><td>Ctrl + F / Ctrl + H</td><td>改一个变量名，不用一行行找</td></tr><tr><td>整理缩进 / 代码检查</td><td>工具菜单</td><td>粘贴代码后对齐，交之前扫一遍常见错</td></tr><tr><td>跳到指定行</td><td>Ctrl + G</td><td>编译器说「第 37 行」</td></tr><tr><td>历史版本 / 差异对比</td><td>工具菜单</td><td>改乱了回退，或看看这次改了什么</td></tr><tr><td>保存草稿</td><td>Ctrl + S</td><td>下课了，明天接着写</td></tr></tbody>
+</table>
+<p>其余还包括注释、大纲、片段、多光标、行排序/去重、折叠、导出 .cpp、提需求、问零号等，共 43 项。常用快捷键：Ctrl+F/H 搜索替换、Ctrl+S 保存、Ctrl+G 跳行、Ctrl+/ 注释、Ctrl+Enter 提交。</p>
+<h3>3.5 提交与结果：不只判对错</h3>
+<p>点「提交评测」后，结果卡会告诉学生：</p>
+<ul><li><strong>过了几个点</strong>：N/M 的进度，不是只有一个红叉。</li><li><strong>这次走到哪一步</strong>：第一个没过的测试点，以及先检查什么。</li><li><strong>上次 → 这次</strong>：同一标签页内自动对比，进步看得见。</li><li><strong>又是这个坑</strong>：连续两次卡在同一个点，直接给「看第 1 级提示」。</li><li><strong>编译错误翻译官</strong>：左边 g++ 原文，右边一句人话，标出第几行，点一下跳到编辑器。</li><li><strong>抄样例点破 + 故事回流</strong>：把样例答案硬写进程序会被温和点破；按错因可打开对应故事，不跳页、不丢草稿。</li></ul>
+<h3>3.6 积分与自定义外观</h3>
+<p>初始 <strong>50 分</strong>；每通过一个判题测试点 <strong>+2 分</strong>；每满 4 关额外 <strong>+30 分</strong>。四类外观各 40 套，<strong>每类前 6 套免费</strong>，之后每套 <strong>6 分</strong>；预览免费，点「应用」才扣分。老师账号默认全解锁。</p>
+<h3>3.7 零号 AI 陪练</h3>
+<p>右下角的像素小精灵「零号」可以随时提问。它的边界很清楚：</p>
+<p>只讲思路、给下一步，不直接给完整代码或答案；明着索要答案的问题在入口就会被拦下。适合问「为什么死循环」「这个报错什么意思」。</p>
+<h3>3.8 需求箱、音效与手机端</h3>
+<p>工具菜单里的「提需求」把 Bug 或建议直接发给老师；顶栏可一键静音；手机端有符号快捷条。</p>
+<h1 id="section-4">四、教师后台怎么用</h1>
+<p>后台有五个标签：<strong>学生、关卡、提交、开班、需求</strong>。所有数据只显示当前老师名下的学生。</p>
+<h3>4.1 学生</h3>
+<p>搜学号 / 昵称 / 班级，表格与卡片两种视图，新注册的排最前。<strong>学习报告</strong>可看进度、提交、错误分布、提示使用，并生成 300 字评语；<strong>重置密码</strong>同时踢掉旧会话；<strong>解锁关卡</strong>只开锁不替学生过关；<strong>分班 / 归档 / 删除 / 限时全解锁</strong>都在这一页。右上角 <strong>导出 CSV</strong> 带 BOM，Excel 直接打开不乱码。</p>
+<h3>4.2 关卡</h3>
+<p>看每关的<strong>通过率、平均尝试次数、平均提示等级</strong>。通过率低于 50% 的关通常要多讲 10 分钟；平均提示偏高说明学生靠提示过关。支持<strong>粘贴导入新题</strong>，导入后自动排到最后并接上解锁。</p>
+<h3>4.3 提交</h3>
+<p>每 5 秒自动刷新，能看到<strong>谁、在哪一关、什么时候、交了什么、什么结果</strong>；可按「全部 / 通过 / 未通过」筛选；点开一条可看<strong>完整源码</strong>，讲评直接投屏。</p>
+<h3>4.4 开班</h3>
+<p>新建班级（归属当前老师）；<strong>按人数批量建号</strong>自动生成学号与初始密码；<strong>按名单建号</strong>支持从 Excel 粘贴「学号 昵称」；支持<strong>归档 / 恢复整届</strong>。删除班级前会提示人数，确认后学生变为未分班。</p>
+<h3>4.5 需求</h3>
+<p>学生提的 Bug 与建议集中在这里，可标记已处理或写一句回复，学生端能看到。</p>
+<h3>4.6 三盏状态灯</h3>
+<p>后台右上角三盏灯，每 30 秒刷新：</p>
+<table>
+<thead><tr><th>灯</th><th>正常</th><th>红了怎么办</th></tr></thead>
+<tbody><tr><td>数据库</td><td>绿色</td><td>检查服务器数据库服务，或联系管理员</td></tr><tr><td>判题服务</td><td>绿色</td><td>判题服务暂时不可用，学生代码已保存，稍后重试</td></tr><tr><td>队列</td><td>绿色</td><td>有提交排队，等一会儿；长时间不动联系管理员</td></tr></tbody>
+</table>
+<h1 id="section-5">五、多老师账号与数据隔离</h1>
+<h3>5.1 已开通的老师账号</h3>
+<table>
+<thead><tr><th>账号</th><th>昵称</th><th>初始密码</th><th>数据范围</th></tr></thead>
+<tbody><tr><td>teacher</td><td>主账号（管理员）</td><td>15121f4198</td><td>已有 20+ 名学生、1 个班</td></tr><tr><td>wang</td><td>王老师</td><td>Cq-wang-2026</td><td>初始 0 人，独立数据</td></tr><tr><td>li</td><td>李老师</td><td>Cq-li-2026</td><td>初始 0 人，独立数据</td></tr><tr><td>chen</td><td>陈老师</td><td>Cq-chen-2026</td><td>初始 0 人，独立数据</td></tr><tr><td>zhao</td><td>赵老师</td><td>Cq-zhao-2026</td><td>初始 0 人，独立数据</td></tr></tbody>
+</table>
+<p class="callout">&nbsp;&nbsp;以上为校内初始密码。主账号含真实学生数据，这份指南仅限校内传阅；对外分享前请先删除本节。老师可在登录后通过「改密」页面修改自己的密码。</p>
+<h3>5.2 隔离规则</h3>
+<table>
+<thead><tr><th>内容</th><th>是否互通</th><th>说明</th></tr></thead>
+<tbody><tr><td>学生名单</td><td>不互通</td><td>每位老师只看到自己名下的学生</td></tr><tr><td>班级</td><td>不互通</td><td>只能建、改、删自己的班</td></tr><tr><td>提交记录与源码</td><td>不互通</td><td>实时流只显示自己学生的提交</td></tr><tr><td>学习报告 / 评语</td><td>不互通</td><td>只能给自己学生生成</td></tr><tr><td>需求箱</td><td>不互通</td><td>只看到自己学生的需求</td></tr><tr><td>CSV 导出</td><td>不互通</td><td>只导出自己的学生</td></tr><tr><td>题库 / 知识库</td><td>共享</td><td>全校共用一套课程内容</td></tr><tr><td>系统状态灯</td><td>共享</td><td>只显示服务健康，不含学生数据</td></tr></tbody>
+</table>
+<p><strong>越权保护</strong>：即使手动改网址里的学生编号，访问别人名下的学生也会返回「找不到」，不会暴露该学生是否存在。</p>
+<h3>5.3 新老师开课四步</h3>
+<ol><li>用自己的账号登录后台。</li><li>到「开班」新建班级，班级名建议带自己姓氏。</li><li>让学生注册时选这个班；或在「开班」里批量建号。</li><li>到「学生」确认名单与人数，开始上课。</li></ol>
+<p class="callout">&nbsp;&nbsp;关键：<strong>学生归谁，取决于他注册时选的班级属于谁</strong>。新账号后台是空的，不是坏了；先建班、再进人。</p>
+<h1 id="section-6">六、课堂落地建议</h1>
+<h3>6.1 开学第一课（40 分钟）</h3>
+<p>0–5 分钟发账号条、讲「关浏览器就退出」并演示登录；5–10 分钟带全班读知识库第一篇、切一次皮肤；10–20 分钟一起读第 1 关题面三标签、看样例、写第一行；20–35 分钟学生做两题，老师看提交流；35–40 分钟投屏一份典型提交，讲编译错误翻译官。</p>
+<h3>6.2 常规机房课（45 分钟）</h3>
+<p>5 分钟讲一个知识点（用知识库故事）→ 25 分钟学生闯 1–2 关、老师后台看卡点 → 10 分钟投屏两份代码（一份通过、一份典型错误）→ 5 分钟记下通过率最低的一关，下节课先讲。基础薄弱只做第一题，学有余力做第二题；作业用「本周过 2 关」，后台导 CSV 检查，不用收文件。</p>
+<h1 id="section-7">七、管理员 / 技术维护</h1>
+<h3>7.1 运行架构</h3>
+<p>单台云服务器（4 核 4G，Ubuntu 24.04），PM2 守护 Node.js，PostgreSQL 本机库，Caddy 反向代理 80；判题走 Judge0，AI 走智谱 GLM-4-Flash。健康检查 <code>/api/health</code>，深度检查加 <code>?deep=1</code>。</p>
+<h3>7.2 日常维护与升级</h3>
+<p>每天看一次 <code>pm2 status</code> 是否 online；升级前先打包 <code>content/ src/ public/ scripts/</code> 与数据库，服务器 <code>/tmp/backup-*.tar.gz</code> 保留最近一份。升级时上传到 <code>/tmp</code>、解压覆盖 <code>/home/ubuntu/apps/cpp-quest</code>、<code>pm2 restart cpp-quest</code>，再访问 <code>/api/health</code> 确认 200。内容指纹变化会自动重灌题库，学生成绩与账号不受影响。</p>
+<h3>7.3 故障排查顺序</h3>
+<ol><li>打开 <code>/api/health</code>：不是 200 → 进程或数据库问题。</li><li><code>pm2 logs cpp-quest --lines 50</code>：看最近的报错。</li><li>后台三盏灯：数据库红查 PostgreSQL；判题红查 Judge0；队列黄等几分钟。</li><li>学生说「交不上去」：先看是不是判题服务超时，代码与草稿都还在。</li></ol>
+<h1 id="section-8">八、常见问题</h1>
+<p><strong>Q1：学生忘了密码？</strong> 老师在「学生」里点「重置密码」，生成一个好念的新密码，同时踢掉旧会话。</p>
+<p><strong>Q2：两个学生昵称一样，登录不了？</strong> 系统会提示改用学号。昵称只用于方便登录，学号才是唯一身份。</p>
+<p><strong>Q3：注册时下拉里没有我们班？</strong> 老师还没建班，或班属于另一位老师。先在本班老师后台的「开班」里新建。</p>
+<p><strong>Q4：新老师登录后台，一个学生都没有？</strong> 正常。新账号初始为空，先建班、再让学生选班注册，或批量建号。</p>
+<p><strong>Q5：老师能看到别的老师的学生吗？</strong> 不能。学生、班级、提交、报告、需求、导出全部按老师隔离；改网址里的编号也会返回找不到。</p>
+<p><strong>Q6：为什么第 2 题打不开？</strong> 第 2 题在同一关里，用关卡页顶部的「第一题 / 第二题」切换；按顺序解锁，老师账号默认全开。</p>
+<p><strong>Q7：积分怎么不加？</strong> 积分按「首次通过的判题测试点」记账，同一个点重复通过不重复加分；每满 4 关的 30 分在通关后弹半屏通知。自定义预览免费，点「应用」才扣 6 分。</p>
+<p><strong>Q8：判题服务红了，学生代码会丢吗？</strong> 不会。提交时源码已保存，结果卡会显示「评测服务暂时不可用」，恢复后点「重新评测」即可。</p>
+<p><strong>Q9：能把整个班的数据带走吗？</strong> 可以。后台「学生」右上角「导出 CSV」，含每人每关状态、完成率、最后活跃时间。</p>
+</section>
+</body>
+</html>

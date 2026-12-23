@@ -1,0 +1,711 @@
+{
+  "fetchedAt": "2026-12-04T12:26:16.541Z",
+  "sessions": [
+    {
+      "session": "2026-09",
+      "page": "https://gesp.ccf.org.cn/101/1010/10300.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "CCF GESP 2026年9月认证 C++ 1级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1767258592378912.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "CCF GESP 2026年9月认证 C++ 2级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1767258655293472.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "CCF GESP 2026年9月认证 C++ 3级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1767258728693792.pdf"
+        },
+        {
+          "grade": 4,
+          "label": "CCF GESP 2026年9月认证 C++ 4级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1767258770636832.pdf"
+        },
+        {
+          "grade": 5,
+          "label": "CCF GESP 2026年9月认证 C++ 5级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1767258833551392.pdf"
+        },
+        {
+          "grade": 6,
+          "label": "CCF GESP 2026年9月认证 C++ 6级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1767258862911520.pdf"
+        },
+        {
+          "grade": 7,
+          "label": "CCF GESP 2026年9月认证 C++ 7级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1767258888077344.pdf"
+        },
+        {
+          "grade": 8,
+          "label": "CCF GESP 2026年9月认证 C++ 8级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1767258921631776.pdf"
+        }
+      ]
+    },
+    {
+      "session": "2026-06",
+      "page": "https://gesp.ccf.org.cn/101/1010/10284.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "CCF GESP 2026年6月认证 C++ 1级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1753295253143584.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "CCF GESP 2026年6月认证 C++ 2级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1753295276212256.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "CCF GESP 2026年6月认证 C++ 3级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1753295297183776.pdf"
+        },
+        {
+          "grade": 4,
+          "label": "CCF GESP 2026年6月认证 C++ 4级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1753295324446752.pdf"
+        },
+        {
+          "grade": 5,
+          "label": "CCF GESP 2026年6月认证 C++ 5级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1753295343321120.pdf"
+        },
+        {
+          "grade": 6,
+          "label": "CCF GESP 2026年6月认证 C++ 6级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1753295364292640.pdf"
+        },
+        {
+          "grade": 7,
+          "label": "CCF GESP 2026年6月认证 C++ 7级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1753295385264160.pdf"
+        },
+        {
+          "grade": 8,
+          "label": "CCF GESP 2026年6月认证 C++ 8级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1753295410429984.pdf"
+        }
+      ]
+    },
+    {
+      "session": "2026-03",
+      "page": "https://gesp.ccf.org.cn/101/1010/10269.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "CCF GESP 2026年3月认证 C++ 1级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1734124574343200.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "CCF GESP 2026年3月认证 C++ 2级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1734124601606176.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "CCF GESP 2026年3月认证 C++ 3级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1734775052173344.pdf"
+        },
+        {
+          "grade": 4,
+          "label": "CCF GESP 2026年3月认证 C++ 4级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1734124643549216.pdf"
+        },
+        {
+          "grade": 5,
+          "label": "CCF GESP 2026年3月认证 C++ 5级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1734457367199776.pdf"
+        },
+        {
+          "grade": 6,
+          "label": "CCF GESP 2026年3月认证 C++ 6级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1738426015547424.pdf"
+        },
+        {
+          "grade": 7,
+          "label": "CCF GESP 2026年3月认证 C++ 7级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1734447340716064.pdf"
+        },
+        {
+          "grade": 8,
+          "label": "CCF GESP 2026年3月认证 C++ 8级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1734124729532448.pdf"
+        }
+      ]
+    },
+    {
+      "session": "2025-12",
+      "page": "https://gesp.ccf.org.cn/101/1010/10242.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "CCF GESP 2025年12月认证 C++ 1级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1723012510384160.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "CCF GESP 2025年12月认证 C++ 2级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1723012535549984.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "CCF GESP 2025年12月认证 C++ 3级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1723012369874976.pdf"
+        },
+        {
+          "grade": 4,
+          "label": "CCF GESP 2025年12月认证 C++ 4级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1723012925620256.pdf"
+        },
+        {
+          "grade": 5,
+          "label": "CCF GESP 2025年12月认证 C++ 5级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1727912539586592.pdf"
+        },
+        {
+          "grade": 6,
+          "label": "CCF GESP 2025年12月认证 C++ 6级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1727912589918240.pdf"
+        },
+        {
+          "grade": 7,
+          "label": "CCF GESP 2025年12月认证 C++ 7级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1723013022089248.pdf"
+        },
+        {
+          "grade": 8,
+          "label": "CCF GESP 2025年12月认证 C++ 8级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1723013038866464.pdf"
+        }
+      ]
+    },
+    {
+      "session": "2025-09",
+      "page": "https://gesp.ccf.org.cn/101/1010/10229.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "CCF GESP 2025年9月认证 C++ 1级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1703972987469856.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "CCF GESP 2025年9月认证 C++ 2级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1703973006344224.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "CCF GESP 2025年9月认证 C++ 3级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1703975921385504.pdf"
+        },
+        {
+          "grade": 4,
+          "label": "CCF GESP 2025年9月认证 C++ 4级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1703973044092960.pdf"
+        },
+        {
+          "grade": 5,
+          "label": "CCF GESP 2025年9月认证 C++ 5级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1704013600915488.pdf"
+        },
+        {
+          "grade": 6,
+          "label": "CCF GESP 2025年9月认证 C++ 6级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1703973079744544.pdf"
+        },
+        {
+          "grade": 7,
+          "label": "CCF GESP 2025年9月认证 C++ 7级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1703973098618912.pdf"
+        },
+        {
+          "grade": 8,
+          "label": "CCF GESP 2025年9月认证 C++ 8级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1703973115396128.pdf"
+        }
+      ]
+    },
+    {
+      "session": "2025-06",
+      "page": "https://gesp.ccf.org.cn/101/1010/10217.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "CCF GESP 2025年6月认证 C++ 1级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1687195805024288.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "CCF GESP 2025年6月认证 C++ 2级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1687195838578720.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "CCF GESP 2025年6月认证 C++ 3级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1699464809021472.pdf"
+        },
+        {
+          "grade": 4,
+          "label": "CCF GESP 2025年6月认证 C++ 4级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1687195991670816.pdf"
+        },
+        {
+          "grade": 5,
+          "label": "CCF GESP 2025年6月认证 C++ 5级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1749477555699744.pdf"
+        },
+        {
+          "grade": 6,
+          "label": "CCF GESP 2025年6月认证 C++ 6级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1687196042002464.pdf"
+        },
+        {
+          "grade": 7,
+          "label": "CCF GESP 2025年6月认证 C++ 7级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1687196062973984.pdf"
+        },
+        {
+          "grade": 8,
+          "label": "CCF GESP 2025年6月认证 C++ 8级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1687196088139808.pdf"
+        }
+      ]
+    },
+    {
+      "session": "2025-03",
+      "page": "https://gesp.ccf.org.cn/101/1010/10200.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "CCF GESP 2025年3月认证 C++ 1级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1669256632598560.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "CCF GESP 2025年3月认证 C++ 2级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1669256796176416.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "CCF GESP 2025年3月认证 C++ 3级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1670868226801696.pdf"
+        },
+        {
+          "grade": 4,
+          "label": "CCF GESP 2025年3月认证 C++ 4级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1669256863285280.pdf"
+        },
+        {
+          "grade": 5,
+          "label": "CCF GESP 2025年3月认证 C++ 5级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1684804529553440.pdf"
+        },
+        {
+          "grade": 6,
+          "label": "CCF GESP 2025年3月认证 C++ 6级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1669256961851424.pdf"
+        },
+        {
+          "grade": 7,
+          "label": "CCF GESP 2025年3月认证 C++ 7级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1766859420467232.pdf"
+        },
+        {
+          "grade": 8,
+          "label": "CCF GESP 2025年3月认证 C++ 8级试题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1669257026863136.pdf"
+        }
+      ]
+    },
+    {
+      "session": "2024-12",
+      "page": "https://gesp.ccf.org.cn/101/1010/10178.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "GESP 2024年12月认证 C++ 1级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1652740757389344.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "GESP 2024年12月认证 C++ 2级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1650239656165408.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "GESP 2024年12月认证 C++ 3级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1650388837072928.pdf"
+        },
+        {
+          "grade": 4,
+          "label": "GESP 2024年12月认证 C++ 4级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1650239710691360.pdf"
+        },
+        {
+          "grade": 5,
+          "label": "GESP 2024年12月认证 C++ 5级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1733577765027904.pdf"
+        },
+        {
+          "grade": 6,
+          "label": "GESP 2024年12月认证 C++ 6级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1733580036243488.pdf"
+        },
+        {
+          "grade": 7,
+          "label": "GESP 2024年12月认证 C++ 7级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1650239779897376.pdf"
+        },
+        {
+          "grade": 8,
+          "label": "GESP 2024年12月认证 C++ 8级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1650239836520480.pdf"
+        }
+      ]
+    },
+    {
+      "session": "2024-09",
+      "page": "https://gesp.ccf.org.cn/101/1010/10166.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "GESP 9月认证 C++ 一级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1633835940839456.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "GESP 9月认证 C++ 二级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1633836163137568.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "GESP&nbsp; 9月认证 C++ 三级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1644702761746464.pdf"
+        },
+        {
+          "grade": 5,
+          "label": "GESP 9月认证 C++ 五级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1633836261703712.pdf"
+        },
+        {
+          "grade": 6,
+          "label": "GESP 9月认证 C++ 六级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1633836295258144.pdf"
+        },
+        {
+          "grade": 7,
+          "label": "GESP 9月认证 C++ 七级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1633836324618272.pdf"
+        },
+        {
+          "grade": 8,
+          "label": "GESP 9月认证 C++ 八级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1633836360269856.pdf"
+        }
+      ]
+    },
+    {
+      "session": "2024-06",
+      "page": "https://gesp.ccf.org.cn/101/1010/10147.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "GESP 6月认证 C++ 一级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1621071329493024.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "GESP 6月认证 C++ 二级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1621071434350624.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "GESP 6月认证 C++ 三级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1621071490973728.pdf"
+        },
+        {
+          "grade": 4,
+          "label": "GESP 6月认证 C++ 四级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1621071528722464.pdf"
+        },
+        {
+          "grade": 5,
+          "label": "GESP 6月认证 C++ 五级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1621071558082592.pdf"
+        },
+        {
+          "grade": 6,
+          "label": "GESP 6月认证 C++ 六级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1621071589539872.pdf"
+        },
+        {
+          "grade": 7,
+          "label": "GESP 6月认证 C++ 七级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1621071620997152.pdf"
+        },
+        {
+          "grade": 8,
+          "label": "GESP 6月认证 C++ 八级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1621071654551584.pdf"
+        }
+      ]
+    },
+    {
+      "session": "2024-03",
+      "page": "https://gesp.ccf.org.cn/101/1010/10134.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "GESP 3月认证C++一级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1602047004639264.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "GESP 3月认证C++二级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1613037396033568.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "GESP 3月认证C++三级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1602047101108256.pdf"
+        },
+        {
+          "grade": 4,
+          "label": "GESP 3月认证C++四级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1602047134662688.pdf"
+        },
+        {
+          "grade": 5,
+          "label": "GESP 3月认证C++五级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1602047172411424.pdf"
+        },
+        {
+          "grade": 6,
+          "label": "GESP 3月认证C++六级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1602047203868704.pdf"
+        },
+        {
+          "grade": 7,
+          "label": "GESP 3月认证C++七级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1602047231131680.pdf"
+        },
+        {
+          "grade": 8,
+          "label": "GESP 3月认证C++八级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1602047270977568.pdf"
+        }
+      ]
+    },
+    {
+      "session": "2023-12",
+      "page": "https://gesp.ccf.org.cn/101/1010/10119.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "GESP 12月认证C++一级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1585703601307680.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "GESP 12月认证C++二级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1601261860290592.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "GESP 12月认证C++三级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1584917876047904.pdf"
+        },
+        {
+          "grade": 4,
+          "label": "GESP 12月认证C++四级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1601236293910560.pdf"
+        },
+        {
+          "grade": 5,
+          "label": "GESP 12月认证C++五级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1599969567965216.pdf"
+        },
+        {
+          "grade": 6,
+          "label": "GESP 12月认证C++六级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1584918408724512.pdf"
+        },
+        {
+          "grade": 7,
+          "label": "GESP 12月认证C++七级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1584918444376096.pdf"
+        },
+        {
+          "grade": 8,
+          "label": "GESP 12月认证C++八级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1584918480027680.pdf"
+        }
+      ]
+    },
+    {
+      "session": "2023-09",
+      "page": "https://gesp.ccf.org.cn/101/1010/10105.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "GESP 9月认证C++一级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1570611155435552.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "GESP 9月认证C++二级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1570611195281440.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "GESP 9月认证C++三级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1570611239321632.pdf"
+        },
+        {
+          "grade": 4,
+          "label": "GESP 9月认证C++四级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1570611272876064.pdf"
+        },
+        {
+          "grade": 5,
+          "label": "GESP 9月认证C++五级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1752384845905952.pdf"
+        },
+        {
+          "grade": 6,
+          "label": "GESP 9月认证C++六级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1752529614405696.pdf"
+        }
+      ]
+    },
+    {
+      "session": "2023-06",
+      "page": "https://gesp.ccf.org.cn/101/1010/10100.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "3月 GESP C++一级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1569361215094816.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "3月 GESP C++二级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1569361305272352.pdf"
+        },
+        {
+          "grade": 1,
+          "label": "6月 GESP C++一级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1569361525473312.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "6月 GESP C++二级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1569361588387872.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "6月 GESP C++三级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1569361659691040.pdf"
+        },
+        {
+          "grade": 4,
+          "label": "6月 GESP C++四级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1569361716314144.pdf"
+        },
+        {
+          "grade": 1,
+          "label": "9月 GESP C++一级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1580976041885728.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "9月 GESP C++二级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1580976138354720.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "&nbsp;9月 GESP C++三级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1580976220143648.pdf"
+        },
+        {
+          "grade": 4,
+          "label": "9月 GESP C++四级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1580976272572448.pdf"
+        },
+        {
+          "grade": 5,
+          "label": "9月 GESP C++五级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1580976341778464.pdf"
+        },
+        {
+          "grade": 6,
+          "label": "&nbsp;9月 GESP C++六级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1580976400498720.pdf"
+        },
+        {
+          "grade": 5,
+          "label": "12月 GESP C++五级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1599990342352928.pdf"
+        },
+        {
+          "grade": 6,
+          "label": "&nbsp;12月 GESP C++六级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1594750673092640.pdf"
+        },
+        {
+          "grade": 7,
+          "label": "12月 GESP C++七级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1594750715035680.pdf"
+        },
+        {
+          "grade": 8,
+          "label": "&nbsp;12月 GESP C++八级试题解析",
+          "url": "https://gesp.ccf.org.cn/101/attach/1597232589570080.pdf"
+        }
+      ]
+    },
+    {
+      "session": "2023-03",
+      "page": "https://gesp.ccf.org.cn/101/1010/10092.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "GESP 6月认证C++一级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1553039792013344.pdf"
+        },
+        {
+          "grade": 2,
+          "label": "GESP 6月认证C++二级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1553039846539296.pdf"
+        },
+        {
+          "grade": 3,
+          "label": "GESP 6月认证C++三级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1553039911551008.pdf"
+        },
+        {
+          "grade": 4,
+          "label": "GESP 6月认证C++四级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1553241699516448.pdf"
+        }
+      ]
+    },
+    {
+      "session": "2022-12",
+      "page": "https://gesp.ccf.org.cn/101/1010/10068.html",
+      "papers": [
+        {
+          "grade": 1,
+          "label": "GESP 3月认证C++一级真题",
+          "url": "https://gesp.ccf.org.cn/101/attach/1536716611518496.pdf"
+        }
+      ]
+    }
+  ]
+}

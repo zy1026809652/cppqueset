@@ -1,0 +1,143 @@
+{
+  "slug": "g1-arith-2-b",
+  "parentSlug": "g1-arith-2",
+  "partNo": 2,
+  "title": "时间与日期计算：两时刻间隔分钟",
+  "difficulty": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定两个 24 小时制时刻 `h1:m1` 和 `h2:m2`。如果第二个时刻早于第一个时刻，说明第二个时刻落在**次日**；如果两个时刻完全相同，则间隔为 `0` 分钟。\n\n请计算从第一个时刻到第二个时刻一共经过了多少分钟。\n\n## 输入格式\n\n第一行两个整数 `h1`、`m1`，表示起始时刻。\n第二行两个整数 `h2`、`m2`，表示结束时刻。\n\n## 输出格式\n\n一行一个整数，表示经过的分钟数。\n\n## 数据范围\n\n`0 ≤ h1, h2 ≤ 23`，`0 ≤ m1, m2 ≤ 59`。\n\n## 样例说明\n\n样例 1：同一天内从 08:30 到 10:15 经过 105 分钟，输出 105。\n\n样例 2：跨午夜从 23:40 到次日 00:25 经过 45 分钟，输出 45。\n\n样例 3：起止时刻相同，间隔为 0 分钟。\n",
+  "inputFormatMd": "第一行两个整数 `h1`、`m1`，表示起始时刻。\n第二行两个整数 `h2`、`m2`，表示结束时刻。",
+  "outputFormatMd": "一行一个整数，表示经过的分钟数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int h1, m1, h2, m2;\n    cin >> h1 >> m1 >> h2 >> m2;\n    int t1 = h1 * 60 + m1;\n    int t2 = h2 * 60 + m2;\n    int diff = t2 - t1;\n    if (diff < 0) diff += 1440;\n    cout << diff << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "把两个时刻都换算成“从当天 00:00 起的总分钟数”。"
+    },
+    {
+      "level": 2,
+      "contentMd": "用 `t2 - t1` 求差，如果差值小于 `0`，说明跨过了午夜，加上 `1440` 即可。"
+    },
+    {
+      "level": 3,
+      "contentMd": "两时刻相等时 `diff == 0`，不要误加 `1440`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：同日间隔",
+      "visibility": "sample",
+      "stdin": "8 30\n10 15\n",
+      "expectedStdout": "105\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：跨午夜间隔",
+      "visibility": "sample",
+      "stdin": "23 40\n0 25\n",
+      "expectedStdout": "45\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：时刻完全相同",
+      "visibility": "sample",
+      "stdin": "12 0\n12 0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：只差一分钟",
+      "visibility": "hidden",
+      "stdin": "9 59\n10 0\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：跨日差一分钟",
+      "visibility": "hidden",
+      "stdin": "23 59\n0 0\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：反向差一分钟",
+      "visibility": "hidden",
+      "stdin": "10 0\n9 59\n",
+      "expectedStdout": "1439\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：午夜到深夜",
+      "visibility": "hidden",
+      "stdin": "0 0\n23 59\n",
+      "expectedStdout": "1439\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：同小时内",
+      "visibility": "hidden",
+      "stdin": "15 10\n15 55\n",
+      "expectedStdout": "45\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：同小时跨日",
+      "visibility": "hidden",
+      "stdin": "15 55\n15 10\n",
+      "expectedStdout": "1395\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：午夜零点相同",
+      "visibility": "hidden",
+      "stdin": "0 0\n0 0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机同日一",
+      "visibility": "hidden",
+      "stdin": "2 15\n19 48\n",
+      "expectedStdout": "1053\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机跨日一",
+      "visibility": "hidden",
+      "stdin": "18 10\n5 51\n",
+      "expectedStdout": "701\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机跨日二",
+      "visibility": "hidden",
+      "stdin": "21 35\n5 17\n",
+      "expectedStdout": "462\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机同日二",
+      "visibility": "hidden",
+      "stdin": "3 13\n9 12\n",
+      "expectedStdout": "359\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,159 @@
+{
+  "slug": "for-stairs-c",
+  "parentSlug": "for-stairs",
+  "partNo": 3,
+  "title": "循环：回文数字金字塔",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定层数 `n` 和起始数字 `s`（`0..9`），请你输出一座居中的回文数字金字塔：共 `n` 行，第 `i` 行（`i = 1..n`）先输出 `n - i` 个空格，再依次输出从 `s` 开始递增 `i` 个模 10 的数字，再对称递减回 `s`（数字之间及行末均无空格）。\n\n例如 `n = 3, s = 1`：\n```\n  1\n 121\n12321\n```\n\n## 输入格式\n\n一行两个整数 `n s`，用空格隔开。\n\n## 输出格式\n\n共 `n` 行回文数字金字塔。\n\n## 数据范围\n\n`1 ≤ n ≤ 9`，`0 ≤ s ≤ 9`。\n\n## 样例说明\n\n样例 1：n=3, s=1 生成经典 1 / 121 / 12321 金字塔。\n\n样例 2：n=4, s=8 时数字按模 10 循环为 8,9,0,1,0,9,8。\n\n样例 3：n=1 仅输出单个起始数字。\n\n样例 4：严格核对前导空格数量，行末无空格。\n",
+  "inputFormatMd": "一行两个整数 `n s`，用空格隔开。",
+  "outputFormatMd": "共 `n` 行回文数字金字塔。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n, s;\n    cin >> n >> s;\n    for (int i = 1; i <= n; ++i) {\n        for (int j = 0; j < n - i; ++j) cout << ' ';\n        for (int j = 0; j < i; ++j) cout << (s + j) % 10;\n        for (int j = i - 2; j >= 0; --j) cout << (s + j) % 10;\n        cout << '\\n';\n    }\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "每行拆成三段循环：`n-i` 个空格、`j=0..i-1` 的递增数字、`j=i-2..0` 的递减数字。"
+    },
+    {
+      "level": 2,
+      "contentMd": "用 `(s + j) % 10` 实现从 `s` 开始的 0~9 循环数码，避免变成两位数打乱对齐。"
+    },
+    {
+      "level": 3,
+      "contentMd": "递减段起点是 `i - 2` 而不是 `i - 1`，防止峰顶数字重复打印。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典 3 层从 1 起",
+      "visibility": "sample",
+      "stdin": "3 1\n",
+      "expectedStdout": "  1\n 121\n12321\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：跨 9 回绕 4 层",
+      "visibility": "sample",
+      "stdin": "4 8\n",
+      "expectedStdout": "   8\n  898\n 89098\n8901098\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：单层边界",
+      "visibility": "sample",
+      "stdin": "1 5\n",
+      "expectedStdout": "5\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：5 层从 0 起",
+      "visibility": "sample",
+      "stdin": "5 0\n",
+      "expectedStdout": "    0\n   010\n  01210\n 0123210\n012343210\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：1 层从 0 起",
+      "visibility": "hidden",
+      "stdin": "1 0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：1 层从 9 起",
+      "visibility": "hidden",
+      "stdin": "1 9\n",
+      "expectedStdout": "9\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：2 层从 9 起",
+      "visibility": "hidden",
+      "stdin": "2 9\n",
+      "expectedStdout": " 9\n909\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：4 层从 1 起",
+      "visibility": "hidden",
+      "stdin": "4 1\n",
+      "expectedStdout": "   1\n  121\n 12321\n1234321\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：6 层从 7 起",
+      "visibility": "hidden",
+      "stdin": "6 7\n",
+      "expectedStdout": "     7\n    787\n   78987\n  7890987\n 789010987\n78901210987\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：7 层从 3 起",
+      "visibility": "hidden",
+      "stdin": "7 3\n",
+      "expectedStdout": "      3\n     343\n    34543\n   3456543\n  345676543\n 34567876543\n3456789876543\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：8 层从 5 起",
+      "visibility": "hidden",
+      "stdin": "8 5\n",
+      "expectedStdout": "       5\n      565\n     56765\n    5678765\n   567898765\n  56789098765\n 5678901098765\n567890121098765\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机 1",
+      "visibility": "hidden",
+      "stdin": "7 8\n",
+      "expectedStdout": "      8\n     898\n    89098\n   8901098\n  890121098\n 89012321098\n8901234321098\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机 2",
+      "visibility": "hidden",
+      "stdin": "5 7\n",
+      "expectedStdout": "    7\n   787\n  78987\n 7890987\n789010987\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机 3",
+      "visibility": "hidden",
+      "stdin": "6 4\n",
+      "expectedStdout": "     4\n    454\n   45654\n  4567654\n 456787654\n45678987654\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：9 层从 0 起",
+      "visibility": "hidden",
+      "stdin": "9 0\n",
+      "expectedStdout": "        0\n       010\n      01210\n     0123210\n    012343210\n   01234543210\n  0123456543210\n 012345676543210\n01234567876543210\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：9 层从 9 起",
+      "visibility": "hidden",
+      "stdin": "9 9\n",
+      "expectedStdout": "        9\n       909\n      90109\n     9012109\n    901232109\n   90123432109\n  9012345432109\n 901234565432109\n90123456765432109\n",
+      "compareMode": "exact"
+    }
+  ]
+}

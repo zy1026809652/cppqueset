@@ -1,0 +1,159 @@
+{
+  "slug": "char-ascii-c",
+  "parentSlug": "char-ascii",
+  "partNo": 3,
+  "title": "字符统计：凯撒偏移与分类计数",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n第一行给定一个整数偏移量 `k`（可正可负），第二行给定一段文本 `s`（保证行首和行末无空格）。请你对 `s` 做如下循环移位加密：\n- 大写字母 `A-Z` 在 26 个大写字母内循环偏移 `k` 位；\n- 小写字母 `a-z` 在 26 个小写字母内循环偏移 `k` 位；\n- 数字字符 `0-9` 在 10 个数字内循环偏移 `k` 位；\n- 空格与标点等其他字符保持原样。\n\n输出两行：第一行是加密后的文本，第二行是**原文本**中大写字母、小写字母、数字、其他字符各自的个数（空格隔开）。\n\n## 输入格式\n\n第一行一个整数 `k`。\n第二行一行文本 `s`。\n\n## 输出格式\n\n第一行输出加密后的字符串。\n第二行四个整数：`大写 小写 数字 其他`。\n\n## 数据范围\n\n`-1000 ≤ k ≤ 1000`，`1 ≤ |s| ≤ 1000`。\n\n## 样例说明\n\n样例 1：偏移 3：A→D, z→c, 9→2，空格和标点不变。\n\n样例 2：负偏移 -1 时 A 回绕到 Z，a 回绕到 z，0 回绕到 9。\n\n样例 3：k=260 既是 26 的倍数也是 10 的倍数，整行原样不变。\n\n样例 4：负数取模注意先加周期再取模。\n",
+  "inputFormatMd": "第一行一个整数 `k`。\n第二行一行文本 `s`。",
+  "outputFormatMd": "第一行输出加密后的字符串。\n第二行四个整数：`大写 小写 数字 其他`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int k;\n    cin >> k;\n    string dummy;\n    getline(cin, dummy);\n    string s;\n    getline(cin, s);\n    if (!s.empty() && s.back() == '\\r') s.pop_back();\n    int up = 0, lo = 0, dg = 0, ot = 0;\n    int s26 = ((k % 26) + 26) % 26;\n    int s10 = ((k % 10) + 10) % 10;\n    for (size_t i = 0; i < s.size(); ++i) {\n        char c = s[i];\n        if (c >= 'A' && c <= 'Z') {\n            up++;\n            s[i] = (char)('A' + (c - 'A' + s26) % 26);\n        } else if (c >= 'a' && c <= 'z') {\n            lo++;\n            s[i] = (char)('a' + (c - 'a' + s26) % 26);\n        } else if (c >= '0' && c <= '9') {\n            dg++;\n            s[i] = (char)('0' + (c - '0' + s10) % 10);\n        } else {\n            ot++;\n        }\n    }\n    cout << s << '\\n' << up << ' ' << lo << ' ' << dg << ' ' << ot << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用 `cin >> k;` 读入整数后，务必先用一次 `getline` 吃掉第一行残余的换行符，再读取第二行文本！"
+    },
+    {
+      "level": 2,
+      "contentMd": "负偏移量先归一化：`s26 = ((k % 26) + 26) % 26`，`s10 = ((k % 10) + 10) % 10`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "大写、小写、数字各自按自己的基字符与周期偏移，互不干扰。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：正偏移回绕",
+      "visibility": "sample",
+      "stdin": "3\nAbz, 9!\n",
+      "expectedStdout": "Dec, 2!\n1 2 1 3\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：负偏移 -1",
+      "visibility": "sample",
+      "stdin": "-1\nAa0 Zz9\n",
+      "expectedStdout": "Zz9 Yy8\n2 2 2 1\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：公倍数偏移不变",
+      "visibility": "sample",
+      "stdin": "260\nHello 2026!\n",
+      "expectedStdout": "Hello 2026!\n1 4 4 2\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：零偏移",
+      "visibility": "sample",
+      "stdin": "0\nTest_Case-123\n",
+      "expectedStdout": "Test_Case-123\n2 6 3 2\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：仅字母表",
+      "visibility": "hidden",
+      "stdin": "13\nabcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\n",
+      "expectedStdout": "nopqrstuvwxyzabcdefghijklmNOPQRSTUVWXYZABCDEFGHIJKLM\n26 26 0 0\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：仅数字",
+      "visibility": "hidden",
+      "stdin": "7\n0123456789\n",
+      "expectedStdout": "7890123456\n0 0 10 0\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：负极大偏移",
+      "visibility": "hidden",
+      "stdin": "-1000\nCppQuest!2026\n",
+      "expectedStdout": "QddEisgh!2026\n2 6 4 1\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：正极大偏移",
+      "visibility": "hidden",
+      "stdin": "1000\nCppQuest!2026\n",
+      "expectedStdout": "ObbCgqef!2026\n2 6 4 1\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：纯标点无偏移",
+      "visibility": "hidden",
+      "stdin": "5\n!@#$%^&*()-+=[]{}|;:,.<>?/\n",
+      "expectedStdout": "!@#$%^&*()-+=[]{}|;:,.<>?/\n0 0 0 26\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：单字符 Z",
+      "visibility": "hidden",
+      "stdin": "1\nZ\n",
+      "expectedStdout": "A\n1 0 0 0\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：单字符 0 减 1",
+      "visibility": "hidden",
+      "stdin": "-1\n0\n",
+      "expectedStdout": "9\n0 0 1 0\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机 50 字符",
+      "visibility": "hidden",
+      "stdin": "-171\naY1@!9Y.2437Y0Ya88Z07Z@786,27!#6Y15,Z!#8,c7681b3!z\n",
+      "expectedStdout": "lJ0@!8J.1326J9Jl77K96K@675,16!#5J04,K!#7,n6570m2!k\n8 5 25 12\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机 200 字符",
+      "visibility": "hidden",
+      "stdin": "-923\nAx1k0Eo0uCFqI7HK7K1Db EX-H0-uQzXh2_2GXAcSTui_HrIhb9e-IaTVdUaDuUP3Br4!NV1aFpkbB_?twdT86FjX_b!HkP8HLPHEXFxfQhvuR?CJi3q?IPF-Ok2u_Xtp_GoS7hTxx!5Q8bIY d V-8Y8ZcPA36e8-SLFPPLWX3N ?ke?rwSKQLqEbtL_WXWEr!YOkE9\n",
+      "expectedStdout": "Nk8x7Rb7hPSdV4UX4X8Qo RK-U7-hDmKu9_9TKNpFGhv_UeVuo6r-VnGIqHnQhHC0Oe1!AI8nScxoO_?gjqG53SwK_o!UxC5UYCURKSksDuihE?PWv0d?VCS-Bx9h_Kgc_TbF4uGkk!2D5oVL q I-5L5MpCN03r5-FYSCCYJK0A ?xr?ejFXDYdRogY_JKJRe!LBxR6\n87 59 28 26\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机 500 字符",
+      "visibility": "hidden",
+      "stdin": "560\nM!!199D0 , Dc!2 ,,,Faca9E1cDE.9Fc, 1 a! bc0!2,F2D1F.ba11.,1F11,!2b2F19.bbF1FcEccb220.D,Eb, .b2E!1 D!c.!bD,.!E,cca1901. E a21bF,E.E9Fb29F.!b9E.bc0a2!92F0DEa.!c.c.EDEF0. 22,EFcD!F.,c!01F!!bF F2bb.9bcbD,DEF1b,.2 DFa199,.,cE!,0E9!0DF!a!cF,EEF.E0aF! c,!aE !F19 E01Fc0Dca0b,D2 E9b0929,.2DDE99b!91.1aa991cE1,b9cF0b,c !22 Eaa0, .!c0!Dc!9 9E 19 b!F!FaEDFabFF.!DDD21cF99EbbD19c!.10911a b.F9c110bF1!10D.,.921.b!b1,292,.aDb,2D babDb10a. 0!,c09E2,Eb10D29 b.!91D,191,  DD,9DEcE0ac1D1.D !,c,0c9c2D!F12cDEb,c0,cF2!Fm\n",
+      "expectedStdout": "A!!199R0 , Rq!2 ,,,Toqo9S1qRS.9Tq, 1 o! pq0!2,T2R1T.po11.,1T11,!2p2T19.ppT1TqSqqp220.R,Sp, .p2S!1 R!q.!pR,.!S,qqo1901. S o21pT,S.S9Tp29T.!p9S.pq0o2!92T0RSo.!q.q.SRST0. 22,STqR!T.,q!01T!!pT T2pp.9pqpR,RST1p,.2 RTo199,.,qS!,0S9!0RT!o!qT,SST.S0oT! q,!oS !T19 S01Tq0Rqo0p,R2 S9p0929,.2RRS99p!91.1oo991qS1,p9qT0p,q !22 Soo0, .!q0!Rq!9 9S 19 p!T!ToSRTopTT.!RRR21qT99SppR19q!.10911o p.T9q110pT1!10R.,.921.p!p1,292,.oRp,2R popRp10o. 0!,q09S2,Sp10R29 p.!91R,191,  RR,9RSqS0oq1R1.R !,q,0q9q2R!T12qRSp,q0,qT2!Ta\n110 103 143 144\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机 800 负偏移",
+      "visibility": "hidden",
+      "stdin": "-539\nZCGUr,HEP,CPWonCoAr3x9O0rFEV6ulEmE1yTeiA1WrFJLoTvKvX779PvJ.,vUuolgZOMyMouXRXtgGTw4vfGAdLJ.ggMUSkYA1eNPqGN08D7kiEsdajWmmPNYO sY9ekMppvMTpULL0Pk9nmg4fyY4pVyBjrLt,,Q9uDaM ,4Ew0Kv5D1K4Ba93QSjhOtZYWnpjBJQCkbfCfqZViuZFEM4noX24bplrOfnFZkl5dM.a8cctiRUvkId4LFbvsH.okC xEhvzTT0BO88wo3hLFoL7SXWXXR5b 7CwGKcufN,I,ipCgp5zmcMAmbBMq0ppT9lJmco,0sSTBwOEp56GkR7ecHFMyoI2i8SXU3ddyKz3xxOf,wuO,pbuZzFyXKC4aDNfkF2hl1sqEspaT GKE7ZQ5ws0msFGtt.RLbt7fO3v5txQ.w82vtCYw9RKVWziKzUsoVwr,OIuYZkr6fllWu5VfV1K kRfln8CMipCD2llg e9ZFYJ7BwcIHQWpryu2qO2dpnuq.9t2QGjvqCI 1gRlbe.6MhhN2AS YQa8XOyGrR0VNYmQVJB5X0GEMnRgCVxhvMS8pMh.Bs4yRzBEkvBi7FHBncsgQUkdbqFDEMbw18BXYYmt1KFOSw.C8mfPhIpbhF ApZW WE87TnJtPi9m8kmwV27EVz2POOepDCf.eSdOyORvIpQIl PVaysip ,vsDz7rj5mUbuxv3sny4PNo9WXkTGTVlSWLG,RiXkat8.3XySfiS dVKXKonRd9m3xQm4Ka3n1ddSMcfidSgxyXkJr0G0\n",
+      "expectedStdout": "GJNBy,OLW,JWDvuJvHy4e0V1yMLC7bsLtL2fAlpH2DyMQSvAcRcE880WcQ.,cBbvsnGVTfTvbEYEanNAd5cmNHkSQ.nnTBZrFH2lUWxNU19K8rpLzkhqDttWUFV zF0lrTwwcTAwBSS1Wr0utn5mfF5wCfIqySa,,X0bKhT ,5Ld1Rc6K2R5Ih04XZqoVaGFDuwqIQXJrimJmxGCpbGMLT5uvE35iwsyVmuMGrs6kT.h9jjapYBcrPk5SMiczO.vrJ eLocgAA1IV99dv4oSMvS8ZEDEEY6i 8JdNRjbmU,P,pwJnw6gtjTHtiITx1wwA0sQtjv,1zZAIdVLw67NrY8ljOMTfvP3p9ZEB4kkfRg4eeVm,dbV,wibGgMfERJ5hKUmrM3os2zxLzwhA NRL8GX6dz1tzMNaa.YSia8mV4c6aeX.d93caJFd0YRCDgpRgBzvCdy,VPbFGry7mssDb6CmC2R rYmsu9JTpwJK3ssn l0GMFQ8IdjPOXDwyfb3xV3kwubx.0a3XNqcxJP 2nYsil.7TooU3HZ FXh9EVfNyY1CUFtXCQI6E1NLTuYnJCeocTZ9wTo.Iz5fYgILrcIp8MOIujznXBrkixMKLTid29IEFFta2RMVZd.J9tmWoPwioM HwGD DL98AuQaWp0t9rtdC38LCg3WVVlwKJm.lZkVfVYcPwXPs WChfzpw ,czKg8yq6tBibec4zuf5WUv0DErANACsZDSN,YpErha9.4EfZmpZ kCRERvuYk0t4eXt5Rh4u2kkZTjmpkZnefErQy1N1\n319 332 109 40\n",
+      "compareMode": "exact"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：最大 1000 字符",
+      "visibility": "hidden",
+      "stdin": "25\nATdSGITi0X4hqlr6JfeHdCeM.Pz,BXF.PTZcHpycr8O54I@Kw2AHNXKV3MbCnXoRxPlF03NwmUu9XI LB#XltMHXEQ3josZqu@#HyR7hNb@TUe xnq@ScTy@ov1WF,SYReas6Pf3.0opfF#5wF .QbUGdFY 3eDZ@kR5bzn0AvNVxYTPILPjkvVSf@QC!tj1PPuZk2!ylk6AFxkiz4@R.E6MPm@sJz!rIrh60h3e.8imGozW4lOI@8,LzscdVeAhJMi@xOaBYq1FuAvDis,bWezc!3YoA9WF@1HPY.zGDbDH0gbLv0MSSYZPDDUl.#UwfKaXHrzPqsp.YdAh@TMPAwUpfjmUm1D8AJgyM7AkgI!MO98ZT,Vw52.zHlFi6Umc,0kj8AR9YgYmH0TVN84JX#qjt739IupblOL9  FyKk8WTAtRspZ8ddR1GI6C6K!erR2Z09BVASe#AMH O1pNkN70PTbTTdYEl,wN!fQHB5ynKJ80qo#7DpMvoBJvxXMAoEWmbA7HyJ1PaoYJNG1SYpsPZRZS8!!P17jid8GZokkgY3HPy4WJa0F7x29L0SpvVXa0uD2qA9THw6YfUO aRKw4qMmc.tM,vDKOgQ!dc5GhdtT9VL58qjkylPD7Q@5aVAouxQZxYdt438Xo521M6XISpdeOVnr93ay!e7T@cn0N.7lu8v8yHxgoE4kOZ8x0,NFGvvPXzrCy6.pNNwgX2SppsjffGMqY1t7KgvPa3wM11JTEO7Oo.2!UJ1UAlhflc8u4nFrrw33@b.n2D6Wu5nPshWyNQc.extVJ  rT6wwVD OVdBkWjaoCF0QqGrM!yoHbgVbKkcDcC@TXs9.8UBb6oeAgKHjtbbl!!GJ1XVrNDbUWnzQQZ,HX77BUjCTFnuR!3aCYPC3A4lkzhFXNlYMT,o0LcgI9 SogMM!Er3x4x!!9qtHDA40jhlA51AFb#,MUAQFk2b22bBFnmy5WYrcRWxt!ur1WKIjjYYtZ\n",
+      "expectedStdout": "ZScRFHSh5W9gpkq1IedGcBdL.Oy,AWE.OSYbGoxbq3N09H@Jv7ZGMWJU8LaBmWnQwOkE58MvlTt4WH KA#WksLGWDP8inrYpt@#GxQ2gMa@STd wmp@RbSx@nu6VE,RXQdzr1Oe8.5noeE#0vE .PaTFcEX 8dCY@jQ0aym5ZuMUwXSOHKOijuURe@PB!si6OOtYj7!xkj1ZEwjhy9@Q.D1LOl@rIy!qHqg15g8d.3hlFnyV9kNH@3,KyrbcUdZgILh@wNzAXp6EtZuChr,aVdyb!8XnZ4VE@6GOX.yFCaCG5faKu5LRRXYOCCTk.#TveJzWGqyOpro.XcZg@SLOZvToeilTl6C3ZIfxL2ZjfH!LN43YS,Uv07.yGkEh1Tlb,5ji3ZQ4XfXlG5SUM39IW#pis284HtoakNK4  ExJj3VSZsQroY3ccQ6FH1B1J!dqQ7Y54AUZRd#ZLG N6oMjM25OSaSScXDk,vM!ePGA0xmJI35pn#2CoLunAIuwWLZnDVlaZ2GxI6OznXIMF6RXorOYQYR3!!O62ihc3FYnjjfX8GOx9VIz5E2w74K5RouUWz5tC7pZ4SGv1XeTN zQJv9pLlb.sL,uCJNfP!cb0FgcsS4UK03pijxkOC2P@0zUZntwPYwXcs983Wn076L1WHRocdNUmq48zx!d2S@bm5M.2kt3u3xGwfnD9jNY3w5,MEFuuOWyqBx1.oMMvfW7RoorieeFLpX6s2JfuOz8vL66ISDN2Nn.7!TI6TZkgekb3t9mEqqv88@a.m7C1Vt0mOrgVxMPb.dwsUI  qS1vvUC NUcAjViznBE5PpFqL!xnGafUaJjbCbB@SWr4.3TAa1ndZfJGisaak!!FI6WUqMCaTVmyPPY,GW22ATiBSEmtQ!8zBXOB8Z9kjygEWMkXLS,n5KbfH4 RnfLL!Dq8w9w!!4psGCZ95igkZ06ZEa#,LTZPEj7a77aAEmlx0VXqbQVws!tq6VJHiiXXsY\n401 358 155 86\n",
+      "compareMode": "exact"
+    }
+  ]
+}

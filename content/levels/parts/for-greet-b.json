@@ -1,0 +1,143 @@
+{
+  "slug": "for-greet-b",
+  "parentSlug": "for-greet",
+  "partNo": 2,
+  "title": "循环：奇偶交替编号问候",
+  "difficulty": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n输入整数 `n` 和一个不含空格的名字 `name`。请你输出 `n` 行编号问候（行号 `i` 从 `1` 到 `n`）：\n- 奇数行输出：`i: hello name`\n- 偶数行输出：`i: bye name`\n\n## 输入格式\n\n一行，包含一个整数 `n` 和一个单词 `name`，用空格隔开。\n\n## 输出格式\n\n共 `n` 行，按奇偶规则交替输出问候语。\n\n## 数据范围\n\n`1 ≤ n ≤ 100`，`name` 仅含英文字母，长度 `1 ≤ |name| ≤ 20`。\n\n## 样例说明\n\n样例 1：第 1、3 行为 hello，第 2 行为 bye。\n\n样例 2：n=1 时仅输出奇数行 `1: hello ...`。\n\n样例 3：注意冒号后有一个空格，hello/bye 与名字之间也有一个空格。\n",
+  "inputFormatMd": "一行，包含一个整数 `n` 和一个单词 `name`，用空格隔开。",
+  "outputFormatMd": "共 `n` 行，按奇偶规则交替输出问候语。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    string name;\n    cin >> n >> name;\n    for (int i = 1; i <= n; ++i) {\n        if (i % 2 == 1) cout << i << \": hello \" << name << '\\n';\n        else cout << i << \": bye \" << name << '\\n';\n    }\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "循环变量 `i` 同时用于计数和输出编号。"
+    },
+    {
+      "level": 2,
+      "contentMd": "在循环内用 `i % 2 == 1` 判断奇数行还是偶数行。"
+    },
+    {
+      "level": 3,
+      "contentMd": "仔细检查空格和冒号格式：`i: hello name`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：常规 3 行",
+      "visibility": "sample",
+      "stdin": "3 Alice\n",
+      "expectedStdout": "1: hello Alice\n2: bye Alice\n3: hello Alice\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：单行奇数",
+      "visibility": "sample",
+      "stdin": "1 Bob\n",
+      "expectedStdout": "1: hello Bob\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：4 行交替",
+      "visibility": "sample",
+      "stdin": "4 Tom\n",
+      "expectedStdout": "1: hello Tom\n2: bye Tom\n3: hello Tom\n4: bye Tom\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：2 行交替",
+      "visibility": "hidden",
+      "stdin": "2 Lily\n",
+      "expectedStdout": "1: hello Lily\n2: bye Lily\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单字符名字",
+      "visibility": "hidden",
+      "stdin": "5 X\n",
+      "expectedStdout": "1: hello X\n2: bye X\n3: hello X\n4: bye X\n5: hello X\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：大小写混合名字",
+      "visibility": "hidden",
+      "stdin": "6 HelloWorld\n",
+      "expectedStdout": "1: hello HelloWorld\n2: bye HelloWorld\n3: hello HelloWorld\n4: bye HelloWorld\n5: hello HelloWorld\n6: bye HelloWorld\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：10 行",
+      "visibility": "hidden",
+      "stdin": "10 Sam\n",
+      "expectedStdout": "1: hello Sam\n2: bye Sam\n3: hello Sam\n4: bye Sam\n5: hello Sam\n6: bye Sam\n7: hello Sam\n8: bye Sam\n9: hello Sam\n10: bye Sam\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：20 字长名",
+      "visibility": "hidden",
+      "stdin": "5 abcdefghijklmnopqrst\n",
+      "expectedStdout": "1: hello abcdefghijklmnopqrst\n2: bye abcdefghijklmnopqrst\n3: hello abcdefghijklmnopqrst\n4: bye abcdefghijklmnopqrst\n5: hello abcdefghijklmnopqrst\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机 1",
+      "visibility": "hidden",
+      "stdin": "12 nvydui\n",
+      "expectedStdout": "1: hello nvydui\n2: bye nvydui\n3: hello nvydui\n4: bye nvydui\n5: hello nvydui\n6: bye nvydui\n7: hello nvydui\n8: bye nvydui\n9: hello nvydui\n10: bye nvydui\n11: hello nvydui\n12: bye nvydui\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机 2",
+      "visibility": "hidden",
+      "stdin": "38 syjblvct\n",
+      "expectedStdout": "1: hello syjblvct\n2: bye syjblvct\n3: hello syjblvct\n4: bye syjblvct\n5: hello syjblvct\n6: bye syjblvct\n7: hello syjblvct\n8: bye syjblvct\n9: hello syjblvct\n10: bye syjblvct\n11: hello syjblvct\n12: bye syjblvct\n13: hello syjblvct\n14: bye syjblvct\n15: hello syjblvct\n16: bye syjblvct\n17: hello syjblvct\n18: bye syjblvct\n19: hello syjblvct\n20: bye syjblvct\n21: hello syjblvct\n22: bye syjblvct\n23: hello syjblvct\n24: bye syjblvct\n25: hello syjblvct\n26: bye syjblvct\n27: hello syjblvct\n28: bye syjblvct\n29: hello syjblvct\n30: bye syjblvct\n31: hello syjblvct\n32: bye syjblvct\n33: hello syjblvct\n34: bye syjblvct\n35: hello syjblvct\n36: bye syjblvct\n37: hello syjblvct\n38: bye syjblvct\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机 3",
+      "visibility": "hidden",
+      "stdin": "51 wllbz\n",
+      "expectedStdout": "1: hello wllbz\n2: bye wllbz\n3: hello wllbz\n4: bye wllbz\n5: hello wllbz\n6: bye wllbz\n7: hello wllbz\n8: bye wllbz\n9: hello wllbz\n10: bye wllbz\n11: hello wllbz\n12: bye wllbz\n13: hello wllbz\n14: bye wllbz\n15: hello wllbz\n16: bye wllbz\n17: hello wllbz\n18: bye wllbz\n19: hello wllbz\n20: bye wllbz\n21: hello wllbz\n22: bye wllbz\n23: hello wllbz\n24: bye wllbz\n25: hello wllbz\n26: bye wllbz\n27: hello wllbz\n28: bye wllbz\n29: hello wllbz\n30: bye wllbz\n31: hello wllbz\n32: bye wllbz\n33: hello wllbz\n34: bye wllbz\n35: hello wllbz\n36: bye wllbz\n37: hello wllbz\n38: bye wllbz\n39: hello wllbz\n40: bye wllbz\n41: hello wllbz\n42: bye wllbz\n43: hello wllbz\n44: bye wllbz\n45: hello wllbz\n46: bye wllbz\n47: hello wllbz\n48: bye wllbz\n49: hello wllbz\n50: bye wllbz\n51: hello wllbz\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机 4",
+      "visibility": "hidden",
+      "stdin": "75 yvjticbokw\n",
+      "expectedStdout": "1: hello yvjticbokw\n2: bye yvjticbokw\n3: hello yvjticbokw\n4: bye yvjticbokw\n5: hello yvjticbokw\n6: bye yvjticbokw\n7: hello yvjticbokw\n8: bye yvjticbokw\n9: hello yvjticbokw\n10: bye yvjticbokw\n11: hello yvjticbokw\n12: bye yvjticbokw\n13: hello yvjticbokw\n14: bye yvjticbokw\n15: hello yvjticbokw\n16: bye yvjticbokw\n17: hello yvjticbokw\n18: bye yvjticbokw\n19: hello yvjticbokw\n20: bye yvjticbokw\n21: hello yvjticbokw\n22: bye yvjticbokw\n23: hello yvjticbokw\n24: bye yvjticbokw\n25: hello yvjticbokw\n26: bye yvjticbokw\n27: hello yvjticbokw\n28: bye yvjticbokw\n29: hello yvjticbokw\n30: bye yvjticbokw\n31: hello yvjticbokw\n32: bye yvjticbokw\n33: hello yvjticbokw\n34: bye yvjticbokw\n35: hello yvjticbokw\n36: bye yvjticbokw\n37: hello yvjticbokw\n38: bye yvjticbokw\n39: hello yvjticbokw\n40: bye yvjticbokw\n41: hello yvjticbokw\n42: bye yvjticbokw\n43: hello yvjticbokw\n44: bye yvjticbokw\n45: hello yvjticbokw\n46: bye yvjticbokw\n47: hello yvjticbokw\n48: bye yvjticbokw\n49: hello yvjticbokw\n50: bye yvjticbokw\n51: hello yvjticbokw\n52: bye yvjticbokw\n53: hello yvjticbokw\n54: bye yvjticbokw\n55: hello yvjticbokw\n56: bye yvjticbokw\n57: hello yvjticbokw\n58: bye yvjticbokw\n59: hello yvjticbokw\n60: bye yvjticbokw\n61: hello yvjticbokw\n62: bye yvjticbokw\n63: hello yvjticbokw\n64: bye yvjticbokw\n65: hello yvjticbokw\n66: bye yvjticbokw\n67: hello yvjticbokw\n68: bye yvjticbokw\n69: hello yvjticbokw\n70: bye yvjticbokw\n71: hello yvjticbokw\n72: bye yvjticbokw\n73: hello yvjticbokw\n74: bye yvjticbokw\n75: hello yvjticbokw\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：99 行奇数收尾",
+      "visibility": "hidden",
+      "stdin": "99 Jack\n",
+      "expectedStdout": "1: hello Jack\n2: bye Jack\n3: hello Jack\n4: bye Jack\n5: hello Jack\n6: bye Jack\n7: hello Jack\n8: bye Jack\n9: hello Jack\n10: bye Jack\n11: hello Jack\n12: bye Jack\n13: hello Jack\n14: bye Jack\n15: hello Jack\n16: bye Jack\n17: hello Jack\n18: bye Jack\n19: hello Jack\n20: bye Jack\n21: hello Jack\n22: bye Jack\n23: hello Jack\n24: bye Jack\n25: hello Jack\n26: bye Jack\n27: hello Jack\n28: bye Jack\n29: hello Jack\n30: bye Jack\n31: hello Jack\n32: bye Jack\n33: hello Jack\n34: bye Jack\n35: hello Jack\n36: bye Jack\n37: hello Jack\n38: bye Jack\n39: hello Jack\n40: bye Jack\n41: hello Jack\n42: bye Jack\n43: hello Jack\n44: bye Jack\n45: hello Jack\n46: bye Jack\n47: hello Jack\n48: bye Jack\n49: hello Jack\n50: bye Jack\n51: hello Jack\n52: bye Jack\n53: hello Jack\n54: bye Jack\n55: hello Jack\n56: bye Jack\n57: hello Jack\n58: bye Jack\n59: hello Jack\n60: bye Jack\n61: hello Jack\n62: bye Jack\n63: hello Jack\n64: bye Jack\n65: hello Jack\n66: bye Jack\n67: hello Jack\n68: bye Jack\n69: hello Jack\n70: bye Jack\n71: hello Jack\n72: bye Jack\n73: hello Jack\n74: bye Jack\n75: hello Jack\n76: bye Jack\n77: hello Jack\n78: bye Jack\n79: hello Jack\n80: bye Jack\n81: hello Jack\n82: bye Jack\n83: hello Jack\n84: bye Jack\n85: hello Jack\n86: bye Jack\n87: hello Jack\n88: bye Jack\n89: hello Jack\n90: bye Jack\n91: hello Jack\n92: bye Jack\n93: hello Jack\n94: bye Jack\n95: hello Jack\n96: bye Jack\n97: hello Jack\n98: bye Jack\n99: hello Jack\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：100 行最大规模",
+      "visibility": "hidden",
+      "stdin": "100 Coder\n",
+      "expectedStdout": "1: hello Coder\n2: bye Coder\n3: hello Coder\n4: bye Coder\n5: hello Coder\n6: bye Coder\n7: hello Coder\n8: bye Coder\n9: hello Coder\n10: bye Coder\n11: hello Coder\n12: bye Coder\n13: hello Coder\n14: bye Coder\n15: hello Coder\n16: bye Coder\n17: hello Coder\n18: bye Coder\n19: hello Coder\n20: bye Coder\n21: hello Coder\n22: bye Coder\n23: hello Coder\n24: bye Coder\n25: hello Coder\n26: bye Coder\n27: hello Coder\n28: bye Coder\n29: hello Coder\n30: bye Coder\n31: hello Coder\n32: bye Coder\n33: hello Coder\n34: bye Coder\n35: hello Coder\n36: bye Coder\n37: hello Coder\n38: bye Coder\n39: hello Coder\n40: bye Coder\n41: hello Coder\n42: bye Coder\n43: hello Coder\n44: bye Coder\n45: hello Coder\n46: bye Coder\n47: hello Coder\n48: bye Coder\n49: hello Coder\n50: bye Coder\n51: hello Coder\n52: bye Coder\n53: hello Coder\n54: bye Coder\n55: hello Coder\n56: bye Coder\n57: hello Coder\n58: bye Coder\n59: hello Coder\n60: bye Coder\n61: hello Coder\n62: bye Coder\n63: hello Coder\n64: bye Coder\n65: hello Coder\n66: bye Coder\n67: hello Coder\n68: bye Coder\n69: hello Coder\n70: bye Coder\n71: hello Coder\n72: bye Coder\n73: hello Coder\n74: bye Coder\n75: hello Coder\n76: bye Coder\n77: hello Coder\n78: bye Coder\n79: hello Coder\n80: bye Coder\n81: hello Coder\n82: bye Coder\n83: hello Coder\n84: bye Coder\n85: hello Coder\n86: bye Coder\n87: hello Coder\n88: bye Coder\n89: hello Coder\n90: bye Coder\n91: hello Coder\n92: bye Coder\n93: hello Coder\n94: bye Coder\n95: hello Coder\n96: bye Coder\n97: hello Coder\n98: bye Coder\n99: hello Coder\n100: bye Coder\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

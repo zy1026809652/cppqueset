@@ -1,0 +1,191 @@
+{
+  "slug": "g4-matrix-6-e",
+  "parentSlug": "g4-matrix-6",
+  "partNo": 5,
+  "title": "递归回溯与排列组合：网格四向单词搜索",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个 `r × c` 的大写字母网格，以及 `q` 个待查询单词。\n\n判断每个单词是否可以由网格中的字母按**上、下、左、右四个相邻方向**依次连接而成，且同一路径中**同一个格子不能被重复使用**。对每个单词，能找到则输出 `YES`，否则输出 `NO`。\n\n## 输入格式\n\n第一行两个整数 `r c`。\n\n接下来 `r` 行，每行一个长度为 `c` 的大写字母字符串。\n\n接下来一行一个整数 `q`。\n\n接下来 `q` 行，每行一个由大写字母组成的查询单词。\n\n## 输出格式\n\n共 `q` 行，每行 `YES` 或 `NO`。\n\n## 数据范围\n\n`1 ≤ r, c ≤ 10`，`1 ≤ q ≤ 15`，`1 ≤ |word| ≤ 20`。\n\n## 样例说明\n\n样例 1：`ABCCED` 与 `SEE` 均存在合法四方向不重访路径，`ABCB` 因不能回头复用 `B` 而输出 `NO`。\n\n样例 2：单格网格只能匹配恰好为该字母且长度为 1 的单词。\n\n样例 3：全相同字母的网格中，长度不超过 `r×c` 的同字母串均可拼出。\n\n样例 4：包含网格中不存在的字母时可直接剪枝判 `NO`。\n",
+  "inputFormatMd": "第一行两个整数 `r c`。\n\n接下来 `r` 行，每行一个长度为 `c` 的大写字母字符串。\n\n接下来一行一个整数 `q`。\n\n接下来 `q` 行，每行一个由大写字母组成的查询单词。",
+  "outputFormatMd": "共 `q` 行，每行 `YES` 或 `NO`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int DX[4] = {-1, 1, 0, 0};\nconst int DY[4] = {0, 0, -1, 1};\nint r, c;\nstring grid[12];\nbool vis[12][12];\nstring word;\n\nbool dfs(int x, int y, int idx) {\n    if (grid[x][y] != word[idx]) return false;\n    if (idx + 1 == (int)word.size()) return true;\n    vis[x][y] = true;\n    for (int d = 0; d < 4; d++) {\n        int nx = x + DX[d], ny = y + DY[d];\n        if (nx >= 0 && nx < r && ny >= 0 && ny < c && !vis[nx][ny]) {\n            if (dfs(nx, ny, idx + 1)) {\n                vis[x][y] = false;\n                return true;\n            }\n        }\n    }\n    vis[x][y] = false;\n    return false;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    if (!(cin >> r >> c)) return 0;\n    int gridCnt[26] = {0};\n    for (int i = 0; i < r; i++) {\n        cin >> grid[i];\n        for (int j = 0; j < c; j++) gridCnt[grid[i][j] - 'A']++;\n    }\n    int q;\n    cin >> q;\n    while (q--) {\n        cin >> word;\n        // Frequency pruning\n        int wCnt[26] = {0};\n        bool possible = ((int)word.size() <= r * c);\n        for (size_t i = 0; i < word.size() && possible; i++) {\n            int ch = word[i] - 'A';\n            wCnt[ch]++;\n            if (wCnt[ch] > gridCnt[ch]) possible = false;\n        }\n        // Reverse if last char is rarer than first char to shrink branching factor\n        if (possible && gridCnt[word.back() - 'A'] < gridCnt[word.front() - 'A']) {\n            reverse(word.begin(), word.end());\n        }\n        bool found = false;\n        if (possible) {\n            memset(vis, 0, sizeof(vis));\n            for (int i = 0; i < r && !found; i++) {\n                for (int j = 0; j < c && !found; j++) {\n                    if (grid[i][j] == word[0] && dfs(i, j, 0)) found = true;\n                }\n            }\n        }\n        cout << (found ? \"YES\" : \"NO\") << '\\n';\n    }\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "标准的网格回溯模板：进入 `(x, y)` 时标记 `vis[x][y] = true`，递归四个方向，返回前务必回溯重置 `vis[x][y] = false`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "剪枝优化 1：先统计网格与单词中每个字母的频次，若单词所需某字母超过网格拥有数直接判 `NO`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "剪枝优化 2：如果单词尾字母在网格中出现次数少于首字母，将单词反转后搜索，可大幅减少无效分支（防全 `A` 末尾 `B` 陷阱）。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典 ABC 网格",
+      "visibility": "sample",
+      "stdin": "3 4\nABCE\nSFCS\nADEE\n3\nABCCED\nSEE\nABCB\n",
+      "expectedStdout": "YES\nYES\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：单格网格",
+      "visibility": "sample",
+      "stdin": "1 1\nA\n2\nA\nAA\n",
+      "expectedStdout": "YES\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：全同字母长度判定",
+      "visibility": "sample",
+      "stdin": "2 2\nAA\nAA\n3\nAAAA\nAAAAA\nAAA\n",
+      "expectedStdout": "YES\nNO\nYES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：缺少字母快速剪枝",
+      "visibility": "sample",
+      "stdin": "2 3\nABC\nDEF\n3\nABED\nAG\nFEDCB\n",
+      "expectedStdout": "YES\nNO\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：全 A 末尾 B 反搜剪枝",
+      "visibility": "hidden",
+      "stdin": "6 6\nAAAAAA\nAAAAAA\nAAAAAA\nAAAAAA\nAAAAAA\nAAAAAA\n2\nAAAAAAAAAAAAAAAB\nAAAAAAAAAAAAAAAAAA\n",
+      "expectedStdout": "NO\nYES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：单行往返禁止",
+      "visibility": "hidden",
+      "stdin": "1 5\nABCBA\n3\nABCBA\nABCA\nCBC\n",
+      "expectedStdout": "YES\nNO\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：单列搜索",
+      "visibility": "hidden",
+      "stdin": "5 1\nA\nB\nC\nD\nE\n3\nEDCBA\nABD\nBCD\n",
+      "expectedStdout": "YES\nNO\nYES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：4x4 随机多词",
+      "visibility": "hidden",
+      "stdin": "4 4\nADAD\nADEA\nBACD\nBBAD\n8\nBBAD\nAAEDCA\nBADAA\nAAD\nAE\nBCBAE\nDA\nAEEAE\n",
+      "expectedStdout": "YES\nNO\nYES\nYES\nYES\nNO\nYES\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：5x5 随机多词",
+      "visibility": "hidden",
+      "stdin": "5 5\nADAEC\nDCABE\nABADC\nDBDEC\nCEBDD\n10\nABCDAD\nZBCAZACE\nBCAAD\nEEB\nDCBADCEB\nAZC\nDADEDDCC\nCEZBDCA\nDECD\nEDDDEADE\n",
+      "expectedStdout": "YES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：6x6 混合二字元",
+      "visibility": "hidden",
+      "stdin": "6 6\nBAAABB\nAABAAA\nAAABAA\nBAAABB\nABAABB\nAABBBB\n5\nABABABAB\nBABABABA\nAAAAAABB\nAABBAAAB\nBBBBBBBB\n",
+      "expectedStdout": "NO\nNO\nYES\nYES\nYES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：6x6 嵌入路径",
+      "visibility": "hidden",
+      "stdin": "6 6\nCCEDCD\nEBCDAA\nECACEC\nDECEEB\nEBCDAA\nBBDAAE\n12\nCACEE\nZAZEDCEDZA\nACD\nZBCEBDACAZZZ\nCEDCCA\nDDECCEE\nCECEEAAADB\nBAEAA\nCEDAAADCBEBB\nBCZDZDB\nCADCEDC\nEBAZAABCZZ\n",
+      "expectedStdout": "YES\nNO\nYES\nNO\nYES\nYES\nYES\nYES\nYES\nNO\nYES\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：7x7 嵌入路径",
+      "visibility": "hidden",
+      "stdin": "7 7\nEDDCCBE\nCADAADC\nBADDEEB\nBABECBA\nCBEAABD\nBBBCEDE\nDBDBBBE\n10\nDDD\nADEEAABACAZD\nDB\nDAEADZDBECBA\nBDBBEAAE\nAEBDACZ\nDAAD\nADE\nABB\nABD\n",
+      "expectedStdout": "YES\nNO\nYES\nNO\nYES\nNO\nYES\nYES\nYES\nYES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：8x8 嵌入路径",
+      "visibility": "hidden",
+      "stdin": "8 8\nBADAAEBE\nDBEBCDBA\nEDCADCBA\nCACCEBDD\nDDAEEDEB\nABBAABEB\nEBCBCBAA\nDCDDECED\n12\nCEDABDE\nAZBAEDEEEBZ\nBEEDBAABBDAC\nABEAEEBBZ\nDBADBEDBCDC\nDBDBEEDC\nEEABBCEDABEEBD\nZAEDEABBCA\nEDBBCBCB\nCBZDDABZCBAB\nCDB\nADZCBAC\n",
+      "expectedStdout": "YES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：8x8 双字母长路径",
+      "visibility": "hidden",
+      "stdin": "8 8\nYYXXXYXY\nXYYXYXYX\nYXYYXXXX\nYXYXYXXX\nXYYYXXXY\nXYXYXXYY\nYXXXYYYY\nXXXXXXYY\n5\nXYXYXYXYXY\nYYYYYYYYYY\nXXXXXXXXXX\nXYYXXYYXXY\nYXYYXYYXYY\n",
+      "expectedStdout": "YES\nNO\nYES\nYES\nYES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：9x9 嵌入路径",
+      "visibility": "hidden",
+      "stdin": "9 9\nEECADACBB\nEDAADEBAA\nEEDCCDDAC\nDCAEAECBC\nDEEBACBBA\nEDBDEBCAA\nACABADBBA\nCADADEDCC\nDAEDEDABE\n12\nEDEACADAAED\nCDDDEZBEAABCCEB\nCEBADEDEDAD\nADABDBBCADZD\nAECCDDAEBAACC\nEDBDBADZBZCEBAC\nCABBABDCB\nBDZBEBEADCZ\nABCADACADEEED\nZAAZB\nED\nBDZAABCDA\n",
+      "expectedStdout": "YES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：9x9 全 A 加单 Z",
+      "visibility": "hidden",
+      "stdin": "9 9\nAAAAAAAAA\nAAAAAAAAA\nAAAAAAAAA\nAAAAAAAAA\nAAAAAAAAA\nAAAAAAAAA\nAAAAAAAAA\nAAAAAAAAA\nAAAAAAAAZ\n3\nAAAAAAAAZ\nAAAAAAAAAAAAAAA\nZAAAAAAAAAAAAAA\n",
+      "expectedStdout": "YES\nYES\nYES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：10x10 嵌入 12 词",
+      "visibility": "hidden",
+      "stdin": "10 10\nDECDABDCCB\nAEDDEBCBDE\nDACCDCABEE\nEEDCAEAADE\nADCEBBCDEE\nCBBCCADCBA\nDACCBBEEAA\nDDCDDCCDEE\nCBADAACDCB\nBEEEEEACDE\n12\nEACDAEEDDCCBBCADEA\nBAEZZABDCEACDE\nEDEEA\nCCAZZBEECADCEA\nEDEEAAABCDABAACD\nBBAEAZEDCBZCE\nEDADCDE\nACEBDDE\nEADBBCEB\nDEBBBACABCECAADBBZ\nEEB\nAZCZBZBDDADZDZCEZC\n",
+      "expectedStdout": "YES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：10x10 极端同字反搜",
+      "visibility": "hidden",
+      "stdin": "10 10\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAA\nAAAAAAAAAB\n2\nAAAAAAAAAAAAAAAAAAAB\nAAAAAAAAAAAAAAAAAAAA\n",
+      "expectedStdout": "YES\nYES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：10x10 满问嵌入",
+      "visibility": "hidden",
+      "stdin": "10 10\nCDADBAECCA\nEEBDEDEDCD\nDEEDBBBABA\nAEDBAEABDC\nBADBABDCEA\nECACBADCEB\nBCEAEBCEEC\nECABACDCCC\nEDBCAAEACC\nEDEDBAEADA\n15\nCBECDEEDEBC\nBACDEZCACEBZ\nEADEEEEDBABBBAB\nDAEZ\nACCDEBABDBACAB\nDCBE\nAD\nAEEZZDCZABZA\nEBAEC\nBACCACZ\nEBEDBBDDEABE\nCBEAAZA\nDDA\nECDEZB\nDEBAEAEBCDDAB\n",
+      "expectedStdout": "YES\nNO\nYES\nNO\nYES\nYES\nYES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\nYES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：10x10 综合压测",
+      "visibility": "hidden",
+      "stdin": "10 10\nDAECBECCDC\nDDACCAEBBE\nDAEDCBECCE\nAAEEADEACC\nCBCCCADAAE\nBEBEDABCAD\nBAAEABCCCD\nACBDDACDAE\nBCEDAEAEBE\nABDABEEAAB\n15\nEDCAABADADDEABCC\nBECZADDDBBBCD\nAEDACDEB\nZACAAEBCAAEAZBZA\nCBADAB\nBCBCZCBEAE\nEAECBCCDC\nECZAZCCBC\nECBEABCCCDEADAABCEEC\nDBEZDCEDDEZZDEBEBBC\nDE\nCCBCAZZB\nCDCEE\nDECDAZEZBDZE\nCCCADEECCECCAACBAD\n",
+      "expectedStdout": "YES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\nYES\nNO\nYES\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "slug": "g4-matrix-6",
+  "orderIndex": 62,
+  "unlockAfterSlug": "g4-matrix-5",
+  "title": "递归回溯与排列组合：组合数与第 k 个组合",
+  "section": "GESP 4",
+  "topic": "递归回溯与排列组合",
+  "difficulty": 3,
+  "grade": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n从 `1, 2, ..., n` 中选出 `r` 个不同的整数并按升序排列，所有合法组合按字典序排列（从第 1 个开始编号）。\n\n给定 `n, r, k`，请你：\n1. 第一行输出组合总数 `C(n, r)`；\n2. 第二行按升序输出字典序第 `k` 个组合中的 `r` 个数字，用单个空格隔开。\n\n## 输入格式\n\n一行三个正整数 `n r k`。\n\n## 输出格式\n\n第一行一个整数，表示 `C(n, r)`。\n\n第二行 `r` 个升序整数，表示第 `k` 个组合。\n\n## 数据范围\n\n`1 ≤ r ≤ n ≤ 20`，`1 ≤ k ≤ C(n, r)`。\n\n## 样例说明\n\n样例 1：从 1..4 选 2 个共 6 个组合：`(1,2), (1,3), (1,4), (2,3), (2,4), (3,4)`，第 4 个是 `2 3`。\n\n样例 2：选 1 个元素时，第 3 个组合就是 `3`。\n\n样例 3：选满全部元素时，只有 1 个组合 `1 2 3 4 5`。\n",
+  "inputFormatMd": "一行三个正整数 `n r k`。",
+  "outputFormatMd": "第一行一个整数，表示 `C(n, r)`。\n\n第二行 `r` 个升序整数，表示第 `k` 个组合。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long C[25][25];\n\nint main() {\n    for (int i = 0; i <= 20; i++) {\n        C[i][0] = C[i][i] = 1;\n        for (int j = 1; j < i; j++) C[i][j] = C[i - 1][j - 1] + C[i - 1][j];\n    }\n    int n, r;\n    long long k;\n    if (!(cin >> n >> r >> k)) return 0;\n    cout << C[n][r] << '\\n';\n    int cur = 1;\n    for (int pos = 0; pos < r; pos++) {\n        int need = r - pos - 1;\n        for (int x = cur; x <= n - need; x++) {\n            long long cnt = C[n - x][need];\n            if (k <= cnt) {\n                if (pos > 0) cout << ' ';\n                cout << x;\n                cur = x + 1;\n                break;\n            }\n            k -= cnt;\n        }\n    }\n    cout << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先用杨辉三角预处理 `C[i][j] = C[i-1][j-1] + C[i-1][j]`（`n <= 20` 时 `C(20, 10) = 184756`，绝不会溢出）。"
+    },
+    {
+      "level": 2,
+      "contentMd": "逐位确定第 `k` 个组合：如果当前位选 `x`，后面还需从 `x+1..n` 选 `need = r - pos - 1` 个数，共有 `C[n - x][need]` 种方案。"
+    },
+    {
+      "level": 3,
+      "contentMd": "若 `k <= cnt` 说明当前位就是 `x`；否则令 `k -= cnt` 继续尝试下一个更大的 `x`。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：C(4,2) 第 4 个",
+      "visibility": "sample",
+      "stdin": "4 2 4\n",
+      "expectedStdout": "6\n2 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：C(5,1) 第 3 个",
+      "visibility": "sample",
+      "stdin": "5 1 3\n",
+      "expectedStdout": "5\n3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：全选唯一组合",
+      "visibility": "sample",
+      "stdin": "5 5 1\n",
+      "expectedStdout": "1\n1 2 3 4 5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：最小规模 1 选 1",
+      "visibility": "hidden",
+      "stdin": "1 1 1\n",
+      "expectedStdout": "1\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：C(6,3) 第 1 个",
+      "visibility": "hidden",
+      "stdin": "6 3 1\n",
+      "expectedStdout": "20\n1 2 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：C(6,3) 最后一个",
+      "visibility": "hidden",
+      "stdin": "6 3 20\n",
+      "expectedStdout": "20\n4 5 6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：C(10,5) 中位数",
+      "visibility": "hidden",
+      "stdin": "10 5 126\n",
+      "expectedStdout": "252\n1 7 8 9 10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：C(12,4) 第 300 个",
+      "visibility": "hidden",
+      "stdin": "12 4 300\n",
+      "expectedStdout": "495\n3 4 7 9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：C(15,7) 随机 k",
+      "visibility": "hidden",
+      "stdin": "15 7 1153\n",
+      "expectedStdout": "6435\n1 2 6 10 12 13 14\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：C(18,9) 随机 k",
+      "visibility": "hidden",
+      "stdin": "18 9 28198\n",
+      "expectedStdout": "48620\n2 3 5 7 8 10 11 13 16\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：C(20,10) 第 1 个",
+      "visibility": "hidden",
+      "stdin": "20 10 1\n",
+      "expectedStdout": "184756\n1 2 3 4 5 6 7 8 9 10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：C(20,10) 最后一个",
+      "visibility": "hidden",
+      "stdin": "20 10 184756\n",
+      "expectedStdout": "184756\n11 12 13 14 15 16 17 18 19 20\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "matrix",
+  "scopeLevel": 3
+}

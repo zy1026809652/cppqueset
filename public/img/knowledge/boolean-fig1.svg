@@ -1,0 +1,56 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="bn-r" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="12" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="bn-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#bn-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <text x="34" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">一个盒子里只装得下两种货：开，或者关</text>
+
+  <!-- 左边的面板：关 -->
+  <g filter="url(#bn-r)">
+    <rect x="56" y="62" width="200" height="164" rx="12" fill="#FFFCF4" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="56" y="62" width="200" height="26" rx="12" fill="#D6E9F0" stroke="#26221C" stroke-width="1.6"/>
+    <rect x="138" y="106" width="36" height="74" rx="18" fill="#FBF6EC" stroke="#26221C" stroke-width="1.8"/>
+    <line x1="138" y1="143" x2="174" y2="143" stroke="#26221C" stroke-width="1.2" stroke-dasharray="4 4" opacity=".45"/>
+    <circle cx="156" cy="162" r="13" fill="#7FB4C9" stroke="#26221C" stroke-width="2.4"/>
+    <path d="M146 162 h20" stroke="#26221C" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+  </g>
+  <text x="156" y="80" font-family="Consolas, monospace" font-size="12" fill="#2E7C9E" text-anchor="middle">OFF</text>
+  <text x="156" y="208" font-family="Consolas, monospace" font-size="14" fill="#2E7C9E" text-anchor="middle">false · 0</text>
+
+  <!-- 右边的面板：开 -->
+  <g filter="url(#bn-r)">
+    <rect x="424" y="62" width="200" height="164" rx="12" fill="#FFFCF4" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="424" y="62" width="200" height="26" rx="12" fill="#FDF0C8" stroke="#26221C" stroke-width="1.6"/>
+    <rect x="506" y="106" width="36" height="74" rx="18" fill="#FBF6EC" stroke="#26221C" stroke-width="1.8"/>
+    <line x1="506" y1="143" x2="542" y2="143" stroke="#26221C" stroke-width="1.2" stroke-dasharray="4 4" opacity=".45"/>
+    <circle cx="524" cy="124" r="13" fill="#F3C24B" stroke="#26221C" stroke-width="2.4"/>
+    <path d="M514 124 h20" stroke="#26221C" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>
+  </g>
+  <text x="524" y="80" font-family="Consolas, monospace" font-size="12" fill="#8A3B1E" text-anchor="middle">ON</text>
+  <text x="524" y="208" font-family="Consolas, monospace" font-size="14" fill="#D0502A" text-anchor="middle">true · 1</text>
+
+  <!-- 中间：来回拨 -->
+  <g filter="url(#bn-r)">
+    <path d="M272 150 q68 -26 136 0" fill="none" stroke="#D0502A" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M400 142 l14 6 l-13 7 z" fill="#D0502A"/>
+    <path d="M408 178 q-68 26 -136 0" fill="none" stroke="#D0502A" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M280 186 l-14 -6 l13 -7 z" fill="#D0502A"/>
+  </g>
+  <text x="340" y="118" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F" text-anchor="middle">没有第三档</text>
+  <text x="340" y="216" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#8A4030" text-anchor="middle">只在这两档之间跳</text>
+
+  <!-- 底部代码 -->
+  <text x="56" y="256" font-family="Consolas, monospace" font-size="12.5" fill="#2E7C9E">bool ok = (s &gt;= 60 &amp;&amp; s &lt;= 70);</text>
+  <text x="56" y="278" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#8A8073">比较完的结果装进 ok 这个盒子：真，或者假。</text>
+</svg>

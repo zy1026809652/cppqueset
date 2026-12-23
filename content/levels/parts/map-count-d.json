@@ -1,0 +1,175 @@
+{
+  "slug": "map-count-d",
+  "parentSlug": "map-count",
+  "partNo": 4,
+  "title": "map：字母异位词（变位词）分组",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n如果两个单词包含完全相同的字母且每个字母出现次数也相同（只是顺序不同），它们就互为**字母异位词**（例如 `eat`、`tea`、`ate`）。\n\n给定 `n` 个小写单词（可以重复出现），请按异位词把它们分组，并输出：\n- 第一行：不同异位词组的**组数**；\n- 第二行：**最大组**中包含的单词个数；\n- 第三行：该最大组中所有单词按字典序升序排列输出（若多个组同为最大，选字典序最小代表词所在的那个组——即排序后最小单词字典序最小的组）。\n\n## 输入格式\n\n第一行一个整数 `n`。\n\n第二行 `n` 个小写单词，用空格隔开。\n\n## 输出格式\n\n输出三行：组数、最大组大小、最大组全部单词（字典序升序，空格隔开）。\n\n## 数据范围\n\n`1 <= n <= 1500`，单词长度不超过 `12`。\n\n## 样例说明\n\n样例 1（经典三组）：输入 `6 | eat tea tan ate nat bat`，按题意计算得到输出 `3 | 3 | ate eat tea`。\n\n样例 2（单个词）：输入 `1 | hello`，按题意计算得到输出 `1 | 1 | hello`。\n\n样例 3（全互为异位词）：输入 `4 | abc bca cab acb`，按题意计算得到输出 `1 | 4 | abc acb bca cab`。\n\n样例 4（大小并列比最小词）：输入 `4 | dog god cat act`，按题意计算得到输出 `2 | 2 | act cat`。\n",
+  "inputFormatMd": "第一行一个整数 `n`。\n\n第二行 `n` 个小写单词，用空格隔开。",
+  "outputFormatMd": "输出三行：组数、最大组大小、最大组全部单词（字典序升序，空格隔开）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    cin >> n;\n    map<string, vector<string>> groups;\n    for (int i = 0; i < n; ++i) {\n        string w;\n        cin >> w;\n        string key = w;\n        sort(key.begin(), key.end());\n        groups[key].push_back(w);\n    }\n    size_t bestSize = 0;\n    string bestFirst;\n    vector<string> bestVec;\n    for (auto it = groups.begin(); it != groups.end(); ++it) {\n        vector<string>& vec = it->second;\n        sort(vec.begin(), vec.end());\n        if (vec.size() > bestSize || (vec.size() == bestSize && vec[0] < bestFirst)) {\n            bestSize = vec.size();\n            bestFirst = vec[0];\n            bestVec = vec;\n        }\n    }\n    cout << groups.size() << '\\n';\n    cout << bestSize << '\\n';\n    for (size_t i = 0; i < bestVec.size(); ++i) {\n        if (i) cout << ' ';\n        cout << bestVec[i];\n    }\n    cout << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "把每个单词复制一份后按字母排序，得到规范化键 `key`——互为异位词的单词排序后一定得到完全相同的 `key`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "用 `map<string, vector<string>> groups` 把同一组的所有原词收集起来。"
+    },
+    {
+      "level": 3,
+      "contentMd": "别忘了对每一组内的 `vector<string>` 排序后，再比较组大小及最小原词 `vec[0]`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典三组",
+      "visibility": "sample",
+      "stdin": "6\neat tea tan ate nat bat\n",
+      "expectedStdout": "3\n3\nate eat tea\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：单个词",
+      "visibility": "sample",
+      "stdin": "1\nhello\n",
+      "expectedStdout": "1\n1\nhello\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：全互为异位词",
+      "visibility": "sample",
+      "stdin": "4\nabc bca cab acb\n",
+      "expectedStdout": "1\n4\nabc acb bca cab\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：大小并列比最小词",
+      "visibility": "sample",
+      "stdin": "4\ndog god cat act\n",
+      "expectedStdout": "2\n2\nact cat\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：含重复单词",
+      "visibility": "hidden",
+      "stdin": "5\naa aa bb bb bb\n",
+      "expectedStdout": "2\n3\nbb bb bb\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：不同长度混杂",
+      "visibility": "hidden",
+      "stdin": "5\na aa aaa ab ba\n",
+      "expectedStdout": "4\n2\nab ba\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：全是单字母",
+      "visibility": "hidden",
+      "stdin": "6\nz a m a z a\n",
+      "expectedStdout": "3\n3\na a a\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：无任何异位词",
+      "visibility": "hidden",
+      "stdin": "4\none two six ten\n",
+      "expectedStdout": "4\n1\none\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机 5 组短词",
+      "visibility": "hidden",
+      "stdin": "12\nngs ixo lbw chj gns lbw iox ixo ngs oxi ppc nsg\n",
+      "expectedStdout": "5\n4\ngns ngs ngs nsg\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机 8 组 4 字",
+      "visibility": "hidden",
+      "stdin": "34\ndyau kahz wzwv zhka oikn ahkz xrfd iokn udya chqs egde yuad rxdf ionk zvww eged aydu edge wvwz qchs lzex qhsc vzww dfxr vzww sqhc fdxr onki qhcs uyad noki edge xrfd hzka\n",
+      "expectedStdout": "8\n5\naydu dyau udya uyad yuad\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机 15 组 5 字",
+      "visibility": "hidden",
+      "stdin": "53\njpvgd pjcew ngtpv jwpoo paloh prpkq evthr ngvtp bptrj jwcep vcjds ujtgy jgtyu dgjpv ptvgn mwoiy wjoop yutgj yhaqv ytdrr jutgy rdytr owojp jrbtp vzcir hvert vpdjg hrtev ptcls lopah rtryd alhpo gtpvn ahvyq dgvjp verth civzr yiwom phaol yrdtr yugjt moiyw etrhv nptvg ioywm jpgvd tjrbp ngptv brptj zvric trdry alpho jtgyu\n",
+      "expectedStdout": "15\n6\ngtpvn ngptv ngtpv ngvtp nptvg ptvgn\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机 25 组 5 字",
+      "visibility": "hidden",
+      "stdin": "79\nzqmpv qpmvz wzrya sngpb amozt smxro mmqzr ziwbt pduuq cgwmq lbmjo hwlml ybjbn tajnc fywwq edllr zqmmr qzmmr kgewl nbjby lmhlw yfqww fcfod xrsom bjmlo ywazr erlld puduq hmwll orxms rdlle uqpud tzoam rbmjm zrmmq sgnbp jolbm vqzmp mztao jmobl hlmlw gbnsp obljm pcelt tnjca ntajc eukkl cetpl fwyqw lmbjo wmgcq ncajt zrqmm snxzf qinxy biwzt snbpg uupqd elldr mmzqr aomzt bjynb rlled mwllh isigb ywwqf fodcf cajnt tjcan zfxns fyqww adtor ngpbs qptsw duuqp hllmw eklwg pqwst cmwgq\n",
+      "expectedStdout": "25\n6\nbjmlo jmobl jolbm lbmjo lmbjo obljm\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机 40 组 6 字",
+      "visibility": "hidden",
+      "stdin": "158\nwtuyax fmfnwp qtejkf pquqwj tmpcsh ntejjw fowena cedyqo litcai dqycoe icltia wwmzdp qtfjke xatyqa jipsmu tyoeko ezdffu sqdkuk lxtapa mgmmki iuuurq fzefud shtmpc uquuir eocyqd ujspim fhsqtw wisugp xyaatq fwpnfm uuruqi tagzvv iuqruu aaxlpt hlqcbn jspuim shtcmp qxbpya fnpwfm nffpmw suzqln vxnybl vlbxyn ehehwy yhehwe nfwoea jqpquw mmgkmi kdfrxs yvnlxb ciikch tnduda fvgzzb awenfo uiwgps zavtgv pdzwmw hqnlcb whbrwg vbzgfz eqcdyo mgmkim zdsdyc byxpqa efoawn ezudff tjjwne pqabyx coorla jqjzes newjtj puwqjq spiuwg wzwpmd yxawut kkdqus majyxe hwbgrw tpalxa kqjfet zgvbzf dtndau tejjwn icchki tyaqax fbvzgz dxrkfs lcroao tmscph sfdxkr wmzdpw vtzagv uuriuq tcouux cgovab zsnqlu latlgt ufdfez dcyqoe etjjnw tlatlg zpdwmw mmkmgi mpthsc usimjp kqtefj eyhehw wnpfmf nqlusz zeffdu abgcov skkduq igmgew aqpxyb tlglta zffdeu kjeqtf qbpxya rocola xuwyat jnwejt qtayax weeyhh kdqusk koeyot bxnlyv zzvfbg zluqsn hmsctp xyqbap wpusgi ksqrrs fzzgbv wtayux nbhlqc vvzagt sqzjje gigemw loaroc enwoaf upwgsi qayxat whrwbg rbwhgw grbhww talglt litcai dtaudn ugpwsi zwpdwm uksqdk alxtpa yddzcs whhyee qkejtf rwwhgb jjzqes sdxfrk\n",
+      "expectedStdout": "40\n6\naqpxyb byxpqa pqabyx qbpxya qxbpya xyqbap\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机 60 组 6 字",
+      "visibility": "hidden",
+      "stdin": "207\nsqeomx lnqvgx jembmd chibay nokicu tfjleu pgojcw ihibkj ddjiwl iwvafc brazfh kicoun jmeori ddqbhr tkorhe lqjjmv apmmqe pejpbf hynvwt xrqbay ueeryz fjoktw mggnss vjdgjg wjxfim azavpq vujzki aquqia kbasah edmjmb faivwc kbjqmr quiaqa fhzbra njnnwv ocinku psesse bqrjmk zxefsx fqeija jlfeut epssse pogjcw npvzoa uzkvji afejiq jjlqmv euryze pejbfp avcifw vstiuv ukjivz owmvnq pefbpj ddjlwi hadeen skopsm uvivts kmrrpz tckqyt mggnss ughaym asucxv exnizw pammqe membjd xqbayr esepss wftjko ojeirm jvcgeh pemqam tqyctk kcnuio snsggm pcgjwo iwcvfa apvqza ikujzv ujzivk iokucn aaiqqu erjimo pvaqaz kiocnu jyqidt abrzfh aaqvpz ebmjdm jvdgjg qvmjlj wcvifa dgjvjg cwpogj owuvxt dljwdi omjeto tfljue letfuj oetomj bkjiih ehjgvc muioms jqbkmr kjhbii vzijuk bwkymq tmcqvf hytwvn fkezci tkqytc iacvwf yoyhyi nnnwvj zhnbex zbhfar jvdgjg vtywhn mpqaem qjbmrk ampeqm vacsux iqaqua aavqpz dtvuwu zrkprm zxnebh rgoump zabrhf ejfaqi widljd imwxfj hndeea fjwkto toemjo ytqctk ddjlwi xhznbe gjvdgj bedjmm qemamp haasbk ehndae xhbezn zixenw aquiaq oometj espsse edehan iwldjd jefaqi thyvwn reoijm azvopn osmium mjoteo lfujte jvjmlq pmaemq fbhraz einzxw etjmoo iamppt bjmqkr huaymg ojfktw esssep gjdjvg zxhbne inkocu eqjfia djtyqi vaqapz lfujet xrjfpn wddjli kjivzu peesss twuoxv hksaba yxrqba npvaoz dnaeeh iamptp irrplp ejbpfp ejmdmb nwhtvy yxrbaq djmqia esessp yqarxb nnjwnv jxwimf bgulwt jkmbrq qaqiau moeojt hbikij ebxnhz hamygu qeajfi iaquaq auymhg rnjpfx iqaefj akbsha\n",
+      "expectedStdout": "60\n7\naaiqqu aquiaq aquqia iaquaq iqaqua qaqiau quiaqa\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机 80 组 7 字",
+      "visibility": "hidden",
+      "stdin": "315\neixhcpf dduxgos ntyqdyu ganjisc mudyljm zuorgec zyzfxuq kobtgqj mzsjign aoiqrjm ewagxrb oetngug xsbyfrl ktbjqgo fszessw qoewepi xxuxohr xehfcip fhuwfay kerqbzc gavavtz fyhvnqg xgyewpc ckrbezq uoeczrg dtricyu rxysbfl hcgyhdt kymnnch ocebxvn topxqkk zcqkerb nwabaiu eipsgwr aihlslc puhypxq mqowkzs julymdm ryutcid dtjmpox hnmnykc pycwexg zvpffaw tttkxyq kpxbpmf anhkqmp wpsiger nkztrdx llsciah cefipxh kkewegf uwxzmku qhfmlrx oyeciaa segirwp hhtgdcy jymldum qkmphna irewsgp nemzave onbcexv ypqzmkm kymmzqp xopkktq qojgbkt ckkauro mkzyqmp maslveq poqweie yzpmmkq mnhkncy rxtdnzk cidzefj qmvesla ddouxsg bxfyrsl pqnhkam wurytls xznysrc xpazwac ltrywsu uvygrtt rnyszcx kkpotqx noeuggt uyzqzfx bbmqolh xtqpkok ludmyjm nuogteg dcituyr bzinxbk fmqhxrl gczuoer sregpwi yktxttq ygtrvut axwzcpa sznbzul wkqmozs xytktqt qzxfzyu binwuaa kxmvvxn qbbmlho ttverap bboqhlm wyuafhf bragwex qumdtpv pkmqmyz bwzlkmm bziknbx pqxkkto sclaihl evmezan qpnlrqk yqtnudy szsefws nbcxove wpycegx tylerhu xuddosg sdyjlre yvxkbfc tmlcboy nkxmxvv pdekrqk ahmnpkq icyduft xnocevb moctlby vvtgzaa sbrflyx mcnknyh cyfuidt xcptaqj lbocmyt msnjgzi zvwfapf zgeocur rdtzxnk xpechif czgruoe fvazpfw vvxnxmk agxrbew mphnaqk qimjoar gcepwxy uxkuzwm ewkfekg gnjzsmi cqzkebr synczxr xasifcd sqcohea rrtzbse cxpwaaz cuidryt qdutvpm bxknzib hdytchg dogdsxu wksmzoq abaiwnu qewiepo ihpefcx rimoqaj tulysrw sfdaicx pzwacxa lahcsil sszewfs azvneem szwfess geonugt bobhqlm hfywfau ecgrzuo rkpkeqd hnmynkc sfsswez oimarjq efgkekw etrbszr sgvgdin xmjtdpo nbbikxz roqjaim pwqieeo clailsh kmqzosw lqavsem qtdyyun ciyrtud gebrwxa zfssswe ufyahwf oonmuld sfxaidc ugntego rebgwxa iylgiiw giwspre xttkqyt xvnkvmx yhnkmnc oevcbxn hhdtygc gachjmw xdkrtzn muxuzwk ethuryl xedqtil wcyvrrg gwkekfe xqrflhm rfyblxs cvboenx duricyt meojrom ruyttgv aevnemz wrylstu xcaazpw bcoytml cxpazwa slaqvem yoaicea tcdufiy zceuorg fdcizje lyuehrt bqezckr nkxrtzd qcoehas lbyomtc vgtvzaa eiqewpo tapetvr ibbzkxn omzsqwk imjszng odgudsx hrxoxxu hcisall dgsnvgi elsavqm rsetzbr tdcghyh toffbax ttugyrv fepchix erbgxaw qupvmtd ulouzze hafwyuf xzpcwaa ywgecpx xrfsbyl levqsam hqknpam zefsssw qwieoep ttkxqyt wbrgaex vgbfawi oepwqei mpuqdvt uqptmdv qjirmoa gdhhytc zxsycnr oolndum txtqkty cqsoaeh dtuciyr xvvxmkn yghfqvn oeutngg uxdgosd tyttqxk nkdzxtr aevnemz hlobqmb jtodpmx pyzqmmk mljmdyu xuomudf kdnrzxt srwluyt momeorj bkzecqr trvtguy oeuzzlu zslnbuz cehpxif avrpnvz ftciudy ydtcghh xeypgwc enobvcx dmujlym wgmcahj rdqpekk lmmjuyd kbtqogj mmwklbz tmdvqpu sggidvn wytrslu fumuxdo grpweis cyrvgrw\n",
+      "expectedStdout": "80\n7\nagxrbew bragwex erbgxaw ewagxrb gebrwxa rebgwxa wbrgaex\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机 100 组 8 字",
+      "visibility": "hidden",
+      "stdin": "445\nlmrjdotp tuzchhhp tzhghfvq xqctxtnt bxhumeta mytiasrt uqwrtntf epkzjtcp utqfhprh mrhboncn fbygfoop xlvpktjn msykwidf lhjxlgog czphthhu dimzvjgu otmtsyhg tmyhotsg ijthjjwl rublqkkk kmazdnkm pdmrojlt hqgzthfv nbdoeoqi mnuzteys ctirqmsx sqdwxuqd lsvzbpbx dygqbhjl mojbsvcg gryxurcz ybijhbpq hrrqnstb qfthvhzg ftnwuqrt oygpfofb xswljtuu qdgdkzxl wywcgwkr yimfwkds kjmothoe bkfeszsh gpntahzf fglwozmv jreumnpw ntsazkhb hnsakzbt fywdusds tqhuhprf rshqbrnt hgjdbqly dpeqjgfx efdqubfb ztnoftwf jjlgcayh egjdqpxf fqurnwtt xmnopuee tqnxtcxt oskjqmyi kpbapmwl hdxesiyh openmuxe rrfvqclo nexepmou wjuprnem ojscgvmb ocvyotfr fqorclrv bvqmxbtw yzissusi ddfuswys mzdvjigu aglwwmgt tchphzhu mgeowjhm zohnppxj obcpfdjw xubemhta nqbdomcb tusxuyrt syrjqxtz uurtxyst xautehmb lozvmgfw qwftrtnu shyhedxi jtszxryq xfepgjdq djhauxrm sjihpmgi fxqhoqhq zfhtpnag socvgbjm mnmdzkka trjundqs tpgjxlkp bbmvdslc kjoemtho lkdqgxdz johmegmw ofvctroy ejohkotm qcrfrvlo lnjvxktp ysutrxut ncrmonhb zqjhxmid gomwemjh kplpwamb pgtjlpkx qxjrzsyt nrstqjud wodcjfbp dfpcjbow zftnowtf hgjgxlol jdxqefgp hlxjglog nkxvtlpj oybfjoyt xakmmaju hrpqtfhu znsithap wftntqru cxxttnqt xtuehamb ljpxnvtk hycajgjl cugluysv zustnmye xqpeilxi lmotjdrp dpjwcbfo pmoldrtj mlpapwbk cjavpqfy lydudspc tivnchaf wykismfd sxuuyrtt unxoepme jdusrqnt alyghcjj hybaffrr ypdjeeii qbyjdhlg pektpjzc zxqkdldg vzkzdnkj vjsocmbg zjgvudim elqipixx qczfmkmg bocsmvjg lstuxjuw sdjunqtr axurhmdj jemgfftn zvqlfyte sumepmqg deoinboq htcuhzhp mgtwawgl hdxruamj emjtkoho ilkeeaqd lhjgqbdy nrsqbtrh attsiymr sydufwds ubydhybl ybhydbul offnztwt fkueyogj jlwjihjt ghyjlacj midqjhzx jgnfmtfe fwocbjpd djpeyiei jzsyxrtq vzogmwfl fquthprh shtmgyot xcqttxnt usyfswdd tzsyxjrq ppalbkmw iljhjtwj dmnzamkk jjjhwitl eaxrtcie wsdfikym mnocnhrb nochmrnb pyidjeei swrjgnmq mfnetgjf zahfgnpt qlpxxeii ylybbhdu fgwmzvlo gjpanpwx hbltkfjd npxoemeu tpezkpjc qvftlzye jpldormt kwgwcwry tijhljjw gazphfnt psdulcyd otfznftw ojupyjwf puqtfrhh zknmkamd cdfwjpob ugylsucv zxijqmhd brrnqths shxdihye jvkkznzd iqxdmhjz tuwfnqrt oytvfocr bplxvzsb tmffjneg vhfhgqtz iatsyrtm pcwjdofb jcbgvmso yukjeofg ulfpjsvp jgfpxdqe qfgcmmzk hhpuzhct smphijgi mxmjuaka mpjishgi kmkamdnz lybudbhy afbyrhfr mjuzgdvi uwtxljus rxryjocj knzmdkma gabsargh qxmjzdih zxilaqog zbxpsvbl yeojukfg qsrgmnjw rxsicqmt tpfgnahz gtfmfnej sritcxmq iyiusssz sluuwxtj jtjhilwj plbmwapk fypoofbg udtsjnqr rxjyzqts tzvhqgfh rxcurygz ylzetvqf atnfhpgz tmhstyog tqsxicmr zhhpucht bhlqjgdy eymuztsn pzjepktc tmdjrlpo lpxknjvt sypcludd lglogxjh vppjsufl eiyeipdj dlotrwnx dbcvsmbl ogxjgllh jgxtkppl ghfvhzqt dzjmgviu oypgboff vjnkxplt dpjlrtmo edqpgfxj ahsntzkb hduteahd yybldhub pvplufsj ggahsbra xljwtusu oqoedinb ernwumjp peoxumen ejpzpkct vplufpjs qfxqoqhh aedhduth fzfnwtto jhoglgxl xrdmhjau hrhtqfup fathvnic idykswfm sxtmirqc qijdzxhm pfdqejgx pjgxnwap utwntrfq oegjhmwm ydlupsdc ssisziuy ytsrtuux shbnkzta tkjoeohm dqwsxdqu sgocjmvb zgksuyxe qlfvytez fvwmzlog qcxdlpid adhhuedt uyrrxgzc tenyumzs jmeoohkt ljspupfv nzbsakth yjsqrxzt xguskezy ndbocqmb bsrqqgjs okgfeujy msqgepmu ygfjoeku brtrnhsq nxqxtttc rgrcyxuz rrugxcyz fwzgvoml tqfuhprh xxqpiiel dxiyhhse fttzfown rocnmnhb xqhqqofh tzsjyrqx tjlijjhw duehthad pyaxettu akdeileq fvghhqzt amkwpblp pkvltxnj uxtwlusj skqiyjom jiyeeidp sutuxtry wfzlvgom atzhngpf kmadkznm ygrzrucx hdtdaueh pdbfowjc oufegjyk ajhjlcgy stoygtmh xtondlrw djiugmvz meuxepon susisyzi cpkeztpj dlxqcidp jneftmfg uzdgjimv fcoytorv jtrudqsn nkzdzkjv wrfnttuq poofbgyf uyuxrtst zkvkdnjz ulfjvpps vqthghzf xpieiqxl uteaddhh eayuxtpt qxduqdws wmtlwgga elixipxq buxehamt htsrnqrb laedeikq ddssufyw xndowlrt uxrytsut gnffetmj gdkxlqdz cxjryjro cvqayfjp rqbhnrts yosthmtg qqfhoxhq ghgabsra imjigpsh ixmjhdzq ashkbtnz gojlglhx byqdjlgh bwalkmpp atnhzpis mdjzuivg dmfkwiys wmwqpmnc pfpuvjsl tpjomdlr euahddht nzoftwft xpmeuneo rnhocnbm orhcnmbn mqkmcfzg hcntivfa ooketjhm suwqdxdq tfonwtfz lxvjkntp qxtxnctt dfjegpqx pqurhfht qjhzidmx gxlglhoj zvwlgmfo yjchagjl lyqtuata eiekadql cnmodbbq htpchuzh lhjaygcj junrtsdq aghabgrs\n",
+      "expectedStdout": "100\n8\ncdfwjpob dfpcjbow dpjwcbfo fwocbjpd obcpfdjw pcwjdofb pdbfowjc wodcjfbp\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：大量重复 120 组 4 字",
+      "visibility": "hidden",
+      "stdin": "535\nfmcp nqpx uxys oaam wcpj venb clwf ouqj ihgd uagm tzct fcwl fypx lbbi ywsj jvjt rmrp ytsw hidg oxdm xpbe qxok mvro pnqx awob dpad qhxs jcwp pwic ghjp hvkn cqhb fbhj hqmv jquo rghr jtjv ebnv rpmr eikl pxyf icee pyfx juqs moix hgrr toqd fvpn rabb vbar deob drpr nbhb fewr dizc todq venb qdto tztc ugam oiaz ilbb ppws ffze dtoq naiv xusy navi jjvt exbp wlst ystw sjqu rvab iwpc qsjv nvbe bpvj afij wfre vwdv ljrm ghpj dvul npqx glua avbr zwyp cfqw eiec ovmr jofj xghi pdmb ytws ntrf rfxo txsx iapd fizk kzfi pspw kcvb nvfb vfnb rdpr sgfd rvyj lgua jhfb tqod fpxy jcpw nwon nwno vpzi navi fyxp jvsq xous stbo otdq flcw sqmd cpfm twkq zffe obaw uyxs xpnq nxqp alug qzjp cttz cpfm nbfv uamg tyws doee hgrr ncmj cior eobd hxqs acyk lkei lsqt pyzw iicl pbmd prrm icor xqko clfw utoc sltq epxb dpmb quoj puli omaa rivv eedo qchb hnkv olet bode jwpc hatt bwvw lstw juoq wlst idii nvhk mvro uoyf fjoj fnug xrfo zhnw xtac koln gula thta pjzq nnow jofj tlws ixgh hbnb xmio mcjn tzdf ijfa gtfb atth kmwh toce fefz ftnz ceei rfnt yfwo tvyh nfvb svqj sezv pbdm ikle nbve dmsq jojf chbq tosb nwon shxq qsdm rvmo zujn shqx mmhu foyu jbhf fsdg dsqm ddap nbbh zwyp dvvw tslq tfnr eotc vwbw wnzh nnwo hbqc abvr luvd cnmj obwa nnwo vrqi babr wfcl qzft xzqg bvww npfv pmrr ezsv caxt fwcq zwpy jyrv xyus ecie qvmh unxs jyrv apdi hgpj gsfd vwwb pmbd fjia bhbn odeb aykc ddpa qktw doqt qlts izfk pspw twys bwvw frwe qvir rxof fqzt jbvp wpjc wyjs glua ewfr qjuo mvor sujq bgtf brav atjx navi xsqh xsnu pwyz vvdw blib jfai nftz pdbm lkie axjt eoed ekuh zhlm ouxs fxor erwf ztfq fjoj romb pgjh lqst erfw jjvt tsbo jznu sshi vdul eedo oxim jbhf hxqs zidc eiec wlcf pcjw vvwd dmxo fkzi rcoi diii wktq tajx pswp hatt jojf vhqm jjtv kmhw xxbn iblb ncjm glau ojuq virq xuys iiid rrhg cjmn qujs outc qtls rabb axct nxbx bbra styw hpgj okxq tctz oaam tcou ewrf msdq fztq eeic ttha hwmk kbcv mcjn nzwh eoed klei iajf hnbb ngfu mbro ilek huek oquj padd rrdp vjsq dvlu dlis kfiz iicl hixg tloe qtfz hgxi swpp grrh rvyj kacy twsl ywts ajif jpcw mbpd cwqf nxpq sxun fhjb odtq bhnb eolt boed hbcq liic fbnv pyzw jbhf vrjy bkvc zpyw trnf nvbe hrgr hbnb tzct jafi ksga dwvv vdul jfjo mnjc usnx ddap kwhm virq jxat vqsj fkiz fyow xsuy zfki vvdw vjjt rjat sqjv kiel hvmq ppws abrb augl ogkt higd dboe dczi hgxi leot qslt pyxf cfmp kcya ytsw jsuq rbmo mbor btgf diii xqsh xpnq rvom mljr guam asgk barb fuyo hvnk gtok stob vrab ucto cxta xrof zlhm nnow barb augl jsqv sqtl dsqm lpui nkhv ntzf ormb oaam lbbi vbww xyus wabo icil lpui fpcm vnhk vhkn xusy zctt stxx dxmo dapd ukhe qhcb ucot snux rtfn hjpg aamo sdmq pghj bnbh ctou bbar vnhk fypx zkfi tjxa hrrg anvi vben fnvb tath lmjr hsxq jcpw zdft soxu ilpu ujoq avni cmfp\n",
+      "expectedStdout": "119\n8\nabrb babr barb barb bbar bbra rabb rabb\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：大规模 150 组 6 字",
+      "visibility": "hidden",
+      "stdin": "805\nuitvhu jnohep rhavwi feezhb mejdsq frmsix rvbwcu nhvajd kijosk hwjxtm qrxrnz orzquk zrxnrq cbruli demjqs gnfhbc uxmqkz ipxsks xgdlay fzctzt irahvw rzvhww hvsoua fyjdcx yqdlet kruzoq byiqmk njknzp jygadm rmxifs kydgur riksva qtelyd zpbblv vnjahd ltlvax zndvyo gqqnvq kyihjv ksakxf qedlyt wmjwjc hwfszy xmrifs ivwhra bpokai acylet luzcat tffihr nbhfcg cylffn ktkqfy seimxu avnjhd rixmsf xgeeck zjguca vrpikq wqwpbk ithfrf exmxmo aultzc thymrd ppgiel chnbgf dytpny tyclae yglewz qyitlr mectod ntgjpd eobqpr vjmdzu bvzlpb smeixu jpgtko moglem jzizzg qeymev otcysl qoyphu rcguyg xmqkzu duygkr pkiqrv vqpkir vihgqp rucyee jjrmlu glpiep whjmxt rbpqoe ewlyzg xkuzmq tzgcti elmgom lmlhmx gbhcfn eonxks zgeope qmhzbb fxxfbd shcmfe knnpzj cgrguy dukmfl ykxijr nnpzjk ndpgtj exfuqn zukqmx ujkrxl jdmvzu ajduar orqjpe uqzghp xxgauf xsmieu tvfnzo rcvbuw wmixai nyzfoc nqrwsi kyjvih alutzc rcqdpp yfznco ztbiyh movzyj kjnzpn uictya ygajdm tjxxgt calppk zrqrxn kpwwqb ewylzg xmoemx hafczo xucqen jugzca xfkksa ecqnux okesnx fieeqa gernvz umjlrj gxfxau schmfe xkoesn htrffi tyciau qzjsmn ezeogp bdkggt rwwzvh agjdmy rhwvai mxxeom glhgzx higpqv uiujfg pjtlvh gxpnfw rwzwhv xdjycf ayctle yjdagm zefbeh ltaczu otscly dxcfjy vxnfmw ngbfhc glomem vlanfr yomzvj ryqhki drpcpq nwfojd dfnwoj anmqwg ilppeg ftztzc febehz zlgwye mbhqbz hyrmdt mlivpr lvsmau efaeiq mvsaul roqpeb ifvgsz mrifxs jbhwtv pbqoer hnbfcg yjxdfc nawqgm wshzfy zofncy nqjmzs axfuxg ilvdbl mrjulj wqsinr eonksx gucgyr rmpivl cgrguy igelpp uxcbwv xqeunf rdymht tuiuhv enrvzg bfnhcg cuqexn pkisxs vjphtl qpgzhu revzng jnnpzk smjqzn qliytr hlltlu madgyj rlqyti pznkjn qptnke ekxegc palckp hztbiy ripmlv qetkpn fgxuax aadjur jzizgz ecwpuu pqrboe xubcvw ypydtn eyzglw ektpqn fycxdj brwzgx hajndv cqprpd iksxsp lipvmr mwdnuf ajaurd pxhnwt frxism dmhtry cfflyn zofycn auarxs tgiesp tqkfky hltull vqqqgn erqjop jcmwwj fncozy hvbwtj qbmyik tllrbq nquexc rzduju kpssix hgxgzl tzcigt sdmjqe khoqxk bkoapi vcelfx ektnpq prlmvi vmprli rygukd rnfwrt eekxgc tykkfq cytols kjoway vcuwbr vngqqq lgxdya jamdyg umdzvj vqscsa kfikrv amxwii nagqmw qvngqq agqnwm eeiqfa pngxfw fbeehz pqdprc velfxc uqxzmk ygxlad iwaimx dometc rngezv rcbwvu xgzbrw mncxwt fqkkty riyqtl kjixyr ymhrdt hwutki dvoynz njhdav uzlcta mwxaii qetkpn ktkfyq zwhyfs ueeycr vanhdj xsrfim enyiik borepq jrykxi jkpwmi hywszf nmxctw bbqzhm fzncyo jhpneo pbeqor bvzlpb aovpos sjrbqp opsavo umsvla xuqkmz xxguaf rnrxzq rugygc hebzef hiqvpg dbxfxf xtllav ztnvof gbxzrw jdgaym jurdaa mgeolm keexcg nwrftr edmcot yutcai gurydk fyzcon ykvijh wrrntf mfxwnv urfkmy znkjnp velfcx lhlxmm gmmole kykfqt qqgnqv zgacuj svmual izgvsf cnhvti rvwwhz vljhtp oksijk bmqzbh agfxux kjmpiw wyshfz unfmdw zgjizz yimqkb bdxxff jlmurj nzxqrr gnpwxf nvgqqq enktqp irqlty kqhxok umdwnf aieqef fyfcln ydltqe ngqmaw jxxgtt hmytdr bqpjsr kquxmz mijwkp aslmvu qnfexu thxwmj jwwcjm fuxenq aytcui vnadhj gxceke xgjttx tczftz hovuas egrznv airhwv tacyle osuavh kssxip lhlxmm jfxycd omzjyv acituy kpntqe htyzib xfsrim akppcl ozyvdn fncgbh vbhtjw bcxvep ruvwcb bnchfg izzgjz jponeh mlmhxl wfimzd xgfxau osknex fhzeeb mjqsde haivrw unxfqe tbzyhi jmrjul ghzglx vlxcef vcwrub fjugui kxrujl aarjdu esmqjd ikvrfk xllvat vrwubc yhbzti rzkuqo aqfeie yrecue xgflcj jxuklr gippel lzucat mmexxo ukihwt cplapk cnfzoy pnjeoh apoikb sixkps dyxlga qsjedm oxkhqk hrytdm kmqzxu pmdnlt ecflxv jltvhp jhwxmt kvkifr zvgsfi cgjuaz liptjl iraksv wixmai paokib frkkvi uujdrz xmfrsi ctzftz xllhmm uvuiht vasopo udjara yzofnc ikvars zutlca kbwpwq zrduuj zqsnjm bvzbpl djmeqs mxusie rlbtql mwncxt bplvzb mctdoe dnqawo atcyle ithuvu qqgvnq cqlabz qkrpiv plzvbb izgjzz qbpjrs jrlujm voydzn mdffdr ogjptk ejrqpo unwdmf zqmsjn cjydfx mwgnqa rsaxua ulhtll akbiop bfbnfo wfmdnu zfcttz uiuhvt eipstg qlblrt oyjawk vxtlal cttfzz fsemch twmcnx lhlltu rubwvc exgekc mdyagj ssacqv xfdxbf eschmf pklcpa kfmryu kensxo rtlqyi kwiuht txtxgj wmanqg lsocty htivuu ecxvlf ximawi kiqvrp ygwezl fwshyz vksair qnxrzr zfvisg zzgjzi opqrej tesgpi awqngm qvqnqg thlull gyrugc ltqrlb sjdqme whyzfs jvtbwh odcetm qnsriw krqipv jyivkh gyaxld oynzvd ruadja fnfbob mjzvud oehnpj fdulmk wyfhsz rbxwgz cmwnxt mwjcwj itpegs xeomxm nmgwqa osekxn eqvyem pibaok rqpsbj ukmyfr pytnyd qmbbzh clfvxe jyaowk laxlvt gjxttx ugfaxx sdqemj ealyct xlavlt lxhzgg ukfyrm rbqllt kprqiv wbcrvu pkjwim jrjmul msfech pqpcrd muwdfn vhjyik nguehd zvhwrw tuikhw upewcu urmljj isavrk nfwxpg sxfkak thjbwv hutviu buirlc atceyl rksaiv vlpzbb wmudfn ulcirb ulhtll hbjtvw ebehzf krxyij tnchiv vcuxwb qreobp thbvwj soaopv jjlurm zrgevn kbfiom lrujmj geomlm xggzhl cvflxe nzqrrx xkhqok xfwvnm gdkryu auxxgf dxfbxf opkaib zxkqmu fmkuyr poasvo npknzj tgjtxx oecdtm lsctoy nxwfpg bbqhmz iukbhd vjymzo lbqrtl klrjxu nhjepo yqltir appckl hvasuo zgwrbx rlpivm rrxnzq ttzfzc jandvh qdpcpr iaucty reopjq sxmrfi efeaiq uhvosa naqdow rivlpm tyfkqk nfoycz pjltvh nvqqqg nxqufe tgdbkg wwooyp htulll arjdau iksrav pljtli thxwmj zengrv dvnzyo ublrci pzvlbb rnsiwq htpljv yadxlg utkwhi fwpgnx jwjwcm tijlpl dmteoc kjwyao kipssx jwmxth gjizzz wntcmx ymjadg mozjvy lcjfxg oexmmx qnszmj wzwrhv fctztz rzxbwg ytiuac bsjrpq wzrbxg okawyj tpnkeq acytui ispkxs hkqxok gxtxjt mcnwxt unfdwm qeymve bpsrjq mmoexx xcwuvb eglomm gzlgxh yrhdtm pasovo dtrmhy wxnmvf zttzfc wayuad wojndf jmdyga uhlltl udrzuj krsiva placpk xeomxm koipab golemm zgzzji nzqrxr mrdhyt pskxsi wtrfrn yoctls vqnqgq ptqekn jxfgcl rqbspj uneqxf vifkrk dcrpqp ksonex ifuugj bzhbqm mvslua hrvaiw mxieus xlygda jxxttg ivrawh hvtjbw erpbqo pcpalk abokip nuefqx ijrykx blzaqc jprqoe mjwjcw rfdfdm fclfny tirylq gjokpt irjkyx jthlpv wjcwmj gaxdyl bhezfe pcrdpq vsirak ixuesm luactz nojhpe aciyut oskexn opnehj lmsavu pvsaoo\n",
+      "expectedStdout": "150\n10\nagjdmy jamdyg jdgaym jmdyga jygadm madgyj mdyagj ygajdm yjdagm ymjadg\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

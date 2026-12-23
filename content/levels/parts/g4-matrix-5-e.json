@@ -1,0 +1,191 @@
+{
+  "slug": "g4-matrix-5-e",
+  "parentSlug": "g4-matrix-5",
+  "partNo": 5,
+  "title": "STL容器实战：括号与简易标签校验",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n请你使用 `std::stack` 和 `std::map` 校验一段不含空白字符的简易标记文本 `s` 是否合法。\n\n文本中包含：\n- 成对的 HTML 简易标签：开始标签 `<name>` 与结束标签 `</name>`（其中 `name` 仅由小写英文字母或数字组成，非空）；\n- 三种成对括号：`()`、`[]`、`{}`；\n- 其他普通字符（忽略嵌套校验）。\n\n合法条件：所有标签和括号都必须严格按**后开先闭（LIFO）**原则正确嵌套配对，结束时栈为空。\n\n若不合法，输出一行 `INVALID`；若合法，第一行输出 `VALID`，随后按标签名字典序每行输出 `name count`（表示该标签成对出现的次数）；若合法但没有任何标签，第二行输出 `EMPTY`。\n\n## 输入格式\n\n一行一个不含空格的字符串 `s`。\n\n## 输出格式\n\n若不合法输出 `INVALID`；否则第一行输出 `VALID`，后续按字典序输出每个标签及出现次数（无标签时输出 `EMPTY`）。\n\n## 数据范围\n\n`1 ≤ |s| ≤ 2000`，保证每个 `<` 都有对应的 `>` 且中间内容为合法标签名或 `/标签名`。\n\n## 样例说明\n\n样例 1：`<div>` 嵌套 `[...]` 与 `<b>...</b>` 严格匹配，输出 `VALID` 及各标签计数。\n\n样例 2：`<b>(</b>)` 出现交叉嵌套，违反栈的后进先出原则，输出 `INVALID`。\n\n样例 3：仅有合法括号没有 HTML 标签，输出 `VALID` 与 `EMPTY`。\n\n样例 4：缺少闭合标签 `</p>` 时，遍历结束栈非空，输出 `INVALID`。\n",
+  "inputFormatMd": "一行一个不含空格的字符串 `s`。",
+  "outputFormatMd": "若不合法输出 `INVALID`；否则第一行输出 `VALID`，后续按字典序输出每个标签及出现次数（无标签时输出 `EMPTY`）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    string s;\n    if (!(cin >> s)) return 0;\n    vector<string> st; // tags stored as \"tag:name\", brackets as \"(\", \"[\", \"{\"\n    map<string, int> cnt;\n    bool ok = true;\n    for (size_t i = 0; i < s.size() && ok; i++) {\n        char c = s[i];\n        if (c == '<') {\n            size_t j = s.find('>', i + 1);\n            if (j == string::npos) { ok = false; break; }\n            string inner = s.substr(i + 1, j - i - 1);\n            i = j;\n            if (inner.empty()) { ok = false; break; }\n            if (inner[0] == '/') {\n                string name = inner.substr(1);\n                if (name.empty() || st.empty() || st.back() != \"T:\" + name) {\n                    ok = false; break;\n                }\n                st.pop_back();\n            } else {\n                st.push_back(\"T:\" + inner);\n                cnt[inner]++;\n            }\n        } else if (c == '(' || c == '[' || c == '{') {\n            st.push_back(string(1, c));\n        } else if (c == ')' || c == ']' || c == '}') {\n            string need = (c == ')') ? \"(\" : (c == ']' ? \"[\" : \"{\");\n            if (st.empty() || st.back() != need) {\n                ok = false; break;\n            }\n            st.pop_back();\n        }\n    }\n    if (!ok || !st.empty()) {\n        cout << \"INVALID\\n\";\n        return 0;\n    }\n    cout << \"VALID\\n\";\n    if (cnt.empty()) {\n        cout << \"EMPTY\\n\";\n    } else {\n        for (map<string, int>::iterator it = cnt.begin(); it != cnt.end(); ++it) {\n            cout << it->first << ' ' << it->second << '\\n';\n        }\n    }\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用一个统一的栈同时保存未闭合的标签与未闭合的左括号；为了避免标签名恰好叫 `\"(\"` 等混淆，可以给标签加上前缀 `\"T:\"`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "遇到 `<` 时用 `s.find('>', i + 1)` 取出标签名：若以 `/` 开头则检查栈顶是否匹配并弹出；否则入栈并在 `map<string,int>` 中计数加 1。"
+    },
+    {
+      "level": 3,
+      "contentMd": "遍历结束后别忘了检查 `!st.empty()`（存在未闭合标签/括号也判为 `INVALID`）。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：标签与括号合法嵌套",
+      "visibility": "sample",
+      "stdin": "<div>[hi<b>ok</b>]</div>\n",
+      "expectedStdout": "VALID\nb 1\ndiv 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：交叉嵌套非法",
+      "visibility": "sample",
+      "stdin": "<b>(</b>)\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：仅括号无标签",
+      "visibility": "sample",
+      "stdin": "{[()()]}\n",
+      "expectedStdout": "VALID\nEMPTY\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：未闭合标签",
+      "visibility": "sample",
+      "stdin": "<p>hello\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：纯普通字符",
+      "visibility": "hidden",
+      "stdin": "abcdef123\n",
+      "expectedStdout": "VALID\nEMPTY\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：多余右括号",
+      "visibility": "hidden",
+      "stdin": "<a>ok</a>]\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：孤立闭合标签",
+      "visibility": "hidden",
+      "stdin": "</div>\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：标签内部括号不闭合",
+      "visibility": "hidden",
+      "stdin": "<div>(abc</div>)\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：同标签多层嵌套",
+      "visibility": "hidden",
+      "stdin": "<div><div><div>x</div></div></div>\n",
+      "expectedStdout": "VALID\ndiv 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：多标签字典序输出",
+      "visibility": "hidden",
+      "stdin": "<z><a1>x</a1><m>y</m></z><a1>z</a1>\n",
+      "expectedStdout": "VALID\na1 2\nm 1\nz 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：短合法随机 1",
+      "visibility": "hidden",
+      "stdin": "{<span></span>}x<h1></h1>1{([][])}x<i><b></b></i>\n",
+      "expectedStdout": "VALID\nb 1\nh1 1\ni 1\nspan 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：短非法随机 1",
+      "visibility": "hidden",
+      "stdin": "()<b>[]</b>1x<ul>[]<h1></h1><i><li></li></i></ul>)\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：中等合法随机 2",
+      "visibility": "hidden",
+      "stdin": "b<li>(){(())[<h1>[]</h1>(<p></p>)]}</li>(<b><li></li>(){()}(<li><code></code></li><div><h1></h1><i></i></div>)</b>)\n",
+      "expectedStdout": "VALID\nb 1\ncode 1\ndiv 1\nh1 2\ni 1\nli 3\np 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：中等非法随机 2",
+      "visibility": "hidden",
+      "stdin": "a(<li>{()<i></i><code></code>}</li]>)[]<div>[<ul><b></b><i></i><h1></h1></ul>]</div><p>{}(<p></p>)</p>\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：深嵌套合法",
+      "visibility": "hidden",
+      "stdin": "(<div>{}<b></b><code>[]</code><div>{<code>{}</code><code><ul></ul></code>}</div></div>)<h1></h1>1xb<b></b>1<li><ul><b></b><div></div></ul></li>a<i></i><ul><p></p></ul>a<div>(<div><ul></ul>[<span></span>[[]]]{}<b></b><ul></ul></div>)</div>\n",
+      "expectedStdout": "VALID\nb 4\ncode 3\ndiv 5\nh1 1\ni 1\nli 1\np 1\nspan 1\nul 5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：标签内错配",
+      "visibility": "hidden",
+      "stdin": "<ul><li>(ok)</li><li>[bad}</li></ul>\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：长合法随机 3",
+      "visibility": "hidden",
+      "stdin": "1<ul>([{<div></div>{{}()()}}]())<b></b>(<h1>{}<p></p>{<li></li>({})}[<p></p>{}]</h1>)[]</ul>xaa<span></span>[]<i><li><h1><span></span><p>[[]]</p></h1><b></b>(<p></p>){}</li></i><li></li><h1><h1></h1><div></div>(<ul></ul><b></b>)</h1>1([{}<span>({}<div>[]{}<span></span></div>)<span><i><li></li></i><h1><p></p>[]</h1></span><p>(<code></code><code></code><ul></ul>)</p>{}</span><h1></h1>[]]){<span></span>(<p></p>)[]<ul></ul><b><h1></h1><li>{}<h1><p></p></h1><h1>()</h1></li>[<code></code><li>[()]<div></div></li>]</b>}\n",
+      "expectedStdout": "VALID\nb 4\ncode 3\ndiv 4\nh1 9\ni 2\nli 6\np 8\nspan 6\nul 4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：长非法随机 3",
+      "visibility": "hidden",
+      "stdin": "0<span>[]</span><div></div><h1><ul>()[]<b></b><h1><code></code>[]</h1><span>()</span><li></li>{<b></b><span></span>}</ul></h1>_<span><span><div><b></b><ul></ul><b></b></div><h1></h1></span><p>{[]<b></b><h1></h1>}</p></span><li>()</li>()<li></li>([<i><h1></h1>()</i>[]([])<li></li>]<ul>[<p></p>]<b></b><li></li></ul><div>()<code><span></span></code></div>)0<p></p>[<code></code><li></li><span></span>]()_<h1>()</h1>0<ul><i><p></p></i>{}</ul>_<span></sp]an><i></i>b0a<ul></ul>{}{}<ul></ul>\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：超长合法压测",
+      "visibility": "hidden",
+      "stdin": "{}<li>[<ul>[(<div></div>{<div></div>()}{{}(<ul>[<p></p><h1></h1><i></i>][<h1></h1>]{}<i>{}()<p></p><b></b></i>(<span></span><i></i>{})<h1></h1>[][<b></b>]{[]}</ul>{[<div></div>[]<b></b><span></span>]})()[{}]<h1></h1>{[]}})]<span></span></ul><h1><code>{{{}}}<li>(<li><code>(<i></i><p></p><code></code>)</code>{<ul><div></div>()</ul><p></p>()<i></i>{}}<li></li>{<li><p></p></li>(<ul></ul>){<b></b>}<h1><ul></ul></h1><ul><p></p><div></div></ul>{[]}<div></div>}</li>)()</li></code>(<span><ul></ul><b><div><code></code></div><h1>()</h1><li></li></b></span>)</h1>[<h1></h1>{}<li></li>{}{}]]<span></span><i></i></li>0_1{[]}<li><i></i></li><div><b></b></div>0<span></span>{<i></i>}<li></li>b1a11bb<li><p></p><i></i></li><h1>[<b></b>]</h1>()_<i></i><h1></h1>1x<code><div></div></code>x{{}<p><b></b>[]()</p><div><h1>{}</h1>((<b></b>))</div>}a<div>{<div></div><i><p></p>()[{[]<span>({}){}<li></li></span>{<code></code><code><span></span>()<div><li></li>[]</div><ul>[](())</ul><ul></ul><p></p>{}</code>}({(<div></div>)}(()<li></li><code><i>[]</i></code>{})){}[]<ul></ul>([[<div></div><div>{}<b></b><code></code></div>]<b></b><code></code>])((<span><b>{}<code></code>{}</b></span>)(<div></div>)[])}][<ul><ul>{<ul></ul>}</ul></ul>]</i>}</div>\n",
+      "expectedStdout": "VALID\nb 12\ncode 11\ndiv 17\nh1 11\ni 12\nli 13\np 10\nspan 9\nul 13\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：超长非法压测",
+      "visibility": "hidden",
+      "stdin": "()<p>{[[]]<b><span></span><b></b>[]</b>}</p><div><span></span>{}()[]<ul><i>[]{}[]</i><h1><h1></h1><code></code></h1></ul>{}()[{{}()[]<span></span><h1></h1>}]</div>x11<ul></ul>x<h1><h1></h1></h1>{{(<span></span>()<div></div>)}<ul>{}<code>{}</code>()<span><ul></ul>()</span></ul>}{[(){[]()}<code><h1></h1>[]{}</code>]<span></span>}<b></b>([[]](<li><h1></h1></li>({}[]{}{}<code></code>)<li></li>()<p><code></code></p>([]{}()[])){[[]]()<ul></ul>})()]()<ul><i></i>{<p><ul></ul><ul></ul><ul></ul><h1></h1>{}{}<ul></ul><li></li></p><b>{}{}</b><li><p></p></li>}</ul><li><b><ul><i></i>{}</ul></b><ul></ul><div>[()()<b></b>]</div></li>xa0x<i></i>ax<div>{<p></p>(<p></p><b></b><ul></ul><div></div>)[[]]}{<code><h1></h1></code>}[[<ul></ul><span></span>{}()<li></li><div></div>]]{<li></li>()<li></li>}</div>{}<p></p>{<code><i></i></code>}[]<ul>{}((<i></i>)<i><p></p></i>)<i></i><code>{<i></i>{}}</code><li></li>[<div></div><ul><li></li>[]</ul>]</ul>0<ul>{<h1>()()</h1><h1></h1><i></i>[<code></code><li></li>{}[]]}()</ul>(<ul></ul><i>[<p></p>]()()<code>{}</code>{[]<b></b>{}()<div></div><p></p>{}{}}<b>[]</b></i>{{[]}(<ul></ul>[])})<div></div>{}{<p>{{}{}<span></span><b></b>}</p>}0x<h1></h1>_0_<i></i>{[]<div>(())[()]</div>}\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

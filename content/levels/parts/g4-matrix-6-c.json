@@ -1,0 +1,159 @@
+{
+  "slug": "g4-matrix-6-c",
+  "parentSlug": "g4-matrix-6",
+  "partNo": 3,
+  "title": "递归回溯与排列组合：N 皇后总解与首列定解",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n经典 `N` 皇后问题：在 `n × n` 的国际象棋棋盘上放置 `n` 个皇后，要求任意两个皇后不能处在同一行、同一列或同一条斜线上。\n\n给定棋盘大小 `n` 和一个列号 `c`（`1 ≤ c ≤ n`），请你输出两行：\n1. 第一行：`n` 皇后问题的总解数；\n2. 第二行：当**第 1 行的皇后固定放在第 `c` 列**时的合法解数。\n\n## 输入格式\n\n一行两个正整数 `n c`。\n\n## 输出格式\n\n第一行一个整数，表示总解数。\n\n第二行一个整数，表示第 1 行皇后位于第 `c` 列时的解数。\n\n## 数据范围\n\n`1 ≤ n ≤ 12`，`1 ≤ c ≤ n`。\n\n## 样例说明\n\n样例 1：4 皇后总共有 2 个解，第一行放在第 2 列时恰有 1 个解。\n\n样例 2：经典的 8 皇后问题共有 92 个解，第一行第 1 列有 4 个解。\n\n样例 3：2 皇后和 3 皇后无解，输出均为 0。\n\n样例 4：1 皇后只有 1 种放法。\n",
+  "inputFormatMd": "一行两个正整数 `n c`。",
+  "outputFormatMd": "第一行一个整数，表示总解数。\n\n第二行一个整数，表示第 1 行皇后位于第 `c` 列时的解数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, fixC;\nlong long totalSol = 0, fixedSol = 0;\nbool col[15], d1[30], d2[30];\nint firstCol = 0;\n\nvoid dfs(int r) {\n    if (r == n) {\n        totalSol++;\n        if (firstCol == fixC) fixedSol++;\n        return;\n    }\n    for (int c = 0; c < n; c++) {\n        if (col[c] || d1[r + c] || d2[r - c + n]) continue;\n        if (r == 0) firstCol = c + 1;\n        col[c] = d1[r + c] = d2[r - c + n] = true;\n        dfs(r + 1);\n        col[c] = d1[r + c] = d2[r - c + n] = false;\n    }\n}\n\nint main() {\n    if (!(cin >> n >> fixC)) return 0;\n    dfs(0);\n    cout << totalSol << '\\n' << fixedSol << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "逐行递归放置皇后，第 `r` 行尝试列 `c = 0..n-1`，天然保证不同行。"
+    },
+    {
+      "level": 2,
+      "contentMd": "使用三个布尔数组 `col[c]`、`d1[r+c]`（主/副斜线之和相同）、`d2[r-c+n]`（差相同，加 `n` 防负下标）实现 `O(1)` 冲突判定。"
+    },
+    {
+      "level": 3,
+      "contentMd": "记录 `r == 0` 时选择的列号 `firstCol = c + 1`，到达终点时顺带累加 `fixedSol`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：4 皇后首列 2",
+      "visibility": "sample",
+      "stdin": "4 2\n",
+      "expectedStdout": "2\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：8 皇后首列 1",
+      "visibility": "sample",
+      "stdin": "8 1\n",
+      "expectedStdout": "92\n4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：3 皇后无解",
+      "visibility": "sample",
+      "stdin": "3 2\n",
+      "expectedStdout": "0\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：1 皇后唯一解",
+      "visibility": "sample",
+      "stdin": "1 1\n",
+      "expectedStdout": "1\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：2 皇后无解",
+      "visibility": "hidden",
+      "stdin": "2 1\n",
+      "expectedStdout": "0\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：4 皇后首列 1 无定解",
+      "visibility": "hidden",
+      "stdin": "4 1\n",
+      "expectedStdout": "2\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：5 皇后首列 3",
+      "visibility": "hidden",
+      "stdin": "5 3\n",
+      "expectedStdout": "10\n2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：6 皇后首列 2",
+      "visibility": "hidden",
+      "stdin": "6 2\n",
+      "expectedStdout": "4\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：7 皇后首列 4",
+      "visibility": "hidden",
+      "stdin": "7 4\n",
+      "expectedStdout": "40\n6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：8 皇后首列 4",
+      "visibility": "hidden",
+      "stdin": "8 4\n",
+      "expectedStdout": "92\n18\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：9 皇后首列 5",
+      "visibility": "hidden",
+      "stdin": "9 5\n",
+      "expectedStdout": "352\n54\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：9 皇后随机首列",
+      "visibility": "hidden",
+      "stdin": "9 9\n",
+      "expectedStdout": "352\n28\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：10 皇后首列 2",
+      "visibility": "hidden",
+      "stdin": "10 2\n",
+      "expectedStdout": "724\n48\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：10 皇后首列 5",
+      "visibility": "hidden",
+      "stdin": "10 5\n",
+      "expectedStdout": "724\n92\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：11 皇后首列 6",
+      "visibility": "hidden",
+      "stdin": "11 6\n",
+      "expectedStdout": "2680\n350\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：12 皇后压测",
+      "visibility": "hidden",
+      "stdin": "12 4\n",
+      "expectedStdout": "14200\n1359\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

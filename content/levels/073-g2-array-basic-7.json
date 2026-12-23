@@ -1,0 +1,133 @@
+{
+  "slug": "g2-array-basic-7",
+  "orderIndex": 32,
+  "unlockAfterSlug": "g2-array-basic-6",
+  "title": "规则模拟与状态机：开关灯倍数翻转模拟",
+  "section": "GESP 2",
+  "topic": "规则模拟与状态机",
+  "difficulty": 2,
+  "grade": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n走廊里有 `n` 盏灯，编号为 `1` 到 `n`，初始全部处于**关闭**（`0`）状态。\n\n接下来进行 `m` 轮操作（`k = 1, 2, ..., m`）：在第 `k` 轮中，按下所有编号是 `k` 的**倍数**的灯的开关（开的变关，关的变开）。\n\n请你模拟整个过程，第一行输出最终处于**开启**状态的灯的数量；第二行按升序输出所有开启灯的编号（空格隔开）。\n\n## 输入格式\n\n一行两个正整数 `n` 和 `m`。\n\n## 输出格式\n\n第一行一个整数，表示最终亮着的灯数。\n\n第二行若干整数，升序输出所有亮着灯的编号，用空格隔开。\n\n## 数据范围\n\n`1 ≤ n ≤ 1000`，`1 ≤ m ≤ 1000`。\n\n## 样例说明\n\n样例 1：m = n = 5 时，只有约数个数为奇数的完全平方数 1 和 4 最终亮着。\n\n样例 2：10 盏灯 3 轮后，编号 1, 5, 6, 7, 8, 9 亮着，共 6 盏。\n\n样例 3：只有 1 轮时，所有灯都被翻开，共 4 盏。\n",
+  "inputFormatMd": "一行两个正整数 `n` 和 `m`。",
+  "outputFormatMd": "第一行一个整数，表示最终亮着的灯数。\n\n第二行若干整数，升序输出所有亮着灯的编号，用空格隔开。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    int n, m;\n    if (!(cin >> n >> m)) return 0;\n    vector<int> on(n + 1, 0);\n    for (int k = 1; k <= m; k++) {\n        for (int i = k; i <= n; i += k) {\n            on[i] ^= 1;\n        }\n    }\n    vector<int> ans;\n    for (int i = 1; i <= n; i++) if (on[i]) ans.push_back(i);\n    cout << ans.size() << \"\\n\";\n    for (size_t i = 0; i < ans.size(); i++) {\n        if (i) cout << \" \";\n        cout << ans[i];\n    }\n    cout << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用数组 `on[1..n]` 记录每盏灯的状态（`0` 关、`1` 开），翻转操作可以写成 `on[i] ^= 1` 或 `on[i] = 1 - on[i]`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "第 `k` 轮直接让内层循环 `for (int i = k; i <= n; i += k)` 遍历倍数即可，无需对每个编号取模判断。"
+    },
+    {
+      "level": 3,
+      "contentMd": "注意本题 `m` 不一定等于 `n`，不能直接假设答案一定是完全平方数！"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典 n=m=5",
+      "visibility": "sample",
+      "stdin": "5 5\n",
+      "expectedStdout": "2\n1 4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：m 小于 n",
+      "visibility": "sample",
+      "stdin": "10 3\n",
+      "expectedStdout": "4\n1 5 6 7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：仅第一轮",
+      "visibility": "sample",
+      "stdin": "4 1\n",
+      "expectedStdout": "4\n1 2 3 4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：最小规模 1 1",
+      "visibility": "hidden",
+      "stdin": "1 1\n",
+      "expectedStdout": "1\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：m 大于 n",
+      "visibility": "hidden",
+      "stdin": "10 25\n",
+      "expectedStdout": "3\n1 4 9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：经典 n=m=16",
+      "visibility": "hidden",
+      "stdin": "16 16\n",
+      "expectedStdout": "4\n1 4 9 16\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：恰好 2 轮留奇数",
+      "visibility": "hidden",
+      "stdin": "15 2\n",
+      "expectedStdout": "8\n1 3 5 7 9 11 13 15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：n=25 m=10",
+      "visibility": "hidden",
+      "stdin": "25 10\n",
+      "expectedStdout": "14\n1 4 9 11 12 13 14 15 17 18 19 20 21 23\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机中规模",
+      "visibility": "hidden",
+      "stdin": "56 57\n",
+      "expectedStdout": "7\n1 4 9 16 25 36 49\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：经典 n=m=100",
+      "visibility": "hidden",
+      "stdin": "100 100\n",
+      "expectedStdout": "10\n1 4 9 16 25 36 49 64 81 100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：n=500 m=250",
+      "visibility": "hidden",
+      "stdin": "500 250\n",
+      "expectedStdout": "258\n1 4 9 16 25 36 49 64 81 100 121 144 169 196 225 251 252 253 254 255 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288 290 291 292 293 294 295 296 297 298 299 300 301 302 303 304 305 306 307 308 309 310 311 312 313 314 315 316 317 318 319 320 321 322 323 325 326 327 328 329 330 331 332 333 334 335 336 337 338 339 340 341 342 343 344 345 346 347 348 349 350 351 352 353 354 355 356 357 358 359 360 362 363 364 365 366 367 368 369 370 371 372 373 374 375 376 377 378 379 380 381 382 383 384 385 386 387 388 389 390 391 392 393 394 395 396 397 398 399 401 402 403 404 405 406 407 408 409 410 411 412 413 414 415 416 417 418 419 420 421 422 423 424 425 426 427 428 429 430 431 432 433 434 435 436 437 438 439 440 442 443 444 445 446 447 448 449 450 451 452 453 454 455 456 457 458 459 460 461 462 463 464 465 466 467 468 469 470 471 472 473 474 475 476 477 478 479 480 481 482 483 485 486 487 488 489 490 491 492 493 494 495 496 497 498 499 500\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：满规模 n=m=1000",
+      "visibility": "hidden",
+      "stdin": "1000 1000\n",
+      "expectedStdout": "31\n1 4 9 16 25 36 49 64 81 100 121 144 169 196 225 256 289 324 361 400 441 484 529 576 625 676 729 784 841 900 961\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "array-basic",
+  "scopeLevel": 2
+}

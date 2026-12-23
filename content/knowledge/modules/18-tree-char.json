@@ -1,0 +1,444 @@
+{
+  "slug": "tree-char",
+  "orderIndex": 18,
+  "module": "tree-char",
+  "title": "树的三种念法，与字符的真身",
+  "summary": "前中后序遍历只差一行代码的位置；字符在内存里是数字；每个数只有一种质因数拆法",
+  "points": [
+    {
+      "slug": "tree-orders",
+      "orderIndex": 1,
+      "title": "三种遍历：只是输出位置不同",
+      "hook": "三种遍历不是三套代码，是同一份代码里那行输出的三个站位。",
+      "storyMd": "> **外号：三副面孔 · 性格：同一句话，三个站位**\n\n校庆前一周，班主任要做一面「班级树」展板：全班按「谁带谁」的关系画成一棵二叉树，每人下面挂两个名字，左边一个右边一个，空位就画个圈。\n\n排版要用程序生成，老师给了三种念法：先念自己，再念左手边那一整串，最后念右手边；或者先念完左边，再念自己，最后念右边；或者两边都念完，最后才念自己。\n\n阿零的第一反应是：三种规矩，写三个函数。名字都想好了——前序、中序、后序，听起来像三兄弟。\n\n![同一棵树，三种念法：差别只在「自己」什么时候念](/img/knowledge/tree-orders-fig1.svg)\n\n第一个函数写得很顺：进函数先看是不是空位，是就返回；打印自己；递归左边；递归右边。\n\n第二个照着改，改到最后停住了——除了「打印自己」那一行从最前面挪到了中间，其余一个字都没动。他以为是复制粘贴错了，把两份并排贴在屏幕上，用手指一行一行比。真的只差那一行。\n\n第三个同样如此。三个函数摆在一起，十八行里十五行一模一样。\n\n后来他想通了：递归的骨架本来就是固定的——递归左边、办自己的事、递归右边。而「遍历一棵树」，说白了就是把根、左子树、右子树这三样东西排个队。\n\n三样东西排队有六种排法，可「左必须排在右前面」这条规矩不能破，这是遍历的定义。于是六种只剩三种：根排头、根排中间、根排尾。\n\n所以三种遍历不是三套算法，是同一份代码里的三个空位：`out(u)` 站在两次递归之前是前序，夹在中间是中序，放在最后是后序。名字里的前、中、后，说的就是「自己」什么时候被念。\n\n拿七个节点手算一遍最清楚：前序 1 2 4 5 3 6 7，中序 4 2 5 1 6 3 7，后序 4 5 2 6 7 3 1。那个 1 分别在第一、第四、最后——一眼就对上了。\n\n## 先把「遍历」翻成人话\n\n- **遍历**：每个节点都念一次，且只念一次，顺序照同一条规矩。\n- **骨架不变**：先递归左、再递归右，这两步永远是这个次序。\n- **只有一行在动**：三种遍历的全部区别，就是那行输出站哪儿。\n- **规矩会复制**：定好一次，递归到每个节点都照同一条办。\n\n## 例题：三种顺序各念一遍\n\n> **输入**：n，接着 n 行，第 i 行是节点 i 的左右孩子编号，没有孩子写 -1，1 号是根。\n> **输出**：三行，分别是前序、中序、后序序列。\n\n### 思路（先想人话，再想代码）\n\n1. 走到一个节点，先决定「自己现在念，还是等孩子念完再念」。\n2. 三份函数共用同一个骨架，只在三个位置各放一个 `out(u)`。\n3. 空位要立刻返回，否则 `lc[-1]` 直接越界。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint lc[1005], rc[1005];\nint first = 1;\nvoid out(int u) { if (!first) cout << ' '; first = 0; cout << u; }\nvoid pre(int u)  { if (u == -1) return; out(u); pre(lc[u]); pre(rc[u]); }\nvoid in(int u)   { if (u == -1) return; in(lc[u]); out(u); in(rc[u]); }\nvoid post(int u) { if (u == -1) return; post(lc[u]); post(rc[u]); out(u); }\nint main() {\n    int n; cin >> n;\n    for (int i = 1; i <= n; i++) cin >> lc[i] >> rc[i];\n    pre(1); cout << endl;\n    first = 1; in(1); cout << endl;\n    first = 1; post(1); cout << endl;\n}\n```\n\n*三个函数排在一起，只有 out(u) 那一行站在不同位置。*\n\n复杂度：每个节点访问一次，**O(n)**；递归深度等于树高，链状树要 O(n) 的栈。\n\n## 三个翻车现场\n\n**翻车一：`out(u)` 放错位。** 写在两次递归前面当前序用，写在后面当后序用，写在中间才是中序；写错了照样能跑，序列是错的。\n\n**翻车二：忘了判空。** 少了 `if (u == -1) return;` 就去访问 `lc[-1]`，小数据碰巧不崩，大数据段错误。\n\n**翻车三：空格标记没重置。** 全局的 `first` 三次遍历之间忘了置回 1，第二三行就以空格开头。\n\n## 速查卡\n\n- 前序：`out(u); pre(l); pre(r);` —— 根在头\n- 中序：`in(l); out(u); in(r);` —— 根在中间\n- 后序：`post(l); post(r); out(u);` —— 根在尾\n- 前序第一个、后序最后一个，永远是根\n- 二叉搜索树的中序序列是升序\n- 释放内存用后序，复制树用前序",
+      "conceptMd": "**遍历**：按某种固定次序把树上每个节点访问一次，且只访问一次。三种经典次序只差「根」排在第几个：\n\n- **前序（根左右）**：`输出根 → 递归左 → 递归右`。序列第一项必是根\n- **中序（左根右）**：`递归左 → 输出根 → 递归右`。序列里根把左右两半分开\n- **后序（左右根）**：`递归左 → 递归右 → 输出根`。序列最后一项必是根\n- 三者的递归骨架完全相同，唯一区别是「输出/处理自己」这一行相对于两次递归的位置\n- 排列视角：根、左、右三样东西排队有 6 种排法，但「左必须在右之前」是遍历的定义，故只剩 3 种，对应根在头 / 中 / 尾\n- **前序**：第一个永远是根，适合复制树、序列化、按层展开打印\n- **中序**：二叉搜索树的中序序列严格递增，是判定 BST 的标准做法\n- **后序**：最后才是根，适合释放内存、统计子树大小/高度、计算表达式树\n- 递归深度等于树高；链状树深度为 n，n 到数千层就可能爆栈，需要改手写栈或加深度参数\n- 已知「前序 + 中序」或「后序 + 中序」可唯一还原一棵二叉树；只有前序 + 后序不行",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nconst int MAXN = 1005;\nint lc[MAXN], rc[MAXN];\nint first = 1;\n\nvoid out(int u) { if (!first) cout << ' '; first = 0; cout << u; }\n\nvoid pre(int u)  { if (u == -1) return; out(u); pre(lc[u]); pre(rc[u]); }\nvoid in(int u)   { if (u == -1) return; in(lc[u]); out(u); in(rc[u]); }\nvoid post(int u) { if (u == -1) return; post(lc[u]); post(rc[u]); out(u); }\n\nint main() {\n    // 一棵七个节点的完全二叉树，编号 1 是根\n    int n = 7;\n    int data[8][2] = {{0, 0}, {2, 3}, {4, 5}, {6, 7}, {-1, -1}, {-1, -1}, {-1, -1}, {-1, -1}};\n    for (int i = 1; i <= n; i++) { lc[i] = data[i][0]; rc[i] = data[i][1]; }\n\n    first = 1; pre(1);  cout << endl;   // 1 2 4 5 3 6 7\n    first = 1; in(1);   cout << endl;   // 4 2 5 1 6 3 7\n    first = 1; post(1); cout << endl;   // 4 5 2 6 7 3 1\n    return 0;\n}",
+      "pitfalls": [
+        "把「输出自己」那行放在两次递归之前之后搞混，写出前序却以为是中序",
+        "漏写 if (u == -1) return; 直接访问 lc[-1]，小数据碰巧不崩，大数据段错误",
+        "用一个全局的「是否第一个数」标记控制空格，三次遍历之间忘了重置，第二三行以空格开头",
+        "以为中序就是「按编号从小到大」，其实顺序完全由树的形状决定"
+      ],
+      "estimatedMinutes": 15,
+      "relatedLevelSlugs": [
+        "drill-tc-charcount",
+        "drill-tc-factor",
+        "drill-tc-postorder",
+        "drill-tc-str2num"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜前序遍历：先念自己，再念左右孩子**\n\n给一棵有 n 个结点的二叉树，结点编号 1 到 n，1 号是根。输出它的前序遍历序列。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 1000）。接下来 n 行，每行三个整数 id、left、right：id 是结点编号，left 和 right 是它的左、右孩子编号，0 表示这个孩子是空的。\n**输出**：一行，前序遍历的结点编号；每个编号后面都跟一个空格（包括最后一个），最后换行。\n\n**样例输入**\n```text\n5\n1 2 3\n2 0 0\n3 4 5\n4 0 0\n5 0 0\n```\n\n**样例输出**\n```text\n1 2 3 4 5 \n```\n\n**问**：写出这个程序。",
+          "a": "思路：前序就是「先念自己，再念左边，再念右边」。写成函数时，`if (u == 0) return;` 是唯一的出口——走到空孩子就回头。\n整段代码只有三行有效：输出 `u`、递归左孩子、递归右孩子，顺序就是遍历的名字。\n想改成中序或后序，把 `cout` 那行往下挪一行或者两行就行，别的字都不用动。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint lc[1005], rc[1005];             // 每个点的左右孩子，0 表示空\n\nvoid pre(int u) {\n    if (u == 0) return;             // 走到空，回头\n    cout << u << ' ';               // 根在第一个位置\n    pre(lc[u]);\n    pre(rc[u]);\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int id, l, r;\n        cin >> id >> l >> r;\n        lc[id] = l;\n        rc[id] = r;\n    }\n    pre(1);\n    cout << '\\n';\n    return 0;\n}\n```\n\n坑：`if (u == 0) return;` 必须在函数第一行，漏了它就会去访问 `lc[0]`，小数据不崩、大数据段错误。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜整棵树是一条只有右孩子的链**\n\n下面这段程序读入一棵二叉树，依次输出它的前序、中序、后序遍历。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint lc[1005], rc[1005];\nvoid pre(int u) {\n    if (u == 0) return;\n    cout << u << ' ';\n    pre(lc[u]);\n    pre(rc[u]);\n}\nvoid in(int u) {\n    if (u == 0) return;\n    in(lc[u]);\n    cout << u << ' ';\n    in(rc[u]);\n}\nvoid post(int u) {\n    if (u == 0) return;\n    post(lc[u]);\n    post(rc[u]);\n    cout << u << ' ';\n}\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int id, l, r;\n        cin >> id >> l >> r;\n        lc[id] = l;\n        rc[id] = r;\n    }\n    pre(1);\n    cout << '\\n';\n    in(1);\n    cout << '\\n';\n    post(1);\n    cout << '\\n';\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，接下来 n 行每行三个整数 id、left、right（0 表示空）。这组数据是：\n```text\n3\n1 0 2\n2 0 3\n3 0 0\n```\n**输出**：三行，依次是前序、中序、后序遍历的结点编号；每个编号后面都跟一个空格（包括每行最后一个），每行末尾换行。\n\n**问**：说出程序对这组数据输出的三行分别是什么，并说明为什么前序和中序的结果一模一样。",
+          "a": "思路：只有一个孩子的树上，三种遍历的差别最直观。前序和中序都会得到 `1 2 3`——因为每次都是「先根、再唯一的孩子」，左孩子一直是空的。\n后序要把根留到最后，于是整条链反着念出来：`3 2 1`。\n这也是判断自己有没有写反的好办法：同一棵树跑三遍，如果前序和中序一模一样，说明每个点都没有左孩子，多半是数据本身就这样，不是代码错。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint lc[1005], rc[1005];\n\nvoid pre(int u) {\n    if (u == 0) return;\n    cout << u << ' ';\n    pre(lc[u]);\n    pre(rc[u]);\n}\n\nvoid in(int u) {\n    if (u == 0) return;\n    in(lc[u]);\n    cout << u << ' ';               // 根挪到中间\n    in(rc[u]);\n}\n\nvoid post(int u) {\n    if (u == 0) return;\n    post(lc[u]);\n    post(rc[u]);\n    cout << u << ' ';               // 根挪到最后\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int id, l, r;\n        cin >> id >> l >> r;\n        lc[id] = l;\n        rc[id] = r;\n    }\n    pre(1);\n    cout << '\\n';\n    in(1);\n    cout << '\\n';\n    post(1);\n    cout << '\\n';\n    return 0;\n}\n```\n\n坑：n 可能是 0，这时千万别直接 `pre(1)`，先判 `if (n > 0)` 再进递归。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜函数名叫 mid，打出来的却不是中序**\n\n下面这段程序的函数名叫 `mid`，作者想输出中序遍历。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint lc[1005], rc[1005];\nvoid mid(int u) {\n    if (u == 0) return;\n    cout << u << ' ';\n    mid(lc[u]);\n    mid(rc[u]);\n}\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int id, l, r;\n        cin >> id >> l >> r;\n        lc[id] = l;\n        rc[id] = r;\n    }\n    mid(1);\n    cout << '\\n';\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，接下来 n 行每行三个整数 id、left、right（0 表示空）。这组数据是：\n```text\n5\n1 2 3\n2 0 0\n3 4 5\n4 0 0\n5 0 0\n```\n**输出**：一行，遍历的结点编号；每个编号后面都跟一个空格（包括最后一个），最后换行。\n\n**问**：说出这段程序实际输出什么、它其实输出的是哪种遍历，并指出那三行递归的顺序该怎么改才能变成中序。",
+          "a": "思路：函数名不影响行为，`cout` 站在哪儿才决定这是什么遍历。现在它站在两次递归之前，输出的是「根、左、右」，也就是前序。\n中序要把自己夹在中间：先递归左孩子，再念自己，最后递归右孩子。这时候 1 号点才会被 2 号点挡在后面，答案变成 `2 1 4 3 5`。\n记法：`cout` 在两次递归中间的是中序，在最前是前序，在最后是后序。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint lc[1005], rc[1005];\n\nvoid mid(int u) {\n    if (u == 0) return;\n    mid(lc[u]);\n    cout << u << ' ';               // 夹在两次递归中间\n    mid(rc[u]);\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int id, l, r;\n        cin >> id >> l >> r;\n        lc[id] = l;\n        rc[id] = r;\n    }\n    mid(1);\n    cout << '\\n';\n    return 0;\n}\n```\n\n坑：把 `cout` 的位置改了，函数名却还叫 `mid`，读代码的人会被名字骗，改完记得连同名字一起对一遍。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜顺手算出树的高度和叶子个数**\n\n给一棵有 n 个结点的二叉树（1 号是根），求它的高度（根算第 1 层）和叶子结点的个数。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 1000）。接下来 n 行，每行三个整数 id、left、right，0 表示这个孩子是空的。\n**输出**：一行两个整数：先是树的高度，再是叶子结点的个数，中间一个空格。\n\n**样例输入**\n```text\n5\n1 2 3\n2 0 0\n3 4 5\n4 0 0\n5 0 0\n```\n\n**样例输出**\n```text\n3 3\n```\n\n**问**：写出这个程序。",
+          "a": "思路：高度和叶子数都能在遍历里顺手算。高度 = 左子树和右子树里更高的那个再加 1，空结点高度记 0。\n叶子是「两个孩子都空」的点，碰到就返回 1，否则把左右两边的叶子数加起来。\n这两件事都必须在递归之后才能拿到子树的结果，所以都用后序的骨架：先递归，再合并。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint lc[1005], rc[1005];\n\nint height(int u) {\n    if (u == 0) return 0;                       // 空树高度 0\n    int lh = height(lc[u]);\n    int rh = height(rc[u]);\n    return (lh > rh ? lh : rh) + 1;\n}\n\nint leaves(int u) {\n    if (u == 0) return 0;\n    if (lc[u] == 0 && rc[u] == 0) return 1;     // 两个孩子都空就是叶子\n    return leaves(lc[u]) + leaves(rc[u]);\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int id, l, r;\n        cin >> id >> l >> r;\n        lc[id] = l;\n        rc[id] = r;\n    }\n    cout << height(1) << ' ' << leaves(1) << '\\n';\n    return 0;\n}\n```\n\n坑：只有一个孩子的点不是叶子，判断条件必须是「左空且右空」，用 `||` 会把单孩子的点也算进去。"
+        }
+      ],
+      "notes": [
+        "三种遍历是同一份骨架：`if (u == 0) return;` 加两次递归，`cout` 的位置决定名字。",
+        "`cout` 在两次递归之前是前序，中间是中序，之后是后序；改顺序只挪这一行。",
+        "孩子表写成 `int lc[1005], rc[1005];`，读入时 `lc[id] = l; rc[id] = r;`，0 表示空。",
+        "`if (u == 0) return;` 必须写在函数最前面，漏了就会访问 `lc[0]`，大数据段错误。",
+        "n 可能是 0，进递归之前先判 `if (n > 0)`，别一上来就 `pre(1)`。",
+        "递归深度等于树高，链状树 n 到几千层就可能爆栈，这种数据要改手写栈。",
+        "高度这样写：空返回 0，否则 `max(height(左), height(右)) + 1`。",
+        "叶子判断是「左空且右空」，写成 `||` 会把只有一个孩子的点也算成叶子。",
+        "统计子树信息（高度、叶子数、结点数）都用后序骨架：先递归，再合并结果。",
+        "前序第一个一定是根，后序最后一个一定是根，中序里根把左右两半切开。",
+        "输出格式要盯住空格：`cout << u << ' '` 会在行末多一个空格，多数评测不介意，但别多加换行。",
+        "一棵树只有右孩子的链上，前序和中序会一模一样，看到这种结果先去查数据形状。",
+        "二叉搜索树的中序是递增的，用这一条能快速验证中序有没有写对。",
+        "`lc`、`rc` 数组按 n 的上限开，别按样例的 5 开，越界会改坏别的变量。",
+        "自查样例：中序必须是 `2 1 4 3 5`，打出 `1 2 3 4 5` 说明 `cout` 放在最前面了。"
+      ]
+    },
+    {
+      "slug": "char-array",
+      "orderIndex": 2,
+      "title": "char 数组与 ASCII：字符其实是数字",
+      "hook": "每个格子装的都是编号，末尾那格挂着一块「到此为止」的门牌。",
+      "storyMd": "> **外号：一排信箱 · 性格：格子定死，末尾一定挂块门牌**\n\n阿零第一次看见字符的真身，是在调试器里。\n\n他写 `char c = 'A';`，鼠标停在 c 上，显示的不是 A，是 65。他以为调试器坏了，又试 'a' 得 97、空格得 32。\n\n老师说：内存是一排信箱，每一格只能放一个 0 到 255 的整数。字符不是「画」进去的，是把编号塞进去，显示时再照着表画回字形。那张表叫 ASCII。\n\n![一排信箱：每格装的是编号，最后一格挂着「到此为止」的门牌](/img/knowledge/char-array-fig1.svg)\n\n所以 `char s[6] = \"Hello\";` 是六个格子：72、101、108、108、111，最后一格是 0。\n\n那个 0 就是 `'\\0'`，编号为 0 的字符。它不显示、不算长度，但必须存在——C++ 用它标记「字符串到这里结束」，`strlen` 就是从头数到它为止。\n\n于是有了三条规矩：数组比最长内容多开一格；自己拼字符串要手动补 `'\\0'`；忘了补，`strlen` 会一路数进别人家的内存。\n\n几个数记着不吃亏：`'0'`~`'9'` 是 48~57，`'A'`~`'Z'` 是 65~90，`'a'`~`'z'` 是 97~122。\n\n但别背数字，写 `c - 'a'` 更好：结果是「c 在字母表里排第几」，换台机器也不会错。同理 `'7' - '0'` 得到数字 7，高精度和字符串转数字全靠它。\n\n关键是三段各自连续，段与段之间不连续：`'Z'` 是 90，`'a'` 是 97，中间隔着六个符号。所以判断字母必须写两段，漏一段就把那类字母算成「其他」。\n\n他摔得最疼的地方是 `cin >> s` 读不进空格：`>>` 以空白为分隔符，跳过开头空白，读到下一个空白就停。输入 `Hello, World` 只给你 `Hello`。\n\n读一整行要用 `cin.getline(s, 1010)`：一直读到换行为止，东西装进数组，末尾补 `'\\0'`。1010 说的是容量，最多放 1009 个字符，最后一位留给门牌。\n\n## 先把「字符」翻成人话\n\n- **信箱**：一个格子一个字符，格子数在声明时就定死了。\n- **编号**：格子里装的是数字，显示时才按表画回字形。\n- **门牌**：末尾那个 `'\\0'` 标记结束，不算长度，也不能省。\n- **连续**：数字、大写、小写各自连续，才能用范围判断；大小写之间是断的。\n\n## 例题：一行里各类字符各几个\n\n> **输入**：一行文本（不超过 1000 个字符，含空格）。\n> **输出**：字母、数字、空格、其他 各出现的次数。\n\n### 思路（先想人话，再想代码）\n\n1. 从左往右看每个字，判断它属于哪一类，给那一类加一。\n2. 字母判两段（大写一段、小写一段），空格必须单独一支。\n3. 数组开到 1010，留一格给末尾的门牌。\n\n```cpp\n#include <iostream>\n#include <cstring>\nusing namespace std;\nchar s[1010];\nint main() {\n    cin.getline(s, 1010);                  // 读一整行，空格也读进来\n    int len = (int)strlen(s);\n    int letter = 0, digit = 0, space = 0, other = 0;\n    for (int i = 0; i < len; i++) {\n        char c = s[i];\n        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) letter++;\n        else if (c >= '0' && c <= '9') digit++;\n        else if (c == ' ')             space++;\n        else                           other++;\n    }\n    cout << letter << \" \" << digit << \" \" << space << \" \" << other << endl;\n}\n```\n\n*四类各一支，字母写两段，空格单独一支。*\n\n复杂度：字符串扫一遍 **O(n)**；`strlen` 本身也是一遍，所以别把它写进循环条件里反复调。\n\n## 三个翻车现场\n\n**翻车一：用 `cin >> s` 读一行。** 只拿到第一个词，后面全丢；换 `cin.getline(s, 容量)`。\n\n**翻车二：字母只写一段。** 只判小写，所有大写都掉进「其他」。\n\n**翻车三：数组刚好开成 1000。** 1000 个字符之后没地方放 `'\\0'`，最后一位被门牌挤掉。\n\n## 速查卡\n\n- `'0'`=48，`'A'`=65，`'a'`=97，空格=32，`'\\0'`=0\n- `c - '0'` 字符转数字；`'0' + d` 数字转字符\n- `c - 'a'` 字母序号；`c - 'A' + 'a'` 大写转小写\n- `cin.getline(s, n)` 读整行，末尾自动补 `'\\0'`\n- `strlen(s)` 数到 `'\\0'` 为止，O(n)\n- 新代码优先 `string`，别人的 `char[]` 得看得懂",
+      "conceptMd": "**ASCII**：每个字符对应一个 0~127 的整数编码。`'0'`=48、`'A'`=65、`'a'`=97、空格=32、换行=10、`'\\0'`=0。字符参与算术运算时按编码算。\n\n- 常用换算（不必背数字，用字面量相减）：`c - '0'` 字符转数值，`'0' + d` 数值转字符，`c - 'a'` 得到字母序号，`c - 'A' + 'a'` 大写转小写\n- 范围判断成立的前提是**连续**：`'0'~'9'`、`'A'~'Z'`、`'a'~'z'` 各自连续；大写与小写之间隔着 6 个符号，**不连续**，所以判断字母必须写两段\n- `<cctype>` 的 `isalpha` / `isdigit` / `isspace` 与手写范围判断等价\n- **char[] 是定长数组**，`\"abc\"` 实际占 4 字节：a、b、c、`'\\0'`。`'\\0'` 是结束标记，不算长度\n- `strlen(s)` 从开头数到 `'\\0'`，O(n)；忘记补 `'\\0'` 会越界读取\n- **`cin >> s` 以空白为分隔符**，遇空格/Tab/换行即停，读不了整行；读整行用 `cin.getline(s, 容量)` 或 `getline(cin, str)`\n- `char[]` vs `std::string`：前者定长、无越界检查、长度需扫描、复制用 `strcpy`；后者自动扩容、有 `size()`、支持 `+` 与 `==`\n- `char` 在多数平台有符号，值 >127 会变负数；非 ASCII 字符（中文）不能用「一格一字符」处理",
+      "codeSample": "#include <iostream>\n#include <cstring>\nusing namespace std;\n\nchar s[1010];\n\nint main() {\n    cin.getline(s, 1010);          // 读一整行，空格也读进来\n    int len = (int)strlen(s);\n\n    int letter = 0, digit = 0, space = 0, other = 0;\n    for (int i = 0; i < len; i++) {\n        char c = s[i];\n        if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) letter++;\n        else if (c >= '0' && c <= '9') digit++;\n        else if (c == ' ')             space++;\n        else                           other++;\n    }\n\n    cout << \"字母 \" << letter << \" 数字 \" << digit\n         << \" 空格 \" << space << \" 其他 \" << other << endl;\n\n    // ASCII 的两副面孔\n    cout << \"'A' = \" << (int)'A' << \"，\" << \"'c' - 'a' = \" << ('c' - 'a')\n         << \"，\" << \"'7' - '0' = \" << ('7' - '0') << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "用 cin >> s 读带空格的一行，只拿到第一个词，后面的内容全丢",
+        "判断字母只写 c >= 'a' && c <= 'z'，把所有大写字母算成「其他字符」",
+        "统计空格时漏掉单独的一支判断，空格掉进 else，other 多算、space 恒为 0",
+        "char s[1000] 却要放 1000 个字符，末尾的 '\\0' 没地方待，最后一位被截断",
+        "for (int i = 0; i < strlen(s); i++) 每轮都重新扫一遍求长度，长串上白跑 O(n²)"
+      ],
+      "estimatedMinutes": 12,
+      "relatedLevelSlugs": [
+        "drill-tc-charcount",
+        "drill-tc-factor",
+        "drill-tc-postorder",
+        "drill-tc-str2num"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜把每个字符和它的 ASCII 编码成对打印出来**\n\n给一个不含空格的单词，把它拆成一个个字符，每个字符打印一行：先打印字符本身，再打印它的 ASCII 编码。\n\n**输入**：一行一个不含空格的单词，长度不超过 1000，只含小写字母。\n**输出**：每个字符占一行，先输出字符本身，再输出它的 ASCII 编码，两个之间一个空格。\n\n**样例输入**\n```text\nabc\n```\n\n**样例输出**\n```text\na 97\nb 98\nc 99\n```\n\n**问**：写出这个程序。",
+          "a": "思路：`char s[1005]` 是一排格子，`cin >> s` 读一个词，末尾自动补一个 `'\\0'` 当结束标记。\n循环条件写 `s[i] != '\\0'`，走到门牌就停，不用事先知道长度；`(int)s[i]` 把字符当数字打印，就是它的编码。\n这也说明字符在内存里存的就是数字：a 存 97、b 存 98，一个比一个大 1。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nchar s[1005];                       // 末尾要给 '\\0' 留一格\n\nint main() {\n    cin >> s;                       // 遇空格就停，只读一个词\n    for (int i = 0; s[i] != '\\0'; i++)\n        cout << s[i] << ' ' << (int)s[i] << '\\n';\n    return 0;\n}\n```\n\n坑：数组长度要按「字符数 + 1」开，1000 个字符就要 `char s[1001]`，少一格 `'\\0'` 放不下。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜这一行可能是一个空行**\n\n下面这段程序读入一整行文本（可能含空格），输出这一行的长度。\n\n```cpp\n#include <iostream>\n#include <cstring>\nusing namespace std;\nchar s[1005];\nint main() {\n    cin.getline(s, 1005);\n    cout << strlen(s) << '\\n';\n    return 0;\n}\n```\n\n**输入**：一行文本，可能含空格，也可能是一个空行（什么都不输入、直接回车），长度不超过 1000。这组数据就是一个空行。\n**输出**：一行一个整数，这一行的长度；空格也算进去，末尾的换行不算。\n\n**问**：说出程序对一个空行输出什么，并说明为什么读含空格的整行不能用 `cin >> s`。",
+          "a": "思路：要读含空格的一整行，只能用 `cin.getline(s, 1005)`；`cin >> s` 读到空格就停，空格后面的全丢。\n空行是最容易被忽略的边界：读进来的是一个空串，第一个格子直接就是 `'\\0'`，`strlen` 数到 0 就返回。\n如果输入确实可能是空行，就不该假设「至少有一个字符」，循环和输出都要能从 0 开始正常工作。\n\n```cpp\n#include <iostream>\n#include <cstring>\nusing namespace std;\n\nchar s[1005];\n\nint main() {\n    cin.getline(s, 1005);           // 读一整行，可以是空的\n    cout << strlen(s) << '\\n';     // '\\0' 不计入长度\n    return 0;\n}\n```\n\n坑：前面如果用过 `cin >> n`，缓冲区里还剩一个换行，`getline` 会立刻读到空串，要先 `cin.ignore()`。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜想数出这行里有几个数字字符，结果一个都没数到**\n\n下面这段程序想数出输入的一行里有多少个数字字符。\n\n```cpp\n#include <iostream>\n#include <cstring>\nusing namespace std;\nchar s[1005];\nint main() {\n    cin.getline(s, 1005);\n    int cnt = 0;\n    for (int i = 0; s[i] != '\\0'; i++) {\n        if (s[i] >= 0 && s[i] <= 9) cnt++;\n    }\n    cout << cnt << '\\n';\n    return 0;\n}\n```\n\n**输入**：一行文本，长度不超过 1000。这组数据是：\n```text\na1b2c3\n```\n**输出**：一行一个整数，这一行里数字字符（'0' 到 '9'）的个数。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出判断条件错在哪、该怎么改。",
+          "a": "思路：`s[i]` 是字符，装的是编码。数字字符 `'0'`、`'1'` 的编码是 48、49，用 `>= 0 && <= 9` 去比，比的是 0 到 9 这十个控制字符，一个数字都碰不到，所以计数恒为 0。\n正确写法是拿字符跟字符比：`s[i] >= '0' && s[i] <= '9'`；或者直接用 `<cctype>` 里的 `isdigit(s[i])`。\n两种写法都对，关键是别把编码 48 和数值 0 混在一起。\n\n```cpp\n#include <iostream>\n#include <cstring>\nusing namespace std;\n\nchar s[1005];\n\nint main() {\n    cin.getline(s, 1005);\n    int cnt = 0;\n    for (int i = 0; s[i] != '\\0'; i++) {\n        if (s[i] >= '0' && s[i] <= '9') cnt++;  // 字符跟字符比\n    }\n    cout << cnt << '\\n';\n    return 0;\n}\n```\n\n坑：把字符当数值时要减 `'0'`：`s[i] - '0'` 才是那位数字，直接加 `s[i]` 加的是 48 起的编码。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜一行文本里四类字符各有多少个**\n\n给一行文本，把里面的字符分成四类：大写字母、小写字母、数字、其他字符（包括空格和标点），各数出有多少个。\n\n**输入**：一行文本，可能含空格、大小写字母、数字和标点，长度不超过 1000。\n**输出**：一行四个整数，依次是大写字母、小写字母、数字、其他字符的个数，用空格隔开。\n\n**样例输入**\n```text\nAb3 ?\n```\n\n**样例输出**\n```text\n1 1 1 2\n```\n\n**问**：写出这个程序。",
+          "a": "思路：拿每个字符去撞三个连续区间：`'A'~'Z'`、`'a'~'z'`、`'0'~'9'`，撞不上的都算「其他」。\n判断字母一定要写两段，因为大写和小写之间隔着 6 个符号，`'A'~'z'` 这一大段并不全是字母。\n空格和标点都会落进最后的 `else`，所以「其他」这一档不能省，否则空格会被漏掉。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nchar s[1005];\n\nint main() {\n    cin.getline(s, 1005);\n    int up = 0, low = 0, dig = 0, other = 0;\n\n    for (int i = 0; s[i] != '\\0'; i++) {\n        char c = s[i];\n        if (c >= 'A' && c <= 'Z') up++;\n        else if (c >= 'a' && c <= 'z') low++;\n        else if (c >= '0' && c <= '9') dig++;\n        else other++;\n    }\n\n    cout << up << ' ' << low << ' ' << dig << ' ' << other << '\\n';\n    return 0;\n}\n```\n\n坑：四档必须用 `else if` 串起来，每条都写独立的 `if` 会把同一个字符重复计进好几档。"
+        }
+      ],
+      "notes": [
+        "`char s[1000]` 只能装 999 个字符，末尾的 `'\\0'` 也要占一格，开数组永远多开 1。",
+        "读一个词用 `cin >> s`，它以空格、换行、Tab 为分隔符；要读整行用 `cin.getline(s, 容量)`。",
+        "`cin.getline` 前面如果用过 `cin >>`，先写 `cin.ignore()`，否则读到的是残留的换行。",
+        "循环条件写 `s[i] != '\\0'` 最省事，`'\\0'` 就是那块「到此为止」的门牌，不算进长度。",
+        "`strlen(s)` 要扫一遍才得到长度，O(n)；别把它写进 `for` 的条件里，那样每轮都会重扫。",
+        "字符转数值用 `c - '0'`，数值转字符用 `'0' + d`，直接加减字符得到的是编码。",
+        "大写转小写写 `c - 'A' + 'a'`，或直接用 `tolower(c)`，两段区间不能合成一段判断。",
+        "判断字母要写两个区间：`'A'~'Z'` 和 `'a'~'z'`，中间那 6 个符号不是字母。",
+        "`(int)s[i]` 能把字符的编码打出来，调试时用它确认自己到底拿到了什么。",
+        "`'0'` 的编码是 48、`'A'` 是 65、`'a'` 是 97、空格是 32，不用背，但要会减。",
+        "空行是合法输入：这时 `s[0]` 就是 `'\\0'`，循环一次都不跑，输出 0 才对。",
+        "`char` 在多数平台是有符号的，非 ASCII 字符（中文）会变成负数，一格一字符的办法处理不了。",
+        "数字字符比较要用字符常量：`s[i] >= '0' && s[i] <= '9'`，写成 `0` 和 `9` 永远为假。",
+        "统计多类字符时用 `if / else if / else` 串成一条链，各类才互不重叠。",
+        "`strlen` 和 `sizeof` 不是一回事：`sizeof(s)` 是数组容量，`strlen(s)` 是实际内容长度。",
+        "自查样例 `Ab3 ?`：大写 1、小写 1、数字 1、其他 2（空格和问号），四档加起来要等于 5。"
+      ]
+    },
+    {
+      "slug": "unique-factorization",
+      "orderIndex": 3,
+      "title": "唯一分解定理：每个数只有一种拆法",
+      "hook": "拆到不能拆，桌上剩下的永远是那几块质数，换顺序也一样。",
+      "storyMd": "> **外号：拆乐高的人 · 性格：拆到底就那几块，换顺序也一样**\n\n阿零小时候有一套积木，十二块，装在一个盒子里。他喜欢把它们分成一样多的小堆：分成两堆，每堆六块；六块再分成两堆，每堆三块；三块分不动了。\n\n最后摊在桌上的是 2、2、3——十二等于二乘二乘三。\n\n后来他换了二十四块，拆出来是 2、2、2、3。换了三十块，是 2、3、5。他发现不管先拆哪一堆，最后摊在桌上的那几块，总是同一批。\n\n![十二块积木拆到底，只剩下 2、2、3 这几块](/img/knowledge/unique-factorization-fig1.svg)\n\n这条结论有名字：唯一分解定理，也叫算术基本定理。任何大于 1 的正整数 n 都能写成若干质数的乘积，不考虑顺序的话写法唯一——用到哪些质数、各用几次，都完全确定。\n\n「唯一」不是说「只能拆成一种形状」，而是说成分表只有一张。像一份体检报告，可以换排版、换字体，但每项数值不会变。\n\n他觉得这事理所当然：拆到不能拆，剩下的只能是质数。老师提醒他：关键是一条叫欧几里得引理的结论——质数 p 若整除 a 乘 b，就一定整除 a 或 b。质数没法跨过乘积藏起来。\n\n有了这条就能反证：假设某个数有两种不同的分解，把两边相同的质数约掉，最后会剩一个质数等于一堆别的质数相乘；按引理它必须整除右边某个因子，而右边全是质数，它只能等于其中一个，矛盾。\n\n写代码用不着这些，从 2 开始试除就够了：能整除就一直除，除一次记一笔；除不动就换下一个 i，一直试到根号 n。\n\n这里值得停一下：4 不是质数，试 4 也没关系。轮到 4 时 2 早被除干净了，n 不可能再被 4 整除——试合数只是空转。\n\n循环条件写 `i * i <= n`：如果 n 有个大于根号 n 的因子，和它配对的那个必然小于根号 n，早就被除掉了。所以结束时最多只剩一个大于根号 n 的质因子。\n\n最大的一个坑：循环结束后要写 `if (n > 1)`，剩下的 n 自己就是质数，指数是 1。忘了它，14 只分解出 2。\n\n## 先把「唯一分解」翻成人话\n\n- **质数**：只能被 1 和自己整除的数，是积木里最小的那几块。\n- **分解**：把 n 写成几个质数相乘，像把积木拆成小块。\n- **唯一**：拆的先后可以变，最后那几块的种类和张数不会变。\n- **指数**：某个质数用了几次，就记几次方。\n\n## 例题：拆开一个数\n\n> **输入**：一个整数 n（2 ≤ n ≤ 2×10⁹）。\n> **输出**：`p^a * q^b` 形式的分解式，以及 n 的约数个数。\n\n### 思路（先想人话，再想代码）\n\n1. 从 2 开始试，能整除就一直除，除一次数一次。\n2. 除不动就换下一个 i；i 乘 i 超过 n 了就停。\n3. 停下来如果 n 还大于 1，它自己就是一个质数，别丢。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint main() {\n    long long n; cin >> n;\n    long long rest = n, cntDiv = 1;\n    bool firstOne = true;\n    for (long long i = 2; i * i <= rest; i++) {   // i * i 用 long long\n        if (rest % i != 0) continue;\n        int cnt = 0;\n        while (rest % i == 0) { rest /= i; cnt++; }   // 能除几次除几次\n        if (!firstOne) cout << \" * \";\n        cout << i << \"^\" << cnt;\n        firstOne = false;\n        cntDiv *= (cnt + 1);\n    }\n    if (rest > 1) {                    // 剩下的自己是个质数\n        if (!firstOne) cout << \" * \";\n        cout << rest << \"^1\";\n        cntDiv *= 2;\n    }\n    cout << endl << \"约数个数 = \" << cntDiv << endl;\n}\n```\n\n*拆到最后剩的 n 若还大于 1，它就是最后一个质因子。*\n\n复杂度：试到根号 n，**O(√n)**；n 是 10¹² 时约一百万次，一秒够用，10¹⁸ 就得换更高级的算法。\n\n## 三个翻车现场\n\n**翻车一：忘了 `if (rest > 1)`。** 剩下的大质因子被丢掉，14 只分解出 2，7 就没了。\n\n**翻车二：`i * i` 用 int。** n 接近二十亿时 `i * i` 溢出成负数，循环条件直接失效。\n\n**翻车三：`while` 里忘了除。** 只 `cnt++` 不 `rest /= i`，同一个因子被无限数下去。\n\n## 速查卡\n\n- `for (long long i = 2; i * i <= n; i++)` —— 试到根号\n- `while (n % i == 0) { n /= i; cnt++; }` —— 能除几次除几次\n- `if (n > 1)` —— 剩下的自己是个质数\n- 约数个数 = 每个（指数 + 1）连乘\n- 约数和 = 每个（1 + p + … + p^a）连乘\n- 完全平方数 ⇔ 所有指数都是偶数",
+      "conceptMd": "**唯一分解定理（算术基本定理）**：任何大于 1 的正整数 n 都能唯一地写成 `n = p1^a1 * p2^a2 * ... * pk^ak`，其中 pi 为互不相同的质数，ai 为正整数；不考虑顺序时写法唯一。\n\n- 唯一性的依据是欧几里得引理：质数 p 整除 a*b，则 p 必整除 a 或整除 b\n- **试除法**：`for (i = 2; i * i <= n; i++)`，能整除就用 while 反复除并计数，复杂度 O(√n)\n- 循环退出条件用 `i * i <= n`（或 `i <= n / i`）：若 n 有大因子，必有一个 ≤ √n 的配对因子，早被除掉\n- **`if (n > 1)` 不能省**：剩下的 n 自身就是一个质数，指数为 1。漏掉它，14 会分解成只有 2\n- 约数个数：`d(n) = ∏(ai + 1)`；约数和：`σ(n) = ∏(1 + pi + ... + pi^ai)`\n- gcd 取各质因子指数的最小值，lcm 取最大值，这是 a*b = gcd*lcm 的分解视角\n- 完全平方数 ⇔ 所有指数都是偶数\n- `i * i` 在 n 接近 2×10⁹ 时用 int 会溢出，循环条件写成 long long 或 `i <= n / i`\n- √n 试除对 10¹² 约需 10⁶ 次；10¹⁸ 级需 Pollard-Rho 等高级算法",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint main() {\n    long long n = 360;\n    cout << n << \" = \";\n\n    long long rest = n;\n    long long divisorCount = 1;      // 约数个数 = 每个 (指数 + 1) 连乘\n    bool firstFactor = true;\n\n    for (long long i = 2; i * i <= rest; i++) {   // i * i 用 long long，别溢出\n        if (rest % i != 0) continue;\n        int cnt = 0;\n        while (rest % i == 0) { rest /= i; cnt++; }\n        if (!firstFactor) cout << \" * \";\n        cout << i << \"^\" << cnt;\n        firstFactor = false;\n        divisorCount *= (cnt + 1);\n    }\n    if (rest > 1) {                  // 剩下的自己是个质数，指数为 1\n        if (!firstFactor) cout << \" * \";\n        cout << rest << \"^1\";\n        divisorCount *= 2;\n    }\n    cout << \"\\n约数个数 = \" << divisorCount << endl;   // 24\n    return 0;\n}",
+      "pitfalls": [
+        "循环结束后忘记 if (n > 1)，最后剩下的那个大质因子被丢掉，14 只分解出 2",
+        "用 int 写 i * i <= n，n 接近二十亿时 i * i 溢出成负数，循环条件失效",
+        "while 里只 cnt++ 而没有 n /= i，同一个因子被无限计数",
+        "以为必须从质数开始试，额外写一个筛法预生成质数表——试合数只是空转，不会算错",
+        "把「唯一」理解成「只有一种拆分步骤」，其实拆的先后可以变，成分表才唯一"
+      ],
+      "estimatedMinutes": 14,
+      "relatedLevelSlugs": [
+        "drill-tc-charcount",
+        "drill-tc-factor",
+        "drill-tc-postorder",
+        "drill-tc-str2num"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜把一个数分解成质因数**\n\n给一个正整数 n，把它分解成质因数的乘积，并按质因数从小到大输出。\n\n**输入**：一行一个正整数 n（2 ≤ n ≤ 10¹²）。\n**输出**：一行，按质因数从小到大输出若干个「质数^指数」；每个「质数^指数」后面都跟一个空格（包括最后一个），最后换行。\n\n**样例输入**\n```text\n360\n```\n\n**样例输出**\n```text\n2^3 3^2 5^1 \n```\n\n**问**：写出这个程序。",
+          "a": "思路：从 2 开始试除，能整除就用 `while` 一直除到底，除几次就是几次幂。除干净再换下一个数，所以能整除的一定是质数——合数早就被它的小因子除光了。\n循环条件写 `i * i <= n`：如果 n 还剩一个大因子，它必然有一个不超过 √n 的配对因子，早就在前面被除掉了。\n循环出来后如果 `n > 1`，剩下的这个 n 自己就是一个质数，指数是 1，这一句不能省。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    long long n;\n    cin >> n;\n\n    for (long long i = 2; i * i <= n; i++) {\n        if (n % i != 0) continue;           // 除不尽，换下一个\n        int cnt = 0;\n        while (n % i == 0) {                // 一直除到底\n            n /= i;\n            cnt++;\n        }\n        cout << i << '^' << cnt << ' ';\n    }\n    if (n > 1) cout << n << \"^1\";           // 剩下的自己是个质数\n    cout << '\\n';\n    return 0;\n}\n```\n\n坑：`n /= i` 忘写在 `while` 里，`n % i` 永远成立，程序会一直计数到死循环。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜n 本身就是一个质数**\n\n下面这段程序把输入的数分解成质因数并输出。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint main() {\n    long long n;\n    cin >> n;\n    if (n == 1) {\n        cout << 1 << '\\n';\n        return 0;\n    }\n    for (long long i = 2; i * i <= n; i++) {\n        if (n % i != 0) continue;\n        int cnt = 0;\n        while (n % i == 0) {\n            n /= i;\n            cnt++;\n        }\n        cout << i << '^' << cnt << ' ';\n    }\n    if (n > 1) cout << n << \"^1\";\n    cout << '\\n';\n    return 0;\n}\n```\n\n**输入**：一行一个正整数 n（1 ≤ n ≤ 10¹²）。这组数据是 n = 97。\n**输出**：一行，按质因数从小到大输出「质数^指数」；每个「质数^指数」后面都跟一个空格（包括最后一个），最后换行。n 等于 1 时输出 `1`。\n\n**问**：说出程序对 97 输出什么，并说明循环结束后那一句 `if (n > 1)` 为什么不能省。",
+          "a": "思路：97 是质数，从 2 试到 √97 ≈ 9 全都除不尽，循环一次都没进。这时 `n > 1` 成立，直接打出 `97^1`——这就是为什么那行不能省。\n如果漏了它，97 会分解成「什么都没有」，程序只输出一个空行。像 14 这种数更坑：分解出 2 之后就停了，7 被吞掉。\n另一个边界是 n 等于 1：它不是质数，写不出质因数分解，题目约定直接输出 `1`，得在最前面单独判掉。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    long long n;\n    cin >> n;\n\n    if (n == 1) {                           // 1 没有质因数，单独处理\n        cout << 1 << '\\n';\n        return 0;\n    }\n\n    for (long long i = 2; i * i <= n; i++) {\n        if (n % i != 0) continue;\n        int cnt = 0;\n        while (n % i == 0) {\n            n /= i;\n            cnt++;\n        }\n        cout << i << '^' << cnt << ' ';\n    }\n    if (n > 1) cout << n << \"^1\";           // 质数、或剩下的大因子\n    cout << '\\n';\n    return 0;\n}\n```\n\n坑：`i * i <= n` 里的 i 要用 long long，n 接近 2×10⁹ 时 `i * i` 用 int 会溢出成负数，循环直接失效。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜分解 360，结果把合数也当成了质因数**\n\n下面这段程序想把输入的数分解成质因数并输出。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint main() {\n    long long n;\n    cin >> n;\n    for (long long i = 2; i * i <= n; i++) {\n        if (n % i == 0) {\n            n /= i;\n            cout << i << \"^1 \";\n        }\n    }\n    if (n > 1) cout << n << \"^1\";\n    cout << '\\n';\n    return 0;\n}\n```\n\n**输入**：一行一个正整数 n（2 ≤ n ≤ 10¹²）。这组数据是：\n```text\n360\n```\n**输出**：一行，按质因数从小到大输出若干个「质数^指数」；每个「质数^指数」后面都跟一个空格（包括最后一个），最后换行。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出错在哪一行、为什么合数也被打印了出来。",
+          "a": "思路：每碰到一个能整除的 i 只除一次，360 除完 2 还剩 180，可 i 已经往下走了，2 的另外两次机会丢了，指数全变成 1。\n更糟的是 `n` 没被除干净：到 i=4 时 60 还能被 4 整除，合数 4 就被当成了质因数；再往下 `i * i <= n` 提前失效，剩下的 15 也被当成质数打了出来。\n改成 `while (n % i == 0) { n /= i; cnt++; }` 之后，每个因子都被除到底，后面的合数再没有机会整除，指数也数得准。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    long long n;\n    cin >> n;\n\n    for (long long i = 2; i * i <= n; i++) {\n        if (n % i != 0) continue;\n        int cnt = 0;\n        while (n % i == 0) {                // 除到除不动为止\n            n /= i;\n            cnt++;\n        }\n        cout << i << '^' << cnt << ' ';\n    }\n    if (n > 1) cout << n << \"^1\";\n    cout << '\\n';\n    return 0;\n}\n```\n\n坑：指数不能写死成 1，一定要用变量数清楚；`if` 和 `while` 一字之差，结果完全不同。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜n 一共有多少个约数**\n\n给一个正整数 n，求它的约数个数（1 和 n 自己也算）。\n\n**输入**：一行一个正整数 n（1 ≤ n ≤ 10¹²）。\n**输出**：一行一个整数，n 的约数个数。\n\n**样例输入**\n```text\n360\n```\n\n**样例输出**\n```text\n24\n```\n\n**问**：写出这个程序。",
+          "a": "思路：分解出 `n = p1^a1 * p2^a2 * ...` 之后，每个质因子的指数可以在 0 到 ai 之间任选，所以约数个数就是 `(a1+1)(a2+1)...`。\n360 = 2³ × 3² × 5¹，于是 (3+1)×(2+1)×(1+1) = 24。\n分解的过程和模板一模一样，只是把每个指数乘进答案，而不是打印出来。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    long long n;\n    cin >> n;\n\n    long long count = 1;                    // 乘法单位元\n    for (long long i = 2; i * i <= n; i++) {\n        if (n % i != 0) continue;\n        int cnt = 0;\n        while (n % i == 0) {\n            n /= i;\n            cnt++;\n        }\n        count *= (cnt + 1);                 // 指数 +1 再相乘\n    }\n    if (n > 1) count *= 2;                  // 剩下的大质数，指数是 1\n\n    cout << count << '\\n';\n    return 0;\n}\n```\n\n坑：`n > 1` 那一步要乘 2 而不是加 1，剩下的大质数贡献的指数是 1，也就是 (1+1) 种选法。"
+        }
+      ],
+      "notes": [
+        "试除的循环一律写 `for (long long i = 2; i * i <= n; i++)`，i 用 long long 防溢出。",
+        "能整除就用 `while (n % i == 0) { n /= i; cnt++; }` 除到底，指数才数得准。",
+        "循环结束后必须写 `if (n > 1) cout << n << \"^1\";`，剩下的一定是个质数。",
+        "不用先筛质数表：合数早就被它的小因子除光了，试合数只是多跑几步，不会算错。",
+        "`i * i <= n` 里的 n 会随着除法变小，循环会自动提前结束，不用另外算上限。",
+        "n 等于 1 不是质数，也没有质因数分解，题目怎么说就怎么处理，一般直接输出 1。",
+        "约数个数 = ∏(指数 + 1)，剩下的大质数指数为 1，所以最后乘 2。",
+        "约数之和 = ∏(1 + p + p² + … + p^a)，同样能在分解过程中累乘出来。",
+        "完全平方数的所有指数都是偶数，这个性质可以用分解结果一眼判断。",
+        "输出格式里 `^` 和数字之间不要加空格，`2^3` 是一个整体，多个因子之间用空格隔开。",
+        "行末可能多一个空格（最后一个因子后面），一般不影响评测，但别多打换行。",
+        "把 `n /= i` 写成 `n = i` 或忘写，都会导致死循环，写完先拿 360 跑一遍。",
+        "指数用 int 就够，2³⁹ 已经超过 10¹²，指数不会大。",
+        "n 到 10¹² 时 √n 是 10⁶，试除一百万次完全跑得动；到 10¹⁸ 就得换算法。",
+        "想要从小到大输出质因子，试除的顺序天然就是从小到大，不用再排。",
+        "自查样例 `360`：输出必须是 `2^3 3^2 5^1`，出现 `4^1` 就说明没除干净。"
+      ]
+    },
+    {
+      "slug": "tree-restore",
+      "orderIndex": 4,
+      "title": "还原树：前序找根，中序分左右",
+      "hook": "前序第一个是根，它在中序里的位置把剩下的数切成两半。",
+      "storyMd": "### 一、黑板上的两串数\n\n阿零在黑板上只拿到两串数：前序 1 2 4 5 3 6 7，中序 4 2 5 1 6 3 7。老师问：能不能把树画回来？\n\n他把七个数摆成两行，盯了半天，看不出头绪。老师说，前序的第一个 1 一定是根——前序的规矩是「先念自己」，根当然排在最前面。\n\n找到 1，再去中序里找它：1 排在正中间，左边是 4 2 5，右边是 6 3 7。\n\n中序的规矩是「先念左，再念自己，最后念右」。所以 1 左边那一串全是左子树的节点，右边那一串全是右子树的。\n\n阿零接着往下：前序里紧跟着 1 的是 2 4 5，正好三个，和左子树的三个节点对得上，于是 2 就是左子树的根。\n\n再看中序的 4 2 5：2 在中间，左边 4、右边 5，一左一右两个叶子，齐了。\n\n右边照做：前序剩 3 6 7，根是 3；中序 6 3 7 里 3 在中间，6 在左、7 在右。\n\n整棵树画出来，和老师手里那张一模一样。他换了一组数据再试，还是能对上——只要两串数来自同一棵树，还原出来的就是唯一的那一棵。\n\n他把整套动作总结成一句话：前序负责告诉你谁是根，中序负责告诉你左右各占多少。两件事一配合，树的骨架就被钉死了，剩下只是把每一棵子树当成新的小树，再重复一遍。\n\n### 二、翻成人话\n\n- **前序第一个是根**：这是定义决定的，根永远排在最前。\n- **中序负责分左右**：找到根在中序里的位置，左边是左子树，右边是右子树。\n- **长度要对得上**：左子树有几个节点，前序里紧跟着根的那一段就取几个。\n- **同一件事递归做**：左子树、右子树各自又是一棵小树，拿同样的规矩再切一遍。\n\n### 三、最小例题\n\n> **输入**：n，接着一行前序、一行中序（节点编号 1 到 n，互不相同）。**输出**：这棵树的后序序列。\n\n思路：用 pos 数组记下每个值在中序里的位置；递归切分前后序区间；最后后序遍历输出。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint pre[1005], in[1005], pos[1005], lc[1005], rc[1005];\n\nint build(int preL, int preR, int inL, int inR) {\n    if (preL > preR) return 0;                 // 空区间，没有节点\n    int root = pre[preL];                      // 前序第一个是根\n    int k = pos[root];                         // 根在中序里的位置\n    int len = k - inL;                         // 左子树有几个节点\n    lc[root] = build(preL + 1, preL + len, inL, k - 1);\n    rc[root] = build(preL + len + 1, preR, k + 1, inR);\n    return root;\n}\nvoid post(int u) {\n    if (u == 0) return;\n    post(lc[u]); post(rc[u]); cout << u << \" \";\n}\nint main() {\n    int n; cin >> n;\n    for (int i = 1; i <= n; i++) cin >> pre[i];\n    for (int i = 1; i <= n; i++) { cin >> in[i]; pos[in[i]] = i; }\n    build(1, n, 1, n);\n    post(pre[1]);\n    return 0;\n}\n```\n\n走一遍那七个节点：根是 1，左长 3；左子树取前序第 2 到 4 个（2 4 5）、中序第 1 到 3 个（4 2 5）；右子树取前序第 5 到 7 个（3 6 7）、中序第 5 到 7 个（6 3 7）。最后后序输出 4 5 2 6 7 3 1。\n\n### 四、三个翻车现场\n\n**翻车一：左子树长度写成 k。** 中序区间不是从 1 开始时，k 是绝对下标，用它当长度，左右子树整体错位。\n\n**翻车二：右子树的起点忘了加 1。** 写成 preL + len 当右子树左端，根被重复建了一次，节点数对不上。\n\n**翻车三：只给前序和后序还想还原。** 这两串都是先念根后念孩子，分不出左右；只有一个孩子时，它在左还是在右完全看不出来。\n\n### 五、速查卡\n\n- 前序加中序，能唯一还原一棵树\n- 后序加中序也行，根在后序最后一位\n- 前序第一个是根，后序最后一个是根\n- 中序里根左边是左子树，右边是右子树\n- 左子树长度 = 根的下标 - 中序左端点\n- pos[] 预处理，把找根从 O(n) 降到 O(1)\n- 空区间返回 0，这是递归的终点\n- 只有前序加后序，不唯一",
+      "conceptMd": "**由遍历序列还原二叉树**：前序提供「谁是根」，中序提供「左右怎么分」，两者结合可唯一确定一棵二叉树。\n\n- 前序结构：`[根][左子树前序][右子树前序]`；中序结构：`[左子树中序][根][右子树中序]`\n- 递归步骤：取 `pre[preL]` 为根，找到它在中序中的位置 k，左子树长度 `len = k - inL`\n- 左子树对应前序 `[preL+1, preL+len]`、中序 `[inL, k-1]`；右子树对应前序 `[preL+len+1, preR]`、中序 `[k+1, inR]`\n- 用 `pos[value] = 中序下标` 预处理，找根 O(1)，总复杂度 O(n)；每次线性查找则退化为 O(n²)\n- 终止条件：`preL > preR`（空区间）返回空节点\n- 后序加中序同理，根在后序末尾，先切右子树再切左子树\n- **前序加后序不能唯一还原**：无法区分只有一个孩子时它是左还是右\n- 前提是节点值互不相同，否则 pos 映射会互相覆盖",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nconst int MAXN = 1005;\nint pre[MAXN], in[MAXN], pos[MAXN], lc[MAXN], rc[MAXN];\n\nint build(int preL, int preR, int inL, int inR) {\n    if (preL > preR) return 0;\n    int root = pre[preL];\n    int k = pos[root];\n    int len = k - inL;\n    lc[root] = build(preL + 1, preL + len, inL, k - 1);\n    rc[root] = build(preL + len + 1, preR, k + 1, inR);\n    return root;\n}\n\nvoid post(int u) {\n    if (u == 0) return;\n    post(lc[u]);\n    post(rc[u]);\n    cout << u << \" \";\n}\n\nint main() {\n    int preData[8] = {0, 1, 2, 4, 5, 3, 6, 7};\n    int inData[8]  = {0, 4, 2, 5, 1, 6, 3, 7};\n    int n = 7;\n    for (int i = 1; i <= n; i++) { pre[i] = preData[i]; in[i] = inData[i]; pos[in[i]] = i; }\n\n    build(1, n, 1, n);\n    cout << \"后序：\";\n    post(pre[1]);\n    cout << endl;                       // 4 5 2 6 7 3 1\n    cout << \"左孩子 1 = \" << lc[1] << \"，右孩子 1 = \" << rc[1] << endl;  // 2 3\n    return 0;\n}",
+      "pitfalls": [
+        "左子树长度用 k 而不是 k - inL，中序区间不从 1 开始时整体错位",
+        "右子树前序起点写成 preL + len，忘了加 1，根被重复建一次",
+        "以为前序加后序也能唯一还原，只有一个孩子时分不清左右",
+        "节点值有重复时仍用 pos[value] 定位，后出现的覆盖先出现的"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-tc-charcount",
+        "drill-tc-factor",
+        "drill-tc-postorder",
+        "drill-tc-str2num"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜由前序和中序还原出后序遍历**\n\n已知一棵二叉树的前序遍历序列和中序遍历序列（结点编号互不相同），求它的后序遍历序列。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 1000）。第二行 n 个整数，是前序遍历序列。第三行 n 个整数，是中序遍历序列；相邻两个数之间一个空格。\n**输出**：一行，后序遍历的结点编号；每个编号后面都跟一个空格（包括最后一个），最后换行。\n\n**样例输入**\n```text\n6\n1 2 4 5 3 6\n4 2 5 1 3 6\n```\n\n**样例输出**\n```text\n4 5 2 6 3 1 \n```\n\n**问**：写出这个程序。",
+          "a": "思路：前序的第一个数就是根，拿它去中序里找位置，左边那一段是左子树、右边那一段是右子树。\n左子树的结点个数 `len = k - inL`，用它把两个序列一起切开：前序接着 len 个数归左子树，剩下的归右子树。\n左右都建完再输出根，就是后序；先输出根就是前序——建树的骨架和遍历的骨架是同一个。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint pre[1005], in[1005], pos[1005];     // pos[值] = 它在中序里的下标\n\nvoid build(int preL, int preR, int inL, int inR) {\n    if (preL > preR) return;            // 空区间，没有子树\n    int root = pre[preL];               // 前序第一个是根\n    int k = pos[root];                  // 根在中序里的位置\n    int len = k - inL;                  // 左子树结点个数\n\n    build(preL + 1, preL + len, inL, k - 1);            // 左子树\n    build(preL + len + 1, preR, k + 1, inR);            // 右子树\n    cout << root << ' ';                // 最后输出根 = 后序\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> pre[i];\n    for (int i = 0; i < n; i++) {\n        cin >> in[i];\n        pos[in[i]] = i;                 // 预处理，找根 O(1)\n    }\n    if (n > 0) build(0, n - 1, 0, n - 1);\n    cout << '\\n';\n    return 0;\n}\n```\n\n坑：左子树长度是 `k - inL`，不是 `k`；中序区间不从 0 开始时，用 `k` 会整体错位。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜整棵树只有一个结点**\n\n下面这段程序由前序和中序序列还原出后序遍历。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint pre[1005], in[1005], pos[1005];\nvoid build(int preL, int preR, int inL, int inR) {\n    if (preL > preR) return;\n    int root = pre[preL];\n    int k = pos[root];\n    int len = k - inL;\n    build(preL + 1, preL + len, inL, k - 1);\n    build(preL + len + 1, preR, k + 1, inR);\n    cout << root << ' ';\n}\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> pre[i];\n    for (int i = 0; i < n; i++) {\n        cin >> in[i];\n        pos[in[i]] = i;\n    }\n    if (n > 0) build(0, n - 1, 0, n - 1);\n    cout << '\\n';\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数是前序序列，第三行 n 个整数是中序序列。这组数据是：\n```text\n1\n5\n5\n```\n**输出**：一行，后序遍历的结点编号；每个编号后面都跟一个空格（包括最后一个），最后换行。\n\n**问**：说出程序对这组数据输出什么，并说明为什么这时前序、中序、后序三种遍历的结果完全一样。",
+          "a": "思路：n 等于 1 时，根就是那个数，左右子树区间都是空，两次递归立刻返回，只输出根自己。\n这种只有一层的树，前序、中序、后序完全一样，都是 `5`——三种遍历的差别只有在有孩子时才看得出来。\n如果 n 可能是 0，递归入口要写成 `if (n > 0)`，否则 `build(0, -1, 0, -1)` 虽然也能靠 `preL > preR` 兜住，但读入部分已经没数据可读了。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint pre[1005], in[1005], pos[1005];\n\nvoid build(int preL, int preR, int inL, int inR) {\n    if (preL > preR) return;\n    int root = pre[preL];\n    int k = pos[root];\n    int len = k - inL;\n    build(preL + 1, preL + len, inL, k - 1);\n    build(preL + len + 1, preR, k + 1, inR);\n    cout << root << ' ';\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> pre[i];\n    for (int i = 0; i < n; i++) {\n        cin >> in[i];\n        pos[in[i]] = i;\n    }\n    if (n > 0) build(0, n - 1, 0, n - 1);\n    cout << '\\n';\n    return 0;\n}\n```\n\n坑：`pos` 数组要按结点编号的上限开，别按 n 开；结点值是 5 而 n 是 1 时，`pos[5]` 就越界了。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜想由前序和中序还原后序，输出里却少了几个结点**\n\n下面这段程序想由前序和中序序列还原出后序遍历。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint pre[1005], in[1005], pos[1005];\nvoid build(int preL, int preR, int inL, int inR) {\n    if (preL >= preR) return;\n    int root = pre[preL];\n    int k = pos[root];\n    int len = k - inL;\n    build(preL + 1, preL + len, inL, k - 1);\n    build(preL + len + 1, preR, k + 1, inR);\n    cout << root << ' ';\n}\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> pre[i];\n    for (int i = 0; i < n; i++) {\n        cin >> in[i];\n        pos[in[i]] = i;\n    }\n    if (n > 0) build(0, n - 1, 0, n - 1);\n    cout << '\\n';\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个整数是前序序列，第三行 n 个整数是中序序列。这组数据是：\n```text\n6\n1 2 4 5 3 6\n4 2 5 1 3 6\n```\n**输出**：一行，后序遍历的结点编号；每个编号后面都跟一个空格（包括最后一个），最后换行。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出哪一行让几个结点凭空消失了。",
+          "a": "思路：问题出在终止条件的那个等号。区间里只剩一个结点时 `preL` 和 `preR` 相等，本该进去把这个点建出来，`preL >= preR` 却直接返回了。\n叶子 4、5、6 的区间都只有一个格子，于是全被挡在门外；最后只剩 1、2、3 三个有孩子的点，输出就是它们的后序 `2 3 1`。\n空区间的判据必须是 `preL > preR`：左端越过右端才是空，左右端相等说明还有一个点要建。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint pre[1005], in[1005], pos[1005];\n\nvoid build(int preL, int preR, int inL, int inR) {\n    if (preL > preR) return;\n    int root = pre[preL];\n    int k = pos[root];\n    int len = k - inL;                  // 左子树结点个数\n\n    build(preL + 1, preL + len, inL, k - 1);\n    build(preL + len + 1, preR, k + 1, inR);\n    cout << root << ' ';\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> pre[i];\n    for (int i = 0; i < n; i++) {\n        cin >> in[i];\n        pos[in[i]] = i;\n    }\n    if (n > 0) build(0, n - 1, 0, n - 1);\n    cout << '\\n';\n    return 0;\n}\n```\n\n坑：`preL > preR` 和 `preL >= preR` 差一个等号，少建的往往正好是所有叶子，输出看着「像是对的」。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜由中序和后序还原出前序**\n\n这次给的是中序遍历序列和后序遍历序列（结点编号互不相同），求它的前序遍历序列。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 1000）。第二行 n 个整数，是中序遍历序列。第三行 n 个整数，是后序遍历序列；相邻两个数之间一个空格。\n**输出**：一行，前序遍历的结点编号；每个编号后面都跟一个空格（包括最后一个），最后换行。\n\n**样例输入**\n```text\n6\n4 2 5 1 3 6\n4 5 2 6 3 1\n```\n\n**样例输出**\n```text\n1 2 4 5 3 6 \n```\n\n**问**：写出这个程序。",
+          "a": "思路：换一对序列，思路一模一样，只是「根从哪儿来」变了：后序遍历的根在区间最后一个位置。\n左子树长度还是 `k - inL`，后序的左子树占 `[postL, postL + len - 1]`，右子树占 `[postL + len, postR - 1]`——注意右边界要减 1，把根让出去。\n这次先输出根再递归，得到的就是前序。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint in[1005], post[1005], pos[1005];\n\nvoid build(int inL, int inR, int postL, int postR) {\n    if (inL > inR) return;\n    int root = post[postR];             // 后序最后一个才是根\n    int k = pos[root];\n    int len = k - inL;                  // 左子树结点个数\n\n    cout << root << ' ';                // 先输出根 = 前序\n    build(inL, k - 1, postL, postL + len - 1);          // 左子树\n    build(k + 1, inR, postL + len, postR - 1);          // 右子树\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> in[i];\n        pos[in[i]] = i;\n    }\n    for (int i = 0; i < n; i++) cin >> post[i];\n\n    if (n > 0) build(0, n - 1, 0, n - 1);\n    cout << '\\n';\n    return 0;\n}\n```\n\n坑：后序的右子树区间结尾是 `postR - 1`（根在 postR），写成 `postR` 会把根又塞进右子树，递归停不下来。"
+        }
+      ],
+      "notes": [
+        "前序加中序能唯一还原，后序加中序也能；只有前序加后序不行，分不清单个孩子是左还是右。",
+        "找根：前序取 `pre[preL]`，后序取 `post[postR]`，两者都是「区间端点」。",
+        "左子树长度永远是 `len = k - inL`，`k` 是根在中序里的下标，`inL` 是当前中序区间左端。",
+        "前序切分：左 `[preL+1, preL+len]`，右 `[preL+len+1, preR]`。",
+        "中序切分：左 `[inL, k-1]`，右 `[k+1, inR]`，根的格子要空出来。",
+        "后序切分：左 `[postL, postL+len-1]`，右 `[postL+len, postR-1]`，右边界必须减 1。",
+        "终止条件是 `preL > preR`（或 `inL > inR`），空区间直接返回。",
+        "先建左、再建右、最后输出根 = 后序；先输出根 = 前序；夹在中间 = 中序。",
+        "用 `pos[值] = 中序下标` 预处理，找根从 O(n) 降到 O(1)，整体 O(n)。",
+        "`pos` 数组要按结点值的上限开，不要按 n 开，编号可能是 1000 而 n 只有 6。",
+        "结点值必须互不相同，有重复时 `pos` 会互相覆盖，还原出来就是错的。",
+        "每次线性扫中序找根也能过小数据，但 n 到 10⁵ 会退化到 O(n²)。",
+        "`len` 用错是这类题最常见的错，写完先手算第一层右子树的四个端点。",
+        "链状树递归深度等于 n，n 到几千层可能爆栈，这种数据要考虑手写栈。",
+        "输出格式：每个数后面跟一个空格、最后补一个换行，一般都能过。",
+        "自查样例：前序 `1 2 4 5 3 6`、中序 `4 2 5 1 3 6`，后序必须是 `4 5 2 6 3 1`。"
+      ]
+    },
+    {
+      "slug": "tree-level",
+      "orderIndex": 5,
+      "title": "层序遍历：用队列一层一层往下点",
+      "hook": "递归总往深处钻，想按层念人，得靠一个排队等着的队列。",
+      "storyMd": "### 一、按层贴标签的展板\n\n展板改版了：这次要按「第几层」分行打印，第一层一个名字，第二层两个，第三层四个。\n\n阿零把前序函数原样搬过来，打印出来是 1 2 4 5 3 6 7——一家人挤在一行里，看不出层次。\n\n老师给了他一个纸盒，说这是队列，先进先出：先把根写张小纸条丢进去。\n\n阿零照做，盒子里躺着 1。老师让他重复三步——从盒头取一张、念出来、把它左右两个孩子写纸条丢到盒尾。\n\n第一轮：取出 1，念出来；丢进 2 和 3。盒子里是 2、3。\n第二轮：取出 2，念出来；丢进 4、5。盒子变成 3、4、5。\n第三轮：取出 3，念出来；丢进 6、7。盒子是 4、5、6、7。\n接着 4、5、6、7 依次出来，它们都是叶子，孩子是空位，不用丢。\n\n念出来的顺序是 1 2 3 4 5 6 7，正好一层压一层往下。\n\n阿零盯着盒子看了很久，忽然明白：递归像走迷宫，一条道走到黑再回头；队列像排队打饭，先来先服务。想按层念，就得排队。\n\n他又手动模拟了一遍「盒子里到底存了什么」，发现每一轮结束时，盒里的纸条正好是下一层的全部节点，还按从左到右排得整整齐齐。这个观察后来帮他解了一道求最小深度的题——层序是从近往远走的，第一个碰到的叶子，它的深度一定最小。\n\n### 二、翻成人话\n\n- **队列先进先出**：从队头取、从队尾放，先到的先被处理。\n- **层序就是广度优先**：先把同一层的全部点完，才轮到下一层。\n- **三步循环**：取队头、输出、把它非空的孩子入队。\n- **怎么知道是第几层**：每轮开头先记下「现在队里有几个人」，这几个就是同一层，处理完这一批再进下一层。\n\n### 三、最小例题\n\n> **输入**：n，接着 n 行，第 i 行是节点 i 的左右孩子（-1 表示空，1 号是根）。**输出**：按层输出，每层一行。\n\n思路：队列初始化放根；每轮先存下当前队列长度，循环这么久就是一层；出队的人打印，孩子非空就进队。\n\n```cpp\n#include <iostream>\n#include <queue>\nusing namespace std;\nint lc[1005], rc[1005];\nint main() {\n    int n; cin >> n;\n    for (int i = 1; i <= n; i++) cin >> lc[i] >> rc[i];\n    queue<int> q;\n    q.push(1);\n    int level = 0;\n    while (!q.empty()) {\n        int sz = q.size();               // 这一层有几个人，先数好\n        level++;\n        cout << \"第\" << level << \"层:\";\n        for (int i = 0; i < sz; i++) {\n            int u = q.front(); q.pop();\n            cout << \" \" << u;\n            if (lc[u] != -1) q.push(lc[u]);\n            if (rc[u] != -1) q.push(rc[u]);\n        }\n        cout << endl;\n    }\n    return 0;\n}\n```\n\n走一遍那七个节点：第 1 层出 1；第 2 层出 2 3；第 3 层出 4 5 6 7；队列空了，循环结束。\n\n### 四、三个翻车现场\n\n**翻车一：把 -1 也塞进队列。** 忘了判空位，接着去访问 lc[-1]，小数据不崩、大数据直接段错误。\n\n**翻车二：边遍历边拿 q.size() 当层边界。** size 在处理过程中一直变，一层被拆成好几层。必须每轮开头存进一个变量。\n\n**翻车三：用 vector 当队列还从头部删。** erase 头部是 O(n)，整棵树退化成 O(n²)。用 queue，或者用带下标的数组。\n\n### 五、速查卡\n\n- 层序遍历就是树的广度优先搜索\n- 三步：取队头、输出、非空孩子入队\n- 层边界：每轮开头 int sz = q.size()\n- 空位不要入队\n- 队列空了，遍历结束\n- 用途：树高、最小深度、按层打印、判断完全二叉树\n- 复杂度 O(n)，每个节点进出队各一次\n- 想从下往上按层：把每层结果压进栈再输出",
+      "conceptMd": "**层序遍历**：从根开始，按「离根的距离」由近及远逐层访问，同一层内从左到右。实现上就是树的广度优先搜索（BFS），队列是它的核心工具。\n\n- 队列先进先出：根入队；每次取队头 u 输出，再把 u 的非空左右孩子依次入队\n- 分层的关键：每轮循环开头记录 `sz = q.size()`，循环 sz 次即处理完一整层\n- 每个节点恰好入队、出队一次，时间复杂度 O(n)，空间 O(最宽一层的节点数)\n- 用途：求树高、最小深度、按层打印、判断是否完全二叉树、找最浅的叶子\n- 与三种深度优先遍历的区别：DFS 一条路走到底，靠递归；BFS 一层层推开，靠队列\n- 空位（-1）不要入队，否则会去访问下标为 -1 的数组\n- 队列的每次操作是 O(1)，不要用 vector 从头部删除来模拟",
+      "codeSample": "#include <iostream>\n#include <queue>\n#include <vector>\nusing namespace std;\n\nconst int MAXN = 1005;\nint lc[MAXN], rc[MAXN];\n\nint main() {\n    int n = 7;\n    int data[8][2] = {{0, 0}, {2, 3}, {4, 5}, {6, 7},\n                      {-1, -1}, {-1, -1}, {-1, -1}, {-1, -1}};\n    for (int i = 1; i <= n; i++) { lc[i] = data[i][0]; rc[i] = data[i][1]; }\n\n    queue<int> q;\n    q.push(1);\n    int height = 0;\n\n    while (!q.empty()) {\n        int sz = q.size();              // 当前这一层的节点数\n        height++;\n        cout << \"第 \" << height << \" 层：\";\n        for (int i = 0; i < sz; i++) {\n            int u = q.front(); q.pop();\n            cout << u << \" \";\n            if (lc[u] != -1) q.push(lc[u]);\n            if (rc[u] != -1) q.push(rc[u]);\n        }\n        cout << endl;\n    }\n    cout << \"树高 = \" << height << endl;   // 3\n    return 0;\n}",
+      "pitfalls": [
+        "把 -1 也 push 进队列，后续访问 lc[-1] 越界，大数据直接崩溃",
+        "循环里边遍历边调用 q.size() 判断层边界，一层被拆成多层",
+        "用 vector 当队列并从头部 erase，整体复杂度退化为 O(n²)",
+        "只写 q.push(1) 却不判空树，n 为 0 时访问了不存在的节点"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-tc-charcount",
+        "drill-tc-factor",
+        "drill-tc-postorder",
+        "drill-tc-str2num"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜层序遍历：用队列一层一层往下点**\n\n给一棵有 n 个结点的二叉树（1 号是根），按层输出它的结点编号：先第 1 层，再第 2 层……同一层从左到右。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 1000）。接下来 n 行，每行三个整数 id、left、right，0 表示这个孩子是空的。\n**输出**：一行，层序遍历的结点编号；每个编号后面都跟一个空格（包括最后一个），最后换行。\n\n**样例输入**\n```text\n5\n1 2 3\n2 4 0\n3 0 5\n4 0 0\n5 0 0\n```\n\n**样例输出**\n```text\n1 2 3 4 5 \n```\n\n**问**：写出这个程序。",
+          "a": "思路：递归总往深处钻，想按层念人得用队列。1 号点先入队，然后每取出队头就输出它，再把它的非空左右孩子依次入队。\n队列先进先出的性质保证了顺序：同一层的点会一批一批被取出来，下一层永远排在它们后面。\n空孩子（编号 0）不要入队，否则后面会去访问 `lc[0]` 这种不存在的位置。\n\n```cpp\n#include <iostream>\n#include <queue>\nusing namespace std;\n\nint lc[1005], rc[1005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int id, l, r;\n        cin >> id >> l >> r;\n        lc[id] = l;\n        rc[id] = r;\n    }\n    if (n == 0) return 0;               // 空树什么都没得念\n\n    queue<int> q;\n    q.push(1);                          // 根先排队\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        cout << u << ' ';\n        if (lc[u] != 0) q.push(lc[u]);  // 非空左孩子排队\n        if (rc[u] != 0) q.push(rc[u]);  // 非空右孩子排队\n    }\n    cout << '\\n';\n    return 0;\n}\n```\n\n坑：判断 `lc[u] != 0` 不能省，把 0 也 push 进去，下一轮就会去取 `lc[0]`，越界崩溃。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜整棵树只有根这一个点**\n\n下面这段程序用队列做层序遍历。\n\n```cpp\n#include <iostream>\n#include <queue>\nusing namespace std;\nint lc[1005], rc[1005];\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int id, l, r;\n        cin >> id >> l >> r;\n        lc[id] = l;\n        rc[id] = r;\n    }\n    if (n == 0) return 0;\n    queue<int> q;\n    q.push(1);\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        cout << u << ' ';\n        if (lc[u] != 0) q.push(lc[u]);\n        if (rc[u] != 0) q.push(rc[u]);\n    }\n    cout << '\\n';\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，接下来 n 行每行三个整数 id、left、right（0 表示空）。这组数据是：\n```text\n1\n1 0 0\n```\n**输出**：一行，层序遍历的结点编号；每个编号后面都跟一个空格（包括最后一个），最后换行。\n\n**问**：说出程序对这组数据输出什么，并说明 n 等于 0 时为什么要提前 return。",
+          "a": "思路：只有一个点时，队列里只有它自己：取出、输出、两个孩子都是 0 所以都不入队，循环结束。\n真正的边界是 n 等于 0：这时连根都没有，`q.push(1)` 会往一个不存在的点上走，所以要在入队之前先 `return 0`。\n还有一种是「链」：每个点只有一个孩子，层序会退化成一条线上的顺序，正好可以拿来检查有没有把空孩子也塞进队列。\n\n```cpp\n#include <iostream>\n#include <queue>\nusing namespace std;\n\nint lc[1005], rc[1005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int id, l, r;\n        cin >> id >> l >> r;\n        lc[id] = l;\n        rc[id] = r;\n    }\n    if (n == 0) return 0;               // 空树：一个点都不输出\n\n    queue<int> q;\n    q.push(1);\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        cout << u << ' ';\n        if (lc[u] != 0) q.push(lc[u]);\n        if (rc[u] != 0) q.push(rc[u]);\n    }\n    cout << '\\n';\n    return 0;\n}\n```\n\n坑：`if (n == 0) return 0;` 要写在 `q.push(1)` 之前，晚一步就已经入队了一个空的根。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜想按层输出，顺序却变成了一条路走到底**\n\n下面这段程序想按层输出二叉树的结点编号。\n\n```cpp\n#include <iostream>\n#include <stack>\nusing namespace std;\nint lc[1005], rc[1005];\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int id, l, r;\n        cin >> id >> l >> r;\n        lc[id] = l;\n        rc[id] = r;\n    }\n    stack<int> q;\n    q.push(1);\n    while (!q.empty()) {\n        int u = q.top();\n        q.pop();\n        cout << u << ' ';\n        if (lc[u] != 0) q.push(lc[u]);\n        if (rc[u] != 0) q.push(rc[u]);\n    }\n    cout << '\\n';\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，接下来 n 行每行三个整数 id、left、right（0 表示空）。这组数据是：\n```text\n5\n1 2 3\n2 4 0\n3 0 5\n4 0 0\n5 0 0\n```\n**输出**：一行，层序遍历的结点编号；每个编号后面都跟一个空格（包括最后一个），最后换行。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出错在哪一行、为什么顺序变成了一条路走到底。",
+          "a": "思路：`stack` 是后进先出，最后塞进去的孩子最先被取出来。1 号点把 2 和 3 压进去，先弹出来的是 3；3 又把 5 压进去，5 又抢先，于是整棵树被一条路走到底。\n层序要的是先进先出：先入队的点先被念出来，同一层才会挨着出现。把 `stack` 换成 `queue`，把 `top` 换成 `front` 就对了。\n这个错误输出看起来「也是遍历」，但它是深度优先，不是层序。\n\n```cpp\n#include <iostream>\n#include <queue>\nusing namespace std;\n\nint lc[1005], rc[1005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int id, l, r;\n        cin >> id >> l >> r;\n        lc[id] = l;\n        rc[id] = r;\n    }\n\n    queue<int> q;                       // 先进先出才是层序\n    q.push(1);\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        cout << u << ' ';\n        if (lc[u] != 0) q.push(lc[u]);\n        if (rc[u] != 0) q.push(rc[u]);\n    }\n    cout << '\\n';\n    return 0;\n}\n```\n\n坑：`stack` 里取元素用 `top()`，`queue` 里用 `front()`，换了容器忘了换函数名，编译直接报错。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜每一层单独输出一行**\n\n给一棵有 n 个结点的二叉树（1 号是根），按层输出：每一层占一行，层内从左到右。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 1000）。接下来 n 行，每行三个整数 id、left、right，0 表示这个孩子是空的。\n**输出**：若干行，第 k 行是第 k 层的结点编号，层内从左到右；相邻两个之间一个空格，行末没有多余空格。\n\n**样例输入**\n```text\n5\n1 2 3\n2 4 0\n3 0 5\n4 0 0\n5 0 0\n```\n\n**样例输出**\n```text\n1\n2 3\n4 5\n```\n\n**问**：写出这个程序。",
+          "a": "思路：要分层，就得知道「这一层有几个点」。每轮循环开头先记下 `sz = q.size()`，然后只处理 sz 个点，正好是一整层，处理完打个换行。\n关键在于 sz 必须在循环开始前就固定住：循环里边读 `q.size()`，会把刚入队的下一层也算进来，一层就被拆成了两层。\n这一层里新入队的点会排在队尾，等下一轮 sz 重新取值时再处理。\n\n```cpp\n#include <iostream>\n#include <queue>\nusing namespace std;\n\nint lc[1005], rc[1005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int id, l, r;\n        cin >> id >> l >> r;\n        lc[id] = l;\n        rc[id] = r;\n    }\n    if (n == 0) return 0;\n\n    queue<int> q;\n    q.push(1);\n    while (!q.empty()) {\n        int sz = q.size();              // 这一层有几个点，先记下来\n        for (int i = 0; i < sz; i++) {\n            int u = q.front();\n            q.pop();\n            cout << u << (i == sz - 1 ? '\\n' : ' ');\n            if (lc[u] != 0) q.push(lc[u]);\n            if (rc[u] != 0) q.push(rc[u]);\n        }\n    }\n    return 0;\n}\n```\n\n坑：`for (int i = 0; i < q.size(); i++)` 这种写法是错的，`q.size()` 在循环里一直在变，会多处理下一层的点。"
+        }
+      ],
+      "notes": [
+        "层序遍历 = 树的 BFS：根入队，每次取队头输出，再把非空的左右孩子依次入队。",
+        "容器用 `queue<int> q`，取队头 `q.front()`，弹出 `q.pop()`，队尾入队 `q.push(x)`。",
+        "入队前一定要判 `if (lc[u] != 0)`，把 0 也塞进去，下一轮就访问到 `lc[0]`。",
+        "n 可能是 0，`q.push(1)` 之前先写 `if (n == 0) return 0;`。",
+        "分层输出时，每轮开头 `int sz = q.size();`，再循环 sz 次，一层刚好处理完。",
+        "循环条件里别写 `i < q.size()`，那个值随入队一直在变，一层会被拆成多层。",
+        "每个点恰好入队、出队一次，总时间 O(n)，空间是「最宽一层」的点数。",
+        "队列操作都是 O(1)；用 `vector` 加 `erase(begin())` 模拟队列会退化成 O(n²)。",
+        "求树高：层序遍历里每一轮 sz 处理完就是一层，数轮数就是高度。",
+        "求最小深度：第一次遇到叶子时所在的层数就是答案，可以提前结束。",
+        "层序序列不能唯一还原树，至少要配上中序；别拿层序单独还原。",
+        "需要用「点编号」直接当前下标时，`lc/rc` 数组按编号上限开，别按 n 开。",
+        "输出格式注意层与层之间的换行、行末是否多空格；空格多用 `(i == sz - 1 ? '\\n' : ' ')` 控制。",
+        "判断完全二叉树也能用层序：遇到空孩子后如果又出现非空孩子，就不是完全二叉树。",
+        "节点数到 10⁵ 时 `queue<int>` 完全够用，不要自己手写数组队列，容易写错 head/tail。",
+        "自查样例：`1 2 3 / 2 4 0 / 3 0 5` 的层序必须是 `1 2 3 4 5`，输出 `1 3 5 2 4` 就是把队列写成了栈。"
+      ]
+    },
+    {
+      "slug": "string-number",
+      "orderIndex": 6,
+      "title": "字符串和数字互转：别自己一位位死算",
+      "hook": "数字变文本靠 to_string，反过来靠 stoi，溢出要留神。",
+      "storyMd": "### 一、007 号选手\n\n阿零要处理选手编号。输入是一串字符 007，他得转成数字去算名次。\n\n他写了个循环：每一位乘 10 再加，最后输出 7。老师说没错，但这个 7 已经回不去 007 了——如果题目要求原样输出编号，就必须把字符串留着。\n\n后来他遇到一行里两个数：12 和 34，中间用一个空格隔开。他写了 cin >> s，只拿到 12，因为读出第一个词就遇到空格停住了。\n\n再后来是超长数字：整整 50 位。他 stoll 一转，程序当场终止，屏幕上甩出一行 terminate called after throwing an instance of 'std::out_of_range'。\n\n他坐在那儿愣了半天，以为是编译器坏了。\n\n老师说了三件事：位数不多、范围确定的，用 stoi 或 stoll 直接转；要变回文本用 to_string；超过 long long 的，只能当字符串一位一位加，那叫高精度。\n\n阿零又试了 to_string(7)，出来的是 7 而不是 007。前导零在被当成数字的那一刻就已经丢了，这是数字类型的天性，不是 bug。\n\n回去以后他把三种转换各写了十遍，才慢慢分清：stoi 是「读」，to_string 是「写」，手写循环是「看清它们到底怎么读写的」。他还发现一个细节：stoi 遇到 12abc 会返回 12，既不报错，也不告诉他后面还剩一堆垃圾——它只保证「能读多少读多少」，剩下的活儿得自己检查。\n\n### 二、翻成人话\n\n- **字符到数字靠减 '0'**：c - '0' 把字符 7 变成数字 7，因为 0 到 9 的编码是连着的。\n- **stoi 是整串转换**：自动跳过前导空白、认正负号，遇到非数字就停。\n- **to_string 反过来**：数字变字符串，但只保留有意义的那几位，前导零不会回来。\n- **超范围会抛异常**：stoll 也装不下时抛 out_of_range，程序直接终止，得先看位数。\n\n### 三、最小例题\n\n> **输入**：一行，两个不超过 10⁹ 的整数，空格分隔。**输出**：它们的和，以及直接拼接后的字符串。\n\n思路：用 cin 分别读两个词（空格天然分隔）；转成数字相加；再用 to_string 拼回去；最后手写一遍解析，看清转换到底做了什么。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string a, b;\n    cin >> a >> b;                    // 空格分隔，正好两个词\n    long long x = stoll(a);           // 字符串转数字\n    long long y = stoll(b);\n    cout << x + y << endl;            // 46\n\n    string s = to_string(x) + to_string(y);   // 数字转文本再拼接\n    cout << s << endl;                        // 1234\n\n    long long res = 0;                // 手写一遍，看清 stoll 干了什么\n    for (char c : a) res = res * 10 + (c - '0');\n    cout << res << endl;              // 12，和 stoll 一致\n    return 0;\n}\n```\n\n走一遍 12：res 从 0 起，读到 1 得 1，读到 2 得 12。和 stoll 结果一样，只是 stoll 还会处理正负号、前导空白和越界检查。\n\n他盯着最后那段手写解析看了几秒，忽然觉得 stoll 没那么神秘了：无非是同一件事，多做了几个检查，多写了两行。\n\n### 四、三个翻车现场\n\n**翻车一：res = res * 10 + c。** 加进去的是字符的编码 55，不是 7，结果差得离谱。必须写 c - '0'。\n\n**翻车二：拿 stoi 转 50 位的数。** 超出 int 范围直接抛 out_of_range，程序终止，判题系统报运行错误。位数超过 18 就得上高精度。\n\n**翻车三：以为 to_string 会补零。** to_string(7) 就是 7，想要 007 得自己补，或者干脆别转成数字。\n\n### 五、速查卡\n\n- c - '0'：字符数字变成数值\n- '0' + d：数值变成字符数字（d 在 0 到 9 之间）\n- stoi / stoll / stod：整串转换，越界抛异常\n- to_string(x)：数值变字符串\n- stoi 遇到非数字就停，不校验合法性\n- 空串或纯字母传进 stoi，抛 invalid_argument\n- 超过 19 位：字符串模拟，即高精度\n- 前导零在数字里存不住，要保留就用字符串",
+      "conceptMd": "**字符串与数字互转**：文本里的 123 是三个字符的编号 49、50、51，数值 123 是一个整数；两者通过「逐位乘 10 累加」或现成的库函数互相转换。\n\n- 手写解析：`res = res * 10 + (c - '0')`，循环一遍 O(位数)\n- 标准库：`stoi(s)` 转 int、`stoll(s)` 转 long long、`stod(s)` 转 double，均在 `<string>` 中\n- `to_string(x)` 把数值转成字符串，整数不带前导零，浮点默认保留 6 位小数\n- 越界抛 `out_of_range`，格式非法抛 `invalid_argument`，不 catch 就直接终止程序\n- stoi 会跳过前导空白、识别正负号，遇到第一个非数字字符停止，不检查后面的垃圾\n- 位数超过 19 位（long long 上限约 9.2×10¹⁸）必须改用字符串模拟，即高精度加减乘\n- 字符与数字的分界：`c - '0'` 才是数值，直接加 c 加的是 ASCII 编码",
+      "codeSample": "#include <iostream>\n#include <string>\n#include <utility>\nusing namespace std;\n\nint main() {\n    string a = \"12\", b = \"34\";\n    cout << a + b << endl;                 // 1234，字符串拼接\n\n    long long x = stoll(a);\n    long long y = stoll(b);\n    cout << x + y << endl;                 // 46，数值相加\n    cout << to_string(x) + to_string(y) << endl;   // 1234\n\n    // 手写解析\n    long long res = 0;\n    for (char c : a) res = res * 10 + (c - '0');\n    cout << res << endl;                   // 12\n\n    // 手写转字符串（倒序取位再翻转）\n    long long v = 1234;\n    string t;\n    while (v > 0) { t += char('0' + v % 10); v /= 10; }\n    for (int i = 0, j = (int)t.size() - 1; i < j; i++, j--) swap(t[i], t[j]);\n    cout << t << endl;                     // 1234\n    return 0;\n}",
+      "pitfalls": [
+        "写 res = res * 10 + c，加的是字符编码 55 而不是 7，答案完全不搭",
+        "用 stoi 转换超过 int 范围的数字，抛 out_of_range 直接终止程序",
+        "以为 to_string 会保留前导零，to_string(7) 得到的是 \"7\"",
+        "用 cin >> s 读带空格的整行，只拿到第一个词，后面内容被丢掉"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-tc-charcount",
+        "drill-tc-factor",
+        "drill-tc-postorder",
+        "drill-tc-str2num"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜把带前导零的文本当成数，加 1**\n\n给一个可能带前导零的整数（以文本形式给出），把它当成数、加 1 之后输出。\n\n**输入**：一行一个整数，可能带前导零，长度不超过 9 位。\n**输出**：一行一个整数，加 1 之后的结果，不带前导零。\n\n**样例输入**\n```text\n000123\n```\n\n**样例输出**\n```text\n124\n```\n\n**问**：写出这个程序（用库函数把字符串转成整数）。",
+          "a": "思路：`stoi(s)` 把字符串按十进制解析成 int，会自己跳过前导的空格和零，正负号也认得。\n得到数值以后就是普通的整数运算，加 1 再用 `cout` 输出，前导零自然不会带出来。\n不用自己写循环一位位乘 10 累加，除非题目特意要求手写。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n\n    int x = stoi(s);            // 字符串 -> int\n    cout << x + 1 << '\\n';     // 数字 -> 文本交给 cout\n    return 0;\n}\n```\n\n坑：`stoi` 只认 int 范围，输入超过 10 位就会抛异常，看到位数大就换 `stoll`。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜这个数已经超过 int 的范围**\n\n下面这段程序把输入的文本当成数、加 1 之后输出。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    string s;\n    cin >> s;\n    long long x = stoll(s);\n    cout << x + 1 << '\\n';\n    return 0;\n}\n```\n\n**输入**：一行一个整数，长度最多 13 位（可能超过 int 的范围）。这组数据是：\n```text\n1000000000000\n```\n**输出**：一行一个整数，加 1 之后的结果。\n\n**问**：说出程序对这组数据输出什么，并说明为什么这里不能把字符串交给 `stoi`。",
+          "a": "思路：13 位数已经超过 int 上限 2147483647，用 `stoi` 会抛 `out_of_range`，程序直接终止。\n换成 `stoll` 就安全：它返回 long long，能装到 9.2×10¹⁸，13 位数绰绰有余。\n如果位数再多到 19 位以上，库函数就都不够用了，得用字符串模拟加法——那是高精度的活。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    cin >> s;\n\n    long long x = stoll(s);     // 位数大，用 stoll\n    cout << x + 1 << '\\n';\n    return 0;\n}\n```\n\n坑：`long long` 的 `+1` 也要小心，x 正好等于 9223372036854775807 时会溢出成负数。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜想输出两个整数里较大的那个，结果判反了**\n\n下面这段程序想输出两个整数里较大的那个。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\nint main() {\n    int a, b;\n    cin >> a >> b;\n    string x = to_string(a);\n    string y = to_string(b);\n    cout << (x > y ? x : y) << '\\n';\n    return 0;\n}\n```\n\n**输入**：一行两个整数 a、b，用空格隔开。这组数据是：\n```text\n9 10\n```\n**输出**：一行一个整数，a 和 b 中较大的那个。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出错在哪、为什么 10 反而比 9 小。",
+          "a": "思路：`to_string` 之后比的是字符串，字符串按字典序比：先比第一个字符，`'9'` 比 `'1'` 大，于是判断直接结束，根本没看后面的 `0`。\n数值大小和文本顺序不是一回事：`\"100\" < \"9\"` 成立，可 100 > 9。这种错在「按长度排」「按大小排」分不清时特别容易犯。\n要比数值就留着 `int` 直接比，转成字符串只在需要拼接、截取的时候做。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    int a, b;\n    cin >> a >> b;\n\n    if (a > b) cout << a << '\\n';      // 数值比较\n    else cout << b << '\\n';\n    return 0;\n}\n```\n\n坑：位数不同的数字串按字典序比一定错；真要按「数值」比字符串，得先比长度、再比内容。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜把文本里所有数字加起来**\n\n给一行文本，里面混着字母和数字；连续的数字算成一个数。求文本里所有这些数的和。\n\n**输入**：一行文本，可能含空格，长度不超过 1000；其中每段数字的长度不超过 9 位。\n**输出**：一行一个整数，文本里所有数字的和。\n\n**样例输入**\n```text\nab12c3\n```\n\n**样例输出**\n```text\n15\n```\n\n**问**：写出这个程序。",
+          "a": "思路：扫一遍字符串，碰到数字字符就 `cur = cur * 10 + (c - '0')` 往里攒；碰到非数字就把攒好的数加进总和并清零。\n注意结尾：如果整行以数字结束，最后一次攒的数还没有被加进去，循环外要补一次。\n这一手比 `stoi` 更适合「文本里挑数字」——`stoi` 遇到字母会停下来，还得自己找每段数字的起止位置。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <cctype>\nusing namespace std;\n\nint main() {\n    string s;\n    getline(cin, s);\n\n    long long sum = 0, cur = 0;\n    bool inNumber = false;\n\n    for (size_t i = 0; i < s.size(); i++) {\n        if (isdigit(s[i])) {\n            cur = cur * 10 + (s[i] - '0');  // 一位位攒\n            inNumber = true;\n        } else if (inNumber) {\n            sum += cur;                     // 一段结束，结账\n            cur = 0;\n            inNumber = false;\n        }\n    }\n    if (inNumber) sum += cur;               // 结尾那段别漏\n\n    cout << sum << '\\n';\n    return 0;\n}\n```\n\n坑：`cur = cur * 10 + s[i]` 加的是字符编码 48 起的数，必须写 `s[i] - '0'`。"
+        }
+      ],
+      "notes": [
+        "字符串转数值：`stoi` → int、`stoll` → long long、`stod` → double，都在 `<string>` 里。",
+        "数值转字符串：`to_string(x)`，整数不带前导零，`to_string(7)` 得到的是 `\"7\"`。",
+        "`stoi` 会跳过前导空白、认正负号，`\"000123\"` 解析出来就是 123。",
+        "位数可能超过 10 位就别用 `stoi`，它抛 `out_of_range`，程序直接终止。",
+        "超过 19 位（long long 都装不下）要用字符串模拟加减乘，库函数帮不了。",
+        "手写解析：`res = res * 10 + (c - '0')`，减 `'0'` 才是那一位的数字。",
+        "字符串比大小是按字典序，`\"100\" < \"9\"`；要比数值大小就别转字符串。",
+        "`to_string` 不会补零，想要固定位数得自己拼前导零。",
+        "`stoi` 不检查后面的垃圾字符，`\"12abc\"` 会静默返回 12。",
+        "`getline(cin, s)` 读整行，前面用过 `cin >>` 时要先 `cin.ignore()`。",
+        "`s.size()` 返回的是 `size_t`（无符号），循环变量用 `size_t` 或 `int` 都行，别和 -1 比。",
+        "判断数字字符用 `isdigit(c)` 或 `c >= '0' && c <= '9'`，也可以用 `c - '0'` 落在 0..9。",
+        "从文本里挑数字时，连续数字算一个数，记得在循环外补最后一次结算。",
+        "`stoll` 填进 long long 数组时，别再用 int 接收，截断会悄悄发生。",
+        "浮点转字符串默认保留 6 位小数，要别的位数得自己格式化。",
+        "自查样例 `ab12c3`：12 和 3 两个数相加是 15，输出 123 说明把整段当成一个数了。"
+      ]
+    },
+    {
+      "slug": "char-count",
+      "orderIndex": 7,
+      "title": "字符统计与回文：用字符当下标",
+      "hook": "26 个格子装完 26 个字母，两个指针就能验一句回文。",
+      "storyMd": "### 一、二十六个 if\n\n阿零要统计一句话里每个字母出现了几次。他老老实实写了 26 个 if，写到手酸，交上去还漏了 q。\n\n老师看了一眼说：你有一个长度 26 的数组，下标 0 到 25，正好装 26 个字母。a 的编码是 97，a 减 a 是 0，z 减 a 是 25。\n\n阿零改成 cnt[c - 'a'] 加一，五行就写完了。跑起来，a 出现 4 次、q 出现 1 次，全对。他第一次觉得「字符是数字」这件事这么有用。\n\n第二个问题：判断一句话是不是回文。他先把整句话倒着抄进另一个数组，再逐位比较，多开了一个数组、多写了一遍循环。\n\n老师说不用这么费劲：左边一个指针、右边一个指针，一起往中间走，遇到不一样的立刻判死。一遍就够，一个多余数组都不用。\n\n阿零试了 level：l 和 l 一样，e 和 e 一样，走到中间的 v，停，是回文。\n\n他又试了 Level：第一个 L 和最后一个 l 在 ASCII 里差了 32，被判成不同。老师说，这种要忽略大小写，比较之前先统一转成小写。\n\n阿零把 26 个桶画在纸上，像一排小抽屉。每读到一封信，就拉开对应的抽屉丢进去；信收完了，谁的抽屉最满，谁就是出现最多的字母。他这才发现，自己再也不需要写 26 个 if 了——数组的下标，本身就是那 26 个分支。\n\n### 二、翻成人话\n\n- **桶计数**：开一个 26 格的数组，字母减 a 当下标，出现一次就加一。\n- **下标是算出来的**：c - 'a' 保证落在 0 到 25 之间，绝不会像 cnt[c] 那样用到 97。\n- **回文用双指针**：一头一尾往中间收，任何一对不相等就不是回文。\n- **先统一再比较**：要忽略大小写，就全部转小写，或者比较时两边都转。\n\n### 三、最小例题\n\n> **输入**：一行（只含字母和空格）。**输出**：出现次数最多的字母及次数，并判断忽略大小写后是否回文。\n\n思路：getline 读整行；遍历时只认字母，统一转小写后扔进对应的桶；找最大值；再把字母挑出来用双指针验回文。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <cctype>\nusing namespace std;\nint main() {\n    string s;\n    getline(cin, s);                     // 整行读进来，空格也留着\n    int cnt[26] = {0};\n    for (char c : s)\n        if (isalpha(c)) cnt[tolower(c) - 'a']++;   // 统一小写再计数\n\n    int best = 0;\n    for (int i = 0; i < 26; i++) if (cnt[i] > cnt[best]) best = i;\n    cout << char('a' + best) << \" \" << cnt[best] << endl;\n\n    string t;                            // 只留字母，统一小写\n    for (char c : s) if (isalpha(c)) t += tolower(c);\n    int i = 0, j = (int)t.size() - 1;\n    bool ok = true;\n    while (i < j) { if (t[i] != t[j]) { ok = false; break; } i++; j--; }\n    cout << (ok ? \"yes\" : \"no\") << endl;\n    return 0;\n}\n```\n\n走一遍 Level：计数得到 e 两次、l 两次、v 一次，取字母序靠前的 e；回文检查时 t 是 level，五个字符左右对称，输出 yes。\n\n阿零把这段代码抄进了自己的模板。之后每遇到「统计出现次数」的题，他的第一反应都变成了「开几个桶」，而不是「写几个 if」。\n\n### 四、三个翻车现场\n\n**翻车一：cnt[c]++。** 拿字符本身当下标，a 是 97，数组只有 26 格，越界写坏内存，可能当场崩也可能悄悄改掉别的变量。\n\n**翻车二：只统计小写字母。** 输入里有大写，c - 'a' 会算出负数，同样越界。先用 tolower 或 toupper 拉齐。\n\n**翻车三：用 cin >> s 读整行。** 一遇空格就停，后面的内容全丢。要读整行得用 getline。\n\n### 五、速查卡\n\n- 桶计数：cnt[c - 'a']++\n- 26 格数组装 26 个小写字母\n- tolower / toupper 统一大小写\n- isalpha / isdigit 判断类别，头文件 cctype\n- 回文双指针：i 从头、j 从尾，i < j 时比较\n- 循环条件写 i < j，中间那个字符不用自己跟自己比\n- char('a' + i) 把下标转回字母\n- getline(cin, s) 读整行，保留空格",
+      "conceptMd": "**桶计数**：用一个下标对应一个取值的数组累计出现次数。字符的取值范围有限（26 个字母、10 个数字），正好可以拿 `c - 'a'` 当桶下标，空间 O(1)。\n\n- `c - 'a'` 把 'a'~'z' 映射到 0~25；直接写 `cnt[c]` 会用到 97 这样的下标，越界\n- 大小写要先统一（`tolower`/`toupper`），否则大写字母算出负下标\n- 找出现最多的字符：遍历 26 个桶取最大值；并列时取字母序靠前的那个需显式控制\n- **回文判定**：双指针 i 从头、j 从尾向中间收，任一对字符不等即返回否，O(n)、O(1) 额外空间\n- 忽略大小写与非字母时，先过滤出一个只含小写字母的新串再判，逻辑最清楚\n- 相关工具：`<cctype>` 的 `isalpha`、`isdigit`、`isspace`、`tolower`\n- 桶计数是计数排序的基础：桶里存次数，按下标顺序输出就是有序结果",
+      "codeSample": "#include <iostream>\n#include <string>\n#include <cctype>\nusing namespace std;\n\nint main() {\n    string s = \"Level up level down\";\n    int cnt[26] = {0};\n    for (char c : s)\n        if (isalpha(c)) cnt[tolower(c) - 'a']++;\n\n    int best = 0;\n    for (int i = 0; i < 26; i++)\n        if (cnt[i] > cnt[best]) best = i;\n    cout << \"最多的字母：\" << char('a' + best) << \" \" << cnt[best] << endl;\n\n    string t;\n    for (char c : s) if (isalpha(c)) t += tolower(c);\n    int i = 0, j = (int)t.size() - 1;\n    bool ok = true;\n    while (i < j) {\n        if (t[i] != t[j]) { ok = false; break; }\n        i++; j--;\n    }\n    cout << \"过滤后：\" << t << endl;\n    cout << \"是回文吗：\" << (ok ? \"yes\" : \"no\") << endl;\n\n    // 桶里按字母序输出，顺便就是计数排序\n    for (int k = 0; k < 26; k++)\n        for (int r = 0; r < cnt[k]; r++) cout << char('a' + k);\n    cout << endl;\n    return 0;\n}",
+      "pitfalls": [
+        "写 cnt[c]++ 拿字符编码当下标，a 是 97，数组只有 26 格直接越界",
+        "统计时没统一大小写，c - 'a' 对大写字母算出负下标",
+        "用 cin >> s 读带空格的一行，只读到第一个词",
+        "回文循环条件写 i <= j，中间那个字符自己跟自己比一次，逻辑多余"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-tc-charcount",
+        "drill-tc-factor",
+        "drill-tc-postorder",
+        "drill-tc-str2num"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜数一数 a 到 z 每个字母出现了几次**\n\n给一行只含小写字母的文本，统计 a 到 z 每个字母各出现了几次。\n\n**输入**：一行文本，只含小写字母，长度不超过 1000。\n**输出**：一行 26 个整数，依次是 a 到 z 出现的次数，用空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\naab\n```\n\n**样例输出**\n```text\n2 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0\n```\n\n**问**：写出这个程序。",
+          "a": "思路：开 26 个格子，第 i 格装字母 `'a' + i` 的出现次数。读到一个字符就用 `c - 'a'` 算出它的格号，加一。\n千万别写 `cnt[c]++`：`'a'` 的编码是 97，26 格的数组直接越界。\n最后从 0 号格念到 25 号格，顺序天然就是 a 到 z。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint cnt[26];\n\nint main() {\n    string s;\n    getline(cin, s);\n\n    for (size_t i = 0; i < s.size(); i++) {\n        if (s[i] >= 'a' && s[i] <= 'z')\n            cnt[s[i] - 'a']++;          // 用 0..25 当下标\n    }\n\n    for (int i = 0; i < 26; i++)\n        cout << cnt[i] << (i == 25 ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：`cnt[c]++` 是拿编码 97 当下标，数组只有 26 格，编译能过、一跑就越界，必须减 `'a'`。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜这一行可能是一个空行**\n\n下面这段程序读入一行文本，输出出现次数最多的字母和它的次数。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\nint cnt[26];\nint main() {\n    string s;\n    getline(cin, s);\n    for (size_t i = 0; i < s.size(); i++)\n        if (s[i] >= 'a' && s[i] <= 'z') cnt[s[i] - 'a']++;\n    int best = 0;\n    for (int i = 1; i < 26; i++)\n        if (cnt[i] > cnt[best]) best = i;\n    if (cnt[best] == 0) cout << \"无\" << '\\n';\n    else cout << (char)('a' + best) << ' ' << cnt[best] << '\\n';\n    return 0;\n}\n```\n\n**输入**：一行文本，可能只含小写字母，也可能是一个空行（什么都不输入、直接回车）。这组数据就是一个空行。\n**输出**：一行：出现次数最多的字母和它的次数，中间一个空格；并列最多时输出字母序靠前的那个；如果一个字母都没有，输出 `无`。\n\n**问**：说出程序对一个空行输出什么，并说明并列最多时该用 `>` 还是 `>=`。",
+          "a": "思路：空行是最容易被忽略的输入：`s.size()` 是 0，26 个格子全是 0，这时候没有「最多的字母」可言，得单独输出 `无`。\n找最大值时用严格大于 `>`，并且从小到大扫：并列时先遇到的小字母会留下来，正好满足「并列取靠前」。\n判断「一个字母都没有」就看最大次数是不是 0，不用另外再扫一遍。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint cnt[26];\n\nint main() {\n    string s;\n    getline(cin, s);\n\n    for (size_t i = 0; i < s.size(); i++)\n        if (s[i] >= 'a' && s[i] <= 'z') cnt[s[i] - 'a']++;\n\n    int best = 0;                       // 0 号格就是 'a'\n    for (int i = 1; i < 26; i++)\n        if (cnt[i] > cnt[best]) best = i;   // 严格大于，并列保留靠前的\n\n    if (cnt[best] == 0) cout << \"无\" << '\\n';\n    else cout << (char)('a' + best) << ' ' << cnt[best] << '\\n';\n    return 0;\n}\n```\n\n坑：比较写成 `>=` 时，并列会取到字母序靠后的那个，和「并列取靠前」正好相反。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜想输出出现最多的字母，并列时选错了**\n\n下面这段程序想输出出现次数最多的字母和它的次数。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\nint cnt[26];\nint main() {\n    string s;\n    getline(cin, s);\n    for (size_t i = 0; i < s.size(); i++)\n        if (s[i] >= 'a' && s[i] <= 'z') cnt[s[i] - 'a']++;\n    int best = 0;\n    for (int i = 1; i < 26; i++)\n        if (cnt[i] >= cnt[best]) best = i;\n    cout << (char)('a' + best) << ' ' << cnt[best] << '\\n';\n    return 0;\n}\n```\n\n**输入**：一行文本，只含小写字母，长度不超过 1000。这组数据是：\n```text\nabcabc\n```\n**输出**：一行，出现次数最多的字母和它的次数，中间一个空格；并列最多时输出字母序靠前的那个。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出那一行错在哪、并列时该留下谁。",
+          "a": "思路：三个字母都出现 2 次，`>=` 让每一次并列都换人，一路换到最后，`best` 停在 `'c'`。\n想并列取靠前，就必须只在「严格更大」时才换：这样 a 先坐上位置，后面 b、c 跟它一样大，就换不动它。\n反过来，如果题目要「并列取靠后」，才用 `>=`，或者干脆从 25 号格往前扫。\n\n```cpp\n#include <iostream>\n#include <string>\nusing namespace std;\n\nint cnt[26];\n\nint main() {\n    string s;\n    getline(cin, s);\n\n    for (size_t i = 0; i < s.size(); i++)\n        if (s[i] >= 'a' && s[i] <= 'z') cnt[s[i] - 'a']++;\n\n    int best = 0;\n    for (int i = 1; i < 26; i++)\n        if (cnt[i] > cnt[best]) best = i;    // 严格大于才换人\n    cout << (char)('a' + best) << ' ' << cnt[best] << '\\n';\n    return 0;\n}\n```\n\n坑：`best` 初值写 0 就代表 `'a'`，别初始化成 -1，否则第一次比较就会越界取 `cnt[-1]`。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜忽略大小写和标点后是不是回文**\n\n给一行文本，判断它在忽略大小写、忽略所有非字母字符之后，正着读和反着读是不是一样。\n\n**输入**：一行文本，可能含空格、大小写字母和标点，长度不超过 1000。\n**输出**：一行，是回文输出 `是`，否则输出 `不是`。\n\n**样例输入**\n```text\nA b c b a\n```\n\n**样例输出**\n```text\n是\n```\n\n**问**：写出这个程序。",
+          "a": "思路：两个指针，i 从前往后、j 从后往前，各找一个字母来比。碰到非字母就跳过去，比之前先统一成小写。\n这样不用另外造一个「过滤后的新串」，O(1) 额外空间，一趟走完。\n这行去掉空格是 `abcba`，正着反着一样，所以输出 `是`。\n\n```cpp\n#include <iostream>\n#include <string>\n#include <cctype>\nusing namespace std;\n\nint main() {\n    string s;\n    getline(cin, s);\n\n    int i = 0, j = (int)s.size() - 1;\n    bool ok = true;\n\n    while (i < j) {\n        while (i < j && !isalpha(s[i])) i++;        // 跳过非字母\n        while (i < j && !isalpha(s[j])) j--;\n        if (tolower(s[i]) != tolower(s[j])) { ok = false; break; }\n        i++;\n        j--;\n    }\n\n    cout << (ok ? \"是\" : \"不是\") << '\\n';\n    return 0;\n}\n```\n\n坑：两个内层 `while` 都要带 `i < j`，否则整行没有字母时会一路跳出字符串。"
+        }
+      ],
+      "notes": [
+        "26 个字母开 26 个格子：`int cnt[26]`，下标用 `c - 'a'` 算出来。",
+        "`cnt[c]++` 是拿编码 97 当下标，必然越界，一定要写成 `cnt[c - 'a']++`。",
+        "统计前先统一大小写：`tolower(c)`，或判断时写两段区间分别处理。",
+        "大写字母 `c - 'a'` 会得到负数，直接当下标就是「往前越界」，改坏的是数组前面的内存。",
+        "找最大值用严格 `>`：并列时保留先遇到的小字母。要取靠后的才用 `>=`。",
+        "`best` 初值写 0，它就是 `'a'` 的格号；写 -1 会访问 `cnt[-1]`。",
+        "输出字母：`(char)('a' + best)`，别直接输出数字 0..25。",
+        "空行是合法输入，26 个格子全是 0，这时要先判「最大次数为 0」再输出。",
+        "回文用双指针：`i` 从头、`j` 从尾，`while (i < j)`，一对不等就立刻判否。",
+        "回文循环条件写 `i <= j` 不报错，但中间那个字符会自己跟自己比一次，纯属多余。",
+        "要忽略空格和大小写时，内层循环先跳过非字母，再 `tolower` 比较，不用另造新串。",
+        "内层跳过循环也要带 `i < j`，否则整行没有字母时会跑出字符串末尾。",
+        "`isalpha`、`isdigit`、`tolower` 都在 `<cctype>` 里，用之前记得 include。",
+        "读含空格的一行用 `getline(cin, s)`，`cin >> s` 只会拿到第一个词。",
+        "桶计数是计数排序的底子：桶里存次数，按下标顺序念出来就是有序结果。",
+        "自查样例 `abcabc`：a、b、c 各 2 次，按「并列取靠前」答案必须是 `a 2`，输出 `c 2` 就是用了 `>=`。"
+      ]
+    }
+  ]
+}

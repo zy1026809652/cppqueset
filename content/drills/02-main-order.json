@@ -1,0 +1,74 @@
+{
+  "slug": "drill-main-order",
+  "title": "语句的顺序：从第一行到最后一行",
+  "section": "知识配套",
+  "topic": "输入输出",
+  "difficulty": 1,
+  "statementMd": "`main` 里的语句像排队打饭：一条接一条，不会插队。\n\n读入三个整数 a、b、c，**按读进来的顺序**各输出一行，最后再输出一行 `done`。\n\n```\n输入：3 1 2\n输出：\n3\n1\n2\ndone\n```\n\n> 这道题不考算法，只考一件事：你写的语句，是不是按你想要的顺序执行。",
+  "inputFormatMd": "一行三个整数 a、b、c（-1000 ≤ a,b,c ≤ 1000），用空格隔开。",
+  "outputFormatMd": "前三行分别是 a、b、c，第四行是 `done`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "3 1 2\n",
+      "expectedStdout": "3\n1\n2\ndone\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "10 20 30\n",
+      "expectedStdout": "10\n20\n30\ndone\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "-5 0 7\n",
+      "expectedStdout": "-5\n0\n7\ndone\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "100 -100 50\n",
+      "expectedStdout": "100\n-100\n50\ndone\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "9 8 7\n",
+      "expectedStdout": "9\n8\n7\ndone\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "0 0 0\n",
+      "expectedStdout": "0\n0\n0\ndone\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "42 17 99\n",
+      "expectedStdout": "42\n17\n99\ndone\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "-3 -2 -1\n",
+      "expectedStdout": "-3\n-2\n-1\ndone\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "6 5 4\n",
+      "expectedStdout": "6\n5\n4\ndone\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1000 1 500\n",
+      "expectedStdout": "1000\n1\n500\ndone\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a, b, c;\n    cin >> a >> b >> c;\n    cout << a << endl;\n    cout << b << endl;\n    cout << c << endl;\n    cout << \"done\" << endl;\n    return 0;\n}\n"
+}

@@ -1,0 +1,85 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="io-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#io-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#io-r)">
+    <text x="34" y="40" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">输入是一条字符流水：cin 只夹走它认识的那一段</text>
+  </g>
+
+  <!-- 说话的人 -->
+  <g filter="url(#io-r)">
+    <circle cx="52" cy="64" r="11" fill="#7FB4C9" stroke="#26221C" stroke-width="2"/>
+    <circle cx="48.5" cy="61.5" r="1.7" fill="#26221C"/><circle cx="55.5" cy="61.5" r="1.7" fill="#26221C"/>
+    <path d="M48 68 q4 3 8 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+
+    <path d="M70 72 l-11 13 l16 -3 z" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8" stroke-linejoin="round"/>
+    <rect x="72" y="44" width="92" height="32" rx="10" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <text x="86" y="66" font-family="Segoe UI, monospace" font-size="16" fill="#26221C">12岁</text>
+    <text x="176" y="66" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#8A8073">键盘敲进去的</text>
+  </g>
+
+  <!-- 两个夹子的收获 -->
+  <g filter="url(#io-r)">
+    <rect x="180" y="88" width="182" height="48" rx="6" fill="#DDEBD8" stroke="#26221C" stroke-width="1.8"/>
+    <text x="194" y="108" font-family="Segoe UI, monospace" font-size="13" fill="#26221C">age = 12</text>
+    <text x="194" y="126" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#3F6B43">夹到「岁」就松手</text>
+  </g>
+
+  <g filter="url(#io-r)">
+    <rect x="396" y="88" width="200" height="48" rx="6" fill="#FFFCF4" stroke="#DE8194" stroke-width="2"/>
+    <text x="410" y="108" font-family="Segoe UI, monospace" font-size="13" fill="#8A3B1E">name = 「岁」</text>
+    <text x="410" y="126" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#8A4030">下一把夹子顺手捡走</text>
+  </g>
+
+  <!-- 传送带 -->
+  <g filter="url(#io-r)">
+    <rect x="48" y="166" width="584" height="46" rx="6" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <circle cx="53" cy="189" r="7" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <circle cx="627" cy="189" r="7" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+
+    <rect x="64" y="172" width="44" height="34" rx="3" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6"/>
+    <rect x="112" y="172" width="44" height="34" rx="3" fill="#FFFCF4" stroke="#26221C" stroke-width="1.6"/>
+    <rect x="160" y="172" width="44" height="34" rx="3" fill="#DE8194" fill-opacity=".28" stroke="#26221C" stroke-width="1.6"/>
+
+    <rect x="208" y="172" width="44" height="34" rx="3" fill="none" stroke="#26221C" stroke-width="1.2" stroke-dasharray="5 4" opacity=".45"/>
+    <rect x="256" y="172" width="44" height="34" rx="3" fill="none" stroke="#26221C" stroke-width="1.2" stroke-dasharray="5 4" opacity=".45"/>
+    <rect x="304" y="172" width="44" height="34" rx="3" fill="none" stroke="#26221C" stroke-width="1.2" stroke-dasharray="5 4" opacity=".45"/>
+    <rect x="352" y="172" width="44" height="34" rx="3" fill="none" stroke="#26221C" stroke-width="1.2" stroke-dasharray="5 4" opacity=".45"/>
+    <rect x="400" y="172" width="44" height="34" rx="3" fill="none" stroke="#26221C" stroke-width="1.2" stroke-dasharray="5 4" opacity=".45"/>
+    <rect x="448" y="172" width="44" height="34" rx="3" fill="none" stroke="#26221C" stroke-width="1.2" stroke-dasharray="5 4" opacity=".45"/>
+    <rect x="496" y="172" width="44" height="34" rx="3" fill="none" stroke="#26221C" stroke-width="1.2" stroke-dasharray="5 4" opacity=".45"/>
+    <rect x="544" y="172" width="44" height="34" rx="3" fill="none" stroke="#26221C" stroke-width="1.2" stroke-dasharray="5 4" opacity=".45"/>
+
+    <text x="86" y="196" font-family="Segoe UI, monospace" font-size="15" fill="#26221C" text-anchor="middle">1</text>
+    <text x="134" y="196" font-family="Segoe UI, monospace" font-size="15" fill="#26221C" text-anchor="middle">2</text>
+    <text x="182" y="196" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#8A3B1E" text-anchor="middle">岁</text>
+  </g>
+
+  <!-- 两把夹子的动作 -->
+  <g filter="url(#io-r)">
+    <path d="M110 164 q28 -18 70 -24" stroke="#5E9A63" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M172 136 l10 4 l-10 5 z" fill="#5E9A63"/>
+    <text x="92" y="143" font-family="Segoe UI, monospace" font-size="10.5" fill="#3F6B43">cin &gt;&gt; age</text>
+  </g>
+
+  <g filter="url(#io-r)">
+    <path d="M186 164 q100 -24 204 -22" stroke="#D0502A" stroke-width="2.2" fill="none" stroke-dasharray="6 4" stroke-linecap="round"/>
+    <path d="M382 138 l10 4 l-10 5 z" fill="#D0502A"/>
+    <text x="404" y="152" font-family="Segoe UI, monospace" font-size="10.5" fill="#8A4030">cin &gt;&gt; name</text>
+  </g>
+
+  <g filter="url(#io-r)">
+    <text x="34" y="232" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">夹子只认自己那份：读 int 就只吃数字，遇到「岁」就停，剩下的原地不动。</text>
+    <text x="34" y="253" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">下一把夹子不问来路，夹起「岁」就交给名字——名字那一栏于是多了个字。</text>
+    <text x="34" y="274" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#2E7C9E">要整行连空格一起收，换成 getline(cin, s)，从头收到行尾。</text>
+  </g>
+</svg>

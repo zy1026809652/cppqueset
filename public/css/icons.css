@@ -1,0 +1,111 @@
+/* ==========================================================================
+ * icons.css —— 开源线条图标（Lucide，ISC 许可）
+ *
+ * 所有者：控件代理。
+ * 图标一律用开源矢量图标集，禁止使用任何操作系统原生图标或品牌图标。
+ * 图标资源自托管（站点 CSP 禁止 CDN），放在 /vendor/icons/ 下。
+ *
+ * 目录内容：
+ *   · 49 个 Lucide 原始 SVG（stroke="currentColor"，线宽 2，圆头圆角）
+ *   · 6 个按主题预着色的变体（search / chevron-down / x 的浅深两版 + 白色勾），
+ *     只给「必须用 background-image 的地方」用（<select> 箭头、搜索框放大镜、复选框勾）
+ *   · LICENSE（ISC，Copyright (c) 2026 Lucide Icons and Contributors）
+ *
+ * 用法：
+ *   1. 脚本（desktop-controls.js）把页面里的像素图标 / 字符图标换成
+ *      内联 Lucide SVG，类名统一为 .desk-ico —— 颜色跟 currentColor 走。
+ *   2. 需要纯 CSS 的地方（没有可替换的宿主元素）用 .desk-ico-<名字> 工具类：
+ *      <i class="desk-ico desk-ico-search"></i>，靠 mask + currentColor 上色。
+ *   3. 脚本没加载时页面照常可用 —— 像素图标原样保留，不会缺图。
+ * ========================================================================== */
+
+/* ------------------------------------------------------------ 基类：内联 Lucide SVG */
+html[data-skin="sk-desktop"] .desk-ico {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: var(--desk-icon);
+  height: var(--desk-icon);
+  color: currentColor;
+  fill: none;
+  stroke: currentColor;
+  /* 线宽统一：库里的 --desk-icon-stroke */
+  stroke-width: var(--desk-icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vertical-align: -0.14em;
+  overflow: visible;
+}
+html[data-skin="sk-desktop"] .desk-ico-sm { width: var(--desk-icon-sm); height: var(--desk-icon-sm); }
+html[data-skin="sk-desktop"] .desk-ico-lg { width: var(--desk-icon-lg); height: var(--desk-icon-lg); }
+
+/* ------------------------------------------------------------ 工具类：mask 上色 */
+html[data-skin="sk-desktop"] i.desk-ico,
+html[data-skin="sk-desktop"] span.desk-ico {
+  background-color: currentColor;
+  -webkit-mask: var(--dc-ico-mask, none) center / contain no-repeat;
+  mask: var(--dc-ico-mask, none) center / contain no-repeat;
+}
+
+html[data-skin="sk-desktop"] .desk-ico-arrow-left    { --dc-ico-mask: url("../vendor/icons/arrow-left.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-book-open     { --dc-ico-mask: url("../vendor/icons/book-open.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-camera        { --dc-ico-mask: url("../vendor/icons/camera.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-chart-column  { --dc-ico-mask: url("../vendor/icons/chart-column.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-check         { --dc-ico-mask: url("../vendor/icons/check.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-chevron-down  { --dc-ico-mask: url("../vendor/icons/chevron-down.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-chevron-right { --dc-ico-mask: url("../vendor/icons/chevron-right.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-chevron-up    { --dc-ico-mask: url("../vendor/icons/chevron-up.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-circle-alert  { --dc-ico-mask: url("../vendor/icons/circle-alert.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-circle-check  { --dc-ico-mask: url("../vendor/icons/circle-check.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-circle-x      { --dc-ico-mask: url("../vendor/icons/circle-x.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-columns-2     { --dc-ico-mask: url("../vendor/icons/columns-2.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-download      { --dc-ico-mask: url("../vendor/icons/download.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-ellipsis      { --dc-ico-mask: url("../vendor/icons/ellipsis.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-graduation-cap{ --dc-ico-mask: url("../vendor/icons/graduation-cap.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-info          { --dc-ico-mask: url("../vendor/icons/info.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-key-round     { --dc-ico-mask: url("../vendor/icons/key-round.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-lightbulb     { --dc-ico-mask: url("../vendor/icons/lightbulb.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-link          { --dc-ico-mask: url("../vendor/icons/link.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-loader-circle { --dc-ico-mask: url("../vendor/icons/loader-circle.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-lock          { --dc-ico-mask: url("../vendor/icons/lock.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-log-out       { --dc-ico-mask: url("../vendor/icons/log-out.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-map           { --dc-ico-mask: url("../vendor/icons/map.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-maximize      { --dc-ico-mask: url("../vendor/icons/maximize.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-message-circle{ --dc-ico-mask: url("../vendor/icons/message-circle.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-minimize      { --dc-ico-mask: url("../vendor/icons/minimize.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-minus         { --dc-ico-mask: url("../vendor/icons/minus.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-moon          { --dc-ico-mask: url("../vendor/icons/moon.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-panel-left    { --dc-ico-mask: url("../vendor/icons/panel-left.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-pen-line      { --dc-ico-mask: url("../vendor/icons/pen-line.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-play          { --dc-ico-mask: url("../vendor/icons/play.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-plus          { --dc-ico-mask: url("../vendor/icons/plus.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-popcorn       { --dc-ico-mask: url("../vendor/icons/popcorn.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-redo-2        { --dc-ico-mask: url("../vendor/icons/redo-2.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-rotate-ccw    { --dc-ico-mask: url("../vendor/icons/rotate-ccw.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-rows-2        { --dc-ico-mask: url("../vendor/icons/rows-2.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-search        { --dc-ico-mask: url("../vendor/icons/search.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-settings      { --dc-ico-mask: url("../vendor/icons/settings.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-shopping-bag  { --dc-ico-mask: url("../vendor/icons/shopping-bag.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-square-pen    { --dc-ico-mask: url("../vendor/icons/square-pen.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-sun           { --dc-ico-mask: url("../vendor/icons/sun.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-trash-2       { --dc-ico-mask: url("../vendor/icons/trash-2.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-triangle-alert{ --dc-ico-mask: url("../vendor/icons/triangle-alert.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-undo-2        { --dc-ico-mask: url("../vendor/icons/undo-2.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-users         { --dc-ico-mask: url("../vendor/icons/users.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-volume-1      { --dc-ico-mask: url("../vendor/icons/volume-1.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-volume-2      { --dc-ico-mask: url("../vendor/icons/volume-2.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-volume-x      { --dc-ico-mask: url("../vendor/icons/volume-x.svg"); }
+html[data-skin="sk-desktop"] .desk-ico-x             { --dc-ico-mask: url("../vendor/icons/x.svg"); }
+
+/* ------------------------------------------------------------ 加载态：转圈 */
+html[data-skin="sk-desktop"] .desk-ico-spin {
+  /* 匀速转圈；时长取控制弹簧稳定时间的 3 倍 */
+  animation: dc-ico-spin calc(var(--sp-control-dur) * 3) linear infinite;
+}
+@keyframes dc-ico-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin="sk-desktop"] .desk-ico-spin { animation: none; }
+}
+
+/* ------------------------------------------------------------ 品牌 logo：保留像素风，不动 */
+html[data-skin="sk-desktop"] .brand-mark,
+html[data-skin="sk-desktop"] .zero-px { /* 像素风角色与品牌标，不参与线条化 */ }

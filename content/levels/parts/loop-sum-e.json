@@ -1,0 +1,191 @@
+{
+  "slug": "loop-sum-e",
+  "parentSlug": "loop-sum",
+  "partNo": 5,
+  "title": "循环：区间完全数与丰盈数分类",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n对于正整数 `x`，定义它的**真因子之和** `s(x)` 为所有严格小于 `x` 的正因子之和（约定 `s(1) = 0`）。\n- 若 `s(x) == x`，称 `x` 为完全数；\n- 若 `s(x) > x`，称 `x` 为丰盈数；\n- 若 `s(x) < x`，称 `x` 为亏数。\n\n给定闭区间 `[l, r]`，请你统计其中完全数、丰盈数、亏数的个数，以及区间内 `s(x)` 最大的数 `bestX`（并列时取最小的 `x`）和对应的 `s(bestX)`。\n\n## 输入格式\n\n一行两个整数 `l r`，用空格隔开。\n\n## 输出格式\n\n一行五个整数：`完全数个数 丰盈数个数 亏数个数 bestX s(bestX)`。\n\n## 数据范围\n\n`1 ≤ l ≤ r ≤ 10000`。\n\n## 样例说明\n\n样例 1：1..10 中只有 6 是完全数，无丰盈数，其余 9 个是亏数；s(6)=6 和 s(8)=7、s(10)=8。\n\n样例 2：仅含 1 时，s(1)=0，为亏数。\n\n样例 3：区间包含前三个完全数 6, 28, 496。\n\n样例 4：大区间必须使用 O(√x) 求因子之和，避免超时。\n",
+  "inputFormatMd": "一行两个整数 `l r`，用空格隔开。",
+  "outputFormatMd": "一行五个整数：`完全数个数 丰盈数个数 亏数个数 bestX s(bestX)`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int l, r;\n    cin >> l >> r;\n    int perf = 0, abun = 0, defi = 0;\n    int bestX = l, bestS = -1;\n    for (int x = l; x <= r; ++x) {\n        int s = 0;\n        if (x > 1) {\n            s = 1;\n            for (int d = 2; d * d <= x; ++d) {\n                if (x % d == 0) {\n                    s += d;\n                    if (d * d != x) s += x / d;\n                }\n            }\n        }\n        if (s == x) perf++;\n        else if (s > x) abun++;\n        else defi++;\n        if (s > bestS) {\n            bestS = s;\n            bestX = x;\n        }\n    }\n    cout << perf << ' ' << abun << ' ' << defi << ' ' << bestX << ' ' << bestS << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "枚举 `d` 从 `2` 到 `√x` 时，每发现一个因子 `d`，要把 `d` 和配对因子 `x / d` 一并计入。"
+    },
+    {
+      "level": 2,
+      "contentMd": "特别注意完全平方数：`d * d == x` 时不能把平方根加两次；另外 `x = 1` 的真因子和为 `0`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "求 `bestX` 时只在 `s > bestS`（严格大于）时更新，自然保证并列取最小 `x`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：1 到 10",
+      "visibility": "sample",
+      "stdin": "1 10\n",
+      "expectedStdout": "1 0 9 10 8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：仅含 1",
+      "visibility": "sample",
+      "stdin": "1 1\n",
+      "expectedStdout": "0 0 1 1 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：含三个完全数",
+      "visibility": "sample",
+      "stdin": "1 500\n",
+      "expectedStdout": "3 121 376 480 1032\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：12 是最小丰盈数",
+      "visibility": "sample",
+      "stdin": "10 15\n",
+      "expectedStdout": "0 1 5 12 16\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：仅含完全数 6",
+      "visibility": "hidden",
+      "stdin": "6 6\n",
+      "expectedStdout": "1 0 0 6 6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：仅含完全数 28",
+      "visibility": "hidden",
+      "stdin": "28 28\n",
+      "expectedStdout": "1 0 0 28 28\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：仅含完全平方数 36",
+      "visibility": "hidden",
+      "stdin": "36 36\n",
+      "expectedStdout": "0 1 0 36 55\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：素数区间",
+      "visibility": "hidden",
+      "stdin": "101 113\n",
+      "expectedStdout": "0 4 9 108 172\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：含第四完全数 8128",
+      "visibility": "hidden",
+      "stdin": "8120 8130\n",
+      "expectedStdout": "1 3 7 8120 13480\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：前四个完全数全含",
+      "visibility": "hidden",
+      "stdin": "1 8128\n",
+      "expectedStdout": "4 2026 6098 7560 21240\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机小段",
+      "visibility": "hidden",
+      "stdin": "20 98\n",
+      "expectedStdout": "1 19 59 96 156\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机中段",
+      "visibility": "hidden",
+      "stdin": "587 961\n",
+      "expectedStdout": "0 94 281 960 2088\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：高丰盈区间",
+      "visibility": "hidden",
+      "stdin": "1000 2000\n",
+      "expectedStdout": "0 248 753 1980 4572\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：区间 2500..4000",
+      "visibility": "hidden",
+      "stdin": "2500 4000\n",
+      "expectedStdout": "0 375 1126 3960 10080\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：区间 4000..6000",
+      "visibility": "hidden",
+      "stdin": "4000 6000\n",
+      "expectedStdout": "0 502 1499 5880 14640\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：区间 6000..8000",
+      "visibility": "hidden",
+      "stdin": "6000 8000\n",
+      "expectedStdout": "0 502 1499 7560 21240\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：随机大段 1",
+      "visibility": "hidden",
+      "stdin": "1881 4265\n",
+      "expectedStdout": "0 595 1790 4200 10680\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：随机大段 2",
+      "visibility": "hidden",
+      "stdin": "3717 5741\n",
+      "expectedStdout": "0 506 1519 5040 14304\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：大区间 5000..10000",
+      "visibility": "hidden",
+      "stdin": "5000 10000\n",
+      "expectedStdout": "1 1250 3750 9240 25320\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：全范围压测",
+      "visibility": "hidden",
+      "stdin": "1 10000\n",
+      "expectedStdout": "4 2488 7508 9240 25320\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

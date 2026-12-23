@@ -1,0 +1,175 @@
+{
+  "slug": "g6-bfs-grid-5-d",
+  "parentSlug": "g6-bfs-grid-5",
+  "partNo": 4,
+  "title": "线性与状态机 DP：通配符动态匹配",
+  "difficulty": 5,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个文本串 `S`（仅含小写英文字母）和一个模式串 `P`（含小写英文字母、`?` 和 `*`）。\n\n通配符规则如下：\n- `?` 可以匹配**恰好一个**任意字符；\n- `*` 可以匹配**零个或多个**任意字符（包括空串）。\n\n请你使用动态规划判断模式串 `P` 能否**完整匹配整个文本串 `S`**，能则输出 `YES`，否则输出 `NO`。\n\n## 输入格式\n\n第一行一个非空字符串 `S`。\n\n第二行一个非空字符串 `P`。\n\n## 输出格式\n\n输出 `YES` 或 `NO`。\n\n## 数据范围\n\n`1 ≤ |S|, |P| ≤ 500`。\n\n## 样例说明\n\n样例 1：`*` 匹配空串或任意子串，因此 `a*b` 完整匹配 `acccb`。\n\n样例 2：`?` 必须匹配恰好 1 个字符，`a?c` 不能匹配 `ac`。\n\n样例 3：连续 `***` 与单个 `*` 等价，可以匹配任意字符串。\n\n样例 4：`a*b*c` 无法匹配以 `d` 结尾的 `abbd`。\n",
+  "inputFormatMd": "第一行一个非空字符串 `S`。\n\n第二行一个非空字符串 `P`。",
+  "outputFormatMd": "输出 `YES` 或 `NO`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    string S, P;\n    if (!(cin >> S >> P)) return 0;\n    int n = (int)S.size(), m = (int)P.size();\n    vector<vector<char>> dp(n + 1, vector<char>(m + 1, 0));\n    dp[0][0] = 1;\n    for (int j = 1; j <= m; ++j) {\n        if (P[j - 1] == '*') dp[0][j] = dp[0][j - 1];\n    }\n    for (int i = 1; i <= n; ++i) {\n        for (int j = 1; j <= m; ++j) {\n            if (P[j - 1] == '*') {\n                dp[i][j] = (dp[i - 1][j] || dp[i][j - 1]) ? 1 : 0;\n            } else if (P[j - 1] == '?' || P[j - 1] == S[i - 1]) {\n                dp[i][j] = dp[i - 1][j - 1];\n            }\n        }\n    }\n    cout << (dp[n][m] ? \"YES\\n\" : \"NO\\n\");\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "定义 `dp[i][j]` 表示 `S` 的前 `i` 个字符能否被 `P` 的前 `j` 个字符完整匹配。"
+    },
+    {
+      "level": 2,
+      "contentMd": "初始化 `dp[0][0] = true`；对于 `i = 0`，只有前缀全是 `*` 才能使 `dp[0][j] = true`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "若 `P[j-1] == '*'`，则 `dp[i][j] = dp[i-1][j] || dp[i][j-1]`（分别表示 `*` 匹配至少 1 字符或空串）。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：星号匹配多字符",
+      "visibility": "sample",
+      "stdin": "acccb\na*b\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：问号不能匹配空",
+      "visibility": "sample",
+      "stdin": "ac\na?c\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：全星号万能匹配",
+      "visibility": "sample",
+      "stdin": "hello\n***\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：末尾字符不匹配",
+      "visibility": "sample",
+      "stdin": "abbd\na*b*c\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：星号匹配空串",
+      "visibility": "hidden",
+      "stdin": "ab\na*b\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：连续问号等长匹配",
+      "visibility": "hidden",
+      "stdin": "xyz\n???\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：问号长度不符",
+      "visibility": "hidden",
+      "stdin": "xyz\n??\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：首尾星号子串定位",
+      "visibility": "hidden",
+      "stdin": "xxabcxx\n*abc*\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：经典回溯爆炸反例 NO",
+      "visibility": "hidden",
+      "stdin": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab\n*a*a*a*a*a*a*a*a*a*a*a*a*c\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：经典回溯爆炸反例 YES",
+      "visibility": "hidden",
+      "stdin": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaab\n*a*a*a*a*a*a*a*a*a*a*a*a*b\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：30 长随机匹配 YES",
+      "visibility": "hidden",
+      "stdin": "cacabccbbabbaaaabcbbbbbabbccba\nca**aa?**cba\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：40 长随机失配 NO",
+      "visibility": "hidden",
+      "stdin": "abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcz\n*ab*ab*ab*y\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：80 长多通配符 YES",
+      "visibility": "hidden",
+      "stdin": "cdbdcbcacbcaacccbacbccabcdbdbcbcdddbdbcdbbbdcbccbbbccbbabdbccacdbabbddadccdcccba\n?dbdcbc*a?b*acc?*bcd**?bbdcbccb?b?c*acd**ccdc*ccba\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：120 长后缀失配 NO",
+      "visibility": "hidden",
+      "stdin": "ccabbbaabaaacccaaacaaabcabbbaccabaccaacacaccbbacbaaacabcbbccbbaabcaaaccbbacbbaacbbabaabcabacaaabbabacacaaacbccbbcbacbccax\n*baaaaaabbb*z\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：200 长匹配 YES",
+      "visibility": "hidden",
+      "stdin": "cdaeaecadaccbebbdbdceabdabdcbbbdeccbddaddbedaebbdccbbacaaadbdecbadbdbebdbccedacaaaaededacebacedaeedbbdabdacdbadaeebecdadaecbbeeedbeeaacabdbcdbeacbcbbaeaacabcddcddaccadabadbbbbaaecbcbbadedcdadbcbeccade\ncd?**b*?ea?dabdcbbbdec*ddb**a?a*ba?bdbebdbcc?dacaa*?acebacedaeedbbdab*?aeebe?*bbeeedbeeaacabdb?d*?ba*ea*abc?dcddaccada*bb*bcbbad?d?da?bcbecc*\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：300 长极端星号 NO",
+      "visibility": "hidden",
+      "stdin": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\na*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*b\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：400 长多问号 YES",
+      "visibility": "hidden",
+      "stdin": "baecebeccaebbccdefddfffdafbbacafbbfccddadbfdcdccdfefeaefdeebecbccecaacafecaccedddddfcafddfdfeaabaeedfaedfccfedcafbefafbeceaaecccdfcccfdfadffaabebefaaafcacfbcbdbcbdfabadcdebeacbccadfdaacddfbfebbbecfaabcccbddccbaccaabfccedabaaebfdbfadcdbaeabcfbededcfebacfcaabffeeeaeaccdeaeaabdccdfceefafdbbbaadecafedebceaebaebbefdbcbdebacbaacbaadeededafcbfdcffafabdbaedfeeeecbcabbadcecfabcacfdfdccbbedfebccbbfdfbdebeda\nb?ece**?d*fddfffdafbbacafbbfccddadbfdc?ccdfe*aef?ee*cbccecaacafecacce*d?df*afddfdf*a?a*aed?c?fedcafbefa?bec*e*e?ccd?cccfdfadf?aabebe?aaaf?*fbcb?*b?bdfabadcdebeacbcc?dfdaacd*ebbbecfaabcccbddccbaccaabfc?edabaa**dcdbaeabcfbed**c?abffeeeaeaccdeaeaabdccdfceefafdbbbaa*fedebce??baebbefd?cbd?ba??aacbaad?ededafcbf*fabdbaedfee?ecb?abba*abcacfdfdccb*bbfdfbdebeda\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：500 长极限压测",
+      "visibility": "hidden",
+      "stdin": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab\n*ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**ab**\n",
+      "expectedStdout": "YES\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,175 @@
+{
+  "slug": "recursion-fib-d",
+  "parentSlug": "recursion-fib",
+  "partNo": 4,
+  "title": "递归：汉诺塔总步数与第 k 步",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n有三根柱子 `A`、`B`、`C`，`A` 柱上有 `n` 个从小到大叠放的圆盘。按汉诺塔规则把所有圆盘从 `A` 柱借助 `B` 柱移到 `C` 柱（每次只能移一个，大盘不能放在小盘上），最少需要 `2^n - 1` 步。\n\n请输出两行：第一行为最少总步数；第二行为第 `k` 步的移动方式（格式为 `X Y`，表示将 `X` 柱顶圆盘移到 `Y` 柱）。\n\n## 输入格式\n\n一行两个整数 `n` 和 `k`，用空格隔开。\n\n## 输出格式\n\n第一行输出最少总步数；第二行输出第 `k` 步的起始柱与目标柱（大写字母 `A`/`B`/`C`，空格隔开）。\n\n## 数据范围\n\n`1 <= n <= 40`，`1 <= k <= 2^n - 1`。\n\n## 样例说明\n\n样例 1：1 个盘只需 1 步：`A -> C`。\n\n样例 2：2 个盘需 3 步，第 2 步是把底盘从 `A` 移到 `C`。\n\n样例 3：2 个盘的第 3 步是把小盘从 `B` 移到 `C`。\n\n样例 4：3 个盘需 7 步，第 4 步是最大盘从 `A` 移到 `C`。\n",
+  "inputFormatMd": "一行两个整数 `n` 和 `k`，用空格隔开。",
+  "outputFormatMd": "第一行输出最少总步数；第二行输出第 `k` 步的起始柱与目标柱（大写字母 `A`/`B`/`C`，空格隔开）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\npair<char, char> findStep(int n, long long k, char from, char aux, char to) {\n    long long left = (1LL << (n - 1)) - 1;\n    if (k <= left) return findStep(n - 1, k, from, to, aux);\n    if (k == left + 1) return make_pair(from, to);\n    return findStep(n - 1, k - left - 1, aux, from, to);\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n;\n    long long k;\n    cin >> n >> k;\n    long long total = (1LL << n) - 1;\n    pair<char, char> ans = findStep(n, k, 'A', 'B', 'C');\n    cout << total << '\\n' << ans.first << ' ' << ans.second << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "移动 `n` 个盘可分为三段：前 `2^(n-1) - 1` 步把上面 `n-1` 个盘移到辅助柱；第 `2^(n-1)` 步把最大盘移到目标柱；后 `2^(n-1) - 1` 步把 `n-1` 个盘移到目标柱。"
+    },
+    {
+      "level": 2,
+      "contentMd": "根据 `k` 落在哪一段，只需向其中一边递归，时间复杂度仅 `O(n)`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "计算 `2^n` 时请使用 `1LL << n` 防止 32 位整数溢出。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：n=1 唯一一步",
+      "visibility": "sample",
+      "stdin": "1 1\n",
+      "expectedStdout": "1\nA C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：n=2 第 2 步",
+      "visibility": "sample",
+      "stdin": "2 2\n",
+      "expectedStdout": "3\nA C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：n=2 第 3 步",
+      "visibility": "sample",
+      "stdin": "2 3\n",
+      "expectedStdout": "3\nB C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：n=3 中间步",
+      "visibility": "sample",
+      "stdin": "3 4\n",
+      "expectedStdout": "7\nA C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：n=2 第 1 步",
+      "visibility": "hidden",
+      "stdin": "2 1\n",
+      "expectedStdout": "3\nA B\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：n=3 第 1 步",
+      "visibility": "hidden",
+      "stdin": "3 1\n",
+      "expectedStdout": "7\nA C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：n=3 第 6 步",
+      "visibility": "hidden",
+      "stdin": "3 6\n",
+      "expectedStdout": "7\nB C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：n=4 第 10 步",
+      "visibility": "hidden",
+      "stdin": "4 10\n",
+      "expectedStdout": "15\nB A\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：n=5 最后一步",
+      "visibility": "hidden",
+      "stdin": "5 31\n",
+      "expectedStdout": "31\nA C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：n=10 中间步",
+      "visibility": "hidden",
+      "stdin": "10 512\n",
+      "expectedStdout": "1023\nA C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：n=15 奇数步",
+      "visibility": "hidden",
+      "stdin": "15 12345\n",
+      "expectedStdout": "32767\nC B\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：n=20 前半步",
+      "visibility": "hidden",
+      "stdin": "20 345678\n",
+      "expectedStdout": "1048575\nC B\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：n=25 后半步",
+      "visibility": "hidden",
+      "stdin": "25 25000000\n",
+      "expectedStdout": "33554431\nA C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：n=30 第一步",
+      "visibility": "hidden",
+      "stdin": "30 1\n",
+      "expectedStdout": "1073741823\nA B\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：n=30 中间大盘",
+      "visibility": "hidden",
+      "stdin": "30 536870912\n",
+      "expectedStdout": "1073741823\nA C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：n=35 随机步",
+      "visibility": "hidden",
+      "stdin": "35 21098765432\n",
+      "expectedStdout": "34359738367\nA B\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：n=40 倒数第二步",
+      "visibility": "hidden",
+      "stdin": "40 1099511627774\n",
+      "expectedStdout": "1099511627775\nA C\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：n=40 上限最后一步",
+      "visibility": "hidden",
+      "stdin": "40 1099511627775\n",
+      "expectedStdout": "1099511627775\nB C\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

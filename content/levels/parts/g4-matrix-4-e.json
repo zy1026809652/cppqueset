@@ -1,0 +1,191 @@
+{
+  "slug": "g4-matrix-4-e",
+  "parentSlug": "g4-matrix-4",
+  "partNo": 5,
+  "title": "高精度与大数运算进阶：大数幂次比较与回文",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定四个非负整数 `a, b, c, d`，表示两个幂次大数 `X = a^b` 和 `Y = c^d`（约定 `a^0 = 1`）。\n\n请你使用高精度快速幂（或高精度乘法）精确计算 `X` 与 `Y`，并输出三行：\n1. 第一行输出比较符号：`>`（若 `X > Y`）、`=`（若 `X == Y`）或 `<`（若 `X < Y`）；\n2. 第二行输出较大者 `M = max(X, Y)` 的十进制位数；\n3. 第三行判断 `M` 的十进制表示是否为回文数，是则输出 `YES`，否则输出 `NO`。\n\n## 输入格式\n\n一行四个非负整数 `a b c d`，用单个空格隔开。\n\n## 输出格式\n\n三行：依次为比较符号、较大值的位数、较大值是否为回文数（`YES` / `NO`）。\n\n## 数据范围\n\n`1 ≤ a, c ≤ 1000`，`0 ≤ b, d ≤ 200`。\n\n## 样例说明\n\n样例 1：`2^10 = 1024`，`3^6 = 729`，所以 `>`，较大值 1024 有 4 位，不是回文数（`NO`）。\n\n样例 2：`4^3 = 64`，`2^6 = 64`，相等输出 `=`，2 位，非回文。\n\n样例 3：`11^2 = 121`，`10^2 = 100`，`121` 是 3 位回文数，输出 `YES`。\n\n样例 4：`11^3 = 1331` 是 4 位回文数，大于 `1^200 = 1`。\n",
+  "inputFormatMd": "一行四个非负整数 `a b c d`，用单个空格隔开。",
+  "outputFormatMd": "三行：依次为比较符号、较大值的位数、较大值是否为回文数（`YES` / `NO`）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst int BASE = 10000;\ntypedef vector<int> Big;\n\nBig fromInt(int x) {\n    if (x == 0) return Big(1, 0);\n    Big r;\n    while (x > 0) {\n        r.push_back(x % BASE);\n        x /= BASE;\n    }\n    return r;\n}\n\nBig mulBig(const Big& a, const Big& b) {\n    Big c(a.size() + b.size(), 0);\n    for (size_t i = 0; i < a.size(); i++) {\n        long long carry = 0;\n        for (size_t j = 0; j < b.size() || carry; j++) {\n            long long cur = c[i + j] + 1LL * a[i] * (j < b.size() ? b[j] : 0) + carry;\n            c[i + j] = (int)(cur % BASE);\n            carry = cur / BASE;\n        }\n    }\n    while (c.size() > 1 && c.back() == 0) c.pop_back();\n    return c;\n}\n\nBig powBig(int base, int exp) {\n    Big res = fromInt(1);\n    Big cur = fromInt(base);\n    while (exp > 0) {\n        if (exp & 1) res = mulBig(res, cur);\n        exp >>= 1;\n        if (exp > 0) cur = mulBig(cur, cur);\n    }\n    return res;\n}\n\nint cmpBig(const Big& a, const Big& b) {\n    if (a.size() != b.size()) return a.size() < b.size() ? -1 : 1;\n    for (int i = (int)a.size() - 1; i >= 0; i--) {\n        if (a[i] != b[i]) return a[i] < b[i] ? -1 : 1;\n    }\n    return 0;\n}\n\nstring toStr(const Big& a) {\n    stringstream ss;\n    ss << a.back();\n    for (int i = (int)a.size() - 2; i >= 0; i--) {\n        ss << setw(4) << setfill('0') << a[i];\n    }\n    return ss.str();\n}\n\nint main() {\n    int a, b, c, d;\n    if (!(cin >> a >> b >> c >> d)) return 0;\n    Big X = powBig(a, b);\n    Big Y = powBig(c, d);\n    int cmp = cmpBig(X, Y);\n    cout << (cmp > 0 ? '>' : (cmp < 0 ? '<' : '=')) << '\\n';\n    string M = toStr(cmp >= 0 ? X : Y);\n    cout << M.size() << '\\n';\n    bool pal = true;\n    for (size_t i = 0, j = M.size() - 1; i < j; i++, j--) {\n        if (M[i] != M[j]) { pal = false; break; }\n    }\n    cout << (pal ? \"YES\" : \"NO\") << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "使用高精度快速幂计算 `a^b` 与 `c^d`，`1000^200` 最多 601 位，速度非常快。"
+    },
+    {
+      "level": 2,
+      "contentMd": "两个正高精度数比较大小：先比较长度（位数/块数），长度相同则从最高位往低位逐位比较。"
+    },
+    {
+      "level": 3,
+      "contentMd": "把较大数转成十进制字符串 `M`，`M.size()` 即位数，双指针从首尾向中间判定回文。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：大于且非回文",
+      "visibility": "sample",
+      "stdin": "2 10 3 6\n",
+      "expectedStdout": ">\n4\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：不同底数幂相等",
+      "visibility": "sample",
+      "stdin": "4 3 2 6\n",
+      "expectedStdout": "=\n2\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：11 的平方回文",
+      "visibility": "sample",
+      "stdin": "11 2 10 2\n",
+      "expectedStdout": ">\n3\nYES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：11 的立方回文",
+      "visibility": "sample",
+      "stdin": "11 3 1 200\n",
+      "expectedStdout": ">\n4\nYES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：双零次幂相等",
+      "visibility": "hidden",
+      "stdin": "999 0 123 0\n",
+      "expectedStdout": "=\n1\nYES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：11 的四次回文",
+      "visibility": "hidden",
+      "stdin": "11 4 121 2\n",
+      "expectedStdout": "=\n5\nYES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：101 的平方回文",
+      "visibility": "hidden",
+      "stdin": "101 2 100 2\n",
+      "expectedStdout": ">\n5\nYES\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：1001 平方回文",
+      "visibility": "hidden",
+      "stdin": "1000 2 10 6\n",
+      "expectedStdout": "=\n7\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：极大数相等 16^50 vs 2^200",
+      "visibility": "hidden",
+      "stdin": "16 50 2 200\n",
+      "expectedStdout": "=\n61\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：经典近似比较 2^100 vs 3^63",
+      "visibility": "hidden",
+      "stdin": "2 100 3 63\n",
+      "expectedStdout": ">\n31\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：接近比较 99^100 vs 100^99",
+      "visibility": "hidden",
+      "stdin": "99 100 100 99\n",
+      "expectedStdout": ">\n200\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：999 的高次方",
+      "visibility": "hidden",
+      "stdin": "999 50 1000 49\n",
+      "expectedStdout": ">\n150\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：极近值 2^199 vs 3^125",
+      "visibility": "hidden",
+      "stdin": "2 199 3 125\n",
+      "expectedStdout": ">\n60\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：十的幂次与 11",
+      "visibility": "hidden",
+      "stdin": "10 10 11 9\n",
+      "expectedStdout": ">\n11\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机中幂次",
+      "visibility": "hidden",
+      "stdin": "28 48 26 22\n",
+      "expectedStdout": ">\n70\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机大底数",
+      "visibility": "hidden",
+      "stdin": "160 47 176 77\n",
+      "expectedStdout": "<\n173\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：极端 1000^200 vs 999^200",
+      "visibility": "hidden",
+      "stdin": "1000 200 999 200\n",
+      "expectedStdout": ">\n601\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：相等大数 8^60 vs 4^90",
+      "visibility": "hidden",
+      "stdin": "8 60 4 90\n",
+      "expectedStdout": "=\n55\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：大底随机 1",
+      "visibility": "hidden",
+      "stdin": "770 177 932 166\n",
+      "expectedStdout": ">\n511\nNO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：大底随机 2 压测",
+      "visibility": "hidden",
+      "stdin": "856 200 925 200\n",
+      "expectedStdout": "<\n594\nNO\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

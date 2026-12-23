@@ -1,0 +1,444 @@
+{
+  "slug": "graph-sort-extra",
+  "orderIndex": 17,
+  "title": "挑最近的，数有多少",
+  "summary": "Dijkstra 凭什么把点定死、堆怎么省掉 n²；计数排序为什么不用比较、值域大了为什么会崩",
+  "points": [
+    {
+      "slug": "dijkstra",
+      "orderIndex": 1,
+      "title": "Dijkstra：一步步确定最近的",
+      "hook": "水从源点往外漫，先淹的一定是最近的；淹过的格子，再也不回头看一眼。",
+      "storyMd": "> **外号：扔石头的人 · 性格：只认最近的，认了就死不回头**\n\n阿零这次只问一件事：从便利店 s 出发，骑到每个小区最少要多久。n 个小区、m 条单行道，每条道有自己的长度。\n\n他刚做完 Floyd，顺手抬出三层循环把点对全算了一遍，再挑出 s 那一行。答案没错，可计时器让他一沉——他只要一行，却付了 n² 份钱。\n\n老师说：你不需要「任意两点之间」，你只需要「从一个点出发」。\n\n![水波从源点往外扩：先淹没的必是最近的，淹过的格子不再回头](/img/knowledge/dijkstra-fig1.svg)\n\n真正的样子像往水里扔石头。起点落水，第一圈涟漪够到的是直接邻居，距离就是那条边的权值。涟漪一圈圈往外，每圈都有一个点最先被淹没——没确定的点里，它离起点最近。\n\n确定它，再拿它当踏板：它的每条出边都可能让别人更近，就顺手改账；改完再挑最近的那个。\n\n有句话必须想明白：挑出来的点，凭什么永远不再改？\n\n因为边权都是正的。假设 u 是没确定的点里最近的，它真正的最短路却还没算出来，那这条路必先经过某个没确定的点 x；可 x 已不比 u 近，从 x 走到 u 还要加正数，只会更远，矛盾。\n\nBFS 也一圈圈摊开，差别只在一脚的重量：BFS 每步一样长，数圈数就行；这里每条边有自己的斤两，只能每步挑最近的。\n\n## 先把「单源最短路」翻成人话\n\n- **单源**：只有一个出发点，只算它到别人，不算别人之间。\n- **边权**：走一条边要付它标的数，不是固定一步。\n- **松弛**：站在 u 上发现「绕 u 到 v」更近，就把 v 的账改小。\n- **定死**：挑出最近的那个，它结完账就不再参与比较。\n- **懒删除**：堆里可能躺着同一个点的旧消息，取出来过期就扔。\n\n## 例题：送餐最短时间\n\n> **输入**：n、m、s，接着 m 行 u v w，表示 u 到 v 有一条长 w 的单行道。\n> **输出**：s 到 1..n 号点的最短距离，走不到的输出 2147483647。\n\n### 思路（先想人话，再想代码）\n\n1. 先给 s 记 0、其余记无穷，再把 s 的邻居账填上。\n2. 没确定的点里账最小的那个先结账——它不可能再变小了。\n3. 它顺手帮邻居改账，改完再挑最小的；挑 n 次，用堆。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\nconst int INF = 2147483647;\nint main() {\n    int n, m, s, u, v, w;\n    cin >> n >> m >> s;\n    vector<vector<pair<int,int> > > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));\n    }\n    vector<int> dist(n + 1, INF);\n    dist[s] = 0;\n    typedef pair<int,int> P;\n    priority_queue<P, vector<P>, greater<P> > pq;\n    pq.push(P(0, s));\n    while (!pq.empty()) {\n        P cur = pq.top(); pq.pop();\n        int d = cur.first, x = cur.second;\n        if (d != dist[x]) continue;             // 过期消息，扔\n        for (size_t i = 0; i < g[x].size(); i++) {\n            int y = g[x][i].first, len = g[x][i].second;\n            if (d + len < dist[y]) {\n                dist[y] = d + len;\n                pq.push(P(dist[y], y));\n            }\n        }\n    }\n    for (int i = 1; i <= n; i++) cout << dist[i] << endl;\n}\n```\n\n*石头落水，一圈一圈往外；每圈只认最近的那个，认完就往下走。*\n\n复杂度：每条边最多入堆一次，进出各 log n，共 **O((n + m) log n)**；空间 O(n)。\n\n## 三个翻车现场\n\n**翻车一：堆里存反了。** 写成 `(点号, 距离)`，pair 先比点号，堆顶根本不是最近的点。\n\n**翻车二：忘了扔过期消息。** 少了 `if (d != dist[u]) continue;`，拿旧距离去改邻居，答案普遍偏大。\n\n**翻车三：拿 INF 做加法。** 2147483647 加一条边的权值会溢出成负数，被当成短路塞进堆。\n\n## 速查卡\n\n- `dist[s] = 0`，其余 INF —— 起跑线\n- 堆里存 `(距离, 点号)`，距离在前才按距离比\n- `if (d != dist[u]) continue;` —— 过期消息，扔\n- `if (d + w < dist[v])` 就改账，改完压堆\n- 边权必须非负；有负权换 Bellman-Ford\n- 单源多点用 Dijkstra，全源少点用 Floyd",
+      "conceptMd": "**Dijkstra（单源最短路）**：在边权非负的图上，求出起点 s 到所有点的最短距离，复杂度 O((n + m) log n)。\n\n- 初始化：`dist[s] = 0`，其余 INF（本题用 2147483647）；再准备一个「已确定」标记\n- 每轮从未确定的点里取 `dist` 最小的 u，标记确定，再用 u 的每条出边松弛邻居\n- 正确性来自边权非负：任何通往未确定点的路都必先经过某个未确定点 x，且 `dist[x] ≥ dist[u]`，故 u 的答案已是最终值\n- 堆优化：`priority_queue<pair<int,int>, vector<pair<int,int> >, greater<pair<int,int> > >`，存 `(距离, 点号)`\n- 懒删除：`if (d != dist[u]) continue;` 丢掉堆里过期的旧记录，不必从堆中间精确删除\n- 支持重边（全部入表，小的自然胜出）；不支持负权边，负权要用 Bellman-Ford 或 SPFA\n- 与 Floyd 的分工：Floyd 是 O(n³) 全源，点数小且要问任意两点；Dijkstra 是 O(m log n) 单源，点数大、边稀疏",
+      "codeSample": "#include <iostream>\n#include <vector>\n#include <queue>\n#include <functional>\nusing namespace std;\n\nconst int INF = 2147483647;\n\nint main() {\n    int n, m, s;\n    cin >> n >> m >> s;\n\n    vector<vector<pair<int, int> > > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));      // 有向边，只加一次\n    }\n\n    vector<int> dist(n + 1, INF);\n    dist[s] = 0;\n\n    typedef pair<int, int> P;                 // (距离, 点号)：距离在前，堆才按距离排\n    priority_queue<P, vector<P>, greater<P> > pq;\n    pq.push(make_pair(0, s));\n\n    while (!pq.empty()) {\n        P cur = pq.top();\n        pq.pop();\n        int d = cur.first, u = cur.second;\n        if (d != dist[u]) continue;           // 堆里的旧消息，扔掉\n\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (d + w < dist[v]) {            // 绕 u 走更近\n                dist[v] = d + w;\n                pq.push(make_pair(dist[v], v));\n            }\n        }\n    }\n\n    for (int i = 1; i <= n; i++) cout << dist[i] << '\\n';\n    return 0;\n}",
+      "pitfalls": [
+        "堆里存成 `(点号, 距离)`，pair 先比点号，取出来的根本不是最近的点，答案全错",
+        "漏掉 `if (d != dist[u]) continue;`，拿堆里过期的距离去松弛邻居，答案偏大",
+        "把 INF 也拿去做加法，2147483647 + w 溢出成负数，被当成一条超短路塞进去",
+        "在带负权边的图上用 Dijkstra——已确定的点不会回头，错的不是一点点",
+        "忘了不可达的点要输出题目指定的 2147483647，随手输了 -1 或 0"
+      ],
+      "estimatedMinutes": 25,
+      "relatedLevelSlugs": [
+        "drill-gs-countsort",
+        "drill-gs-dijkstra",
+        "drill-gs-multibfs",
+        "drill-gs-pathcount"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜单源最短路：起点到每个点的最短距离**\n\n有 n 个点、m 条单行道，编号 1 到 n。第 i 条路从 u 走到 v，长度是 w（w 为正）。给定起点 s，求 s 到每个点的最短距离。\n\n**输入**：第一行三个整数 n、m、s（1 ≤ n ≤ 10⁵，1 ≤ m ≤ 2×10⁵，1 ≤ s ≤ n）。接下来 m 行，每行三个整数 u、v、w（1 ≤ w ≤ 10⁹），表示一条从 u 到 v、长 w 的单行道。\n**输出**：一行 n 个整数，第 i 个数是 s 到 i 号点的最短距离；走不到的点输出 -1。数与数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n4 5 1\n1 2 2\n1 3 5\n2 3 1\n2 4 6\n3 4 2\n```\n\n**样例输出**\n```text\n0 2 3 5\n```\n\n**问**：写出这个程序。",
+          "a": "思路：先把 `dist[s]` 记 0，别人记 INF，堆里放一份 `(0, s)`。每轮取出堆顶——它就是没结账的点里最近的那个，拿它的每条出边去试：`d + w` 比邻居现在的账小，就把邻居改小并塞回堆。\n为什么取出来就能定死：边权都是正的，任何还没算完的路都得先经过某个没定死的点 x，而 x 不比队头近，从 x 再走一段只会更远。\n最后别忘了走不到的点要按题目要求输出 `-1`。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\n\nconst int INF = 1000000000;\n\nint main() {\n    int n, m, s;\n    cin >> n >> m >> s;\n\n    vector<vector<pair<int, int> > > g(n + 1);      // g[u] 里存 (终点, 边长)\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));            // 有向边只加一次\n    }\n\n    vector<int> dist(n + 1, INF);\n    dist[s] = 0;\n\n    typedef pair<int, int> P;                       // (距离, 点号)：距离在前\n    priority_queue<P, vector<P>, greater<P> > pq;   // greater 让它变成小根堆\n    pq.push(make_pair(0, s));\n\n    while (!pq.empty()) {\n        P cur = pq.top();\n        pq.pop();\n        int d = cur.first, u = cur.second;\n        if (d != dist[u]) continue;                 // 过期消息，扔掉\n\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (d + w < dist[v]) {                  // 绕 u 走更近\n                dist[v] = d + w;\n                pq.push(make_pair(dist[v], v));\n            }\n        }\n    }\n\n    for (int i = 1; i <= n; i++) {\n        if (dist[i] == INF) cout << -1;\n        else cout << dist[i];\n        cout << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n坑：判断「更近」要用严格小于 `<`，写成 `<=` 会在等长边上反复入堆，堆越滚越大。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜图里有自环，还有根本走不到的点**\n\n下面这段程序不用堆，每轮扫一遍所有点来求单源最短路。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\nconst int INF = 1000000000;\nint main() {\n    int n, m, s;\n    cin >> n >> m >> s;\n    vector<vector<pair<int, int> > > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));\n    }\n    vector<int> dist(n + 1, INF);\n    vector<int> done(n + 1, 0);\n    dist[s] = 0;\n    for (int step = 0; step < n; step++) {\n        int u = -1;\n        for (int v = 1; v <= n; v++)\n            if (!done[v] && dist[v] < INF && (u == -1 || dist[v] < dist[u])) u = v;\n        if (u == -1) break;\n        done[u] = 1;\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (dist[u] + w < dist[v]) dist[v] = dist[u] + w;\n        }\n    }\n    for (int i = 1; i <= n; i++) {\n        if (dist[i] == INF) cout << -1;\n        else cout << dist[i];\n        cout << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n**输入**：第一行三个整数 n、m、s，接下来 m 行每行三个整数 u、v、w。这组数据是：\n```text\n3 2 1\n1 1 4\n1 2 7\n```\n**输出**：一行 n 个整数，第 i 个数是 s 到 i 号点的最短距离，走不到的输出 -1，数之间一个空格。\n\n**问**：说出程序对这组数据输出什么，并说明自环为什么不需要特判。",
+          "a": "思路：这版不开堆，直接每轮扫一遍所有点，从「还没定死」的点里挑 `dist` 最小的那个，定死它，再用它的出边改邻居的账。n 只有几百几千时这么写更好读。\n自环 `1 1 4` 走到自己身上，`dist[1] + 4` 比 `dist[1]` 大，松弛条件不成立，什么都不会发生——所以自环不用特判。\n3 号点没人连，一轮轮扫下来最小是 INF，此时直接 `break`：剩下的点都走不到，不必再算。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nconst int INF = 1000000000;\n\nint main() {\n    int n, m, s;\n    cin >> n >> m >> s;\n\n    vector<vector<pair<int, int> > > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));\n    }\n\n    vector<int> dist(n + 1, INF);\n    vector<int> done(n + 1, 0);                     // 已经结完账的点\n    dist[s] = 0;\n\n    for (int step = 0; step < n; step++) {\n        int u = -1;\n        for (int v = 1; v <= n; v++)                // 没定死的点里挑最近\n            if (!done[v] && dist[v] < INF && (u == -1 || dist[v] < dist[u])) u = v;\n        if (u == -1) break;                         // 剩下的都走不到\n\n        done[u] = 1;\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (dist[u] + w < dist[v]) dist[v] = dist[u] + w;\n        }\n    }\n\n    for (int i = 1; i <= n; i++) {\n        if (dist[i] == INF) cout << -1;\n        else cout << dist[i];\n        cout << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n坑：挑最小那行要加 `dist[v] < INF`，否则不可达的点也会被选中，`INF + w` 直接溢出成负数。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜想求起点到各点的最短路，结果有的点被算大了**\n\n下面这段程序想求起点 s 到每个点的最短距离。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\nconst int INF = 1000000000;\nint main() {\nint n, m, s;\ncin >> n >> m >> s;\nvector<vector<pair<int, int> > > g(n + 1);\nfor (int i = 0; i < m; i++) {\nint u, v, w;\ncin >> u >> v >> w;\ng[u].push_back(make_pair(v, w));\n}\nvector<int> dist(n + 1, INF);\nvector<int> done(n + 1, 0);\ndist[s] = 0;\ntypedef pair<int, int> P;\npriority_queue<P, vector<P>, greater<P> > pq;\npq.push(make_pair(s, 0));\nwhile (!pq.empty()) {\nP cur = pq.top();\npq.pop();\nint u = cur.first, d = cur.second;\nif (done[u]) continue;\ndone[u] = 1;\nfor (size_t i = 0; i < g[u].size(); i++) {\nint v = g[u][i].first, w = g[u][i].second;\nif (d + w < dist[v]) {\ndist[v] = d + w;\npq.push(make_pair(v, dist[v]));\n}\n}\n}\nfor (int i = 1; i <= n; i++) {\nif (dist[i] == INF) cout << -1;\nelse cout << dist[i];\ncout << (i == n ? '\\n' : ' ');\n}\nreturn 0;\n}\n```\n\n**输入**：第一行三个整数 n、m、s，接下来 m 行每行三个整数 u、v、w。这组数据是：\n```text\n4 4 1\n1 2 10\n1 3 1\n3 2 1\n2 4 1\n```\n**输出**：一行 n 个整数，第 i 个数是 s 到 i 号点的最短距离，走不到的输出 -1，数之间一个空格。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出错在哪两处。",
+          "a": "思路：先看堆里存了什么。它写的是 `make_pair(s, 0)`，点号在前，于是堆按点号从小到大出队，根本不是「最近的点先出」。\n再看它用了 `done[]`：一个点第一次出队就被定死。2 号点先以距离 10 出队、立刻被标死，顺手把 4 号点改成 11；等 3 号点把 2 号改到 2 时，`done[2]` 已经是 1，这条更好的路被 `continue` 挡住了，4 号点永远停在 11。\n把 `pair` 的顺序调正，并去掉 `done[]`、改成用 `if (d != dist[u]) continue;` 丢过期消息，就对了。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\n\nconst int INF = 1000000000;\n\nint main() {\n    int n, m, s;\n    cin >> n >> m >> s;\n    vector<vector<pair<int, int> > > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));\n    }\n\n    vector<int> dist(n + 1, INF);\n    dist[s] = 0;\n\n    typedef pair<int, int> P;\n    priority_queue<P, vector<P>, greater<P> > pq;\n    pq.push(make_pair(0, s));                       // 距离在前，点号在后\n\n    while (!pq.empty()) {\n        P cur = pq.top();\n        pq.pop();\n        int d = cur.first, u = cur.second;\n        if (d != dist[u]) continue;                 // 过期消息，扔掉\n\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (d + w < dist[v]) {\n                dist[v] = d + w;\n                pq.push(make_pair(dist[v], v));\n            }\n        }\n    }\n\n    for (int i = 1; i <= n; i++) {\n        if (dist[i] == INF) cout << -1;\n        else cout << dist[i];\n        cout << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n坑：`done[]` 和堆的懒删除不能混用——被改小的点还会再入堆，`done` 却已经把它锁死了。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜只要 s 到 t 的最短距离**\n\n同一张有向图（边权为正），这次只问起点 s 到终点 t 的最短距离。\n\n**输入**：第一行四个整数 n、m、s、t（1 ≤ n ≤ 10⁵，1 ≤ m ≤ 2×10⁵，1 ≤ s, t ≤ n）。接下来 m 行，每行三个整数 u、v、w，表示一条从 u 到 v、长 w 的单行道。\n**输出**：一行一个整数，s 到 t 的最短距离；走不到输出 -1。\n\n**样例输入**\n```text\n4 5 1 4\n1 2 2\n1 3 5\n2 3 1\n2 4 6\n3 4 2\n```\n\n**样例输出**\n```text\n5\n```\n\n**问**：写出这个程序（堆顶第一次弹出 t 时就可以收工）。",
+          "a": "思路：只要一个终点的距离，不必把全图都结完账。堆顶第一次弹出 t 时，它已经是最终答案，因为所有还没处理的点都不比它近。\n所以把「输出整个 dist 数组」改成「取到 t 就打印并 `break`」，剩下的点一份都不用算；如果堆空了还没碰到 t，说明 t 不可达。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\n\nconst int INF = 1000000000;\n\nint main() {\n    int n, m, s, t;\n    cin >> n >> m >> s >> t;\n\n    vector<vector<pair<int, int> > > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));\n    }\n\n    vector<int> dist(n + 1, INF);\n    dist[s] = 0;\n    int answer = -1;\n\n    typedef pair<int, int> P;\n    priority_queue<P, vector<P>, greater<P> > pq;\n    pq.push(make_pair(0, s));\n\n    while (!pq.empty()) {\n        P cur = pq.top();\n        pq.pop();\n        int d = cur.first, u = cur.second;\n        if (d != dist[u]) continue;\n\n        if (u == t) {                               // 到终点就可以收工\n            answer = d;\n            break;\n        }\n\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (d + w < dist[v]) {\n                dist[v] = d + w;\n                pq.push(make_pair(dist[v], v));\n            }\n        }\n    }\n\n    cout << answer << endl;\n    return 0;\n}\n```\n\n坑：`answer` 要初始化成 -1，s 到不了 t 时堆会空着退出，别把 0 当成答案打出来。"
+        }
+      ],
+      "notes": [
+        "存图写 `vector<vector<pair<int,int> > > g(n+1)`，`g[u].push_back(make_pair(v,w))`，别开二维数组扛大图。",
+        "堆一律写成 `priority_queue<P, vector<P>, greater<P> >`，漏掉 `greater` 就是大根堆，取出来的是最远的点。",
+        "堆里存 `(距离, 点号)`，距离写在前面；写反了堆按点号排序，整套逻辑就废了。",
+        "取出堆顶后第一句写 `if (d != dist[u]) continue;`，过期消息一律扔掉。",
+        "松弛成功立刻 `pq.push(make_pair(dist[v], v))`，不要等这一轮循环结束再统一入堆。",
+        "松弛条件用严格小于 `<`；写成 `<=` 会在等长边上反复入堆，堆越滚越大。",
+        "只对「`dist[u]` 有限」的点做松弛，不可达的点根本不会进堆，`INF + w` 的溢出就不会发生。",
+        "INF 取 1000000000 就够；只有题目要求输出 2147483647 时才用它，那时加法要小心溢出。",
+        "重边不用去重，全部入表，小的自然胜出；自环因为 `d + w > d` 也不会被松弛。",
+        "朴素 O(n²) 版用 `done[]` 标记已定死的点，堆优化版用 `dist` 比较代替它，两者别混用。",
+        "只问 s 到 t 时，堆顶弹出 t 就 `break`，剩下的点一份都不用算。",
+        "输入可能就是 `n=1, m=0`：这时只输出起点那一个 0，循环一次都不会跑。",
+        "m=0 且 n>1 时，输出是 0 后面跟 n−1 个 -1，先拿这个走一遍，确认没漏输出。",
+        "边权出现负数立刻停手，Dijkstra 已定死的点不会回头，这种图要用 Bellman-Ford。",
+        "n、m 到 2×10⁵ 时用堆优化，O((n+m) log n) 跑得动；n 只有几百用朴素版更省事。",
+        "自查样例 `4 5 1`：第 2 步 3 号点先被记成 5，绕 2 号才变成 3，输出里看到 5 就是漏了松弛。",
+        "输出格式按题目来：一行空格隔开还是每行一个，末尾多打空格一般不算错，少打换行常算错。"
+      ]
+    },
+    {
+      "slug": "count-sort",
+      "orderIndex": 2,
+      "title": "计数排序：不比较也能排",
+      "hook": "不知道谁大，也知道有几个——顺序是下标白送的。",
+      "storyMd": "> **外号：分筐的人 · 性格：懒得比大小，只爱数个数**\n\n期末考完，老师让阿零做一张成绩分布表：一百万份卷子，每一分各有多少人。\n\n他写了个 sort，再从头数一遍。半秒跑完，结果也对。可老师指着屏幕说：你为了数个数，先付了两千万次比较的钱。分数的可能取值只有 101 种，你排它干什么？\n\n阿零愣了一下。他脑子里「排序」一直等于「比较大小」，可这里根本不需要知道张三比李四高几分，只需要知道「90 分的有几个人」。他掰着手指头算：一百万份卷子想表达的东西，其实只是 101 个计数器。\n\n![一堆乱序的球丢进五个筐，再按筐号倒出来，自然就有序了](/img/knowledge/count-sort-fig1.svg)\n\n计数排序的做法土得掉渣：准备 101 个筐，编号 0 到 100，第 i 个筐装 i 分的卷子。读到一个分数就往对应的筐里丢一颗石子，筐里的计数加一。一百万份读完，每个筐里有几颗石子，就是这一分有几个人。\n\n神奇的地方在输出：筐的编号本来就排好了。按编号顺序把筐读一遍，得到的天然是从小到大——一次比较都没做，顺序是下标免费送的。\n\n阿零这才想通：排序的目的从来不是比较，是「让答案按顺序出现」。比较只是最常用的一种手段，不是唯一一种。\n\n分界线也很干脆：值域几百几千，用筐；值域上亿而数据不多，用 sort。前者把比较换成「按下标直接跳」，后者拿十几次比较换一个位置。\n\n他还算了一下：丢石子是每份卷子摸一下，正好 n 次；读筐是每个分数摸一下，正好 101 次。n 涨到一千万，这两个动作都没变慢。\n\n## 先把「非比较排序」翻成人话\n\n- **筐**：一个下标一格，`bucket[x]` 记的就是「值 x 出现了几次」。\n- **不比较**：全程没有「谁大谁小」，只有「加一」和「念出来」。\n- **顺序白送**：下标 0、1、2… 本来就是升序，照着念就排好了。\n- **k 是值域**：筐开多少个由「值最大能到多少」决定，跟数据有几个无关。\n- **只认整数**：小数和字符串排不了，除非能把它们映射成小整数。\n\n## 例题：成绩分布表\n\n> **输入**：n 和 n 个 0~100 的整数（成绩）。\n> **输出**：固定 101 行，第 i 行是 i 和它的出现次数。\n\n### 思路（先想人话，再想代码）\n\n1. 拿 101 个空筐，读到 90 就往 90 号筐里丢一颗豆子。\n2. 全丢完，从 0 号筐念到 100 号筐，每筐几颗念几。\n3. 没有一步在比大小，所以快；代价是先备好这些筐，筐数由值域定。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint bucket[101];\nint main() {\n    int n, x;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> x;\n        bucket[x]++;                        // 丢一颗石子\n    }\n    for (int v = 0; v <= 100; v++)\n        cout << v << \" \" << bucket[v] << endl;   // 下标就是顺序\n}\n```\n\n*桶的编号从 0 排到 100，所以倒出来天然有序。*\n\n复杂度：读入 n 次加一，输出 k 次打印，共 **O(n + k)**，k 是值域（本题 101）；空间 O(k)。比 n log n 少掉的那个 log，就是「每个元素都得跟别人比十几次」那部分。\n\n顺带说一句：若题目除了要人数，还要按顺序列出每个人的分数，筐也能干——先把计数变成前缀和，再从后往前扫一遍原数组，把每个数放回它该在的位置，同分的人前后次序还能保住。\n\n## 三个翻车现场\n\n**翻车一：`v < 100`。** 循环少跑一格，100 分那一行整行消失，总行数就错了。\n\n**翻车二：只想输出人数不为 0 的行。** 题目要固定 101 行，人少也得老老实实打一个 0。\n\n**翻车三：按 n 开筐。** 筐的大小只由值域决定。时间戳是 0 到 10⁹，开十亿个 int 就是四个 G，编译能过，一运行就崩。\n\n## 速查卡\n\n- `int bucket[101] = {0};` —— 大小看值域，一律清零\n- `bucket[x]++;` —— 读到一个就加一\n- `for (int v = 0; v <= 100; v++)` —— 别漏最后一格\n- 复杂度 O(n + k)，k 是值域不是 n\n- 值域上亿就退回 sort，或先把值离散化\n- 要输出排好序的序列：先做前缀和，再从后往前回填，还能保持稳定",
+      "conceptMd": "**计数排序**：非比较排序。当待排数据是值域 [0, k] 内的整数时，可在 O(n + k) 时间内完成。\n\n- 核心：`bucket[i]` 记值 i 出现的次数，读一个数就 `bucket[x]++`\n- 顺序是下标免费送的：按 0..k 顺序读桶，得到的就是从小到大\n- 只统计个数时 O(n + k)；要还原有序数组时，先对计数做前缀和，再从后往前回填，这样保持稳定\n- k 由值域决定，不由 n 决定：值域 10⁹ 时开桶会直接吃掉几个 G，应改用比较排序或先离散化\n- 与比较排序的分界：值域小（几百、几千）用桶；值域大、元素少时 `sort` 更划算\n- 只适用于整数（或能映射成小整数的值），浮点、字符串一般用不上",
+      "codeSample": "#include <cstdio>\nusing namespace std;\n\nint bucket[101];      // bucket[i]：i 分的人数。下标是分数，值是人数\n\nint main() {\n    int n;\n    scanf(\"%d\", &n);\n\n    for (int i = 0; i < n; i++) {\n        int score;\n        scanf(\"%d\", &score);\n        bucket[score]++;              // 丢一颗石子，不比较、不交换\n    }\n\n    for (int v = 0; v <= 100; v++) {  // 下标天然有序，顺着走就是从小到大\n        printf(\"%d %d\\n\", v, bucket[v]);\n    }\n    return 0;\n}",
+      "pitfalls": [
+        "输出循环写成 `v < 100`，漏掉 100 分那一行，总行数变成 100",
+        "想「只输出人数不为 0 的行」，行数不足 101，与题目要求的固定格式不符",
+        "桶的大小按 n 来开（或按数据规模猜），忘了它只由值域决定，值域一大就爆内存",
+        "n 到 10⁶ 仍用默认同步的 `cin`，输入比算法还慢，白丢时间",
+        "明明值域很大还用桶，开十亿个 int 直接崩溃，这种情况应该退回 `sort`"
+      ],
+      "estimatedMinutes": 15,
+      "relatedLevelSlugs": [
+        "drill-gs-countsort",
+        "drill-gs-dijkstra",
+        "drill-gs-multibfs",
+        "drill-gs-pathcount"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜数一数 0 到 9 每个数各出现了几次**\n\n给出 n 个 0 到 9 之间的整数（可能有重复），请统计每个值出现了几次。\n\n**输入**：第一行一个整数 n（0 ≤ n ≤ 10⁵）。第二行 n 个整数，每个都在 0 到 9 之间，用空格隔开。\n**输出**：固定 10 行，第 i 行（i 从 0 到 9）是「值 i 和它出现的次数」，两个数之间一个空格。\n\n**样例输入**\n```text\n6\n3 9 3 0 9 3\n```\n\n**样例输出**\n```text\n0 1\n1 0\n2 0\n3 3\n4 0\n5 0\n6 0\n7 0\n8 0\n9 2\n```\n\n**问**：写出这个程序。",
+          "a": "思路：值只有 0 到 9，就开 10 个筐，编号就是值。读到一个数就往对应编号的筐里加一颗石子，一次比较都不做。\n最后从 0 号筐念到 9 号筐，每筐记了几个就念几——筐号本来就从小到大排着，顺序是下标白送的。\n读入 n 次、输出 10 次，总共 O(n + k)，k 是值域。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint bucket[10];                     // 值域 0..9，只要 10 个筐，全局自动清零\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        bucket[x]++;                // 丢一颗石子：不比较、不交换\n    }\n    for (int v = 0; v <= 9; v++)\n        cout << v << ' ' << bucket[v] << '\\n';\n    return 0;\n}\n```\n\n坑：筐的数量由值域决定，不是由 n 决定；值能到 9 就得开 10 个，`v <= 9` 也別写成 `v < 9`。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜值域上限 k 只有 0**\n\n下面这段程序把值域上限 k 也读进来，统计 0 到 k 每个值出现的次数。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint bucket[1005];\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        bucket[x]++;\n    }\n    for (int v = 0; v <= k; v++)\n        cout << v << ' ' << bucket[v] << '\\n';\n    return 0;\n}\n```\n\n**输入**：第一行两个整数 n、k（0 ≤ k ≤ 1000），接下来 n 个 0 到 k 之间的整数。这组数据是：\n```text\n2 0\n0 0\n```\n**输出**：固定 k+1 行，第 i 行是「值 i 和次数」，两个数之间一个空格。\n\n**问**：说出程序对这组数据输出什么，并说明 n 等于 0（一个数都没有）时为什么也照样要输出 k+1 行。",
+          "a": "思路：把值域上限当成输入读进来，筐开 1001 个就够（题目保证 k ≤ 1000），输出循环写 `v <= k`。\n这组数据把两个边界撞在一起：k 等于 0，只有一个筐；值全是 0，正好都落在第一个筐里。\n如果 n 是 0（一个数都没读），照样要输出 k+1 行全 0，不能因为没有人就少打几行。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint bucket[1005];                   // k 最多 1000，下标要能写到 1000\n\nint main() {\n    int n, k;\n    cin >> n >> k;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        bucket[x]++;\n    }\n    for (int v = 0; v <= k; v++)    // k=0 时只输出一行\n        cout << v << ' ' << bucket[v] << '\\n';\n    return 0;\n}\n```\n\n坑：输出循环的右端是 `k` 而不是 `k - 1`，写成 `v < k` 会把最大值那一行整行吞掉。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜要输出 0 到 100 每个分数的次数，交上去却是格式错**\n\n下面这段程序想统计 0 到 100 每个分数出现的次数并逐行输出。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint bucket[100];\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        bucket[x]++;\n    }\n    for (int v = 0; v < 100; v++)\n        cout << v << ' ' << bucket[v] << '\\n';\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个 0 到 100 之间的整数。这组数据是：\n```text\n4\n90 100 90 90\n```\n**输出**：共 101 行，第 v 行（v 从 0 到 100）是「分数 v 和它出现的次数」，两个数之间一个空格。\n\n**问**：指出这段程序错在哪两处，并说明满分那个数最后为什么不见了。",
+          "a": "思路：两处都少了一格。第一处是筐的数量：值域是 0 到 100，一共 101 个值，`int bucket[100]` 只能装下标 0..99，读到 100 分时 `bucket[100]++` 已经写到数组外面去了。\n第二处是输出循环 `v < 100`，只念到 99 号筐，100 分那一行根本不会打印，所以总行数是 100 而不是 101。\n把数组改成 `int bucket[101]`、循环改成 `v <= 100`，两处一起修好，行数和内容才对。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint bucket[101];                    // 0..100，值域有 101 个数就开 101 个\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        bucket[x]++;\n    }\n    for (int v = 0; v <= 100; v++)\n        cout << v << ' ' << bucket[v] << '\\n';\n    return 0;\n}\n```\n\n坑：越界写入不一定当场报错，`bucket[100]++` 只是悄悄改坏了数组后面那块内存，行数不对才是它露出的马脚。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜出现次数最多的那个值**\n\n给出 n 个 0 到 100 之间的整数，问哪个值出现得最多。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数，每个都在 0 到 100 之间，用空格隔开。\n**输出**：一行两个整数：出现次数最多的值和它的次数，中间一个空格；若有多个值并列最多，输出其中较小的那个值。\n\n**样例输入**\n```text\n8\n5 5 9 9 5 1 9 5\n```\n\n**样例输出**\n```text\n5 4\n```\n\n**问**：写出这个程序。",
+          "a": "思路：还是先开 101 个筐把个数数出来，然后从 0 号筐扫到 100 号筐，用一个变量记住「目前最多的次数」，比它大就换人。\n并列时谁留下？因为是从小往大扫，而且只在严格大于时才换，所以次数相同时先遇到的小值会留着，正好满足「并列取较小」。\n全程没有比较两个数的大小，只在比较次数。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint bucket[101];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        bucket[x]++;\n    }\n\n    int bestValue = 0, bestCount = -1;\n    for (int v = 0; v <= 100; v++) {\n        if (bucket[v] > bestCount) {    // 严格大于，并列时保留先遇到的小值\n            bestCount = bucket[v];\n            bestValue = v;\n        }\n    }\n    cout << bestValue << ' ' << bestCount << '\\n';\n    return 0;\n}\n```\n\n坑：`bestCount` 要初始化成 -1 而不是 0，否则一次都没出现的值也可能被当成答案。"
+        }
+      ],
+      "notes": [
+        "计数排序的桶大小只看值域：值在 0..k，就写 `int bucket[k + 1]`，跟 n 一点关系都没有。",
+        "全局数组自动清零；写在 `main` 里的局部数组一定要 `= {0}`，否则里面是上一轮的旧值。",
+        "读入一个数就 `bucket[x]++;`，不要再去想交换和比较，全程只有加一。",
+        "输出循环的右端写 `v <= k`，漏掉等号就少最后一行，总行数立刻不对。",
+        "题目要求固定 k+1 行时，次数为 0 的行也要老老实实打出来，不能只打非零的。",
+        "值域是 0..100 时数组开 101 个：个数 = 最大值 + 1，开 100 个就会越界写到数组外。",
+        "越界写入不一定报错，程序照样跑完，只是答案悄悄错，所以数组大小要按值域数清楚。",
+        "只认整数；小数、字符串、坐标对都要先想办法映射成小整数才能用桶。",
+        "值域上亿而数据只有十万时别开桶，退回 `sort`，或者先用离散化把值压小。",
+        "时间复杂度 O(n + k)：读入 n 次加一，输出 k 次打印，k 是值域不是 n。",
+        "空间是 O(k)，开桶之前先看内存限制，十亿个 int 就是 4GB，编译能过但一跑就崩。",
+        "n 到 10⁶ 时把 `cin` 换成 `scanf`，或者写 `ios::sync_with_stdio(false);`，输入本身就会超时。",
+        "要求「并列时取较小」时，扫描从小到大、比较用严格的 `>`，小值自然留下。",
+        "要求「并列时取较大」就把扫描方向反过来，或者比较改成 `>=`，别写两套逻辑。",
+        "统计次数和「排序」是两件事：只要次数，念一遍桶就行；要还原有序数组还得再做前缀和。",
+        "自查样例 `6 / 3 9 3 0 9 3`：10 行里只有 0、3、9 三行不是 0，其余七行必须是 0。"
+      ]
+    },
+    {
+      "slug": "zero-one-bfs",
+      "orderIndex": 3,
+      "title": "0-1 BFS：只差一档就别上堆",
+      "kind": "concept",
+      "hook": "边权非 0 即 1，距离只差一档，双端队列两头就够。",
+      "storyMd": "### 一、边权只有 0 和 1，反而超时了\n\n> **外号：拿堆砸蚊子的人 · 性格：明明只有两档距离，还非要花一个 log**\n\n阿零做一道迷宫题：n 个格子，有的门可以直接穿过去，代价 0；有的路要绕一段，代价 1。他掏出刚学会的堆优化 Dijkstra，写法熟练，样例也过。\n\nn 等于五十万时，评测结果超时。他不服气：边权只有 0 和 1，比一般图简单得多，怎么反而更慢？\n\n老师问他：堆里最多同时躺着几种距离？他愣了一下，翻了翻打印：只有两种，一种是 d，一种是 d 加 1。老师说：既然只有两档，你要那个 log 的堆干什么？\n\n他试着用普通队列：0 边推到队尾，1 边也推到队尾。这次答案偏大——本来一步就能到的点，被算成了两步。因为 0 边的点排在了 1 边后面，先出队的反而是花了一步的点。他把队列内容一条条抄在纸上，才看清那些 0 边的点全被压在了后面。他把两份输出并排打开，距离大的那几个点恰好都是先走 1 边的，才意识到问题出在出队顺序上。\n\n### 二、把「0-1 BFS」翻成人话\n\n- **只有两档距离**：设队头距离是 d，队列里其余的点要么是 d（走 0 边来的），要么是 d+1（走 1 边来的）。\n- **0 边塞队头**：它不花距离，应该接着被处理；1 边塞队尾，排在当前这一层后面。\n- **队头就是最小**：不用比较、不用堆，靠「只有两档」这一点保证顺序。\n- **为什么不用堆**：堆的价值在于从很多档距离里挑最小，这里只有两档，双端队列的两头就够了。\n- **复杂度 O(n+m)**：每个点可能多次入队，出队时用 dist 判断是否过期即可。\n\n### 三、最小例题：边权只有 0 或 1 的单源最短路\n\n> **输入**：n、m、起点 s，m 条有向边，权值只有 0 或 1（n ≤ 2×10⁵）。\n> **输出**：s 到 1..n 的最短距离，走不到输出 −1。\n\n```cpp\nd[s] = 0;\ndeque<int> q; q.push_back(s);\nwhile (!q.empty()) {\n    int u = q.front(); q.pop_front();\n    for (auto [v, w] : g[u]) {\n        if (d[u] + w >= d[v]) continue;\n        d[v] = d[u] + w;\n        if (w == 0) q.push_front(v);   // 不花代价，插到队头\n        else q.push_back(v);           // 花一步，排到队尾\n    }\n}\n```\n\n走一遍 1→3 权 0、1→2 权 1、3→2 权 0：从 1 出发，3 进队头、2 进队尾；先弹 3，用 0 边把 2 改成 0 并塞回队头，最后三个点的距离是 0、0、0。若把 0 边也塞队尾，2 会被算成 1。\n\n### 四、三个翻车现场\n\n**翻车一：用普通 `queue`。** 0 边和 1 边都排到队尾，队列不再有序，队头可能是个距离更大的点，答案偏大且很难看出错在哪。\n\n**翻车二：0 边写成 `push_back`。** 等于把 0 边当 1 边处理，只是顺序碰巧对了一部分数据，剩下的悄悄错，而且往往只在有长串 0 边时才显现。\n\n**翻车三：不判过期。** 同一个点被 0 边反复改善、反复入队，每次都扩展全部出边，复杂度退化；若还忘了把 dist 初始化成 INF，读到 0 会被当成最短路。\n\n### 五、速查卡\n\n- 边权只有 0 或 1 才用它，出现 2 就回 Dijkstra\n- 0 边 `push_front`，1 边 `push_back`\n- 队列里只会有 d 和 d+1 两档距离\n- 出队不必判过期，靠松弛条件挡住重复扩展\n- 复杂度 O(n+m)，比堆优化少一个 log\n- 多源也成立：所有源点的 dist 先设 0\n- 0 权自环要小心，靠 `>=` 的松弛条件兜底，否则来回入队\n",
+      "conceptMd": "**0-1 BFS**：边权只有 0 和 1 时，用双端队列（deque）代替优先队列求单源最短路，复杂度 O(n + m)。\n\n- 依据：任意时刻队列中的距离只有 d 和 d+1 两档——走 0 边的点仍属于 d 层，走 1 边的属于 d+1 层\n- 操作：0 边 `push_front`，1 边 `push_back`，队头始终是当前最小距离\n- 同一结点可能多次入队，靠 `d[u] + w >= d[v]` 的松弛条件避免重复扩展\n- 与 Dijkstra 的区别：不用堆，靠「只有两档距离」保证出队顺序\n- 边权出现 2 及以上时不再成立，必须回到 Dijkstra\n- 多源 0-1 BFS 只需把所有源点的 dist 初始化为 0，再全部入队，出队顺序仍由两端保证",
+      "codeSample": "#include <iostream>\n#include <vector>\n#include <deque>\nusing namespace std;\n\nconst int INF = 1000000000;\nint n = 5, s = 1;\nvector<pair<int, int>> g[6];\nint d[6];\n\nint main() {\n    int eu[5] = {1, 1, 3, 2, 4};\n    int ev[5] = {3, 2, 2, 4, 5};\n    int ew[5] = {0, 1, 0, 1, 1};\n    for (int i = 0; i < 5; i++) g[eu[i]].push_back({ev[i], ew[i]});\n\n    for (int i = 1; i <= n; i++) d[i] = INF;\n    deque<int> q;\n    d[s] = 0;\n    q.push_back(s);\n    while (!q.empty()) {\n        int u = q.front(); q.pop_front();\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (d[u] + w >= d[v]) continue;\n            d[v] = d[u] + w;\n            if (w == 0) q.push_front(v);   // 0 边插队头\n            else q.push_back(v);           // 1 边排队尾\n        }\n    }\n    for (int i = 1; i <= n; i++)\n        cout << (d[i] == INF ? -1 : d[i]) << (i == n ? '\\n' : ' ');   // 0 0 0 1 2\n    return 0;\n}\n",
+      "pitfalls": [
+        "用普通 queue，0 边排到队尾，队列失去「只有两档」的顺序",
+        "0 边写成 push_back，等于把 0 权当成 1 权，答案偏大",
+        "边权出现 2 还硬套 0-1 BFS，队列里不再只有两档"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-gs-countsort",
+        "drill-gs-dijkstra",
+        "drill-gs-multibfs",
+        "drill-gs-pathcount"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜边权只有 0 和 1 的最短路**\n\n有 n 个点、m 条单行道，每条路的长度只可能是 0 或 1。给定起点 s，求 s 到每个点的最短距离。\n\n**输入**：第一行三个整数 n、m、s（1 ≤ n ≤ 2×10⁵，1 ≤ m ≤ 2×10⁵，1 ≤ s ≤ n）。接下来 m 行，每行三个整数 u、v、w（w 是 0 或 1），表示一条从 u 到 v、长 w 的单行道。\n**输出**：一行 n 个整数，第 i 个数是 s 到 i 号点的最短距离；走不到的点输出 -1。数与数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n4 4 1\n1 2 0\n1 3 1\n2 3 0\n3 4 1\n```\n\n**样例输出**\n```text\n0 0 0 1\n```\n\n**问**：写出这个程序（用双端队列，不要用堆）。",
+          "a": "思路：距离只有「不花」和「花一步」两种，队列里任意时刻只有 d 和 d+1 两档，所以队头一定是最小的，不必上堆。\n0 边不花代价，应该紧接着被处理，所以塞队头 `push_front`；1 边排到当前这一层的后面，塞队尾 `push_back`。\n出队时不存距离，直接用当前的 `dist[u]`：被改小过的点会重新入队，取到的永远是最新账目。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <deque>\nusing namespace std;\n\nconst int INF = 1000000000;\n\nint main() {\n    int n, m, s;\n    cin >> n >> m >> s;\n\n    vector<vector<pair<int, int> > > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));\n    }\n\n    vector<int> dist(n + 1, INF);\n    deque<int> q;\n    dist[s] = 0;\n    q.push_back(s);\n\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop_front();\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (dist[u] + w >= dist[v]) continue;   // 不比现在近，跳过\n            dist[v] = dist[u] + w;\n            if (w == 0) q.push_front(v);            // 不花代价，插队头\n            else q.push_back(v);                    // 花一步，排队尾\n        }\n    }\n\n    for (int i = 1; i <= n; i++) {\n        if (dist[i] == INF) cout << -1;\n        else cout << dist[i];\n        cout << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n坑：队列要用 `deque`，写成 `queue` 就没有 `push_front`，0 边只能挤到队尾，顺序立刻乱。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜起点一条出边都没有**\n\n下面这段程序用双端队列求边权只有 0 或 1 的最短路。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <deque>\nusing namespace std;\nconst int INF = 1000000000;\nint main() {\n    int n, m, s;\n    cin >> n >> m >> s;\n    vector<vector<pair<int, int> > > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));\n    }\n    vector<int> dist(n + 1, INF);\n    deque<int> q;\n    dist[s] = 0;\n    q.push_back(s);\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop_front();\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (dist[u] + w >= dist[v]) continue;\n            dist[v] = dist[u] + w;\n            if (w == 0) q.push_front(v);\n            else q.push_back(v);\n        }\n    }\n    for (int i = 1; i <= n; i++) {\n        if (dist[i] == INF) cout << -1;\n        else cout << dist[i];\n        cout << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n**输入**：第一行三个整数 n、m、s，接下来 m 行每行三个整数 u、v、w（w 是 0 或 1）。这组数据是：\n```text\n3 1 2\n1 2 0\n```\n**输出**：一行 n 个整数，第 i 个数是 s 到 i 号点的最短距离，走不到的输出 -1，数之间一个空格。\n\n**问**：说出程序对这组数据输出什么，并说明「距离 0」和「走不到」为什么不能用同一个标记。",
+          "a": "思路：边是有向的，`1 2 0` 只能从 1 走到 2；起点是 2，所以从 2 出发哪儿也去不了。\n队列里只有 2 号点，弹出后没有出边，循环就结束了；1 号和 3 号的 `dist` 一直是 INF，按题目要求输出 -1。\n注意 2 号自己是 0——「距离 0」和「走不到」是两回事，别用 0 当未访问的标记。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <deque>\nusing namespace std;\n\nconst int INF = 1000000000;\n\nint main() {\n    int n, m, s;\n    cin >> n >> m >> s;\n\n    vector<vector<pair<int, int> > > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));\n    }\n\n    vector<int> dist(n + 1, INF);       // 用 INF 表「还没到过」，不用 -1\n    deque<int> q;\n    dist[s] = 0;\n    q.push_back(s);\n\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop_front();\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (dist[u] + w >= dist[v]) continue;\n            dist[v] = dist[u] + w;\n            if (w == 0) q.push_front(v);\n            else q.push_back(v);\n        }\n    }\n\n    for (int i = 1; i <= n; i++) {\n        if (dist[i] == INF) cout << -1;\n        else cout << dist[i];\n        cout << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n坑：`dist` 一定要先全部设成 INF，再给源点写 0；顺序反了源点会被当成「未访问」重新入队。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜想求起点到各点的最短距离，结果被算大了**\n\n下面这段程序想求边权只有 0 或 1 的图上，起点 s 到每个点的最短距离。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <deque>\nusing namespace std;\nconst int INF = 1000000000;\nint main() {\n    int n, m, s;\n    cin >> n >> m >> s;\n    vector<vector<pair<int, int> > > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));\n    }\n    vector<int> dist(n + 1, INF);\n    vector<int> used(n + 1, 0);\n    deque<int> q;\n    dist[s] = 0;\n    q.push_back(s);\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop_front();\n        if (used[u]) continue;\n        used[u] = 1;\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (dist[u] + w >= dist[v]) continue;\n            dist[v] = dist[u] + w;\n            q.push_back(v);\n        }\n    }\n    for (int i = 1; i <= n; i++) {\n        if (dist[i] == INF) cout << -1;\n        else cout << dist[i];\n        cout << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n**输入**：第一行三个整数 n、m、s，接下来 m 行每行三个整数 u、v、w（w 是 0 或 1）。这组数据是：\n```text\n4 4 1\n1 2 1\n1 3 0\n3 2 0\n2 4 0\n```\n**输出**：一行 n 个整数，第 i 个数是 s 到 i 号点的最短距离，走不到的输出 -1，数之间一个空格。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出错在哪两处。",
+          "a": "思路：先看入队。0 边也被塞到队尾，于是队列不再是「d 在前、d+1 在后」：1 号点先把 2 号点按距离 1 塞进去，3 号点（距离 0）排在它后面。\n再看 `used[]`：2 号点先以距离 1 出队，被标死，顺手把 4 号点记成 1；等 3 号点把 2 号改成 0 时，`used[2]` 已经是 1，更好的那条路被 `continue` 挡住，4 号点永远停在 1。\n改法：0 边 `push_front`，并且去掉 `used[]`，靠 `dist[u] + w >= dist[v]` 挡住重复扩展。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <deque>\nusing namespace std;\n\nconst int INF = 1000000000;\n\nint main() {\n    int n, m, s;\n    cin >> n >> m >> s;\n    vector<vector<pair<int, int> > > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));\n    }\n\n    vector<int> dist(n + 1, INF);\n    deque<int> q;\n    dist[s] = 0;\n    q.push_back(s);\n\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop_front();\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (dist[u] + w >= dist[v]) continue;\n            dist[v] = dist[u] + w;\n            if (w == 0) q.push_front(v);    // 0 边插队头\n            else q.push_back(v);            // 1 边排队尾\n        }\n    }\n\n    for (int i = 1; i <= n; i++) {\n        if (dist[i] == INF) cout << -1;\n        else cout << dist[i];\n        cout << (i == n ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n坑：这个算法里一个点可以多次入队，所以绝不能像普通 BFS 那样用 `used[]` 把点标死。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜最少要穿几堵墙才能走到右下角**\n\n给一个 n 行 m 列的格子图，`0` 是空地、`1` 是墙。从左上角出发走到右下角，每次只能上下左右走一格；走进墙格算穿一堵墙。问最少要穿几堵墙（终点那格如果是墙也要算）。\n\n**输入**：第一行两个整数 n、m（1 ≤ n, m ≤ 1000）。接下来 n 行，每行一个长度为 m 的 01 串。\n**输出**：一行一个整数，最少要穿的墙数。\n\n**样例输入**\n```text\n3 3\n010\n111\n000\n```\n\n**样例输出**\n```text\n1\n```\n\n**问**：写出这个程序。",
+          "a": "思路：把格子按 `i * m + j` 编成 0 到 n×m-1 的编号，就变成一张图：走向空地代价 0，走向墙代价 1，正好是 0-1 BFS。\n代价算在「目标格」上，出发格不付钱；四个方向先判越界再算编号。\n这组数据三行里第二行全是墙，只能从左边破一堵墙下去，再顺着第三行走到右下角，所以答案是 1。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <deque>\n#include <string>\nusing namespace std;\n\nconst int INF = 1000000000;\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n\n    vector<string> grid(n);\n    for (int i = 0; i < n; i++) cin >> grid[i];\n\n    vector<int> dist(n * m, INF);\n    deque<int> q;\n    dist[0] = 0;\n    q.push_back(0);\n\n    int dx[4] = {-1, 1, 0, 0};\n    int dy[4] = {0, 0, -1, 1};\n\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop_front();\n        int x = u / m, y = u % m;\n\n        for (int k = 0; k < 4; k++) {\n            int nx = x + dx[k], ny = y + dy[k];\n            if (nx < 0 || nx >= n || ny < 0 || ny >= m) continue;\n            int v = nx * m + ny;\n            int w = (grid[nx][ny] == '1') ? 1 : 0;   // 进门才付钱\n            if (dist[u] + w >= dist[v]) continue;\n            dist[v] = dist[u] + w;\n            if (w == 0) q.push_front(v);\n            else q.push_back(v);\n        }\n    }\n\n    cout << dist[(n - 1) * m + (m - 1)] << '\\n';\n    return 0;\n}\n```\n\n坑：`u / m` 和 `u % m` 的顺序别搞反，编号公式和拆编号公式必须配同一套（`i * m + j`）。"
+        }
+      ],
+      "notes": [
+        "只有边权非 0 即 1 时才用它；题目里出现权 2 或更大，老老实实回 Dijkstra。",
+        "头文件要 `#include <deque>`，容器写 `deque<int> q`，`queue` 没有 `push_front`。",
+        "0 边 `q.push_front(v)`，1 边 `q.push_back(v)`，这两行的方向就是全部精髓。",
+        "0 边写成 `push_back` 不一定立刻错，只有出现连串 0 边时才露馅，所以样例最好专门构造一条 0 边链。",
+        "松弛条件写 `if (dist[u] + w >= dist[v]) continue;`，用 `>=` 挡住 0 权自环的来回入队。",
+        "出队时不要另存距离，直接用 `dist[u]`：同一个点可能入队多次，取最新账目才对。",
+        "绝对不要用 `used[]` 把出队的点标死，这个算法靠「可重复入队」保证正确。",
+        "`dist` 全部初始化成 INF，只给源点写 0；漏掉初始化会把 0 当成最短路答案。",
+        "队列里同时只会有 d 和 d+1 两档距离，这就是「不用堆」的全部理由。",
+        "复杂度 O(n + m)，每个点可能入队多次，队列长度最坏是 O(m)，别开固定小数组。",
+        "输出「走不到」按题目要求写 -1，别直接打印 INF 那个大数。",
+        "网格题先把 `(i, j)` 编成 `i * m + j`，四个方向用两个数组 `dx[]/dy[]` 加循环。",
+        "网格题一定要先判越界再算编号，否则 `nx * m + ny` 会跑到数组外。",
+        "代价算在目标格还是出发格，写之前先定死；两种写法答案差一格。",
+        "n 到 2×10⁵ 时用 `vector` 开邻接表，`vector<pair<int,int> > g(n+1)` 就够。",
+        "自查 1→2(0)、1→3(1)、2→3(0)：3 号点的答案应该是 0，输出 1 就是 0 边排错了队。"
+      ]
+    },
+    {
+      "slug": "shortest-count",
+      "orderIndex": 4,
+      "title": "最短路计数：顺便数有几条最短路",
+      "kind": "concept",
+      "hook": "距离相等时不是覆盖，是把两条来路的条数加起来。",
+      "storyMd": "### 一、两条路汇到一起，条数少了一半\n\n> **外号：只记距离不记条数的人 · 性格：松弛时顺手赋值，把另一条来路丢掉了**\n\n阿零做「有多少条最短路」：n 个点 m 条正权边，问从 1 到 n 有几条长度相同的最短路径。他先算距离，交上去全是 0 分——题目要两行，他只输出了一行。\n\n补上条数后，他写得很自然：松弛成功时 `cnt[v] = cnt[u]`。样例过了，换到「两条路都汇到同一个点」的数据，答案少了一半。他把这组数据的两条路径都画在纸上，长度完全一样，只是一个先被松弛、一个后被松弛，后被的那个把前面那个挤掉了。\n\n老师说：距离相等的时候，你不是要覆盖，是要相加。第二条来路也是合法的最短路径，它凭什么被丢掉？\n\n他改成相等时相加，又错了一次：数据里有个环，条数一路翻倍。老师让他看清楚——边权都是正的，最短路不可能绕圈，同一个点不会被同一条最短路经过两次；翻倍是因为他把「距离更大」的分支也加进去了。他一开始甚至怀疑是取模写错，把 MOD 删了重交，答案还是一样少。\n\n### 二、把「最短路计数」翻成人话\n\n- **距离更小**：`d[v] = d[u] + w`，同时 `cnt[v] = cnt[u]`，旧条数作废，重新开始数。\n- **距离相等**：`cnt[v] += cnt[u]`，把 u 这一路的条数并进来；两条来路各自合法，所以是加法不是取最大。\n- **前提是正权**：正权保证最短路无环，计数不会把绕圈的路算进去。\n- **条数会爆炸**：n 稍大就超过 int，必须 long long，按题目要求取模。\n\n### 三、最小例题：最短距离与最短路径条数\n\n> **输入**：n、m，m 条正权有向边（n ≤ 1000）。\n> **输出**：两行，第一行 1 到 n 的最短距离，第二行最短路径条数（对 10⁹+7 取模）。\n\n```cpp\nif (d[u] + w < d[v]) {\n    d[v] = d[u] + w;\n    cnt[v] = cnt[u];              // 有了更短的路，条数重新算\n    pq.push({d[v], v});\n} else if (d[u] + w == d[v]) {\n    cnt[v] = (cnt[v] + cnt[u]) % MOD;   // 一样短，条数相加\n}\n```\n\n走一遍 1→2 权 1、1→3 权 1、2→4 权 1、3→4 权 1：到 4 的距离是 2，两条来路各贡献 1 条，`cnt[4] = 2`，答案就是 2。若再加一条 1→4 权 2，距离不变、条数变成 3。注意 4 号的 cnt 是三条来路相加，不是取最大的那一条；这一点和「最长路」类题目正好相反。\n\n### 四、三个翻车现场\n\n**翻车一：相等时写成赋值。** 写成 `cnt[v] = cnt[u]`，后到的那条路把先到的挤掉，答案偏小，数据越对称错得越多，漏掉的比例刚好等于少算的来路数。\n\n**翻车二：变短时忘了重置。** 只改 `d[v]` 不动 `cnt[v]`，旧的条数留在数组里继续往上加，答案越加越大，最后连样例都可能对不上。\n\n**翻车三：用 int 存条数。** 路径条数随点数指数增长，n = 100 时就远超 2×10⁹，溢出成负数且不报错；取模要放在每次相加之后，别等最后再取。\n\n### 五、速查卡\n\n- 两个数组：`d` 存距离，`cnt` 存条数\n- 更短 → 覆盖距离、重置条数\n- 相等 → 只累加条数\n- 正权才这么数，负权/零权要另想\n- 条数用 long long，必要时取模\n- 初始化：`d[s] = 0`、`cnt[s] = 1`\n- 起点到起点算一条长度为 0 的路，`cnt[s]` 初值是 1 不是 0\n",
+      "conceptMd": "**最短路计数**：在求单源最短路的同时，统计每个点最短路径的条数，常用于「有多少种最优方案」。\n\n- 维护两个数组：`d[v]` 最短距离、`cnt[v]` 最短路径条数；初始化 `d[s] = 0`、`cnt[s] = 1`\n- 松弛时分类：`d[u] + w < d[v]` 则覆盖 `d[v]` 并令 `cnt[v] = cnt[u]`\n- 若 `d[u] + w == d[v]`，则 `cnt[v] += cnt[u]`，把新来路并入\n- 正确性依赖边权为正：最短路构成有向无环图，计数不会重复绕圈\n- 条数增长极快，必须 long long，并按题目要求对质数取模\n- 若最短距离为 INF，条数应为 0，输出时别混\n- 多源或带 0 权边时，需额外处理同层传播顺序",
+      "codeSample": "#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\n\nconst long long INF = 1e18, MOD = 1000000007;\nint n = 4;\nvector<pair<int, int>> g[5];\nlong long d[5], cnt[5];\nint main() {\n    int eu[4] = {1, 1, 2, 3};\n    int ev[4] = {2, 3, 4, 4};\n    int ew[4] = {1, 1, 1, 1};\n    for (int i = 0; i < 4; i++) g[eu[i]].push_back({ev[i], ew[i]});\n\n    for (int i = 1; i <= n; i++) d[i] = INF;\n    priority_queue<pair<long long, int>, vector<pair<long long, int>>,\n                   greater<pair<long long, int>>> pq;\n    d[1] = 0;\n    cnt[1] = 1;\n    pq.push({0, 1});\n    while (!pq.empty()) {\n        long long du = pq.top().first;\n        int u = pq.top().second;\n        pq.pop();\n        if (du > d[u]) continue;\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (du + w < d[v]) {\n                d[v] = du + w;\n                cnt[v] = cnt[u];              // 更短：条数重来\n                pq.push({d[v], v});\n            } else if (du + w == d[v]) {\n                cnt[v] = (cnt[v] + cnt[u]) % MOD;   // 一样短：相加\n            }\n        }\n    }\n    cout << \"距离 \" << d[n] << \"，最短路径 \" << cnt[n] << \" 条\" << endl;   // 距离 2，2 条\n    return 0;\n}\n",
+      "pitfalls": [
+        "距离相等时写成 cnt[v] = cnt[u]，把另一条来路的条数丢掉",
+        "距离变小时忘记重置 cnt[v]，旧条数被继续累加",
+        "用 int 存条数，路径条数指数增长时溢出成负数"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-gs-countsort",
+        "drill-gs-dijkstra",
+        "drill-gs-multibfs",
+        "drill-gs-pathcount"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜最短距离和最短路的条数**\n\n有 n 个点、m 条单行道，边权都为正。求 1 号点到 n 号点的最短距离，以及最短路一共有多少条。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 10⁵，1 ≤ m ≤ 2×10⁵）。接下来 m 行，每行三个整数 u、v、w（1 ≤ w ≤ 10⁹），表示一条从 u 到 v、长 w 的单行道。\n**输出**：一行两个整数，先输出 1 到 n 的最短距离，再输出最短路的条数（对 10⁹+7 取模），中间一个空格；走不到输出 `-1 0`。\n\n**样例输入**\n```text\n4 4\n1 2 1\n1 3 1\n2 4 1\n3 4 1\n```\n\n**样例输出**\n```text\n2 2\n```\n\n**问**：写出这个程序。",
+          "a": "思路：在 Dijkstra 的账本旁边多放一本 `cnt`。`cnt[v]` 记的是「走到 v 的最短路有几条」。\n松弛分两种情况：新路更短，说明之前数的全作废，`cnt[v] = cnt[u]` 重新开始数；新路一样短，说明这是另一条合法最短路，`cnt[v] += cnt[u]`。\n起点的 `cnt[1]` 要写 1：站在 1 号点上一动不动，也算一条长度 0 的路。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\n\nconst long long INF = 1000000000000000000LL;\nconst long long MOD = 1000000007LL;\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n\n    vector<vector<pair<int, int> > > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));\n    }\n\n    vector<long long> dist(n + 1, INF), cnt(n + 1, 0);\n    typedef pair<long long, int> P;\n    priority_queue<P, vector<P>, greater<P> > pq;\n    dist[1] = 0;\n    cnt[1] = 1;                             // 起点到自己是 1 条路\n    pq.push(make_pair(0, 1));\n\n    while (!pq.empty()) {\n        P cur = pq.top();\n        pq.pop();\n        long long d = cur.first;\n        int u = cur.second;\n        if (d != dist[u]) continue;         // 过期消息\n\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (d + w < dist[v]) {\n                dist[v] = d + w;\n                cnt[v] = cnt[u];            // 更短：条数重新算\n                pq.push(make_pair(dist[v], v));\n            } else if (d + w == dist[v]) {\n                cnt[v] = (cnt[v] + cnt[u]) % MOD;   // 一样短：条数相加\n            }\n        }\n    }\n\n    if (dist[n] == INF) cout << -1 << ' ' << 0 << '\\n';\n    else cout << dist[n] << ' ' << cnt[n] << '\\n';\n    return 0;\n}\n```\n\n坑：`cnt[v] = cnt[u]` 只在「更短」时写；写成「相等也赋值」，先到的那条来路就被挤掉了。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜终点根本走不到**\n\n下面这段程序求 1 号点到 n 号点的最短距离和最短路条数。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\nconst long long INF = 1000000000000000000LL;\nconst long long MOD = 1000000007LL;\nint main() {\nint n, m;\ncin >> n >> m;\nvector<vector<pair<int, int> > > g(n + 1);\nfor (int i = 0; i < m; i++) {\nint u, v, w;\ncin >> u >> v >> w;\ng[u].push_back(make_pair(v, w));\n}\nvector<long long> dist(n + 1, INF), cnt(n + 1, 0);\ntypedef pair<long long, int> P;\npriority_queue<P, vector<P>, greater<P> > pq;\ndist[1] = 0;\ncnt[1] = 1;\npq.push(make_pair(0, 1));\nwhile (!pq.empty()) {\nP cur = pq.top();\npq.pop();\nlong long d = cur.first;\nint u = cur.second;\nif (d != dist[u]) continue;\nfor (size_t i = 0; i < g[u].size(); i++) {\nint v = g[u][i].first, w = g[u][i].second;\nif (d + w < dist[v]) {\ndist[v] = d + w;\ncnt[v] = cnt[u];\npq.push(make_pair(dist[v], v));\n} else if (d + w == dist[v]) {\ncnt[v] = (cnt[v] + cnt[u]) % MOD;\n}\n}\n}\nif (dist[n] == INF) cout << -1 << ' ' << 0 << '\\n';\nelse cout << dist[n] << ' ' << cnt[n] << '\\n';\nreturn 0;\n}\n```\n\n**输入**：第一行两个整数 n、m，接下来 m 行每行三个整数 u、v、w。这组数据是：\n```text\n3 1\n1 2 5\n```\n**输出**：一行两个整数，先最短距离再条数，中间一个空格；走不到输出 `-1 0`。\n\n**问**：说出程序对这组数据输出什么，并说明 n 等于 1（一行边都没有）时程序应该输出什么、为什么。",
+          "a": "思路：2 号点能到，3 号点根本走不到，`dist[3]` 一直停在 INF、`cnt[3]` 一直是 0，正好符合「走不到」的约定。\n顺便记住另一个边界：如果题目问的是 1 到 1，答案必须是 `0 1`——起点到自己是 1 条长度 0 的路，不是 0 条。\n所以输出前要先判 `dist[n] == INF`，别把 `cnt` 的 0 当成「一条路都没有的 0」。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\n\nconst long long INF = 1000000000000000000LL;\nconst long long MOD = 1000000007LL;\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n\n    vector<vector<pair<int, int> > > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));\n    }\n\n    vector<long long> dist(n + 1, INF), cnt(n + 1, 0);\n    typedef pair<long long, int> P;\n    priority_queue<P, vector<P>, greater<P> > pq;\n    dist[1] = 0;\n    cnt[1] = 1;\n    pq.push(make_pair(0, 1));\n\n    while (!pq.empty()) {\n        P cur = pq.top();\n        pq.pop();\n        long long d = cur.first;\n        int u = cur.second;\n        if (d != dist[u]) continue;\n\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (d + w < dist[v]) {\n                dist[v] = d + w;\n                cnt[v] = cnt[u];\n                pq.push(make_pair(dist[v], v));\n            } else if (d + w == dist[v]) {\n                cnt[v] = (cnt[v] + cnt[u]) % MOD;\n            }\n        }\n    }\n\n    if (dist[n] == INF) cout << -1 << ' ' << 0 << '\\n';\n    else cout << dist[n] << ' ' << cnt[n] << '\\n';\n    return 0;\n}\n```\n\n坑：n 等于 1 时一行边都没有，答案要是 `0 1`，前提是 `cnt[1]` 一开始就写成 1。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜想数出 1 到 4 有几条最短路，条数却少了一半**\n\n下面这段程序想求 1 号点到 n 号点的最短距离和最短路条数。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\nconst long long INF = 1000000000000000000LL;\nconst long long MOD = 1000000007LL;\nint main() {\nint n, m;\ncin >> n >> m;\nvector<vector<pair<int, int> > > g(n + 1);\nfor (int i = 0; i < m; i++) {\nint u, v, w;\ncin >> u >> v >> w;\ng[u].push_back(make_pair(v, w));\n}\nvector<long long> dist(n + 1, INF), cnt(n + 1, 0);\ntypedef pair<long long, int> P;\npriority_queue<P, vector<P>, greater<P> > pq;\ndist[1] = 0;\ncnt[1] = 1;\npq.push(make_pair(0, 1));\nwhile (!pq.empty()) {\nP cur = pq.top();\npq.pop();\nlong long d = cur.first;\nint u = cur.second;\nif (d != dist[u]) continue;\nfor (size_t i = 0; i < g[u].size(); i++) {\nint v = g[u][i].first, w = g[u][i].second;\nif (d + w <= dist[v]) {\ndist[v] = d + w;\ncnt[v] = cnt[u];\npq.push(make_pair(dist[v], v));\n}\n}\n}\nif (dist[n] == INF) cout << -1 << ' ' << 0 << '\\n';\nelse cout << dist[n] << ' ' << cnt[n] << '\\n';\nreturn 0;\n}\n```\n\n**输入**：第一行两个整数 n、m，接下来 m 行每行三个整数 u、v、w。这组数据是：\n```text\n4 4\n1 2 1\n1 3 1\n2 4 1\n3 4 1\n```\n**输出**：一行两个整数，先最短距离再条数（对 10⁹+7 取模），中间一个空格；走不到输出 `-1 0`。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出错在哪一行。",
+          "a": "思路：把「更短」和「一样短」用 `<=` 合成了一支分支，于是 3 号点带着相同的距离 2 走到 4 号点时，走的是赋值那一行，`cnt[4]` 从 1 被改写成 1。\n正确做法是拆成两支：严格小于才覆盖距离、重置条数；等于只管把条数加上去。\n这一改，4 号点会收到 2 号和 3 号各一条，`cnt[4] = 1 + 1 = 2`。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\n\nconst long long INF = 1000000000000000000LL;\nconst long long MOD = 1000000007LL;\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    vector<vector<pair<int, int> > > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));\n    }\n\n    vector<long long> dist(n + 1, INF), cnt(n + 1, 0);\n    typedef pair<long long, int> P;\n    priority_queue<P, vector<P>, greater<P> > pq;\n    dist[1] = 0;\n    cnt[1] = 1;\n    pq.push(make_pair(0, 1));\n\n    while (!pq.empty()) {\n        P cur = pq.top();\n        pq.pop();\n        long long d = cur.first;\n        int u = cur.second;\n        if (d != dist[u]) continue;\n\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (d + w < dist[v]) {\n                dist[v] = d + w;\n                cnt[v] = cnt[u];\n                pq.push(make_pair(dist[v], v));\n            } else if (d + w == dist[v]) {\n                cnt[v] = (cnt[v] + cnt[u]) % MOD;\n            }\n        }\n    }\n\n    if (dist[n] == INF) cout << -1 << ' ' << 0 << '\\n';\n    else cout << dist[n] << ' ' << cnt[n] << '\\n';\n    return 0;\n}\n```\n\n坑：`else if (d + w == dist[v])` 这支里不要再 `push`，距离没变，入堆只会让同一个点来回跑。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜双向路上数最短路**\n\n这次路是双向的：每条路 u、v 之间长 w，两个方向都能走。求 1 号点到 n 号点的最短距离和最短路条数。\n\n**输入**：第一行两个整数 n、m（1 ≤ n ≤ 10⁵，1 ≤ m ≤ 2×10⁵）。接下来 m 行，每行三个整数 u、v、w（1 ≤ w ≤ 10⁹），表示 u 和 v 之间有一条长 w 的双向路。\n**输出**：一行两个整数，先输出 1 到 n 的最短距离，再输出最短路条数（对 10⁹+7 取模），中间一个空格；走不到输出 `-1 0`。\n\n**样例输入**\n```text\n4 5\n1 2 2\n1 3 2\n2 4 2\n3 4 2\n2 3 1\n```\n\n**样例输出**\n```text\n4 2\n```\n\n**问**：写出这个程序。",
+          "a": "思路：无向图只是把每条边当成两条有向边，两个方向各 `push_back` 一次，其余一行都不用改。\n这里 2 号和 3 号之间那条长 1 的边是条近路，可走 1-2-3-4 要 2+1+2=5，比 1-2-4 和 1-3-4 的 4 都长，所以条数还是 2。\n无向图上正权最短路不会绕圈回头，所以条数不会把「走两步又走回来」算进去。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\n\nconst long long INF = 1000000000000000000LL;\nconst long long MOD = 1000000007LL;\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n\n    vector<vector<pair<int, int> > > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v, w;\n        cin >> u >> v >> w;\n        g[u].push_back(make_pair(v, w));\n        g[v].push_back(make_pair(u, w));    // 双向各加一次\n    }\n\n    vector<long long> dist(n + 1, INF), cnt(n + 1, 0);\n    typedef pair<long long, int> P;\n    priority_queue<P, vector<P>, greater<P> > pq;\n    dist[1] = 0;\n    cnt[1] = 1;\n    pq.push(make_pair(0, 1));\n\n    while (!pq.empty()) {\n        P cur = pq.top();\n        pq.pop();\n        long long d = cur.first;\n        int u = cur.second;\n        if (d != dist[u]) continue;\n\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i].first, w = g[u][i].second;\n            if (d + w < dist[v]) {\n                dist[v] = d + w;\n                cnt[v] = cnt[u];\n                pq.push(make_pair(dist[v], v));\n            } else if (d + w == dist[v]) {\n                cnt[v] = (cnt[v] + cnt[u]) % MOD;\n            }\n        }\n    }\n\n    if (dist[n] == INF) cout << -1 << ' ' << 0 << '\\n';\n    else cout << dist[n] << ' ' << cnt[n] << '\\n';\n    return 0;\n}\n```\n\n坑：无向图只加了一次 `g[u].push_back`，另一个方向漏了，很多点会变成走不到。"
+        }
+      ],
+      "notes": [
+        "开两个数组：`dist` 存距离（long long），`cnt` 存条数（long long），别用 int 存条数。",
+        "初始化写 `dist[1] = 0; cnt[1] = 1;`，起点到自己是 1 条长度 0 的路。",
+        "更短时两件事一起做：`dist[v] = d + w; cnt[v] = cnt[u];`，然后把 v 入堆。",
+        "一样短时只做加法：`cnt[v] = (cnt[v] + cnt[u]) % MOD;`，不要入堆。",
+        "两支必须分开写，用 `<=` 合成一支，先到的来路就会被后到的挤掉。",
+        "取模放在每次相加之后，攒到最后再取模，中间就会溢出。",
+        "条数增长非常快，n 到 100 就远超 int，必须 long long，题目要模就必须模。",
+        "这一套只在边权为正时成立；出现 0 权边，同距离的点会互相传导，条数会重复计数。",
+        "无向图把每条边双向各 `push_back` 一次，计数逻辑一行都不用改。",
+        "输出前先判 `dist[n]` 是否还是 INF：走不到就输出 `-1 0`，别输出 INF 那个大数。",
+        "`cnt[v]` 只对「已经确定距离」的点有意义，未确定的点条数一直在变。",
+        "堆里弹出的过期消息必须 `continue`，否则会拿旧距离去重复累加条数。",
+        "重边不用去重：两条同长的重边本来就是两条不同的路，正好各加一次。",
+        "要输出每个点的条数时，按 1..n 顺序打 `cnt[i]`，不可达的点打 0。",
+        "求「到某个点的条数」和求「所有点条数之和」是同一套代码，只换最后的输出。",
+        "自查样例 `4 4`：到 4 的距离 2，2 号和 3 号各送一条，答案必须是 `2 2`；输出 1 就是相等时覆盖了。"
+      ]
+    },
+    {
+      "slug": "multi-source",
+      "orderIndex": 5,
+      "title": "多源最短路：假装有一个总起点",
+      "kind": "concept",
+      "hook": "好几个起点一起出发，就全塞进队列，距离都设成零。",
+      "storyMd": "### 一、k 个医院，跑了 k 遍 BFS\n\n> **外号：一个源点一个源点跑的人 · 性格：题目问的是「最近那个」，他却非要一个个试**\n\n阿零做一道地图题：格子里有几个医院，问每个格子到最近医院要走几步。他没多想，给每个医院各跑一遍 BFS，再把每个格子的 k 个答案取最小。\n\n样例的医院只有两个，跑得飞快。正式数据里医院有两百个，n 是五十万，程序跑了十几分钟还没出结果。\n\n老师说：你不需要知道「到哪个医院」，只需要知道「到最近的那个」。把所有医院同时扔进队列，距离都设 0，然后正常 BFS，谁先淹到就是谁最近。\n\n阿零试了一下，一次 BFS 就得到全部答案，而且每个格子只被访问一次，连存 k 个答案的那张表都省了，代码还短了一截。他盯着代码看了半天，才反应过来这不是什么新算法——它等价于加一个虚拟源点，向所有医院连一条权 0 的边，再从虚拟源点跑单源 BFS。他之前把每个格子的 k 个答案都存进一张表，光打印就花了半分钟。\n\n### 二、把「多源最短路」翻成人话\n\n- **初始化**：所有源点的 `dist` 设 0，全部入队（或全部入堆）。\n- **之后照常跑**：第一次访问到的距离，就是离最近源点的距离。\n- **正确性**：虚拟源点到每个源点距离都是 0，任何一条「从某个源点出发」的路都等价于「先经过虚拟源点」，于是最近源点问题变成一次普通单源最短路。\n- **带权也行**：多源 Dijkstra 只是把多个点一起初始化，堆里一开始就躺着 k 个 (0, 源点)。\n\n### 三、最小例题：每个点到最近源点的距离\n\n> **输入**：n、m、k，接着 k 个源点编号，再 m 条无向边（边权为 1，n ≤ 2×10⁵）。\n> **输出**：n 个数，第 i 个是 i 到最近源点的距离，走不到输出 −1。\n\n```cpp\nfor (int i = 0; i < k; i++) {\n    int x; cin >> x;\n    d[x] = 0;\n    q.push(x);                 // 所有源点一起入队\n}\nwhile (!q.empty()) {\n    int u = q.front(); q.pop();\n    for (int v : g[u])\n        if (d[v] == -1) {      // 第一次到，就是最近\n            d[v] = d[u] + 1;\n            q.push(v);\n        }\n}\n```\n\n走一遍六个点、边 1—2、2—3、4—5，源点是 1 和 5：距离依次是 0、1、2、1、0，6 号点没人连，输出 −1。两遍 BFS 会重复走 1、2、3，一遍多源只走一次。记得先把答案数组全设 −1、再把源点设 0，两步顺序反了会把源点也当成未访问。\n\n### 四、三个翻车现场\n\n**翻车一：每个源点各跑一遍。** k 个源点就是 k 遍 BFS，复杂度乘上 k，医院一多直接超时，两百个医院乘五十万点，一亿次起步。\n\n**翻车二：只把第一个源点设 0。** 其余源点仍是 −1，等于又把问题退回成单源，答案偏大。\n\n**翻车三：多源 Dijkstra 只入堆第一个。** 初始化写了 `d[x] = 0`，却忘了 `push`，堆里只有一个起点，其余源点白设。\n\n### 五、速查卡\n\n- 多源 = 虚拟源点 + 单源，别真的建那个点\n- 所有源点 dist 设 0，一起入队/入堆\n- 第一次被访问到的距离就是最近距离\n- 无答案用 −1，注意与「距离 0」区分\n- 边权相同用 BFS，不同用 Dijkstra\n- 复杂度与单源一样，O(n + m)\n- 反向多源（到最近终点）把边反过来再跑，别去改 BFS 的初始化\n",
+      "conceptMd": "**多源最短路**：求每个点到「最近的若干个源点」的距离，做法是把所有源点的距离初始化为 0 并一起入队，等价于添加一个到各源点权值为 0 的虚拟源点后跑单源最短路。\n\n- 初始化：对所有源点 `dist[x] = 0` 并入队/入堆；其余为 INF\n- BFS 版本：第一次被访问到的距离即最近源点距离，每点只入队一次\n- Dijkstra 版本：堆里初始放入全部 `(0, 源点)`，其余不变\n- 正确性：虚拟源点到各源点边权为 0，任何原路径都对应虚拟源点出发的同长路径\n- 复杂度与单源相同：BFS 为 O(n + m)，Dijkstra 为 O(m log m)\n- 若要求「到最近终点的距离」，把边反向再做多源即可",
+      "codeSample": "#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\n\nint n = 6, k = 2;\nint src[2] = {1, 5};\nvector<int> g[7];\nint d[7];\n\nint main() {\n    int eu[3] = {1, 2, 4};\n    int ev[3] = {2, 3, 5};\n    for (int i = 0; i < 3; i++) {\n        g[eu[i]].push_back(ev[i]);\n        g[ev[i]].push_back(eu[i]);\n    }\n\n    for (int i = 1; i <= n; i++) d[i] = -1;\n    queue<int> q;\n    for (int i = 0; i < k; i++) {          // 所有源点一起入队\n        d[src[i]] = 0;\n        q.push(src[i]);\n    }\n\n    while (!q.empty()) {\n        int u = q.front(); q.pop();\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i];\n            if (d[v] != -1) continue;      // 第一次到就是最近\n            d[v] = d[u] + 1;\n            q.push(v);\n        }\n    }\n\n    for (int i = 1; i <= n; i++)\n        cout << d[i] << (i == n ? '\\n' : ' ');   // 0 1 2 1 0 -1\n    return 0;\n}\n",
+      "pitfalls": [
+        "每个源点各跑一遍 BFS/Dijkstra，复杂度乘上源点个数",
+        "只把第一个源点的距离设 0，其余源点仍为 INF",
+        "多源 Dijkstra 设了 dist 却忘了把源点全部入堆"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-gs-countsort",
+        "drill-gs-dijkstra",
+        "drill-gs-multibfs",
+        "drill-gs-pathcount"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜每个点到最近源点的距离**\n\n有 n 个点、m 条双向路（每走一步长度 1），另有 k 个指定的源点。求每个点到离它最近的源点要走几步。\n\n**输入**：第一行三个整数 n、m、k（1 ≤ n, m ≤ 2×10⁵，1 ≤ k ≤ n）。第二行 k 个整数，是源点的编号。接下来 m 行，每行两个整数 u、v，表示 u 和 v 之间有一条双向路。\n**输出**：一行 n 个整数，第 i 个数是 i 号点到最近源点的距离；走不到的点输出 -1。数与数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n6 3 2\n1 5\n1 2\n2 3\n4 5\n```\n\n**样例输出**\n```text\n0 1 2 1 0 -1\n```\n\n**问**：写出这个程序。",
+          "a": "思路：不要给每个源点各跑一遍 BFS。把所有源点的距离先设成 0、一起塞进队列，然后正常 BFS 就行。\n第一次被访问到的距离，就是离最近的源点的距离——谁先淹到就是谁最近，不用知道具体是哪个源点。\n这等价于假想一个总起点，向每个源点连一条长 0 的边，再从总起点跑一次单源 BFS；那个点不用真的建出来。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\n\nint main() {\n    int n, m, k;\n    cin >> n >> m >> k;\n\n    vector<int> src(k);\n    for (int i = 0; i < k; i++) cin >> src[i];\n\n    vector<vector<int> > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);              // 双向路，两边都加\n    }\n\n    vector<int> dist(n + 1, -1);\n    queue<int> q;\n    for (int i = 0; i < k; i++) {\n        dist[src[i]] = 0;               // 所有源点距离都是 0\n        q.push(src[i]);                 // 一起入队\n    }\n\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i];\n            if (dist[v] != -1) continue;    // 第一次到，就是最近\n            dist[v] = dist[u] + 1;\n            q.push(v);\n        }\n    }\n\n    for (int i = 1; i <= n; i++)\n        cout << dist[i] << (i == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：`-1` 既当「没访问」又当输出值，所以源点必须先改成 0，顺序反了源点会被自己当成未访问。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜每个点都是源点**\n\n下面这段程序把所有源点一次性放进队列，求每个点到最近源点的距离。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\nint main() {\n    int n, m, k;\n    cin >> n >> m >> k;\n    vector<int> src(k);\n    for (int i = 0; i < k; i++) cin >> src[i];\n    vector<vector<int> > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n    vector<int> dist(n + 1, -1);\n    queue<int> q;\n    for (int i = 0; i < k; i++) {\n        if (dist[src[i]] != -1) continue;\n        dist[src[i]] = 0;\n        q.push(src[i]);\n    }\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i];\n            if (dist[v] != -1) continue;\n            dist[v] = dist[u] + 1;\n            q.push(v);\n        }\n    }\n    for (int i = 1; i <= n; i++)\n        cout << dist[i] << (i == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n**输入**：第一行三个整数 n、m、k，第二行 k 个源点编号，接下来 m 行每行两个整数 u、v。这组数据是：\n```text\n4 2 4\n1 2 3 4\n1 2\n3 4\n```\n**输出**：一行 n 个整数，第 i 个数是 i 号点到最近源点的距离，走不到的输出 -1，数之间一个空格。\n\n**问**：说出程序对这组数据输出什么，并说明源点编号重复出现时为什么也不会把答案算错。",
+          "a": "思路：k 等于 n 时，每个点自己就是源点，距离全是 0。所有点一开始就进了队列，BFS 一条边都松弛不了，因为邻居早就不等于 -1。\n这正是多源的边界：结果与边完全无关。换 k=1 就退化成普通单源 BFS，也别忘了只用同一个循环。\n另一个边界是源点编号重复，重复入队不会出错，`dist` 已经是 0，照样按第一次到处理。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\n\nint main() {\n    int n, m, k;\n    cin >> n >> m >> k;\n\n    vector<int> src(k);\n    for (int i = 0; i < k; i++) cin >> src[i];\n\n    vector<vector<int> > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n\n    vector<int> dist(n + 1, -1);\n    queue<int> q;\n    for (int i = 0; i < k; i++) {\n        if (dist[src[i]] != -1) continue;   // 重复的源点跳过\n        dist[src[i]] = 0;\n        q.push(src[i]);\n    }\n\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i];\n            if (dist[v] != -1) continue;\n            dist[v] = dist[u] + 1;\n            q.push(v);\n        }\n    }\n\n    for (int i = 1; i <= n; i++)\n        cout << dist[i] << (i == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：k 个源点必须全部入队，只 `push` 第一个，其余源点的 0 就白设了。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜求每个点到最近源点的距离，有的源点自己却是 -1**\n\n下面这段程序想求每个点到最近源点的距离。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\nint main() {\n    int n, m, k;\n    cin >> n >> m >> k;\n    vector<int> src(k);\n    for (int i = 0; i < k; i++) cin >> src[i];\n    vector<vector<int> > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n    vector<int> dist(n + 1, -1);\n    queue<int> q;\n    dist[src[0]] = 0;\n    q.push(src[0]);\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i];\n            if (dist[v] != -1) continue;\n            dist[v] = dist[u] + 1;\n            q.push(v);\n        }\n    }\n    for (int i = 1; i <= n; i++)\n        cout << dist[i] << (i == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n**输入**：第一行三个整数 n、m、k，第二行 k 个源点编号，接下来 m 行每行两个整数 u、v。这组数据是：\n```text\n6 3 2\n1 5\n1 2\n2 3\n4 5\n```\n**输出**：一行 n 个整数，第 i 个数是 i 号点到最近源点的距离，走不到的输出 -1，数之间一个空格。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出错在哪。",
+          "a": "思路：`src` 数组读了 k 个源点，可初始化只写了 `src[0]`，等于把多源问题退回成了单源问题。\n队列里只有 1 号点，BFS 只能淹到 2、3；4 和 5 都在另一边，谁也走不过去，5 号点虽然是源点，它的 0 压根没被写进 `dist`。\n把初始化改成循环：对着 k 个源点逐个 `dist[src[i]] = 0; q.push(src[i]);`，答案就对了。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\nusing namespace std;\n\nint main() {\n    int n, m, k;\n    cin >> n >> m >> k;\n\n    vector<int> src(k);\n    for (int i = 0; i < k; i++) cin >> src[i];\n\n    vector<vector<int> > g(n + 1);\n    for (int i = 0; i < m; i++) {\n        int u, v;\n        cin >> u >> v;\n        g[u].push_back(v);\n        g[v].push_back(u);\n    }\n\n    vector<int> dist(n + 1, -1);\n    queue<int> q;\n\n    for (int i = 0; i < k; i++) {   // 所有源点：距离 0，一起入队\n        dist[src[i]] = 0;\n        q.push(src[i]);\n    }\n\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        for (size_t i = 0; i < g[u].size(); i++) {\n            int v = g[u][i];\n            if (dist[v] != -1) continue;\n            dist[v] = dist[u] + 1;\n            q.push(v);\n        }\n    }\n\n    for (int i = 1; i <= n; i++)\n        cout << dist[i] << (i == n ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：写了 `for (i = 0; i < k; i++)` 就要把 `dist` 和 `push` 两句都放进去，只做一半比不做更难查。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜每个格子到最近医院要走几步**\n\n给一个 n 行 m 列的格子图，`H` 是医院、`.` 是空地。每次可以上下左右走一格。求每个格子到最近医院要走几步。\n\n**输入**：第一行三个整数 n、m、k（1 ≤ n, m ≤ 1000），k 是医院的个数。接下来 n 行，每行一个长度为 m 的字符串，只含 `H` 和 `.`。\n**输出**：n 行，每行 m 个整数，用空格隔开，表示该格子到最近医院要走几步；医院自己那格是 0。\n\n**样例输入**\n```text\n3 3 2\nH..\n...\n..H\n```\n\n**样例输出**\n```text\n0 1 2\n1 2 1\n2 1 0\n```\n\n**问**：写出这个程序。",
+          "a": "思路：把所有医院当成源点，一次性全塞进队列、距离都记 0，然后按四个方向做普通 BFS。\n每个格子只会被访问一次，第一次访问到的步数就是它到最近医院的距离，一层一层同时往外扩，天然就是「最近」。\n这组数据两家医院分别蹲在左上和右下，中间格子的答案是两者一起扩散的结果。\n\n```cpp\n#include <iostream>\n#include <vector>\n#include <queue>\n#include <string>\nusing namespace std;\n\nint main() {\n    int n, m, k;\n    cin >> n >> m >> k;\n\n    vector<string> grid(n);\n    for (int i = 0; i < n; i++) cin >> grid[i];\n\n    vector<vector<int> > dist(n, vector<int>(m, -1));\n    queue<pair<int, int> > q;\n\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++)\n            if (grid[i][j] == 'H') {        // 所有医院一起出发\n                dist[i][j] = 0;\n                q.push(make_pair(i, j));\n            }\n\n    int dx[4] = {-1, 1, 0, 0};\n    int dy[4] = {0, 0, -1, 1};\n\n    while (!q.empty()) {\n        int x = q.front().first, y = q.front().second;\n        q.pop();\n        for (int d = 0; d < 4; d++) {\n            int nx = x + dx[d], ny = y + dy[d];\n            if (nx < 0 || nx >= n || ny < 0 || ny >= m) continue;\n            if (dist[nx][ny] != -1) continue;\n            dist[nx][ny] = dist[x][y] + 1;\n            q.push(make_pair(nx, ny));\n        }\n    }\n\n    for (int i = 0; i < n; i++) {\n        for (int j = 0; j < m; j++)\n            cout << dist[i][j] << (j == m - 1 ? '\\n' : ' ');\n    }\n    return 0;\n}\n```\n\n坑：k 只是医院个数，别拿它开数组——医院有几家由格子里的 `H` 数出来，读入时顺手入队最省事。"
+        }
+      ],
+      "notes": [
+        "多源 = 假想一个总起点 + 单源 BFS，那个虚拟点不用真的建，也不用真的连边。",
+        "初始化两件事一起做：`dist[src[i]] = 0; q.push(src[i]);`，只做一件就退化成单源。",
+        "别给每个源点各跑一遍 BFS，k 个源点就是 k 倍时间，医院一多必然超时。",
+        "答案数组先全部设成 -1，再把源点改成 0；这两步顺序反了，源点会被当成没访问过。",
+        "BFS 里判 `if (dist[v] != -1) continue;`，第一次到就是最近，之后不用再改。",
+        "「距离 0」和「走不到」要分开记：走不到用 -1，源点写 0，别混成一个值。",
+        "边权全是 1 就用 `queue` 做 BFS；边权不一样要把初始的 `(0, 源点)` 全部塞进堆。",
+        "多源 Dijkstra 的写法只多一步：堆初始化时把 k 个源点一起 `push` 进去。",
+        "源点编号可能重复，重复入队不会错，`dist` 已经是 0，照样按「第一次到」跳过。",
+        "无向边两个方向都要 `push_back`，只加一边会让一半的点变成走不到。",
+        "网格多源：读入时碰到医院就记 0 入队，不要另开一个源点数组。",
+        "网格编号用 `(x, y)` 或 `x * m + y` 都行，但取坐标和存坐标要用同一套。",
+        "复杂度与单源完全一样：O(n + m)，每个点只入队一次。",
+        "问「到最近的终点」而不是「从最近起点出发」时，把边全部反向再跑多源，别改 BFS 本体。",
+        "输出前别擅自把 -1 换成 INF 大数，题目说输出什么就输出什么。",
+        "自查样例 `6 3 2`：源点 1 和 5，2 号是 1、4 号是 1、6 号是 -1，第 5 个数必须是 0。"
+      ]
+    },
+    {
+      "slug": "counting-stable",
+      "orderIndex": 6,
+      "title": "计数排序的稳定版：前缀和定位置",
+      "kind": "concept",
+      "hook": "个数只告诉你「有几个」，没告诉你「谁站哪」。",
+      "storyMd": "### 一、同分的人，交卷顺序全乱了\n\n> **外号：只数个数的人 · 性格：数得清有几个，说不清谁站哪**\n\n阿零的计数排序已经能输出「每个分数有多少人」了。这次老师要的是一张排好序的名单：按分数从低到高，同分的人保持原来的先后——因为同分要按交卷顺序排名次。\n\n他照旧开 101 个桶，数完个数，然后从 0 分往 100 分，桶里有几个就输出几个分数。分数确实有序了，可名单里同分的人全变成了「按桶的顺序」，原来谁先交卷完全看不出来。他给同分的几个人标上座号重跑一遍，发现同分的号是从大到小出来的，正好和交卷顺序相反。\n\n他去翻自己的代码，发现从头到尾他只用了「个数」这一个信息。老师问：个数告诉你「有几个」，什么时候告诉过你「第一个人该放哪」？\n\n阿零愣住。他这才想到：要把每个人放到确定的位置上，得先知道每一分之前已经站了多少人。他把名单和交卷顺序并排贴在一起逐行对，才确认问题不在分数，而在位置。\n\n### 二、把「稳定计数排序」翻成人话\n\n- **先数个数**：`cnt[x]` 是分数 x 的人数。\n- **再做前缀和**：`cnt[x] += cnt[x-1]`，变成「≤ x 的人一共有多少」，也就是分数 x 的最后一个人该站的空位。\n- **从后往前扫原数组**：把 a[i] 放到 `--cnt[a[i]]` 这个位置；从后往前扫，先来的人才会排在同分的前面。\n- **所谓稳定**：值相同的元素，排序后相对顺序不变。多轮排序（比如基数排序）全靠这一条。\n\n### 三、最小例题：按分数稳定排序\n\n> **输入**：n 个 0 到 100 的分数（n ≤ 100000）。\n> **输出**：升序排好的 n 个分数。\n\n```cpp\nint cnt[105] = {0}, b[100005];\nfor (int i = 0; i < n; i++) cnt[a[i]]++;\nfor (int x = 1; x <= 100; x++) cnt[x] += cnt[x - 1];   // 前缀和：≤x 的个数\nfor (int i = n - 1; i >= 0; i--)                       // 从后往前，保证稳定\n    b[--cnt[a[i]]] = a[i];\n```\n\n走一遍 3、1、3：数完后 cnt[1] = 1、cnt[3] = 2；前缀和后 cnt[1] = 1、cnt[2] = 1、cnt[3] = 3。倒着扫：第一个 3 放到下标 2，1 放到下标 0，最后一个 3 放到下标 1，得到 1、3、3。原数组里下标 0 的那个 3 落在后面，同分的相对顺序就这样保住了。\n\n### 四、三个翻车现场\n\n**翻车一：从前往后扫。** 位置从前往后发，同分的人顺序被倒过来：稳定变成了「反稳定」，成对比较时看不出来，一上基数排序就崩。\n\n**翻车二：忘了前缀和。** 每个位置都从 0 开始，后写入的覆盖前面的，数组里只剩下一部分人，缺的那些位置还是 0。更麻烦的是总人数还对，只是内容错位，看起来像「排序把值改了」。\n\n**翻车三：桶开小一位。** 分数上限 100 却只开 100 个桶（下标 0..99），100 分的人写到 `cnt[100]`，越界改坏相邻变量，表现成「偶尔答案错」。\n\n### 五、速查卡\n\n- 三步：数个数 → 前缀和 → 从后往前放\n- `--cnt[a[i]]` 就是「这一分最后一个空位」\n- 稳定：同值保持原来的相对顺序\n- 值域小才划算，O(n + K) 里的 K 是值域不是 n\n- 比 O(n log n) 少一个 log，但要多开 K 个桶\n- 排序带载荷（学号、结构体）时整体搬运\n- 负数或超大值先做偏移，或换算法\n",
+      "conceptMd": "**稳定计数排序**：先用计数得到每个值的人数，再用前缀和确定每个值的区间末端，最后从后往前把元素放进对应位置，在 O(n + K) 内完成稳定排序。\n\n- 计数：`cnt[a[i]]++`\n- 前缀和：`cnt[x] += cnt[x-1]`，`cnt[x]` 变成「≤ x 的元素个数」，即值 x 的最后一个位置加一\n- 放置：倒序扫描，`b[--cnt[a[i]]] = a[i]`；倒序保证同值元素的相对顺序不变（稳定）\n- 稳定性是多关键字排序的基础，基数排序逐位排序时必须稳定\n- 复杂度 O(n + K)、空间 O(n + K)，K 为值域大小\n- 值域过大（如 2³¹）时不适用，应改用基数排序或比较排序",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint score[8] = {3, 1, 3, 2, 1, 3, 2, 1};\nint id[8] = {10, 11, 12, 13, 14, 15, 16, 17};\nint cnt[105], bScore[8], bId[8];\n\nint main() {\n    int n = 8;\n    for (int i = 0; i < n; i++) cnt[score[i]]++;          // 数个数\n    for (int x = 1; x <= 100; x++) cnt[x] += cnt[x - 1];  // 前缀和\n\n    for (int i = n - 1; i >= 0; i--) {                    // 从后往前，保持稳定\n        int p = --cnt[score[i]];\n        bScore[p] = score[i];\n        bId[p] = id[i];\n    }\n\n    for (int i = 0; i < n; i++)\n        cout << bScore[i] << \":\" << bId[i] << (i == n - 1 ? '\\n' : ' ');\n    return 0;\n}\n",
+      "pitfalls": [
+        "从前往后放置，同值元素顺序被反转，排序不再稳定",
+        "漏做前缀和，元素全写向数组头部，互相覆盖",
+        "桶数组按「分数上限」开小一位，满分写到桶外，越界改坏别的变量"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-gs-countsort",
+        "drill-gs-dijkstra",
+        "drill-gs-multibfs",
+        "drill-gs-pathcount"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜计数排序：把 0 到 100 的分数从小到大排好**\n\n给出 n 个 0 到 100 之间的整数，用计数排序把它们从小到大排好。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数，每个都在 0 到 100 之间，用空格隔开。\n**输出**：一行 n 个整数，按从小到大排好，数与数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n5\n90 60 90 100 60\n```\n\n**样例输出**\n```text\n60 60 90 90 100\n```\n\n**问**：写出这个程序（先数个数，再做前缀和定位置）。",
+          "a": "思路：先数个数，`cnt[x]` 是分数 x 有几个人；再做一遍前缀和，`cnt[x]` 就变成「不超过 x 的总人数」，也就是分数 x 的最后一个人该站的位置。\n然后从原数组的末尾往前扫，每碰到一个分数 x，`--cnt[x]` 就是这一分还剩下的最后一个空位，把数放进去。\n倒着扫的意义是：同分的人里，先出现的那个最后才被放，位置反而更靠前，相对顺序就保住了。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005], b[100005];\nint cnt[105];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    for (int i = 0; i < n; i++) cnt[a[i]]++;              // 第一步：数个数\n    for (int x = 1; x <= 100; x++) cnt[x] += cnt[x - 1];  // 第二步：前缀和\n\n    for (int i = n - 1; i >= 0; i--) {                    // 第三步：从后往前放\n        int pos = --cnt[a[i]];\n        b[pos] = a[i];\n    }\n\n    for (int i = 0; i < n; i++)\n        cout << b[i] << (i == n - 1 ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：第三步必须是 `for (int i = n - 1; i >= 0; i--)`，从前往后扫同分的人顺序会整个倒过来。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜所有分数都是满分 100**\n\n下面这段程序用计数排序把 0 到 100 的分数从小到大排好。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint a[100005], b[100005];\nint cnt[105];\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    for (int i = 0; i < n; i++) cnt[a[i]]++;\n    for (int x = 1; x <= 100; x++) cnt[x] += cnt[x - 1];\n    for (int i = n - 1; i >= 0; i--) {\n        int pos = --cnt[a[i]];\n        b[pos] = a[i];\n    }\n    for (int i = 0; i < n; i++)\n        cout << b[i] << (i == n - 1 ? '\\n' : ' ');\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个 0 到 100 之间的整数。这组数据是：\n```text\n3\n100 100 100\n```\n**输出**：一行 n 个整数，按从小到大排好，空格隔开。\n\n**问**：说出程序对这组数据输出什么，并说明桶至少要开多少格、为什么。",
+          "a": "思路：这一组把桶的右端顶到极限——100 分必须有自己的格子，所以桶至少开 101 个（下标 0..100），前缀和也要一路加到 100。\n三个人同分，倒着放完，`cnt[100]` 从 3 减到 0，三个 100 依次落在下标 2、1、0 上，位置正好占满。\n再小的边界是 n 等于 0：计数、前缀和、放置三段都不进循环，什么也不输出——别为了「至少打一行」硬加换行。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005], b[100005];\nint cnt[105];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    for (int i = 0; i < n; i++) cnt[a[i]]++;              // 100 分写进 cnt[100]\n    for (int x = 1; x <= 100; x++) cnt[x] += cnt[x - 1];\n\n    for (int i = n - 1; i >= 0; i--) {\n        int pos = --cnt[a[i]];\n        b[pos] = a[i];\n    }\n\n    for (int i = 0; i < n; i++)\n        cout << b[i] << (i == n - 1 ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：桶开 `int cnt[100]` 就装不下 100 分，满分的人会写到数组外面，答案偶尔对偶尔崩。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜想按分数升序排「分数 学号」，同分的学号顺序却反了**\n\n下面这段程序想把「分数 + 学号」按分数升序排好，并要求同分的人保持输入时的先后。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint score[100005], id[100005];\nint bScore[100005], bId[100005];\nint cnt[105];\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> score[i] >> id[i];\n    for (int i = 0; i < n; i++) cnt[score[i]]++;\n    for (int x = 1; x <= 100; x++) cnt[x] += cnt[x - 1];\n    for (int i = 0; i < n; i++) {\n        int pos = --cnt[score[i]];\n        bScore[pos] = score[i];\n        bId[pos] = id[i];\n    }\n    for (int i = 0; i < n; i++)\n        cout << bScore[i] << ':' << bId[i] << (i == n - 1 ? '\\n' : ' ');\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，接下来 n 行，每行两个整数：分数和学号。这组数据是：\n```text\n4\n3 10\n1 11\n3 12\n1 13\n```\n**输出**：一行 n 个「分数:学号」，按分数从小到大，同分保持输入时的先后，相邻两个之间一个空格，行末没有多余空格。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出错在哪一行。",
+          "a": "思路：前缀和把每个人的位置定好了，错的是发位置的顺序。从前往后扫时，11 号先来、抢到了 1 分那段的最后一个空位，13 号只能拿更靠前的格子，于是同分的两个人调了个头。\n倒着扫一遍就对了：13 号先拿最后的位置，11 号后拿前面的位置，先出现的反而站得更靠前。\n这就是「稳定」的全部秘密——排序规则不分胜负时，靠扫描方向把原来的先后保住。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint score[100005], id[100005];\nint bScore[100005], bId[100005];\nint cnt[105];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> score[i] >> id[i];\n\n    for (int i = 0; i < n; i++) cnt[score[i]]++;\n    for (int x = 1; x <= 100; x++) cnt[x] += cnt[x - 1];\n\n    for (int i = n - 1; i >= 0; i--) {            // 从后往前放\n        int pos = --cnt[score[i]];\n        bScore[pos] = score[i];\n        bId[pos] = id[i];\n    }\n\n    for (int i = 0; i < n; i++)\n        cout << bScore[i] << ':' << bId[i] << (i == n - 1 ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：值相同的元素一多，「从前往后放」的错就不明显，只有带学号、带下标一起排时才看得出来。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜先按班级、再按分数排序**\n\n给出 n 个学生的班级和分数，要求先按班级从小到大排，同一个班里再按分数从小到大排。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。接下来 n 行，每行两个整数：班级（1 到 100）和分数（0 到 100）。\n**输出**：n 行，每行两个整数「班级 分数」，按上面的顺序排好。\n\n**样例输入**\n```text\n4\n2 90\n1 80\n2 70\n1 95\n```\n\n**样例输出**\n```text\n1 80\n1 95\n2 70\n2 90\n```\n\n**问**：写出这个程序（用两轮稳定的计数排序）。",
+          "a": "思路：两个关键字，就用两轮稳定排序：先按分数排一遍，让同班的人内部先有分数顺序；再按班级排一遍，同班的相对顺序由第一轮保住。\n第二轮只关心班级，但它必须稳定——不然第一轮排好的班内分数顺序会被打乱。这也是计数排序非稳定不可的地方。\n两轮的写法一样：数个数、前缀和、从后往前放，只是第一轮按分数取键，第二轮按班级取键。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint cls0[100005], sc0[100005];\nint cls1[100005], sc1[100005];      // 按分数排好的结果\nint cls2[100005], sc2[100005];      // 再按班级排好的结果\nint cnt[105];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> cls0[i] >> sc0[i];\n\n    for (int i = 0; i < n; i++) cnt[sc0[i]]++;              // 第一轮：按分数\n    for (int x = 1; x <= 100; x++) cnt[x] += cnt[x - 1];\n    for (int i = n - 1; i >= 0; i--) {\n        int pos = --cnt[sc0[i]];\n        sc1[pos] = sc0[i];\n        cls1[pos] = cls0[i];\n    }\n\n    for (int x = 0; x <= 100; x++) cnt[x] = 0;              // 桶清零，第二轮复用\n    for (int i = 0; i < n; i++) cnt[cls1[i]]++;             // 第二轮：按班级\n    for (int x = 1; x <= 100; x++) cnt[x] += cnt[x - 1];\n    for (int i = n - 1; i >= 0; i--) {\n        int pos = --cnt[cls1[i]];\n        sc2[pos] = sc1[i];\n        cls2[pos] = cls1[i];\n    }\n\n    for (int i = 0; i < n; i++)\n        cout << cls2[i] << ' ' << sc2[i] << '\\n';\n    return 0;\n}\n```\n\n坑：第二轮之前必须把 `cnt` 全部清回 0，攒着的旧计数会让位置全乱。"
+        }
+      ],
+      "notes": [
+        "三步记死：`cnt[a[i]]++` 数个数 → `cnt[x] += cnt[x-1]` 前缀和 → 倒序 `b[--cnt[a[i]]] = a[i]` 放置。",
+        "前缀和之后 `cnt[x]` 的含义是「不超过 x 的元素个数」，也就是 x 那一段的结尾位置。",
+        "放置必须从后往前扫，`for (int i = n - 1; i >= 0; i--)`，这是稳定性的唯一来源。",
+        "`--cnt[a[i]]` 是先减再取，减完的那个值才是这一分剩下的最后一个空位。",
+        "桶至少开「最大值 + 1」个，分数到 100 就得开 101 个，前缀和也要一路加到 100。",
+        "排序带载荷（学号、下标）时，`b` 要开两个数组，两个一起搬，别只搬分数。",
+        "第二轮再用 `cnt` 之前，先把桶清零：`for (int x = 0; x <= 100; x++) cnt[x] = 0;`。",
+        "两轮稳定排序可以处理两个关键字：先排次要的，再排主要的，顺序不能反。",
+        "值域小时 O(n + K)，K 是值域不是 n；值域上亿就退回 `sort`。",
+        "n 到 10⁵，`b` 数组要开到 10⁵ 以上，别按样例的 5 开。",
+        "n 等于 0 时三段循环都不进，一行都不输出，别硬加空行。",
+        "负数或超过 100 的值先做偏移（比如减最小值），否则下标直接越界。",
+        "只是要「每个值出现几次」时不用做前缀和，数完个数念桶就够了。",
+        "稳定性只看同值元素的相对顺序，别的元素顺序由值决定，不用管。",
+        "自查样例 `3 10 / 1 11 / 3 12 / 1 13`：正确输出 `1:11 1:13 3:10 3:12`，同分学号必须升序。"
+      ]
+    },
+    {
+      "slug": "radix-sort",
+      "orderIndex": 7,
+      "title": "基数排序：多轮计数排序叠起来",
+      "kind": "concept",
+      "hook": "二十亿个桶开不出来，那就一次只看一位，只要十个桶。",
+      "storyMd": "### 一、二十亿个桶，开不出来\n\n> **外号：一次只排一位的人 · 性格：看不完整个数，就拆成几段看**\n\n阿零要排一百万个 32 位整数，最大能到 21 亿。他想用计数排序，一算桶的数量：21 亿个 int 就是 8GB，评测机内存 256MB，连零头都不够。\n\n他改回快排，n log n 大约两千万次比较，跑得动但不够快——老师说这题数据专门卡比较排序的常数，快排刚好卡在时限边上。\n\n同桌拿笔写了个 20240607，说：你不用一次看完整个数。先按个位排，再按十位排，再按百位排。每一位的取值范围只有 0 到 9，桶只要 10 个。\n\n阿零问：那前面排好的顺序不就被冲掉了？同桌说：所以每一轮都必须稳定——同一位相同的数，保持上一轮排好的相对顺序。他当场试了一遍 21、3、100，三轮之后确实有序。阿零算了算：10 轮、每轮一千万次，总共一亿次，比快排的两千万次只多一点，可单次操作便宜得多。他又算了算 256 进制：10 轮立刻变 4 轮，桶也不过 256 个。\n\n### 二、把「基数排序」翻成人话\n\n- **拆位**：选一个进制 base（常用 10 或 256），把整数看成 base 进制的一串数字；base 越大轮数越少，但每轮桶越多。\n- **从最低位开始**：每轮对当前位做一次稳定计数排序。\n- **高位决定最终顺序**：越靠后的轮次权重越大，最后一轮把整体定下来。\n- **为什么必须稳定**：不稳定的话，上一轮排好的低位顺序会在这一轮被打乱，前面的工作全废，所以每轮都必须用稳定版本。\n\n### 三、最小例题：排 n 个非负整数\n\n> **输入**：n 个不超过 10⁹ 的非负整数（n ≤ 100000）。\n> **输出**：升序排列。\n\n```cpp\nfor (long long exp = 1; exp <= 1000000000LL; exp *= 10) {\n    for (int d = 0; d < 10; d++) cnt[d] = 0;\n    for (int i = 0; i < n; i++) cnt[a[i] / exp % 10]++;\n    for (int d = 1; d < 10; d++) cnt[d] += cnt[d - 1];\n    for (int i = n - 1; i >= 0; i--)\n        b[--cnt[a[i] / exp % 10]] = a[i];       // 稳定放置\n    for (int i = 0; i < n; i++) a[i] = b[i];    // 拷回，进入下一位\n}\n```\n\n走一遍 21、3、100：按个位排成 100、21、3；按十位排成 100、3、21；按百位排成 3、21、100。三轮之后有序，每轮只用了 10 个桶。要是第二轮把 3 和 21 换了位置，第三步按百位排完就会变成 21、3、100，前面全白做。\n\n### 四、三个翻车现场\n\n**翻车一：从最高位开始排。** 高位先排好，后面再按低位排会把它冲掉，最后只保证最低位有序，高位全是乱的。\n\n**翻车二：某一轮用了不稳定排序。** 比如直接交换元素，上一轮的低位顺序被打乱，结果不可预测，而且常常只在某些数据上错。\n\n**翻车三：exp 用 int 且条件写 `exp <= max`。** exp 乘到 10⁹ 再乘 10 溢出成负数，条件恒真，程序死循环，风扇狂转却没有任何输出；把条件写成 exp <= max 也一样，溢出后判断失真。\n\n### 五、速查卡\n\n- 低位先排、高位后排，每轮稳定\n- base = 10 好写，base = 256 少跑几轮\n- 轮数 = 位数，与 n 无关；n 越大越划算\n- 桶只要 base 个，不受值域大小影响\n- 负数先整体偏移，或按符号分成两组\n- exp 用 long long，循环条件别用溢出值\n- 复杂度 O(轮数 × (n + base))，不比较大小\n- 先看最大值有多少位，再决定 base，别写完才发现少排一轮，也别忘了几轮之后回头检查结果\n",
+      "conceptMd": "**基数排序（radix sort）**：把整数按某进制拆成多位，从最低位到最高位，每轮对该位做一次稳定计数排序，最终整体有序。\n\n- 每轮取出第 d 位：`a[i] / exp % base`，`exp` 为 base 的幂\n- 每轮必须稳定：同一位相同的元素保持上一轮的相对顺序，否则高位排序会破坏低位结果\n- 轮数 = ⌈log_base(max)⌉；base = 10 时 32 位整数最多 10 轮，base = 256 时 4 轮\n- 复杂度 O(轮数 × (n + base))，与值域大小无直接关系\n- 桶数只有 base 个，不像计数排序需要值域大小的桶\n- 负数需先偏移到非负区间，或按符号拆分后分别排序再拼接",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint a[8] = {21, 3, 100, 7, 45, 3, 210, 9};\nint n = 8, b[8], cnt[10];\n\nint main() {\n    for (long long exp = 1; exp <= 1000LL; exp *= 10) {\n        for (int d = 0; d < 10; d++) cnt[d] = 0;\n        for (int i = 0; i < n; i++) cnt[a[i] / exp % 10]++;\n        for (int d = 1; d < 10; d++) cnt[d] += cnt[d - 1];\n        for (int i = n - 1; i >= 0; i--) {\n            int p = --cnt[a[i] / exp % 10];\n            b[p] = a[i];\n        }\n        for (int i = 0; i < n; i++) a[i] = b[i];\n    }\n    for (int i = 0; i < n; i++)\n        cout << a[i] << (i == n - 1 ? '\\n' : ' ');   // 3 3 7 9 21 45 100 210\n    return 0;\n}\n",
+      "pitfalls": [
+        "从最高位开始排，后面的低位轮次会把高位结果冲掉",
+        "某一轮用了不稳定排序，上一轮的低位顺序被打乱",
+        "exp 用 int 并不断乘 10，溢出后循环条件恒真，死循环"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-gs-countsort",
+        "drill-gs-dijkstra",
+        "drill-gs-multibfs",
+        "drill-gs-pathcount"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜基数排序：把 0 到 10⁹ 的整数排好**\n\n给出 n 个 0 到 10⁹ 之间的整数，用基数排序把它们从小到大排好。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数，每个都在 0 到 10⁹ 之间，用空格隔开。\n**输出**：一行 n 个整数，按从小到大排好，数与数之间用一个空格隔开，行末没有多余空格。\n\n**样例输入**\n```text\n5\n21 3 100 7 45\n```\n\n**样例输出**\n```text\n3 7 21 45 100\n```\n\n**问**：写出这个程序（从个位开始一轮一位，每轮都用稳定的计数排序）。",
+          "a": "思路：值域到 10⁹，桶开不出来，但每一位只有 0 到 9 十种取值，所以每轮只开 10 个桶，做一次稳定计数排序。\n顺序是从个位开始，一轮往上一位。低位先排的结果不会被白做，因为后面每轮都是稳定的：同一位相同的数，保持上一轮定好的先后。\n`exp` 从 1 开始，每次乘 10，`a[i] / exp % 10` 就是当前这一位；`exp` 用 long long，别用 int。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005], b[100005];\nint cnt[10];                        // 每轮只要 10 个桶\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    for (long long exp = 1; exp <= 1000000000LL; exp *= 10) {\n        for (int d = 0; d < 10; d++) cnt[d] = 0;            // 每轮重新数\n        for (int i = 0; i < n; i++) cnt[a[i] / exp % 10]++;\n        for (int d = 1; d < 10; d++) cnt[d] += cnt[d - 1];   // 前缀和定位置\n        for (int i = n - 1; i >= 0; i--) {                   // 倒着放，保证稳定\n            int digit = a[i] / exp % 10;\n            b[--cnt[digit]] = a[i];\n        }\n        for (int i = 0; i < n; i++) a[i] = b[i];             // 拷回，进入下一位\n    }\n\n    for (int i = 0; i < n; i++)\n        cout << a[i] << (i == n - 1 ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：每轮开头必须把 `cnt` 清零，上一轮的计数留着，这一轮的位置全错。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜所有数都是 0**\n\n下面这段程序用基数排序把 n 个 0 到 10⁹ 之间的整数排好。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint a[100005], b[100005];\nint cnt[10];\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    for (long long exp = 1; exp <= 1000000000LL; exp *= 10) {\n        for (int d = 0; d < 10; d++) cnt[d] = 0;\n        for (int i = 0; i < n; i++) cnt[a[i] / exp % 10]++;\n        for (int d = 1; d < 10; d++) cnt[d] += cnt[d - 1];\n        for (int i = n - 1; i >= 0; i--) {\n            int digit = a[i] / exp % 10;\n            b[--cnt[digit]] = a[i];\n        }\n        for (int i = 0; i < n; i++) a[i] = b[i];\n    }\n    for (int i = 0; i < n; i++)\n        cout << a[i] << (i == n - 1 ? '\\n' : ' ');\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个 0 到 10⁹ 之间的整数。这组数据是：\n```text\n4\n0 0 0 0\n```\n**输出**：一行 n 个整数，按从小到大排好，空格隔开。\n\n**问**：说出程序对这组数据输出什么，并说明每轮的桶为什么都要重新清零。",
+          "a": "思路：全是 0 时，每一轮取出来的那一位都是 0，位置一个都不会变，每轮的结果都还是原样——答案天然正确。\n这一组还顺便验证了「轮数」这件事：即使最大值是 0，循环也照样跑完所有位，多跑几轮只是白花时间，不会把结果弄错。\n真正需要小心的是 n 等于 1：一轮轮排下来还是那一个数，容易让人误以为程序没跑。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005], b[100005];\nint cnt[10];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    for (long long exp = 1; exp <= 1000000000LL; exp *= 10) {\n        for (int d = 0; d < 10; d++) cnt[d] = 0;\n        for (int i = 0; i < n; i++) cnt[a[i] / exp % 10]++;\n        for (int d = 1; d < 10; d++) cnt[d] += cnt[d - 1];\n        for (int i = n - 1; i >= 0; i--) {\n            int digit = a[i] / exp % 10;\n            b[--cnt[digit]] = a[i];\n        }\n        for (int i = 0; i < n; i++) a[i] = b[i];\n    }\n\n    for (int i = 0; i < n; i++)\n        cout << a[i] << (i == n - 1 ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：`exp` 只在 `exp <= 最大值` 时跑会少排一轮（比如最大值 100 需要跑到 exp=100），写固定上界最稳。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜想把这几个数排好，输出却是倒的**\n\n下面这段程序想用基数排序把 n 个整数从小到大排好。\n\n```cpp\n#include <iostream>\nusing namespace std;\nint a[100005], b[100005];\nint cnt[10];\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n    for (long long exp = 1000000000LL; exp >= 1; exp /= 10) {\n        for (int d = 0; d < 10; d++) cnt[d] = 0;\n        for (int i = 0; i < n; i++) cnt[a[i] / exp % 10]++;\n        for (int d = 1; d < 10; d++) cnt[d] += cnt[d - 1];\n        for (int i = n - 1; i >= 0; i--) {\n            int digit = a[i] / exp % 10;\n            b[--cnt[digit]] = a[i];\n        }\n        for (int i = 0; i < n; i++) a[i] = b[i];\n    }\n    for (int i = 0; i < n; i++)\n        cout << a[i] << (i == n - 1 ? '\\n' : ' ');\n    return 0;\n}\n```\n\n**输入**：第一行一个整数 n，第二行 n 个 0 到 10⁹ 之间的整数。这组数据是：\n```text\n3\n21 3 100\n```\n**输出**：一行 n 个整数，按从小到大排好，空格隔开。\n\n**问**：说出这段程序实际输出什么、正确结果应该是多少，并指出错在哪一行。",
+          "a": "思路：问题出在 `exp` 的方向上。`exp` 从 10⁹ 一路降到 1，等于先按最高位排、最后按个位排。\n按百位排完之后顺序是对的，可接着按十位、个位各排一轮，稳定的规则只保护「当前这一位相同的元素」，高位早就排好的顺序被彻底冲掉了。\n最后一轮按个位排，结果就只保证个位有序：100、21、3 的个位正好是 0、1、3，所以输出反而是倒的。改成 `exp = 1; exp <= 1000000000LL; exp *= 10` 就对了。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005], b[100005];\nint cnt[10];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    for (long long exp = 1; exp <= 1000000000LL; exp *= 10) {   // 从最低位开始\n        for (int d = 0; d < 10; d++) cnt[d] = 0;\n        for (int i = 0; i < n; i++) cnt[a[i] / exp % 10]++;\n        for (int d = 1; d < 10; d++) cnt[d] += cnt[d - 1];\n        for (int i = n - 1; i >= 0; i--) {\n            int digit = a[i] / exp % 10;\n            b[--cnt[digit]] = a[i];\n        }\n        for (int i = 0; i < n; i++) a[i] = b[i];\n    }\n\n    for (int i = 0; i < n; i++)\n        cout << a[i] << (i == n - 1 ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：`exp /= 10` 的循环条件写成 `exp >= 1` 也永远成立（`exp` 是整数，0 之前一直是 1），一不小心还会变成死循环。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜排好之后还要输出每个数原来的位置**\n\n给出 n 个 0 到 10⁹ 之间的整数（位置从 1 开始编号），按从小到大排好，并输出每个数原来的位置。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数，每个都在 0 到 10⁹ 之间，用空格隔开。\n**输出**：一行 n 个「值:原位置」，按值从小到大排列；值相同的按原位置从小到大。相邻两个之间一个空格，行末没有多余空格。\n\n**样例输入**\n```text\n5\n21 3 21 7 3\n```\n\n**样例输出**\n```text\n3:2 3:5 7:4 21:1 21:3\n```\n\n**问**：写出这个程序。",
+          "a": "思路：每个数背后还跟着一个「原位置」，排序时要整份搬走，所以每轮除了 `b` 再开一个数组存位置。\n值相同的两个数，相对顺序靠每轮的稳定性保住：21 在原数组里是第 1 个、第 3 个，排完还是这个先后。\n这正是基数排序必须用稳定计数排序的原因——要是某一轮把两个 3 换了位置，后面再排也不会换回来。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint val[100005], pos[100005];\nint bVal[100005], bPos[100005];\nint cnt[10];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) {\n        cin >> val[i];\n        pos[i] = i + 1;                 // 原位置从 1 开始\n    }\n\n    for (long long exp = 1; exp <= 1000000000LL; exp *= 10) {\n        for (int d = 0; d < 10; d++) cnt[d] = 0;\n        for (int i = 0; i < n; i++) cnt[val[i] / exp % 10]++;\n        for (int d = 1; d < 10; d++) cnt[d] += cnt[d - 1];\n        for (int i = n - 1; i >= 0; i--) {\n            int digit = val[i] / exp % 10;\n            int p = --cnt[digit];\n            bVal[p] = val[i];\n            bPos[p] = pos[i];           // 位置跟着一起搬\n        }\n        for (int i = 0; i < n; i++) {\n            val[i] = bVal[i];\n            pos[i] = bPos[i];\n        }\n    }\n\n    for (int i = 0; i < n; i++)\n        cout << val[i] << ':' << pos[i] << (i == n - 1 ? '\\n' : ' ');\n    return 0;\n}\n```\n\n坑：拷回时只拷了 `val`、忘了 `pos`，下一轮再按位排，位置就和值对不上了。"
+        }
+      ],
+      "notes": [
+        "基数排序的骨架：`for (long long exp = 1; exp <= 最大值; exp *= 10)`，里面套一次稳定计数排序。",
+        "取某一位写 `a[i] / exp % 10`，`exp` 必须是 long long，用 int 一路乘十会溢出。",
+        "必须从最低位开始（exp 从 1 往上乘），从最高位开始排会把前面排好的结果冲掉。",
+        "每轮开头 `for (int d = 0; d < 10; d++) cnt[d] = 0;`，桶不清零，这一轮位置全乱。",
+        "每轮都必须是稳定的：前缀和 + 从后往前放，两步少一步结果都不可靠。",
+        "桶只有 10 个，和值域多大无关；这正是它比计数排序省内存的地方。",
+        "轮数等于位数：到 10⁹ 最多 10 轮，n 越大越划算，单轮只是 O(n + 10)。",
+        "拷回这一步别忘：`for (int i = 0; i < n; i++) a[i] = b[i];`，不拷回下一轮读的是旧数组。",
+        "排序带载荷时开第二组数组一起搬（值和位置/学号），拷回时也要一起拷。",
+        "`b` 数组要和 `a` 一样大，开到 10⁵ 以上，别按样例的 5 开。",
+        "负数不在范围内；真有负数，先整体加个偏移变成非负，排完再减回去。",
+        "值全是 0 或 n 等于 1 时每一轮都不动，答案仍然对，别以为程序没跑。",
+        "`exp` 循环条件别写 `exp >= 1`，整数除法到 0 之前一直是 1，很容易变成死循环。",
+        "最大值是 100 时要把 exp 跑到 100 这一轮，少一轮百位就没人管。",
+        "想少跑几轮就换进制：base 取 256，桶开 256 个，10 轮变 4 轮，取位改成 `/ exp % 256`。",
+        "自查样例 `21 3 100`：三轮之后必须是 `3 21 100`，输出 `100 21 3` 就是从最高位开始排了。"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+{
+  "slug": "g1-arith-2-e",
+  "parentSlug": "g1-arith-2",
+  "partNo": 5,
+  "title": "时间与日期计算：同年两日期间隔",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定公历年份 `y` 以及同一年内的两个合法日期 `(m1, d1)` 和 `(m2, d2)`（两个日期的前后顺序不限，可能相同或逆序）。\n\n请你计算：\n1. 这两个日期之间相隔的天数（取绝对值，同一天相隔为 `0`）。\n2. 第一个日期 `(m1, d1)` 是 `y` 年的第几天（1 月 1 日是第 1 天）。\n\n## 输入格式\n\n第一行一个整数 `y`。\n第二行两个整数 `m1`、`d1`。\n第三行两个整数 `m2`、`d2`。\n\n## 输出格式\n\n第一行一个整数，表示两日期相隔的天数。\n第二行一个整数，表示 `(m1, d1)` 是该年的第几天。\n\n## 数据范围\n\n`1 ≤ y ≤ 9999`，保证两个日期均在 `y` 年内合法。\n\n## 样例说明\n\n样例 1：2024 年 1 月 1 日是第 1 天，3 月 1 日是第 61 天（闰年 2 月 29 天），相隔 60 天。\n\n样例 2：2023 年是平年，3 月 1 日是第 60 天，逆序输入仍取绝对值 59 天。\n\n样例 3：同一天相隔为 0 天，1 月 1 日是第 1 天。\n\n样例 4：闰年 12 月 31 日是第 366 天，与 1 月 1 日相隔 365 天。\n",
+  "inputFormatMd": "第一行一个整数 `y`。\n第二行两个整数 `m1`、`d1`。\n第三行两个整数 `m2`、`d2`。",
+  "outputFormatMd": "第一行一个整数，表示两日期相隔的天数。\n第二行一个整数，表示 `(m1, d1)` 是该年的第几天。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint dayOfYear(int y, int m, int d) {\n    bool leap = (y % 400 == 0) || (y % 4 == 0 && y % 100 != 0);\n    int days[13] = {0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};\n    if (leap) days[2] = 29;\n    int sum = d;\n    for (int i = 1; i < m; i++) sum += days[i];\n    return sum;\n}\n\nint main() {\n    int y, m1, d1, m2, d2;\n    cin >> y >> m1 >> d1 >> m2 >> d2;\n    int a = dayOfYear(y, m1, d1);\n    int b = dayOfYear(y, m2, d2);\n    cout << abs(a - b) << '\\n';\n    cout << a << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "编写辅助函数 `dayOfYear(y, m, d)`，累加 `1` 月到 `m - 1` 月的天数再加上 `d`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "两个日期相隔天数就是 `abs(dayOfYear(y, m1, d1) - dayOfYear(y, m2, d2))`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "第二行输出的是**第一个**日期 `(m1, d1)` 的年内序数，即使它比第二个日期晚。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：闰年元旦到三月",
+      "visibility": "sample",
+      "stdin": "2024\n1 1\n3 1\n",
+      "expectedStdout": "60\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：平年逆序日期",
+      "visibility": "sample",
+      "stdin": "2023\n3 1\n1 1\n",
+      "expectedStdout": "59\n60\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：同一天元旦",
+      "visibility": "sample",
+      "stdin": "2025\n1 1\n1 1\n",
+      "expectedStdout": "0\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：闰年全年跨度",
+      "visibility": "sample",
+      "stdin": "2024\n12 31\n1 1\n",
+      "expectedStdout": "365\n366\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：平年全年跨度",
+      "visibility": "hidden",
+      "stdin": "2023\n1 1\n12 31\n",
+      "expectedStdout": "364\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：世纪平年跨二月",
+      "visibility": "hidden",
+      "stdin": "1900\n2 28\n3 1\n",
+      "expectedStdout": "1\n59\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：世纪闰年跨二月",
+      "visibility": "hidden",
+      "stdin": "2000\n2 28\n3 1\n",
+      "expectedStdout": "2\n59\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：闰年2月29日自身",
+      "visibility": "hidden",
+      "stdin": "2024\n2 29\n2 29\n",
+      "expectedStdout": "0\n60\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：同月逆序相隔",
+      "visibility": "hidden",
+      "stdin": "2025\n7 20\n7 5\n",
+      "expectedStdout": "15\n201\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：同月相邻两天",
+      "visibility": "hidden",
+      "stdin": "2026\n5 14\n5 15\n",
+      "expectedStdout": "1\n134\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：跨大小月连续",
+      "visibility": "hidden",
+      "stdin": "2026\n4 30\n5 1\n",
+      "expectedStdout": "1\n120\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：七月到八月",
+      "visibility": "hidden",
+      "stdin": "2026\n7 31\n8 1\n",
+      "expectedStdout": "1\n212\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：公元1年测试",
+      "visibility": "hidden",
+      "stdin": "1\n12 31\n6 15\n",
+      "expectedStdout": "199\n365\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机闰年一",
+      "visibility": "hidden",
+      "stdin": "2028\n8 29\n8 30\n",
+      "expectedStdout": "1\n242\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机平年一",
+      "visibility": "hidden",
+      "stdin": "2027\n12 21\n9 26\n",
+      "expectedStdout": "86\n355\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机世纪平年",
+      "visibility": "hidden",
+      "stdin": "2100\n6 2\n10 25\n",
+      "expectedStdout": "145\n153\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：随机世纪闰年",
+      "visibility": "hidden",
+      "stdin": "2400\n4 2\n6 3\n",
+      "expectedStdout": "62\n93\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：随机历史年份",
+      "visibility": "hidden",
+      "stdin": "1776\n2 3\n1 2\n",
+      "expectedStdout": "32\n34\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：随机远未来年",
+      "visibility": "hidden",
+      "stdin": "8888\n10 17\n1 7\n",
+      "expectedStdout": "284\n291\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：最大年份边界",
+      "visibility": "hidden",
+      "stdin": "9999\n12 31\n1 1\n",
+      "expectedStdout": "364\n365\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="dij-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.036" numOctaves="3" seed="13" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.1" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#dij-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#dij-r)">
+    <text x="34" y="44" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">水从源点往外漫：先淹的一定是最近的，淹过就不再回头</text>
+  </g>
+
+  <!-- 涟漪 -->
+  <g filter="url(#dij-r)" fill="none" stroke="#7FB4C9" stroke-width="1.6" stroke-dasharray="7 6" opacity=".75">
+    <ellipse cx="120" cy="160" rx="44" ry="32"/>
+    <ellipse cx="120" cy="160" rx="74" ry="52"/>
+    <ellipse cx="120" cy="160" rx="100" ry="70"/>
+  </g>
+
+  <!-- 边 -->
+  <g filter="url(#dij-r)">
+    <path d="M136 152 L172 128" stroke="#26221C" stroke-width="2.2" fill="none"/>
+    <path d="M204 128 L256 152" stroke="#26221C" stroke-width="2.2" fill="none"/>
+    <path d="M288 150 L320 110" stroke="#26221C" stroke-width="2.2" fill="none"/>
+    <path d="M134 174 Q232 224 320 112" stroke="#D0502A" stroke-width="2" fill="none" stroke-dasharray="6 5"/>
+    <path d="M314 118 l8 -10 l3 12 z" fill="#D0502A"/>
+  </g>
+
+  <g filter="url(#dij-r)" font-family="Consolas, monospace" font-size="12" fill="#57503F">
+    <text x="142" y="130">2</text>
+    <text x="228" y="130">3</text>
+    <text x="308" y="142">1</text>
+    <text x="214" y="216" fill="#D0502A">7（直达，被绕路改成 6）</text>
+  </g>
+
+  <!-- 节点 -->
+  <g filter="url(#dij-r)">
+    <circle cx="120" cy="160" r="17" fill="#2E7C9E" stroke="#26221C" stroke-width="2.2"/>
+    <text x="120" y="166" font-family="Consolas, monospace" font-size="14" fill="#FFFCF4" text-anchor="middle">s</text>
+
+    <circle cx="188" cy="120" r="16" fill="#F3C24B" stroke="#26221C" stroke-width="2.2"/>
+    <text x="188" y="126" font-family="Consolas, monospace" font-size="13" fill="#26221C" text-anchor="middle">a</text>
+    <circle cx="202" cy="107" r="9" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4"/>
+    <text x="202" y="111" font-family="Consolas, monospace" font-size="11" fill="#8A3B1E" text-anchor="middle">2</text>
+
+    <circle cx="272" cy="158" r="16" fill="#A9C48A" stroke="#26221C" stroke-width="2.2"/>
+    <text x="272" y="164" font-family="Consolas, monospace" font-size="13" fill="#26221C" text-anchor="middle">b</text>
+    <circle cx="286" cy="145" r="9" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4"/>
+    <text x="286" y="149" font-family="Consolas, monospace" font-size="11" fill="#8A3B1E" text-anchor="middle">5</text>
+
+    <circle cx="332" cy="98" r="16" fill="#DE8194" stroke="#26221C" stroke-width="2.2"/>
+    <text x="332" y="104" font-family="Consolas, monospace" font-size="13" fill="#26221C" text-anchor="middle">c</text>
+    <circle cx="346" cy="85" r="9" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4"/>
+    <text x="346" y="89" font-family="Consolas, monospace" font-size="11" fill="#8A3B1E" text-anchor="middle">6</text>
+  </g>
+
+  <g filter="url(#dij-r)">
+    <text x="40" y="86" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#2E7C9E">水波一圈圈往外扩</text>
+  </g>
+
+  <!-- 右侧：优先队列 -->
+  <g filter="url(#dij-r)">
+    <rect x="396" y="62" width="260" height="154" rx="10" fill="#FFFCF4" stroke="#26221C" stroke-width="2"/>
+    <text x="412" y="86" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">优先队列：堆顶永远最小</text>
+    <path d="M492 116 L462 160 M492 116 L522 160" stroke="#8A8073" stroke-width="1.8" fill="none"/>
+    <circle cx="492" cy="116" r="17" fill="#FDF0C8" stroke="#26221C" stroke-width="2.2"/>
+    <text x="492" y="122" font-family="Consolas, monospace" font-size="13" fill="#8A3B1E" text-anchor="middle">2</text>
+    <circle cx="462" cy="162" r="14" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <text x="462" y="167" font-family="Consolas, monospace" font-size="12" fill="#57503F" text-anchor="middle">5</text>
+    <circle cx="522" cy="162" r="14" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <text x="522" y="167" font-family="Consolas, monospace" font-size="12" fill="#57503F" text-anchor="middle">6</text>
+    <path d="M514 116 L546 116" stroke="#D0502A" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M542 110 l8 6 l-8 6" stroke="#D0502A" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <text x="556" y="120" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#D0502A">取它</text>
+    <text x="412" y="192" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073">取出来就是最终答案，立刻定死；</text>
+    <text x="412" y="208" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073">堆里过期的旧记录，取到就扔。</text>
+  </g>
+
+  <g filter="url(#dij-r)">
+    <text x="34" y="256" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">BFS 每步一样长，按圈数排队就行；这里每条边有自己的斤两，只好先挑最近的那个。</text>
+    <text x="34" y="278" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#8A8073">它敢定死，是因为边权都是正的：绕远路只会更长，没有回头翻案的可能。</text>
+  </g>
+</svg>

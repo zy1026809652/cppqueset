@@ -1,0 +1,74 @@
+{
+  "slug": "drill-tc-factor",
+  "title": "唯一分解：把一个数拆成质因数相乘",
+  "section": "知识配套",
+  "topic": "唯一分解定理",
+  "difficulty": 2,
+  "statementMd": "给一个大于 1 的整数 n，把它分解成**质因数从小到大相乘**的形式，用小写字母 `*` 连接。\n\n唯一分解定理保证：每个大于 1 的整数只有一种拆法。做法是从小到大试除：`d` 从 2 开始，只要 `n % d == 0` 就输出一个 `d`、把 `n` 除以 `d`，直到除不动；`d` 只需试到 `d * d > n`，最后剩下的 `n` 若大于 1，它本身就是最后一个质因数。\n\n```\n输入：\n12\n\n输出：\n2*2*3\n```\n\n12 = 2 × 2 × 3，按从小到大写出来就是 `2*2*3`。\n\n> 知识点：试除法做质因数分解，循环条件用 `d * d <= n` 可以大幅减少试除次数。",
+  "inputFormatMd": "一行一个整数 n（2 ≤ n ≤ 100000）。",
+  "outputFormatMd": "输出一行：n 的质因数从小到大相乘，用 `*` 连接（重复的质因数要重复写出）。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "12\n",
+      "expectedStdout": "2*2*3\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "97\n",
+      "expectedStdout": "97\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2\n",
+      "expectedStdout": "2\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4\n",
+      "expectedStdout": "2*2\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "100\n",
+      "expectedStdout": "2*2*5*5\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "64\n",
+      "expectedStdout": "2*2*2*2*2*2\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "99991\n",
+      "expectedStdout": "99991\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "100000\n",
+      "expectedStdout": "2*2*2*2*2*5*5*5*5*5\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "720\n",
+      "expectedStdout": "2*2*2*2*3*3*5\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "99999\n",
+      "expectedStdout": "3*3*41*271\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    long long n;\n    cin >> n;\n\n    vector<long long> f;\n    for (long long d = 2; d * d <= n; d++)\n        while (n % d == 0) {\n            f.push_back(d);\n            n /= d;\n        }\n    if (n > 1) f.push_back(n);            // 剩下的大于 1 的因子也是质数\n\n    for (int i = 0; i < (int)f.size(); i++) {\n        if (i) cout << \"*\";\n        cout << f[i];\n    }\n    cout << \"\\n\";\n    return 0;\n}\n"
+}

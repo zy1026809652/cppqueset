@@ -1,0 +1,74 @@
+{
+  "slug": "drill-container-reverse",
+  "title": "把一句话倒过来：最后一个字符在哪",
+  "section": "知识配套",
+  "topic": "数组与字符串",
+  "difficulty": 2,
+  "statementMd": "字符串是一队字符，空格也是其中一颗珠子。\n\n读入一整行（只含小写字母和空格），把这一行倒过来输出。\n\n```\n输入：abc de\n输出：ed cba\n```\n\n> 这题练的是字符串：`cin >> s` 遇到空格就停，读整行要用 `getline`；最后一个字符是 `s[s.size() - 1]`。",
+  "inputFormatMd": "一行，只含小写字母和空格，长度 1–1000，行首行尾没有空格。",
+  "outputFormatMd": "一行，把输入倒过来写。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "abc de\n",
+      "expectedStdout": "ed cba\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "hello\n",
+      "expectedStdout": "olleh\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "a\n",
+      "expectedStdout": "a\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "ab\n",
+      "expectedStdout": "ba\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "racecar\n",
+      "expectedStdout": "racecar\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "level up\n",
+      "expectedStdout": "pu level\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "cpp quest\n",
+      "expectedStdout": "tseuq ppc\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "abc cba\n",
+      "expectedStdout": "abc cba\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "x y z\n",
+      "expectedStdout": "z y x\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "junior high\n",
+      "expectedStdout": "hgih roinuj\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string s;\n    getline(cin, s);\n\n    for (int i = (int)s.size() - 1; i >= 0; i--) {\n        cout << s[i];\n    }\n    cout << endl;\n    return 0;\n}\n"
+}

@@ -1,0 +1,1221 @@
+/* ==========================================================================
+ * desktop-controls.css —— 桌面皮肤控件全套（批 E）
+ *
+ * 所有者：控件代理。只允许改这个文件。
+ * 加载顺序：在 desktop-material.css 之后、desktop-shell.css 之前。
+ *
+ * 规格来源：desktop-hig.css（--desk-* 变量）。这里只允许引用库变量，
+ * 不允许写裸的十六进制色、裸 px 圆角、裸 rgba() 阴影。
+ * 作用域：所有规则必须带 html[data-skin="sk-desktop"] 前缀，避免影响其它 20 套皮肤。
+ *
+ * 覆盖的控件：按钮 / 开关 / 复选框 / 单选 / 滑块 / 输入框 / 搜索框 / 下拉选择 /
+ *            标签页 / 分段控件 / 表格 / 弹窗与 Sheet / 滚动条 / 进度条 / 加载态。
+ *
+ * 特异性：skins-v3.css 用 `html[data-skin="sk-desktop"][data-theme] .x`（0,3,0）。
+ * 本文件统一用同一个前缀再接自己的类，特异性 ≥ (0,3,1)，且后加载，稳定胜出。
+ * ========================================================================== */
+
+/* ------------------------------------------------------------ 派生量（只由库变量算出） */
+html[data-skin="sk-desktop"][data-theme] {
+  /* 焦点环：3px 强调色 + 库里的透明度系数 */
+  --dc-ring: color-mix(in srgb, var(--desk-control-accent)
+             calc(var(--desk-focus-ring-alpha) * 100%), transparent);
+  /* 悬停 / 按下：往控件底色里掺一点文字色，浅深两套都自动成立 */
+  --dc-hover: color-mix(in srgb, var(--desk-label) 7%, var(--desk-control-background));
+  --dc-press: color-mix(in srgb, var(--desk-label) 14%, var(--desk-control-background));
+  --dc-fill-hover: color-mix(in srgb, var(--desk-label) 8%, transparent);
+  --dc-fill-press: color-mix(in srgb, var(--desk-label) 16%, transparent);
+  /* 轨道底色（开关关 / 滑块轨 / 进度轨） */
+  --dc-track: var(--desk-system-fill);
+  /* 滚动条：宽 = 12px 档，透明边 = 4px 档（原生浮层滚动条的拇指留白） */
+  --dc-scroll-w: var(--desk-space-3);
+  --dc-scroll-pad: var(--desk-space-1);
+  /* 弹簧：只用 tokens.css 的四条真实弹簧，时长取各自的稳定时间 */
+  --dc-ease-ctl: var(--spring-control);
+  --dc-ease-menu: var(--spring-menu);
+  --dc-ease-win: var(--spring-window);
+  --dc-dur-ctl: var(--sp-control-dur);
+  --dc-dur-menu: var(--sp-menu-dur);
+  --dc-dur-win: var(--sp-window-dur);
+  /* 文字色微调：把系统色往文字色里掺一点，保证在控件底上够对比 */
+  --dc-amber-ink: color-mix(in srgb, var(--desk-warning) 82%, var(--desk-label));
+  --dc-danger-ink: color-mix(in srgb, var(--desk-danger) 88%, var(--desk-label));
+  --dc-accent-ink: color-mix(in srgb, var(--desk-control-accent) 90%, var(--desk-label));
+  /* 图标资源目录（相对本样式表）：/css/ → /vendor/icons/ */
+  --dc-ico: url("../vendor/icons");
+}
+
+/* ==========================================================================
+ * 1. 按钮 —— 原生 push button
+ *    高 30（regular）/ 34（large）/ 24（紧凑），圆角 6–7px；
+ *    悬停底色提亮、按下轻微缩小 + 变暗、禁用降透明度、加载态转圈。
+ * ========================================================================== */
+/* 注意：这里只写 `.btn`（不带 `button.btn` / `a.btn`）。
+   `html[…] button.btn` 的特异性是 (0,3,2)，会盖过后面所有 (0,3,1) 的变体规则
+   （.btn-primary / .btn-submit / .btn-ghost …），实测提交按钮被打回 30px。
+   统一用 (0,3,1)，靠「后写的胜出」决定变体。 */
+html[data-skin="sk-desktop"][data-theme] .btn {
+  /* 干掉赛博装饰：色差残影、像素爆裂、硬投影位移 */
+  --btn-line: var(--desk-border-strong);
+  --btn-ink: var(--desk-control-text);
+  --btn-bg: var(--desk-control-background);
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--desk-space-2);
+  min-height: var(--desk-control-h);
+  padding: 0 var(--desk-space-4);
+  border: var(--desk-hairline) solid var(--desk-border-strong);
+  border-radius: var(--desk-radius-button);
+  /* 旧样式表里有若干 !important（premium 的主按钮底色、卡片的硬影），
+     桌面皮肤要做像素级统一，这四个属性一律带 !important 才压得住 */
+  background: var(--btn-bg) !important;
+  color: var(--btn-ink) !important;
+  border-color: var(--btn-line) !important;
+  box-shadow: var(--desk-shadow-control) !important;
+  font-family: var(--font-ui);
+  font-size: var(--desk-font-body);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--desk-tracking);
+  text-decoration: none;
+  text-shadow: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  /* 时长由弹簧决定；按下缩小用同一条控制弹簧 */
+  transition:
+    background-color var(--dc-dur-ctl) var(--dc-ease-ctl),
+    border-color var(--dc-dur-ctl) var(--dc-ease-ctl),
+    box-shadow var(--dc-dur-ctl) var(--dc-ease-ctl),
+    color var(--dc-dur-ctl) var(--dc-ease-ctl),
+    transform var(--dc-dur-ctl) var(--dc-ease-ctl),
+    filter var(--dc-dur-ctl) var(--dc-ease-ctl),
+    outline-color var(--desk-dur-fast) var(--dc-ease-ctl);
+}
+
+/* 像素爆裂层：桌面皮肤里不要 */
+html[data-skin="sk-desktop"][data-theme] .btn::after { display: none; }
+
+html[data-skin="sk-desktop"][data-theme] .btn:hover {
+  transform: none;
+  background: var(--dc-hover) !important;
+  border-color: var(--desk-border-strong) !important;
+  box-shadow: var(--desk-shadow-control) !important;
+  text-shadow: none;
+  text-decoration: none;
+}
+
+/* 按下：轻微缩小 + 变暗，阴影收掉（原生按钮按下时不投影） */
+html[data-skin="sk-desktop"][data-theme] .btn:active {
+  transform: scale(0.97);
+  background: var(--dc-press) !important;
+  box-shadow: none !important;
+  filter: brightness(0.94);
+}
+
+html[data-skin="sk-desktop"][data-theme] .btn:focus-visible {
+  outline: var(--desk-focus-ring) solid var(--dc-ring);
+  outline-offset: var(--desk-hairline);
+}
+
+/* ---- 主按钮：强调色实底 ---- */
+html[data-skin="sk-desktop"][data-theme] .btn.btn-primary,
+html[data-skin="sk-desktop"][data-theme] .btn.primary,
+html[data-skin="sk-desktop"][data-theme] .btn-primary {
+  --btn-bg: var(--desk-control-accent);
+  --btn-ink: var(--desk-accent-text);
+  --btn-line: transparent;
+  background: var(--desk-control-accent) !important;
+  color: var(--desk-accent-text) !important;
+  border-color: transparent !important;
+  box-shadow: var(--desk-shadow-control) !important;
+  text-shadow: none;
+}
+html[data-skin="sk-desktop"][data-theme] .btn.btn-primary:hover,
+html[data-skin="sk-desktop"][data-theme] .btn.primary:hover,
+html[data-skin="sk-desktop"][data-theme] .btn-primary:hover {
+  background: var(--desk-control-accent) !important;
+  color: var(--desk-accent-text) !important;
+  border-color: transparent !important;
+  box-shadow: var(--desk-shadow-control) !important;
+  transform: none;
+  filter: brightness(1.1);
+}
+html[data-skin="sk-desktop"][data-theme] .btn.btn-primary:active,
+html[data-skin="sk-desktop"][data-theme] .btn.primary:active,
+html[data-skin="sk-desktop"][data-theme] .btn-primary:active {
+  background: var(--desk-control-accent) !important;
+  transform: scale(0.97);
+  box-shadow: none !important;
+  filter: brightness(0.86);
+}
+
+/* ---- 提交按钮：唯一的主行动点，用 large 档 ---- */
+html[data-skin="sk-desktop"][data-theme] .btn.btn-submit,
+html[data-skin="sk-desktop"][data-theme] .btn-submit {
+  --btn-bg: var(--desk-control-accent);
+  --btn-ink: var(--desk-accent-text);
+  --btn-line: transparent;
+  min-height: var(--desk-control-h-lg);
+  padding: 0 var(--desk-space-6);
+  border-radius: var(--desk-radius-button-lg);
+  background: var(--desk-control-accent) !important;
+  color: var(--desk-accent-text) !important;
+  border-color: transparent !important;
+  box-shadow: var(--desk-shadow-control) !important;
+  font-size: var(--desk-font-headline);
+  font-weight: 600;
+  letter-spacing: var(--desk-tracking);
+}
+html[data-skin="sk-desktop"][data-theme] .btn.btn-submit:hover,
+html[data-skin="sk-desktop"][data-theme] .btn-submit:hover {
+  transform: none;
+  background: var(--desk-control-accent) !important;
+  color: var(--desk-accent-text) !important;
+  border-color: transparent !important;
+  box-shadow: var(--desk-shadow-control) !important;
+  filter: brightness(1.1);
+}
+html[data-skin="sk-desktop"][data-theme] .btn.btn-submit:active,
+html[data-skin="sk-desktop"][data-theme] .btn-submit:active {
+  transform: scale(0.97);
+  background: var(--desk-control-accent) !important;
+  box-shadow: none !important;
+  filter: brightness(0.86);
+}
+html[data-skin="sk-desktop"][data-theme] .btn.btn-submit[disabled],
+html[data-skin="sk-desktop"][data-theme] .btn-submit[disabled] {
+  background: var(--desk-quaternary-system-fill) !important;
+  color: var(--desk-tertiary-label) !important;
+  box-shadow: none !important;
+  filter: none;
+}
+
+/* ---- 琥珀 / 危险：染色按钮（tinted），不做成刺眼的实底 ---- */
+html[data-skin="sk-desktop"][data-theme] .btn.btn-amber,
+html[data-skin="sk-desktop"][data-theme] .btn-amber {
+  --btn-bg: color-mix(in srgb, var(--desk-warning) 16%, var(--desk-control-background));
+  --btn-ink: var(--dc-amber-ink);
+  --btn-line: color-mix(in srgb, var(--desk-warning) 42%, transparent);
+  background: var(--btn-bg) !important;
+  color: var(--btn-ink) !important;
+  border-color: var(--btn-line) !important;
+}
+html[data-skin="sk-desktop"][data-theme] .btn.btn-amber:hover,
+html[data-skin="sk-desktop"][data-theme] .btn-amber:hover {
+  background: color-mix(in srgb, var(--desk-warning) 24%, var(--desk-control-background)) !important;
+  color: var(--dc-amber-ink) !important;
+  filter: none;
+}
+html[data-skin="sk-desktop"][data-theme] .btn.btn-danger,
+html[data-skin="sk-desktop"][data-theme] .btn.danger,
+html[data-skin="sk-desktop"][data-theme] .btn-danger {
+  --btn-bg: color-mix(in srgb, var(--desk-danger) 14%, var(--desk-control-background));
+  --btn-ink: var(--dc-danger-ink);
+  --btn-line: color-mix(in srgb, var(--desk-danger) 40%, transparent);
+  background: var(--btn-bg) !important;
+  color: var(--btn-ink) !important;
+  border-color: var(--btn-line) !important;
+  box-shadow: var(--desk-shadow-control) !important;
+}
+html[data-skin="sk-desktop"][data-theme] .btn.btn-danger:hover,
+html[data-skin="sk-desktop"][data-theme] .btn.danger:hover,
+html[data-skin="sk-desktop"][data-theme] .btn-danger:hover {
+  background: color-mix(in srgb, var(--desk-danger) 22%, var(--desk-control-background)) !important;
+  color: var(--dc-danger-ink) !important;
+  filter: none;
+}
+
+/* ---- 朴素按钮：无边框，悬停才出底色（原生 plain button） ---- */
+html[data-skin="sk-desktop"][data-theme] .btn.btn-ghost,
+html[data-skin="sk-desktop"][data-theme] .btn-ghost {
+  --btn-bg: transparent;
+  --btn-ink: var(--desk-control-text);
+  --btn-line: transparent;
+  background: transparent !important;
+  color: var(--desk-control-text) !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+html[data-skin="sk-desktop"][data-theme] .btn.btn-ghost:hover,
+html[data-skin="sk-desktop"][data-theme] .btn-ghost:hover {
+  background: var(--dc-fill-hover) !important;
+  box-shadow: none !important;
+}
+html[data-skin="sk-desktop"][data-theme] .btn.btn-ghost:active,
+html[data-skin="sk-desktop"][data-theme] .btn-ghost:active {
+  background: var(--dc-fill-press) !important;
+  box-shadow: none !important;
+}
+
+/* ---- 尺寸档 ---- */
+html[data-skin="sk-desktop"][data-theme] .btn.btn-sm,
+html[data-skin="sk-desktop"][data-theme] .btn.sm,
+html[data-skin="sk-desktop"][data-theme] .btn-sm {
+  min-height: var(--desk-control-h-sm);
+  padding: 0 var(--desk-space-3);
+  gap: var(--desk-space-1);
+  font-size: var(--desk-font-subheadline);
+  border-radius: var(--desk-radius-button);
+}
+html[data-skin="sk-desktop"][data-theme] .btn.btn-lg,
+html[data-skin="sk-desktop"][data-theme] .btn-lg {
+  min-height: var(--desk-control-h-lg);
+  padding: 0 var(--desk-space-6);
+  font-size: var(--desk-font-headline);
+  border-radius: var(--desk-radius-button-lg);
+}
+html[data-skin="sk-desktop"][data-theme] .btn-block { display: flex; width: 100%; }
+
+html[data-skin="sk-desktop"][data-theme] .btn .ico,
+html[data-skin="sk-desktop"][data-theme] .btn .desk-ico {
+  width: var(--desk-icon-sm);
+  height: var(--desk-icon-sm);
+  flex: 0 0 auto;
+  color: currentColor;
+}
+
+/* ---- 禁用 ---- */
+html[data-skin="sk-desktop"][data-theme] .btn[disabled],
+html[data-skin="sk-desktop"][data-theme] .btn[aria-disabled="true"],
+html[data-skin="sk-desktop"][data-theme] .btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+  box-shadow: none !important;
+  background: var(--desk-quaternary-system-fill) !important;
+  color: var(--desk-tertiary-label) !important;
+  border-color: transparent !important;
+}
+
+/* ---- 加载态：按钮内的转圈（原生 spinner），文字保留 ---- */
+html[data-skin="sk-desktop"][data-theme] .btn[aria-busy="true"] {
+  pointer-events: none;
+  color: transparent;
+  position: relative;
+}
+html[data-skin="sk-desktop"][data-theme] .btn[aria-busy="true"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: var(--desk-icon-sm);
+  height: var(--desk-icon-sm);
+  background: var(--desk-control-text);
+  -webkit-mask: url("../vendor/icons/loader-circle.svg") center / contain no-repeat;
+  mask: url("../vendor/icons/loader-circle.svg") center / contain no-repeat;
+  /* 转圈必须匀速（弹簧曲线会让它一顿一顿）；时长取控制弹簧稳定时间的 3 倍 */
+  animation: dc-spin calc(var(--sp-control-dur) * 3) linear infinite;
+}
+@keyframes dc-spin { to { transform: rotate(360deg); } }
+
+/* ==========================================================================
+ * 2. 文本输入 / 文本域 / 下拉选择 —— 5px 圆角 + 3px 蓝色焦点环（淡入）
+ * ========================================================================== */
+html[data-skin="sk-desktop"][data-theme] input[type="text"],
+html[data-skin="sk-desktop"][data-theme] input[type="password"],
+html[data-skin="sk-desktop"][data-theme] input[type="number"],
+html[data-skin="sk-desktop"][data-theme] input[type="email"],
+html[data-skin="sk-desktop"][data-theme] input[type="tel"],
+html[data-skin="sk-desktop"][data-theme] input[type="url"],
+html[data-skin="sk-desktop"][data-theme] input[type="date"],
+html[data-skin="sk-desktop"][data-theme] input:not([type]),
+html[data-skin="sk-desktop"][data-theme] textarea,
+html[data-skin="sk-desktop"][data-theme] select {
+  min-height: var(--desk-control-h);
+  padding: var(--desk-space-1) var(--desk-space-3);
+  border: var(--desk-hairline) solid var(--desk-border-strong);
+  border-radius: var(--desk-radius-input);
+  /* 后台有一批 `body.admin input[type=…] { background: var(--ad-panel) !important }`，
+     桌面皮肤要像素级统一，底色 / 文字 / 边框一律带 !important 才压得住 */
+  background-color: var(--desk-control-background) !important;
+  color: var(--desk-control-text) !important;
+  border-color: var(--desk-border-strong) !important;
+  font-family: var(--font-ui);
+  font-size: var(--desk-font-body);
+  line-height: var(--desk-lh-body);
+  letter-spacing: var(--desk-tracking);
+  box-shadow: none;
+  /* 焦点环用 box-shadow 画，才能淡入（outline-color 也能过渡，但 box-shadow 更贴原生光晕） */
+  transition:
+    border-color var(--dc-dur-ctl) var(--dc-ease-ctl),
+    box-shadow var(--dc-dur-ctl) var(--dc-ease-ctl),
+    background-color var(--dc-dur-ctl) var(--dc-ease-ctl);
+}
+
+html[data-skin="sk-desktop"][data-theme] textarea {
+  min-height: calc(var(--desk-control-h) * 2);
+  padding: var(--desk-space-2) var(--desk-space-3);
+  resize: vertical;
+  line-height: var(--desk-lh-body);
+}
+
+html[data-skin="sk-desktop"][data-theme] input::placeholder,
+html[data-skin="sk-desktop"][data-theme] textarea::placeholder {
+  color: var(--desk-placeholder-text);
+  opacity: 1;
+}
+
+html[data-skin="sk-desktop"][data-theme] input:hover:not(:disabled),
+html[data-skin="sk-desktop"][data-theme] textarea:hover:not(:disabled),
+html[data-skin="sk-desktop"][data-theme] select:hover:not(:disabled) {
+  border-color: var(--desk-secondary-label);
+}
+
+/* 焦点：边框变强调色 + 3px 半透明光环；淡入而不是瞬现 */
+html[data-skin="sk-desktop"][data-theme] input:focus,
+html[data-skin="sk-desktop"][data-theme] textarea:focus,
+html[data-skin="sk-desktop"][data-theme] select:focus {
+  outline: none;
+  border-color: var(--desk-control-accent);
+  box-shadow: 0 0 0 var(--desk-focus-ring) var(--dc-ring);
+}
+html[data-skin="sk-desktop"][data-theme] input:focus-visible,
+html[data-skin="sk-desktop"][data-theme] textarea:focus-visible,
+html[data-skin="sk-desktop"][data-theme] select:focus-visible {
+  outline: none;
+}
+
+html[data-skin="sk-desktop"][data-theme] input:disabled,
+html[data-skin="sk-desktop"][data-theme] textarea:disabled,
+html[data-skin="sk-desktop"][data-theme] select:disabled {
+  background-color: var(--desk-quaternary-system-fill);
+  color: var(--desk-tertiary-label);
+  border-color: var(--desk-separator);
+  cursor: not-allowed;
+}
+
+/* ---- 下拉选择：去掉系统箭头，换成开源线条箭头 ----
+   用 background 简写 + !important：后台的 `background: var(--ad-panel) !important`
+   是简写，会连 background-image 一起清掉，只写 background-image 会被它压没。 */
+html[data-skin="sk-desktop"][data-theme] select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: calc(var(--desk-space-6) + var(--desk-space-1));
+  background: var(--desk-control-background) url("../vendor/icons/chevron-down-light.svg")
+    no-repeat right var(--desk-space-2) center / var(--desk-icon-sm) var(--desk-icon-sm) !important;
+  cursor: pointer;
+}
+html[data-skin="sk-desktop"][data-theme="dark"] select {
+  background: var(--desk-control-background) url("../vendor/icons/chevron-down-dark.svg")
+    no-repeat right var(--desk-space-2) center / var(--desk-icon-sm) var(--desk-icon-sm) !important;
+}
+html[data-skin="sk-desktop"][data-theme] select option {
+  background-color: var(--desk-material-menu);
+  color: var(--desk-control-text);
+}
+
+/* ---- 搜索框：左侧放大镜（开源线条图标），去掉浏览器自带的清除叉 ---- */
+html[data-skin="sk-desktop"][data-theme] input[type="search"] {
+  padding-left: calc(var(--desk-space-6) + var(--desk-space-2));
+  background: var(--desk-control-background) url("../vendor/icons/search-light.svg")
+    no-repeat left var(--desk-space-2) center / var(--desk-icon-sm) var(--desk-icon-sm) !important;
+  -webkit-appearance: none;
+  appearance: none;
+}
+html[data-skin="sk-desktop"][data-theme="dark"] input[type="search"] {
+  background: var(--desk-control-background) url("../vendor/icons/search-dark.svg")
+    no-repeat left var(--desk-space-2) center / var(--desk-icon-sm) var(--desk-icon-sm) !important;
+}
+html[data-skin="sk-desktop"][data-theme] input[type="search"]::-webkit-search-decoration,
+html[data-skin="sk-desktop"][data-theme] input[type="search"]::-webkit-search-cancel-button,
+html[data-skin="sk-desktop"][data-theme] input[type="search"]::-webkit-search-results-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+/* 自带的「清空」按钮：换成开源线条叉 */
+html[data-skin="sk-desktop"][data-theme] .search-clear {
+  width: var(--desk-control-h-sm);
+  height: var(--desk-control-h-sm);
+  border: 0;
+  border-radius: var(--desk-radius-pill);
+  background: transparent;
+  color: var(--desk-secondary-label);
+  font-size: 0;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color var(--dc-dur-ctl) var(--dc-ease-ctl),
+              color var(--dc-dur-ctl) var(--dc-ease-ctl);
+}
+html[data-skin="sk-desktop"][data-theme] .search-clear::before {
+  content: "";
+  display: block;
+  width: var(--desk-icon-sm);
+  height: var(--desk-icon-sm);
+  margin: 0 auto;
+  background: currentColor;
+  -webkit-mask: url("../vendor/icons/x.svg") center / contain no-repeat;
+  mask: url("../vendor/icons/x.svg") center / contain no-repeat;
+}
+html[data-skin="sk-desktop"][data-theme] .search-clear:hover {
+  background: var(--dc-fill-hover);
+  color: var(--desk-label);
+}
+
+/* ==========================================================================
+ * 3. 复选框 / 单选 —— 18px，强调色实底 + 白色线条勾
+ * ========================================================================== */
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"],
+html[data-skin="sk-desktop"][data-theme] input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--desk-checkbox);
+  height: var(--desk-checkbox);
+  margin: 0;
+  padding: 0;
+  border: var(--desk-hairline) solid var(--desk-border-strong);
+  background-color: var(--desk-control-background);
+  box-shadow: var(--desk-shadow-control);
+  cursor: pointer;
+  vertical-align: text-bottom;
+  transition:
+    background-color var(--dc-dur-ctl) var(--dc-ease-ctl),
+    border-color var(--dc-dur-ctl) var(--dc-ease-ctl),
+    box-shadow var(--dc-dur-ctl) var(--dc-ease-ctl),
+    transform var(--dc-dur-ctl) var(--dc-ease-ctl);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"] {
+  border-radius: var(--desk-radius-badge);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="radio"] {
+  width: var(--desk-radio);
+  height: var(--desk-radio);
+  border-radius: var(--desk-radius-pill);
+}
+
+/* 勾 / 圆点：先用透明 + 缩小的状态，靠弹簧长出来 */
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"]::after,
+html[data-skin="sk-desktop"][data-theme] input[type="radio"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity var(--desk-dur-instant) var(--dc-ease-ctl),
+    transform var(--dc-dur-ctl) var(--dc-ease-ctl);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"]::after {
+  width: calc(var(--desk-checkbox) - var(--desk-space-1));
+  height: calc(var(--desk-checkbox) - var(--desk-space-1));
+  background-color: var(--desk-selected-text);
+  -webkit-mask: url("../vendor/icons/check.svg") center / contain no-repeat;
+  mask: url("../vendor/icons/check.svg") center / contain no-repeat;
+}
+html[data-skin="sk-desktop"][data-theme] input[type="radio"]::after {
+  width: calc(var(--desk-radio) - var(--desk-space-3));
+  height: calc(var(--desk-radio) - var(--desk-space-3));
+  border-radius: var(--desk-radius-pill);
+  background-color: var(--desk-selected-text);
+}
+
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"]:hover:not(:disabled):not(:checked),
+html[data-skin="sk-desktop"][data-theme] input[type="radio"]:hover:not(:disabled):not(:checked) {
+  border-color: var(--desk-secondary-label);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"]:active:not(:disabled),
+html[data-skin="sk-desktop"][data-theme] input[type="radio"]:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"]:checked,
+html[data-skin="sk-desktop"][data-theme] input[type="radio"]:checked {
+  background-color: var(--desk-control-accent);
+  border-color: var(--desk-control-accent);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"]:checked::after,
+html[data-skin="sk-desktop"][data-theme] input[type="radio"]:checked::after {
+  opacity: 1;
+  transform: scale(1);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"]:indeterminate {
+  background-color: var(--desk-control-accent);
+  border-color: var(--desk-control-accent);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"]:indeterminate::after {
+  opacity: 1;
+  transform: scale(1);
+  width: calc(var(--desk-checkbox) - var(--desk-space-2));
+  height: var(--desk-hairline);
+  border-radius: var(--desk-radius-pill);
+  -webkit-mask: none;
+  mask: none;
+}
+
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"]:focus-visible,
+html[data-skin="sk-desktop"][data-theme] input[type="radio"]:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--desk-focus-ring) var(--dc-ring);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"]:disabled,
+html[data-skin="sk-desktop"][data-theme] input[type="radio"]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+ * 4. 开关 —— 库尺寸的绿色轨道 + 白色滑块，滑块滑动、轨道颜色过渡
+ *    适用：input[type=checkbox][role=switch]、.desk-switch（脚本升级的按钮开关）
+ * ========================================================================== */
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"][role="switch"],
+html[data-skin="sk-desktop"][data-theme] .desk-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: var(--desk-switch-w);
+  height: var(--desk-switch-h);
+  min-height: var(--desk-switch-h);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--desk-radius-pill);
+  background-color: var(--dc-track);
+  box-shadow: none;
+  cursor: pointer;
+  vertical-align: middle;
+  transition:
+    background-color var(--dc-dur-ctl) var(--dc-ease-ctl),
+    box-shadow var(--dc-dur-ctl) var(--dc-ease-ctl);
+}
+/* 滑块：白色圆片 + 控件阴影；位移与轨道同一条控制弹簧 */
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"][role="switch"]::after,
+html[data-skin="sk-desktop"][data-theme] .desk-switch::after {
+  content: "";
+  position: absolute;
+  top: calc((var(--desk-switch-h) - var(--desk-space-5)) / 2);
+  left: calc((var(--desk-switch-h) - var(--desk-space-5)) / 2);
+  width: var(--desk-space-5);
+  height: var(--desk-space-5);
+  border-radius: var(--desk-radius-pill);
+  background-color: var(--desk-system-background);
+  box-shadow: var(--desk-shadow-control);
+  transform: translateX(0);
+  transition:
+    transform var(--dc-dur-ctl) var(--dc-ease-ctl),
+    width var(--dc-dur-ctl) var(--dc-ease-ctl);
+}
+/* 悬停：只在「关」态加一点底色。必须写 :not(:checked)，
+   否则 (0,4,1) 的悬停规则会盖过 (0,3,1) 的选中规则，开关打开后轨道就不绿了。 */
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"][role="switch"]:hover:not(:disabled):not(:checked),
+html[data-skin="sk-desktop"][data-theme] .desk-switch:hover:not([aria-disabled="true"]):not([aria-checked="true"]):not([aria-pressed="true"]) {
+  background-color: color-mix(in srgb, var(--desk-label) 14%, var(--dc-track));
+}
+/* 按下：滑块略微拉长（原生按住时轨道会「吸」住滑块） */
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"][role="switch"]:active:not(:disabled)::after,
+html[data-skin="sk-desktop"][data-theme] .desk-switch:active:not([aria-disabled="true"])::after {
+  width: calc(var(--desk-space-5) + var(--desk-space-2));
+}
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"][role="switch"]:checked,
+html[data-skin="sk-desktop"][data-theme] .desk-switch[aria-checked="true"],
+html[data-skin="sk-desktop"][data-theme] .desk-switch[aria-pressed="true"] {
+  background-color: var(--desk-green);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"][role="switch"]:checked:hover:not(:disabled),
+html[data-skin="sk-desktop"][data-theme] .desk-switch[aria-checked="true"]:hover,
+html[data-skin="sk-desktop"][data-theme] .desk-switch[aria-pressed="true"]:hover {
+  background-color: color-mix(in srgb, var(--desk-label) 10%, var(--desk-green));
+}
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"][role="switch"]:checked::after,
+html[data-skin="sk-desktop"][data-theme] .desk-switch[aria-checked="true"]::after,
+html[data-skin="sk-desktop"][data-theme] .desk-switch[aria-pressed="true"]::after {
+  transform: translateX(calc(var(--desk-switch-w) - var(--desk-switch-h)));
+}
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"][role="switch"]:checked:active:not(:disabled)::after,
+html[data-skin="sk-desktop"][data-theme] .desk-switch[aria-checked="true"]:active::after,
+html[data-skin="sk-desktop"][data-theme] .desk-switch[aria-pressed="true"]:active::after {
+  transform: translateX(calc(var(--desk-switch-w) - var(--desk-switch-h) - var(--desk-space-2)));
+}
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"][role="switch"]:focus-visible,
+html[data-skin="sk-desktop"][data-theme] .desk-switch:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 var(--desk-focus-ring) var(--dc-ring);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="checkbox"][role="switch"]:disabled,
+html[data-skin="sk-desktop"][data-theme] .desk-switch[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+ * 5. 滑块 —— 5px 轨道 + 22px 白色圆钮；拖动跟手（拖动期间不做过渡）
+ * ========================================================================== */
+html[data-skin="sk-desktop"][data-theme] input[type="range"] {
+  --dc-range-pct: 50%;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  height: var(--desk-slider-knob);
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  accent-color: var(--desk-control-accent);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="range"]::-webkit-slider-runnable-track {
+  height: var(--desk-slider-track);
+  border-radius: var(--desk-radius-pill);
+  background: linear-gradient(
+    to right,
+    var(--desk-control-accent) 0,
+    var(--desk-control-accent) var(--dc-range-pct),
+    var(--dc-track) var(--dc-range-pct),
+    var(--dc-track) 100%);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: var(--desk-slider-knob);
+  height: var(--desk-slider-knob);
+  margin-top: calc((var(--desk-slider-track) - var(--desk-slider-knob)) / 2);
+  border: var(--desk-hairline) solid var(--desk-separator);
+  border-radius: var(--desk-radius-pill);
+  background-color: var(--desk-system-background);
+  box-shadow: var(--desk-shadow-control);
+  /* 拖动跟手：拇指与轨道都不加过渡 */
+  transition: box-shadow var(--dc-dur-ctl) var(--dc-ease-ctl);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="range"]::-moz-range-track {
+  height: var(--desk-slider-track);
+  border-radius: var(--desk-radius-pill);
+  background: var(--dc-track);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="range"]::-moz-range-progress {
+  height: var(--desk-slider-track);
+  border-radius: var(--desk-radius-pill);
+  background: var(--desk-control-accent);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="range"]::-moz-range-thumb {
+  width: var(--desk-slider-knob);
+  height: var(--desk-slider-knob);
+  border: var(--desk-hairline) solid var(--desk-separator);
+  border-radius: var(--desk-radius-pill);
+  background-color: var(--desk-system-background);
+  box-shadow: var(--desk-shadow-control);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="range"]:hover::-webkit-slider-thumb {
+  box-shadow: var(--desk-shadow-control), 0 0 0 var(--desk-space-1) var(--dc-fill-hover);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="range"]:active::-webkit-slider-thumb {
+  box-shadow: var(--desk-shadow-control), 0 0 0 var(--desk-space-2) var(--dc-fill-press);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="range"]:focus-visible {
+  outline: none;
+}
+html[data-skin="sk-desktop"][data-theme] input[type="range"]:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 var(--desk-focus-ring) var(--dc-ring);
+}
+html[data-skin="sk-desktop"][data-theme] input[type="range"]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+ * 6. 分段控件 —— 灰底槽 + 白色滑块（脚本插入 .desk-seg-thumb 跟着选中项滑）
+ * ========================================================================== */
+html[data-skin="sk-desktop"][data-theme] .seg {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  padding: var(--desk-space-1);
+  border: 0;
+  border-radius: var(--desk-radius-button);
+  background-color: var(--desk-quaternary-system-fill);
+  box-shadow: none;
+  isolation: isolate;
+}
+html[data-skin="sk-desktop"][data-theme] .seg button {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--desk-space-1);
+  min-height: calc(var(--desk-control-h) - var(--desk-space-2));
+  padding: 0 var(--desk-space-3);
+  border: 0;
+  border-radius: calc(var(--desk-radius-button) - var(--desk-space-1));
+  background: transparent;
+  color: var(--desk-secondary-label);
+  font-family: var(--font-ui);
+  font-size: var(--desk-font-subheadline);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--desk-tracking);
+  cursor: pointer;
+  transition: color var(--dc-dur-ctl) var(--dc-ease-ctl),
+              background-color var(--dc-dur-ctl) var(--dc-ease-ctl);
+}
+html[data-skin="sk-desktop"][data-theme] .seg button + button { border-left: 0; }
+html[data-skin="sk-desktop"][data-theme] .seg button:hover:not([aria-pressed="true"]) {
+  background: transparent;
+  color: var(--desk-label);
+}
+html[data-skin="sk-desktop"][data-theme] .seg button[aria-pressed="true"] {
+  background-color: var(--desk-control-background);
+  color: var(--desk-label);
+  font-weight: 600;
+  box-shadow: var(--desk-shadow-control);
+}
+html[data-skin="sk-desktop"][data-theme] .seg.has-thumb button[aria-pressed="true"] {
+  background-color: transparent;
+  box-shadow: none;
+}
+html[data-skin="sk-desktop"][data-theme] .seg button:focus-visible {
+  outline: var(--desk-focus-ring) solid var(--dc-ring);
+  outline-offset: calc(var(--desk-hairline) * -1);
+}
+html[data-skin="sk-desktop"][data-theme] .seg .ico,
+html[data-skin="sk-desktop"][data-theme] .seg .desk-ico {
+  width: var(--desk-icon-sm);
+  height: var(--desk-icon-sm);
+  color: currentColor;
+}
+/* 滑动滑块：位置与尺寸都由脚本写 transform / width，弹簧在这里 */
+html[data-skin="sk-desktop"][data-theme] .desk-seg-thumb {
+  position: absolute;
+  top: var(--desk-space-1);
+  left: 0;
+  z-index: 0;
+  height: calc(100% - var(--desk-space-2));
+  border-radius: calc(var(--desk-radius-button) - var(--desk-space-1));
+  background-color: var(--desk-control-background);
+  box-shadow: var(--desk-shadow-control);
+  pointer-events: none;
+  transition:
+    transform var(--dc-dur-ctl) var(--dc-ease-ctl),
+    width var(--dc-dur-ctl) var(--dc-ease-ctl);
+}
+
+/* ==========================================================================
+ * 7. 标签页 —— 底部发丝线 + 选中项强调色下划线（原生 tab view）
+ * ========================================================================== */
+html[data-skin="sk-desktop"][data-theme] .tabs,
+html[data-skin="sk-desktop"][data-theme] .part-tabs,
+html[data-skin="sk-desktop"][data-theme] .cz-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: var(--desk-hairline) solid var(--desk-separator);
+  background: transparent;
+  margin-bottom: var(--desk-space-4);
+}
+html[data-skin="sk-desktop"][data-theme] .tabs button,
+html[data-skin="sk-desktop"][data-theme] .part-tabs button,
+html[data-skin="sk-desktop"][data-theme] .cz-tabs button {
+  position: relative;
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--desk-space-2);
+  min-height: var(--desk-tab-h);
+  padding: 0 var(--desk-space-4);
+  border: 0;
+  border-bottom: var(--desk-space-1) solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--desk-secondary-label);
+  font-family: var(--font-ui);
+  font-size: var(--desk-font-body);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: var(--desk-tracking);
+  cursor: pointer;
+  transition: color var(--dc-dur-ctl) var(--dc-ease-ctl),
+              border-color var(--dc-dur-ctl) var(--dc-ease-ctl),
+              background-color var(--dc-dur-ctl) var(--dc-ease-ctl);
+}
+html[data-skin="sk-desktop"][data-theme] .tabs button:hover,
+html[data-skin="sk-desktop"][data-theme] .part-tabs button:hover,
+html[data-skin="sk-desktop"][data-theme] .cz-tabs button:hover {
+  color: var(--desk-label);
+  background: var(--dc-fill-hover);
+}
+html[data-skin="sk-desktop"][data-theme] .tabs button[aria-selected="true"],
+html[data-skin="sk-desktop"][data-theme] .tabs button.active,
+html[data-skin="sk-desktop"][data-theme] .part-tabs button[aria-selected="true"],
+html[data-skin="sk-desktop"][data-theme] .part-tabs button.active,
+html[data-skin="sk-desktop"][data-theme] .cz-tabs button[aria-selected="true"],
+html[data-skin="sk-desktop"][data-theme] .cz-tabs button.active {
+  color: var(--desk-control-accent);
+  border-bottom-color: var(--desk-control-accent);
+  background: transparent;
+  font-weight: 600;
+}
+html[data-skin="sk-desktop"][data-theme] .tabs button:focus-visible,
+html[data-skin="sk-desktop"][data-theme] .part-tabs button:focus-visible,
+html[data-skin="sk-desktop"][data-theme] .cz-tabs button:focus-visible {
+  outline: var(--desk-focus-ring) solid var(--dc-ring);
+  outline-offset: calc(var(--desk-space-1) * -1);
+}
+
+/* ==========================================================================
+ * 8. 表格 —— 发丝分隔线、次要色表头、悬停整行提亮、选中行强调色
+ * ========================================================================== */
+html[data-skin="sk-desktop"][data-theme] .table-wrap {
+  border: var(--desk-hairline) solid var(--desk-separator);
+  border-radius: var(--desk-radius-card);
+  background-color: var(--desk-system-background);
+  overflow-x: auto;
+}
+html[data-skin="sk-desktop"][data-theme] table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: transparent;
+  color: var(--desk-text-primary);
+  font-size: var(--desk-font-subheadline);
+}
+html[data-skin="sk-desktop"][data-theme] table thead th {
+  height: var(--desk-row-h);
+  padding: 0 var(--desk-space-3);
+  border-bottom: var(--desk-hairline) solid var(--desk-separator);
+  background-color: var(--desk-alternating-content-bg-2);
+  color: var(--desk-header-text);
+  font-size: var(--desk-font-footnote);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-skin="sk-desktop"][data-theme] table tbody td {
+  height: var(--desk-row-h);
+  padding: var(--desk-space-2) var(--desk-space-3);
+  border-bottom: var(--desk-hairline) solid var(--desk-grid);
+  color: var(--desk-text-primary);
+  vertical-align: middle;
+}
+html[data-skin="sk-desktop"][data-theme] table tbody tr {
+  transition: background-color var(--dc-dur-ctl) var(--dc-ease-ctl);
+}
+html[data-skin="sk-desktop"][data-theme] table tbody tr:hover {
+  background-color: var(--desk-quaternary-system-fill);
+}
+html[data-skin="sk-desktop"][data-theme] table tbody tr.is-selected,
+html[data-skin="sk-desktop"][data-theme] table tbody tr[aria-selected="true"] {
+  background-color: var(--desk-selected-content-background);
+  color: var(--desk-selected-text);
+}
+html[data-skin="sk-desktop"][data-theme] table tbody tr.is-selected td,
+html[data-skin="sk-desktop"][data-theme] table tbody tr[aria-selected="true"] td {
+  color: var(--desk-selected-text);
+}
+html[data-skin="sk-desktop"][data-theme] table tbody tr:last-child td { border-bottom: 0; }
+
+/* ==========================================================================
+ * 9. 弹窗 / Sheet —— 材质 + 库阴影 + 菜单弹簧进场
+ *    注意：编辑器面板（.pane-work / CodeMirror）绝不加 backdrop-filter。
+ * ========================================================================== */
+/* 遮罩 */
+html[data-skin="sk-desktop"][data-theme] .modal,
+html[data-skin="sk-desktop"][data-theme] .ad-drawer-mask,
+html[data-skin="sk-desktop"][data-theme] .cz-veil {
+  background-color: color-mix(in srgb, var(--desk-label) 34%, transparent);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(var(--desk-blur-tooltip));
+  backdrop-filter: blur(var(--desk-blur-tooltip));
+}
+
+/* 卡片式弹窗 */
+html[data-skin="sk-desktop"][data-theme] .modal-card,
+html[data-skin="sk-desktop"][data-theme] .ad-modal-card,
+html[data-skin="sk-desktop"][data-theme] .cz-buy,
+html[data-skin="sk-desktop"][data-theme] .dialog {
+  border: var(--desk-hairline) solid var(--desk-separator);
+  border-radius: var(--desk-radius-window);
+  background-color: var(--desk-material-sheet);
+  color: var(--desk-text-primary);
+  box-shadow: var(--desk-shadow-window);
+  -webkit-backdrop-filter: blur(var(--desk-blur-sheet)) saturate(var(--desk-saturation));
+  backdrop-filter: blur(var(--desk-blur-sheet)) saturate(var(--desk-saturation));
+  animation: dc-sheet-in var(--dc-dur-menu) var(--dc-ease-menu) both;
+}
+
+/* 侧边 Sheet / 抽屉 / 浮层面板 */
+html[data-skin="sk-desktop"][data-theme] .cz-panel,
+html[data-skin="sk-desktop"][data-theme] .kbd-panel,
+html[data-skin="sk-desktop"][data-theme] .ad-drawer-body,
+html[data-skin="sk-desktop"][data-theme] .tutor-panel,
+html[data-skin="sk-desktop"][data-theme] .fb-panel {
+  border: 0;
+  border-left: var(--desk-hairline) solid var(--desk-separator);
+  border-radius: 0;
+  background-color: var(--desk-material-sheet);
+  color: var(--desk-text-primary);
+  box-shadow: var(--desk-shadow-sheet);
+  -webkit-backdrop-filter: blur(var(--desk-blur-sheet)) saturate(var(--desk-saturation));
+  backdrop-filter: blur(var(--desk-blur-sheet)) saturate(var(--desk-saturation));
+  animation: dc-sheet-in var(--dc-dur-menu) var(--dc-ease-menu) both;
+}
+
+/* 下拉菜单体（原生菜单材质） */
+html[data-skin="sk-desktop"][data-theme] .ad-menu-body,
+html[data-skin="sk-desktop"][data-theme] .ad-more-menu {
+  border: var(--desk-hairline) solid var(--desk-separator);
+  border-radius: var(--desk-radius-menu);
+  background-color: var(--desk-material-menu);
+  color: var(--desk-text-primary);
+  box-shadow: var(--desk-shadow-menu);
+  -webkit-backdrop-filter: blur(var(--desk-blur-menu)) saturate(var(--desk-saturation));
+  backdrop-filter: blur(var(--desk-blur-menu)) saturate(var(--desk-saturation));
+  animation: dc-menu-in var(--dc-dur-menu) var(--dc-ease-menu) both;
+}
+
+@keyframes dc-sheet-in {
+  from { opacity: 0; transform: translateY(var(--desk-space-3)) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes dc-menu-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 编辑器面板的保险：任何情况下都不许有 backdrop-filter（CodeMirror 会整块空白） */
+html[data-skin="sk-desktop"] .pane-work,
+html[data-skin="sk-desktop"] .CodeMirror,
+html[data-skin="sk-desktop"] .cm-editor,
+html[data-skin="sk-desktop"] .cm-scroller {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ==========================================================================
+ * 10. 滚动条 —— 原生浮层滚动条：透明轨、圆角拇指、留白边
+ * ========================================================================== */
+html[data-skin="sk-desktop"][data-theme] ::-webkit-scrollbar {
+  width: var(--dc-scroll-w);
+  height: var(--dc-scroll-w);
+}
+html[data-skin="sk-desktop"][data-theme] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+html[data-skin="sk-desktop"][data-theme] ::-webkit-scrollbar-thumb {
+  background-color: var(--desk-tertiary-label);
+  border: var(--dc-scroll-pad) solid transparent;
+  border-radius: var(--desk-radius-pill);
+  background-clip: padding-box;
+}
+html[data-skin="sk-desktop"][data-theme] ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--desk-secondary-label);
+  background-clip: padding-box;
+}
+html[data-skin="sk-desktop"][data-theme] ::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* ==========================================================================
+ * 11. 进度条 —— 8px 胶囊；确定态走控制弹簧，不确定态用流动的强调色带
+ * ========================================================================== */
+html[data-skin="sk-desktop"][data-theme] .bar,
+html[data-skin="sk-desktop"][data-theme] .progress,
+html[data-skin="sk-desktop"][data-theme] .veil-bar,
+html[data-skin="sk-desktop"][data-theme] .result-progress {
+  position: relative;
+  height: var(--desk-progress-h);
+  border: 0;
+  border-radius: var(--desk-radius-pill);
+  background-color: var(--dc-track);
+  overflow: hidden;
+  box-shadow: none;
+}
+html[data-skin="sk-desktop"][data-theme] .bar-lg { height: calc(var(--desk-progress-h) * 2); }
+
+html[data-skin="sk-desktop"][data-theme] .bar > i,
+html[data-skin="sk-desktop"][data-theme] .progress > i,
+html[data-skin="sk-desktop"][data-theme] .progress-fill,
+html[data-skin="sk-desktop"][data-theme] .veil-bar > i {
+  display: block;
+  height: 100%;
+  border: 0;
+  border-radius: var(--desk-radius-pill);
+  background: var(--desk-control-accent);
+  background-image: none;
+  box-shadow: none;
+  transition: width var(--dc-dur-ctl) var(--dc-ease-ctl);
+}
+/* 干掉像素分段 */
+html[data-skin="sk-desktop"][data-theme] .bar > i::after,
+html[data-skin="sk-desktop"][data-theme] .progress > i::after { content: none; }
+
+html[data-skin="sk-desktop"][data-theme] .bar.is-amber > i {
+  background: var(--desk-warning);
+  box-shadow: none;
+}
+html[data-skin="sk-desktop"][data-theme] .bar.is-pink > i {
+  background: var(--desk-pink);
+  box-shadow: none;
+}
+html[data-skin="sk-desktop"][data-theme] .bar.is-ok > i,
+html[data-skin="sk-desktop"][data-theme] .bar.is-done > i {
+  background: var(--desk-green);
+  box-shadow: none;
+}
+
+/* 不确定进度（评测中）：一条流动的半透明强调色带 */
+html[data-skin="sk-desktop"][data-theme] .bar.is-busy > i {
+  width: 100% !important;
+  background-color: var(--dc-track);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--desk-control-accent) 35%,
+    var(--desk-control-accent) 65%,
+    transparent 100%);
+  background-size: 42% 100%;
+  background-repeat: no-repeat;
+  animation: dc-indeterminate calc(var(--sp-menu-dur) * 3) var(--dc-ease-menu) infinite;
+}
+@keyframes dc-indeterminate {
+  from { background-position: -42% 0; }
+  to   { background-position: 142% 0; }
+}
+
+/* ==========================================================================
+ * 12. 焦点环：全局 3px 强调色光环（淡入）
+ * ========================================================================== */
+html[data-skin="sk-desktop"][data-theme] :focus-visible {
+  outline: var(--desk-focus-ring) solid var(--dc-ring);
+  outline-offset: var(--desk-hairline);
+}
+/* 我自己重排过渡的控件：焦点环淡入而不是瞬现 */
+html[data-skin="sk-desktop"][data-theme] .btn,
+html[data-skin="sk-desktop"][data-theme] .seg button,
+html[data-skin="sk-desktop"][data-theme] .tabs button,
+html[data-skin="sk-desktop"][data-theme] .part-tabs button,
+html[data-skin="sk-desktop"][data-theme] .cz-tabs button,
+html[data-skin="sk-desktop"][data-theme] summary {
+  outline: var(--desk-focus-ring) solid transparent;
+  outline-offset: var(--desk-hairline);
+  transition:
+    background-color var(--dc-dur-ctl) var(--dc-ease-ctl),
+    border-color var(--dc-dur-ctl) var(--dc-ease-ctl),
+    box-shadow var(--dc-dur-ctl) var(--dc-ease-ctl),
+    color var(--dc-dur-ctl) var(--dc-ease-ctl),
+    transform var(--dc-dur-ctl) var(--dc-ease-ctl),
+    filter var(--dc-dur-ctl) var(--dc-ease-ctl),
+    outline-color var(--desk-dur-fast) var(--dc-ease-ctl);
+}
+html[data-skin="sk-desktop"][data-theme] .btn:focus-visible,
+html[data-skin="sk-desktop"][data-theme] .seg button:focus-visible,
+html[data-skin="sk-desktop"][data-theme] .tabs button:focus-visible,
+html[data-skin="sk-desktop"][data-theme] .part-tabs button:focus-visible,
+html[data-skin="sk-desktop"][data-theme] .cz-tabs button:focus-visible,
+html[data-skin="sk-desktop"][data-theme] summary:focus-visible {
+  outline-color: var(--dc-ring);
+}
+
+/* 文本选中：库的选中底色 */
+html[data-skin="sk-desktop"][data-theme] ::selection {
+  background-color: var(--desk-selected-content-background);
+  color: var(--desk-selected-text);
+}
+
+/* ==========================================================================
+ * 13. 弱机降级与「减少动态效果」
+ * ========================================================================== */
+html[data-perf="lite"][data-skin="sk-desktop"] .modal-card,
+html[data-perf="lite"][data-skin="sk-desktop"] .ad-modal-card,
+html[data-perf="lite"][data-skin="sk-desktop"] .cz-buy,
+html[data-perf="lite"][data-skin="sk-desktop"] .dialog,
+html[data-perf="lite"][data-skin="sk-desktop"] .cz-panel,
+html[data-perf="lite"][data-skin="sk-desktop"] .kbd-panel,
+html[data-perf="lite"][data-skin="sk-desktop"] .ad-drawer-body,
+html[data-perf="lite"][data-skin="sk-desktop"] .tutor-panel,
+html[data-perf="lite"][data-skin="sk-desktop"] .fb-panel,
+html[data-perf="lite"][data-skin="sk-desktop"] .ad-menu-body,
+html[data-perf="lite"][data-skin="sk-desktop"] .ad-more-menu,
+html[data-perf="lite"][data-skin="sk-desktop"] .modal,
+html[data-perf="lite"][data-skin="sk-desktop"] .ad-drawer-mask,
+html[data-perf="lite"][data-skin="sk-desktop"] .cz-veil,
+html[data-perf="static"][data-skin="sk-desktop"] .modal-card,
+html[data-perf="static"][data-skin="sk-desktop"] .ad-modal-card,
+html[data-perf="static"][data-skin="sk-desktop"] .cz-buy,
+html[data-perf="static"][data-skin="sk-desktop"] .dialog,
+html[data-perf="static"][data-skin="sk-desktop"] .cz-panel,
+html[data-perf="static"][data-skin="sk-desktop"] .kbd-panel,
+html[data-perf="static"][data-skin="sk-desktop"] .ad-drawer-body,
+html[data-perf="static"][data-skin="sk-desktop"] .tutor-panel,
+html[data-perf="static"][data-skin="sk-desktop"] .fb-panel,
+html[data-perf="static"][data-skin="sk-desktop"] .ad-menu-body,
+html[data-perf="static"][data-skin="sk-desktop"] .ad-more-menu,
+html[data-perf="static"][data-skin="sk-desktop"] .modal,
+html[data-perf="static"][data-skin="sk-desktop"] .ad-drawer-mask,
+html[data-perf="static"][data-skin="sk-desktop"] .cz-veil {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--desk-system-background);
+}
+html[data-perf="lite"][data-skin="sk-desktop"] .modal,
+html[data-perf="static"][data-skin="sk-desktop"] .modal,
+html[data-perf="lite"][data-skin="sk-desktop"] .ad-drawer-mask,
+html[data-perf="static"][data-skin="sk-desktop"] .ad-drawer-mask,
+html[data-perf="lite"][data-skin="sk-desktop"] .cz-veil,
+html[data-perf="static"][data-skin="sk-desktop"] .cz-veil {
+  background-color: color-mix(in srgb, var(--desk-label) 34%, transparent);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-skin="sk-desktop"] .modal-card,
+  html[data-skin="sk-desktop"] .ad-modal-card,
+  html[data-skin="sk-desktop"] .cz-buy,
+  html[data-skin="sk-desktop"] .dialog,
+  html[data-skin="sk-desktop"] .cz-panel,
+  html[data-skin="sk-desktop"] .kbd-panel,
+  html[data-skin="sk-desktop"] .ad-drawer-body,
+  html[data-skin="sk-desktop"] .tutor-panel,
+  html[data-skin="sk-desktop"] .fb-panel,
+  html[data-skin="sk-desktop"] .ad-menu-body,
+  html[data-skin="sk-desktop"] .ad-more-menu {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background-color: var(--desk-system-background);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-skin="sk-desktop"] .btn,
+  html[data-skin="sk-desktop"] .seg button,
+  html[data-skin="sk-desktop"] .tabs button,
+  html[data-skin="sk-desktop"] .part-tabs button,
+  html[data-skin="sk-desktop"] .cz-tabs button,
+  html[data-skin="sk-desktop"] input,
+  html[data-skin="sk-desktop"] select,
+  html[data-skin="sk-desktop"] textarea,
+  html[data-skin="sk-desktop"] .bar > i,
+  html[data-skin="sk-desktop"] .desk-seg-thumb,
+  html[data-skin="sk-desktop"] .desk-switch,
+  html[data-skin="sk-desktop"] .desk-switch::after {
+    transition: none !important;
+    animation: none !important;
+  }
+  html[data-skin="sk-desktop"] .btn:active { transform: none; }
+  html[data-skin="sk-desktop"] .modal-card,
+  html[data-skin="sk-desktop"] .ad-modal-card,
+  html[data-skin="sk-desktop"] .cz-buy,
+  html[data-skin="sk-desktop"] .dialog,
+  html[data-skin="sk-desktop"] .cz-panel,
+  html[data-skin="sk-desktop"] .kbd-panel,
+  html[data-skin="sk-desktop"] .ad-drawer-body,
+  html[data-skin="sk-desktop"] .tutor-panel,
+  html[data-skin="sk-desktop"] .fb-panel,
+  html[data-skin="sk-desktop"] .ad-menu-body,
+  html[data-skin="sk-desktop"] .ad-more-menu,
+  html[data-skin="sk-desktop"] .bar.is-busy > i,
+  html[data-skin="sk-desktop"] .btn[aria-busy="true"]::before {
+    animation: none !important;
+  }
+}

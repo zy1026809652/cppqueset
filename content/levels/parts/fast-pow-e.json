@@ -1,0 +1,191 @@
+{
+  "slug": "fast-pow-e",
+  "parentSlug": "fast-pow",
+  "partNo": 5,
+  "title": "数论：矩阵快速幂求递推第 n 项",
+  "difficulty": 5,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定非负整数 `n`（高达 `10^{18}`）以及系数 `p, q`。定义二阶线性递推数列：\n\n- `f(0) = 0`，`f(1) = 1`\n- `f(n) = p · f(n - 1) + q · f(n - 2)`（`n ≥ 2`）\n\n请使用 **2×2 矩阵快速幂** 计算 `f(n)` 对 `1000000007` 取模后的非负余数（结果在 `0..1000000006` 之间）。\n\n## 输入格式\n\n一行三个整数 `n p q`。\n\n## 输出格式\n\n一行一个非负整数，表示 `f(n) mod 1000000007`。\n\n## 数据范围\n\n0 ≤ n ≤ 10^{18}，|p|, |q| ≤ 10^9。\n\n## 样例说明\n\n样例 1（斐波那契n=10）：输入 `10 1 1`，按题意计算得到输出 `55`。\n\n样例 2（n=0边界）：输入 `0 5 7`，按题意计算得到输出 `0`。\n\n样例 3（n=1边界）：输入 `1 5 7`，按题意计算得到输出 `1`。\n\n样例 4（n=2边界）：输入 `2 3 4`，按题意计算得到输出 `3`。\n",
+  "inputFormatMd": "一行三个整数 `n p q`。",
+  "outputFormatMd": "一行一个非负整数，表示 `f(n) mod 1000000007`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long MOD = 1000000007LL;\n\nstruct Mat {\n    long long a[2][2];\n    Mat() { memset(a, 0, sizeof(a)); }\n};\n\nMat mul(const Mat& x, const Mat& y) {\n    Mat res;\n    for (int i = 0; i < 2; ++i)\n        for (int k = 0; k < 2; ++k)\n            if (x.a[i][k])\n                for (int j = 0; j < 2; ++j)\n                    res.a[i][j] = (res.a[i][j] + x.a[i][k] * y.a[k][j]) % MOD;\n    return res;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    long long n, p, q;\n    cin >> n >> p >> q;\n    if (n == 0) {\n        cout << 0 << '\\n';\n        return 0;\n    }\n    p = (p % MOD + MOD) % MOD;\n    q = (q % MOD + MOD) % MOD;\n    Mat base, ans;\n    base.a[0][0] = p; base.a[0][1] = q;\n    base.a[1][0] = 1; base.a[1][1] = 0;\n    ans.a[0][0] = ans.a[1][1] = 1;\n    long long e = n - 1;\n    while (e > 0) {\n        if (e & 1) ans = mul(ans, base);\n        base = mul(base, base);\n        e >>= 1;\n    }\n    cout << ans.a[0][0] << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "把状态写成列向量 `[f(k), f(k-1)]^T`，转移矩阵 `M = [[p, q], [1, 0]]`，满足 `M * [f(k), f(k-1)]^T = [f(k+1), f(k)]^T`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "特判 `n == 0` 输出 `0`；对 `n >= 1`，只需计算 `M^{n - 1}`，其左上角元素 `ans.a[0][0]` 就是 `f(n)`（因为 `f(1)=1, f(0)=0`）。"
+    },
+    {
+      "level": 3,
+      "contentMd": "输入系数 `p, q` 可能是负数，先执行 `(p % MOD + MOD) % MOD` 转成 `[0, MOD - 1]` 内的非负数。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：斐波那契n=10",
+      "visibility": "sample",
+      "stdin": "10 1 1\n",
+      "expectedStdout": "55\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：n=0边界",
+      "visibility": "sample",
+      "stdin": "0 5 7\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：n=1边界",
+      "visibility": "sample",
+      "stdin": "1 5 7\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：n=2边界",
+      "visibility": "sample",
+      "stdin": "2 3 4\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：系数含0退化",
+      "visibility": "hidden",
+      "stdin": "100 0 2\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：含负系数",
+      "visibility": "hidden",
+      "stdin": "15 2 -1\n",
+      "expectedStdout": "15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：斐波那契10^9",
+      "visibility": "hidden",
+      "stdin": "1000000000 1 1\n",
+      "expectedStdout": "21\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：斐波那契10^18",
+      "visibility": "hidden",
+      "stdin": "1000000000000000000 1 1\n",
+      "expectedStdout": "209783453\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：卢卡斯型递推",
+      "visibility": "hidden",
+      "stdin": "500000000000 3 2\n",
+      "expectedStdout": "564676666\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：全零系数",
+      "visibility": "hidden",
+      "stdin": "1000000 0 0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：p=1 q=0常数1",
+      "visibility": "hidden",
+      "stdin": "999999999999999999 1 0\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：p=0 q=1交替",
+      "visibility": "hidden",
+      "stdin": "999999999999999998 0 1\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：大n随机递推1",
+      "visibility": "hidden",
+      "stdin": "138155852631866067 -333604 -400293\n",
+      "expectedStdout": "543944167\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：大n随机递推2",
+      "visibility": "hidden",
+      "stdin": "779174285773545816 -216195 719975\n",
+      "expectedStdout": "584922701\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：大n随机递推3",
+      "visibility": "hidden",
+      "stdin": "546878412471246460 550618 -759884\n",
+      "expectedStdout": "785889740\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：大n随机递推4",
+      "visibility": "hidden",
+      "stdin": "845763981953502907 -484686 549533\n",
+      "expectedStdout": "779984310\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：大n随机递推5",
+      "visibility": "hidden",
+      "stdin": "541916084583373372 658533 605107\n",
+      "expectedStdout": "557456193\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：大n随机递推6",
+      "visibility": "hidden",
+      "stdin": "812678205830686113 87062 896505\n",
+      "expectedStdout": "678538071\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：大n随机递推7",
+      "visibility": "hidden",
+      "stdin": "234405163701935740 180785 908720\n",
+      "expectedStdout": "265023371\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：大n随机递推8",
+      "visibility": "hidden",
+      "stdin": "241289378507944851 -6233 -604467\n",
+      "expectedStdout": "278163891\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

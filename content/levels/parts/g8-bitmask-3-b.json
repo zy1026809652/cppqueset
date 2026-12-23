@@ -1,0 +1,97 @@
+{
+  "slug": "g8-bitmask-3-b",
+  "title": "位运算与状压：子集和计数",
+  "statementMd": "## 题目描述\n\n给定 n 个整数，请统计有多少个非空子集的元素之和是偶数。\n\n每个位置都有「选或不选」两种决定，两个子集只要被选的位置不同就算不同，即使数值相同。由于 n 很小，可以直接枚举 1 到 2^n-1 的每个二进制状态来判断。\n\n## 输入格式\n\n第一行一个整数 n，第二行 n 个整数。\n\n## 输出格式\n\n一行一个整数，表示和为偶数的非空子集个数。\n\n## 数据范围\n\n- 1 ≤ n ≤ 20（需要枚举 2^n 个子集）；\n- 每个整数的绝对值 ≤ 10^9；\n- 答案不超过 2^n-1，最大约为 10^6。\n\n## 样例说明\n\n样例 1：非空子集有 {1}、{2}、{1,2}，和分别是 1、2、3，只有 {2} 的和是偶数，故输出 1。\n\n样例 2：单独选任意一个 1，和为 1（奇数）；同时选两个 1，和为 2（偶数）。只有后一种符合，输出 1。\n\n样例 3：2、2、2 全是偶数，任意组合的和仍是偶数，非空子集共 2^3-1=7 个，全部符合，输出 7。\n\n样例 4：1、2、3、4 中 1 和 3 是奇数，2 和 4 是偶数。和为偶数必须选偶数个奇数（0 个或 2 个），统计所有非空组合共 7 个，输出 7。\n",
+  "inputFormatMd": "第一行一个整数 n，第二行 n 个整数。",
+  "outputFormatMd": "一行一个整数，表示和为偶数的非空子集个数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：只有单独的 2 符合",
+      "visibility": "sample",
+      "stdin": "2\n1 2\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：两个 1 同选才为偶",
+      "visibility": "sample",
+      "stdin": "2\n1 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：全偶数共 7 个子集",
+      "visibility": "sample",
+      "stdin": "3\n2 2 2\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：奇偶混合共 7 个",
+      "visibility": "sample",
+      "stdin": "4\n1 2 3 4\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5",
+      "visibility": "hidden",
+      "stdin": "3\n1 2 3\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6",
+      "visibility": "hidden",
+      "stdin": "1\n4\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7",
+      "visibility": "hidden",
+      "stdin": "3\n1 3 5\n",
+      "expectedStdout": "3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8",
+      "visibility": "hidden",
+      "stdin": "3\n2 4 6\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9",
+      "visibility": "hidden",
+      "stdin": "2\n7 8\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10",
+      "visibility": "hidden",
+      "stdin": "3\n10 20 30\n",
+      "expectedStdout": "7\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){int n;cin>>n;vector<int>a(n);for(int&x:a)cin>>x;long long c=0;for(int s=1;s<(1<<n);s++){int t=0;for(int i=0;i<n;i++)if((s>>i)&1)t+=a[i];if(t%2==0)c++;}cout<<c<<endl;return 0;}",
+  "hints": [],
+  "difficulty": 5,
+  "typeId": "bitmask",
+  "scopeLevel": 8,
+  "parentSlug": "g8-bitmask-3",
+  "partNo": 2
+}

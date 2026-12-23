@@ -1,0 +1,96 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="dm-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#dm-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#dm-r)">
+    <text x="34" y="40" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">7 颗糖分给 2 个人：每人 3 颗整的，桌上剩 1 颗</text>
+  </g>
+
+  <!-- 左：分糖 -->
+  <g filter="url(#dm-r)">
+    <rect x="26" y="58" width="330" height="172" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <text x="42" y="80" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#3F6B43">每人分到 3 颗整的</text>
+    <text x="214" y="80" font-family="Segoe UI, monospace" font-size="12" fill="#5E9A63">7 / 2 = 3</text>
+
+    <!-- 第一个人 -->
+    <circle cx="104" cy="110" r="12" fill="#7FB4C9" stroke="#26221C" stroke-width="2"/>
+    <circle cx="100" cy="108" r="1.7" fill="#26221C"/><circle cx="108" cy="108" r="1.7" fill="#26221C"/>
+    <path d="M100 115 q4 3 8 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M104 122 v22" stroke="#26221C" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M104 130 l-10 8 M104 130 l10 8" stroke="#26221C" stroke-width="2" stroke-linecap="round"/>
+    <path d="M104 144 l-6 14 M104 144 l6 14" stroke="#26221C" stroke-width="2.2" stroke-linecap="round"/>
+
+    <ellipse cx="104" cy="184" rx="46" ry="10" fill="#FDF0C8" stroke="#26221C" stroke-width="1.8"/>
+    <g>
+      <circle cx="84" cy="177" r="7" fill="#DE8194" stroke="#26221C" stroke-width="1.8"/>
+      <path d="M77 177 l-5 -4 v8 z M91 177 l5 -4 v8 z" fill="#DE8194" stroke="#26221C" stroke-width="1.4"/>
+    </g>
+    <g>
+      <circle cx="104" cy="168" r="7" fill="#DE8194" stroke="#26221C" stroke-width="1.8"/>
+      <path d="M97 168 l-5 -4 v8 z M111 168 l5 -4 v8 z" fill="#DE8194" stroke="#26221C" stroke-width="1.4"/>
+    </g>
+    <g>
+      <circle cx="124" cy="177" r="7" fill="#DE8194" stroke="#26221C" stroke-width="1.8"/>
+      <path d="M117 177 l-5 -4 v8 z M131 177 l5 -4 v8 z" fill="#DE8194" stroke="#26221C" stroke-width="1.4"/>
+    </g>
+    <text x="104" y="210" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073" text-anchor="middle">甲：3 颗</text>
+
+    <!-- 第二个人 -->
+    <circle cx="252" cy="110" r="12" fill="#A9C48A" stroke="#26221C" stroke-width="2"/>
+    <circle cx="248" cy="108" r="1.7" fill="#26221C"/><circle cx="256" cy="108" r="1.7" fill="#26221C"/>
+    <path d="M248 115 q4 3 8 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M252 122 v22" stroke="#26221C" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M252 130 l-10 8 M252 130 l10 8" stroke="#26221C" stroke-width="2" stroke-linecap="round"/>
+    <path d="M252 144 l-6 14 M252 144 l6 14" stroke="#26221C" stroke-width="2.2" stroke-linecap="round"/>
+
+    <ellipse cx="252" cy="184" rx="46" ry="10" fill="#FDF0C8" stroke="#26221C" stroke-width="1.8"/>
+    <g>
+      <circle cx="232" cy="177" r="7" fill="#DE8194" stroke="#26221C" stroke-width="1.8"/>
+      <path d="M225 177 l-5 -4 v8 z M239 177 l5 -4 v8 z" fill="#DE8194" stroke="#26221C" stroke-width="1.4"/>
+    </g>
+    <g>
+      <circle cx="252" cy="168" r="7" fill="#DE8194" stroke="#26221C" stroke-width="1.8"/>
+      <path d="M245 168 l-5 -4 v8 z M259 168 l5 -4 v8 z" fill="#DE8194" stroke="#26221C" stroke-width="1.4"/>
+    </g>
+    <g>
+      <circle cx="272" cy="177" r="7" fill="#DE8194" stroke="#26221C" stroke-width="1.8"/>
+      <path d="M265 177 l-5 -4 v8 z M279 177 l5 -4 v8 z" fill="#DE8194" stroke="#26221C" stroke-width="1.4"/>
+    </g>
+    <text x="252" y="210" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073" text-anchor="middle">乙：3 颗</text>
+  </g>
+
+  <!-- 右：剩下的零头 -->
+  <g filter="url(#dm-r)">
+    <rect x="372" y="58" width="280" height="172" rx="8" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <text x="388" y="80" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#8A3B1E">剩下 1 颗，谁也分不到</text>
+    <text x="520" y="104" font-family="Segoe UI, monospace" font-size="12" fill="#D0502A">7 % 2 = 1</text>
+
+    <ellipse cx="512" cy="182" rx="58" ry="12" fill="#FDF0C8" stroke="#26221C" stroke-width="1.8"/>
+    <circle cx="512" cy="162" r="12" fill="#F3C24B" stroke="#26221C" stroke-width="2"/>
+    <path d="M500 162 l-7 -6 v12 z M524 162 l7 -6 v12 z" fill="#F3C24B" stroke="#26221C" stroke-width="1.5"/>
+    <path d="M505 158 q3 -3 6 0" fill="none" stroke="#8A6A18" stroke-width="1.2" opacity=".7"/>
+
+    <path d="M492 112 q10 20 18 30" stroke="#8A8073" stroke-width="1.4" fill="none" stroke-dasharray="4 4" opacity=".65"/>
+    <text x="512" y="214" font-family="Segoe UI, STKaiti, 楷体" font-size="11.5" fill="#8A4030" text-anchor="middle">分不掉的零头</text>
+  </g>
+
+  <!-- 底部两条算式 -->
+  <g filter="url(#dm-r)">
+    <rect x="26" y="232" width="58" height="22" rx="11" fill="#A9C48A" stroke="#26221C" stroke-width="1.5"/>
+    <text x="55" y="247" font-family="Segoe UI, monospace" font-size="12" fill="#26221C" text-anchor="middle">7 / 2</text>
+    <text x="96" y="248" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">回答「每人能拿几颗整的」，零头当场扔掉</text>
+
+    <rect x="26" y="262" width="58" height="22" rx="11" fill="#F3C24B" stroke="#26221C" stroke-width="1.5"/>
+    <text x="55" y="277" font-family="Segoe UI, monospace" font-size="12" fill="#26221C" text-anchor="middle">7 % 2</text>
+    <text x="96" y="278" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">回答「分完还剩几颗」，就是余数</text>
+  </g>
+</svg>

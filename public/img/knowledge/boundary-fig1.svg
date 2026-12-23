@@ -1,0 +1,77 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="bd-r" x="-6%" y="-6%" width="112%" height="112%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.032" numOctaves="3" seed="21" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="bd-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#bd-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <text x="34" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">89 和 90 只差一分，可它们站在红线的两边</text>
+
+  <!-- 数轴：五档 -->
+  <g filter="url(#bd-r)">
+    <rect x="40" y="86" width="360" height="26" fill="#EFE6D3" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="400" y="86" width="60" height="26" fill="#D6E9F0" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="460" y="86" width="60" height="26" fill="#DDEBD8" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="520" y="86" width="60" height="26" fill="#FDF0C8" stroke="#26221C" stroke-width="1.8"/>
+    <rect x="580" y="86" width="60" height="26" fill="#FAE3DE" stroke="#26221C" stroke-width="1.8"/>
+    <g stroke="#26221C" stroke-width="1.8">
+      <path d="M40 82 v8 M400 82 v8 M460 82 v8 M520 82 v8 M580 82 v8 M640 82 v8"/>
+    </g>
+    <ellipse cx="580" cy="99" rx="34" ry="22" fill="none" stroke="#D0502A" stroke-width="2" stroke-dasharray="6 5"/>
+  </g>
+  <g font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#26221C" text-anchor="middle">
+    <text x="220" y="106">E</text>
+    <text x="430" y="106">D</text>
+    <text x="490" y="106">C</text>
+    <text x="550" y="106">B</text>
+    <text x="610" y="106">A</text>
+  </g>
+  <g font-family="Consolas, monospace" font-size="11" fill="#57503F" text-anchor="middle">
+    <text x="40" y="132">0</text>
+    <text x="400" y="132">60</text>
+    <text x="460" y="132">70</text>
+    <text x="520" y="132">80</text>
+    <text x="580" y="132">90</text>
+    <text x="640" y="132">100</text>
+  </g>
+
+  <text x="40" y="158" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#8A4030">把 90 这道线放大看：谁收 89，谁收 90</text>
+
+  <!-- 放大：左边 B -->
+  <g filter="url(#bd-r)">
+    <rect x="56" y="168" width="240" height="92" rx="10" fill="#FDF0C8" stroke="#26221C" stroke-width="2.2"/>
+    <rect x="232" y="204" width="44" height="30" rx="6" fill="#F3C24B" stroke="#26221C" stroke-width="1.8"/>
+  </g>
+  <text x="76" y="190" font-family="Consolas, monospace" font-size="11.5" fill="#2E7C9E">s &lt; 90</text>
+  <text x="76" y="232" font-family="Consolas, monospace" font-size="30" fill="#26221C">89</text>
+  <text x="254" y="225" font-family="Segoe UI, STKaiti, 楷体" font-size="17" fill="#5C3A0E" text-anchor="middle">B</text>
+  <text x="76" y="252" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#57503F">[80, 90) &#183; 90 不进来</text>
+
+  <!-- 放大：右边 A -->
+  <g filter="url(#bd-r)">
+    <rect x="384" y="168" width="240" height="92" rx="10" fill="#FAE3DE" stroke="#26221C" stroke-width="2.2"/>
+    <rect x="560" y="204" width="44" height="30" rx="6" fill="#DE8194" stroke="#26221C" stroke-width="1.8"/>
+  </g>
+  <text x="404" y="190" font-family="Consolas, monospace" font-size="11.5" fill="#D0502A">s &gt;= 90</text>
+  <text x="404" y="232" font-family="Consolas, monospace" font-size="30" fill="#26221C">90</text>
+  <text x="582" y="225" font-family="Segoe UI, STKaiti, 楷体" font-size="17" fill="#8A2B1E" text-anchor="middle">A</text>
+  <text x="404" y="252" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#57503F">[90, 100] &#183; 90 就在这儿</text>
+
+  <!-- 中间的分界线 + 等号 -->
+  <g filter="url(#bd-r)">
+    <path d="M340 160 v108" stroke="#D0502A" stroke-width="2.2" stroke-dasharray="7 5"/>
+    <circle cx="340" cy="196" r="13" fill="#F3C24B" stroke="#26221C" stroke-width="1.8"/>
+  </g>
+  <text x="340" y="202" font-family="Segoe UI, STKaiti, 楷体" font-size="15" fill="#5C3A0E" text-anchor="middle">=</text>
+
+  <text x="40" y="278" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#8A8073">等号只能给一边：90 归了 A，B 就只到 89 —— 谁也不重，谁也不漏。</text>
+</svg>

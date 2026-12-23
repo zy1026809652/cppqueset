@@ -1,0 +1,143 @@
+{
+  "slug": "g2-array-basic-4-b",
+  "parentSlug": "g2-array-basic-4",
+  "partNo": 2,
+  "title": "字符串解析与清洗：压缩多余连续空格",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一行包含单词和空格的文本（保证至少含有一个非空字符）。请你：\n\n1. 去掉行首和行尾的所有空格；\n2. 将单词之间连续的多个空格压缩为**恰好一个**空格。\n\n输出清洗后的整行文本。\n\n## 输入格式\n\n一行字符串 `s`（包含可打印 ASCII 字符与空格，保证至少有一个非空格字符）。\n\n## 输出格式\n\n一行字符串，表示清洗后的文本。\n\n## 数据范围\n\n`1 ≤ |s| ≤ 2000`。\n\n## 样例说明\n\n样例 1：去掉首尾空格并压缩中间连续空格，得到 hello world cpp。\n\n样例 2：已经是规整格式时输出不变：I love GESP。\n\n样例 3：单个单词去除首尾空格后为 solo。\n",
+  "inputFormatMd": "一行字符串 `s`（包含可打印 ASCII 字符与空格，保证至少有一个非空格字符）。",
+  "outputFormatMd": "一行字符串，表示清洗后的文本。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(NULL);\n    string s;\n    if (!getline(cin, s)) return 0;\n    if (!s.empty() && s.back() == '\\r') s.pop_back();\n    string out;\n    bool inWord = false;\n    bool needSpace = false;\n    for (size_t i = 0; i < s.size(); i++) {\n        if (s[i] != ' ') {\n            if (needSpace) {\n                out.push_back(' ');\n                needSpace = false;\n            }\n            out.push_back(s[i]);\n            inWord = true;\n        } else {\n            if (inWord) {\n                needSpace = true;\n                inWord = false;\n            }\n        }\n    }\n    cout << out << \"\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用 `getline(cin, s)` 读入整行，这样行首和连续空格都会原样保留在字符串中。"
+    },
+    {
+      "level": 2,
+      "contentMd": "维护两个状态 `inWord`（当前是否在单词中）和 `needSpace`（下一个非空格字符前是否需要补一个空格）。"
+    },
+    {
+      "level": 3,
+      "contentMd": "遇到空格时并不立刻输出，只有当后面真的再出现单词时才补上这一个空格，从而自然去掉行尾空格。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：首尾和中间多空格",
+      "visibility": "sample",
+      "stdin": "   hello    world   cpp  \n",
+      "expectedStdout": "hello world cpp\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：原本规整",
+      "visibility": "sample",
+      "stdin": "I love GESP\n",
+      "expectedStdout": "I love GESP\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：单词前后大量空格",
+      "visibility": "sample",
+      "stdin": "      solo      \n",
+      "expectedStdout": "solo\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：单字符无空格",
+      "visibility": "hidden",
+      "stdin": "X\n",
+      "expectedStdout": "X\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：仅行首空格",
+      "visibility": "hidden",
+      "stdin": "     leading\n",
+      "expectedStdout": "leading\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：仅行尾空格",
+      "visibility": "hidden",
+      "stdin": "trailing     \n",
+      "expectedStdout": "trailing\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：大量单字母分散",
+      "visibility": "hidden",
+      "stdin": "a  b   c    d     e\n",
+      "expectedStdout": "a b c d e\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：含标点与数字",
+      "visibility": "hidden",
+      "stdin": "  2026-12:   score=100,   ok!   \n",
+      "expectedStdout": "2026-12: score=100, ok!\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：两词间二十个空格",
+      "visibility": "hidden",
+      "stdin": "alpha                    beta\n",
+      "expectedStdout": "alpha beta\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机 10 词多空格",
+      "visibility": "hidden",
+      "stdin": " 0qQD1XGM dWh9k    K    pTqK5Gmf L1ss  jbiX5G5R LEpP6    WD T7     y6     \n",
+      "expectedStdout": "0qQD1XGM dWh9k K pTqK5Gmf L1ss jbiX5G5R LEpP6 WD T7 y6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机 25 词",
+      "visibility": "hidden",
+      "stdin": "    0t   G hD0aI      P  JiBGJio  sR3   b2   batdFB      tAK   f8CjtUua8nuN    l2  NNILDwzh     0      pr0Z      RG1U2A BOg8h9  gb81U8h   XS9HrAK1    39  apyH1     6RWI  6b2Le5      iKYJdfew\n",
+      "expectedStdout": "0t G hD0aI P JiBGJio sR3 b2 batdFB tAK f8CjtUua8nuN l2 NNILDwzh 0 pr0Z RG1U2A BOg8h9 gb81U8h XS9HrAK1 39 apyH1 6RWI 6b2Le5 iKYJdfew\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：前五百空格加一词",
+      "visibility": "hidden",
+      "stdin": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    end                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    \n",
+      "expectedStdout": "end\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：密集长句多空格",
+      "visibility": "hidden",
+      "stdin": " N        9TJBZ3K8  B9O2tN OS6Z     XRWyeIE udS     Vuh      b  G        Cxi        mMcD JLfH9   2rsbF z9        Ig        6Fls   YSJAUcnx        ZHv8Rd6A        q  yOhc   MqVss 4cTaFruQ  9  7tz3obJz    4w3pzJqz K48IjXuP     DYTWA        6  c  y7HpNxEV        ZMwv   N5        m        q0M  WIlslzJM    HA  v4oWM    8Bf      f      tRsMw  wgF EFt1zo3C      GSPOEY  fh      43As     S74Ux      ToXX       Gj9wA       7  D        E    4fxN7xMv   A9Ur1zZl Wexp    yp7D  qJyQ        hXSmKg2R     Q2QyxO      ae yAcgF  \n",
+      "expectedStdout": "N 9TJBZ3K8 B9O2tN OS6Z XRWyeIE udS Vuh b G Cxi mMcD JLfH9 2rsbF z9 Ig 6Fls YSJAUcnx ZHv8Rd6A q yOhc MqVss 4cTaFruQ 9 7tz3obJz 4w3pzJqz K48IjXuP DYTWA 6 c y7HpNxEV ZMwv N5 m q0M WIlslzJM HA v4oWM 8Bf f tRsMw wgF EFt1zo3C GSPOEY fh 43As S74Ux ToXX Gj9wA 7 D E 4fxN7xMv A9Ur1zZl Wexp yp7D qJyQ hXSmKg2R Q2QyxO ae yAcgF\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：接近满规模清洗",
+      "visibility": "hidden",
+      "stdin": "                                                                                                                                                                                                           751       drIW2qo    uV       IqQk       OmM       qIlGwEau  TXVF6mI6   37       Q27FV8z9        EQYMHy         T          dAu  BM   nZ2Yh6          Xjv4IYX  v6SV     BTxbaS    Q5    r       kt59PB  JDeZ   rwU         eR          HDe         RV5r      sm   uUJ    o          k89Ebvbg      0NQtE5e       kjEb0u  p         NlzKAbeX     cLqLWS20      MrrPMK       Zl6h3       LixFg          GwurD      tkA     g9nM1MN      Z    mcY         NoBG   p5s          KeNV          IbBaup   qW6IcyAk    ORhEVfrs         v        EpH       zOfKo   nYxN          TD    YWN    Ds0wPrx   4  lbjCv         1        6YCwVm4     wvlkrr    vYC5kY5k      ovSLS5       CVl0       G8aw       IXk     JO800dc     WAOv   6        jEI    ueYoAeIj  WBSiNG3V         BZPpX       ycqTq13      E8SGlHG      xr        o   APa         Z0nhjq      7fDl      jJ5HrH                                                                                                                                                                                                          Z\n",
+      "expectedStdout": "751 drIW2qo uV IqQk OmM qIlGwEau TXVF6mI6 37 Q27FV8z9 EQYMHy T dAu BM nZ2Yh6 Xjv4IYX v6SV BTxbaS Q5 r kt59PB JDeZ rwU eR HDe RV5r sm uUJ o k89Ebvbg 0NQtE5e kjEb0u p NlzKAbeX cLqLWS20 MrrPMK Zl6h3 LixFg GwurD tkA g9nM1MN Z mcY NoBG p5s KeNV IbBaup qW6IcyAk ORhEVfrs v EpH zOfKo nYxN TD YWN Ds0wPrx 4 lbjCv 1 6YCwVm4 wvlkrr vYC5kY5k ovSLS5 CVl0 G8aw IXk JO800dc WAOv 6 jEI ueYoAeIj WBSiNG3V BZPpX ycqTq13 E8SGlHG xr o APa Z0nhjq 7fDl jJ5HrH Z\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

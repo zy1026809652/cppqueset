@@ -1,0 +1,133 @@
+{
+  "slug": "g1-arith-6",
+  "orderIndex": 16,
+  "unlockAfterSlug": "g1-arith-5",
+  "title": "数位拆解与回文数：整数逆序去零",
+  "section": "GESP 1",
+  "topic": "数位拆解与回文数",
+  "difficulty": 1,
+  "grade": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个整数 `n`（可能为负数或零），请你将其十进制各位数字逆序输出，并去掉前导零。如果原数是负数，负号仍保留在最前面。\n\n## 输入格式\n\n一行一个整数 `n`。\n\n## 输出格式\n\n一行一个整数，表示逆序且去除前导零后的结果。\n\n## 数据范围\n\n`-10^9 ≤ n ≤ 10^9`。\n\n## 样例说明\n\n样例 1：12345 逆序得到 54321。\n\n样例 2：-1200 去掉逆序后的前导零，保留负号得到 -21。\n\n样例 3：0 逆序后仍为 0。\n",
+  "inputFormatMd": "一行一个整数 `n`。",
+  "outputFormatMd": "一行一个整数，表示逆序且去除前导零后的结果。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n;\n    cin >> n;\n    bool neg = (n < 0);\n    if (neg) n = -n;\n    long long rev = 0;\n    while (n > 0) {\n        rev = rev * 10 + (n % 10);\n        n /= 10;\n    }\n    if (neg) rev = -rev;\n    cout << rev << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先记录负号并将 `n` 转为非负数，用 `while (n > 0)` 循环执行 `rev = rev * 10 + n % 10; n /= 10;`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "按数值构造 `rev` 会自动去除逆序后的前导零，且当 `n == 0` 时直接输出 `0`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "由于逆序后的数值可能稍大于原数（如 `199999999`），使用 `long long` 更安全。"
+    }
+  ],
+  "resources": [],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：五位正整数",
+      "visibility": "sample",
+      "stdin": "12345\n",
+      "expectedStdout": "54321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：带尾零负数",
+      "visibility": "sample",
+      "stdin": "-1200\n",
+      "expectedStdout": "-21\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：零值边界",
+      "visibility": "sample",
+      "stdin": "0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：带尾零正数",
+      "visibility": "hidden",
+      "stdin": "10000\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单位负数",
+      "visibility": "hidden",
+      "stdin": "-7\n",
+      "expectedStdout": "-7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：单位正数",
+      "visibility": "hidden",
+      "stdin": "9\n",
+      "expectedStdout": "9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：回文正数",
+      "visibility": "hidden",
+      "stdin": "12321\n",
+      "expectedStdout": "12321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：中间含零负数",
+      "visibility": "hidden",
+      "stdin": "-304050\n",
+      "expectedStdout": "-50403\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机正数",
+      "visibility": "hidden",
+      "stdin": "894436\n",
+      "expectedStdout": "634498\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机负数",
+      "visibility": "hidden",
+      "stdin": "-833465\n",
+      "expectedStdout": "-564338\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：下界边界",
+      "visibility": "hidden",
+      "stdin": "-1000000000\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：接近上界全九",
+      "visibility": "hidden",
+      "stdin": "999999999\n",
+      "expectedStdout": "999999999\n",
+      "compareMode": "trimmed"
+    }
+  ],
+  "typeId": "arith",
+  "scopeLevel": 1
+}

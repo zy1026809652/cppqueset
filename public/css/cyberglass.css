@@ -1,0 +1,478 @@
+/* ============================================================================
+ * cyberglass.css —— 「赛博朋克 × iOS 液态玻璃」融合层
+ *
+ * 定位：glass.css 负责玻璃材质（半透明 / 高斯模糊 / 高光边 / 三层投影），
+ * 这一页在其后加载，只做三件事 —— 霓虹、字体、动效规范。不碰布局与交互。
+ *
+ * ── 设计规范（全站唯一出处，改这里就等于改全站）──────────────────────────
+ * 配色   底色走玻璃中性色；霓虹三色 --neon-cyan #00f0ff / --neon-magenta #ff2e97
+ *        / --neon-amber #ffd166 只用于「光」：描边、辉光、激活态、数据高亮。
+ *        浅色玻璃上的文字一律用深色墨水（--ink 系），霓虹不直接当正文色。
+ * 字体   中文系统字体；拉丁标题与数字用开源 Orbitron（SIL OFL，仅拉丁子集 12KB）；
+ *        代码用系统等宽。
+ * 圆角   卡片 26 / 控件 18 / 输入 14 / 胶囊 999。
+ * 玻璃   L 40px · M 28px · S 18px，饱和度 200%，底色不透明度 0.44–0.72。
+ * 霓虹   --glow-xs 8px / --glow-m 20px / --glow-l 40px；发丝线用青→品红→琥珀渐变。
+ * 阴影   三层：1px 定形 + 8px 托底 + 24px 扩散。
+ * 间距   --u1…--u6（4 的倍数），沿用 app.css。
+ * 动效   120 / 240 / 480ms，只动 transform / opacity / box-shadow；尊重
+ *        prefers-reduced-motion。列表增删由开源 @formkit/auto-animate 统一。
+ * ========================================================================= */
+
+/* ---------------------------------------------------------------- 字体 */
+@font-face {
+  font-family: "Orbitron";
+  font-style: normal;
+  font-weight: 500 900;
+  font-display: swap;
+  src: url("/vendor/orbitron-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+2000-206F;
+}
+
+/* ---------------------------------------------------------------- 令牌 */
+:root,
+html[data-theme="light"] {
+  --neon-cyan: #00e1f2;
+  --neon-magenta: #ff2e97;
+  --neon-amber: #ffd166;
+  --neon-violet: #8b5cff;
+
+  /* 文字用的「可读版霓虹」：浅底上够深，深底上够亮 */
+  --cyan: #0077b6;
+  --magenta: #d1186f;
+  --amber: #b86400;
+  --cyan-glow: rgba(0, 225, 242, .45);
+  --magenta-glow: rgba(255, 46, 151, .40);
+  --amber-glow: rgba(255, 209, 102, .50);
+
+  --font-display: "Orbitron", var(--font-ui);
+  --r-lg: 26px;
+  --r-md: 18px;
+  --r-sm: 14px;
+
+  --glow-xs: 0 0 8px var(--cyan-glow);
+  --glow-m: 0 0 20px var(--cyan-glow);
+  --glow-l: 0 0 40px rgba(0, 225, 242, .22);
+  --hairline: linear-gradient(135deg,
+      rgba(0, 225, 242, .75) 0%,
+      rgba(139, 92, 255, .35) 45%,
+      rgba(255, 46, 151, .55) 72%,
+      rgba(255, 209, 102, .85) 100%);
+
+  /* 背景上的霓虹色斑：只给玻璃「透」用，透明度压在 .3 以内保证底色干净 */
+  --blob-cyan: rgba(0, 225, 242, .30);
+  --blob-magenta: rgba(255, 46, 151, .24);
+  --blob-amber: rgba(255, 209, 102, .26);
+  --blob-violet: rgba(139, 92, 255, .20);
+  --grid: rgba(0, 90, 120, .07);
+}
+
+html[data-theme="dark"] {
+  --cyan: #5ee7ff;
+  --magenta: #ff7ab0;
+  --amber: #ffd166;
+  --neon-cyan: #00f0ff;
+  --cyan-glow: rgba(0, 240, 255, .55);
+  --magenta-glow: rgba(255, 46, 151, .50);
+  --amber-glow: rgba(255, 209, 102, .45);
+
+  --blob-cyan: rgba(0, 200, 240, .34);
+  --blob-magenta: rgba(255, 46, 151, .28);
+  --blob-amber: rgba(255, 190, 60, .20);
+  --blob-violet: rgba(139, 92, 255, .30);
+  --grid: rgba(0, 240, 255, .06);
+  --hairline: linear-gradient(135deg,
+      rgba(0, 240, 255, .95) 0%,
+      rgba(139, 92, 255, .55) 45%,
+      rgba(255, 46, 151, .80) 72%,
+      rgba(255, 209, 102, 1) 100%);
+}
+
+/* ---------------------------------------------------------------- 背景 */
+body::before {
+  background:
+    radial-gradient(40% 40% at 12% 6%, var(--neon-cyan) 0%, var(--blob-cyan) 34%, transparent 68%),
+    radial-gradient(36% 36% at 90% 4%, var(--neon-magenta) 0%, var(--blob-magenta) 34%, transparent 68%),
+    radial-gradient(42% 42% at 84% 92%, var(--neon-amber) 0%, var(--blob-amber) 36%, transparent 70%),
+    radial-gradient(38% 38% at 4% 90%, var(--neon-violet) 0%, var(--blob-violet) 36%, transparent 70%),
+    linear-gradient(150deg, rgba(255, 255, 255, .30) 0%, transparent 42%, rgba(255, 255, 255, .16) 100%),
+    linear-gradient(165deg, #eef3fc 0%, #f6f3ff 46%, #eff9f6 100%);
+}
+html[data-theme="dark"] body::before {
+  background:
+    radial-gradient(40% 40% at 12% 6%, var(--neon-cyan) 0%, var(--blob-cyan) 34%, transparent 68%),
+    radial-gradient(36% 36% at 90% 4%, var(--neon-magenta) 0%, var(--blob-magenta) 34%, transparent 68%),
+    radial-gradient(42% 42% at 84% 92%, var(--neon-amber) 0%, var(--blob-amber) 36%, transparent 70%),
+    radial-gradient(38% 38% at 4% 90%, var(--neon-violet) 0%, var(--blob-violet) 36%, transparent 70%),
+    linear-gradient(165deg, #07080f 0%, #0a0c18 55%, #070910 100%);
+}
+
+/* 赛博网格：细线 + 交点微光，作为玻璃后面的高频细节 */
+body::after {
+  opacity: 1;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px),
+    radial-gradient(rgba(0, 225, 242, .16) 1px, transparent 1.6px);
+  background-size: 48px 48px, 48px 48px, 48px 48px;
+}
+
+/* ---------------------------------------------------------------- 字体应用 */
+h1, h2, h3,
+.kb-module-title, .ms-head b, .cz-head b, .card-head h2,
+.stat-cell b, td.num, .ms-progress, .auth-kicker, .brand {
+  font-family: var(--font-display);
+  letter-spacing: .01em;
+}
+h1, h2, h3 { letter-spacing: -.01em; text-shadow: 0 1px 0 rgba(255, 255, 255, .4); }
+html[data-theme="dark"] h1, html[data-theme="dark"] h2, html[data-theme="dark"] h3 {
+  text-shadow: 0 0 18px rgba(0, 240, 255, .18);
+}
+.auth-kicker {
+  color: var(--cyan);
+  border-color: var(--neon-cyan);
+  box-shadow: var(--glow-xs);
+  letter-spacing: .08em;
+}
+
+/* ---------------------------------------------------------------- 霓虹发丝边 */
+/* 噪点挪进 ::before 的背景层，::after 腾出来画一圈 1px 渐变霓虹描边 */
+.panel::before, .card::before, .kb-card::before, .cz-card::before, .cz-panel::before {
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.05'/></svg>"),
+    linear-gradient(135deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .12) 28%, rgba(255, 255, 255, 0) 56%);
+  mix-blend-mode: normal;
+}
+.panel::after, .card::after, .kb-card::after, .cz-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--hairline);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: .42;
+  transition: opacity var(--t-2, 240ms) ease;
+}
+.kb-card:hover::after, .cz-card:hover::after, .card:hover::after { opacity: .95; }
+html[data-theme="dark"] .panel::after,
+html[data-theme="dark"] .card::after,
+html[data-theme="dark"] .kb-card::after,
+html[data-theme="dark"] .cz-card::after { opacity: .6; }
+
+/* 标题前的霓虹光条 */
+.kb-module-title, .card-head h2 {
+  position: relative;
+  padding-left: var(--desk-space-4);
+}
+.kb-module-title::before, .card-head h2::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .18em;
+  bottom: .18em;
+  width: 4px;
+  border-radius: var(--r-full);
+  background: linear-gradient(180deg, var(--neon-cyan), var(--neon-magenta));
+  box-shadow: var(--glow-m);
+}
+.ms-head {
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, var(--neon-amber), rgba(255, 209, 102, 0)) 1;
+}
+
+/* ---------------------------------------------------------------- 顶栏与导航 */
+.brand { text-shadow: 0 0 14px var(--cyan-glow); }
+.brand .mono { color: var(--cyan); }
+.topbar::after {
+  background: linear-gradient(90deg, transparent, var(--neon-cyan) 28%, var(--neon-magenta) 55%, var(--neon-amber) 82%, transparent);
+  opacity: .75;
+  box-shadow: 0 0 12px var(--cyan-glow);
+}
+.nav a { position: relative; }
+.nav a::after {
+  content: "";
+  position: absolute;
+  left: 12px; right: 12px; bottom: 2px;
+  height: 2px;
+  border-radius: var(--r-full);
+  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta));
+  transform: scaleX(0);
+  transform-origin: left;
+  opacity: 0;
+  transition: transform var(--t-2, 240ms) cubic-bezier(.2, .8, .2, 1), opacity var(--t-2, 240ms) ease;
+}
+.nav a:hover::after { transform: scaleX(.55); opacity: .6; }
+.nav a[aria-current="page"],
+.nav a.is-on {
+  color: var(--cyan);
+  border-color: rgba(0, 225, 242, .35);
+  box-shadow: var(--glow-xs), inset 0 1px 0 #fff;
+}
+.nav a[aria-current="page"]::after, .nav a.is-on::after { transform: scaleX(1); opacity: 1; box-shadow: var(--glow-m); }
+html[data-theme="dark"] .nav a[aria-current="page"], html[data-theme="dark"] .nav a.is-on {
+  background: rgba(0, 240, 255, .10);
+  color: var(--cyan);
+}
+
+/* ---------------------------------------------------------------- 按钮 */
+.btn { font-family: var(--font-display); letter-spacing: .02em; }
+.btn-primary {
+  background-image: linear-gradient(180deg, #6ff2ff 0%, #1fd1e6 55%, #00b8d0 100%);
+  border-color: rgba(0, 200, 230, .7);
+  color: #03262d;
+  text-shadow: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .10), inset 0 1px 0 rgba(255, 255, 255, .85), var(--glow-m);
+}
+.btn-primary:hover { box-shadow: 0 10px 24px rgba(0, 0, 0, .14), inset 0 1px 0 #fff, var(--glow-l); }
+.btn-amber {
+  background-image: linear-gradient(180deg, #ffe7a3 0%, #ffd166 55%, #f5b93d 100%);
+  border-color: rgba(255, 209, 102, .75);
+  color: #3a2400;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .10), inset 0 1px 0 #fff, 0 0 18px var(--amber-glow);
+}
+.btn-ghost { border-color: rgba(0, 225, 242, .28); }
+.btn-ghost:hover { border-color: var(--neon-cyan); box-shadow: var(--glow-xs), inset 0 1px 0 #fff; }
+html[data-theme="dark"] .btn-primary { color: #03262d; }
+html[data-theme="dark"] .btn-amber { color: #3a2400; }
+
+/* ---------------------------------------------------------------- 输入与焦点 */
+input:focus, select:focus, textarea:focus {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 0 4px rgba(0, 225, 242, .18), var(--glow-xs);
+}
+:focus-visible {
+  outline: 2px solid var(--neon-cyan);
+  outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------- 关卡页 */
+.part-tab.is-on {
+  border-top: 2px solid var(--neon-cyan);
+  box-shadow: 0 -4px 18px var(--cyan-glow), inset 0 1px 0 #fff;
+}
+.part-tab .mono { color: var(--cyan); }
+
+/* 代码编辑器：浅色玻璃页里嵌一块深色霓虹终端 —— 融合风格的标志性对比 */
+.editor-host .CodeMirror {
+  background: rgba(9, 12, 26, .92) !important;
+  color: #e6ebff !important;
+  border: 1px solid rgba(0, 225, 242, .35) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .10), 0 0 24px rgba(0, 225, 242, .10);
+}
+.editor-host .CodeMirror-gutters {
+  background: rgba(14, 18, 36, .95) !important;
+  border-right-color: rgba(0, 225, 242, .22) !important;
+}
+.editor-host .CodeMirror-linenumber { color: #6f7aa8 !important; }
+.editor-host .CodeMirror-cursor { border-left: 2px solid var(--neon-cyan) !important; }
+.editor-host .CodeMirror-selected { background: rgba(0, 225, 242, .22) !important; }
+.editor-host .CodeMirror-activeline-background { background: rgba(255, 255, 255, .05) !important; }
+.editor-host .cm-s-cyber .cm-keyword,
+.editor-host .cm-s-cyber .cm-operator.cm-keyword { color: #ff6fb5; text-shadow: 0 0 8px rgba(255, 46, 151, .35); }
+.editor-host .cm-s-cyber .cm-def,
+.editor-host .cm-s-cyber .cm-variable-2 { color: #5ee7ff; }
+.editor-host .cm-s-cyber .cm-variable,
+.editor-host .cm-s-cyber .cm-property { color: #e6ebff; }
+.editor-host .cm-s-cyber .cm-string,
+.editor-host .cm-s-cyber .cm-string-2 { color: #ffd166; }
+.editor-host .cm-s-cyber .cm-number { color: #5ee7ff; }
+.editor-host .cm-s-cyber .cm-comment { color: #7f8ab8; }
+html[data-theme="dark"] .editor-host .CodeMirror { background: rgba(6, 8, 20, .94) !important; }
+
+/* ---------------------------------------------------------------- 地图与进度 */
+.ms-levels .btn-primary { box-shadow: 0 3px 10px rgba(0, 0, 0, .10), inset 0 1px 0 rgba(255,255,255,.7), var(--glow-xs); }
+.bar {
+  background: rgba(255, 255, 255, .55);
+  border-color: rgba(0, 225, 242, .25);
+  box-shadow: inset 0 1px 3px rgba(31, 38, 135, .12);
+}
+.ring, .ring-wrap svg { filter: drop-shadow(0 0 6px var(--cyan-glow)); }
+.hero-term {
+  border: 1px solid rgba(0, 225, 242, .30);
+  box-shadow: var(--sh), inset 0 1px 0 rgba(255, 255, 255, .8), var(--glow-xs);
+}
+
+/* ---------------------------------------------------------------- 商城 */
+.cz-tabs button.active,
+.cz-tabs button[aria-selected="true"] {
+  color: var(--cyan);
+  background: rgba(255, 255, 255, .85);
+  box-shadow: var(--glow-xs), inset 0 1px 0 #fff;
+}
+.cz-card.is-on {
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 0 3px rgba(0, 225, 242, .18), var(--glow-m), inset 0 1px 0 #fff;
+}
+.cz-special-price { color: var(--amber); text-shadow: 0 0 10px var(--amber-glow); }
+.cz-tab-special { color: var(--amber) !important; }
+
+/* ---------------------------------------------------------------- 提示条 */
+.toasts .toast, .toast {
+  border-left: 3px solid var(--neon-cyan) !important;
+  box-shadow: 0 12px 36px rgba(31, 38, 135, .18), inset 0 1px 0 #fff, var(--glow-xs);
+}
+.toasts .toast[class*="ok"], .toast[class*="ok"] { border-left-color: var(--desk-green) !important; }
+.toasts .toast[class*="warn"], .toast[class*="warn"],
+.toast[class*="err"] { border-left-color: var(--neon-magenta) !important; }
+
+/* ---------------------------------------------------------------- 后台 */
+:root { --accent: var(--cyan); --accent-soft: var(--cyan-soft); --r-lg: 18px; }
+.tabs {
+  background: rgba(255, 255, 255, .55);
+  -webkit-backdrop-filter: blur(var(--blur-md)) saturate(180%);
+  backdrop-filter: blur(var(--blur-md)) saturate(180%);
+  border-bottom-color: rgba(0, 225, 242, .25);
+}
+.tabs button { position: relative; }
+.tabs button.active, .tabs button[aria-selected="true"] {
+  color: var(--cyan);
+  box-shadow: inset 0 -2px 0 var(--neon-cyan), inset 0 -8px 14px var(--cyan-glow);
+}
+html[data-theme="dark"] .tabs button.active, html[data-theme="dark"] .tabs button[aria-selected="true"] {
+  color: var(--cyan); background: rgba(0, 240, 255, .08);
+}
+.card-head h2 { color: var(--text, var(--ink)); }
+.special-row { border-color: rgba(0, 225, 242, .25); }
+.special-item { color: var(--amber) !important; }
+
+/* ---------------------------------------------------------------- 动效规范 */
+.panel, .card, .kb-card, .cz-card, .btn, .nav a, .part-tab, .toast {
+  transition-duration: var(--t-2, 240ms);
+  transition-timing-function: cubic-bezier(.2, .8, .2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel, .card, .kb-card, .cz-card, .btn, .nav a, .nav a::after, .part-tab, .toast,
+  .panel::after, .card::after, .kb-card::after, .cz-card::after {
+    transition: none !important;
+  }
+  .kb-card:hover, .cz-card:hover { transform: none; }
+}
+
+/* ---------------------------------------------------------------- 响应式 */
+@media (max-width: 720px) {
+  .kb-module-title, .card-head h2 { padding-left: var(--desk-space-3); }
+  .nav a::after { left: 8px; right: 8px; }
+  h1, h2, h3 { letter-spacing: 0; }
+}
+
+/* ---------------------------------------------------------------- 深色玻璃补光 */
+/* 浅色规则里的白色渐变在深色底上会发灰，这里统一换成低透明白的「冷光」 */
+html[data-theme="dark"] .btn,
+html[data-theme="dark"] .btn-ghost {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .13), rgba(255, 255, 255, .04));
+  color: var(--ink);
+}
+html[data-theme="dark"] .btn-ghost:hover { background-color: rgba(0, 240, 255, .08); }
+html[data-theme="dark"] .part-tab { background: rgba(255, 255, 255, .05); }
+html[data-theme="dark"] .part-tab.is-on {
+  background: rgba(20, 26, 44, .85);
+  border-color: rgba(0, 240, 255, .30);
+}
+html[data-theme="dark"] .cz-tabs button.active,
+html[data-theme="dark"] .tabs { background: rgba(255, 255, 255, .06); }
+html[data-theme="dark"] .cz-card { background: rgba(255, 255, 255, .06); }
+html[data-theme="dark"] .special-row,
+html[data-theme="dark"] input[type="text"], html[data-theme="dark"] input[type="password"],
+html[data-theme="dark"] select, html[data-theme="dark"] textarea { background: rgba(255, 255, 255, .07); }
+html[data-theme="dark"] .toast { background: rgba(28, 32, 48, .82) !important; color: var(--ink); }
+html[data-theme="dark"] .kb-card::before, html[data-theme="dark"] .card::before { background-image: none; }
+
+/* ==================================================================
+ * 深色主题统一：玻璃层里凡是写死的「白底」，在深色下全部换成冷光深底
+ * ================================================================== */
+html[data-theme="dark"] .prose,
+html[data-theme="dark"] .kb-story-body {
+  background: rgba(22, 26, 40, .88);
+  border-color: rgba(255, 255, 255, .10);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .30), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+html[data-theme="dark"] .part-tab { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .08); }
+html[data-theme="dark"] .part-tab.is-on {
+  background: rgba(24, 30, 50, .90);
+  border-color: rgba(0, 240, 255, .30);
+  box-shadow: 0 -4px 18px rgba(0, 240, 255, .18), inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+html[data-theme="dark"] .nav a:hover,
+html[data-theme="dark"] .tool-btn:hover,
+html[data-theme="dark"] .icon-btn:hover { background: rgba(255, 255, 255, .10); }
+html[data-theme="dark"] .nav a[aria-current="page"],
+html[data-theme="dark"] .nav a.is-on {
+  background: rgba(0, 240, 255, .10);
+  border-color: rgba(0, 240, 255, .35);
+  color: var(--cyan);
+  box-shadow: 0 0 14px rgba(0, 240, 255, .22), inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+html[data-theme="dark"] .btn:not(.btn-primary):not(.btn-amber) {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .04));
+  border-color: rgba(255, 255, 255, .14);
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .30), inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+html[data-theme="dark"] .btn-ghost:hover {
+  background-color: rgba(0, 240, 255, .08);
+  border-color: var(--neon-cyan);
+  box-shadow: 0 0 14px rgba(0, 240, 255, .25), inset 0 1px 0 rgba(255, 255, 255, .16);
+}
+html[data-theme="dark"] input[type="text"], html[data-theme="dark"] input[type="password"],
+html[data-theme="dark"] input[type="number"], html[data-theme="dark"] select, html[data-theme="dark"] textarea {
+  background: rgba(255, 255, 255, .07);
+  border-color: rgba(255, 255, 255, .14);
+  color: var(--ink);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .35);
+}
+html[data-theme="dark"] .cz-panel { background-color: rgba(22, 26, 40, .82); }
+html[data-theme="dark"] .cz-card { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .12); }
+html[data-theme="dark"] .cz-card:hover { box-shadow: 0 12px 30px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .14); }
+html[data-theme="dark"] .toasts .toast,
+html[data-theme="dark"] .toast { background: rgba(28, 32, 48, .88) !important; color: var(--ink); border-color: rgba(255, 255, 255, .14); }
+html[data-theme="dark"] .veil { background: rgba(4, 6, 14, .58); }
+html[data-theme="dark"] .modal, html[data-theme="dark"] .dialog, html[data-theme="dark"] .cz-buy {
+  border-color: rgba(255, 255, 255, .14);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .10);
+}
+html[data-theme="dark"] .admin table thead th { background: rgba(255, 255, 255, .05); }
+html[data-theme="dark"] .admin table tbody tr:hover td { background: rgba(0, 240, 255, .06); }
+html[data-theme="dark"] .tabs { background: rgba(255, 255, 255, .05); border-bottom-color: rgba(0, 240, 255, .20); }
+html[data-theme="dark"] .cz-tabs button.active { background: rgba(255, 255, 255, .10); color: var(--cyan); }
+html[data-theme="dark"] .special-row { background: rgba(255, 255, 255, .05); }
+html[data-theme="dark"] .unlock-bar {
+  background: rgba(255, 209, 102, .10);
+  border-color: rgba(255, 209, 102, .35);
+  color: var(--ink);
+}
+html[data-theme="dark"] .unlock-bar.is-on { background: rgba(255, 209, 102, .14); }
+html[data-theme="dark"] .alert-card { background: rgba(255, 255, 255, .05); }
+html[data-theme="dark"] .ms-levels .btn-block { box-shadow: 0 3px 10px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .14); }
+
+/* ==================================================================
+ * 真·液态玻璃折射（glasskit-js WebGL 引擎）
+ * ================================================================== */
+#lgBg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -3;
+  object-fit: fill;
+  pointer-events: none;
+  user-select: none;
+}
+/* 画布接管背景后，CSS 的两份伪元素背景不再重复画 */
+html.lg-on body::before,
+html.lg-on body::after { content: none; }
+
+/* 折射层只留边缘一圈（padding = 透镜厚度 + 4px），中央继续用 CSS 高斯模糊 */
+.lg-gl {
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: .97;
+}
+[data-lg] { isolation: isolate; }

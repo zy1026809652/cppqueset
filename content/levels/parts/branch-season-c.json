@@ -1,0 +1,159 @@
+{
+  "slug": "branch-season-c",
+  "parentSlug": "branch-season",
+  "partNo": 3,
+  "title": "多分支：时段与年龄叠加票价",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n科技馆根据时段、星期和年龄计算票价。\n1. 时段划分（`hour` ∈ 0..23）：\n   - `6..11`：`morning`（优惠 -10 元）\n   - `12..17`：`afternoon`（+0 元）\n   - `18..21`：`evening`（+20 元）\n   - 其余 `22,23,0..5`：`night`（+30 元）\n2. 基础票价（`age` ∈ 0..120）：\n   - `< 12`：40 元\n   - `12..17`：60 元\n   - `18..59`：100 元\n   - `>= 60`：50 元\n3. 周末加价：`day` 为 `6` 或 `7` 时再加 20 元。\n\n请输出时段名称和最终票价（空格隔开）。\n\n## 输入格式\n\n一行三个整数 `hour day age`，分别表示小时、星期（1=周一…7=周日）和年龄。\n\n## 输出格式\n\n一行：`时段名称 最终票价`。\n\n## 数据范围\n\n`0 ≤ hour ≤ 23`，`1 ≤ day ≤ 7`，`0 ≤ age ≤ 120`。\n\n## 样例说明\n\n样例 1：9 点 morning(-10)，周三(+0)，成人(100)，合计 90。\n\n样例 2：20 点 evening(+20)，周日(+20)，儿童(40)，合计 80。\n\n样例 3：2 点 night(+30)，周一(+0)，老人(50)，合计 80。\n\n样例 4：15 点 afternoon(+0)，周六(+20)，学生(60)，合计 80。\n",
+  "inputFormatMd": "一行三个整数 `hour day age`，分别表示小时、星期（1=周一…7=周日）和年龄。",
+  "outputFormatMd": "一行：`时段名称 最终票价`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int hour, day, age;\n    cin >> hour >> day >> age;\n    string slot;\n    int adj = 0;\n    if (hour >= 6 && hour <= 11) { slot = \"morning\"; adj = -10; }\n    else if (hour >= 12 && hour <= 17) { slot = \"afternoon\"; adj = 0; }\n    else if (hour >= 18 && hour <= 21) { slot = \"evening\"; adj = 20; }\n    else { slot = \"night\"; adj = 30; }\n\n    int base;\n    if (age < 12) base = 40;\n    else if (age <= 17) base = 60;\n    else if (age <= 59) base = 100;\n    else base = 50;\n\n    int price = base + adj + (day >= 6 ? 20 : 0);\n    cout << slot << ' ' << price << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "把三个独立维度的规则（时段、年龄、周末）拆成三组独立的 `if/else` 分别计算再相加。"
+    },
+    {
+      "level": 2,
+      "contentMd": "重点核对 `6, 11, 12, 17, 18, 21, 22, 0, 5` 这些小时边界与 `12, 17, 18, 59, 60` 年龄边界。"
+    },
+    {
+      "level": 3,
+      "contentMd": "`night` 包含晚上 22~23 点和凌晨 0~5 点，放进 `else` 最不容易漏。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：工作日上午成人",
+      "visibility": "sample",
+      "stdin": "9 3 30\n",
+      "expectedStdout": "morning 90\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：周末晚间儿童",
+      "visibility": "sample",
+      "stdin": "20 7 8\n",
+      "expectedStdout": "evening 80\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：工作日深夜老人",
+      "visibility": "sample",
+      "stdin": "2 1 65\n",
+      "expectedStdout": "night 80\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：周末下午学生",
+      "visibility": "sample",
+      "stdin": "15 6 15\n",
+      "expectedStdout": "afternoon 80\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：0 点边界",
+      "visibility": "hidden",
+      "stdin": "0 1 0\n",
+      "expectedStdout": "night 70\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：5 点边界",
+      "visibility": "hidden",
+      "stdin": "5 5 11\n",
+      "expectedStdout": "night 70\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：6 点边界",
+      "visibility": "hidden",
+      "stdin": "6 5 12\n",
+      "expectedStdout": "morning 50\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：11 点边界",
+      "visibility": "hidden",
+      "stdin": "11 6 17\n",
+      "expectedStdout": "morning 70\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：12 点边界",
+      "visibility": "hidden",
+      "stdin": "12 7 18\n",
+      "expectedStdout": "afternoon 120\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：17 点边界",
+      "visibility": "hidden",
+      "stdin": "17 4 59\n",
+      "expectedStdout": "afternoon 100\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：18 点边界",
+      "visibility": "hidden",
+      "stdin": "18 4 60\n",
+      "expectedStdout": "evening 70\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：21 点边界",
+      "visibility": "hidden",
+      "stdin": "21 6 120\n",
+      "expectedStdout": "evening 90\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：22 点边界",
+      "visibility": "hidden",
+      "stdin": "22 7 35\n",
+      "expectedStdout": "night 150\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：23 点边界",
+      "visibility": "hidden",
+      "stdin": "23 2 10\n",
+      "expectedStdout": "night 70\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机 1",
+      "visibility": "hidden",
+      "stdin": "16 7 120\n",
+      "expectedStdout": "afternoon 70\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机 2",
+      "visibility": "hidden",
+      "stdin": "1 3 0\n",
+      "expectedStdout": "night 70\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

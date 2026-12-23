@@ -1,0 +1,75 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="fw-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="19" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.2" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="fw-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".2"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#fw-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#fw-r)">
+    <text x="34" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="14" fill="#57503F">开放第 k 个中转站：3 + 2 顶掉了直达的 10</text>
+  </g>
+
+  <!-- 直达 -->
+  <g filter="url(#fw-r)">
+    <path d="M96 168 q84 44 168 0" stroke="#8A8073" stroke-width="2.4" fill="none" stroke-dasharray="7 6"/>
+    <rect x="152" y="186" width="56" height="22" rx="4" fill="#FFFCF4" stroke="#26221C" stroke-width="1.4"/>
+    <text x="180" y="201" font-family="Consolas,monospace" font-size="12" fill="#57503F" text-anchor="middle">10</text>
+    <text x="180" y="228" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073" text-anchor="middle">直达（原来的答案）</text>
+  </g>
+
+  <!-- 经过 k -->
+  <g filter="url(#fw-r)">
+    <path d="M92 152 q28 -56 66 -62" stroke="#D0502A" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    <path d="M150 86 l12 2 l-9 10 z" fill="#D0502A"/>
+    <path d="M186 92 q30 8 44 56" stroke="#2E7C9E" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    <path d="M236 146 l-4 12 l-11 -8 z" fill="#2E7C9E"/>
+    <text x="112" y="106" font-family="Consolas,monospace" font-size="12" fill="#D0502A">3</text>
+    <text x="224" y="112" font-family="Consolas,monospace" font-size="12" fill="#2E7C9E">2</text>
+  </g>
+
+  <!-- 三个站 -->
+  <g filter="url(#fw-r)">
+    <circle cx="84" cy="168" r="20" fill="#7FB4C9" stroke="#26221C" stroke-width="2.2"/>
+    <text x="84" y="174" font-family="Consolas,monospace" font-size="13" fill="#26221C" text-anchor="middle">i</text>
+
+    <circle cx="264" cy="168" r="20" fill="#A9C48A" stroke="#26221C" stroke-width="2.2"/>
+    <text x="264" y="174" font-family="Consolas,monospace" font-size="13" fill="#26221C" text-anchor="middle">j</text>
+
+    <circle cx="174" cy="82" r="24" fill="#F3C24B" stroke="#26221C" stroke-width="2.4"/>
+    <text x="174" y="88" font-family="Consolas,monospace" font-size="14" fill="#26221C" text-anchor="middle">k</text>
+    <path d="M206 64 a24 24 0 0 1 10 16" stroke="#8A6A18" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <text x="216" y="58" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#8A6A18">新开的中转站</text>
+  </g>
+
+  <!-- 右边的表 -->
+  <g filter="url(#fw-r)">
+    <line x1="330" y1="60" x2="330" y2="240" stroke="#26221C" stroke-width="1.4" stroke-dasharray="6 6" opacity=".3"/>
+    <text x="356" y="72" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#2E7C9E">表里那一格 d[i][j]</text>
+
+    <rect x="356" y="82" width="284" height="56" rx="6" fill="#FFFCF4" stroke="#26221C" stroke-width="1.8"/>
+    <text x="368" y="106" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#8A8073">原来</text>
+    <text x="404" y="116" font-family="Consolas,monospace" font-size="20" fill="#8A8073">10</text>
+    <line x1="396" y1="108" x2="432" y2="108" stroke="#D0502A" stroke-width="2.4"/>
+    <text x="452" y="106" font-family="Segoe UI, STKaiti, 楷体" font-size="10.5" fill="#D0502A">绕 k 一下</text>
+    <text x="524" y="116" font-family="Consolas,monospace" font-size="20" fill="#D0502A">5</text>
+
+    <text x="356" y="166" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#57503F">d[i][k] + d[k][j]</text>
+    <text x="356" y="188" font-family="Consolas,monospace" font-size="12" fill="#57503F">3 + 2 = 5 &lt; 10</text>
+    <text x="356" y="210" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073">→ 这一格改写，只因为 k 被开放了</text>
+    <text x="356" y="230" font-family="Segoe UI, STKaiti, 楷体" font-size="11" fill="#8A8073">→ 3 和 2 是上一轮就存好的成品</text>
+  </g>
+
+  <g filter="url(#fw-r)">
+    <text x="34" y="262" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">一轮只多开一个站：k 在最外层，表里原有的答案全是上一轮的成品，不再改动。</text>
+    <text x="34" y="282" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#8A8073">k 若躲进最里层，d[i][k] 可能正被同一轮改写，拿半成品算出的答案就永远偏大。</text>
+  </g>
+</svg>

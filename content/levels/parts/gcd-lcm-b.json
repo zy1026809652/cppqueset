@@ -1,0 +1,143 @@
+{
+  "slug": "gcd-lcm-b",
+  "parentSlug": "gcd-lcm",
+  "partNo": 2,
+  "title": "数论：三个数的最大公约数",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定三个正整数 `a`、`b`、`c`，请输出它们共同的最大公约数 `gcd(a, b, c)`。\n\n## 输入格式\n\n一行三个正整数 `a b c`。\n\n## 输出格式\n\n一行一个整数，表示三者的最大公约数。\n\n## 数据范围\n\n1 ≤ a, b, c ≤ 10^9。\n\n## 样例说明\n\n样例 1（公约数6）：输入 `12 18 24`，按题意计算得到输出 `6`。\n\n样例 2（两两不互质整体互质）：输入 `6 10 15`，按题意计算得到输出 `1`。\n\n样例 3（含1边界）：输入 `1 100 1000`，按题意计算得到输出 `1`。\n",
+  "inputFormatMd": "一行三个正整数 `a b c`。",
+  "outputFormatMd": "一行一个整数，表示三者的最大公约数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long gcdll(long long a, long long b) {\n    while (b) {\n        long long t = a % b;\n        a = b;\n        b = t;\n    }\n    return a;\n}\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    long long a, b, c;\n    cin >> a >> b >> c;\n    cout << gcdll(gcdll(a, b), c) << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "最大公约数满足结合律：`gcd(a, b, c) = gcd(gcd(a, b), c)`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "先对 `a` 和 `b` 跑一次辗转相除得到 `g`，再对 `g` 和 `c` 跑一次即可。"
+    },
+    {
+      "level": 3,
+      "contentMd": "注意：两两互质（不是全部）也能让三者 gcd 为 1，如 `(6, 10, 15)`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：公约数6",
+      "visibility": "sample",
+      "stdin": "12 18 24\n",
+      "expectedStdout": "6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：两两不互质整体互质",
+      "visibility": "sample",
+      "stdin": "6 10 15\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：含1边界",
+      "visibility": "sample",
+      "stdin": "1 100 1000\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：全部相等",
+      "visibility": "hidden",
+      "stdin": "77 77 77\n",
+      "expectedStdout": "77\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：都是1",
+      "visibility": "hidden",
+      "stdin": "1 1 1\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：含素数",
+      "visibility": "hidden",
+      "stdin": "17 34 52\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：倍数链",
+      "visibility": "hidden",
+      "stdin": "25 125 625\n",
+      "expectedStdout": "25\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：大质数同倍",
+      "visibility": "hidden",
+      "stdin": "1000003 2000006 3000009\n",
+      "expectedStdout": "1000003\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：大数互质",
+      "visibility": "hidden",
+      "stdin": "999999937 999999929 999999893\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：三连大偶",
+      "visibility": "hidden",
+      "stdin": "999999998 999999996 999999994\n",
+      "expectedStdout": "2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：大公约数",
+      "visibility": "hidden",
+      "stdin": "888888888 666666666 444444444\n",
+      "expectedStdout": "222222222\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：极限大数混合",
+      "visibility": "hidden",
+      "stdin": "999999000 666666000 333333000\n",
+      "expectedStdout": "333333000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：斐波那契相邻三项",
+      "visibility": "hidden",
+      "stdin": "701408733 433494437 267914296\n",
+      "expectedStdout": "1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：最大值全相等",
+      "visibility": "hidden",
+      "stdin": "1000000000 1000000000 1000000000\n",
+      "expectedStdout": "1000000000\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

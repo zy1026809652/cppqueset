@@ -1,0 +1,143 @@
+{
+  "slug": "char-ascii-b",
+  "parentSlug": "char-ascii",
+  "partNo": 2,
+  "title": "字符统计：出现最多的字母与频次",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n读入一整行文本（可能包含字母、数字、空格和标点）。请你只统计其中的英文字母（`a-z` 和 `A-Z`，**大小写分开计算**），输出出现次数最多的那个字母以及它的出现次数。\n\n- 如果多个字母并列最多，输出 **ASCII 码最小**的那个（例如大写字母 `A..Z` 的 ASCII 小于小写字母 `a..z`）。\n- 如果整行没有任何英文字母，输出 `NONE 0`。\n\n## 输入格式\n\n一行文本。\n\n## 输出格式\n\n一行：`字母 次数` 或 `NONE 0`。\n\n## 数据范围\n\n`0 ≤ |s| ≤ 2000`。\n\n## 样例说明\n\n样例 1：字母 `a` 出现 3 次最多。\n\n样例 2：`Z` 与 `z` 均出现 2 次，因 `'Z'(90) < 'z'(122)` 输出 `Z 2`。\n\n样例 3：纯数字和标点无字母，输出 `NONE 0`。\n",
+  "inputFormatMd": "一行文本。",
+  "outputFormatMd": "一行：`字母 次数` 或 `NONE 0`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    string s;\n    getline(cin, s);\n    if (!s.empty() && s.back() == '\\r') s.pop_back();\n    int cnt[128] = {};\n    for (size_t i = 0; i < s.size(); ++i) {\n        unsigned char c = (unsigned char)s[i];\n        if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) cnt[c]++;\n    }\n    int bestC = -1, bestV = 0;\n    for (int c = 0; c < 128; ++c) {\n        if (cnt[c] > bestV) {\n            bestV = cnt[c];\n            bestC = c;\n        }\n    }\n    if (bestC == -1) cout << \"NONE 0\\n\";\n    else cout << (char)bestC << ' ' << bestV << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "直接开计数桶 `int cnt[128] = {};`，用字符 ASCII 码作为下标。"
+    },
+    {
+      "level": 2,
+      "contentMd": "从小到大遍历 `c = 0..127`，只在 `cnt[c] > bestV`（严格大于）时更新，自然保证并列取最小 ASCII。"
+    },
+    {
+      "level": 3,
+      "contentMd": "千万不要把数字、空格或标点也统计进来。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：常规文本",
+      "visibility": "sample",
+      "stdin": "abca11111a!\n",
+      "expectedStdout": "a 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：大小写并列取大写",
+      "visibility": "sample",
+      "stdin": "zzZZ\n",
+      "expectedStdout": "Z 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：无英文字母",
+      "visibility": "sample",
+      "stdin": "123456 789 !@#\n",
+      "expectedStdout": "NONE 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：空串仅空格",
+      "visibility": "hidden",
+      "stdin": "   \n",
+      "expectedStdout": "NONE 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单字母",
+      "visibility": "hidden",
+      "stdin": "q\n",
+      "expectedStdout": "q 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：高频数字干扰",
+      "visibility": "hidden",
+      "stdin": "9999999999a\n",
+      "expectedStdout": "a 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：A 与 a 并列",
+      "visibility": "hidden",
+      "stdin": "aAaA\n",
+      "expectedStdout": "A 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：所有字母各 1 次",
+      "visibility": "hidden",
+      "stdin": "zyxwvutsrqponmlkjihgfedcbaZYXWVUTSRQPONMLKJIHGFEDCBA\n",
+      "expectedStdout": "A 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：ASCII 边界非字母",
+      "visibility": "hidden",
+      "stdin": "@@@@@@[[[[[[``````{{{{{{b\n",
+      "expectedStdout": "b 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机 100 字符",
+      "visibility": "hidden",
+      "stdin": "c3#YY232#2b@1ZYbZZY@aX@3# !ca@3X3#  #3X213aX33aZ   3Xa!Y2# !a! X1b#!31Zc#!3cacbXa@!Z!Ycb cX 1@323@Y \n",
+      "expectedStdout": "X 8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机 300 字符",
+      "visibility": "hidden",
+      "stdin": "2adD5de164Cf4aeB79Fb bCd 130 a2EAeDe23 33  D2d3 1CC6AACA CACfce E cB80b2FfAefC1dfE88EEadc4c05A15Ef88860 115 B2fd3C F19dd0AD52b9 8deC 0Fccda6fF 87 4 650AF4CcDfB4f aad3aeb8E9675eda9aEfA2E8  AbED6 e e 1 7cce7 E1 252EE1  49  Fa eAa9 ECEa14EA33F9 653c7eeb02B EC 77f86dB6a76fAE51a1cd606A0f9c835 D6d 9F 0 43\n",
+      "expectedStdout": "E 18\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机 800 字符",
+      "visibility": "hidden",
+      "stdin": "pMP1fJ 2cqwxDBtNjkVyApkdTisLFxEnUw0!?ovftCxmZZCxMem0EabCcA3bOWOsmRYSVPQXH3wgEXnXmQubzm ygRDxF!vaZ!sDOCnxpKYT2bNAQ1yrFKVNCFo2PhKhpNYl!RMsEzcmlPKJnVMNJosBVGJzoKTj03OUnSLidQzhJCM3Khfxz!U PwDiZN0EQzX?wpOMgbGVqqpMXPlHMtvIAboGgs0TOuSx2wVIMZqOflq3ejhHATj!VtyO3gGQCMwY2Q2szmp2Dko010JtGFvrdvmhND1e KJe?ix0C1ijOuCSuVtn?bvCUaj1wZmxK3Lj3PZYBdYsWaDSYgCxkgvWbhTROhmMvI12a Huvj?DCT nlVzfFOPZSVjSVR3DB?jd Pz?KzgPfl02L21YAhbbYZD0rmfE3McLlP2OYzP1N? NgZU?3a0djIGAiyzM UgvJIiVRvxAwhkXCa!u2QPu2HTd aIXQRNL!Rz!2XbvVgbnOP?yeSusMiK1fYw0aTzMrTcbIMsHPluHikhplJvGLEvWkyCwjkwHOezJ2R3fqMFLzyuJxkqsFsdAEm0cYneBCcyDFNZyKfqmw3Il1d!MPZjmYlhW1c0lAeOItE2vVUIgGVwMWDSwGd3JJFexmbpjPU AFGC!ewKaVkDeULM!fu?PwcTrIN msfZpOnOWxp!FH0fW?OeOhP R3qOqQn1RAec0HVxnLMFfDsEJ1gLrwmHInoQCzWzXuBqTw1M2HPEHvcUNvQlYyrfNif?iMWRlWeaO1N!rYUqObGefILZVYAyH2Cpm\n",
+      "expectedStdout": "M 23\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：1500 纯噪声字符",
+      "visibility": "hidden",
+      "stdin": "!))$2(#^_0 &070@9$ *93&#04@++ $46(6_^0)!3 405 956_3!(916*%7#8 ^3  $7^3)9)$_3#(*7^(2%744 8*&6#+6#9!*54$8$4@%)867&$3!0)(%(3*(%55&03)&_$%35^!@33#+05#!3$@8 _96^2&+ 04(99 18@& @75_ )3@0251_#07*91!22  !)+8_@_ ^$94)_(8%)+^4 25+&2%7#211012*)*0^(9%1$22(85_97$%)^6)$60#2*)66! $8728*(&%44@!!4 #0 !3@!+(8947)@(_@7*4)*7#8@)68+577!@%(@82#4*(@&2@665*1#7#7@48978+ ((1@252#$)%20343313!%@5_@4939817(9#703)27_96(@&608#377!( 426@+&5($6($13374412&820#35%976623*@9+3(98#0_(&@(&23+3#@4($1251 _&*1(*%1^)!)9_#75$_4@(553%734+06!_389*%2!8&)!3*%&@%#^#40^!89*! %066$472%&^ $$*+)*(8%341#326^6_)2(!852+(8&7!68  4+5#$_2179&+)8*#5@_@9(((#! 714+^84!&&28!7!!8(51#070%& 9*98*&317*+$%&  1&6_!7@6+2+#&4+5#7_$248*4@8)&7%$$78)75_6_!4$( $#8751443&)555+8$4*09 #$8@427176&^22@)0(37+5^3$^ 3)$@)0642+&2695)99)79007!)140+05$)8#08#^3 9%4^7#^3@@*034847!&_)592%)517+)4@2# *&050%@22@+1 4)&04(6% +!031 )5(&44+0(+ @6!*3 (0#@)$%2(#103*+#$(0*(2*_%3224*8^*8$(7*43&8$ 6!7*%%6!@)29$*_$)*1+71+$63$#_%49 )5&! _73 !57)^*9#3#8!4*114&^$0+& 37)!&8*#7_)01&!%2!0^#92 9)72117!9^+( 6^)5(_)98_8^_*_10718*%!#_48+_@!*543*!&9^!#2%@3_85  %!06&+0&6))^ 6^%)75!9^@214^)+)(5 **1%0)32@5+!+*)8 !998 $()&$3384$6!^+_7_&% )83%#587@^131_% %*6^@#!%(!18 *877+_^87+44@8$80$%++70^(18@$9__$5@#%+3& %)#^)4(1_48*%5+273#43_!$)4+(&2%61#2@$(#@1611+&0 &!2^^291#&+51123)2_0+1)1( 9^8649^_91!_3869(636&8+($*&)35&_@%^1%#)52% !!9$#061^(@!1@9_3297$+_%7$7^&#)69!7!4$(85%^9( #+$*()%11&!#&^##%5532+(+2$ 36**#*  ++5&&0+$57()2^+32!81*  @_0+84*$ 9*52##953+#_ 827!$36089@24! 5 5)$ $ # 02185 7%1@6@%(61)^266\n",
+      "expectedStdout": "NONE 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：最大 2000 字符",
+      "visibility": "hidden",
+      "stdin": "aoV4Tt59YTX74BlRzKGJl9G3DVRn4f.xIddpltxJwi7sB UvEes5yD3cxZgL.jXgzFwI.ow3Ho7Ymuw2CrzmrJq 5.D60nW2nCopBu2IKsld6N4ZLXg,KpZc.QcUdM176eKNAz18zyIJ0VXLYagPdKtT7PN14gGuj7xNA2YUrRDGOMxa6,3dwRi6zfSGrrBrha7b,fS.wqf I H5Abw W0THNiRle64sDisIwl.SUa6P4vV7WVENKoCi3KmihSwrVF8hgj4phfgVjB5W6s06b3AYErKfTDJg8rB,LtJdHoUKNI2RqXpdtIjXKHfFeKzZ3ra urUEQ5RqFhWIuVED8xF0ZEoH8uiPQoJtRa4SC3,BuaqPettn7lNeRidFC8BRvTNid6ejsbI eoGPq JDrwWHYP59TH zkXT5y6tmSiX,vi.MIJNXUNTqC0SMrI5Efw4CxEfAEOPJi9keRkvY3owYP0V.kHvVR.4SqxYQ,ZtC3w0iboUqlRSV4EXNE6eAYafIju6.z5HywRlj5WGxwoZTCg2JQWpVifrWTo3Ya,.MUJT4hsWu,HgyWHoCeNCKXpOV2Ws4Zqhbt3HBpjpe90tQGfFJ jFBz.NFmfGnD9QzulLvjcpftz7p9xwGI1dELz6Ud dZ5qKfmNvNFZOf5RDoFeh9v,Ly,dLGHcJp8vDsWgs2,i0Ykx  DwB434TLTP7LwLaoXXrmlm0KdXRBOXBQMrk8gm3QAYxv0wsMHav8o7VrAWIlyaLMR2x44PmogazwSyqF4Eg gXNJiun2mXLMMap44,7KC3NhMl2 7RJLmdGgDWsorMdivKoHEi,mR98oEfy2nYF9aaU.xboHt,mK83g,Li9lXlKlV37h6WK4O5.bL 7.2f09fHo2rYAj9hSclnxiX9R9wOEyRWXDUX1WTwQFsRFdo9fVRNTKg50OVUKTSeQn3d.zTK lLzvyYa2zjobojtIdDm8V,C42Qh26BBNybITSzrvZXmOCp6oVRrYjPDtNM,lHHFW Pw GBsNP9J3mEy7dXz4T u2kgperhVjsutlJxq,EoKFaf9eIW66C6ytm3A0D.5gvEjkVa4lcBJ9O.mtlayeNJoKmCQCfxX8yPa70axuJy65V1nV112ZjQYd cVeuMY,Z5CjtINIn.heWA..pRJGKwp aUqR0Il.5y46HmPms5PkWLtzMIXgkIWNdeE4BR8wcqOnd NW0UF.jdinA9Sbe4jg8gT7p6.NuhO7IUQ1otLTdF5ROgsQXpWx8XmpSkSPQlTjBL6kRczeYJuLS7HAhJ1.afQte1pVA P42tktmO8nAg2A8xrT.3qQNFEIPPrS1e753Dg3d5wBh5qw2Dj4I5bswofKBOenUXOhlPQ8yZO6LIqAqjHKGX97CI3oRS0x4xAJLTtkXtdi9kjecxZEGBIpnpC0D3ft5zU.0DA ,QfKl4cgzZ.KwJfCh6gUFM7.x,RPhaDeIvO1FMu3IYNr9Nbld633rKVCh7NfD6JhajpCUIwG24DdmzZ32K1F4ygbDSOJQ9ecc,Ah5ZU8B,bx,SRdmZGasI6tMhcUgxpgQccP1kFVbpiolYJgnd.0exKZLjaAPo.kkf3,wOm0uHgrljCFn.wmVkAQ8qujHIyujsDRZ90NzyLAbslU2Z MRUGzUrnAHI1XJh3W9l.j6GSNkBhzunoZ5nQvbG6m R1DlfBo9QXDTwVLB,oPXnXNGTgAoOE1KH4G4iK6fphliL5J3x8MXEya XxRX5SU18VSN6yQWot.XAJ,KGcIrv7x7iRdw2,8bRWtJ.WIW7ot,Epb2w4D.,nkTW5Cdawx623w82OyAj1fdOfLTXUYAPqcy8QSlLBXi05aVrfttZlc8nSRgzNNnjMGul9aYmce9hP rmrkbQLrgIu1ZTsS6qyH0P3E7097r0,XIPwy402AFWFvCR WvAUtQY5iWUiL,6aWvQGz10u1yStHnRMZUkFsCI2vwBu9J Ccgn7D0zgqEzGyx\n",
+      "expectedStdout": "R 41\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "slug": "drill-branch-leap",
+  "title": "闰年判断：三个小问题拼成一个答案",
+  "section": "知识配套",
+  "topic": "条件分支",
+  "difficulty": 2,
+  "statementMd": "闰年的规则有三句：四年一闰，百年不闰，四百年再闰。\n\n读入一个年份 `y`，是闰年输出 `LEAP`，否则输出 `COMMON`。\n\n```\n输入：2024\n输出：LEAP\n```\n\n> 这题练的是布尔值：三个小条件各自完整，再用 `&&` 和 `||` 拼成一个 bool 存起来。",
+  "inputFormatMd": "一行一个整数 `y`（1 ≤ y ≤ 9999）。",
+  "outputFormatMd": "一行，`LEAP` 或 `COMMON`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "2024\n",
+      "expectedStdout": "LEAP\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1900\n",
+      "expectedStdout": "COMMON\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2000\n",
+      "expectedStdout": "LEAP\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2023\n",
+      "expectedStdout": "COMMON\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2100\n",
+      "expectedStdout": "COMMON\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "2400\n",
+      "expectedStdout": "LEAP\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "4\n",
+      "expectedStdout": "LEAP\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "100\n",
+      "expectedStdout": "COMMON\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "400\n",
+      "expectedStdout": "LEAP\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "9999\n",
+      "expectedStdout": "COMMON\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int y;\n    cin >> y;\n\n    bool leap = (y % 4 == 0 && y % 100 != 0) || (y % 400 == 0);\n\n    if (leap) cout << \"LEAP\" << endl;\n    else      cout << \"COMMON\" << endl;\n    return 0;\n}\n"
+}

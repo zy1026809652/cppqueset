@@ -1,0 +1,191 @@
+{
+  "slug": "vector-dynamic-e",
+  "parentSlug": "vector-dynamic",
+  "partNo": 5,
+  "title": "vector：约瑟夫环动态淘汰模拟",
+  "difficulty": 4,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n有 `n` 个人围成一圈，编号依次为 `1` 到 `n`。从第 `1` 个人开始顺时针报数，每数到第 `k` 个人就将其淘汰出圈，然后从他的下一个人重新从 `1` 开始报数，直到只剩最后 `1` 个人。\n\n请用 `vector::erase` 和取模定位，输出两行：\n- 第一行：第 `p` 个被淘汰的人的编号；\n- 第二行：最后幸存者的编号。\n\n## 输入格式\n\n一行三个整数 `n`、`k`、`p`，用空格隔开。\n\n## 输出格式\n\n第一行输出第 `p` 个被淘汰者的编号；\n\n第二行输出最后幸存者的编号。\n\n## 数据范围\n\n`2 <= n <= 3000`，`1 <= k <= 10^9`，`1 <= p <= n - 1`。\n\n## 样例说明\n\n样例 1（经典 5 人步长 2）：输入 `5 2 3`，按题意计算得到输出 `1 | 3`。\n\n样例 2（两人报数 1）：输入 `2 1 1`，按题意计算得到输出 `1 | 2`。\n\n样例 3（经典 7 人步长 3）：输入 `7 3 1`，按题意计算得到输出 `3 | 4`。\n\n样例 4（报数 1 依次出局）：输入 `10 1 7`，按题意计算得到输出 `7 | 10`。\n",
+  "inputFormatMd": "一行三个整数 `n`、`k`、`p`，用空格隔开。",
+  "outputFormatMd": "第一行输出第 `p` 个被淘汰者的编号；\n\n第二行输出最后幸存者的编号。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int n, p;\n    long long k;\n    cin >> n >> k >> p;\n    vector<int> v(n);\n    for (int i = 0; i < n; ++i) v[i] = i + 1;\n    int pos = 0, pthOut = -1;\n    for (int step = 1; step <= n - 1; ++step) {\n        pos = (int)((pos + k - 1) % (long long)v.size());\n        int removed = v[pos];\n        if (step == p) pthOut = removed;\n        v.erase(v.begin() + pos);\n        if (pos == (int)v.size()) pos = 0;\n    }\n    cout << pthOut << '\\n' << v[0] << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "当前站在 `pos`（从 `0` 开始），数 `k` 个人后落到的位置是 `pos = (pos + k - 1) % v.size()`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "`v.erase(v.begin() + pos)` 删除后，原来后面的人会自动前移到 `pos`，所以无需再加 `1`；若删的是最后一个，记得把 `pos` 置回 `0`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "`k` 高达 `10^9`，必须先用 `long long` 计算 `pos + k - 1` 再对 `v.size()` 取模。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典 5 人步长 2",
+      "visibility": "sample",
+      "stdin": "5 2 3\n",
+      "expectedStdout": "1\n3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：两人报数 1",
+      "visibility": "sample",
+      "stdin": "2 1 1\n",
+      "expectedStdout": "1\n2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：经典 7 人步长 3",
+      "visibility": "sample",
+      "stdin": "7 3 1\n",
+      "expectedStdout": "3\n4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：报数 1 依次出局",
+      "visibility": "sample",
+      "stdin": "10 1 7\n",
+      "expectedStdout": "7\n10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：步长等于人数",
+      "visibility": "hidden",
+      "stdin": "6 6 2\n",
+      "expectedStdout": "1\n4\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：步长极大取模",
+      "visibility": "hidden",
+      "stdin": "10 1000000000 5\n",
+      "expectedStdout": "4\n6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：最后一位被淘汰",
+      "visibility": "hidden",
+      "stdin": "8 3 7\n",
+      "expectedStdout": "4\n7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：12 人步长 5",
+      "visibility": "hidden",
+      "stdin": "12 5 6\n",
+      "expectedStdout": "12\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：30 人步长 7",
+      "visibility": "hidden",
+      "stdin": "30 7 15\n",
+      "expectedStdout": "12\n23\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：50 人步长 2",
+      "visibility": "hidden",
+      "stdin": "50 2 25\n",
+      "expectedStdout": "50\n37\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：100 人步长 13",
+      "visibility": "hidden",
+      "stdin": "100 13 50\n",
+      "expectedStdout": "61\n70\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：200 人步长 1000000",
+      "visibility": "hidden",
+      "stdin": "200 1000000 100\n",
+      "expectedStdout": "19\n191\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：400 人步长 999999937",
+      "visibility": "hidden",
+      "stdin": "400 999999937 200\n",
+      "expectedStdout": "47\n393\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机 600 人",
+      "visibility": "hidden",
+      "stdin": "600 879 87\n",
+      "expectedStdout": "299\n357\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机 900 人",
+      "visibility": "hidden",
+      "stdin": "900 2620390 410\n",
+      "expectedStdout": "451\n150\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机 1200 人",
+      "visibility": "hidden",
+      "stdin": "1200 31401188 452\n",
+      "expectedStdout": "19\n599\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：1500 人步长 2",
+      "visibility": "hidden",
+      "stdin": "1500 2 1499\n",
+      "expectedStdout": "1465\n953\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：2000 人大步长",
+      "visibility": "hidden",
+      "stdin": "2000 64356275 1000\n",
+      "expectedStdout": "366\n1108\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：2500 人步长 17",
+      "visibility": "hidden",
+      "stdin": "2500 17 1234\n",
+      "expectedStdout": "564\n1348\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：满额 3000 人极限",
+      "visibility": "hidden",
+      "stdin": "3000 999999999 2999\n",
+      "expectedStdout": "2309\n225\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

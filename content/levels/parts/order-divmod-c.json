@@ -1,0 +1,159 @@
+{
+  "slug": "order-divmod-c",
+  "parentSlug": "order-divmod",
+  "partNo": 3,
+  "title": "整除与取余：任意位数字统计与逆序",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n不再限定位数！给定一个非负整数 `n`，请你用反复整除 10 与取余 10 的方法，计算并输出它的：\n1. 十进制位数 `len`\n2. 各位数字之和 `sum`\n3. 各位数字的平方和 `sqSum`\n4. 逆序后的整数 `rev`（去掉前导零）\n\n特别注意 `n = 0` 的位数是 `1`。\n\n## 输入格式\n\n一行一个非负整数 `n`。\n\n## 输出格式\n\n一行四个整数，用空格隔开：`len sum sqSum rev`。\n\n## 数据范围\n\n`0 ≤ n ≤ 10^{12}`。\n\n## 样例说明\n\n样例 1：1234 有 4 位，和 10，平方和 30，逆序 4321。\n\n样例 2：n=0 特殊情况：1 位，和 0，平方和 0，逆序 0。\n\n样例 3：末尾多个 0 时逆序整数自动去前导零。\n\n样例 4：10^12 共 13 位，务必使用 `long long`。\n",
+  "inputFormatMd": "一行一个非负整数 `n`。",
+  "outputFormatMd": "一行四个整数，用空格隔开：`len sum sqSum rev`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    long long n;\n    cin >> n;\n    if (n == 0) {\n        cout << \"1 0 0 0\\n\";\n        return 0;\n    }\n    long long len = 0, sum = 0, sq = 0, rev = 0;\n    while (n > 0) {\n        long long d = n % 10;\n        len++;\n        sum += d;\n        sq += d * d;\n        rev = rev * 10 + d;\n        n /= 10;\n    }\n    cout << len << ' ' << sum << ' ' << sq << ' ' << rev << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "用 `while (n > 0)` 每次取出个位 `d = n % 10` 再把 `n /= 10`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "逆序数每一步通过 `rev = rev * 10 + d` 滚动构造。"
+    },
+    {
+      "level": 3,
+      "contentMd": "千万别漏掉 `n = 0` 的特判：否则循环不执行会错输出 0 位。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：四位常规数",
+      "visibility": "sample",
+      "stdin": "1234\n",
+      "expectedStdout": "4 10 30 4321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：零边界",
+      "visibility": "sample",
+      "stdin": "0\n",
+      "expectedStdout": "1 0 0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：末尾多零",
+      "visibility": "sample",
+      "stdin": "506000\n",
+      "expectedStdout": "6 11 61 605\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：10 的 12 次方",
+      "visibility": "sample",
+      "stdin": "1000000000000\n",
+      "expectedStdout": "13 1 1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：最小正整数",
+      "visibility": "hidden",
+      "stdin": "1\n",
+      "expectedStdout": "1 1 1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：单位最大",
+      "visibility": "hidden",
+      "stdin": "9\n",
+      "expectedStdout": "1 9 81 9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：九位数全 9",
+      "visibility": "hidden",
+      "stdin": "999999999\n",
+      "expectedStdout": "9 81 729 999999999\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：十二位全 9",
+      "visibility": "hidden",
+      "stdin": "999999999999\n",
+      "expectedStdout": "12 108 972 999999999999\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：回文大数",
+      "visibility": "hidden",
+      "stdin": "12345654321\n",
+      "expectedStdout": "11 36 146 12345654321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：交替 1 和 0",
+      "visibility": "hidden",
+      "stdin": "10101010101\n",
+      "expectedStdout": "11 6 6 10101010101\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机六位",
+      "visibility": "hidden",
+      "stdin": "426683\n",
+      "expectedStdout": "6 29 165 386624\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机八位",
+      "visibility": "hidden",
+      "stdin": "68686476\n",
+      "expectedStdout": "8 51 337 67468686\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机九位 1",
+      "visibility": "hidden",
+      "stdin": "370461387\n",
+      "expectedStdout": "9 39 233 783164073\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机十位",
+      "visibility": "hidden",
+      "stdin": "9466963943\n",
+      "expectedStdout": "10 59 401 3493696649\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机十一位",
+      "visibility": "hidden",
+      "stdin": "93380605410\n",
+      "expectedStdout": "11 39 241 1450608339\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：随机十二位",
+      "visibility": "hidden",
+      "stdin": "859496694852\n",
+      "expectedStdout": "12 75 529 258496694958\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

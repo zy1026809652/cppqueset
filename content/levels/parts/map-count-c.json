@@ -1,0 +1,159 @@
+{
+  "slug": "map-count-c",
+  "parentSlug": "map-count",
+  "partNo": 3,
+  "title": "map：动态积分榜单与极值查询",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n用 `map<string, long long>` 维护选手积分（仅当执行过 `ADD` 或 `SET` 后，选手才算“已登记”；`QUERY` 一个未登记的选手只输出 `0`，**不要**因此把它插入榜单！）。\n\n依次处理 `m` 条命令：\n- `ADD name delta`：给 `name` 增加 `delta` 分（可为负数）；\n- `SET name val`：把 `name` 的积分直接设为 `val`；\n- `QUERY name`：输出 `name` 当前积分（未登记输出 `0`）；\n- `BEST`：输出当前最高分选手的 `name score`（并列取字典序最小；若无任何已登记选手输出 `NONE`）。\n\n## 输入格式\n\n第一行一个整数 `m`。\n\n接下来 `m` 行，每行一条命令。\n\n## 输出格式\n\n对每条 `QUERY` 和 `BEST` 命令输出一行结果。\n\n## 数据范围\n\n`1 <= m <= 500`，分值变化绝对值不超过 `10^9`。\n\n## 样例说明\n\n样例 1（基本增查最值）：输入 `5 | ADD alice 10 | ADD bob 20 | BEST | QUERY charlie | BEST`，按题意计算得到输出 `bob 20 | 0 | bob 20`。\n\n样例 2（空榜单查 BEST）：输入 `2 | BEST | QUERY nobody`，按题意计算得到输出 `NONE | 0`。\n\n样例 3（全员负分陷阱）：输入 `4 | ADD bob -5 | QUERY alice | BEST | ADD alice -3`，按题意计算得到输出 `0 | bob -5`。\n\n样例 4（同分取字典序小）：输入 `4 | SET zoe 50 | SET amy 50 | SET bob 50 | BEST`，按题意计算得到输出 `amy 50`。\n",
+  "inputFormatMd": "第一行一个整数 `m`。\n\n接下来 `m` 行，每行一条命令。",
+  "outputFormatMd": "对每条 `QUERY` 和 `BEST` 命令输出一行结果。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n    int m;\n    cin >> m;\n    map<string, long long> mp;\n    for (int i = 0; i < m; ++i) {\n        string cmd;\n        cin >> cmd;\n        if (cmd == \"ADD\") {\n            string name;\n            long long delta;\n            cin >> name >> delta;\n            mp[name] += delta;\n        } else if (cmd == \"SET\") {\n            string name;\n            long long val;\n            cin >> name >> val;\n            mp[name] = val;\n        } else if (cmd == \"QUERY\") {\n            string name;\n            cin >> name;\n            auto it = mp.find(name);\n            cout << (it == mp.end() ? 0LL : it->second) << '\\n';\n        } else {\n            if (mp.empty()) {\n                cout << \"NONE\\n\";\n            } else {\n                auto best = mp.begin();\n                for (auto it = mp.begin(); it != mp.end(); ++it) {\n                    if (it->second > best->second) best = it;\n                }\n                cout << best->first << ' ' << best->second << '\\n';\n            }\n        }\n    }\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "查询未登记选手时务必使用 `mp.find(name)`，如果直接写 `mp[name]` 会悄悄把该选手以 `0` 分插入 `map`！"
+    },
+    {
+      "level": 2,
+      "contentMd": "如果全员都是负分，这时未登记的人不能误当 `0` 分榜首，这就是为什么 `QUERY` 不能插入元素。"
+    },
+    {
+      "level": 3,
+      "contentMd": "`map` 已经按字典序从小到大排列，遍历找最大值时只在 `it->second > best->second`（严格大于）时更新即可。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：基本增查最值",
+      "visibility": "sample",
+      "stdin": "5\nADD alice 10\nADD bob 20\nBEST\nQUERY charlie\nBEST\n",
+      "expectedStdout": "bob 20\n0\nbob 20\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：空榜单查 BEST",
+      "visibility": "sample",
+      "stdin": "2\nBEST\nQUERY nobody\n",
+      "expectedStdout": "NONE\n0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：全员负分陷阱",
+      "visibility": "sample",
+      "stdin": "4\nADD bob -5\nQUERY alice\nBEST\nADD alice -3\n",
+      "expectedStdout": "0\nbob -5\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：同分取字典序小",
+      "visibility": "sample",
+      "stdin": "4\nSET zoe 50\nSET amy 50\nSET bob 50\nBEST\n",
+      "expectedStdout": "amy 50\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：SET 覆盖旧分",
+      "visibility": "hidden",
+      "stdin": "5\nADD tom 100\nSET tom -10\nADD sam -20\nBEST\nQUERY tom\n",
+      "expectedStdout": "tom -10\n-10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：负增量扣分",
+      "visibility": "hidden",
+      "stdin": "5\nSET a 10\nADD a -25\nSET b -5\nBEST\nQUERY a\n",
+      "expectedStdout": "b -5\n-15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：超大积分防溢出",
+      "visibility": "hidden",
+      "stdin": "4\nADD x 1000000000\nADD x 1000000000\nADD x 1000000000\nBEST\n",
+      "expectedStdout": "x 3000000000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：先查后加",
+      "visibility": "hidden",
+      "stdin": "4\nQUERY k\nBEST\nADD k 0\nBEST\n",
+      "expectedStdout": "0\nNONE\nk 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机 15 操",
+      "visibility": "hidden",
+      "stdin": "15\nADD c 14\nBEST\nADD d 87\nADD b -93\nSET d -103\nADD b 96\nBEST\nSET b 21\nQUERY d\nBEST\nADD b 83\nSET a -64\nSET d -125\nSET b -187\nSET d -37\n",
+      "expectedStdout": "c 14\nc 14\n-103\nb 21\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机 40 操",
+      "visibility": "hidden",
+      "stdin": "40\nBEST\nSET u3 -24\nADD u2 -68\nQUERY u6\nADD u4 6\nBEST\nADD u2 -90\nADD u1 -52\nADD u2 -31\nBEST\nADD u6 -56\nBEST\nBEST\nADD u4 52\nSET u5 -24\nSET u2 189\nADD u1 -42\nADD u8 98\nBEST\nADD u6 38\nSET u6 171\nADD u1 96\nBEST\nADD u3 28\nSET u1 133\nQUERY u3\nBEST\nQUERY u8\nADD u6 7\nADD u4 17\nBEST\nBEST\nBEST\nADD u3 -83\nADD u2 21\nADD u4 -98\nADD u2 -45\nSET u8 -14\nADD u3 -28\nSET u3 177\n",
+      "expectedStdout": "NONE\n0\nu4 6\nu4 6\nu4 6\nu4 6\nu2 189\nu2 189\n4\nu2 189\n98\nu2 189\nu2 189\nu2 189\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机 80 操",
+      "visibility": "hidden",
+      "stdin": "80\nADD u4 -97\nQUERY u2\nQUERY u11\nADD u8 55\nADD u10 39\nBEST\nADD u4 72\nQUERY u4\nADD u7 94\nADD u11 -8\nADD u2 -73\nSET u12 25\nADD u2 62\nADD u10 -62\nBEST\nBEST\nQUERY u12\nQUERY u8\nSET u4 -147\nADD u11 -6\nBEST\nADD u2 72\nBEST\nBEST\nSET u10 -153\nQUERY u10\nADD u11 85\nADD u6 68\nADD u3 61\nBEST\nBEST\nADD u7 98\nADD u3 57\nADD u5 -17\nSET u10 196\nSET u9 2\nQUERY u11\nQUERY u12\nSET u2 -110\nQUERY u8\nADD u6 -90\nBEST\nADD u10 11\nQUERY u4\nADD u3 -10\nQUERY u4\nADD u10 -58\nQUERY u2\nADD u6 -87\nQUERY u1\nADD u4 -18\nQUERY u11\nBEST\nSET u6 115\nQUERY u8\nBEST\nADD u11 -14\nQUERY u11\nSET u5 -137\nADD u3 28\nBEST\nBEST\nQUERY u11\nSET u8 129\nADD u3 -86\nBEST\nQUERY u7\nADD u3 -16\nADD u5 47\nADD u11 62\nADD u3 -49\nADD u3 53\nQUERY u9\nBEST\nBEST\nADD u3 -36\nBEST\nBEST\nBEST\nBEST\n",
+      "expectedStdout": "0\n0\nu8 55\n-25\nu7 94\nu7 94\n25\n55\nu7 94\nu7 94\nu7 94\n-153\nu7 94\nu7 94\n71\n25\n55\nu10 196\n-147\n-147\n-110\n0\n71\nu7 192\n55\nu7 192\n57\nu7 192\nu7 192\n57\nu7 192\n192\n2\nu7 192\nu7 192\nu7 192\nu7 192\nu7 192\nu7 192\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机 150 操",
+      "visibility": "hidden",
+      "stdin": "150\nSET u15 132\nADD u5 -17\nQUERY u7\nADD u9 -78\nBEST\nBEST\nSET u8 -173\nQUERY u7\nSET u9 -73\nADD u12 73\nADD u13 -51\nQUERY u5\nSET u15 -7\nADD u14 -74\nBEST\nADD u7 -37\nADD u4 49\nADD u16 -25\nADD u13 66\nBEST\nSET u12 -42\nADD u14 -4\nQUERY u3\nBEST\nBEST\nQUERY u12\nADD u15 -96\nADD u3 33\nADD u13 -66\nADD u3 100\nSET u5 177\nBEST\nADD u15 44\nADD u12 96\nADD u10 -45\nBEST\nQUERY u6\nBEST\nQUERY u1\nBEST\nQUERY u10\nADD u10 12\nQUERY u1\nSET u7 -195\nADD u16 -28\nADD u15 2\nSET u2 75\nQUERY u14\nSET u3 185\nQUERY u6\nBEST\nADD u8 54\nQUERY u12\nADD u5 -75\nQUERY u4\nQUERY u1\nQUERY u7\nSET u6 120\nBEST\nQUERY u9\nSET u4 198\nADD u15 -72\nBEST\nSET u16 77\nADD u3 42\nADD u15 52\nADD u12 -15\nADD u11 87\nQUERY u15\nQUERY u5\nSET u10 -29\nBEST\nADD u7 -94\nBEST\nADD u8 -30\nADD u10 52\nQUERY u7\nQUERY u9\nSET u14 -138\nSET u8 -125\nSET u9 107\nSET u12 119\nSET u5 -79\nADD u4 -60\nBEST\nSET u11 132\nSET u8 88\nQUERY u5\nSET u11 175\nADD u6 88\nBEST\nBEST\nADD u7 -71\nBEST\nADD u8 82\nADD u15 -69\nADD u15 2\nQUERY u5\nSET u7 193\nADD u2 57\nADD u9 -29\nQUERY u13\nBEST\nADD u14 28\nADD u15 -46\nSET u16 -68\nSET u10 35\nBEST\nADD u7 -62\nADD u3 90\nBEST\nBEST\nADD u9 -72\nBEST\nQUERY u2\nQUERY u16\nADD u10 -57\nSET u2 117\nQUERY u3\nQUERY u5\nADD u2 94\nQUERY u4\nBEST\nSET u13 -169\nADD u10 -25\nBEST\nADD u1 80\nSET u9 63\nSET u11 163\nQUERY u8\nBEST\nBEST\nADD u15 8\nQUERY u12\nSET u4 -194\nSET u14 131\nSET u6 -57\nADD u12 55\nBEST\nQUERY u15\nADD u7 32\nQUERY u16\nADD u8 -71\nADD u12 59\nADD u8 -30\nSET u7 75\nBEST\nBEST\nADD u7 44\nBEST\n",
+      "expectedStdout": "0\nu15 132\nu15 132\n0\n-17\nu12 73\nu12 73\n0\nu4 49\nu4 49\n-42\nu5 177\nu5 177\n0\nu5 177\n0\nu5 177\n-45\n0\n-78\n0\nu3 185\n54\n49\n0\n-195\nu3 185\n-73\nu4 198\n-77\n102\nu3 227\nu3 227\n-289\n-73\nu3 227\n-79\nu3 227\nu3 227\nu3 227\n-79\n-51\nu3 227\nu3 227\nu3 317\nu3 317\nu3 317\n132\n-68\n317\n-79\n138\nu3 317\nu3 317\n170\nu3 317\nu3 317\n119\nu3 317\n-182\n-68\nu3 317\nu3 317\nu3 317\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机 240 操",
+      "visibility": "hidden",
+      "stdin": "240\nSET u2 198\nBEST\nBEST\nSET u5 -82\nQUERY u8\nADD u9 -1\nSET u16 -106\nADD u15 -99\nSET u4 115\nSET u14 11\nBEST\nSET u4 -135\nSET u6 61\nBEST\nBEST\nQUERY u7\nBEST\nADD u1 -66\nBEST\nADD u1 -6\nADD u6 42\nADD u12 12\nADD u5 -35\nBEST\nADD u9 -11\nADD u20 83\nSET u4 -178\nADD u11 65\nBEST\nADD u15 -38\nBEST\nBEST\nQUERY u18\nSET u20 172\nSET u17 79\nQUERY u14\nSET u13 179\nADD u4 -97\nQUERY u4\nBEST\nADD u15 -91\nADD u7 38\nBEST\nSET u12 9\nADD u18 -24\nQUERY u7\nADD u11 3\nBEST\nADD u4 5\nADD u8 38\nBEST\nSET u6 116\nSET u5 23\nQUERY u10\nQUERY u7\nQUERY u19\nADD u5 60\nADD u9 -80\nADD u6 27\nADD u3 -34\nQUERY u12\nQUERY u8\nADD u13 -5\nSET u3 159\nADD u15 53\nSET u19 160\nADD u15 21\nSET u4 27\nADD u2 37\nQUERY u8\nADD u15 -32\nADD u18 80\nADD u2 65\nQUERY u17\nSET u13 191\nQUERY u17\nADD u15 10\nQUERY u16\nADD u10 43\nSET u12 147\nADD u13 96\nADD u8 -16\nSET u13 -106\nADD u19 54\nADD u16 -26\nADD u14 -71\nQUERY u20\nADD u14 24\nADD u16 82\nSET u6 103\nBEST\nADD u14 20\nBEST\nBEST\nSET u13 -24\nADD u15 43\nQUERY u8\nBEST\nBEST\nADD u1 27\nADD u14 -24\nQUERY u17\nQUERY u17\nBEST\nADD u15 38\nBEST\nQUERY u3\nQUERY u2\nADD u9 49\nADD u16 -84\nADD u4 -64\nADD u5 -19\nADD u19 -35\nADD u3 3\nBEST\nBEST\nSET u4 -200\nADD u14 -27\nSET u8 -136\nADD u7 -30\nADD u12 -100\nQUERY u10\nBEST\nADD u11 -1\nADD u7 42\nQUERY u12\nQUERY u19\nQUERY u11\nADD u15 -27\nBEST\nBEST\nBEST\nADD u18 20\nBEST\nQUERY u4\nSET u8 -29\nBEST\nADD u10 77\nQUERY u11\nBEST\nSET u20 29\nSET u14 162\nSET u15 150\nBEST\nSET u7 -38\nADD u12 -69\nQUERY u9\nSET u5 -80\nADD u3 -33\nQUERY u4\nADD u1 63\nBEST\nQUERY u12\nBEST\nBEST\nBEST\nADD u4 -76\nADD u5 -76\nADD u14 52\nSET u8 -136\nADD u15 -97\nSET u20 -130\nQUERY u15\nADD u18 -28\nBEST\nADD u16 -90\nADD u9 68\nQUERY u18\nBEST\nADD u15 64\nQUERY u19\nSET u10 0\nSET u20 -99\nBEST\nADD u5 -15\nQUERY u1\nADD u5 9\nBEST\nBEST\nADD u12 -68\nQUERY u5\nADD u19 34\nQUERY u9\nBEST\nADD u11 79\nBEST\nQUERY u14\nBEST\nSET u17 97\nADD u6 54\nADD u14 35\nSET u6 -81\nADD u7 73\nADD u9 -12\nSET u19 192\nADD u1 -12\nADD u11 38\nBEST\nADD u14 -54\nQUERY u4\nQUERY u3\nBEST\nADD u10 -56\nBEST\nSET u2 68\nADD u18 -11\nADD u4 2\nADD u6 65\nQUERY u18\nBEST\nBEST\nBEST\nBEST\nBEST\nBEST\nSET u10 -128\nQUERY u17\nBEST\nQUERY u12\nADD u18 28\nADD u20 96\nADD u6 41\nQUERY u4\nQUERY u1\nADD u8 41\nSET u13 -56\nQUERY u13\nSET u10 38\nADD u7 -59\nADD u8 -98\nADD u19 -78\nADD u1 50\nSET u20 5\nADD u12 -86\nADD u15 49\nSET u20 9\nQUERY u6\nBEST\nADD u8 -76\nQUERY u6\n",
+      "expectedStdout": "u2 198\nu2 198\n0\nu2 198\nu2 198\nu2 198\n0\nu2 198\nu2 198\nu2 198\nu2 198\nu2 198\nu2 198\n0\n11\n-275\nu2 198\nu2 198\n38\nu2 198\nu2 198\n0\n38\n0\n9\n38\n38\n79\n79\n-106\n172\nu2 300\nu2 300\nu2 300\n22\nu2 300\nu2 300\n79\n79\nu2 300\nu2 300\n159\n300\nu2 300\nu2 300\n43\nu2 300\n47\n179\n67\nu2 300\nu2 300\nu2 300\nu2 300\n-200\nu2 300\n67\nu2 300\nu2 300\n-43\n-200\nu2 300\n-22\nu2 300\nu2 300\nu2 300\n53\nu2 300\n48\nu2 300\n179\nu2 300\n18\nu2 300\nu2 300\n-162\n25\nu2 300\nu2 300\n214\nu2 300\nu2 300\n-276\n129\nu2 300\nu2 300\n37\nu14 195\nu14 195\nu14 195\nu14 195\nu14 195\nu14 195\n97\nu14 195\n-90\n-274\n6\n-56\n25\nu14 195\n25\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：随机 330 操",
+      "visibility": "hidden",
+      "stdin": "330\nSET u2 -161\nSET u16 -4\nADD u5 -5\nADD u4 62\nADD u1 -40\nADD u15 -13\nSET u15 40\nADD u2 27\nADD u16 -80\nBEST\nBEST\nBEST\nSET u20 -136\nADD u12 -32\nSET u24 106\nBEST\nADD u13 23\nADD u1 -94\nBEST\nADD u9 -59\nBEST\nADD u10 -1\nSET u19 85\nSET u11 -79\nQUERY u8\nADD u5 -83\nSET u18 28\nADD u5 -19\nSET u14 -69\nQUERY u11\nQUERY u17\nADD u7 -54\nQUERY u4\nADD u16 -26\nBEST\nQUERY u22\nSET u14 -34\nADD u23 51\nADD u12 50\nADD u16 -89\nBEST\nSET u4 -111\nQUERY u3\nBEST\nSET u15 177\nADD u11 48\nBEST\nADD u24 -100\nQUERY u24\nADD u6 44\nBEST\nBEST\nADD u25 -39\nADD u1 33\nADD u6 -77\nADD u12 -9\nSET u13 -199\nQUERY u7\nADD u1 92\nADD u18 -93\nSET u1 -103\nQUERY u18\nSET u23 175\nSET u21 -144\nSET u14 -134\nADD u22 -39\nBEST\nBEST\nQUERY u17\nBEST\nADD u7 12\nBEST\nQUERY u13\nSET u6 90\nSET u2 187\nADD u23 18\nQUERY u4\nBEST\nBEST\nADD u23 4\nADD u6 4\nADD u17 26\nQUERY u23\nBEST\nBEST\nQUERY u5\nQUERY u18\nBEST\nQUERY u18\nADD u12 -47\nADD u17 35\nADD u10 -88\nADD u17 -70\nSET u17 -150\nADD u22 92\nBEST\nSET u4 58\nQUERY u9\nSET u13 51\nADD u10 44\nADD u13 -72\nBEST\nADD u2 -67\nBEST\nADD u8 25\nSET u5 58\nQUERY u16\nQUERY u8\nQUERY u24\nBEST\nADD u4 77\nBEST\nBEST\nQUERY u23\nBEST\nADD u13 -27\nSET u23 -91\nADD u25 -64\nBEST\nSET u13 -184\nQUERY u19\nBEST\nSET u10 -9\nADD u21 -70\nSET u15 -172\nBEST\nSET u24 49\nADD u20 -95\nQUERY u8\nBEST\nADD u21 -77\nADD u7 -81\nADD u22 81\nBEST\nSET u13 167\nQUERY u9\nBEST\nQUERY u21\nBEST\nADD u5 24\nSET u22 -192\nADD u12 -26\nBEST\nSET u9 133\nBEST\nADD u19 46\nADD u25 -61\nADD u20 -53\nSET u16 -94\nSET u20 60\nADD u22 90\nBEST\nBEST\nSET u19 -92\nBEST\nADD u11 -26\nADD u22 -33\nBEST\nADD u25 12\nBEST\nADD u17 -30\nSET u17 -73\nSET u10 58\nADD u18 -39\nADD u11 -53\nADD u2 35\nADD u18 -51\nADD u14 -28\nADD u1 -64\nADD u16 7\nADD u3 32\nADD u4 -15\nBEST\nSET u4 -60\nQUERY u1\nQUERY u13\nADD u12 51\nSET u5 -161\nQUERY u25\nQUERY u13\nADD u13 -79\nSET u20 0\nADD u20 38\nBEST\nBEST\nQUERY u15\nSET u23 -175\nQUERY u21\nQUERY u2\nADD u19 28\nSET u21 152\nQUERY u4\nADD u13 53\nQUERY u22\nBEST\nADD u22 -71\nQUERY u21\nQUERY u2\nQUERY u11\nSET u1 102\nBEST\nQUERY u19\nSET u23 114\nSET u8 -118\nADD u13 30\nADD u19 -80\nSET u22 73\nADD u6 -68\nSET u12 137\nSET u5 18\nSET u20 -18\nADD u12 18\nADD u1 12\nSET u23 -77\nQUERY u24\nADD u13 -16\nQUERY u18\nSET u17 106\nADD u23 67\nBEST\nADD u23 -60\nADD u17 61\nADD u5 14\nADD u21 16\nQUERY u2\nADD u20 -73\nQUERY u24\nADD u11 -29\nQUERY u4\nSET u23 -80\nADD u14 -93\nBEST\nADD u18 -53\nADD u18 99\nADD u4 71\nADD u23 -37\nADD u10 23\nADD u13 33\nBEST\nSET u12 -108\nADD u10 -79\nADD u17 69\nADD u3 -33\nQUERY u14\nBEST\nADD u24 -12\nSET u23 -137\nSET u5 139\nBEST\nADD u23 -67\nBEST\nQUERY u24\nADD u5 -65\nSET u16 -127\nADD u10 -41\nBEST\nADD u22 -35\nADD u6 76\nADD u12 -42\nSET u9 71\nQUERY u20\nBEST\nSET u3 7\nQUERY u2\nADD u8 -73\nQUERY u12\nADD u6 28\nADD u2 -82\nADD u2 58\nSET u20 -44\nSET u4 -53\nADD u24 -54\nSET u16 175\nADD u14 -40\nADD u6 -47\nSET u20 124\nADD u17 -28\nSET u1 -18\nADD u12 65\nADD u8 -80\nBEST\nQUERY u25\nSET u24 -51\nQUERY u22\nBEST\nADD u14 50\nADD u19 -50\nADD u13 -55\nBEST\nQUERY u10\nBEST\nADD u6 21\nSET u8 -26\nBEST\nQUERY u5\nADD u3 -96\nBEST\nADD u6 -46\nSET u13 -76\nBEST\nSET u20 -124\nADD u24 -60\nSET u16 -39\nADD u1 -95\nBEST\nSET u13 -1\nQUERY u1\nADD u17 -26\nSET u9 103\nADD u7 -96\nBEST\nQUERY u17\nBEST\nBEST\nADD u2 77\nSET u23 134\nBEST\nQUERY u1\nADD u6 -8\nSET u25 -171\nADD u14 -68\nSET u13 -52\nBEST\nQUERY u8\nSET u23 109\nBEST\nSET u10 105\nADD u1 36\nQUERY u12\nADD u13 67\n",
+      "expectedStdout": "u4 62\nu4 62\nu4 62\nu24 106\nu24 106\nu24 106\n0\n-79\n0\n62\nu24 106\n0\nu24 106\n0\nu24 106\nu15 177\n6\nu15 177\nu15 177\n-54\n-65\nu15 177\nu15 177\n0\nu15 177\nu15 177\n-199\n-111\nu23 193\nu23 193\n197\nu23 197\nu23 197\n-107\n-65\nu23 197\n-65\nu23 197\n-59\nu23 197\nu23 197\n-199\n25\n6\nu23 197\nu23 197\nu23 197\n197\nu23 197\nu15 177\n85\nu15 177\nu4 135\n25\nu4 135\nu4 135\n-59\nu13 167\n-291\nu13 167\nu13 167\nu13 167\nu13 167\nu13 167\nu13 167\nu13 167\nu13 167\nu13 167\n-167\n167\n-152\n167\nu2 155\nu2 155\n-172\n-291\n155\n-60\n-135\nu2 155\n152\n155\n-110\nu2 155\n-64\n49\n-155\nu12 155\n155\n49\n-60\nu21 168\nu13 188\n-255\nu17 236\nu17 236\nu17 236\n37\nu17 236\n-91\nu17 236\n155\n-150\nu17 208\n-152\n38\nu17 208\nu17 208\n-39\nu17 208\nu17 208\n74\nu17 208\nu17 208\nu17 208\n-113\nu17 182\n182\nu17 182\nu17 182\nu2 208\n-113\nu2 208\n-26\nu2 208\n-85\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：随机 420 操",
+      "visibility": "hidden",
+      "stdin": "420\nQUERY u4\nBEST\nADD u5 56\nQUERY u21\nQUERY u7\nADD u19 -85\nADD u19 -85\nQUERY u12\nQUERY u11\nSET u13 -9\nBEST\nADD u1 -40\nSET u4 102\nADD u12 77\nADD u22 78\nADD u17 -35\nQUERY u19\nSET u1 152\nADD u2 56\nSET u10 76\nQUERY u10\nQUERY u4\nQUERY u23\nADD u10 37\nSET u18 173\nBEST\nQUERY u13\nADD u11 34\nQUERY u20\nADD u22 -22\nQUERY u6\nADD u3 -97\nADD u10 -99\nADD u10 -70\nSET u8 -185\nADD u2 -5\nADD u6 81\nQUERY u4\nSET u15 63\nADD u1 19\nADD u19 -43\nADD u1 -84\nADD u10 74\nADD u13 -58\nADD u18 -64\nBEST\nBEST\nQUERY u10\nADD u2 -97\nADD u13 53\nSET u12 66\nADD u14 99\nBEST\nSET u2 -185\nBEST\nADD u11 -18\nQUERY u23\nBEST\nADD u4 91\nSET u22 -93\nADD u7 6\nADD u20 -53\nBEST\nBEST\nADD u25 43\nADD u21 -85\nQUERY u10\nBEST\nQUERY u22\nBEST\nADD u8 13\nBEST\nSET u16 -91\nSET u5 200\nSET u6 111\nBEST\nQUERY u23\nADD u19 78\nSET u22 183\nQUERY u24\nADD u13 23\nADD u14 92\nSET u21 74\nADD u13 10\nBEST\nQUERY u10\nADD u20 -83\nADD u17 -29\nQUERY u17\nBEST\nBEST\nADD u18 -34\nBEST\nBEST\nADD u11 -23\nQUERY u25\nQUERY u22\nQUERY u3\nADD u1 -84\nQUERY u16\nADD u16 58\nSET u24 133\nSET u23 -96\nBEST\nSET u14 70\nSET u5 155\nADD u12 48\nSET u20 19\nADD u23 51\nADD u9 -1\nADD u23 -13\nADD u21 59\nQUERY u20\nBEST\nQUERY u25\nADD u19 -97\nADD u10 98\nBEST\nQUERY u10\nQUERY u10\nADD u18 33\nADD u23 38\nSET u19 -92\nADD u18 -34\nBEST\nADD u10 -53\nQUERY u20\nADD u10 78\nQUERY u9\nQUERY u8\nQUERY u10\nADD u5 -58\nQUERY u4\nADD u7 14\nQUERY u2\nADD u4 -59\nBEST\nADD u19 70\nADD u7 -63\nADD u11 19\nSET u12 5\nBEST\nSET u16 -155\nADD u23 64\nADD u22 -35\nBEST\nBEST\nSET u18 151\nADD u9 77\nADD u14 74\nSET u12 -67\nBEST\nQUERY u17\nADD u10 -89\nSET u6 -140\nBEST\nADD u4 11\nBEST\nSET u12 131\nBEST\nQUERY u1\nADD u6 -48\nBEST\nADD u9 -48\nADD u3 -12\nADD u17 -81\nQUERY u1\nQUERY u14\nADD u13 40\nADD u14 -2\nADD u13 -2\nQUERY u23\nBEST\nBEST\nBEST\nQUERY u16\nADD u14 -41\nBEST\nADD u20 -48\nADD u6 -13\nADD u20 -89\nADD u5 17\nBEST\nSET u20 39\nADD u12 -81\nBEST\nADD u13 -3\nADD u20 48\nBEST\nSET u18 148\nQUERY u25\nSET u19 -63\nADD u3 42\nQUERY u24\nADD u2 93\nADD u5 1\nADD u25 -52\nSET u2 21\nQUERY u16\nADD u3 58\nADD u25 28\nQUERY u2\nSET u12 -185\nSET u9 -106\nADD u13 -99\nADD u24 84\nQUERY u21\nSET u5 126\nBEST\nADD u12 56\nSET u2 -167\nQUERY u11\nBEST\nQUERY u11\nQUERY u22\nSET u15 115\nQUERY u18\nBEST\nBEST\nBEST\nQUERY u6\nQUERY u3\nBEST\nQUERY u2\nBEST\nSET u6 128\nADD u22 39\nBEST\nQUERY u25\nADD u6 -65\nBEST\nADD u15 72\nSET u14 188\nADD u24 -63\nADD u11 81\nADD u9 4\nSET u5 -142\nADD u18 -99\nSET u4 110\nBEST\nBEST\nADD u8 -26\nBEST\nADD u18 15\nADD u23 18\nBEST\nSET u16 36\nADD u14 82\nADD u14 57\nQUERY u11\nSET u25 81\nSET u12 -21\nADD u6 72\nQUERY u16\nQUERY u21\nSET u16 70\nSET u7 19\nBEST\nADD u11 -67\nSET u9 9\nADD u1 -27\nADD u24 12\nADD u16 -91\nBEST\nBEST\nBEST\nSET u15 171\nADD u11 -88\nSET u11 -168\nBEST\nADD u15 -22\nSET u12 9\nQUERY u20\nADD u10 94\nSET u10 -104\nADD u20 -49\nSET u6 -116\nADD u14 -82\nQUERY u6\nBEST\nBEST\nBEST\nADD u22 -41\nADD u14 -38\nSET u2 -18\nADD u17 -100\nSET u16 127\nQUERY u1\nQUERY u25\nADD u7 -43\nSET u18 -68\nBEST\nQUERY u12\nBEST\nADD u21 -57\nSET u23 -180\nBEST\nADD u23 -83\nQUERY u3\nSET u14 -151\nADD u3 12\nADD u24 93\nADD u3 -41\nQUERY u14\nADD u16 -92\nBEST\nBEST\nADD u19 68\nSET u18 162\nSET u24 75\nADD u7 -13\nSET u21 -72\nADD u22 12\nADD u13 -74\nADD u5 8\nSET u9 -97\nBEST\nQUERY u23\nADD u25 22\nSET u2 -87\nQUERY u14\nQUERY u19\nADD u13 -50\nQUERY u4\nQUERY u8\nQUERY u11\nSET u24 6\nBEST\nBEST\nADD u12 -50\nBEST\nADD u12 21\nBEST\nBEST\nQUERY u4\nSET u15 -163\nADD u11 -18\nSET u10 -8\nADD u6 43\nQUERY u8\nADD u8 -53\nBEST\nADD u6 -3\nADD u13 8\nBEST\nSET u8 -75\nBEST\nADD u8 92\nQUERY u18\nADD u16 31\nQUERY u1\nSET u19 110\nADD u18 67\nSET u9 90\nADD u17 -58\nQUERY u8\nQUERY u23\nSET u18 -137\nADD u25 79\nSET u17 161\nSET u24 -70\nQUERY u10\nQUERY u23\nADD u4 -5\nADD u3 -61\nSET u3 111\nQUERY u18\nBEST\nSET u13 195\nSET u3 12\nQUERY u10\nBEST\nADD u14 47\nADD u1 -95\nBEST\nBEST\nQUERY u2\nQUERY u2\nBEST\nBEST\nADD u8 64\nQUERY u16\nADD u24 67\nBEST\nQUERY u24\nBEST\nADD u21 15\nQUERY u25\nADD u22 -72\nQUERY u6\nQUERY u6\nQUERY u1\nSET u7 -177\nBEST\nSET u24 33\nBEST\nADD u3 -82\nSET u18 -196\nSET u13 -43\nADD u3 28\nADD u17 -64\nADD u15 25\nSET u23 107\nQUERY u18\nQUERY u25\nQUERY u12\nADD u3 27\nADD u7 11\nQUERY u17\nADD u21 33\nADD u12 58\nBEST\nADD u18 38\nQUERY u14\nSET u13 -183\nBEST\nADD u19 36\nADD u23 -75\nQUERY u6\nBEST\n",
+      "expectedStdout": "0\nNONE\n0\n0\n0\n0\nu5 56\n-170\n76\n102\n0\nu18 173\n-9\n0\n0\n102\nu18 109\nu18 109\n18\nu18 109\nu18 109\n0\nu18 109\nu4 193\nu4 193\n18\nu4 193\n-93\nu4 193\nu4 193\nu5 200\n0\n0\nu5 200\n18\n-64\nu5 200\nu5 200\nu5 200\nu5 200\n43\n183\n-97\n-91\nu5 200\n19\nu4 193\n43\nu4 193\n116\n116\nu4 193\n19\n-1\n-172\n141\n193\n-185\nu22 183\nu22 183\nu22 148\nu22 148\nu18 151\n-64\nu18 151\nu18 151\nu18 151\n3\nu18 151\n3\n144\n44\nu18 151\nu18 151\nu18 151\n-155\nu18 151\nu18 151\nu18 151\nu18 151\n43\n133\n-155\n21\n133\nu24 217\n12\nu24 217\n12\n148\n148\nu24 217\nu24 217\nu24 217\n-201\n-9\nu24 217\n-167\nu24 217\nu24 217\n19\nu24 217\nu14 188\nu14 188\nu14 188\nu14 188\n93\n36\n133\nu14 327\nu14 327\nu14 327\nu14 327\nu14 327\n87\n-116\nu14 245\nu14 245\nu14 245\n-24\n81\nu14 207\n9\nu14 207\nu14 207\n-9\n-151\nu24 259\nu24 259\nu18 162\n-263\n-151\n5\n110\n-198\n-168\nu18 162\nu18 162\nu18 162\nu18 162\nu18 162\n110\n-198\nu18 162\nu18 162\nu18 162\n162\n-24\n17\n-263\n-8\n-263\n-137\nu25 182\n-8\nu13 195\nu13 195\nu13 195\n-87\n-87\nu13 195\nu13 195\n66\nu13 195\n-3\nu13 195\n182\n-76\n-76\n-119\nu13 195\nu13 195\n-196\n182\n-20\n97\nu25 182\n-104\nu25 182\n-76\nu25 182\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：满额 500 操",
+      "visibility": "hidden",
+      "stdin": "500\nBEST\nADD u12 -68\nBEST\nBEST\nADD u20 -18\nQUERY u17\nADD u13 27\nADD u4 -81\nQUERY u13\nSET u20 89\nBEST\nBEST\nBEST\nSET u8 -52\nADD u23 -2\nQUERY u8\nQUERY u15\nADD u21 36\nQUERY u1\nBEST\nADD u20 -93\nADD u23 93\nQUERY u5\nADD u2 -13\nBEST\nADD u18 -30\nADD u1 21\nQUERY u24\nQUERY u2\nSET u3 -97\nSET u20 -3\nSET u2 8\nBEST\nSET u5 -174\nSET u17 -122\nADD u10 49\nADD u8 58\nADD u18 14\nSET u8 -148\nADD u6 71\nBEST\nADD u3 71\nBEST\nADD u15 -90\nQUERY u13\nBEST\nADD u11 0\nADD u5 87\nADD u4 -4\nQUERY u23\nADD u4 -4\nSET u15 99\nQUERY u17\nBEST\nQUERY u1\nSET u16 13\nSET u5 -58\nQUERY u12\nSET u14 -32\nQUERY u18\nADD u4 55\nBEST\nBEST\nQUERY u18\nQUERY u22\nADD u3 -85\nADD u22 4\nADD u6 -88\nSET u12 -96\nADD u9 -83\nSET u9 -34\nBEST\nQUERY u19\nBEST\nADD u22 -25\nADD u11 94\nBEST\nQUERY u13\nQUERY u15\nSET u19 -104\nQUERY u13\nSET u14 184\nQUERY u11\nADD u8 8\nADD u24 56\nSET u10 197\nADD u3 73\nSET u1 -96\nADD u17 54\nADD u21 80\nADD u8 -52\nSET u19 -7\nQUERY u20\nSET u16 -91\nSET u17 -141\nSET u6 -169\nADD u4 41\nADD u17 -4\nSET u19 -78\nADD u3 -42\nBEST\nQUERY u8\nBEST\nBEST\nADD u20 -82\nSET u21 -25\nBEST\nADD u23 74\nADD u13 -82\nADD u3 98\nQUERY u3\nQUERY u18\nADD u23 99\nQUERY u15\nQUERY u1\nSET u15 69\nADD u11 -90\nBEST\nADD u2 -44\nADD u20 -23\nADD u7 50\nSET u6 -141\nSET u9 189\nADD u23 -34\nSET u16 59\nADD u23 -52\nADD u24 71\nBEST\nSET u2 94\nADD u2 84\nSET u1 104\nBEST\nADD u13 -44\nBEST\nSET u21 156\nBEST\nADD u2 -75\nSET u22 93\nBEST\nBEST\nBEST\nBEST\nSET u21 179\nBEST\nSET u25 -70\nQUERY u25\nADD u7 44\nSET u3 119\nQUERY u17\nBEST\nQUERY u21\nQUERY u25\nBEST\nADD u25 42\nADD u15 96\nADD u5 90\nADD u9 -73\nADD u3 21\nQUERY u20\nBEST\nADD u22 -24\nQUERY u11\nSET u5 175\nQUERY u21\nBEST\nQUERY u19\nADD u17 -66\nBEST\nADD u4 -45\nSET u5 -99\nSET u4 -177\nADD u20 55\nQUERY u18\nQUERY u22\nADD u4 36\nADD u24 61\nSET u3 -6\nQUERY u20\nADD u5 2\nSET u2 -197\nSET u11 -181\nQUERY u20\nBEST\nSET u2 -166\nSET u15 20\nSET u16 147\nBEST\nBEST\nQUERY u17\nADD u2 -59\nADD u5 -24\nSET u8 -130\nSET u10 79\nADD u23 92\nADD u2 -12\nSET u12 -71\nBEST\nBEST\nADD u12 87\nBEST\nSET u12 48\nSET u18 -8\nADD u14 4\nBEST\nADD u16 -8\nBEST\nQUERY u21\nQUERY u3\nSET u4 138\nADD u1 62\nADD u12 72\nADD u21 57\nBEST\nQUERY u5\nADD u23 78\nADD u22 -62\nADD u3 -22\nBEST\nSET u20 -74\nQUERY u8\nBEST\nADD u22 -46\nADD u14 -84\nQUERY u2\nADD u8 -85\nBEST\nBEST\nBEST\nBEST\nSET u17 133\nQUERY u23\nSET u23 97\nSET u3 -109\nADD u9 -15\nADD u19 70\nADD u7 60\nADD u14 37\nADD u10 -43\nSET u12 155\nSET u3 81\nBEST\nSET u9 73\nADD u25 -39\nADD u20 58\nADD u6 -80\nADD u10 -2\nADD u17 80\nADD u20 34\nADD u24 22\nBEST\nBEST\nADD u3 -55\nQUERY u10\nSET u24 130\nQUERY u10\nQUERY u20\nADD u4 85\nQUERY u1\nADD u11 -35\nQUERY u17\nSET u10 152\nADD u22 22\nQUERY u3\nADD u11 34\nSET u1 100\nADD u8 70\nBEST\nBEST\nSET u13 -167\nQUERY u4\nSET u25 -179\nBEST\nQUERY u10\nSET u24 152\nBEST\nADD u3 31\nADD u24 82\nSET u9 102\nADD u1 4\nQUERY u15\nBEST\nBEST\nSET u8 170\nSET u16 185\nADD u22 -25\nQUERY u17\nADD u18 6\nSET u12 -115\nADD u24 -22\nADD u17 31\nSET u23 94\nBEST\nBEST\nQUERY u13\nADD u9 32\nADD u22 -31\nADD u13 90\nADD u11 -97\nBEST\nQUERY u23\nBEST\nADD u23 -26\nADD u25 0\nADD u18 95\nBEST\nADD u4 55\nADD u24 72\nADD u23 -38\nADD u13 53\nADD u1 -26\nBEST\nQUERY u9\nBEST\nSET u10 -80\nSET u13 51\nADD u7 53\nADD u2 -88\nSET u23 137\nQUERY u10\nQUERY u9\nBEST\nBEST\nADD u22 62\nQUERY u11\nSET u11 123\nQUERY u17\nADD u22 -33\nSET u23 -181\nADD u7 -65\nSET u15 -199\nSET u12 173\nADD u17 45\nADD u8 84\nSET u6 137\nBEST\nSET u23 122\nADD u16 66\nSET u19 -64\nADD u15 -82\nSET u23 -172\nBEST\nQUERY u8\nBEST\nADD u8 -47\nADD u16 65\nQUERY u5\nSET u21 134\nSET u6 -22\nBEST\nBEST\nADD u21 98\nSET u15 193\nBEST\nADD u13 38\nQUERY u19\nADD u3 -68\nQUERY u21\nADD u21 2\nADD u3 -23\nQUERY u4\nADD u10 -70\nADD u5 -92\nADD u3 -38\nBEST\nADD u18 74\nSET u12 -40\nADD u23 4\nADD u18 -24\nADD u20 23\nBEST\nADD u3 -23\nQUERY u14\nADD u1 -88\nSET u9 -82\nQUERY u3\nBEST\nBEST\nQUERY u12\nADD u18 0\nSET u1 31\nADD u24 -32\nSET u16 193\nSET u22 -145\nQUERY u17\nQUERY u5\nSET u13 -199\nADD u13 44\nQUERY u20\nADD u19 -92\nSET u21 -71\nBEST\nADD u23 20\nSET u8 -55\nQUERY u2\nBEST\nADD u7 -53\nQUERY u18\nQUERY u21\nSET u19 175\nSET u11 -152\nSET u13 160\nSET u13 -124\nADD u11 24\nADD u24 -86\nBEST\nSET u3 -189\nQUERY u16\nBEST\nSET u5 -39\nADD u4 2\nQUERY u12\nADD u15 -100\nBEST\nQUERY u4\nBEST\nADD u10 -84\nBEST\nSET u21 165\nADD u19 81\nSET u19 -26\nQUERY u10\nADD u6 -65\nSET u13 139\nBEST\nBEST\nADD u17 -85\nBEST\nSET u20 -148\nQUERY u10\nQUERY u7\nADD u21 72\nSET u3 -52\nADD u15 36\nSET u6 -189\nQUERY u3\nBEST\nQUERY u22\nQUERY u22\nQUERY u3\nQUERY u16\nSET u21 171\nADD u14 10\nQUERY u8\nADD u6 94\nQUERY u23\nBEST\nADD u9 -77\nADD u5 68\nBEST\nADD u17 94\nSET u13 79\nADD u4 -42\nADD u12 14\nSET u14 177\nADD u3 -75\nADD u8 91\nADD u18 22\nQUERY u24\nSET u6 -190\nBEST\nADD u3 9\nADD u19 66\nSET u6 150\nQUERY u22\nADD u4 -24\nADD u11 -97\nADD u6 -70\nQUERY u8\nSET u13 -6\nSET u4 6\nQUERY u22\nQUERY u15\nSET u19 -149\nQUERY u23\nBEST\nADD u20 60\nBEST\nADD u1 -11\nADD u7 53\nSET u23 -112\nQUERY u18\nADD u16 -18\nQUERY u9\nBEST\nADD u7 -25\nBEST\nSET u5 123\nADD u13 99\nADD u17 -14\nBEST\nSET u14 41\nADD u11 18\nADD u17 29\nBEST\nBEST\nSET u24 93\nADD u13 82\nSET u16 -169\nADD u5 64\nADD u7 50\n",
+      "expectedStdout": "NONE\nu12 -68\nu12 -68\n0\n27\nu20 89\nu20 89\nu20 89\n-52\n0\n0\nu20 89\n0\nu23 91\n0\n-13\nu23 91\nu23 91\nu23 91\n27\nu23 91\n91\n-122\nu15 99\n21\n-68\n-16\nu15 99\nu15 99\n-16\n0\nu15 99\n0\nu15 99\nu15 99\n27\n99\n27\n94\n-3\nu10 197\n-192\nu10 197\nu10 197\nu10 197\n18\n-16\n99\n-96\nu23 264\nu10 197\nu10 197\nu10 197\nu10 197\nu10 197\nu10 197\nu10 197\nu10 197\nu10 197\n-70\n-145\nu10 197\n179\n-70\nu10 197\n-108\nu10 197\n4\n179\nu10 197\n-78\nu10 197\n-16\n69\n-53\n-53\nu10 197\nu10 197\nu10 197\n-211\nu23 270\nu23 270\nu23 270\nu23 270\nu23 270\n179\n-6\nu23 270\n-121\nu23 348\n-130\nu23 348\n-237\nu23 348\nu23 348\nu23 348\nu23 348\n348\nu21 236\nu21 236\nu21 236\n34\n34\n18\n166\n213\n26\nu21 236\nu21 236\n223\nu21 236\n152\nu21 236\n20\nu21 236\nu21 236\n213\nu17 244\nu17 244\n-167\nu17 244\n94\nu17 244\nu17 244\nu24 284\n134\nu24 284\n-80\n134\nu24 284\nu24 284\n-279\n244\nu17 289\nu17 289\n254\nu17 289\n-121\nu16 316\nu16 316\nu16 316\n-64\n232\n278\nu16 316\nu16 316\n141\n-95\nu16 316\nu16 316\n-40\n289\n-213\n41\nu17 289\n-325\nu17 289\n143\n-71\nu17 289\n193\nu17 289\n-40\nu17 289\n280\nu17 289\nu17 289\n-234\nu17 289\nu17 289\nu4 280\n-234\n89\n-52\nu4 280\n-145\n-145\n-52\n193\n-55\n-148\nu4 280\nu4 280\n166\nu17 298\n-145\n36\n-145\n129\n-148\nu17 298\nu17 298\n165\n-159\nu17 298\nu17 298\nu17 284\nu17 313\nu17 313\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

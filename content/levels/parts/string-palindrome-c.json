@@ -1,0 +1,159 @@
+{
+  "slug": "string-palindrome-c",
+  "parentSlug": "string-palindrome",
+  "partNo": 3,
+  "title": "字符串：最多删一字符成回文",
+  "difficulty": 2,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个仅包含小写字母的非空字符串 `s`。请你判断是否可以通过**最多删除一个字符**把它变成回文串：\n- 如果 `s` 本身已经是回文串，输出 `YES 0`；\n- 否则，如果删除某个字符可以变成回文串，输出 `YES <pos>`（`pos` 为从 `1` 开始的最小下标）；\n- 否则输出 `NO`。\n\n## 输入格式\n\n一行一个仅含小写字母的字符串 `s`。\n\n## 输出格式\n\n一行：`YES 0`、`YES <最小1-based下标>` 或 `NO`。\n\n## 数据范围\n\n`1 ≤ |s| ≤ 5000`。\n\n## 样例说明\n\n样例 1：`aba` 本身已是回文，输出 `YES 0`。\n\n样例 2：`abca` 删第 2 个字符 `b` 得 `aca`（也可删第 3 个 `c`），最小下标为 2。\n\n样例 3：`abc` 无论删哪一个都不是回文，输出 `NO`。\n\n样例 4：双指针首次失配处只需试删左端 `i` 或右端 `j`。\n",
+  "inputFormatMd": "一行一个仅含小写字母的字符串 `s`。",
+  "outputFormatMd": "一行：`YES 0`、`YES <最小1-based下标>` 或 `NO`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isPal(const string &s, int l, int r) {\n    while (l < r) {\n        if (s[l] != s[r]) return false;\n        l++; r--;\n    }\n    return true;\n}\n\nint main() {\n    string s;\n    cin >> s;\n    int i = 0, j = (int)s.size() - 1;\n    while (i < j && s[i] == s[j]) { i++; j--; }\n    if (i >= j) {\n        cout << \"YES 0\\n\";\n        return 0;\n    }\n    if (isPal(s, i + 1, j)) cout << \"YES \" << (i + 1) << '\\n';\n    else if (isPal(s, i, j - 1)) cout << \"YES \" << (j + 1) << '\\n';\n    else cout << \"NO\\n\";\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "双指针从两端往中间扫，遇到第一对失配 `s[i] != s[j]` 时，若想删一个字符成回文，被删的一定是 `i` 或 `j`（更外侧已对称配对）。"
+    },
+    {
+      "level": 2,
+      "contentMd": "因为 `i < j`，先检查跳过 `i`（即区间 `[i+1, j]` 是否回文）就能自动保证找到的下标最小！"
+    },
+    {
+      "level": 3,
+      "contentMd": "若 `[i+1, j]` 不是回文再检查 `[i, j-1]`；两者都不是则输出 `NO`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：本身回文",
+      "visibility": "sample",
+      "stdin": "aba\n",
+      "expectedStdout": "YES 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：左右皆可删取小",
+      "visibility": "sample",
+      "stdin": "abca\n",
+      "expectedStdout": "YES 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：无法删一成回文",
+      "visibility": "sample",
+      "stdin": "abc\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：只能删右端",
+      "visibility": "sample",
+      "stdin": "abccbaa\n",
+      "expectedStdout": "YES 6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：单字符",
+      "visibility": "hidden",
+      "stdin": "x\n",
+      "expectedStdout": "YES 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：双字符不同",
+      "visibility": "hidden",
+      "stdin": "ab\n",
+      "expectedStdout": "YES 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：双字符相同",
+      "visibility": "hidden",
+      "stdin": "aa\n",
+      "expectedStdout": "YES 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：只能删首字符",
+      "visibility": "hidden",
+      "stdin": "zracecar\n",
+      "expectedStdout": "YES 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：只能删尾字符",
+      "visibility": "hidden",
+      "stdin": "racecarz\n",
+      "expectedStdout": "YES 8\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：中间插一字符",
+      "visibility": "hidden",
+      "stdin": "abczcba\n",
+      "expectedStdout": "YES 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：删中左或中右",
+      "visibility": "hidden",
+      "stdin": "deeee\n",
+      "expectedStdout": "YES 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：长串删左半",
+      "visibility": "hidden",
+      "stdin": "acebdaccadedccdeaecbeaebbdaadecddecdbddecdbdeeeaaddddebeaaceedbcceebcbacecbceedazeabcbbddccedecacdecaddecbaebbccaadbdeabededebbbbbcbdecbeaebeddbdbcaebaddadaeebcdebcecbabcecaeecdcabcbacadacccccdceecedaeedcbbcdeaaeaccbabeabddccebcdeededdccadcbccaadaadbeececbacbbeabdedbddcbaedcccacababeebcebcdeaaebaeedeedeeabeaaedcbecbeebabacacccdeabcddbdedbaebbcabceceebdaadaaccbcdaccddedeedcbeccddbaebabccaeaaedcbbcdeeadeceecdcccccadacabcbacdceeacecbabcecbedcbeeadaddabeacbdbddebeaebcedbcbbbbbededebaedbdaaccbbeabceddacedcacedeccddbbcbaeadeecbcecabcbeeccbdeecaaebeddddaaeeedbdceddbdceddcedaadbbeaebceaedccdedaccadbeca\n",
+      "expectedStdout": "YES 81\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：长串删右半",
+      "visibility": "hidden",
+      "stdin": "bedaaccecaadececddbddecdbebedaecbdcedadeabddaaaabdbdbcdaadbcbdcedabcbaebcabdeedcddeecaabacbdecbeeaeccedcdadededabeddadedbdadbdabdabeebdcdbeccbddcdbabcebccecaacbddeecacceadbceecdecddbabaaeadacaabdaeadbbebbeaeacadaddebbbeebbabaebcbcebddbcbceebcecedeadeceddcacabbeedcaedbccbbcbdeacbeebedacdacbbdbadbeaaeeaaebdabdbbcadcadebeebcaedbcbbccbdeacdeebbacacddecedaedececbeecbcbddbecbcbeababbeebbbeddadacaeaebbebbdaeadbaacadaeaababddcedceecbdaeccaceeddbcaaceccbecbabdcddbccebdcdbeebadbadbdadbdedaddebadededadcdeczceaeebcedbcabaaceeddcdeedbacbeabcbadecdbcbdaadcbdbdbaaaaddbaedadecdbceadebebdceddbddcecedaaceccaadeb\n",
+      "expectedStdout": "YES 501\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：长串无解",
+      "visibility": "hidden",
+      "stdin": "caebeebcbbcbcbabceabdacbacacaabbccbeabcdcdaecebdadzddeeeadabcdbdacdcaacdbceabcecccdbcaadabbedbbaddaacccdadcdeedcddadedaedaaebeacebcaaadbdbbdabbdabcbdbddcecabbdcbeeddabaacbdbeebbdcabebedaeccabcadeecdaeceeeccaaedcdaedabeccdaebceddaedeebddabeeaadbbdccbcadabcededacceaeaaebacceeecdecbcedbbadcddbabdcbaacacaebeaacdaaeaaadbaededbbdeecbbebbccaaabbbdbdaabbaeeeddcaebcaadbeaaaaabbaeaadeedaaeaddcecaeeecdedeaecaaceaededceeeacecddaeaadeedaaeabbaaaaaebdaacbeacddeeeabbaadbdbbbaaaccbbebbceedbbdedeabdaaaeaadcaaebeacacaabcdbabddcdabbdecbcedceeeccabeaaeaeccadedecbadacbccdbbdaaeebaddbeedeaddecbeadccebadeadcdeaacceeeceadceedacbacceadebebacdbbeebdbcaabaddeebcdbbacecddbdbcbadbbadbbdbdaaacbecaebeaadeadedaddcdeedcdadccycaaddabbdebbadaacbdcccecbaecbdcaacdcadbdcbadaeeedddadbeceadcdcbaebccbbaacacabcadbaecbabcbcbbcbeebeac\n",
+      "expectedStdout": "NO\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：5000 字符本身回文",
+      "visibility": "hidden",
+      "stdin": "hfdhbcbhaaebdbdcaebafbdfacgfdcdbchedachhcgbcgahdegbdbcdhfhfdhadehfddddbcdeahbeahaaaefbeddeaaefbfchbddbdeachdfchaggabffggadabaagaafedaafhfcgdahheeeadbfebghedcgccgedccghdfchebaaehgfaeagfghhacdcfcbfbggbfdahebhhdaebbbhbcaaeacdfgbbafcbghhebfbcecbabhhcfdfgdechegdabafcbbbcggegbbfabccdhfachddchacbagbbgeacbecaghhbdebcababaegacgaadgcfccbbacddhgdgfaehfgfhbeegfcfcagbgcageafegfcgdgdhagdgfbfedbeedfhbbgbbbeeecddcahffhfcdadfhdgceccafbbefbbccgcccdebggghhcagehcdbfbahebbccbfdhcfcbafaagafgcgdbegeeeagaebfhceahaeggecafffeabdcgeccafbddfbgafcacgfacabhafbaadabfhecdddgfhggcaehhfeeehbecdbfedbeeaaghdfdaedaggcebabcbegcfgbhdecbcbbdafhggghhecffbaababfdbffggeeaaabcggabfcbgedddggbccfbfedbdfabfabdhgcdcbfhfgagcbgacffdaabcghedffbgceebcafhcfbhgdbfcaagfhhgbgafbgegabcdecafeaaadadhbabhbcfbaadhbaefcbdgccaabcadehceffdbhfcahdcgffecaeffcgbcdcfdcacddchchdhbddeedacafbgacfdbfhdbahhgdgbgdgdaghdfegebhchagbdafbdgahedcedfcaeafecacdgegbadghbbbaahcgheaaffbfeddcagdehbbedfhgdfdfchdedaebbehahbhdacdgghbdbchgegeacfachgfageebefbbahcfdfbgfecffecgdgabeeghffccabcffffddeagdhadahdhcbhfheaddbhgaahdaccadcdhfchgfgbgeeggaecbhdbbfcabdbhaacceegfgbgfbcgaechabdgeaadcgeebgbeafcbabeefaecfbhaehbehhcfhfagfbfcfcahdgbhdffcgcehgghdadhaaaafdfaddhgebaebfcdecaggegcdhbhdgadddhbbgcefecdaceegbgegdeahdbbcgggcdfcadbgdfbfdhfbhdaafabegfedfcfcfgaebagfhbfchbdahdgddaedchhebhbfgggcggfehbcfdegafbegdaabgfcafbgfehfeeacfcfdhdhefdeacdadddfagbacgdgbgebcgfecggadggagfaghehhefeceeabhbhfbadfbcfaebfaagghddgggfbbhebbgdfcachfabgbggabbcegaacfgbedfhbegdeebgceahegacghfhaccegaffhhdcggghhaadffehdaghcdfgageeacgffbbcfccgcgheghdehbceffdhaecdgecdabadfehhgbcdggdcgebbeabggafbbecbfhhdcffgbeccggbacbefdggfbdggfbbabchhbhhfafadbggdhbcfaeedbfeadafagehabdfcefffefegfebdddgcagbebagfdaccebchbhgdbchebbgheggbgbhhbeaefaaaafagehehedbdbeabeeahhbeadedgdgedhfgdeagdadegahgbbecefgfhfabhagaedffgcggfebagehcbchabdhhdddcdabdabdbbegdhadafdgcbghedefadadfhgcdaadbeegebchbdebhbbeedbabgdcbgdbeffegafcbcdfcedbefeehededeaefadhafhffgeadfhgdhaddahcfdfbggdddcfehaaaagcgfeabcbbfahhdebbageecfcgfcgefgaahbefcfebadghbbffhbbahgbbhhbfebdecbaccahhbfggghfbacaagegbdcbahbaddhbhaefbbcgecghfagdgafdfhdbfdcaehbdhabaddhabaahbbafbhbghgcccdhebcgfgggedaefbedhfaabcdghahabghaaeaeedgadfeefgfeaeffcfbcabbacecafbbdhbbhgfacfbffgccdcgdggbdbhgcghehacacdfecaddbcabhcceheeggaabafagffgacfahbgeegehfcaadbhfeghegcgcabdefbcahhfchhcchcdaffhbgdbhbfhebebbehaeffdeehggcacdgfdccgfgfehegbcffedbadbafbeecbgacfhfbafdcdfcefhabaebaefbdabdcddbffbafehcedfchadfdfgffhdgafadbhghhcfdbfeedhfbgbdfdgcehdcacchfghggegeghfebaccfedbecfbeedefdabbhdcbdbhdhacbggcahdaaaaaadhacggbcahdhbdbcdhbbadfedeebfcebdefccabefhgegegghgfhccacdhecgdfdbgbfhdeefbdfchhghbdafagdhffgfdfdahcfdechefabffbddcdbadbfeabeabahfecfdcdfabfhfcagbceebfabdabdeffcbgehefgfgccdfgdcacggheedffeahebbebehfbhbdgbhffadchcchhcfhhacbfedbacgcgehgefhbdaacfhegeegbhafcagffgafabaaggeehecchbacbddacefdcacahehgcghbdbggdgcdccgffbfcafghbbhdbbfacecabbacbfcffeaefgfeefdagdeeaeaahgbahahgdcbaafhdebfeadegggfgcbehdcccghgbhbfabbhaabahddabahdbheacdfbdhfdfagdgafhgcegcbbfeahbhddabhabcdbgegaacabfhgggfbhhaccabcedbefbhhbbghabbhffbbhgdabefcfebhaagfegcfgcfceegabbedhhafbbcbaefgcgaaaahefcdddggbfdfchaddahdghfdaegffhfahdafeaededeheefebdecfdcbcfageffebdgbcdgbabdeebbhbedbhcbegeebdaadcghfdadafedehgbcgdfadahdgebbdbadbadcdddhhdbahcbchegabefggcgffdeagahbafhfgfecebbghagedadgaedgfhdegdgdedaebhhaeebaebdbdehehegafaaaafeaebhhbgbggehgbbehcbdghbhcbeccadfgabebgacgdddbefgefefffecfdbahegafadaefbdeeafcbhdggbdafafhhbhhcbabbfggdbfggdfebcabggccebgffcdhhfbcebbfaggbaebbegcdggdcbghhefdabadcegdceahdffecbhedhgehgcgccfcbbffgcaeegagfdchgadheffdaahhgggcdhhffageccahfhgcagehaecgbeedgebhfdebgfcaagecbbaggbgbafhcacfdgbbehbbfgggddhggaafbeafcbfdabfhbhbaeecefehhehgafgaggdaggcefgcbegbgdgcabgafdddadcaedfehdhdfcfcaeefhefgbfacfgbaadgebfagedfcbhefggcgggfbhbehhcdeaddgdhadbhcfbhfgabeagfcfcfdefgebafaadhbfhdfbfdgbdacfdcgggcbbdhaedgegbgeecadcefecgbbhdddagdhbhdcgeggacedcfbeabeghddafdfaaaahdadhgghecgcffdhbgdhacfcfbfgafhfchhebheahbfceafeebabcfaebgbeegcdaaegdbahceagcbfgbgfgeeccaahbdbacfbbdhbceaggeegbgfghcfhdcdaccadhaaghbddaehfhbchdhadahdgaeddffffcbaccffhgeebagdgceffcefgbfdfchabbfebeegafghcafcaegeghcbdbhggdcadhbhahebbeadedhcfdfdghfdebbhedgacddefbffaaehgchaabbbhgdabgegdcacefaeacfdecdehagdbfadbgahchbegefdhgadgdgbgdghhabdhfbdfcagbfacadeeddbhdhchcddcacdfcdcbgcffeaceffgcdhacfhbdffechedacbaaccgdbcfeabhdaabfcbhbabhdadaaaefacedcbagegbfagbghhfgaacfbdghbfchfacbeecgbffdehgcbaadffcagbcgagfhfbcdcghdbafbafdbdefbfccbggdddegbcfbaggcbaaaeeggffbdfbabaabffcehhggghfadbbcbcedhbgfcgebcbabecggadeadfdhgaaeebdefbdcebheeefhheacgghfgdddcehfbadaabfahbacafgcacfagbfddbfaccegcdbaefffaceggeahaechfbeagaeeegebdgcgfagaafabcfchdfbccbbehabfbdchegachhgggbedcccgccbbfebbfaccecgdhfdadcfhffhacddceeebbbgbbhfdeebdefbfgdgahdgdgcfgefaegacgbgacfcfgeebhfgfheafgdghddcabbccfcgdaagcageababacbedbhhgacebcaegbbgabcahcddhcafhdccbafbbgeggcbbbcfabadgehcedgfdfchhbabcecbfbehhgbcfabbgfdcaeaacbhbbbeadhhbehadfbggbfbcfcdcahhgfgaeafgheaabehcfdhgccdegccgcdehgbefbdaeeehhadgcfhfaadefaagaabadaggffbaggahcfdhcaedbddbhcfbfeaaeddebfeaaahaebhaedcbddddfhedahdfhfhdcbdbgedhagcbgchhcadehcbdcdfgcafdbfabeacdbdbeaahbcbhdfh\n",
+      "expectedStdout": "YES 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：5000 字符删一可成",
+      "visibility": "hidden",
+      "stdin": "hbaeafbbaagecfgfhdabefdhacdhcbeaafeafcafdhdahchbdfegggbhhadedgagfddfeggfheddafcdhdcffadgdbhfhceedfcghdbadghefgcaehacefdhgaagfhaefhgbchaehehchaaafcecbebafadfefbadegbfdcghdgggeddccgebfcecgbabffecdgegheaecacfccgdeghfhdhfefcghfgehacgbacbfhhadfcdgcbhbccgbdbbcdhgfaccgagdhefdefghgfdgbccdcahdbchfaggegghhhdebaebfffeccbebbdfagdhbcadbabhbgghcceecegegchcfcbhfhghbehhegcgcdhabhdhbfbdgcggbdafcdhdahbccaeaeadbebceecdfeghhgbghhchfdgebhacehfheaeeddaghacchaecdhacccehfddfdadefegcbebfaaccddghbdbghecbbafhfcabebhcabaghgafdhfeebbbebdghhchcbaefbhcagddcegggfeafchahddhfdacdegceddcdbcdccebhdaedbdgeacfahaaagaceecddfhghbcdhbdhgbgeagfbgafgegdgfbagdbhhcegffccbfhhfbcdedgcfhdbaafebahcefbaaccbgcghgehfdadddgdhfaffbeehhdfeabgcgcgbgfchgbageggghbcfbfagefdahgffgebhagdhachahgdhaagabfhhechbddfcggdffbddfdcfaaddggfefdbhdcaheeghbeffgbhgadhfgdeeaegbaefaghdceeddaghhadgafbhfbfbcgccagggbecbdghhgacaggfeadceffceagfgfdhcdgcgaffefhfggfgbdcfbeacgeaggeacgddedhbddchcbacdcgehbgegbgaahabdahhhccdfbadcebefhgcdaaachffhdbcgedafhghfeaabdcbbdbfgddcebdcecadaaecacdcadggcfhfedhccgafhdbbcbfeddhdfgbdgcheceaddbhagedffbbbgggddbgcfbaehdhfdfefbhefbggceagcbebfchbbedcfgfhcfefceffggdfhdgdedadgaabhadahbbebedghbahbcgebcebgdfdfbadegcgcbgdadhefdfhecfgecgcheebfdhgfebbcddbhcfbcdbchebaecacdhgabgdczhfdaefechdhcdhcbbhhcbceeeegdbgddbdahhagfehgacbcgfaaagaahfdgahfbgdddbddbabgedbggdhcgdabacgdcgbbahddbfafaechacgdffffbbeddebdgdfehgebaaecfhebdfghbdddghadfchehedbhbcgdegcdfeghhacehdeacdcfceaegehdefchdchdefbeecabhedhfbfgehfcdbbecacgefehefdfhbcbdgfcagdehehgdeeegdcccafbffhfhgcgcfgbbadebghegghfeggcaaebcgbagcabcebdbbhbabhaffbbhcaggbfcagcdaddbabfefhageghggagbadbdcbahgacbhghbfddfahbbghddegfahgcdgcbbhchhhdgcgdecbddgbdhbggcgeagbfhahecgdbhgeehdebhecacbahagcfhbaegebcddebgdadadeffcdccedebbhecchgghbgbfhabbbacfabefeceadcfdbhbaedfedehgcgddchcfhbagghhfafahefhcafgffbfebacdagcbafefbaagdgcabegehdfdgdfdcffedaeeaghgbhgbbdadcgfcgcbddfdhcgadhggfehhfeaedfcfggcbafbachfcfgdbagehcddagfhddhehcbhhegcfahbfffaddegaahbgbegdhbbcghdbgfcdcacaccchaddaeafcehcdgaggcgabcghebfebdbhgdbfhefbacffdgegabhdagcedabghfbegahhefcadgadegfdcafchceddhcccefacfheeaafgdfcdecgdfbdccecgbhegeghffdfcghegahdddfefeheebbhefbhebgfcdefaaacfbhfbbbahghdbgedebafcafdfbahcfegeeffecgcfhedcdcdaadhbbfeegbhbhdhdagchebfcdgacbebcgfehdaeaabgdccadcbabbdghdbceahgbfhdegdcggfcbfebheddgcabhhcggfhhebaaaffcbbgdggcfabgcefcgahafhadfgefdadbbbefbadbggfdeaaegechhdbehagcdchbbgagfggdfaffbfadaagceadggbhgdggcccfbbdcbafbabcehhhhebaahcehhgbgbcahacfbbfhbhefcdaaagfefabcheaebedcafbedfcchbedchefcgdfaagaahcbhegfggbbbbdbbghgcbgefgedbbhddecbhbfefhfgxgfhfefbhbceddhbbdegfegbcghgbbdbbbbggfgehbchaagaafdgcfehcdebhccfdebfacdebeaehcbafefgaaadcfehbhfbbfcahacbgbghhechaabehhhhecbabfabcdbbfcccggdghbggdaecgaadafbffafdggfgagbbhcdcgahebdhhcegeaaedfggbdabfebbbdadfegfdahfahagcfecgbafcggdgbbcffaaabehhfggchhbacgddehbefbcfggcdgedhfbghaecbdhgdbbabcdaccdgbaaeadhefgcbebcagdcfbehcgadhdhbhbgeefbbhdaadcdcdehfcgceffeegefchabfdfacfabedegbdhghabbbfhbfcaaafedcfgbehbfehbbeehefefdddhagehgcfdffhgegehbgceccdbfdgcedcfdgfaaeehfcafeccchddechcfacdfgedagdacfehhagebfhgbadecgadhbagegdffcabfehfbdghbdbefbehgcbagcggagdchecfaeaddahcccacacdcfgbdhgcbbhdgebgbhaageddafffbhafcgehhbchehddhfgaddchegabdgfcfhcabfabcggfcfdeaefhhefgghdagchdfddbcgcfgcdadbbghbghgaeeadeffcdfdgdfdhegebacgdgaabfefabcgadcabefbffgfachfehafafhhggabhfchcddgcghedefdeabhbdfcdaecefebafcabbbahfbgbhgghccehbbedeccdcffedadadgbeddcbegeabhfcgahabcacehbedheeghbdgcehahfbgaegcggbhdbgddbcedgcgdhhhchbbcgdcghafgeddhgbbhafddfbhghbcaghabcdbdabgagghgegahfefbabddadcgacfbggachbbffahbabhbbdbecbacgabgcbeaacggefhggehgbedabbgfcgcghfhffbfacccdgeeedghehedgacfgdbcbhfdfehefegcacebbdcfhegfbfhdehbaceebfedhcdhcfedhegeaecfcdcaedhecahhgefdcgedgcbhbdehehcfdahgdddbhgfdbehfceaabeghefdgdbeddebbffffdgcahceafafbddhabbgcdgcabadgchdggbdegbabddbdddgbfhagdfhaagaaafgcbcaghefgahhadbddgbdgeeeecbchhbbchdchdhcefeadfhcdgbaghdcaceabehcbdcbfchbddcbbefghdfbeehcgcegfcehfdfehdadgbcgcgedabfdfdgbecbegcbhabhgdebebbhadahbaagdadedgdhfdggffecfefchfgfcdebbhcfbebcgaecggbfehbfefdfhdheabfcgbddgggbbbffdegahbddaecehcgdbgfdhddefbcbbdhfagcchdefhfcggdacdcaceaadacecdbecddgfbdbbcdbaaefhghfadegcbdhffhcaaadcghfebecdabfdcchhhadbahaagbgegbhegcdcabchcddbhdeddgcaeggaegcaebfcdbgfggfhfeffagcgdchdfgfgaecffecdaefggacaghhgdbcebgggaccgcbfbfhbfagdahhgaddeecdhgafeabgeaeedgfhdaghbgffebhgeehacdhbdfefggddaafcdfddbffdggcfddbhcehhfbagaahdghahcahdgahbegffghadfegafbfcbhgggegabghcfgbgcgcgbaefdhheebffafhdgdddadfheghgcgbccaabfechabefaabdhfcgdedcbfhhfbccffgechhbdgabfgdgegfagbfgaegbghdbhdcbhghfddceecagaaahafcaegdbdeadhbeccdcbdcddecgedcadfhddhahcfaefgggecddgachbfeabchchhgdbebbbeefhdfaghgabachbebacfhfabbcehgbdbhgddccaafbebcgefedadfddfhecccahdceahccahgaddeeaehfhecahbegdfhchhgbghhgefdceecbebdaeaeaccbhadhdcfadbggcgdbfbhdhbahdcgcgehhebhghfhbcfchcgegeceecchggbhbabdacbhdgafdbbebccefffbeabedhhhggeggafhcbdhacdccbgdfghgfedfehdgagccafghdcbbdbgccbhbcgdcfdahhfbcabgcahegfhgcfefhdhfhgedgccfcaceaehgegdceffbabgcecfbegccddegggdhgcdfbgedabfefdafabebcecfaaahcheheahcbghfeahfgaaghdfecaheacgfehgdabdhgcfdeechfhbdgdaffcdhdcfaddehfggefddfgagdedahhbgggefdbhchadhdfacfaefaaebchdcahdfebadhfgfcegaabbfaeabh\n",
+      "expectedStdout": "YES 1235\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

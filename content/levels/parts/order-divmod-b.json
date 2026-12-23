@@ -1,0 +1,143 @@
+{
+  "slug": "order-divmod-b",
+  "parentSlug": "order-divmod",
+  "partNo": 2,
+  "title": "整除与取余：五位数拆位与逆序数",
+  "difficulty": 1,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定一个五位正整数 `n`。请你拆出它从万位到个位的五个数字，在第一行用空格隔开输出；在第二行输出把各位数字完全颠倒后组成的新整数（注意去掉逆序后的前导零）。\n\n## 输入格式\n\n一行一个五位整数 `n`。\n\n## 输出格式\n\n第一行五个整数，用空格隔开，依次为万位、千位、百位、十位、个位。\n第二行一个整数，表示逆序数。\n\n## 数据范围\n\n`10000 ≤ n ≤ 99999`。\n\n## 样例说明\n\n样例 1：各位为 1 2 3 4 5，逆序整数为 54321。\n\n样例 2：原数末尾为 00 时，逆序整数自动去掉前导零变成 502。\n\n样例 3：全相同数字拆开与逆序结果一致。\n",
+  "inputFormatMd": "一行一个五位整数 `n`。",
+  "outputFormatMd": "第一行五个整数，用空格隔开，依次为万位、千位、百位、十位、个位。\n第二行一个整数，表示逆序数。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    int d1 = n / 10000;\n    int d2 = (n / 1000) % 10;\n    int d3 = (n / 100) % 10;\n    int d4 = (n / 10) % 10;\n    int d5 = n % 10;\n    int rev = d5 * 10000 + d4 * 1000 + d3 * 100 + d2 * 10 + d1;\n    cout << d1 << ' ' << d2 << ' ' << d3 << ' ' << d4 << ' ' << d5 << '\\n';\n    cout << rev << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "五位数的各位可以分别用整除 `10000, 1000, 100, 10, 1` 再 `% 10` 提取。"
+    },
+    {
+      "level": 2,
+      "contentMd": "用整数运算重组逆序数 `d5*10000 + d4*1000 + ... + d1`，前导零会自然消失。"
+    },
+    {
+      "level": 3,
+      "contentMd": "第一行数字之间恰好一个空格，第二行直接输出整数。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：递增五位数",
+      "visibility": "sample",
+      "stdin": "12345\n",
+      "expectedStdout": "1 2 3 4 5\n54321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：末尾含双零",
+      "visibility": "sample",
+      "stdin": "20500\n",
+      "expectedStdout": "2 0 5 0 0\n502\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：五位全相同",
+      "visibility": "sample",
+      "stdin": "88888\n",
+      "expectedStdout": "8 8 8 8 8\n88888\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：样例 4：最小五位数",
+      "visibility": "hidden",
+      "stdin": "10000\n",
+      "expectedStdout": "1 0 0 0 0\n1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：最大五位数",
+      "visibility": "hidden",
+      "stdin": "99999\n",
+      "expectedStdout": "9 9 9 9 9\n99999\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：回文五位数",
+      "visibility": "hidden",
+      "stdin": "34543\n",
+      "expectedStdout": "3 4 5 4 3\n34543\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：末尾单零",
+      "visibility": "hidden",
+      "stdin": "76540\n",
+      "expectedStdout": "7 6 5 4 0\n4567\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：中间全零",
+      "visibility": "hidden",
+      "stdin": "90001\n",
+      "expectedStdout": "9 0 0 0 1\n10009\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：随机 1",
+      "visibility": "hidden",
+      "stdin": "16210\n",
+      "expectedStdout": "1 6 2 1 0\n1261\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：随机 2",
+      "visibility": "hidden",
+      "stdin": "28442\n",
+      "expectedStdout": "2 8 4 4 2\n24482\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：随机 3",
+      "visibility": "hidden",
+      "stdin": "60295\n",
+      "expectedStdout": "6 0 2 9 5\n59206\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：随机 4",
+      "visibility": "hidden",
+      "stdin": "76817\n",
+      "expectedStdout": "7 6 8 1 7\n71867\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：随机 5",
+      "visibility": "hidden",
+      "stdin": "96612\n",
+      "expectedStdout": "9 6 6 1 2\n21669\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：尾数 9 开头 1",
+      "visibility": "hidden",
+      "stdin": "10009\n",
+      "expectedStdout": "1 0 0 0 9\n90001\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

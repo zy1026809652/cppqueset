@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark" data-skin="sk-dunhuang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>教师后台 · C++ 闯关</title>
+  <script src="/js/theme-boot.js?v=20261213b"></script>
+  <script src="/js/fx-tier.js?v=20261213c"></script>
+  <link rel="stylesheet" href="/css/tokens.css?v=20261218a">
+  <!-- macOS 规格 token（--desk-*）：admin.css / admin-v4.css 全靠它 -->
+  <link rel="stylesheet" href="/css/desktop-hig.css?v=20261209e">
+  <!-- 自托管字体：Inter + 思源黑体 + JetBrains Mono -->
+  <link rel="stylesheet" href="/vendor/fonts/fonts.css?v=20261206a">
+  <link rel="stylesheet" href="/css/admin.css?v=20261218b">
+  <link rel="stylesheet" href="/css/ideas-admin.css?v=20261218a">
+  <link rel="stylesheet" href="/css/glass.css">
+  <link rel="stylesheet" href="/css/cyberglass.css">
+  <!-- 高级感收敛层 -->
+  <link rel="stylesheet" href="/css/premium.css?v=20261218b">
+  <!-- 全站连续曲率圆角 -->
+  <link rel="stylesheet" href="/css/squircle.css?v=20261210g">
+  <link rel="stylesheet" href="/css/desktop-motion.css">
+  <!-- 全局字体排版与可读性系统 -->
+  <link rel="stylesheet" href="/css/typography.css?v=20261218a">
+  <!-- 观感重做层 -->
+  <link rel="stylesheet" href="/css/admin-v4.css?v=20261218b">
+  <!-- 教师后台 UI 升级与 Bento 布局层 -->
+  <link rel="stylesheet" href="/css/admin-v6.css?v=20261218b">
+  <link rel="stylesheet" href="/css/fx-tiers.css?v=20261218a">
+  <link rel="stylesheet" href="/css/apple-hig-system.css?v=20261218a">
+  <!-- 底部 Dock + 首页精简工作台 -->
+  <link rel="stylesheet" href="/css/admin-dock-home.css?v=20261218b">
+  <!-- Apple HIG 教师后台统一设计层：必须最后加载 -->
+  <link rel="stylesheet" href="/css/admin-hig.css?v=20261220a">
+</head>
+<body class="admin admin-scope">
+<div class="light-spots" aria-hidden="true"></div>
+
+<!-- 登录遮罩：没登录 / 不是老师，只看得到这个 -->
+<div id="login" hidden>
+  <form class="login-card" id="loginForm">
+    <h1>C++ 闯关 · 教师后台</h1>
+    <p class="muted">请用老师账号登录。学生用的不是这个页面。</p>
+    <label>账号
+      <input id="loginUser" name="username" autocomplete="username" required>
+    </label>
+    <label>密码
+      <input id="loginPass" name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <button class="btn primary block" type="submit">登录</button>
+    <p class="err" id="loginErr" hidden></p>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="adm-top-lead">
+      <div class="brand">C++ 闯关 · 教师后台</div>
+      <div class="adm-page-title">
+        <strong id="adPageTitle">今天</strong>
+        <span id="adPageSub">课前概览与待处理事项</span>
+      </div>
+      <div class="lamps" id="lamps" title="系统状态，每 30 秒自动刷新">
+        <span class="lamp" data-lamp="database"><i></i>数据库</span>
+        <span class="lamp" data-lamp="judge"><i></i>判题服务</span>
+        <span class="lamp" data-lamp="queue"><i></i>队列</span>
+      </div>
+    </div>
+    <div class="who">
+      <a class="link admin-back" id="backToApp" href="/#/map">← 学生视图</a>
+      <button type="button" class="ad-icon-pill" id="adminClassToolBtn" title="课堂随机点名与倒计时 (C)">⏱ 课堂工具</button>
+      <button type="button" class="ad-icon-pill" id="adminCmdBtn" title="快速搜索学生/关卡 (Ctrl+K)">⌘K 搜索</button>
+      <button type="button" class="ad-icon-pill" id="adminPrivacyBtn" aria-pressed="false" title="投屏隐私模式：隐藏学生学号与敏感密码 (P)">隐私打码</button>
+      <button type="button" class="ad-icon-pill cq-fxt-btn" id="adminFxTierBtn" data-fx-tier-btn aria-haspopup="dialog" aria-expanded="false" title="调节全局特效档位（全关→顶级/4K超分 11档）">✦ <span data-fx-tier-label>特效·炫酷</span></button>
+      <button type="button" class="ad-icon-pill adm-prefs-btn" id="adminPrefsBtn" aria-haspopup="true" aria-expanded="false" aria-controls="adminPrefsPop" title="显示设置、快捷键与账号">⚙ 显示</button>
+      <div class="adm-prefs-pop" id="adminPrefsPop" hidden role="dialog" aria-label="显示与快捷设置">
+        <div class="adm-prefs-row adm-prefs-who">
+          <span class="adm-prefs-label">当前账号</span>
+          <span id="whoami" class="muted"></span>
+        </div>
+        <div class="adm-prefs-row">
+          <span class="adm-prefs-label">外观主题</span>
+          <button type="button" class="ad-icon-pill" id="adminThemeBtn" title="切换浅色 / 深色主题 (T)">浅/深</button>
+        </div>
+        <div class="adm-prefs-row">
+          <span class="adm-prefs-label">界面字号</span>
+          <div class="font-ctl" id="adminFont" role="group" aria-label="后台字号，可加可减">
+            <button type="button" data-font-step="-1" aria-label="缩小字号">A−</button>
+            <span data-font-val aria-live="polite">100%</span>
+            <button type="button" data-font-step="1" aria-label="放大字号">A+</button>
+          </div>
+        </div>
+        <div class="adm-prefs-row">
+          <span class="adm-prefs-label">快捷键速查</span>
+          <button type="button" class="ad-icon-pill" id="adminShortcutBtn" title="快捷键速查 (?)">查看 (?)</button>
+        </div>
+        <div class="adm-prefs-sep" role="separator"></div>
+        <button type="button" class="btn btn-sm btn-ghost adm-prefs-logout" id="logoutBtn">退出登录</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 红灯下面这块会展开，写清楚「你现在该做什么」 -->
+  <div class="status-strip" id="statusStrip" hidden></div>
+
+  <div class="adm-workspace">
+    <nav class="tabs" id="tabs" role="tablist" aria-label="教师后台导航">
+      <span class="adm-nav-group" aria-hidden="true">教学日常</span>
+      <button type="button" data-tab="today" data-group="daily" class="active">
+        <svg class="adm-nav-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>
+        <span class="adm-nav-lbl">今天</span>
+      </button>
+      <button type="button" data-tab="homework" data-group="daily">
+        <svg class="adm-nav-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 3.5l3 3L7 16H4v-3l9.5-9.5z"/><path d="M11.5 5.5l3 3"/></svg>
+        <span class="adm-nav-lbl">作业与批改</span>
+        <span class="tab-badge" id="hwBadge" hidden>0</span>
+      </button>
+      <button type="button" data-tab="messages" data-group="daily">
+        <svg class="adm-nav-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h9A1.5 1.5 0 0 1 16 5.5v6.5a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3H5.5A1.5 1.5 0 0 1 4 12V5.5z"/></svg>
+        <span class="adm-nav-lbl">学生留言</span>
+        <span class="tab-badge" id="msgBadge" hidden>0</span>
+      </button>
+
+      <span class="adm-nav-group" aria-hidden="true">学情与题库</span>
+      <button type="button" data-tab="students" data-group="insight">
+        <svg class="adm-nav-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="7" r="3"/><path d="M4 16.5c0-2.8 2.7-4.5 6-4.5s6 1.7 6 4.5"/></svg>
+        <span class="adm-nav-lbl">学生</span>
+      </button>
+      <button type="button" data-tab="levels" data-group="insight">
+        <svg class="adm-nav-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3l7 4-7 4-7-4 7-4z"/><path d="M3 10.5l7 4 7-4"/><path d="M3 14l7 4 7-4"/></svg>
+        <span class="adm-nav-lbl">关卡</span>
+      </button>
+      <button type="button" data-tab="submissions" data-group="insight">
+        <svg class="adm-nav-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6l-4 4 4 4"/><path d="M13 6l4 4-4 4"/><path d="M11.2 4.5l-2.4 11"/></svg>
+        <span class="adm-nav-lbl">提交</span>
+        <span class="tab-badge" id="subBadge" hidden>0</span>
+      </button>
+
+      <span class="adm-nav-group" aria-hidden="true">教务管理</span>
+      <button type="button" data-tab="classes" data-group="manage">
+        <svg class="adm-nav-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5A1.5 1.5 0 0 1 5 5h3l1.5 2H15a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 15 16H5a1.5 1.5 0 0 1-1.5-1.5v-8z"/></svg>
+        <span class="adm-nav-lbl">班级</span>
+      </button>
+      <button type="button" data-tab="feedback" data-group="manage">
+        <svg class="adm-nav-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3a5 5 0 0 1 3 9v2a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-2a5 5 0 0 1 3-9z"/><path d="M8.5 17.5h3"/></svg>
+        <span class="adm-nav-lbl">需求</span>
+        <span class="tab-badge" id="fbBadge" hidden>0</span>
+      </button>
+    </nav>
+
+    <main>
+      <!-- 5 秒可撤销条：归档 / 批量建号先挂在这里，时间没到不发请求 -->
+      <div class="undo-bar" id="undoBar" hidden aria-live="polite"></div>
+
+      <!-- ---------- 今天：老师上课前先看这一页 ---------- -->
+      <section id="tab-today">
+        <!-- 全站限时解锁：集训周用，到点自动失效 -->
+        <div class="unlock-bar" id="unlockAllBar" hidden>
+          <span class="unlock-text" id="unlockAllText"></span>
+          <span class="unlock-actions">
+            <button type="button" class="btn btn-sm btn-ghost" id="unlockWeek">开一周</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="unlockOff" hidden>提前结束</button>
+          </span>
+        </div>
+
+        <!-- 首页精简工作台：四个关键数字 + 现在就做 -->
+        <section class="ad-home-hero" id="adHomeHero" aria-label="今日工作台">
+          <div class="ad-home-stats" id="adHomeStats" aria-label="今日关键数字">
+            <button type="button" class="ad-home-stat" data-home-go="homework" aria-label="待批改作业，点开作业与批改">
+              <span class="ad-home-stat-k">待批改</span>
+              <b class="ad-home-stat-v" data-home-v="grade">—</b>
+              <span class="ad-home-stat-s" data-home-s="grade">份作业等你评分</span>
+            </button>
+            <button type="button" class="ad-home-stat" data-home-go="messages" aria-label="未处理留言，点开学生留言">
+              <span class="ad-home-stat-k">未处理留言</span>
+              <b class="ad-home-stat-v" data-home-v="msg">—</b>
+              <span class="ad-home-stat-s" data-home-s="msg">条学生回复待处理</span>
+            </button>
+            <div class="ad-home-stat" aria-label="今日提交">
+              <span class="ad-home-stat-k">今日提交</span>
+              <b class="ad-home-stat-v" data-home-v="today">—</b>
+              <span class="ad-home-stat-s" data-home-s="today">今天的提交笔数</span>
+            </div>
+            <button type="button" class="ad-home-stat" data-home-go="students" aria-label="需要关注的学生，点开学生名单">
+              <span class="ad-home-stat-k">需要关注</span>
+              <b class="ad-home-stat-v" data-home-v="risk">—</b>
+              <span class="ad-home-stat-s" data-home-s="risk">没来或掉队的学生</span>
+            </button>
+          </div>
+          <div class="ad-home-actions" id="adHomeActions" aria-label="现在就做">
+            <span class="ad-home-actions-h">现在就做</span>
+            <button type="button" class="ad-home-action is-primary" data-home-go="homework" aria-label="批改作业，打开作业与批改页">批改作业</button>
+            <button type="button" class="ad-home-action" data-home-go="new-hw" aria-label="发布新作业，打开作业发布表单">发布作业</button>
+            <button type="button" class="ad-home-action" data-home-go="messages" aria-label="回留言，打开学生留言页">回留言</button>
+            <button type="button" class="ad-home-action" data-home-go="stuck" aria-label="看高频卡关，展开完整看板并定位班级洞察">看高频卡关</button>
+          </div>
+        </section>
+
+        <!-- 今日卡点：左边三色条，右边「谁没来」 -->
+        <div class="today-panel" id="todayPanel" hidden>
+          <div class="today-bars" id="todayBars"></div>
+          <aside class="today-attn" id="todayAttn" hidden></aside>
+        </div>
+
+        <!-- 完整看板：默认收起，按需展开 -->
+        <details class="ad-home-details" id="adHomeMore">
+          <summary>完整看板（概览 · 待办 · 通关分布 · 班级洞察）</summary>
+          <div class="ad-home-details-body">
+            <!-- 今日问候与一键课堂简报栏 -->
+            <div class="ad-today-bar" id="adTodayBar"></div>
+
+            <!-- 四块指标：在读 / 今日提交 / 今日通过 / 本周活跃 -->
+            <div id="adOverviewSlot"></div>
+
+            <!-- 待办清单 -->
+            <div class="card" id="adTodo">
+              <div class="card-head">
+                <h2>待办</h2>
+                <span class="muted" id="adTodoHint">都是今天可以顺手处理掉的事</span>
+              </div>
+              <div class="ad-todo-list" id="adTodoList"></div>
+            </div>
+
+            <!-- 全班通关分布可视化 -->
+            <div id="adMasterySlot"></div>
+
+            <!-- 班级横向对比 & 高频卡关预警 -->
+            <div class="ad-insights-grid" id="adInsightsSlot"></div>
+          </div>
+        </details>
+
+        <!-- 特殊奖励兑现 -->
+        <div class="card" id="specialPanel" hidden>
+          <div class="card-head">
+            <h2>特殊奖励兑现</h2>
+            <span class="muted" id="specialCount"></span>
+            <button type="button" class="btn btn-sm btn-ghost" id="specialRefresh">刷新</button>
+          </div>
+          <div id="specialList" class="special-list"></div>
+        </div>
+
+        <div class="card alert-card" id="resetPanel" hidden>
+          <div class="alert-head">
+            <strong>新的密码（念给学生，或写在黑板上）</strong>
+            <span class="reset-head-acts">
+              <button type="button" class="link" id="resetChantBtn">放大念</button>
+              <button type="button" class="link" id="closeResetPanel">关闭</button>
+            </span>
+          </div>
+          <div class="reset-list" id="resetList"></div>
+        </div>
+      </section>
+
+      <!-- ---------- 学生：名单、筛选、逐人操作 ---------- -->
+      <section id="tab-students" hidden>
+        <div class="toolbar no-print">
+          <input id="studentSearch" type="search" placeholder="搜学号 / 昵称 / 班级">
+          <select id="classFilter" title="按班级筛选学生名单">
+            <option value="">全部班级</option>
+          </select>
+          <div class="seg" id="viewSwitch">
+            <button type="button" data-view="table" class="active">表格</button>
+            <button type="button" data-view="cards">卡片</button>
+          </div>
+          <span class="spacer"></span>
+          <span class="muted" id="studentSummary"></span>
+          <button type="button" class="btn" id="refreshStudents">刷新</button>
+          <a class="btn" href="/api/admin/export.csv" download>导出 CSV</a>
+        </div>
+
+        <div class="card pad0">
+          <div id="studentTableWrap" tabindex="0" role="region" aria-label="学生名单表格"></div>
+          <div id="studentCards" class="cards" hidden></div>
+        </div>
+
+        <!-- 每月看一眼：按需折叠，让名单占主视口 -->
+        <details class="adm-disclosure ad-month-disclosure no-print">
+          <summary>每月初运营自查清单</summary>
+          <div class="card monthcheck" id="monthCheck"></div>
+        </details>
+      </section>
+
+      <!-- ---------- 提交实时流 ---------- -->
+      <section id="tab-submissions" hidden>
+        <div class="toolbar">
+          <div class="seg" id="subFilter">
+            <button type="button" data-sub="all" class="active">全部</button>
+            <button type="button" data-sub="ac">仅通过</button>
+            <button type="button" data-sub="fail">仅未通过</button>
+          </div>
+          <input id="subSearch" type="search" placeholder="搜学生 / 学号 / 关卡">
+          <span class="hintline" id="subHint">实时刷新 · 每 5 秒自动更新</span>
+          <span class="spacer"></span>
+          <button type="button" class="btn sm" id="subRefresh">立即刷新</button>
+        </div>
+        <div id="subVerdictStats" class="ad-sub-stats"></div>
+        <div id="subList" class="sub-list"></div>
+      </section>
+
+      <!-- ---------- 关卡 ---------- -->
+      <section id="tab-levels" hidden>
+        <div class="toolbar no-print">
+          <select id="levelSection" title="只看某一个模块">
+            <option value="">全部模块</option>
+          </select>
+          <span class="muted" id="levelSummary"></span>
+          <span class="spacer"></span>
+          <button type="button" class="btn" id="refreshLevels">刷新</button>
+        </div>
+        <div class="card pad0">
+          <div id="levelTableWrap" tabindex="0" role="region" aria-label="关卡分析表格"></div>
+        </div>
+        <p class="hintline">
+          通过率 = 通过人数 ÷ 提交过这一关的人数。低于 50% 的关，通常上课要多讲 10 分钟；
+          「平均提示」偏高说明学生是靠提示过的，下次可以把提示做成课堂讨论。
+        </p>
+
+        <details class="adm-disclosure ad-import-disclosure no-print" id="importDisclosure">
+          <summary>＋ 粘贴导入新题目</summary>
+          <div class="card no-print">
+            <h2>加一道新题（粘贴导入）</h2>
+            <p class="muted">按下面的格式整理好，整段粘进来点「导入」。导入的题会自动排到最后，并接着上一关解锁。</p>
+
+            <details class="fmt">
+              <summary>看格式示例（第一次用请先看一眼）</summary>
+              <pre>标题: 循环：1 到 n 的和
+知识点: 循环
+描述:
+输入一个整数 n，求 1 到 n 的和。
+输入格式:
+一行一个整数 n（1 ≤ n ≤ 1000000）
+输出格式:
+一行一个整数
+提示:
+先把 n 读进来，再想怎么从 1 加到 n。
+样例:
+10 -&gt; 55
+1 -&gt; 1
+测试:
+100 -&gt; 5050
+1000000 -&gt; 500000500000
+7 -&gt; 28</pre>
+              <p class="muted" style="margin-top:8px">
+                每组数据的写法是「输入 -&gt; 输出」，一行一组。多行输入用 <code>\n</code> 表示换行，例如
+                <code>3\n1 2 3 -&gt; 6</code>。<br>
+                「标题」「描述」「样例」「测试」四段必须有；「知识点」「输入格式」「输出格式」「提示」「难度」「标识」可以不写。<br>
+                「提示」选填，只写方向、不写答案，例如：先把两个数读进来，再想怎么把它们连起来。
+              </p>
+            </details>
+
+            <textarea id="importText" rows="12" placeholder="标题: 我的新题目&#10;知识点: 循环&#10;描述:&#10;在这里写题目要求&#10;样例:&#10;1 2 -> 3&#10;测试:&#10;5 6 -> 11"></textarea>
+
+            <!-- 报错指向第 N 行时，这里把那一行原文捞出来 -->
+            <div class="import-badline" id="importBadLine" hidden></div>
+
+            <div class="toolbar" style="margin-top:10px">
+              <button type="button" class="btn primary" id="importSubmit">导入</button>
+              <button type="button" class="btn" id="importSample">填入示例</button>
+              <span class="muted" id="importHint"></span>
+            </div>
+            <div class="err" id="importError" hidden></div>
+          </div>
+        </details>
+      </section>
+
+      <!-- ---------- 开班 ---------- -->
+      <section id="tab-classes" hidden>
+        <div class="adm-classes-grid">
+          <div class="card no-print">
+            <h2>班级管理</h2>
+            <p class="muted">这里的班级会出现在学生注册的下拉里，也是批量建号与分组统计的依据。</p>
+            <div class="class-new">
+              <input id="classNewName" maxlength="32" placeholder="班级名，如 2026春">
+              <button type="button" class="btn primary" id="classNewBtn">新建班级</button>
+            </div>
+            <div id="classList" class="class-list"></div>
+          </div>
+
+          <div class="card no-print">
+            <h2>批量建号</h2>
+            <p class="muted">建完会生成一张账号表，用浏览器打印就能剪成小纸条发给学生。</p>
+
+            <div class="seg" id="modeSwitch">
+              <button type="button" data-mode="count" class="active">按人数建</button>
+              <button type="button" data-mode="list">粘贴名单</button>
+            </div>
+
+            <div class="form-grid" data-panel="count">
+              <label>人数
+                <input id="bulkCount" type="number" min="1" max="200" value="40">
+              </label>
+              <label>账号前缀
+                <input id="bulkPrefix" placeholder="如 c1，留空按班级自动取">
+              </label>
+            </div>
+
+            <div class="form-grid" data-panel="list" hidden>
+              <label class="full">名单（每行一个：学号 昵称，也可以只写学号）
+                <textarea id="bulkList" rows="8" placeholder="20260101 张三&#10;20260102 李四&#10;20260103 王五"></textarea>
+              </label>
+            </div>
+
+            <div class="form-grid">
+              <label>班级
+                <select id="bulkCohort">
+                  <option value="">（不分班）</option>
+                </select>
+              </label>
+              <label>统一初始密码（留空则每人一个随机密码）
+                <input id="bulkPassword" placeholder="至少 6 位；填了会要求学生首次登录后修改">
+              </label>
+            </div>
+
+            <button type="button" class="btn primary" id="bulkSubmit">生成账号</button>
+            <span class="muted" id="bulkHint"></span>
+          </div>
+        </div>
+
+        <!-- 打印时才出现的区域 -->
+        <div class="card" id="printSection" hidden>
+          <div class="toolbar no-print">
+            <strong>账号条</strong>
+            <span class="muted" id="printSummary"></span>
+            <span class="spacer"></span>
+            <button type="button" class="btn" id="chantBtn">投屏念号</button>
+            <button type="button" class="btn primary" id="printBtn">打印 / 保存为 PDF</button>
+          </div>
+          <div class="slips" id="printArea"></div>
+        </div>
+
+        <div class="card no-print">
+          <h2>学生自己注册</h2>
+          <p class="muted">学生打开学生端网址，点「注册」即可。注册时必须从下拉里选班级，选项就是下面这张表里的班。</p>
+        </div>
+      </section>
+
+      <section id="tab-homework" hidden></section>
+      <section id="tab-messages" hidden></section>
+      <section id="tab-feedback" hidden>
+        <div class="fb-admin-head">
+          <div>
+            <h3 class="fb-admin-h">学生需求</h3>
+            <p class="muted" id="fbAdminStat">正在加载…</p>
+          </div>
+          <div class="seg" id="fbAdminSeg">
+            <button type="button" data-st="open" class="active">待处理</button>
+            <button type="button" data-st="done">已处理</button>
+          </div>
+        </div>
+        <div class="fb-oldest" id="fbOldest" hidden></div>
+        <div class="fb-admin-list" id="fbAdminList">
+          <p class="muted" style="padding:18px">加载中…</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="foot">
+    <div class="ad-quote-foot" data-dev-quotes="1" aria-live="polite"></div>
+    <p class="foot-meta">教师后台 · 数据来自 <code>/api/admin/overview</code> · <span id="footTime"></span></p>
+  </footer>
+
+  <!-- 底部 Dock：严格保留 5 个主项 + 9 个更多菜单项 -->
+  <nav class="ad-dock" id="adDock" aria-label="教师后台底部快捷导航">
+    <button type="button" class="ad-dock-item is-active" data-dock-tab="today" aria-label="今天，回到首页工作台" aria-current="page">
+      <span class="ad-dock-ico" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg></span><span class="ad-dock-txt">今天</span>
+    </button>
+    <button type="button" class="ad-dock-item" data-dock-tab="homework" aria-label="作业与批改，查看待批改作业">
+      <span class="ad-dock-ico" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 3.5l3 3L7 16H4v-3l9.5-9.5z"/><path d="M11.5 5.5l3 3"/></svg></span><span class="ad-dock-txt">作业</span>
+      <i class="ad-dock-dot" id="dockHwDot" aria-hidden="true" hidden></i>
+    </button>
+    <button type="button" class="ad-dock-item" data-dock-tab="students" aria-label="学生，打开学生名单">
+      <span class="ad-dock-ico" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="7" r="3"/><path d="M4 16.5c0-2.8 2.7-4.5 6-4.5s6 1.7 6 4.5"/></svg></span><span class="ad-dock-txt">学生</span>
+    </button>
+    <button type="button" class="ad-dock-item" data-dock-tab="levels" aria-label="关卡，打开关卡表">
+      <span class="ad-dock-ico" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3l7 4-7 4-7-4 7-4z"/><path d="M3 10.5l7 4 7-4"/><path d="M3 14l7 4 7-4"/></svg></span><span class="ad-dock-txt">关卡</span>
+    </button>
+    <button type="button" class="ad-dock-item ad-dock-more" id="adDockMore" aria-label="更多功能，展开菜单" aria-haspopup="true" aria-expanded="false" aria-controls="adDockMorePanel">
+      <span class="ad-dock-ico" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor"><circle cx="4.5" cy="10" r="1.5"/><circle cx="10" cy="10" r="1.5"/><circle cx="15.5" cy="10" r="1.5"/></svg></span><span class="ad-dock-txt">更多</span>
+      <i class="ad-dock-dot" id="dockMsgDot" aria-hidden="true" hidden></i>
+    </button>
+    <div class="ad-dock-panel" id="adDockMorePanel" role="menu" aria-label="更多功能" hidden>
+      <button type="button" class="ad-dock-act" role="menuitem" data-dock-act="tab:messages" aria-label="留言，打开学生留言">留言<span class="ad-dock-act-badge" data-badge="msgBadge" hidden></span></button>
+      <button type="button" class="ad-dock-act" role="menuitem" data-dock-act="tab:submissions" aria-label="提交，打开提交实时流">提交<span class="ad-dock-act-badge" data-badge="subBadge" hidden></span></button>
+      <button type="button" class="ad-dock-act" role="menuitem" data-dock-act="tab:classes" aria-label="班级，打开班级管理">班级</button>
+      <button type="button" class="ad-dock-act" role="menuitem" data-dock-act="tab:feedback" aria-label="需求，打开学生需求">需求<span class="ad-dock-act-badge" data-badge="fbBadge" hidden></span></button>
+      <button type="button" class="ad-dock-act" role="menuitem" data-dock-act="class" aria-label="课堂工具，打开随机点名与倒计时">课堂工具</button>
+      <button type="button" class="ad-dock-act" role="menuitem" data-dock-act="cast" aria-label="隐私打码，切换学号打码">隐私打码</button>
+      <button type="button" class="ad-dock-act" role="menuitem" data-dock-act="theme" aria-label="主题，切换浅色或深色">主题</button>
+      <button type="button" class="ad-dock-act" role="menuitem" data-dock-act="back" aria-label="回学生端，返回关卡地图">回学生端</button>
+      <button type="button" class="ad-dock-act" role="menuitem" data-dock-act="logout" aria-label="退出教师后台登录">退出</button>
+    </div>
+  </nav>
+</div>
+
+<!-- 通用小弹窗：解锁关卡 / 重置密码都复用它 -->
+<div id="modal" class="modal" hidden>
+  <div class="modal-card">
+    <h3 id="modalTitle"></h3>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn" id="modalCancel">取消</button>
+      <button type="button" class="btn primary" id="modalOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="/js/aurora.js?v=20261213a"></script>
+<script src="/js/dev-quotes.js?v=20261209i"></script>
+<script src="/js/admin.js?v=20261220a"></script>
+<script src="/js/admin-v5.js?v=20261220a"></script>
+<script src="/js/admin-v6.js?v=20261220a"></script>
+<script src="/js/admin-classroom.js?v=20261220a"></script>
+<script type="module" src="/js/ui-motion.js"></script>
+<script src="/js/admin-cast.js?v=20261220a"></script>
+<script src="/js/apple-hig-motion.js?v=20261218a"></script>
+</body>
+</html>

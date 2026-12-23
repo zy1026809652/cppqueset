@@ -1,0 +1,439 @@
+{
+  "slug": "graph-dp",
+  "orderIndex": 8,
+  "title": "走进图与动态规划",
+  "summary": "把关系画成图，把答案拆成状态",
+  "points": [
+    {
+      "slug": "graph",
+      "orderIndex": 1,
+      "title": "图：把关系画出来",
+      "hook": "线路图不画远近，它只画「哪两站之间有车」——点数和边数，才是这张图真实的大小。",
+      "storyMd": "> **外号：地铁线路图 · 性格：只记谁挨着谁，不问谁离谁多远**\n\n第一次坐地铁的人会盯着线路图看很久，最后问出一个很奇怪的问题：从这一站到那一站，图上那条线有多长？\n\n图上根本没有「多长」。线路图把每一站画成一个圆点，把「这两站之间有车」画成一条线。它们实际隔了三公里还是三百米，图上一个字都不写——它只记关系，不记距离。\n\n图就是这张东西：一堆点，加上「哪两个点连着」。至于这张图怎么塞进电脑，那是另一件事，别混在一起想。\n\n![地铁线路图：站点是一个个圆点，线路是线，换乘站有两条线汇进同一个点](/img/knowledge/graph-fig1.svg)\n\n## 先把「图」翻成人话\n\n「图」这个名字很会骗人，它跟图片、图表都没关系，它就是一串关系。拆成四个词：\n\n- **点（顶点）**：图上那些圆圈。班里每个同学是一个点，路口、房间、网页也都行。\n- **边**：两个点之间那条线，意思是「这两个有关系」。两人是好友就连一条，两座城有航班就连一条。\n- **度**：一个点身上挂了几条边。在人脉图里，度就是你「有几个好友」。\n- **有向 / 无向**：好友是互相承认的，线两头都能走，叫无向；「a 关注了 b」反过来不一定成立，那是有向，边上得带个小箭头。\n\n关键的一句：这张图真正的规模，是「几个点、几条边」，而不是「点数的平方」。这句想通了，后面怎么存就顺了。\n\n## 例题：数一数每个人有几个好友\n\n> **输入**：n 个同学、m 对好友，接着 m 行，每行一对 (a, b)。\n> **输出**：按编号 1 到 n，每行输出这个同学的好友个数。\n\n### 思路（先想人话，再想代码）\n\n1. 人来怎么数？给每个同学准备一张小纸条，谁跟他玩，就在他纸条上添一笔。全班发完，看谁纸条上字最多。\n2. 这张小纸条就是 `vector<int> g[u]`：u 的纸条，一格一个好友。它叫邻接表，一行一个人。\n3. 来一对 (a, b)，在 a 的纸条上写 b，在 b 的纸条上也写 a。好友是互相的，一条边要写两遍。最后数纸条上有几格就行了。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nconst int MAXN = 100005;\nvector<int> g[MAXN];            // g[u]：u 的那张纸条\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;\n        g[a].push_back(b);      // 一条边写两遍，好友是互相的\n        g[b].push_back(a);\n    }\n    for (int u = 1; u <= n; u++)     // 编号 1..n，就从 1 数到 n\n        cout << g[u].size() << endl;\n    return 0;\n}\n```\n\n*一张纸条一个人，来一条边写两笔——空格子一个都没有，这就是邻接表省内存的原因。*\n\n复杂度：m 条边各写两次，最后把 n 张纸条各看一眼，总共 **O(n+m)**；空间也是 **O(n+m)**，十万人的班级也就几兆。\n\n## 三个翻车现场\n\n**翻车一：只写了一半。** 只写 `g[a].push_back(b)` 就收工。查 a 说有三个好友，查 b 说一个都没有——图被你悄悄掰成了有向图。它不报错、不崩溃，只是答案全错，这种错最难查。\n\n**翻车二：十万个点还开方格表。** `int g[100000][100000]` 是一百亿个格子，四十个 G。哪怕全图只有十条边，也照样要四十个 G——它按「点数 × 点数」收费，跟有几条边一点关系都没有。\n\n**翻车三：编号从 1 开始，循环从 0 开始。** 写 `for (int i = 0; i < n; i++)`，点 0 被你访问了（它压根不存在），点 n 永远漏掉。下笔前先确认题目的编号是从 0 还是从 1 起。\n\n## 速查卡\n\n- `vector<int> g[MAXN]` —— 邻接表，一个点一张纸条\n- `g[u].push_back(v)` —— 记下「u 连着 v」\n- `g[u].size()` —— u 的度（有几个邻居）\n- 无向图：`g[a].push_back(b)` 和 `g[b].push_back(a)` 都要写\n- 有向图：只写一条，方向别写反\n- 稀疏图（边远少于点数的平方）一律用邻接表\n- 要反复 O(1) 问「这两点连不连」，才考虑邻接矩阵",
+      "conceptMd": "**图（graph）**：由顶点集合 V 和边集合 E 组成的结构，记作 G = (V, E)。\n\n- 无向图的边双向，加边要加两次；有向图只加一次\n- **邻接矩阵**占 O(V²) 空间，能 O(1) 判边，适合稠密图；**邻接表**占 O(V+E) 空间，适合稀疏图\n- 度：与该点相连的边数；有向图分入度和出度\n- V = 1e5 时绝不能用邻接矩阵（1e10 个格子，约 40GB）\n- 顶点编号 1..n 与数组下标要对齐，别漏点也别越界",
+      "codeSample": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nconst int MAXN = 100005;\nvector<int> g[MAXN];   // 邻接表：g[u] 里存所有和 u 直接相连的点\n\nint main() {\n    int n = 5, m = 4;\n    int edges[4][2] = {{1, 2}, {2, 3}, {3, 4}, {4, 5}};\n\n    for (int i = 0; i < m; i++) {\n        int u = edges[i][0], v = edges[i][1];\n        g[u].push_back(v);   // 无向图：一条边要加两次\n        g[v].push_back(u);\n    }\n\n    for (int u = 1; u <= n; u++) {   // 注意编号从 1 开始\n        cout << \"点\" << u << \" 的度数是 \" << g[u].size() << \"：\";\n        for (int i = 0; i < (int)g[u].size(); i++)\n            cout << g[u][i] << \" \";\n        cout << endl;\n    }\n    return 0;\n}",
+      "pitfalls": [
+        "无向图只加了一条边，查出来 a 认识 b 而 b 不认识 a",
+        "n = 1e5 还开 int g[100000][100000] 的邻接矩阵，内存直接爆掉",
+        "顶点编号 1..n，遍历却写 for (i = 0; i < n; i++)，漏掉第 n 个点还多访问了点 0"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-graphdp-bfs-maze",
+        "drill-graphdp-components",
+        "drill-graphdp-stairs",
+        "drill-graphdp-triangle"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜每个同学有几个好友**\n\nn 个同学、m 对好友关系，好友是互相的。按编号 1 到 n，每行输出这个同学有几个好友（也就是这个点的度）。\n\n**输入**：第一行两个整数 n、m（1 ≤ n, m ≤ 10⁵）。接下来 m 行，每行两个整数 a、b（1 ≤ a, b ≤ n），表示 a 和 b 是好友；节点编号从 1 开始。\n**输出**：n 行，第 i 行一个整数，表示编号 i 的同学的度。\n\n**样例输入**\n```text\n4 3\n1 2\n2 3\n3 4\n```\n\n**样例输出**\n```text\n1\n2\n2\n1\n```\n\n**问**：用邻接表写出这个程序。",
+          "a": "给每个点准备一张纸条 `g[u]`，谁跟他连着就往纸条上添一笔，这就是邻接表。好友是互相的，来一对 (a, b) 要在两张纸条上各写一次。最后数纸条上有几格，`g[u].size()` 就是度数，不用另开数组去数。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nconst int MAXN = 100005;\nvector<int> g[MAXN];                 // g[u]：u 的小纸条，上面写着所有邻居\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;\n        g[a].push_back(b);           // 好友是互相的，一条边写两遍\n        g[b].push_back(a);\n    }\n    for (int u = 1; u <= n; u++)     // 编号 1..n，就从 1 数到 n\n        cout << g[u].size() << endl;\n    return 0;\n}\n```\n\n坑：编号从 1 开始，循环却写成 `u = 0; u < n`，点 0 根本不存在，点 n 被整个漏掉。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜一条好友关系都没有**\n\n下面这段程序读入 n 个同学和 m 对好友关系，输出每个同学的度。这次 m = 0，图里只有孤立的点。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nconst int MAXN = 100005;\nvector<int> g[MAXN];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;\n        g[a].push_back(b);\n        g[b].push_back(a);\n    }\n    for (int u = 1; u <= n; u++)\n        cout << g[u].size() << endl;\n    return 0;\n}\n```\n\n**输入**：一行两个整数 `3 0`（节点编号从 1 开始）。\n**输出**：按程序实际输出。\n\n**问**：这段程序输出几行、每行是什么？",
+          "a": "m = 0 时一张纸条都没被写过，每个点的度数都是 0，但输出仍然是 n 行——点数不会因为没边就消失。读边的那个 for 循环一次都不进，`g[u].size()` 全是 0，代码不需要任何特判就能跑对。这也是为什么「点数和边数」要分开看：没有边，点还在。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nconst int MAXN = 100005;\nvector<int> g[MAXN];                 // g[u]：u 的小纸条，上面写着所有邻居\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;\n        g[a].push_back(b);           // 好友是互相的，一条边写两遍\n        g[b].push_back(a);\n    }\n    for (int u = 1; u <= n; u++)     // 编号 1..n，就从 1 数到 n\n        cout << g[u].size() << endl;\n    return 0;\n}\n```\n\n坑：以为「没边就没输出」，把输出写进读边的循环里，m = 0 时一行都不打。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜无向边只写了一半**\n\n3 个点、两条边 1-2 和 2-3，正确答案是 `1 2 1`，下面这段却输出 `1 1 0`。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nvector<int> g[100005];\n\nint main() {\n    int n = 3, m = 2;\n    int e[2][2] = {{1, 2}, {2, 3}};\n    for (int i = 0; i < m; i++) {\n        g[e[i][0]].push_back(e[i][1]);\n    }\n    for (int u = 1; u <= n; u++) cout << g[u].size() << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了（节点编号从 1 开始，边是 1-2 和 2-3）。\n**输出**：n 行，每行一个整数。\n\n**问**：错在哪一行？应该补上什么？",
+          "a": "它只写了 a 到 b 这一半，于是 1 的纸条上只有 2，2 的纸条上只有 3，3 的纸条是空的——一张无向图被悄悄掰成了有向图。程序不报错、不崩溃，只是答案全错。补上 `g[b].push_back(a)` 之后，2 的度数是 2，3 的度数是 1，跟手算一致。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nvector<int> g[100005];\n\nint main() {\n    int n = 3, m = 2;\n    int e[2][2] = {{1, 2}, {2, 3}};\n    for (int i = 0; i < m; i++) {\n        g[e[i][0]].push_back(e[i][1]);\n        g[e[i][1]].push_back(e[i][0]);   // 反方向也要写一笔\n    }\n    for (int u = 1; u <= n; u++) cout << g[u].size() << endl;\n    return 0;\n}\n```\n\n坑：这种错在小样例上「看起来只是少了一个数」，最难查；写完先看中间那个点，它的度数应该等于邻居个数。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜有向图的出度和入度**\n\n这回是有向图：m 条边，每条从 a 指向 b。对每个点按编号从小到大输出一行三个数：编号、出度、入度。\n\n**输入**：第一行两个整数 n、m（1 ≤ n, m ≤ 10⁵）。接下来 m 行，每行两个整数 a、b（1 ≤ a, b ≤ n），表示一条从 a 指向 b 的边；节点编号从 1 开始。\n**输出**：n 行，第 i 行三个整数：编号 i、i 的出度、i 的入度，用一个空格隔开。\n\n**样例输入**\n```text\n4 5\n1 2\n1 3\n2 4\n3 4\n4 1\n```\n\n**样例输出**\n```text\n1 2 1\n2 1 1\n3 1 1\n4 1 2\n```\n\n**问**：写出这个程序。",
+          "a": "有向图的边只写一次，方向别写反。出度就是「我指出去几条」，读边时 `outDeg[a]++`；入度是「有几条指进来」，`inDeg[b]++`。两者都在读边的同一个循环里顺手加，不需要事后再遍历一遍邻接表。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nint inDeg[MAXN], outDeg[MAXN];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;               // 有方向：a 指向 b\n        g[a].push_back(b);\n        outDeg[a]++;                 // a 出去一条\n        inDeg[b]++;                  // b 进来一条\n    }\n    for (int u = 1; u <= n; u++)\n        cout << u << \" \" << outDeg[u] << \" \" << inDeg[u] << endl;\n    return 0;\n}\n```\n\n坑：把 `inDeg[a]++` 和 `outDeg[b]++` 写反，所有人的出入度刚好互换，样例一眼看不出来。"
+        }
+      ],
+      "notes": [
+        "邻接表写 `vector<int> g[MAXN]`，一个点一张纸条，边数十万也够。",
+        "无向图一条边写两次：`g[a].push_back(b)` 和 `g[b].push_back(a)`。",
+        "有向图只写一次，方向按题目给的 a 指向 b 来，别写反。",
+        "度数就是 `g[u].size()`，不用另开数组数一遍。",
+        "编号 1..n 时循环写 `u = 1; u <= n`，从 0 开始会漏掉最后一个点。",
+        "编号 0..n-1 时循环写 `u = 0; u < n`，两套写法别混着用。",
+        "有向图求入度要另开 `inDeg[b]++`，出度是 `outDeg[a]++`。",
+        "点数十万、边数十万，只能用邻接表，别开点乘点的表格。",
+        "`int g[100000][100000]` 是四十个 G，跟图里有几条边完全无关。",
+        "m = 0 时所有度数都是 0，照样要输出 n 行。",
+        "自环 a == b 在无向图里会被写两次，度数会加 2。",
+        "邻接表开成全局数组，十万个 vector 放在 main 里会爆栈。",
+        "一条边一个循环，读边写 `cin >> a >> b`，别用 while 读到文件尾。",
+        "输出一行一个点，最后一行也要有换行，别漏。",
+        "交之前用 4 个点 3 条边那条链走一遍，中间两个点度数应该是 2。",
+        "图只记「谁连着谁」，别把「谁离谁多远」混进存储里。"
+      ]
+    },
+    {
+      "slug": "bfs",
+      "orderIndex": 2,
+      "title": "广度优先搜索：一圈一圈地找",
+      "hook": "丢一颗石子，水波一圈一圈往外扩——同一圈上的点，离落点一样远。",
+      "storyMd": "> **外号：水面的圈子 · 性格：一圈一圈来，从不抢跑**\n\n往池塘里丢一颗石子。水波先是一小圈，然后一圈套一圈往外推。你会发现一件有意思的事：同一圈水波上，每一处到落点的距离全都一样。\n\n这个「一样」，就是 BFS 的全部秘密。它不是走得快，它是走得整齐。\n\n![一颗石子落水，水波一圈一圈往外扩：第 2 圈上的每个点，离落点都是两步](/img/knowledge/bfs-fig1.svg)\n\n## 先把「广度优先」翻成人话\n\n「广度优先」听着像术语，拆开就一句话：先把近的全部走完，再走远的。\n\n- **队列**：一条排队通道。新发现的格子从队尾进去，要处理的从队头出来。先来的先处理，所以近的永远排在远的前面。\n- **层**：从起点走 k 步能到的所有格子，是第 k 层。一层没走完，绝不去碰下一层。\n- **第一次到达**：同一个格子可能被好几条路摸到，但它只会进队一次。第一次摸到它的那条路就是最短的——更短的路，在前几层早就查完了。\n\n所以 BFS 的正确性不靠运气，靠「顺序」；顺序一乱，保证就没了。\n\n## 例题：迷宫里的最少步数\n\n> **输入**：一个 5×5 的迷宫，0 能走、1 是墙，起点 (0,0)，终点 (4,4)，每步只能上下左右走一格。\n> **输出**：从起点到终点的最少步数，走不到输出 -1。\n\n### 思路（先想人话，再想代码）\n\n1. 人来怎么找？先把「一步能到」的格子全圈出来，再从它们往外圈「两步能到」的，一直圈到终点第一次出现。\n2. 圈的过程就是队列：取出队头一个格子，把四个邻居里「没墙、没去过」的塞到队尾，记下 `dist = 队头 + 1`。\n3. **入队那一刻就标记已访问**，别等出队。一个格子一辈子只进队一次，队列才不会膨胀。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 1005;\nint maze[MAXN][MAXN], dist[MAXN][MAXN];\nint qx[MAXN * MAXN], qy[MAXN * MAXN];   // 数组模拟队列，存坐标\n\nint main() {\n    int n = 5, m = 5;\n    int g[5][5] = {{0,0,0,1,0},{1,1,0,1,0},{0,0,0,0,0},\n                   {0,1,1,1,0},{0,0,0,0,0}};\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++) { maze[i][j] = g[i][j]; dist[i][j] = -1; }\n\n    int dx[4] = {-1, 1, 0, 0}, dy[4] = {0, 0, -1, 1};\n    int head = 0, tail = 0;\n    qx[tail] = 0; qy[tail] = 0; tail++;\n    dist[0][0] = 0;                 // 关键：入队就标记，别等出队\n\n    while (head < tail) {           // 队列不空，就继续往外扩一圈\n        int x = qx[head], y = qy[head]; head++;\n        for (int d = 0; d < 4; d++) {\n            int nx = x + dx[d], ny = y + dy[d];\n            if (nx < 0 || nx >= n || ny < 0 || ny >= m) continue;\n            if (maze[nx][ny] == 1 || dist[nx][ny] != -1) continue;\n            dist[nx][ny] = dist[x][y] + 1;      // 一圈加一步\n            qx[tail] = nx; qy[tail] = ny; tail++;\n        }\n    }\n    cout << dist[4][4] << endl;     // 8\n    return 0;\n}\n```\n\n*水波不挑路，只按圈数推进；同一圈的点，距离天然相等。*\n\n复杂度：每个格子最多进队一次、每次看四个方向，共 **O(n×m)**；`dist` 和队列同量级。\n\n## 三个翻车现场\n\n**翻车一：出队时才标记。** 两个相邻格子会互相把对方塞进队列，队列越滚越长，程序假死。正确做法是**入队就标记**——进队之前先报到。\n\n**翻车二：拿 DFS 当最短路用。** DFS 一条路走到黑，撞墙退回来换方向，它碰到终点就返回，压根不知道还有没有更短的。样例往往刚好对上，一交就三十分。\n\n**翻车三：起点就是终点。** 答案是 0，你却输出 -1。因为起点一入队就被标成「已访问」，后面再也访问不到它，最后只能判成走不到。拿 1×1 的迷宫试一次，这个洞立刻现形。\n\n## 速查卡\n\n- 队列：`qx[]`、`qy[]` 配 `head`、`tail` 两个下标\n- 入队顺手标记：`dist[nx][ny] = dist[x][y] + 1`\n- 出队一次，扩四个方向，越界和撞墙都 `continue`\n- 只适用于**边权相同**的图；边权不一样要用 Dijkstra\n- 终点第一次被摸到时，`dist` 就是答案，可以提前收工\n- 走不到就让它保持 -1，别把它当成 0",
+      "conceptMd": "**广度优先搜索（BFS）**：从起点出发，按「到起点的边数」分层，逐层向外扩展。\n\n- 用**队列**维护待扩展的点：取出队头，把它的未访问邻居入队\n- **入队时就要标记已访问**，否则同一点被重复入队，甚至互相入队导致死循环\n- 只在**边权相同**（无权图）时，第一次到达某点即最短路；带权图要用 Dijkstra\n- 复杂度 O(V + E)\n- 起点即终点时距离为 0，别让它的逻辑漏掉",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nconst int MAXN = 1005;\nint maze[MAXN][MAXN], dist[MAXN][MAXN];\nint qx[MAXN * MAXN], qy[MAXN * MAXN];   // 数组模拟队列，存坐标\n\nint main() {\n    int n = 5, m = 5;\n    int g[5][5] = {\n        {0, 0, 0, 1, 0},\n        {1, 1, 0, 1, 0},\n        {0, 0, 0, 0, 0},\n        {0, 1, 1, 1, 0},\n        {0, 0, 0, 0, 0}\n    };\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++) { maze[i][j] = g[i][j]; dist[i][j] = -1; }\n\n    int sx = 0, sy = 0, ex = 4, ey = 4;\n    int dx[4] = {-1, 1, 0, 0}, dy[4] = {0, 0, -1, 1};\n    int head = 0, tail = 0;\n\n    qx[tail] = sx; qy[tail] = sy; tail++;\n    dist[sx][sy] = 0;                       // 关键：入队时就标记已访问\n\n    while (head < tail) {                   // 队列不空，就继续一圈一圈扩散\n        int x = qx[head], y = qy[head]; head++;\n        for (int d = 0; d < 4; d++) {\n            int nx = x + dx[d], ny = y + dy[d];\n            if (nx < 0 || nx >= n || ny < 0 || ny >= m) continue;      // 越界\n            if (maze[nx][ny] == 1 || dist[nx][ny] != -1) continue;     // 是墙 或 已访问\n            dist[nx][ny] = dist[x][y] + 1;                             // 一层一层加一\n            qx[tail] = nx; qy[tail] = ny; tail++;\n        }\n    }\n\n    cout << \"最短步数：\" << dist[ex][ey] << endl;   // 8\n    return 0;\n}",
+      "pitfalls": [
+        "出队时才标记已访问，两个格子互相把对方入队，队列无限增长导致死循环",
+        "拿 DFS 当最短路用，找到的是第一条能走通的路，不是最短的路",
+        "起点等于终点时输出 -1（起点被当作已访问，后面再也访问不到）"
+      ],
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": [
+        "drill-graphdp-bfs-maze",
+        "drill-graphdp-components",
+        "drill-graphdp-stairs",
+        "drill-graphdp-triangle"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜迷宫里最少走几步**\n\n一个 n × m 的迷宫，0 表示能走、1 表示墙。起点是左上角 (0,0)，终点是右下角 (n-1,m-1)，每步可以上下左右走一格。输出从起点到终点最少要走几步；走不到就输出 -1。\n\n**输入**：第一行两个整数 n、m（1 ≤ n, m ≤ 1000）。接下来 n 行，每行 m 个整数（0 或 1）；行下标和列下标都从 0 开始。\n**输出**：一行一个整数，表示最少步数；走不到输出 -1。\n\n**样例输入**\n```text\n5 5\n0 0 0 1 0\n1 1 0 1 0\n0 0 0 0 0\n0 1 1 1 0\n0 0 0 0 0\n```\n\n**样例输出**\n```text\n8\n```\n\n**问**：用广度优先搜索写出这个程序。",
+          "a": "先把一步能到的格子全圈出来，再从它们往外圈两步能到的，一直圈到终点第一次出现。圈的过程就是队列：队头取一个格子，把四个邻居里「没墙、没走过」的塞到队尾，距离记成队头加一。起点入队时就把 dist 设成 0，-1 专门留给「还没走到」。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 1005;\nint maze[MAXN][MAXN], dist[MAXN][MAXN];\nint qx[MAXN * MAXN], qy[MAXN * MAXN];    // 数组模拟队列，存坐标\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++) {\n            cin >> maze[i][j];\n            dist[i][j] = -1;             // -1 = 还没走到过\n        }\n\n    int dx[4] = {-1, 1, 0, 0}, dy[4] = {0, 0, -1, 1};\n    int head = 0, tail = 0;\n    qx[tail] = 0; qy[tail] = 0; tail++;\n    dist[0][0] = 0;                      // 起点入队那一刻就标记\n\n    while (head < tail) {\n        int x = qx[head], y = qy[head];\n        head++;\n        for (int d = 0; d < 4; d++) {\n            int nx = x + dx[d], ny = y + dy[d];\n            if (nx < 0 || nx >= n || ny < 0 || ny >= m) continue;\n            if (maze[nx][ny] == 1 || dist[nx][ny] != -1) continue;\n            dist[nx][ny] = dist[x][y] + 1;      // 又往外扩一圈\n            qx[tail] = nx; qy[tail] = ny; tail++;\n        }\n    }\n    cout << dist[n - 1][m - 1] << endl;   // 走不到时它还是 -1\n    return 0;\n}\n```\n\n坑：入队时不标记、等出队才标记，相邻格子会互相把对方塞进队列，队列越滚越长。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜起点被墙围死了**\n\n下面这段迷宫程序求从 (0,0) 到 (n-1,m-1) 的最少步数。这组数据里起点的四周全是墙。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 1005;\nint maze[MAXN][MAXN], dist[MAXN][MAXN];\nint qx[MAXN * MAXN], qy[MAXN * MAXN];\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++) {\n            cin >> maze[i][j];\n            dist[i][j] = -1;\n        }\n    int dx[4] = {-1, 1, 0, 0}, dy[4] = {0, 0, -1, 1};\n    int head = 0, tail = 0;\n    qx[tail] = 0; qy[tail] = 0; tail++;\n    dist[0][0] = 0;\n    while (head < tail) {\n        int x = qx[head], y = qy[head];\n        head++;\n        for (int d = 0; d < 4; d++) {\n            int nx = x + dx[d], ny = y + dy[d];\n            if (nx < 0 || nx >= n || ny < 0 || ny >= m) continue;\n            if (maze[nx][ny] == 1 || dist[nx][ny] != -1) continue;\n            dist[nx][ny] = dist[x][y] + 1;\n            qx[tail] = nx; qy[tail] = ny; tail++;\n        }\n    }\n    cout << dist[n - 1][m - 1] << endl;\n    return 0;\n}\n```\n\n**输入**：第一行 `3 3`，接下来 3 行是 `0 1 0`、`1 1 0`、`0 0 0`；下标从 0 开始。\n**输出**：一行一个整数。\n\n**问**：这段程序输出什么？为什么它不需要额外判断就能给出这个结果？",
+          "a": "起点 (0,0) 的四邻都是 1，队列第一轮扩完就空了，dist[n-1][m-1] 从来没被改过，还是初始的 -1。所以输出 -1 不需要额外写判断，只要保证「没走到」就是 -1，而不是 0。顺便记一条：起点就是终点时答案是 0，也不该输出 -1。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 1005;\nint maze[MAXN][MAXN], dist[MAXN][MAXN];\nint qx[MAXN * MAXN], qy[MAXN * MAXN];    // 数组模拟队列，存坐标\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++) {\n            cin >> maze[i][j];\n            dist[i][j] = -1;             // -1 = 还没走到过\n        }\n\n    int dx[4] = {-1, 1, 0, 0}, dy[4] = {0, 0, -1, 1};\n    int head = 0, tail = 0;\n    qx[tail] = 0; qy[tail] = 0; tail++;\n    dist[0][0] = 0;                      // 起点入队那一刻就标记\n\n    while (head < tail) {\n        int x = qx[head], y = qy[head];\n        head++;\n        for (int d = 0; d < 4; d++) {\n            int nx = x + dx[d], ny = y + dy[d];\n            if (nx < 0 || nx >= n || ny < 0 || ny >= m) continue;\n            if (maze[nx][ny] == 1 || dist[nx][ny] != -1) continue;\n            dist[nx][ny] = dist[x][y] + 1;      // 又往外扩一圈\n            qx[tail] = nx; qy[tail] = ny; tail++;\n        }\n    }\n    cout << dist[n - 1][m - 1] << endl;   // 走不到时它还是 -1\n    return 0;\n}\n```\n\n坑：把 dist 初始化成 0，走不到的格子看起来跟起点一样「距离 0」，输出就成了 0。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜dist 的初始值和判断值不是同一套**\n\n同一个 5×5 迷宫，正确答案是 8，下面这段输出的却是 0。问题出在初始化那两行。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint maze[1005][1005], dist[1005][1005];\nint qx[1000005], qy[1000005];\n\nint main() {\n    int n = 5, m = 5;\n    int g[5][5] = {{0,0,0,1,0},{1,1,0,1,0},{0,0,0,0,0},\n                   {0,1,1,1,0},{0,0,0,0,0}};\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++) { maze[i][j] = g[i][j]; dist[i][j] = 0; }\n\n    int dx[4] = {-1, 1, 0, 0}, dy[4] = {0, 0, -1, 1};\n    int head = 0, tail = 0;\n    qx[tail] = 0; qy[tail] = 0; tail++;\n    dist[0][0] = 0;\n\n    while (head < tail) {\n        int x = qx[head], y = qy[head];\n        head++;\n        for (int d = 0; d < 4; d++) {\n            int nx = x + dx[d], ny = y + dy[d];\n            if (nx < 0 || nx >= n || ny < 0 || ny >= m) continue;\n            if (maze[nx][ny] == 1 || dist[nx][ny] != -1) continue;\n            dist[nx][ny] = dist[x][y] + 1;\n            qx[tail] = nx; qy[tail] = ny; tail++;\n        }\n    }\n    cout << dist[n - 1][m - 1] << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了（5×5 迷宫，下标从 0 开始）。\n**输出**：一行一个整数。\n\n**问**：只看初始化那两行，问题在哪？为什么它不报错也不崩？",
+          "a": "它把 dist 全初始化成 0，判断「走没走过」时却拿 `dist[nx][ny] != -1` 去比。0 永远不等于 -1，于是每个邻居都被当成「已经到过」，一个都进不了队，队列第一轮就空了，最后输出的正是没被改过的 0。这个错比崩溃难受的地方在于：它不吭声，还给一个看着挺像样的答案。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nconst int MAXN = 1005;\nint maze[MAXN][MAXN], dist[MAXN][MAXN];\nint qx[MAXN * MAXN], qy[MAXN * MAXN];    // 数组模拟队列，存坐标\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++) {\n            cin >> maze[i][j];\n            dist[i][j] = -1;             // -1 = 还没走到过\n        }\n\n    int dx[4] = {-1, 1, 0, 0}, dy[4] = {0, 0, -1, 1};\n    int head = 0, tail = 0;\n    qx[tail] = 0; qy[tail] = 0; tail++;\n    dist[0][0] = 0;                      // 起点入队那一刻就标记\n\n    while (head < tail) {\n        int x = qx[head], y = qy[head];\n        head++;\n        for (int d = 0; d < 4; d++) {\n            int nx = x + dx[d], ny = y + dy[d];\n            if (nx < 0 || nx >= n || ny < 0 || ny >= m) continue;\n            if (maze[nx][ny] == 1 || dist[nx][ny] != -1) continue;\n            dist[nx][ny] = dist[x][y] + 1;      // 又往外扩一圈\n            qx[tail] = nx; qy[tail] = ny; tail++;\n        }\n    }\n    cout << dist[n - 1][m - 1] << endl;   // 走不到时它还是 -1\n    return 0;\n}\n```\n\n坑：初始化用的值和判断用的值是两套约定，写完先把这两处并排看一眼。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜马走日最少几步**\n\n8 × 8 的棋盘，行下标和列下标都从 0 到 7。马从 (sx, sy) 出发，每步走「日」字。问最少几步能走到 (tx, ty)。\n\n**输入**：一行四个整数 sx、sy、tx、ty（都在 0 到 7 之间）。\n**输出**：一行一个整数，表示最少步数。\n\n**样例输入**\n```text\n0 0 7 7\n```\n\n**样例输出**\n```text\n6\n```\n\n**问**：用广度优先搜索写出这个程序。",
+          "a": "还是 BFS，只是把「上下左右四步」换成马的八个方向。棋盘上没有墙，所以只需要一个 dist 当访问标记；距离仍然等于队头的距离加一。编号从 0 到 7，越界判断写 `nx >= 8`，别写成 9。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint dist[8][8];\nint qx[100], qy[100];\n\nint main() {\n    int sx, sy, tx, ty;\n    cin >> sx >> sy >> tx >> ty;         // 棋盘编号 0..7\n    for (int i = 0; i < 8; i++)\n        for (int j = 0; j < 8; j++) dist[i][j] = -1;\n\n    int dx[8] = {1, 2, 2, 1, -1, -2, -2, -1};\n    int dy[8] = {2, 1, -1, -2, -2, -1, 1, 2};\n    int head = 0, tail = 0;\n    qx[tail] = sx; qy[tail] = sy; tail++;\n    dist[sx][sy] = 0;\n\n    while (head < tail) {\n        int x = qx[head], y = qy[head];\n        head++;\n        for (int d = 0; d < 8; d++) {\n            int nx = x + dx[d], ny = y + dy[d];\n            if (nx < 0 || nx >= 8 || ny < 0 || ny >= 8) continue;\n            if (dist[nx][ny] != -1) continue;      // 马走日，没有墙，只看走没走过\n            dist[nx][ny] = dist[x][y] + 1;\n            qx[tail] = nx; qy[tail] = ny; tail++;\n        }\n    }\n    cout << dist[tx][ty] << endl;\n    return 0;\n}\n```\n\n坑：方向数组只抄了一半（四个正方向），马就只能在棋盘的一角转圈。"
+        }
+      ],
+      "notes": [
+        "队列用 `qx[]`、`qy[]` 两个数组配 head、tail，别拿递归代替。",
+        "起点入队时就写 `dist[0][0] = 0`，它同时就是「已访问」的标记。",
+        "入队那一刻就标记 dist，别等出队，否则同一格会进队好几次。",
+        "dist 初始化为 -1，-1 表示没走到过，0 是合法的距离。",
+        "越界判断写 `nx < 0 || nx >= n || ny < 0 || ny >= m`，四条都要。",
+        "撞墙和已访问都用 continue 跳过，别用 else 套三层。",
+        "四个方向用 dx、dy 两个数组配 `for (d = 0; d < 4; d++)`，最不容易漏。",
+        "起点就是终点时答案是 0，别输出 -1。",
+        "走不到就让 dist 保持 -1，直接输出它，别改成 0。",
+        "BFS 只适用于每条边权重相同的图，权不一样要换算法。",
+        "队列数组开 n×m 格，每个格子最多进队一次。",
+        "读网格用 `cin >> maze[i][j]`，0 和 1 之间有没有空格都能读。",
+        "终点第一次被摸到时 dist 就是最短距离，可以提前收工。",
+        "顶点编号从 0 开始，输出和判断都按 0 来，别加 1。",
+        "交之前用 1×1 的迷宫试一次，看输出是不是 0。",
+        "dist 初始化和队列清空都放在读入之后、搜索之前。"
+      ]
+    },
+    {
+      "slug": "dp",
+      "orderIndex": 3,
+      "title": "动态规划：把大问题拆成小问题",
+      "hook": "每拿起一件东西都先算两笔账：放进去更值，还是不放更值？",
+      "storyMd": "> **外号：背包 · 性格：每放一件，先算两遍账**\n\n一个背包，一堆东西，每件只有一件：要么放进去，要么留在外面。人站在背包前会怎么想？拿起一件，先比一比：放进去能多值多少？不放，现在这样值多少？哪个大留哪个。\n\n动态规划就是把这一句「先算两遍账」写进循环，然后一件一件地问下去。问完最后一件，答案自己就浮出来了。\n\n![一个背包和一堆物品：每拿起一件，都先比「放进去」和「不放」哪个更值](/img/knowledge/dp-fig1.svg)\n\n## 先把「01 背包」翻成人话\n\n「01」不是编号，是「每件东西只有 0 件或 1 件」——不许拿半件，也不许拿两件。三个词说清它：\n\n- **状态**：`dp[j]` 就是「容量只剩 j 的时候，最多能装多少钱」。一个下标一个答案，一共 W+1 个答案。\n- **转移**：拿起第 i 件，只有两条路。不放，账还是 `dp[j]`；放，先腾出 w 的位置，账是 `dp[j-w] + v`。两条路取大的。\n- **倒序**：这是 01 背包最容易写错的一行，下面单独讲。\n\n为什么不能贪心？算性价比、从高到低往里塞，看着很聪明。可一件大东西塞进去，剩下的空间会被切碎，碎到什么都装不下。每一步都选当前最好的，最后不一定最好。\n\n## 例题：容量 10 的背包\n\n> **输入**：n 件物品，每件有重量 w、价值 v；背包容量 W。每件最多拿一件。\n> **输出**：能装下的最大总价值。\n\n### 思路（先想人话，再想代码）\n\n1. 先把所有「容量 j 最多值多少」摆成一排：`dp[0..W]`，一开始全是 0——什么都不装，当然值 0。\n2. 一件一件过。拿到 (w, v)，从 j = W 倒着走到 j = w，每格问一句：不放是 `dp[j]`，放是 `dp[j-w]+v`，留大的。\n3. 为什么倒着走？算 `dp[j]` 要用 `dp[j-w]`，而 j−w 比 j 小；倒着走时它这一轮还没被改过，还是上一件物品留下的旧账。旧账说明这件东西还没被算进去，所以它只会被装一次。\n\n拿 (5, 9)、W = 10 试一遍。正着走：先 j=5，`dp[5]` 变成 9；再 j=10，`dp[10]` 抄 `dp[5]` 得 18——同一件 5kg 的东西被装了两次。倒着走：先 j=10，`dp[10]` 得 9；再 j=5，`dp[5]` 得 9，各装一次，账才对。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n = 3, W = 10;\n    int w[3] = {6, 5, 5};\n    long long v[3] = {12, 9, 9};\n    long long dp[11] = {0};         // dp[j]：容量 j 能装的最大价值\n\n    for (int i = 0; i < n; i++)\n        for (int j = W; j >= w[i]; j--)         // 倒序：旧账才不会被自己改脏\n            if (dp[j - w[i]] + v[i] > dp[j])\n                dp[j] = dp[j - w[i]] + v[i];\n\n    cout << dp[W] << endl;          // 18，贪心只给 12\n    return 0;\n}\n```\n\n*倒着填格子，是因为每件东西只准用一次；正着填，就等于允许它被反复拿走。*\n\n复杂度：n 件物品 × W 个容量，**O(n×W)**；一个长度 W+1 的数组，**O(W)** 空间。\n\n## 三个翻车现场\n\n**翻车一：按性价比贪心。** 6kg/12 元、5kg/9 元、5kg/9 元，容量 10。性价比最高的是第一件，装进去只剩 4kg，另外两件都塞不下，得 12；正确答案是两个 5kg，18。\n\n**翻车二：内层正序。** `for (j = w; j <= W; j++)`，同一件物品会被装进好几次，答案比正确答案还大。看到「比正确值大」，先去看这一行的方向。\n\n**翻车三：用 int 存价值。** 物品一多，累加就溢出，变成一个说不通的负数。先估上限，超过两亿就换 `long long`。\n\n## 速查卡\n\n- `dp[j]` = 容量 j 时的最大价值，一开始全 0\n- 一件一件过：`dp[j] = max(dp[j], dp[j-w] + v)`\n- 内层**必须倒序** `j = W … w`，01 背包才成立\n- 内层正序 = 完全背包，每件能拿无限次\n- 装不下就不进循环，`j >= w` 是下界\n- 价值累加用 `long long`，别赌\n- 答案是 `dp[W]`，不是所有格子里的最大值",
+      "conceptMd": "**动态规划（DP）**：把问题拆成相互重叠的子问题，保存答案避免重复计算。\n\n- 三要素：**状态**、**转移方程**、**边界**\n- 适用条件：最优子结构 + 无后效性（后续决策只依赖当前状态）\n- 01 背包：`dp[j] = max(dp[j], dp[j-w] + v)`\n- 一维写法内层容量必须**倒序**，正序会让同一件物品被装多次（变成完全背包）\n- 价值累加可能超 int，用 `long long`",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n = 3, W = 10;\n    int w[3] = {6, 5, 5};        // 每件物品的重量\n    long long v[3] = {12, 9, 9}; // 每件物品的价值\n    long long dp[11] = {0};      // dp[j]：容量为 j 时的最大价值，全部初始化为 0\n\n    for (int i = 0; i < n; i++)\n        for (int j = W; j >= w[i]; j--)                    // 必须倒序！\n            if (dp[j - w[i]] + v[i] > dp[j])\n                dp[j] = dp[j - w[i]] + v[i];\n\n    cout << \"容量 \" << W << \" 能装的最大价值：\" << dp[W] << endl;   // 18，而不是贪心的 12\n    return 0;\n}",
+      "pitfalls": [
+        "按性价比贪心装，遇到大件占空间时答案偏小（6+5+5 容量 10 的例子）",
+        "一维背包内层写成正序 j = w; j <= W，同一件物品被装多次，答案比正确值还大",
+        "价值累加用 int 存，n 稍大就溢出成说不通的数，dp 结果全乱"
+      ],
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": [
+        "drill-graphdp-bfs-maze",
+        "drill-graphdp-components",
+        "drill-graphdp-stairs",
+        "drill-graphdp-triangle"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜01 背包的最大价值**\n\nn 件物品，每件有重量和价值，背包容量是 W，每件物品最多拿一件。输出能装下的最大总价值。\n\n**输入**：第一行两个整数 n、W（1 ≤ n ≤ 1000，1 ≤ W ≤ 10⁵）。接下来 n 行，每行两个整数 w、v，分别表示一件物品的重量和价值。\n**输出**：一行一个整数，表示最大总价值。\n\n**样例输入**\n```text\n3 10\n6 12\n5 9\n5 9\n```\n\n**样例输出**\n```text\n18\n```\n\n**问**：写出这个程序。",
+          "a": "先把「容量 j 最多值多少」摆成一排：dp[j]，一开始全是 0。一件一件过，拿到 (w, v)，从 j = W 倒着走到 j = w，每格算两笔账：不放还是 dp[j]，放是 dp[j-w]+v，留大的那个。倒着走是关键——算 dp[j] 要用到的 dp[j-w] 这一轮还没被改过，还是上一件物品的旧账，所以这件东西不会被装两次。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nlong long dp[100005];                 // dp[j]：容量 j 能装下的最大价值\n\nint main() {\n    int n, W;\n    cin >> n >> W;\n    for (int i = 0; i < n; i++) {\n        int w;\n        long long v;\n        cin >> w >> v;\n        for (int j = W; j >= w; j--)              // 倒序：旧账才不会被自己改脏\n            if (dp[j - w] + v > dp[j]) dp[j] = dp[j - w] + v;\n    }\n    cout << dp[W] << endl;\n    return 0;\n}\n```\n\n坑：内层写成正序 `j = w; j <= W`，同一件物品会被反复装进去，答案比正确值还大。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜背包容量是 0**\n\n下面这段 01 背包程序读入 n 件物品和背包容量 W，输出最大总价值。这次 W = 0，物品再轻也装不下。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nlong long dp[100005];\n\nint main() {\n    int n, W;\n    cin >> n >> W;\n    for (int i = 0; i < n; i++) {\n        int w;\n        long long v;\n        cin >> w >> v;\n        for (int j = W; j >= w; j--)\n            if (dp[j - w] + v > dp[j]) dp[j] = dp[j - w] + v;\n    }\n    cout << dp[W] << endl;\n    return 0;\n}\n```\n\n**输入**：第一行 `2 0`，接下来 2 行是 `1 5`、`2 6`。\n**输出**：一行一个整数。\n\n**问**：这段程序输出什么？内层循环为什么一次都没执行？",
+          "a": "W = 0 时内层循环的起点就是 0，而物品重量 w ≥ 1，所以 `j >= w` 一次都不成立，循环整个被跳过，dp[0] 始终是 0。同理 n = 0（一件物品都没有）也输出 0。这两种情况都不需要特判，只要循环的边界写对，它自己就跳过了。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nlong long dp[100005];                 // dp[j]：容量 j 能装下的最大价值\n\nint main() {\n    int n, W;\n    cin >> n >> W;\n    for (int i = 0; i < n; i++) {\n        int w;\n        long long v;\n        cin >> w >> v;\n        for (int j = W; j >= w; j--)              // 倒序：旧账才不会被自己改脏\n            if (dp[j - w] + v > dp[j]) dp[j] = dp[j - w] + v;\n    }\n    cout << dp[W] << endl;\n    return 0;\n}\n```\n\n坑：内层写成 `for (j = W; j > 0; j--)` 再拿 `dp[j-w]` 取下标，w 比 j 大时会读到负下标。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜01 背包的内层循环走成了正序**\n\n只有一件物品：重量 5、价值 9，背包容量 10。正确答案是 9，下面这段却输出 18。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n = 1, W = 10;\n    int w[1] = {5};\n    long long v[1] = {9};\n    long long dp[11] = {0};\n\n    for (int i = 0; i < n; i++)\n        for (int j = w[i]; j <= W; j++)\n            if (dp[j - w[i]] + v[i] > dp[j])\n                dp[j] = dp[j - w[i]] + v[i];\n\n    cout << dp[W] << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了（n = 1，W = 10，物品重量 5、价值 9）。\n**输出**：一行一个整数。\n\n**问**：18 是怎么算出来的？内层循环的方向应该怎么改？",
+          "a": "内层是正序走的。先算 j = 5，dp[5] 变成 9；轮到 j = 10 时，它要用的 dp[5] 已经被这一轮改过了，于是 dp[10] = 9 + 9 = 18——同一件 5 公斤的东西被装进去两次。改成倒序，j = 10 先算，那时 dp[5] 还是 0，账才对。看到答案比正确值大，第一件事就是去看这一行的方向。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint main() {\n    int n = 1, W = 10;\n    int w[1] = {5};\n    long long v[1] = {9};\n    long long dp[11] = {0};\n\n    for (int i = 0; i < n; i++)\n        for (int j = W; j >= w[i]; j--)          // 倒序：dp[j-w] 还是上一件物品的旧账\n            if (dp[j - w[i]] + v[i] > dp[j])\n                dp[j] = dp[j - w[i]] + v[i];\n\n    cout << dp[W] << endl;\n    return 0;\n}\n```\n\n坑：正序其实没写错，它就是完全背包；错在你以为自己在解 01 背包。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜凑出恰好 W 的选法有多少种**\n\nn 件物品，每件有一个重量。问有多少种选法能让选中的物品总重量恰好等于 W，每件物品最多选一次。\n\n**输入**：第一行两个整数 n、W（1 ≤ n ≤ 1000，1 ≤ W ≤ 10⁵）。接下来 n 行，每行一个整数，表示一件物品的重量。\n**输出**：一行一个整数，表示方案数。\n\n**样例输入**\n```text\n3 2\n1\n1\n2\n```\n\n**样例输出**\n```text\n2\n```\n\n**问**：写出这个程序。",
+          "a": "把 dp[j] 的含义从「最大价值」换成「凑出 j 的方案数」：`dp[0] = 1` 表示不选任何东西就能凑出 0，正好一种。每件物品仍然是选或不选，所以内层照旧倒序；转移从「取最大」变成「加起来」：`dp[j] += dp[j - w]`。两件 1 公斤的东西各算一种，方案数才不会是 1。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nlong long dp[100005];                 // dp[j]：凑出重量 j 的选法有多少种\n\nint main() {\n    int n, W;\n    cin >> n >> W;\n    dp[0] = 1;                        // 什么都不选，凑出 0 有 1 种\n    for (int i = 0; i < n; i++) {\n        int w;\n        cin >> w;\n        for (int j = W; j >= w; j--)  // 每个物品只用一次，所以还是倒序\n            dp[j] += dp[j - w];       // 这里是「加起来」，不是取最大\n    }\n    cout << dp[W] << endl;\n    return 0;\n}\n```\n\n坑：忘了写 `dp[0] = 1`，后面所有加法都加的是 0，最后输出 0 种。"
+        }
+      ],
+      "notes": [
+        "一句话把状态说死：`dp[j]` 是容量 j 时的最大价值，一开始全 0。",
+        "内层必须倒序 `for (j = W; j >= w; j--)`，正序就成了完全背包。",
+        "转移写 `if (dp[j-w] + v > dp[j]) dp[j] = dp[j-w] + v;`。",
+        "装不下的物品不进内层，下界就是 `j >= w`。",
+        "价值累加用 `long long`，件数一多 int 会溢出成负数。",
+        "答案取 `dp[W]`，不是数组里的最大值。",
+        "dp 数组开 `W + 5` 格，W 上万就放到全局。",
+        "W = 0 时一件也装不下，直接输出 0。",
+        "每件只准拿一次才叫 01 背包，能拿无限次就要改循环方向。",
+        "不要按性价比贪心，6/12、5/9、5/9 那组贪心只给 12。",
+        "二维写法 `dp[i][j]` 更好懂，压成一维时必须倒序。",
+        "重量和价值成对读入，`cin >> w >> v` 一行搞定。",
+        "输出比正确答案还大，第一件事就是去查内层是不是正序。",
+        "n = 0 或没有物品时输出 0，别让读入越界。",
+        "求方案数时 `dp[0] = 1`，其余全 0，转移用加法不用 max。",
+        "交之前用 3 件物品容量 10 那组走一遍，看是不是 18。"
+      ]
+    },
+    {
+      "slug": "dfs-backtrack",
+      "orderIndex": 4,
+      "title": "深度优先搜索：一条路走到黑，走不通再退回来",
+      "kind": "concept",
+      "hook": "像走迷宫时只认左手：能往前就一直往前，撞墙了才退回上一个路口换条路。",
+      "storyMd": "### 一、植物园里的迷宫\n\n> **外号：只扶左手走 · 性格：认一条路，撞墙才回头**\n\n小学春游，阿零在植物园的灌木迷宫里跟队伍走散了。\n\n他站在一个三岔口，左边、前边、右边各有一条被树篱夹出来的小路。他没有地图，也不敢乱喊。想了半分钟，他给自己定了个笨规矩：每到一个岔口，就只挑最左边那条走；走到头是死路，就退回这个岔口，换下一条还没走过的。\n\n他一直往前钻，路越走越窄，最后被一丛冬青堵死了。他转身退回去，退到上一个岔口，换第二条；那条也堵死，再退，换第三条。就这么钻了十几分钟，忽然看见前面有人举着小旗子。\n\n后来同学问他怎么找到路的，他说没记路，就是一条道走到黑，走不通再退回来。同学问那你怎么知道哪条走过、哪条没走过？他愣了一下，才发现自己一路都在心里数：这个口子试过两条了，还剩一条。\n\n要是岔口再多几个、路再绕几个圈，他心里那点数就不够用了。\n\n### 二、把「深度优先」翻成人话\n\n深度优先搜索（DFS）就是阿零那套走法，只是把「心里数着」换成程序记得住的东西。\n\n- **深度优先**：到一个点，先挑一个邻居钻进去，一直钻到没路可走，再退回上一个点换下一个邻居。它不追求先找到近的，它追求先把一条路走完。\n- **标记已访问**：走过的点要做记号。图里常有环，不标记就会在里面转一辈子，永远退不出来。\n- **回溯**：退回岔口时，要把这一步做过的改动撤销掉，让现场恢复成没来过的样子。不撤销，下一条路就会带着上一条路的残留。\n- **递归就是那个「心里数着」**：每进一层函数，系统就在栈上替你记一笔——我停在哪个岔口、下一个该试第几个邻居。\n\n### 三、最小例题：输出 1..n 的全排列\n\n> **输入**：一个整数 n（1 ≤ n ≤ 8）。\n> **输出**：1..n 的所有排列，每行一个，按字典序。\n\n把排列想成一排空座位：从第一个座位开始，每次从还没用过的数字里挑一个坐下，坐满了就交一份答案。挑完必须把数字放回去，否则后面的座位没得挑。\n\n```cpp\nvoid dfs(int depth) {\n    if (depth == n) {                     // n 个座位都坐满了\n        for (int i = 0; i < n; i++) cout << path[i] << \" \";\n        cout << endl;\n        return;\n    }\n    for (int x = 1; x <= n; x++) {\n        if (used[x]) continue;            // 这个数还站在别的座位上\n        used[x] = true; path[depth] = x;   // 让它坐下\n        dfs(depth + 1);                   // 去排下一个座位\n        used[x] = false;                  // 起身，把位置让出来\n    }\n}\n```\n\n走一遍 n = 3：第一位坐 1，第二位坐 2，第三位只能坐 3，输出 `1 2 3`；退回第二位换 3 坐，第三位坐 2，输出 `1 3 2`；再退回第一位换 2……六种排完，循环自己就停了。\n\n### 四、三个翻车现场\n\n**翻车一：忘了标记。** 图里有环时，A 走到 B、B 又走回 A，程序在两点之间来回弹，栈越堆越高，最后报 `stack overflow`。进函数第一件事就该是 `vis[u] = true`。\n\n**翻车二：该撤销的没撤，不该撤的乱撤。** 求全排列这类「路径题」，退回时必须把选择还回去；求连通块、能不能走到这类题，标记一旦打上就不能撤，撤了同一个点会被反复访问，复杂度炸成指数。\n\n**翻车三：递归层数估少了。** 全排列的搜索树有 n! 个叶子，n = 12 已经是四亿多次调用。写之前先估规模，几千万次以上，要么剪枝，要么换 DP。\n\n### 五、速查卡\n\n- DFS 的骨架：标记 → 遍历邻居 → 递归进去\n- 路径题三个动作：做选择 → 递归 → 撤销选择\n- 撤销写在递归调用的下一行，别塞在 `return` 前，否则有些分支会漏\n- 求「所有方案」用回溯；求「能不能到」用 DFS/BFS，标记不撤销\n- 递归深度 = 路径长度，上万层就要考虑换成显式栈\n- 全排列 O(n!)，子集 O(2ⁿ)，先估再写",
+      "conceptMd": "**深度优先搜索（DFS）**：沿着一条路径尽量深入，走到不能再走时退回上一个分叉，换一条没探索过的边继续。\n\n- 用递归或显式栈实现；每个点、每条边各访问常数次，复杂度 O(V+E)\n- `visited` 标记用来防止在环上兜圈\n- **回溯**（backtracking）= DFS + 撤销选择：进入时修改状态，返回时恢复原状\n- 求所有方案时要撤销路径上的选择；求可达性、连通性时标记不撤销\n- 递归深度受调用栈限制，深度上万应改成显式栈或迭代写法",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint n = 4;\nint path[10];\nbool used[10];\n\nvoid dfs(int depth) {\n    if (depth == n) {                     // 座位坐满，交一份答案\n        for (int i = 0; i < n; i++) cout << path[i] << \" \";\n        cout << endl;\n        return;\n    }\n    for (int x = 1; x <= n; x++) {\n        if (used[x]) continue;            // 这个数已经在路径上\n        used[x] = true;                   // 做选择\n        path[depth] = x;\n        dfs(depth + 1);                   // 深入一层\n        used[x] = false;                  // 撤销选择，换下一个数\n    }\n}\n\nint main() {\n    dfs(0);                               // 从第 0 个座位开始排\n    return 0;\n}",
+      "pitfalls": [
+        "只标记不检查顺序：先递归再标记，环上的点在栈里反复出现，直接爆栈",
+        "该撤销的不撤销（全排列里忘了 used[x] = false），后面每个座位都挑不到数，只输出一种排列",
+        "把「求连通块」也写成回溯，标记被撤销，同一个点被反复访问，复杂度从 O(n+m) 变成指数级"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-graphdp-bfs-maze",
+        "drill-graphdp-components",
+        "drill-graphdp-stairs",
+        "drill-graphdp-triangle"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜按字典序输出全排列**\n\n输入 n，按字典序输出 1 到 n 的所有排列。\n\n**输入**：一行一个整数 n（1 ≤ n ≤ 8）。\n**输出**：一共 n! 行，每行一个排列，数字之间用一个空格隔开，行末没有多余空格；按字典序从小到大输出。\n\n**样例输入**\n```text\n3\n```\n\n**样例输出**\n```text\n1 2 3\n1 3 2\n2 1 3\n2 3 1\n3 1 2\n3 2 1\n```\n\n**问**：用深度优先搜索加回溯写出这个程序。",
+          "a": "把排列想成一排空座位：从第 0 个座位开始，每次从没用过的数字里挑一个坐下，坐满了就交一份答案。挑完必须把数字放回去，否则后面的座位就没得挑。三个动作固定顺序：标记 used、递归下一层、撤销 used，撤销那一行是整段代码里最容易漏的。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint n, path[20];\nbool used[20];\n\nvoid dfs(int depth) {\n    if (depth == n) {                       // n 个座位都坐满了\n        for (int i = 0; i < n; i++) {\n            cout << path[i];\n            if (i < n - 1) cout << \" \";\n        }\n        cout << endl;\n        return;\n    }\n    for (int x = 1; x <= n; x++) {\n        if (used[x]) continue;              // 这个数已经坐下了\n        used[x] = true;                     // 让它坐下\n        path[depth] = x;\n        dfs(depth + 1);                     // 排下一个座位\n        used[x] = false;                    // 起身，把位置让出来\n    }\n}\n\nint main() {\n    cin >> n;\n    dfs(0);\n    return 0;\n}\n```\n\n坑：忘了 `used[x] = false`，第一个排列出来之后所有数字都还「坐着」，后面一个也排不出来。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜n = 1 时的全排列**\n\n下面这段全排列程序读入 n，按字典序输出 1 到 n 的所有排列。这次的输入是 n = 1。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint n, path[20];\nbool used[20];\n\nvoid dfs(int depth) {\n    if (depth == n) {\n        for (int i = 0; i < n; i++) {\n            cout << path[i];\n            if (i < n - 1) cout << \" \";\n        }\n        cout << endl;\n        return;\n    }\n    for (int x = 1; x <= n; x++) {\n        if (used[x]) continue;\n        used[x] = true;\n        path[depth] = x;\n        dfs(depth + 1);\n        used[x] = false;\n    }\n}\n\nint main() {\n    cin >> n;\n    dfs(0);\n    return 0;\n}\n```\n\n**输入**：一行一个整数 `1`。\n**输出**：按程序实际输出。\n\n**问**：这段程序输出几行、每行是什么？出口条件在这里起到了什么作用？",
+          "a": "n = 1 时 dfs(0) 只在第 0 个座位上挑到 1，接着调用 dfs(1)，此时 depth == n，正好打出一行「1」。所以出口的判断必须是 depth == n，而不是 depth >= n 或者写在 for 里面。顺带记一条：n = 0 时 dfs(0) 会直接满足出口，输出一个空行，题目不给这个范围就别管它。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint n, path[20];\nbool used[20];\n\nvoid dfs(int depth) {\n    if (depth == n) {                       // n 个座位都坐满了\n        for (int i = 0; i < n; i++) {\n            cout << path[i];\n            if (i < n - 1) cout << \" \";\n        }\n        cout << endl;\n        return;\n    }\n    for (int x = 1; x <= n; x++) {\n        if (used[x]) continue;              // 这个数已经坐下了\n        used[x] = true;                     // 让它坐下\n        path[depth] = x;\n        dfs(depth + 1);                     // 排下一个座位\n        used[x] = false;                    // 起身，把位置让出来\n    }\n}\n\nint main() {\n    cin >> n;\n    dfs(0);\n    return 0;\n}\n```\n\n坑：used 只开 n 格却用下标 `used[n]`，n = 1 时一进来就越界。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜递归之后忘了撤销标记**\n\n同一个全排列程序，下面这段在 n = 3 时只输出一行 `1 2 3` 就结束了。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint n = 3, path[20];\nbool used[20];\n\nvoid dfs(int depth) {\n    if (depth == n) {\n        for (int i = 0; i < n; i++) cout << path[i] << \" \";\n        cout << endl;\n        return;\n    }\n    for (int x = 1; x <= n; x++) {\n        if (used[x]) continue;\n        used[x] = true;\n        path[depth] = x;\n        dfs(depth + 1);\n    }\n}\n\nint main() { dfs(0); return 0; }\n```\n\n**输入**：没有输入，代码里写死了（n = 3）。\n**输出**：每行一个排列，每个数字后面跟一个空格。\n\n**问**：少的是哪一行？补上之后输出会变成什么样？",
+          "a": "dfs 里只做了「标记」和「递归」，没做「撤销」。第一份排列 1 2 3 打出来之后，used 里三个数全是 true，回到上一层再回到更上层，循环里的 `if (used[x]) continue;` 全都会把人挡在外面，递归就这样一路退出去，只留下一行答案。补上 `used[x] = false;`，六个排列才出得来。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint n, path[20];\nbool used[20];\n\nvoid dfs(int depth) {\n    if (depth == n) {                       // n 个座位都坐满了\n        for (int i = 0; i < n; i++) {\n            cout << path[i];\n            if (i < n - 1) cout << \" \";\n        }\n        cout << endl;\n        return;\n    }\n    for (int x = 1; x <= n; x++) {\n        if (used[x]) continue;              // 这个数已经坐下了\n        used[x] = true;                     // 让它坐下\n        path[depth] = x;\n        dfs(depth + 1);                     // 排下一个座位\n        used[x] = false;                    // 起身，把位置让出来\n    }\n}\n\nint main() {\n    cin >> n;\n    dfs(0);\n    return 0;\n}\n```\n\n坑：撤销写在 `return` 之前，深度回溯时会漏掉一些分支；它必须紧跟递归调用那一行。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜按字典序输出所有组合**\n\n从 1 到 n 里选出 k 个数，按字典序输出所有组合；选出的数字相同、顺序不同算同一种。\n\n**输入**：一行两个整数 n、k（1 ≤ k ≤ n ≤ 20）。\n**输出**：每行一个组合，组合内的数字从小到大，数字之间用一个空格隔开，行末没有多余空格；按字典序从小到大输出。\n\n**样例输入**\n```text\n4 2\n```\n\n**样例输出**\n```text\n1 2\n1 3\n1 4\n2 3\n2 4\n3 4\n```\n\n**问**：用深度优先搜索写出这个程序。",
+          "a": "组合和排列的区别在「下一个位置能从哪儿挑」：排列每次从 1 开始试，组合只允许往后面挑，所以给 dfs 多加一个 start 参数，循环写成 `for (x = start; x <= n; x++)`。递归时把 start 传成 x + 1，就再也不会回头选比它小的数，天然不会重复，也不需要 used 数组。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint n, k, path[20];\n\nvoid dfs(int depth, int start) {\n    if (depth == k) {                       // 已经选够 k 个\n        for (int i = 0; i < k; i++) {\n            cout << path[i];\n            if (i < k - 1) cout << \" \";\n        }\n        cout << endl;\n        return;\n    }\n    for (int x = start; x <= n; x++) {       // 只往后面挑，天然不重复\n        path[depth] = x;\n        dfs(depth + 1, x + 1);\n    }\n}\n\nint main() {\n    cin >> n >> k;\n    dfs(0, 1);\n    return 0;\n}\n```\n\n坑：出口还写 `depth == n`，k < n 时永远到不了，一行都不输出。"
+        }
+      ],
+      "notes": [
+        "骨架三句：打标记、递归下一层、撤销标记，顺序别换。",
+        "撤销写在 `dfs(depth + 1)` 的下一行，别塞进 return 前面。",
+        "出口写 `depth == n`，先输出再 return。",
+        "used 数组开 `n + 1` 格，因为数字编号是 1 到 n。",
+        "全排列用 used 判重，组合题用 start 参数去重，两套别混。",
+        "组合的出口是 `depth == k`，循环从 start 开始。",
+        "输出一行用空格分隔，最后一个数后面不要多打空格。",
+        "有环的图必须 `vis[u] = true`，否则两点之间来回弹到爆栈。",
+        "路径题要撤销，连通性题不要撤销，两种写法别互相抄。",
+        "n = 1 时也要输出一行，边界就在出口那一句里。",
+        "n = 0 会直接输出一个空行，题目不给这个范围就别管。",
+        "全排列有 n! 个结果，n 到 12 就不能硬跑了。",
+        "递归深度等于路径长度，上万层要换成显式栈。",
+        "剪枝先别加，先把结果跑对，再加「剩下的数不够」这类判断。",
+        "交之前用 n = 3 走一遍，看是不是 6 行且按字典序。",
+        "`path[depth] = x` 写在递归之前，写在之后这一层就被覆盖了。"
+      ]
+    },
+    {
+      "slug": "memo-search",
+      "orderIndex": 5,
+      "title": "记忆化搜索：算过一次，就贴在墙上",
+      "kind": "concept",
+      "hook": "同一个问题被问八遍，第一遍算完写在墙上，后面七遍抬头就行。",
+      "storyMd": "### 一、风扇响了四十分钟\n\n> **外号：墙上记账 · 性格：算过的事绝不重算**\n\n阿零学递归那阵，写了个求斐波那契第 n 项的函数，两行，漂亮得不行：`return f(n-1) + f(n-2);`。\n\n他输入 40，点了运行，起身去接水。回来水喝完了，窗口还是一片空白，机箱风扇呼呼地转。他以为死循环，加了句输出，屏幕立刻开始疯狂刷数字，刷了十几秒还在刷。\n\n同桌探头看了一眼，说你把 n 改成 45 试试，然后去泡了碗面。面泡好了，程序还没跑完。\n\n老师路过，看了一眼那两行代码，在纸上画了棵树：算 f(5) 要算 f(4) 和 f(3)；算 f(4) 又要算 f(3) 和 f(2)。f(3) 被算了两遍，f(2) 被算了三遍，越往下翻倍。他说：你不是算得慢，你是在同一道题上反复算了十几亿遍。\n\n阿零看着那棵树，觉得它像一张被人反复抄写的作业，同一个答案抄了几亿次。可这张作业只有几行字，剩下的全是重复。\n\n### 二、把「记忆化」翻成人话\n\n- **重复子问题**：同一个参数被不同的路径反复问到。递归树一层变两层，规模是指数长的，可真正不同的参数只有 n 个。\n- **备忘录**：开一个数组 `memo`，`memo[i]` 就是「i 的答案」。算出来就写进去，下次进门先查它。\n- **先查后算**：进门第一件事看墙上有没有，有就抄了走人；没有才算，算完立刻写上。查这一步只花一次比较的时间。\n- **这就是自顶向下的 DP**：和递推（从 f(1) 往上填）是同一个式子，只是一个从大往小问，一个从小往大填。\n\n### 三、最小例题：爬楼梯\n\n> **输入**：一个整数 n（1 ≤ n ≤ 45）。\n> **输出**：每次走 1 阶或 2 阶，爬上 n 阶共有几种走法。\n\n最后一步要么是从 n−1 阶迈一阶上来的，要么是从 n−2 阶迈两阶上来的，所以 `f(n) = f(n-1) + f(n-2)`，跟斐波那契一模一样。\n\n```cpp\nlong long memo[50];\nlong long f(int n) {\n    if (n <= 2) return n;                  // 1 阶 1 种，2 阶 2 种\n    if (memo[n] != -1) return memo[n];     // 墙上写着，直接抄\n    return memo[n] = f(n - 1) + f(n - 2);  // 算完顺手写上\n}\n```\n\n走一遍 f(5)：先一路问到 f(3)，f(3) 算出 3 并写墙；回到 f(4) 要 f(2)，墙上已有 2，抄了得 5 并写墙；回到 f(5) 要 f(3)，抄墙上的 3，得 8。原本要算九次，现在只算了五次，n 越大差得越多。\n\n### 四、三个翻车现场\n\n**翻车一：备忘录没初始化。** 全局数组默认全是 0，`memo[n] != -1` 永远成立，函数把 0 当答案抄走，输出一串 0。开数组后先把每格填成 −1。\n\n**翻车二：多组数据不清空。** 一道题里跑 T 组测试，第二组会抄到第一组的答案，第一组对了后面全错。每组开始前把备忘录重置一遍。\n\n**翻车三：拿它救有环的题。** 如果 `f(n)` 依赖 `f(n+1)`，备忘录永远填不满，递归会一直往下钻。先确认依赖是单向变小的，再用记忆化。\n\n### 五、速查卡\n\n- 递归 + 备忘录 = 自顶向下 DP\n- 备忘录用 −1 表示「没算过」，别用 0\n- 进门先查表，算完立刻写表\n- 复杂度 ≈ 状态数 × 单个状态的转移代价\n- 记忆化把指数级压成多项式，但不会比递推更快\n- 递归深度上万时改递推，别赌栈的大小",
+      "conceptMd": "**记忆化搜索（memoization）**：在递归过程中把算过的子问题答案存起来，下次遇到同一子问题直接取用。\n\n- 本质是自顶向下的动态规划：状态由递归参数决定，转移写在递归调用里\n- 备忘录初始值必须与合法答案区分，常用 −1 表示「未计算」\n- 复杂度 = 状态数 × 单个状态的转移代价；不加记忆化时可能是指数级\n- 要求状态依赖无环（参数严格变小），否则递归无法结束\n- 与递推写法等价；递归深度过大时优先写递推",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nlong long memo[50];\n\nlong long climb(int n) {\n    if (n <= 2) return n;                          // 1 阶 1 种，2 阶 2 种\n    if (memo[n] != -1) return memo[n];             // 算过，直接抄\n    return memo[n] = climb(n - 1) + climb(n - 2);  // 算完写回墙上\n}\n\nint main() {\n    for (int i = 0; i < 50; i++) memo[i] = -1;     // -1 表示还没算过\n    cout << climb(10) << endl;                     // 89\n    cout << climb(45) << endl;                     // 1836311903\n    return 0;\n}",
+      "pitfalls": [
+        "备忘录没有初始化成 -1，全局数组默认 0 被当成「答案就是 0」，递归直接返回 0",
+        "多组测试数据共用一份备忘录却不清空，第二组抄到第一组的答案",
+        "用到「状态有环」的题上（f(n) 依赖 f(n+1)），备忘录永远填不满，递归无限下钻"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-graphdp-bfs-maze",
+        "drill-graphdp-components",
+        "drill-graphdp-stairs",
+        "drill-graphdp-triangle"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜爬 n 阶台阶有几种走法**\n\n每次可以走 1 阶或 2 阶。问爬上 n 阶台阶一共有几种走法。\n\n**输入**：一行一个整数 n（1 ≤ n ≤ 45）。\n**输出**：一行一个整数，表示走法数。\n\n**样例输入**\n```text\n10\n```\n\n**样例输出**\n```text\n89\n```\n\n**问**：用记忆化搜索写出这个程序。",
+          "a": "最后一步要么从 n-1 阶迈一阶上来，要么从 n-2 阶迈两阶上来，所以 f(n) = f(n-1) + f(n-2)。直接递归会把同一个 f(k) 算上百遍，于是开一个 memo：进门先查墙上有没有，有就抄；没有就算，算完立刻写上。写的时候把 `return memo[n] = ...` 连在一起，省掉一行也少一个漏写的机会。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nlong long memo[100];                        // memo[i]：i 阶台阶的走法数\n\nlong long f(int n) {\n    if (n <= 1) return 1;                   // 0 阶 1 种，1 阶 1 种\n    if (n == 2) return 2;                   // 2 阶 2 种\n    if (memo[n] != -1) return memo[n];      // 墙上写着，直接抄\n    return memo[n] = f(n - 1) + f(n - 2);   // 算完顺手写上\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < 100; i++) memo[i] = -1;   // -1 表示还没算过\n    cout << f(n) << endl;\n    return 0;\n}\n```\n\n坑：忘把 memo 填成 -1，全局数组默认全 0，`memo[n] != -1` 永远成立，函数直接把 0 当答案抄走。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜n = 0 阶台阶**\n\n下面这段记忆化搜索程序求爬上 n 阶台阶的走法数，每次走 1 阶或 2 阶。这次的输入是 n = 0（站在地上，一阶都不用上）。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nlong long memo[100];\n\nlong long f(int n) {\n    if (n <= 1) return 1;\n    if (n == 2) return 2;\n    if (memo[n] != -1) return memo[n];\n    return memo[n] = f(n - 1) + f(n - 2);\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < 100; i++) memo[i] = -1;\n    cout << f(n) << endl;\n    return 0;\n}\n```\n\n**输入**：一行一个整数 `0`。\n**输出**：一行一个整数。\n\n**问**：这段程序输出什么？为什么它没有去查 memo[0]？",
+          "a": "f(0) 和 f(1) 都是 1：不走算一种走法，上 1 阶也只有一种。这两条写在查表之前，因为 memo[0] 和 memo[1] 压根不该被当成「算过的答案」去查——把它们留在表外，边界就永远不会被表里的值污染。n = 2 时返回 2，正好是两条路各自一步。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nlong long memo[100];                        // memo[i]：i 阶台阶的走法数\n\nlong long f(int n) {\n    if (n <= 1) return 1;                   // 0 阶 1 种，1 阶 1 种\n    if (n == 2) return 2;                   // 2 阶 2 种\n    if (memo[n] != -1) return memo[n];      // 墙上写着，直接抄\n    return memo[n] = f(n - 1) + f(n - 2);   // 算完顺手写上\n}\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < 100; i++) memo[i] = -1;   // -1 表示还没算过\n    cout << f(n) << endl;\n    return 0;\n}\n```\n\n坑：把出口写成 `if (n <= 2) return n;`，n = 0 时返回 0，站着不动也被算成「走不了」。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜备忘录用 -1 判断却没填 -1**\n\n求第 5 阶台阶的走法数，正确答案是 8，下面这段却输出 0。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nlong long memo[100];\n\nlong long f(int n) {\n    if (n <= 2) return n;\n    if (memo[n] != -1) return memo[n];\n    return memo[n] = f(n - 1) + f(n - 2);\n}\n\nint main() {\n    cout << f(5) << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了（求 f(5)）。\n**输出**：一行一个整数。\n\n**问**：只差一条语句，是哪一条？缺了它为什么程序还「看起来能跑」？",
+          "a": "memo 是全局数组，默认全是 0，而代码拿 `memo[n] != -1` 判断「算过没有」。0 不等于 -1，这个条件对每个 n 都成立，于是 f(5) 直接把 memo[5] 的 0 抄走了，递归一次都没进去。补上开头的 `memo[i] = -1` 循环，输出才是 8。备忘录用哪个值当「没算过」，就一定要真的把它填进去。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nlong long memo[100];\n\nlong long f(int n) {\n    if (n <= 2) return n;\n    if (memo[n] != -1) return memo[n];\n    return memo[n] = f(n - 1) + f(n - 2);\n}\n\nint main() {\n    for (int i = 0; i < 100; i++) memo[i] = -1;   // 补上这一行\n    cout << f(5) << endl;\n    return 0;\n}\n```\n\n坑：判断条件里写 -1，初始化却什么都没写，这两处必须成对出现。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜数字三角形的最大和**\n\n给出一个 n 行的数字三角形。从最顶上的数出发，每一步只能走到下一行里与它相邻的两个数之一，求走到底边时一路上加起来的最大和。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 100）。接下来 n 行，第 i 行有 i 个整数；行下标和列下标都从 0 开始。\n**输出**：一行一个整数，表示最大和。\n\n**样例输入**\n```text\n5\n7\n3 8\n8 1 0\n2 7 4 4\n4 5 2 6 5\n```\n\n**样例输出**\n```text\n30\n```\n\n**问**：用记忆化搜索写出这个程序。",
+          "a": "把 f(i,j) 定成「从 (i,j) 往下走到底的最大和」，那么它只依赖下面的两个格子：`a[i][j] + max(f(i+1,j), f(i+1,j+1))`。最后一行是出口，直接返回自己。不加备忘录时同一条路径会被反复算，加了之后每个格子只算一次，一共 n(n+1)/2 个状态。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint n, a[105][105];\nlong long memo[105][105];\n\nlong long f(int i, int j) {              // 从 (i,j) 往下走到底的最大和\n    if (i == n - 1) return a[i][j];      // 最后一行，只能停在这儿\n    if (memo[i][j] != -1) return memo[i][j];\n    long long left = f(i + 1, j), right = f(i + 1, j + 1);\n    return memo[i][j] = a[i][j] + (left > right ? left : right);\n}\n\nint main() {\n    cin >> n;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j <= i; j++) {\n            cin >> a[i][j];\n            memo[i][j] = -1;\n        }\n    cout << f(0, 0) << endl;\n    return 0;\n}\n```\n\n坑：二维 memo 只用 `memo[n]` 一维循环去初始化，第二维全是 0，被当成「算过了」。"
+        }
+      ],
+      "notes": [
+        "备忘录用 -1 表示没算过，别用 0，0 可能是合法答案。",
+        "全局数组默认全 0，开完立刻用循环把它填成 -1。",
+        "进门先查表，有就 return，别再往下算一遍。",
+        "算完立刻写表：`return memo[n] = f(n-1) + f(n-2);`。",
+        "边界条件写在查表之前，n <= 2 直接返回。",
+        "结果是 long long，memo 数组也得是 long long。",
+        "多组数据每组开始前把 memo 重置成 -1。",
+        "参数必须单向变小，有环的题不能用记忆化。",
+        "复杂度约等于状态数乘单次转移代价，这题就是 O(n)。",
+        "记忆化是自顶向下，递推是自底向上，两者答案一定相同。",
+        "数组大小按最大 n 开，n = 45 开 50 格就够。",
+        "递归深度上万时改递推，别赌栈的容量。",
+        "两个参数就开二维 memo，一维数组装不下。",
+        "输出前确认返回的是 `f(n)` 不是 `f(n-1)`。",
+        "数字三角形这类 memo 存的是「从这儿往下的最大和」。",
+        "交之前用 n = 10 走一遍，看是不是 89。"
+      ]
+    },
+    {
+      "slug": "dp-state",
+      "orderIndex": 6,
+      "title": "状态设计：动态规划最难的那一步",
+      "kind": "concept",
+      "hook": "先把「dp[i] 记的是什么」用一句人话说死，转移方程自己就冒出来了。",
+      "storyMd": "### 一、抄得下来，讲不出来\n\n> **外号：一句话说死 · 性格：含糊一个字，后面全崩**\n\n阿零做最长上升子序列。题解第一行写着：「设 dp[i] 为以第 i 个数结尾的最长上升子序列长度。」\n\n他盯着「以第 i 个数结尾」看了很久。子序列就是子序列，为什么非要强调以它结尾？他觉得这几个字是题解作者手滑多写的，就按自己的理解设成：dp[i] 表示前 i 个数里最长的上升子序列长度。\n\n然后他卡住了。读到 a[i] 时，他想把 a[i] 接到某个序列后面，可必须先知道那个序列的最后一个数有多大——他的 dp[i] 里根本没记这件事。他试着加个 if 猜一猜，样例过了，第二组就错。\n\n改到第三版，dp 数组的含义已经变成「前 i 个数里，某个上升子序列的长度」，他自己都说不清那是什么。\n\n同桌拿过草稿纸，只添了四个字：以 i 结尾。然后说：你的状态里少了一个信息——最后选的是谁。少了它，转移就无从下手。\n\n### 二、把「状态设计」翻成人话\n\n- **状态**：一句话说清 `dp[i]` 里存的到底是什么。这句话必须没有歧义，念给同桌听，他能复述出来。\n- **状态要够细**：只写「前 i 个的最优」往往不够，还得带上「以谁结尾」「容量剩多少」「选了几个」这类限定，转移时才有东西可用。\n- **转移**：从哪些更小的状态能推到当前状态，怎么合并——取最大、取最小，还是相加。\n- **无后效性**：状态一旦定下来，后面只依赖这个值，不依赖你是怎么走到这里的。有后效性，说明状态漏了信息。\n\n### 三、最小例题：最长上升子序列\n\n> **输入**：n 和 n 个整数（n ≤ 1000）。\n> **输出**：最长严格上升子序列的长度（不要求连续）。\n\n`dp[i]` 定成「以 a[i] 结尾的最长上升子序列长度」。这样枚举前面的 j，只要 `a[j] < a[i]`，就能把 a[i] 接在 j 后面，长度是 `dp[j] + 1`，全部取最大。\n\n```cpp\nfor (int i = 0; i < n; i++) {\n    dp[i] = 1;                                 // 至少能只选自己\n    for (int j = 0; j < i; j++)\n        if (a[j] < a[i] && dp[j] + 1 > dp[i])\n            dp[i] = dp[j] + 1;                 // 接在 j 后面更长\n}\nint ans = 0;\nfor (int i = 0; i < n; i++) if (dp[i] > ans) ans = dp[i];\n```\n\n走一遍 `3 1 4 1 5`：dp 依次是 1、1、2（接在 3 或 1 后面）、2、3（接在 4 后面）。答案是 3，对应 `1 4 5`——注意它并不以最后一个数结尾。\n\n### 四、三个翻车现场\n\n**翻车一：状态太粗。** 设成「前 i 个数的最优」，转移时不知道最后一个是谁，只能瞎猜；猜出来的答案在 `2 5 1 3` 这种数据上立刻崩。\n\n**翻车二：答案取 dp[n-1]。** 最长的那条不一定以最后一个数结尾，上面 `1 4 5` 就是例子。答案要遍历一遍取最大，别顺手输出 dp 的末项。\n\n**翻车三：初值漏写。** `dp[i]` 至少是 1（只选自己），不初始化就是 0 或垃圾值，后面 `+1` 全错，还可能读到上一次留下的数。\n\n### 五、速查卡\n\n- 先用一句人话把状态说死，说不清就是没定好\n- 状态通常包含「处理到哪」+「最后是谁 / 容量多少」\n- 转移 = 从哪些小状态来 + 怎么合并\n- 答案不一定是 `dp[n-1]`，多半要再取一遍 max\n- 初值、边界、答案位置，三样先写纸上，再动键盘\n- 定不出状态时，先加一维「最后选的是谁」试试",
+      "conceptMd": "**状态（state）**：动态规划中用来刻画「子问题」的一组参数，`dp[状态]` 存放该子问题的最优值或方案数。\n\n- 状态必须能无歧义地用一句话描述，例如「以 i 结尾」「前 i 个中容量为 j」\n- 状态过粗会丢失转移所需的信息，导致转移方程写不出来或写错\n- **转移方程**：用更小状态的值推出当前状态，常见形式为取 max/min 或求和\n- **无后效性**：后续决策只依赖状态值本身，不依赖到达该状态的路径\n- 设计顺序：定状态 → 定转移 → 定初值与边界 → 定答案取值位置",
+      "codeSample": "#include <iostream>\nusing namespace std;\n\nint a[1005];\nint dp[1005];   // dp[i]：以 a[i] 结尾的最长上升子序列长度\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    int ans = 0;\n    for (int i = 0; i < n; i++) {\n        dp[i] = 1;                              // 至少可以只选自己\n        for (int j = 0; j < i; j++)\n            if (a[j] < a[i] && dp[j] + 1 > dp[i])\n                dp[i] = dp[j] + 1;              // 接在 j 后面更长\n        if (dp[i] > ans) ans = dp[i];\n    }\n    cout << ans << endl;                        // 3 1 4 1 5 -> 3\n    return 0;\n}",
+      "pitfalls": [
+        "状态定得太粗（只写「前 i 个的最优」），转移时拿不到「最后一个是谁」，方程根本写不出来",
+        "答案直接取 dp[n-1]，而最长的那条未必以最后一个数结尾",
+        "dp[i] 忘了初始化成 1，只选自己这一种情况被漏掉，长数据上答案偏小"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-graphdp-bfs-maze",
+        "drill-graphdp-components",
+        "drill-graphdp-stairs",
+        "drill-graphdp-triangle"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜最长上升子序列**\n\n输入 n 和 n 个整数，求最长严格上升子序列的长度（子序列不要求连续）。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 1000）。第二行 n 个整数。\n**输出**：一行一个整数，表示最长严格上升子序列的长度。\n\n**样例输入**\n```text\n5\n3 1 4 1 5\n```\n\n**样例输出**\n```text\n3\n```\n\n**问**：写出这个程序。",
+          "a": "先把 dp[i] 用一句人话说死：以 a[i] 结尾的最长上升子序列长度。这样要接在 j 后面时，只要判断 a[j] < a[i]，长度就是 dp[j] + 1，全部取最大。注意答案不是 dp[n-1]——最长的那条不一定以最后一个数结尾，所以边算边记最大。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005], dp[1005];        // dp[i]：以 a[i] 结尾的最长上升子序列长度\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    int ans = 0;\n    for (int i = 0; i < n; i++) {\n        dp[i] = 1;                              // 至少能只选自己\n        for (int j = 0; j < i; j++)\n            if (a[j] < a[i] && dp[j] + 1 > dp[i])\n                dp[i] = dp[j] + 1;              // 接在 j 后面更长\n        if (dp[i] > ans) ans = dp[i];           // 答案不一定在末尾\n    }\n    cout << ans << endl;\n    return 0;\n}\n```\n\n坑：状态写成「前 i 个数里最长的」，转移时不知道最后选的是谁，就没法判断能不能接上。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜n 个数全都相等**\n\n下面这段程序求最长严格上升子序列的长度。这组数据里所有数都相等。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005], dp[1005];\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    int ans = 0;\n    for (int i = 0; i < n; i++) {\n        dp[i] = 1;\n        for (int j = 0; j < i; j++)\n            if (a[j] < a[i] && dp[j] + 1 > dp[i])\n                dp[i] = dp[j] + 1;\n        if (dp[i] > ans) ans = dp[i];\n    }\n    cout << ans << endl;\n    return 0;\n}\n```\n\n**输入**：第一行 `4`，第二行 `2 2 2 2`。\n**输出**：一行一个整数。\n\n**问**：这段程序输出什么？dp[i] 的初值在这里起了什么作用？",
+          "a": "严格上升要求后一个比前一个大，全都相等时谁也接不到谁后面，每处 dp[i] 都停在初值 1，答案就是 1。这也顺带说明 dp[i] 的初值必须是 1（只选自己），写成 0 的话答案会变成 0。n = 1 时同样输出 1。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005], dp[1005];        // dp[i]：以 a[i] 结尾的最长上升子序列长度\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    int ans = 0;\n    for (int i = 0; i < n; i++) {\n        dp[i] = 1;                              // 至少能只选自己\n        for (int j = 0; j < i; j++)\n            if (a[j] < a[i] && dp[j] + 1 > dp[i])\n                dp[i] = dp[j] + 1;              // 接在 j 后面更长\n        if (dp[i] > ans) ans = dp[i];           // 答案不一定在末尾\n    }\n    cout << ans << endl;\n    return 0;\n}\n```\n\n坑：比较写成 `a[j] <= a[i]`，相等也能接上，这组数据的答案会变成 4。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜答案不一定在最后一个数上**\n\n输入是 `1 2 3 0`，最长严格上升子序列的长度是 3（子序列 1 2 3），下面这段却输出 1。状态本身没错，错在最后一行。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005], dp[1005];\n\nint main() {\n    int n = 4;\n    a[0] = 1; a[1] = 2; a[2] = 3; a[3] = 0;\n    for (int i = 0; i < n; i++) {\n        dp[i] = 1;\n        for (int j = 0; j < i; j++)\n            if (a[j] < a[i] && dp[j] + 1 > dp[i]) dp[i] = dp[j] + 1;\n    }\n    cout << dp[n - 1] << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了（n = 4，数列是 1 2 3 0）。\n**输出**：一行一个整数。\n\n**问**：最后一行错在哪？应该怎么取答案？",
+          "a": "dp 数组算出来是 1、2、3、1——最后一个 0 谁都接不上，所以 dp[3] = 1。代码直接输出 dp[n-1]，等于只问了「以最后一个数结尾的答案」，可最长的那条是以 3 结尾的。正确做法是在循环里顺手取最大，或者算完后再遍历一遍 dp。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[1005], dp[1005];\n\nint main() {\n    int n = 4;\n    a[0] = 1; a[1] = 2; a[2] = 3; a[3] = 0;\n    int ans = 0;\n    for (int i = 0; i < n; i++) {\n        dp[i] = 1;\n        for (int j = 0; j < i; j++)\n            if (a[j] < a[i] && dp[j] + 1 > dp[i]) dp[i] = dp[j] + 1;\n        if (dp[i] > ans) ans = dp[i];       // 边算边取最大\n    }\n    cout << ans << endl;\n    return 0;\n}\n```\n\n坑：样例里最后一个数恰好是最大的，于是 dp[n-1] 看起来一直对，换一组数据立刻露馅。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜最大子段和**\n\n在 n 个整数（可能有负数）里找出一段连续的数，使它们的和最大，输出这个和。必须至少选一个数。\n\n**输入**：第一行一个整数 n（1 ≤ n ≤ 10⁵）。第二行 n 个整数。\n**输出**：一行一个整数，表示最大子段和。\n\n**样例输入**\n```text\n9\n-2 1 -3 4 -1 2 1 -5 4\n```\n\n**样例输出**\n```text\n6\n```\n\n**问**：写出这个程序。",
+          "a": "状态照样是「以 a[i] 结尾」：dp[i] 表示以 a[i] 结尾的最大子段和。两种选择——接着前面那一段，就是 dp[i-1] + a[i]；自己另起一段，就是 a[i]。取大的那个。答案还是全程取最大，不是 dp[n-1]。初值设成第一个数，全负数时答案才是那个最大的负数，而不是 0。\n\n```cpp\n#include <iostream>\nusing namespace std;\n\nint a[100005];\nlong long dp[100005];        // dp[i]：以 a[i] 结尾的最大子段和\n\nint main() {\n    int n;\n    cin >> n;\n    for (int i = 0; i < n; i++) cin >> a[i];\n\n    dp[0] = a[0];\n    long long best = dp[0];                  // 初值取第一个数，全负数也对\n    for (int i = 1; i < n; i++) {\n        dp[i] = dp[i - 1] + a[i] > a[i] ? dp[i - 1] + a[i] : a[i];\n        if (dp[i] > best) best = dp[i];\n    }\n    cout << best << endl;\n    return 0;\n}\n```\n\n坑：把 best 初值设成 0，数组全是负数时输出 0，可题目要求必须选一段。"
+        }
+      ],
+      "notes": [
+        "先用一句人话把 `dp[i]` 说死，说不清就是状态没定好。",
+        "LIS 的状态是「以 a[i] 结尾」，不是「前 i 个的最优」。",
+        "转移前先列出「当前状态能从哪些更小的状态来」。",
+        "`dp[i]` 初值至少是 1，只选自己也算一种方案。",
+        "答案要遍历一遍取 max，别顺手输出 `dp[n-1]`。",
+        "严格上升用 `a[j] < a[i]`，不严格就换成小于等于。",
+        "最大子段和的状态是「以 a[i] 结尾的最大和」。",
+        "最大子段和转移写 `dp[i] = max(a[i], dp[i-1] + a[i])`。",
+        "答案初值取第一个元素，全负数时才不会错。",
+        "状态里漏了「最后是谁」，转移的时候就没有东西可比。",
+        "二维压一维时注意更新方向，别把本轮的值当成旧值。",
+        "编号从 0 开始就写 `dp[0]` 起，别一半 0 一半 1。",
+        "n = 1 时答案就是那一个数，边界要能跑通。",
+        "输出前再问一次：最长的那条一定在末尾吗。",
+        "转移里的 max 别写成 min，取错方向的错最难查。",
+        "交之前用 3 1 4 1 5 走一遍，看是不是 3。"
+      ]
+    },
+    {
+      "slug": "connectivity",
+      "orderIndex": 7,
+      "title": "连通块：这张图被分成了几堆",
+      "kind": "concept",
+      "hook": "能互相走到的点圈成一堆，数数有几堆，就知道图裂成了几块。",
+      "storyMd": "### 一、班主任问的那个问题\n\n> **外号：朋友的朋友 · 性格：只认能不能走到，不问几步**\n\n阿零转学第一天，班主任让他统计「班里有几个小圈子」。\n\n他按座位表数：前后左右坐一堆的算一个圈，数出六个。班主任看了一眼说：圈子不是看座位的，是看谁跟谁玩——甲跟乙玩，乙跟丙玩，那甲和丙就是一伙的，哪怕隔着三排。\n\n阿零重来。他拿着名单挨个问：你跟谁玩？画了半天线，发现有四个人谁也不跟谁玩，各算一个圈；又有两个他以为分开的圈，其实通过一个「中间人」连着——那个人两边都有朋友。\n\n他把线连起来看，纸上一共几团，就是几个圈子。有几条线从一团伸出去，绕了一圈又回到同一团里，他一开始还想把这种绕圈算成新圈子，后来发现绕回来还是那几个人，绕几圈都不算新的一堆。\n\n班主任最后说：题目问的从来不是「谁跟谁直接认识」，是「把朋友的朋友都算上之后，还剩下几堆」。\n\n### 二、把「连通块」翻成人话\n\n- **连通**：两个点之间存在一条路径，能顺着边走过去，不管绕几步。\n- **连通块（连通分量）**：能互相走到的点组成的一堆，而且已经大到不能再加人；堆与堆之间一条边都没有，连一条就并成一堆了。\n- **怎么数**：从每个还没访问过的点出发，DFS 或 BFS 把能到的一次性染成同一种颜色；发现了几次「没染过」，就有几块。\n- **并查集也行**：每条边把两个点合到一起，最后数有几个不同的根，就是几块。两种方法答案一定相同。\n\n### 三、最小例题：图里有几块\n\n> **输入**：n 个点、m 条无向边，接着 m 行每行两个端点。\n> **输出**：连通块的个数。\n\n```cpp\nint cnt = 0;\nfor (int u = 1; u <= n; u++) {\n    if (vis[u]) continue;      // 已经在别的块里被染过\n    cnt++;                     // 发现一个新块\n    dfs(u);                    // 把这一整块染掉\n}\n\nvoid dfs(int u) {\n    vis[u] = true;\n    for (int v : g[u])\n        if (!vis[v]) dfs(v);\n}\n```\n\n走一遍：1−2−3 连成一条，4−5 连成一条，6 谁也不认识。从 1 进去染掉 1、2、3，`cnt = 1`；轮到 4 没染过，`cnt = 2`，染掉 4、5；轮到 6 没染过，`cnt = 3`。答案 3。\n\n### 四、三个翻车现场\n\n**翻车一：只从 1 号点搜一次。** 图不保证连通，1 号点所在那块之外全是黑的，答案永远偏小。外层必须对每个点都问一句「染过没有」。\n\n**翻车二：无向边只加一次。** 只写 `g[u].push_back(v)`，本该一块的两个人各自成块，块数偏多，而且小样例常常看不出来。\n\n**翻车三：递归太深。** 一条链上十万个点，DFS 递归十万层直接爆栈，程序什么都不输出就退出。点多的题改用 BFS 或并查集。\n\n### 五、速查卡\n\n- 块数 = 外层循环里遇到「没染过」的次数\n- 块内标记只打不撤，别跟回溯混在一起\n- 无向图加边必须加两次\n- 同一次搜索里可以顺便数块大小、记块里编号最大的点\n- 点数 1e5 以上优先 BFS 或并查集\n- 有向图讲的「强连通」是另一回事，这里说的是无向图的连通",
+      "conceptMd": "**连通块（连通分量，connected component）**：无向图中能互相到达的极大点集；不同连通块之间不存在任何边。\n\n- 两点的**连通**指存在一条路径把它们连起来，与路径长度无关\n- 计数方法：对每个未访问点启动一次 DFS/BFS，染色标记整块，启动次数即块数\n- 也可用并查集：每条边合并两端，最后统计不同根的个数\n- 复杂度 O(V+E)；DFS 递归深度可能达到 V，V 很大时改用 BFS 或并查集\n- 有向图的对应概念是强连通分量（SCC），算法不同（Tarjan/Kosaraju）",
+      "codeSample": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nbool vis[MAXN];\n\nvoid dfs(int u) {\n    vis[u] = true;\n    for (int i = 0; i < (int)g[u].size(); i++) {\n        int v = g[u][i];\n        if (!vis[v]) dfs(v);\n    }\n}\n\nint main() {\n    int n = 6, m = 3;\n    int edges[3][2] = {{1, 2}, {2, 3}, {4, 5}};\n\n    for (int i = 0; i < m; i++) {\n        int u = edges[i][0], v = edges[i][1];\n        g[u].push_back(v);\n        g[v].push_back(u);        // 无向图，两个方向都要记\n    }\n\n    int cnt = 0;\n    for (int u = 1; u <= n; u++) {\n        if (vis[u]) continue;     // 已经在别的块里被染过\n        cnt++;                    // 发现一个新的连通块\n        dfs(u);                   // 把整块一次染完\n    }\n    cout << \"连通块个数：\" << cnt << endl;   // 3\n    return 0;\n}",
+      "pitfalls": [
+        "只从 1 号点启动一次搜索，孤立点和其他连通块全部漏掉，块数偏小",
+        "无向图只加了一条有向边，本该连通的点被拆成两块，块数偏多",
+        "十万点的链上用递归 DFS，递归深度爆栈，程序无输出直接退出"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": [
+        "drill-graphdp-bfs-maze",
+        "drill-graphdp-components",
+        "drill-graphdp-stairs",
+        "drill-graphdp-triangle"
+      ],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "**模板题｜这张图有几个连通块**\n\nn 个点、m 条无向边。输出这张图一共有几个连通块。\n\n**输入**：第一行两个整数 n、m（1 ≤ n, m ≤ 10⁵）。接下来 m 行，每行两个整数 a、b（1 ≤ a, b ≤ n），表示一条无向边；节点编号从 1 开始。\n**输出**：一行一个整数，表示连通块的个数。\n\n**样例输入**\n```text\n6 3\n1 2\n2 3\n4 5\n```\n\n**样例输出**\n```text\n3\n```\n\n**问**：用深度优先搜索写出这个程序。",
+          "a": "从每个还没访问过的点出发，用 DFS 把能走到的一次性染成同一块；外层循环发现了几次「没染过」，就有几块。染色是只打不撤的：同一个点被染过一次就永远属于某一块，撤销的话会被反复访问，复杂度直接炸掉。无向边记得加两次。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nbool vis[MAXN];\n\nvoid dfs(int u) {\n    vis[u] = true;                  // 进来先染色\n    for (int v : g[u])\n        if (!vis[v]) dfs(v);\n}\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;\n        g[a].push_back(b);\n        g[b].push_back(a);          // 无向边加两次\n    }\n\n    int cnt = 0;\n    for (int u = 1; u <= n; u++) {\n        if (vis[u]) continue;       // 已经在别的块里\n        cnt++;                      // 发现一个新块\n        dfs(u);\n    }\n    cout << cnt << endl;\n    return 0;\n}\n```\n\n坑：外层循环写成 `u = 1; u < n`，最后一个点如果自己孤立，那个块就被漏数了。"
+        },
+        {
+          "tag": "边界",
+          "q": "**边界题｜一条边都没有的图**\n\n下面这段程序读入 n 个点和 m 条无向边，输出连通块的个数。这次 m = 0。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nbool vis[MAXN];\n\nvoid dfs(int u) {\n    vis[u] = true;\n    for (int v : g[u])\n        if (!vis[v]) dfs(v);\n}\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;\n        g[a].push_back(b);\n        g[b].push_back(a);\n    }\n\n    int cnt = 0;\n    for (int u = 1; u <= n; u++) {\n        if (vis[u]) continue;\n        cnt++;\n        dfs(u);\n    }\n    cout << cnt << endl;\n    return 0;\n}\n```\n\n**输入**：一行两个整数 `4 0`（节点编号从 1 开始）。\n**输出**：一行一个整数。\n\n**问**：这段程序输出几？外层循环在这里执行了几次 dfs？",
+          "a": "没有边，每个点都走不到任何别的点，于是每个点各自成一块，答案就是 n。外层循环会连续发现 n 次「没染过」，每次 dfs 只染一个点就回来。这个边界也提醒你：连通块的块数最少是 1（n ≥ 1），最多就是 n。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nbool vis[MAXN];\n\nvoid dfs(int u) {\n    vis[u] = true;                  // 进来先染色\n    for (int v : g[u])\n        if (!vis[v]) dfs(v);\n}\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;\n        g[a].push_back(b);\n        g[b].push_back(a);          // 无向边加两次\n    }\n\n    int cnt = 0;\n    for (int u = 1; u <= n; u++) {\n        if (vis[u]) continue;       // 已经在别的块里\n        cnt++;                      // 发现一个新块\n        dfs(u);\n    }\n    cout << cnt << endl;\n    return 0;\n}\n```\n\n坑：以为「没边就输出 0」，把块数写成数边的个数，m = 0 时直接输出 0。"
+        },
+        {
+          "tag": "找错",
+          "q": "**找错题｜只从一个点搜，而且数的是点数**\n\n7 个点、三条边 1-2、2-3、4-5，正确答案是 4 块，下面这段却输出 3。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nvector<int> g[100005];\nbool vis[100005];\n\nvoid dfs(int u) {\n    vis[u] = true;\n    for (int v : g[u]) if (!vis[v]) dfs(v);\n}\n\nint main() {\n    int n = 7, m = 3;\n    int e[3][2] = {{1, 2}, {2, 3}, {4, 5}};\n    for (int i = 0; i < m; i++) {\n        g[e[i][0]].push_back(e[i][1]);\n        g[e[i][1]].push_back(e[i][0]);\n    }\n\n    dfs(1);\n    int cnt = 0;\n    for (int u = 1; u <= n; u++) if (vis[u]) cnt++;\n    cout << cnt << endl;\n    return 0;\n}\n```\n\n**输入**：没有输入，代码里写死了（节点编号从 1 开始，n = 7，边是 1-2、2-3、4-5）。\n**输出**：一行一个整数。\n\n**问**：两个问题分别在哪两处？各应该怎么改？",
+          "a": "第一个问题：只从 1 号点搜了一次，1、2、3 被染上，4、5、6 全是黑的，图被漏掉了大半。第二个问题：最后数的是 `vis[u]` 为真的点数，不是块数。正确写法是外层对每个点都问一句「染过没有」，每次新的 dfs 就代表一个新块，计数加一。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nvector<int> g[100005];\nbool vis[100005];\n\nvoid dfs(int u) {\n    vis[u] = true;\n    for (int v : g[u]) if (!vis[v]) dfs(v);\n}\n\nint main() {\n    int n = 7, m = 3;\n    int e[3][2] = {{1, 2}, {2, 3}, {4, 5}};\n    for (int i = 0; i < m; i++) {\n        g[e[i][0]].push_back(e[i][1]);\n        g[e[i][1]].push_back(e[i][0]);\n    }\n\n    int cnt = 0;\n    for (int u = 1; u <= n; u++) {   // 每个点都要问一句「染过没有」\n        if (vis[u]) continue;\n        cnt++;\n        dfs(u);\n    }\n    cout << cnt << endl;\n    return 0;\n}\n```\n\n坑：只从 1 号点搜，在连通图上永远正确，一遇到不连通的样例就整片漏掉。"
+        },
+        {
+          "tag": "变形",
+          "q": "**变形题｜最大的连通块有多少个点**\n\n输入格式和前面一样：n 个点、m 条无向边。这回要输出点数最多的那个连通块里有多少个点。\n\n**输入**：第一行两个整数 n、m（1 ≤ n, m ≤ 10⁵）。接下来 m 行，每行两个整数 a、b（1 ≤ a, b ≤ n），表示一条无向边；节点编号从 1 开始。\n**输出**：一行一个整数，表示最大连通块的点数。\n\n**样例输入**\n```text\n6 3\n1 2\n2 3\n4 5\n```\n\n**样例输出**\n```text\n3\n```\n\n**问**：写出这个程序。",
+          "a": "让 dfs 返回这一块的点数：自己算 1，再把每个没访问过的邻居返回的大小加起来。外层每发现一个新块就拿到一个大小，跟当前最大值比一比。染色依旧只打不撤——块大小要在整块染完时才准，中途撤销会把点数算乱。\n\n```cpp\n#include <iostream>\n#include <vector>\nusing namespace std;\n\nconst int MAXN = 100005;\nvector<int> g[MAXN];\nbool vis[MAXN];\n\nint dfs(int u) {                       // 返回这一块有多少个点\n    vis[u] = true;\n    int size = 1;                      // 算上自己\n    for (int v : g[u])\n        if (!vis[v]) size += dfs(v);   // 把每块子树的大小加起来\n    return size;\n}\n\nint main() {\n    int n, m;\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;\n        g[a].push_back(b);\n        g[b].push_back(a);\n    }\n\n    int best = 0;\n    for (int u = 1; u <= n; u++) {\n        if (vis[u]) continue;\n        int s = dfs(u);\n        if (s > best) best = s;\n    }\n    cout << best << endl;\n    return 0;\n}\n```\n\n坑：把 `int size = 1` 写成 `int size = 0`，每个块都少算自己那个点，最大块变成 2。"
+        }
+      ],
+      "notes": [
+        "块数就是外层循环里「遇到没染过的点」的次数，用 cnt 累加。",
+        "外层必须对 1..n 每个点都问一次 `vis[u]`，不能只从 1 搜。",
+        "dfs 第一句写 `vis[u] = true`，再遍历邻居。",
+        "无向边要加两次，只加一次会把图掰成有向的，块数偏多。",
+        "连通块的标记只打不撤，别跟回溯混在一起。",
+        "邻接表用 `vector<int> g[MAXN]`，边数十万也够用。",
+        "m = 0 时块数就是 n，每个点各自一堆。",
+        "点数一万以上优先 BFS 或并查集，DFS 递归太深会爆栈。",
+        "想求最大块，就让 dfs 返回结点个数，一边搜一边取最大。",
+        "BFS 版入队就染色，答案和 DFS 版一定相同。",
+        "有向图讲的是强连通，这里数的是无向图的连通块。",
+        "输出只有一个整数，别把每块里的点也打出来。",
+        "加边前不必判重，重边不影响连通性。",
+        "数组开全局，大小按 `n + 5` 来。",
+        "交之前用 6 个点 3 条边走一遍，看是不是 3。",
+        "编号可能从 0 开始，循环起点和数组下标都按题目来。"
+      ]
+    }
+  ]
+}

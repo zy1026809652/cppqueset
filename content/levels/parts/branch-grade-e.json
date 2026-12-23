@@ -1,0 +1,191 @@
+{
+  "slug": "branch-grade-e",
+  "parentSlug": "branch-grade",
+  "partNo": 5,
+  "title": "多分支：日期合法性与下一天推算",
+  "difficulty": 3,
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "statementMd": "## 题目描述\n\n给定公元年份 `y`、月份 `m` 和日期 `d`。请按格里高利历法（闰年规则：能被 400 整除，或能被 4 整除且不能被 100 整除）判断该日期是否合法。\n\n- 若不合法，输出 `INVALID`。\n- 若合法，输出 `VALID`、该日期是这一年的第几天（1~366），以及它的下一天（格式 `YYYY-MM-DD`，年份四位补零、月日两位补零），三项用空格隔开。\n\n## 输入格式\n\n一行三个整数 `y m d`。\n\n## 输出格式\n\n输出 `INVALID`，或 `VALID <当年第几天> <YYYY-MM-DD>`。\n\n## 数据范围\n\n`1 ≤ y ≤ 9999`，`-10 ≤ m, d ≤ 40`。\n\n## 样例说明\n\n样例 1：2024 是闰年，2 月 28 日下一天是 2 月 29 日。\n\n样例 2：2025 不是闰年，2 月没有 29 日。\n\n样例 3：年底 12 月 31 日跨年到次年 1 月 1 日。\n\n样例 4：世纪年 1900 不是闰年，而 2000 是闰年。\n",
+  "inputFormatMd": "一行三个整数 `y m d`。",
+  "outputFormatMd": "输出 `INVALID`，或 `VALID <当年第几天> <YYYY-MM-DD>`。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 在这里写你的代码\n    return 0;\n}\n",
+  "referenceCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    int y, m, d;\n    cin >> y >> m >> d;\n    bool leap = (y % 400 == 0) || (y % 4 == 0 && y % 100 != 0);\n    int dim[13] = {0, 31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};\n    if (m < 1 || m > 12 || d < 1 || d > dim[m]) {\n        cout << \"INVALID\\n\";\n        return 0;\n    }\n    int doy = d;\n    for (int i = 1; i < m; ++i) doy += dim[i];\n    int ny = y, nm = m, nd = d + 1;\n    if (nd > dim[m]) {\n        nd = 1;\n        nm++;\n        if (nm > 12) {\n            nm = 1;\n            ny++;\n        }\n    }\n    cout << \"VALID \" << doy << ' '\n         << setw(4) << setfill('0') << ny << '-'\n         << setw(2) << setfill('0') << nm << '-'\n         << setw(2) << setfill('0') << nd << '\\n';\n    return 0;\n}\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "先把 1~12 月的天数写进数组 `dim[13]`，2 月根据闰年标记设为 29 或 28，后续合法性、第几天、下一天都能复用。"
+    },
+    {
+      "level": 2,
+      "contentMd": "注意闰年规则是「400 的倍数，或 4 的倍数且不是 100 的倍数」，1900 不是闰年而 2000 是。"
+    },
+    {
+      "level": 3,
+      "contentMd": "跨月时把 `nd` 重置为 1 并 `nm++`；若 `nm > 12`，重置为 1 并 `ny++`。"
+    }
+  ],
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：闰年 2 月 28",
+      "visibility": "sample",
+      "stdin": "2024 2 28\n",
+      "expectedStdout": "VALID 59 2024-02-29\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：平年 2 月 29 非法",
+      "visibility": "sample",
+      "stdin": "2025 2 29\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：跨年 12 月 31",
+      "visibility": "sample",
+      "stdin": "2026 12 31\n",
+      "expectedStdout": "VALID 365 2027-01-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "样例 4：1900 世纪平年",
+      "visibility": "sample",
+      "stdin": "1900 2 28\n",
+      "expectedStdout": "VALID 59 1900-03-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：2000 世纪闰年 2 月 29",
+      "visibility": "hidden",
+      "stdin": "2000 2 29\n",
+      "expectedStdout": "VALID 60 2000-03-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：2000 世纪闰年 2 月 28",
+      "visibility": "hidden",
+      "stdin": "2000 2 28\n",
+      "expectedStdout": "VALID 59 2000-02-29\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：1900 2 月 29 非法",
+      "visibility": "hidden",
+      "stdin": "1900 2 29\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：月份为 0 非法",
+      "visibility": "hidden",
+      "stdin": "2026 0 10\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：月份为 13 非法",
+      "visibility": "hidden",
+      "stdin": "2026 13 1\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：日期为 0 非法",
+      "visibility": "hidden",
+      "stdin": "2026 5 0\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 11,
+      "name": "测试点 11：小月 31 日非法",
+      "visibility": "hidden",
+      "stdin": "2026 4 31\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 12,
+      "name": "测试点 12：负数日期非法",
+      "visibility": "hidden",
+      "stdin": "2026 6 -5\n",
+      "expectedStdout": "INVALID\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 13,
+      "name": "测试点 13：小月月末进月",
+      "visibility": "hidden",
+      "stdin": "2026 11 30\n",
+      "expectedStdout": "VALID 334 2026-12-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 14,
+      "name": "测试点 14：大月月末进月",
+      "visibility": "hidden",
+      "stdin": "2026 7 31\n",
+      "expectedStdout": "VALID 212 2026-08-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 15,
+      "name": "测试点 15：公元 1 年补零",
+      "visibility": "hidden",
+      "stdin": "1 1 1\n",
+      "expectedStdout": "VALID 1 0001-01-02\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 16,
+      "name": "测试点 16：闰年 12 月 31（366 天）",
+      "visibility": "hidden",
+      "stdin": "2024 12 31\n",
+      "expectedStdout": "VALID 366 2025-01-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 17,
+      "name": "测试点 17：随机合法 1",
+      "visibility": "hidden",
+      "stdin": "1953 10 25\n",
+      "expectedStdout": "VALID 298 1953-10-26\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 18,
+      "name": "测试点 18：随机合法 2",
+      "visibility": "hidden",
+      "stdin": "1922 9 9\n",
+      "expectedStdout": "VALID 252 1922-09-10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 19,
+      "name": "测试点 19：9999 年跨万年末",
+      "visibility": "hidden",
+      "stdin": "9999 12 31\n",
+      "expectedStdout": "VALID 365 10000-01-01\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 20,
+      "name": "测试点 20：1999 跨千禧年",
+      "visibility": "hidden",
+      "stdin": "1999 12 31\n",
+      "expectedStdout": "VALID 365 2000-01-01\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

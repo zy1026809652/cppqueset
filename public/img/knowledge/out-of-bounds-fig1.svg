@@ -1,0 +1,88 @@
+<svg viewBox="0 0 680 300" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto">
+  <defs>
+    <filter id="ob-r" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.034" numOctaves="3" seed="23" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <pattern id="ob-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#26221C" stroke-width="1.1" opacity=".22"/>
+    </pattern>
+    <pattern id="ob-void" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)">
+      <line x1="0" y1="0" x2="0" y2="9" stroke="#D0502A" stroke-width="1" opacity=".28"/>
+    </pattern>
+  </defs>
+
+  <g filter="url(#ob-r)">
+    <rect x="8" y="8" width="664" height="284" rx="12" fill="#FBF6EC" stroke="#26221C" stroke-width="2.4"/>
+    <rect x="16" y="16" width="648" height="268" rx="9" fill="none" stroke="#26221C" stroke-width="1" stroke-dasharray="8 7" opacity=".2"/>
+  </g>
+
+  <g filter="url(#ob-r)">
+    <text x="30" y="42" font-family="Segoe UI, STKaiti, 楷体" font-size="13.5" fill="#57503F">桥面只有五块板：第 4 块之后，脚还落得下去，可那不是你的地</text>
+  </g>
+
+  <g filter="url(#ob-r)">
+    <text x="30" y="86" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">a[0] 到 a[4]，五块板，脚脚踩实。</text>
+    <text x="30" y="108" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#8A4030">a[5] 那块不在这座桥上 —— 只是底下碰巧还有地面。</text>
+  </g>
+
+  <!-- 五块板 -->
+  <g filter="url(#ob-r)">
+    <rect x="40" y="168" width="100" height="22" rx="3" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <rect x="144" y="168" width="100" height="22" rx="3" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <rect x="248" y="168" width="100" height="22" rx="3" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <rect x="352" y="168" width="100" height="22" rx="3" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <rect x="456" y="168" width="100" height="22" rx="3" fill="#FDF0C8" stroke="#26221C" stroke-width="2"/>
+    <g stroke="#26221C" stroke-width="1.4" opacity=".45">
+      <path d="M60 190 v10 M120 190 v10 M164 190 v10 M224 190 v10 M268 190 v10 M328 190 v10 M372 190 v10 M432 190 v10 M476 190 v10 M536 190 v10"/>
+    </g>
+  </g>
+
+  <!-- 不存在的第 5 块 -->
+  <g filter="url(#ob-r)">
+    <rect x="560" y="168" width="88" height="22" rx="3" fill="url(#ob-void)" stroke="#D0502A" stroke-width="1.6" stroke-dasharray="6 4"/>
+    <text x="632" y="185" font-family="Consolas,monospace" font-size="13" fill="#D0502A" text-anchor="middle">?</text>
+  </g>
+
+  <!-- 人：一步跨出去 -->
+  <g filter="url(#ob-r)">
+    <circle cx="472" cy="112" r="12" fill="#FFFCF4" stroke="#26221C" stroke-width="2.2"/>
+    <circle cx="468" cy="109" r="1.9" fill="#26221C"/><circle cx="476" cy="109" r="1.9" fill="#26221C"/>
+    <path d="M468 117 q4 3 8 0" fill="none" stroke="#26221C" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M472 124 l14 26" stroke="#26221C" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M476 130 l-24 -8" stroke="#26221C" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M480 136 l26 -12" stroke="#26221C" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M486 150 l-22 18" stroke="#26221C" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M486 150 l90 34" stroke="#26221C" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M458 168 h14" stroke="#26221C" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+  </g>
+
+  <!-- 踩空的提示 -->
+  <g filter="url(#ob-r)">
+    <path d="M552 158 q-9 9 -2 16 M566 162 q-8 9 -1 15" stroke="#D0502A" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".65"/>
+    <text x="606" y="150" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#D0502A" text-anchor="middle">踩空</text>
+    <path d="M604 156 q-2 8 -4 12" stroke="#D0502A" stroke-width="1.5" fill="none" stroke-dasharray="4 3"/>
+    <path d="M596 168 l4 7 l5 -6 z" fill="#D0502A"/>
+  </g>
+
+  <!-- 编号 -->
+  <g filter="url(#ob-r)">
+    <g font-family="Consolas,monospace" font-size="12.5" fill="#8A3B1E" text-anchor="middle">
+      <text x="90" y="214">0</text><text x="194" y="214">1</text><text x="298" y="214">2</text>
+      <text x="402" y="214">3</text><text x="506" y="214">4</text>
+    </g>
+  </g>
+
+  <!-- 合法区间括号 -->
+  <g filter="url(#ob-r)" fill="none" stroke="#5E9A63" stroke-width="1.8">
+    <path d="M44 226 v8 M44 234 H552 M552 226 v8"/>
+  </g>
+  <g filter="url(#ob-r)">
+    <text x="298" y="252" font-family="Segoe UI, STKaiti, 楷体" font-size="12" fill="#3F6B43" text-anchor="middle">合法区间：0 ≤ i &lt; n，正好 n 块</text>
+  </g>
+
+  <!-- 底部 -->
+  <g filter="url(#ob-r)">
+    <text x="30" y="278" font-family="Segoe UI, STKaiti, 楷体" font-size="12.5" fill="#57503F">编译通过不等于没越界：改坏的不是「外面」，往往是你自己的另一个变量。</text>
+  </g>
+</svg>

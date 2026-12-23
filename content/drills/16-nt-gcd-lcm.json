@@ -1,0 +1,74 @@
+{
+  "slug": "drill-nt-gcd-lcm",
+  "title": "gcd 与 lcm：一块砖铺满两块地",
+  "section": "知识配套",
+  "topic": "数论",
+  "difficulty": 1,
+  "statementMd": "求两个正整数的最大公约数和最小公倍数。\n\n```\n输入：\n96 60\n\n输出：\n12\n480\n```\n\n> 知识点：辗转相除 `gcd(a, b) = gcd(b, a % b)`；`lcm = a / g * b`，先除后乘才不会溢出。",
+  "inputFormatMd": "一行两个正整数 a、b（1 ≤ a, b ≤ 1000000000），用一个空格隔开。",
+  "outputFormatMd": "第一行输出最大公约数，第二行输出最小公倍数。结果可能超过 int 范围。",
+  "starterCode": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    // 辗转相除求 gcd，再用 a / g * b 求 lcm\n    return 0;\n}\n",
+  "testCases": [
+    {
+      "stdin": "96 60\n",
+      "expectedStdout": "12\n480\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "7 5\n",
+      "expectedStdout": "1\n35\n",
+      "visibility": "sample",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1000000000 999999999\n",
+      "expectedStdout": "1\n999999999000000000\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "12 12\n",
+      "expectedStdout": "12\n12\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1 1\n",
+      "expectedStdout": "1\n1\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "48 18\n",
+      "expectedStdout": "6\n144\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "1000000000 500000000\n",
+      "expectedStdout": "500000000\n1000000000\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "17 1\n",
+      "expectedStdout": "1\n17\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "36 24\n",
+      "expectedStdout": "12\n72\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    },
+    {
+      "stdin": "999999937 999999929\n",
+      "expectedStdout": "1\n999999866000004473\n",
+      "visibility": "hidden",
+      "compareMode": "trimmed"
+    }
+  ],
+  "referenceCode": "#include <iostream>\nusing namespace std;\n\nlong long gcd(long long a, long long b) {\n    while (b != 0) {\n        long long r = a % b;\n        a = b;\n        b = r;\n    }\n    return a;\n}\n\nint main() {\n    long long a, b;\n    cin >> a >> b;\n    long long g = gcd(a, b);\n    cout << g << endl;\n    cout << a / g * b << endl;\n    return 0;\n}\n"
+}
