@@ -390,7 +390,7 @@ html[data-fx-tier="uhd4k"] :is(.kb-card, .level-card, .gesp-node a, .cz-card, .a
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--sk-a3, #f59e0b) 55%, transparent),
     0 4px 18px -4px color-mix(in srgb, var(--sk-a1, #409cff) 52%, transparent);
 }
-.cq-fxt-btn[data-tier="ultimate"]::after {
+.cq-fxt-btn[data-tier="ultimate"]::before {
   content: '';
   position: absolute;
   inset: -1px;
@@ -406,7 +406,7 @@ html[data-fx-tier="uhd4k"] :is(.kb-card, .level-card, .gesp-node a, .cz-card, .a
   border-color: rgba(244, 63, 94, 0.85) !important;
   box-shadow: 0 0 0 1px rgba(244, 63, 94, 0.72), 0 4px 20px -3px rgba(245, 158, 11, 0.62);
 }
-.cq-fxt-btn[data-tier="uhd4k"]::after {
+.cq-fxt-btn[data-tier="uhd4k"]::before {
   content: '';
   position: absolute;
   inset: -1px;
@@ -437,9 +437,9 @@ html[data-fx-tier="uhd4k"] :is(.kb-card, .level-card, .gesp-node a, .cz-card, .a
 @media (prefers-reduced-motion: reduce) {
   html:is([data-fx-tier="ultimate"], [data-fx-tier="uhd4k"]) *,
   .cq-fxt-btn[data-tier="ultimate"],
-  .cq-fxt-btn[data-tier="ultimate"]::after,
+  .cq-fxt-btn[data-tier="ultimate"]::before,
   .cq-fxt-btn[data-tier="uhd4k"],
-  .cq-fxt-btn[data-tier="uhd4k"]::after {
+  .cq-fxt-btn[data-tier="uhd4k"]::before {
     animation: none !important;
     transition-duration: 0.01ms !important;
   }
