@@ -32,11 +32,7 @@ const LAST_KEY = 'cq:last:';
  * 钩子取正文第一句，让「瞄一眼方向」成为体面的停留点。
  * ---------------------------------------------------------- */
 function hookLine(md) {
-  const text = String(md || '')
-    .replace(/^[ \t]*>+[ \t]*/gm, '')
-    .replace(/[#*`]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const text = String(md || '').replace(/[#*`>]/g, ' ').replace(/\s+/g, ' ').trim();
   const first = text.split(/(?<=[。！？；])/)[0] || text;
   if (first.length <= 36) return first;
   let cut = first.slice(0, 36);
@@ -1779,26 +1775,10 @@ export async function renderLevel(view, slug, ctx) {
     const stRenderOut = (data) => {
       const verdict = data.verdict || 'OK';
       if (verdict === 'CE') {
-        const cleanCompile = String(data.compile?.output || '（没有编译输出）')
-          .replace(/\/tmp\/cq-judge\/[^/\s:]+\//g, '');
-        const rawExp = data.compile?.explanation;
-        let expHtml = '';
-        if (rawExp && typeof rawExp === 'object') {
-          const tips = Array.isArray(rawExp.tips) ? rawExp.tips : [];
-          const tipLines = tips.map((t) => {
-            const loc = t.line ? `第 ${esc(t.line)} 行：` : '';
-            const body = [t.meaning, t.fix].filter(Boolean).map((s) => esc(s)).join(' → ');
-            return `<div>${loc}${body}</div>`;
-          }).join('');
-          const sum = rawExp.summary ? `<b>${esc(rawExp.summary)}</b>` : '';
-          expHtml = (sum || tipLines) ? `<div class="st-note">${sum}${tipLines}</div>` : '';
-        } else if (rawExp) {
-          expHtml = `<div class="st-note">${esc(String(rawExp)).replace(/\n/g, '<br>')}</div>`;
-        }
         stOut.innerHTML = `
           <div class="st-verdict is-bad">编译没过</div>
-          <div class="st-block"><b>编译器说了什么</b><pre>${esc(cleanCompile)}</pre></div>
-          ${expHtml}`;
+          <div class="st-block"><b>编译器说了什么</b><pre>${esc(data.compile?.output || '（没有编译输出）')}</pre></div>
+          ${data.compile?.explanation ? `<div class="st-note">${esc(data.compile.explanation).replace(/\n/g, '<br>')}</div>` : ''}`;
         return;
       }
       if (['TLE', 'MLE', 'RE', 'OLE', 'IE'].includes(verdict)) {
@@ -1862,15 +1842,6 @@ export async function renderLevel(view, slug, ctx) {
         stPickedSample = samples.findIndex((s) => normIn(s.stdin) === normIn(stdin));
       }
       stSyncPills();
-      if (stExpectLabel) {
-        const cmpNow = samples[stPickedSample];
-        if (cmpNow) {
-          const flat = String(cmpNow.expectedStdout ?? '').trim().replace(/\s+/g, ' ');
-          stExpectLabel.textContent = `期望：${flat.slice(0, 28)}${flat.length > 28 ? '…' : ''}`;
-        } else {
-          stExpectLabel.textContent = '';
-        }
-      }
       if (stBody) stBody.hidden = false;
       stOut.hidden = false;
       stOut.innerHTML = '<div class="st-meta">正在编译并运行这组输入…</div>';

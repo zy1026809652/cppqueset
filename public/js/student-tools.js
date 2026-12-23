@@ -517,7 +517,7 @@
       { title: '我的进度', desc: '查看个人通关统计、成就徽章与报告', tag: '页面', act: () => { location.hash = '#/progress'; closeModal(); } },
       { title: '老师留言箱', desc: '查看老师发来的留言与批改反馈', tag: '沟通', act: () => { closeModal(); window.CQStudentInbox?.open?.('messages'); } },
       { title: '班级作业', desc: '查看作业截止日期、选择题与阅读计时任务', tag: '作业', act: () => { closeModal(); window.CQStudentInbox?.open?.('homework'); } },
-      { title: '趣味娱乐菜单', desc: '礼花、特效实验室、小彩蛋等趣味功能', tag: '趣味', act: () => { closeModal(); document.getElementById('btn-fun-menu')?.click(); } },
+      { title: '趣味娱乐菜单', desc: '礼花、专注背景音、小彩蛋等趣味功能', tag: '趣味', act: () => { closeModal(); document.getElementById('btn-fun-menu')?.click(); } },
       { title: '积分商城', desc: '兑换皮肤外观、光标与拖尾特效', tag: '外观', act: () => { closeModal(); (document.getElementById('dskMbPoints') || document.getElementById('btn-customize'))?.click(); } },
       { title: '80 个 C++ 实战代码模板库', desc: '10 大算法与 STL 分类 · 搜索、收藏与一键插入编辑器', tag: '模板库', act: () => switchModalTab('templates') },
       { title: '切换皮肤：桌面 Desktop (macOS)', desc: '全像素液态玻璃窗口 + 菜单栏 + 程序坞', tag: '皮肤', act: () => applyQuickSkin('sk-desktop') },
