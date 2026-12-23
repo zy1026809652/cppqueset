@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.inputs.ref || github.ref_name || 'main' }}
 
@@ -68,7 +68,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.event.inputs.ref || github.ref_name || 'main' }}
 
@@ -131,6 +131,11 @@ jobs:
 
           ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "${DEPLOY_USER}@${DEPLOY_HOST}" bash -s -- "$DEPLOY_DIR" << 'REMOTE'
           set -euo pipefail
+          export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
+          if [ -d "$HOME/.nvm/versions/node" ]; then
+            NVM_BIN=$(ls -1d "$HOME/.nvm/versions/node"/*/bin 2>/dev/null | tail -n 1 || true)
+            [ -n "$NVM_BIN" ] && export PATH="$NVM_BIN:$PATH"
+          fi
           DEPLOY_DIR="$1"
           cd "$DEPLOY_DIR"
 
