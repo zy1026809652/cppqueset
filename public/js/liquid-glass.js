@@ -55,7 +55,7 @@
   const canvas = document.createElement('canvas');
   canvas.className = 'lg-stage';
   canvas.setAttribute('aria-hidden', 'true');
-  const gl = canvas.getContext('webgl2', {
+  const gl = canvas.getContext('webgl2', window.CQEnv ? window.CQEnv.webglOpts('glass') : {
     alpha: true,
     antialias: false,
     depth: false,
@@ -65,6 +65,10 @@
     powerPreference: 'low-power',
   });
   if (!gl) return;
+  if (window.CQEnv && typeof window.CQEnv.inspectGL === 'function') window.CQEnv.inspectGL(gl);
+  let activeProg = null;
+  let blendOn = null;
+  let boundTex = null;
 
   let DPR_CAP = getCfg().dprCap || 1.5;
   let MAX_PANELS = Math.max(4, Math.min(18, Math.round(10 * (getCfg().glassScale || 1))));
@@ -151,18 +155,38 @@ uniform vec2 uLight;
 uniform float uDark;
 uniform float uLive;
 
-/* 连续曲率圆角（squircle）：角部用 n 阶超椭圆，直边仍是直线。
-   n=4 ≈ iOS 图标的连续曲率；n=2 退化为普通圆弧（用于不支持
-   corner-shape 的浏览器，保证玻璃边缘与 CSS 圆角严格对齐）。
-   超椭圆轮廓等价于「每个角 3–4 段三次贝塞尔」的逼近。 */
-float sdSquircleBox(vec2 p, vec2 b, float r, float n) {
+/* 解析法线 + 超椭圆快速代数路径：n=4 用 sqrt(sqrt())、n=2 用 length()，消除每像素 15 次 pow() */
+vec3 sdAndNormalSquircle(vec2 p, vec2 b, float r, float n) {
+  vec2 sp = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
   vec2 q = abs(p) - b + r;
-  if (r < 0.5) return max(q.x, q.y);
-  if (q.x <= 0.0 || q.y <= 0.0) return max(q.x, q.y) - r;
+  if (r < 0.5) {
+    float d = max(q.x, q.y);
+    return vec3(d, q.x >= q.y ? sp.x : 0.0, q.x >= q.y ? 0.0 : sp.y);
+  }
+  if (q.x <= 0.0 || q.y <= 0.0) {
+    float d = max(q.x, q.y) - r;
+    return vec3(d, q.x >= q.y ? sp.x : 0.0, q.x >= q.y ? 0.0 : sp.y);
+  }
   float ax = q.x / r;
   float ay = q.y / r;
-  float t = pow(pow(ax, n) + pow(ay, n), 1.0 / n);
-  return (t - 1.0) * r;
+  float t;
+  vec2 grad;
+  if (abs(n - 4.0) < 0.05) {
+    float ax2 = ax * ax, ay2 = ay * ay;
+    float s = ax2 * ax2 + ay2 * ay2;
+    t = sqrt(sqrt(s));
+    grad = vec2(ax2 * ax, ay2 * ay);
+  } else if (abs(n - 2.0) < 0.05) {
+    t = sqrt(ax * ax + ay * ay);
+    grad = vec2(ax, ay);
+  } else {
+    t = pow(pow(ax, n) + pow(ay, n), 1.0 / n);
+    grad = vec2(pow(ax, n - 1.0), pow(ay, n - 1.0));
+  }
+  vec2 nv = grad * sp;
+  float nl = length(nv);
+  nv = nl > 1e-5 ? nv / nl : vec2(0.0, 1.0);
+  return vec3((t - 1.0) * r, nv);
 }
 
 /* 平滑最小值：把「亮边」和「内侧折射带」融成一条连续的厚度 */
@@ -171,18 +195,25 @@ float smin(float a, float b, float k) {
   return mix(b, a, h) - k * h * (1.0 - h);
 }
 
+const vec2 HEX[6] = vec2[6](
+  vec2(1.0, 0.0),
+  vec2(0.5, 0.8660254),
+  vec2(-0.5, 0.8660254),
+  vec2(-1.0, 0.0),
+  vec2(-0.5, -0.8660254),
+  vec2(0.5, -0.8660254)
+);
+
 vec3 tap(vec2 uv, float lod) {
   return textureLod(uBg, clamp(uv, 0.0015, 0.9985), lod).rgb;
 }
 
-/* 13 抽样：中心 1 + 两圈各 6（权重和 = 1） */
-vec3 frosted(vec2 uv, float lod, float rad) {
+/* 7 抽样六边形 + 硬件三线性 mipmap：与 13 抽样高斯等足迹，纹理查询减少近半 */
+vec3 frosted7(vec2 uv, float lod, float rad) {
   vec3 c = tap(uv, lod) * 0.28;
+  float l2 = lod + 0.35;
   for (int i = 0; i < 6; i++) {
-    float a = float(i) * 1.04719755;
-    vec2 dir = vec2(cos(a), sin(a));
-    c += tap(uv + dir * rad, lod) * 0.08;
-    c += tap(uv + dir * rad * 0.52, lod) * 0.04;
+    c += tap(uv + HEX[i] * rad, l2) * 0.12;
   }
   return c;
 }
@@ -191,20 +222,15 @@ void main() {
   vec2 frag = gl_FragCoord.xy;
   vec2 halfSize = uRect.zw * 0.5;
   vec2 p = frag - (uRect.xy + halfSize);
-  float d = sdSquircleBox(p, halfSize, uRadius, uN);
+  vec3 dn = sdAndNormalSquircle(p, halfSize, uRadius, uN);
+  float d = dn.x;
 
   // 环带以内：完全不画，中央交给 CSS 高斯模糊与 DOM 文本
   if (d < -uRim) discard;
   // 阴影范围以外：不画
   if (d > uRim * 2.2) discard;
 
-  // 法线：超椭圆没有简洁解析式，用中心差分（直边与圆角都准确）
-  float eps = max(1.0, uRim * 0.12);
-  float gx = sdSquircleBox(p + vec2(eps, 0.0), halfSize, uRadius, uN)
-           - sdSquircleBox(p - vec2(eps, 0.0), halfSize, uRadius, uN);
-  float gy = sdSquircleBox(p + vec2(0.0, eps), halfSize, uRadius, uN)
-           - sdSquircleBox(p - vec2(0.0, eps), halfSize, uRadius, uN);
-  vec2 n = (abs(gx) + abs(gy) > 1e-5) ? normalize(vec2(gx, gy)) : vec2(0.0, 1.0);
+  vec2 n = dn.yz;
 
   float depth = clamp(-d / uRim, 0.0, 1.0);   // 0 = 最外缘，1 = 环带内侧
   float bend = pow(1.0 - depth, 1.65);
@@ -212,20 +238,20 @@ void main() {
   vec2 uv = frag / uCanvas;
   vec2 off = n * bend * uRefract;
 
-  // mipmap 负责大范围模糊，13 抽样负责消除 mip 的块状感。
-  // 越靠外缘模糊越小：斜线/网格这些「玻璃后的细节」才不会在边上被糊平。
+  // mipmap 负责大范围模糊，7 抽样六边形消除 mip 块状感；R/B 色散复用高阶 mip 单次采样（总计 9 次 vs 39 次！）
   float lod = clamp(uBlur / 6.0, 0.0, 4.5);
   float localLod = mix(lod * 0.34, lod, smoothstep(0.0, 0.16, depth));
   float rad = uBlur * 0.85 * mix(0.22, 1.0, smoothstep(0.0, 0.22, depth)) / min(uCanvas.x, uCanvas.y);
 
-  vec3 base = frosted(uv + off / uCanvas, localLod, rad);
+  vec3 base = frosted7(uv + off / uCanvas, localLod, rad);
 
   // 色散：R/B 通道沿法线错开，只在高曲率边缘明显
   float disp = uDisp * bend;
+  float dLod = localLod + 0.65;
   vec3 col;
-  col.r = frosted(uv + off * (1.0 + disp) / uCanvas, localLod, rad).r;
+  col.r = tap(uv + off * (1.0 + disp) / uCanvas, dLod).r;
   col.g = base.g;
-  col.b = frosted(uv + off * (1.0 - disp) / uCanvas, localLod, rad).b;
+  col.b = tap(uv + off * (1.0 - disp) / uCanvas, dLod).b;
 
   // 玻璃会把后面的颜色「提」一点：饱和度 + 极轻的乳白
   float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
@@ -515,13 +541,16 @@ void main() {
   const t0 = performance.now();
 
   function drawBg(now) {
-    if (!bgDirty && now - lastBgAt < 50) return;
+    const lowBus = window.CQFrameBus && window.CQFrameBus.shouldStagger();
+    const minBgGap = lowBus ? 66 : 50;
+    if (!bgDirty && now - lastBgAt < minBgGap) return;
+    if (!bgDirty && lowBus && window.CQFrameBus.next() === 0) return;
     lastBgAt = now;
     bgDirty = false;
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.viewport(0, 0, bgW, bgH);
-    gl.disable(gl.BLEND);
-    gl.useProgram(bgProg);
+    if (blendOn !== false) { gl.disable(gl.BLEND); blendOn = false; }
+    if (activeProg !== bgProg) { gl.useProgram(bgProg); activeProg = bgProg; }
 
     const time = cachedReduced ? 0 : (now - t0) / 1000;
 
@@ -534,7 +563,7 @@ void main() {
     gl.uniform1f(bgU.uTime, time);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    gl.bindTexture(gl.TEXTURE_2D, bgTex);
+    if (boundTex !== bgTex) { gl.bindTexture(gl.TEXTURE_2D, bgTex); boundTex = bgTex; }
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
@@ -545,12 +574,21 @@ void main() {
     gl.clear(gl.COLOR_BUFFER_BIT);
     if (!live.length) return;
 
-    gl.enable(gl.BLEND);
-    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(glassProg);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, bgTex);
-    gl.uniform1i(glassU.uBg, 0);
+    if (blendOn !== true) {
+      gl.enable(gl.BLEND);
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      blendOn = true;
+    }
+    if (activeProg !== glassProg) {
+      gl.useProgram(glassProg);
+      activeProg = glassProg;
+      gl.uniform1i(glassU.uBg, 0);
+    }
+    if (boundTex !== bgTex) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, bgTex);
+      boundTex = bgTex;
+    }
     gl.uniform2f(glassU.uCanvas, W, H);
     gl.uniform1f(glassU.uDark, palette.dark ? 1 : 0);
     gl.uniform1f(glassU.uLive, liveT);

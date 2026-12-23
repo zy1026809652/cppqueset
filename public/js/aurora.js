@@ -248,8 +248,9 @@ void main(){
     let gl = null;
     try {
       const canvas = document.createElement('canvas');
-      gl = canvas.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'low-power' });
+      gl = canvas.getContext('webgl2', window.CQEnv ? window.CQEnv.webglOpts('opaque') : { antialias: false, alpha: false, powerPreference: 'low-power' });
       if (!gl) return useCss(host);
+      if (window.CQEnv && typeof window.CQEnv.inspectGL === 'function') window.CQEnv.inspectGL(gl);
       host.classList.remove('is-css');
       host.textContent = '';
       host.appendChild(canvas);
@@ -341,6 +342,10 @@ void main(){
       const fps = Math.min(30, Math.max(10, getCfg().fps || 24));
       const gap = Math.round(1000 / fps);
       if (gap && now - last < gap) { raf = requestAnimationFrame(frame); return; }
+      if (window.CQFrameBus && window.CQFrameBus.shouldStagger() && window.CQFrameBus.next() === 1) {
+        raf = requestAnimationFrame(frame);
+        return;
+      }
       last = now;
       gl.uniform1f(uT, reduceMotion() ? 40 : (now - t0) / 1000);
       gl.drawArrays(gl.TRIANGLES, 0, 3);

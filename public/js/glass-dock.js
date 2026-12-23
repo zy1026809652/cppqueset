@@ -84,7 +84,7 @@
     const canvas = nav.querySelector('.gdk-canvas');
     const items = Array.from(nav.querySelectorAll('.gdk-item'));
 
-    const gl = canvas.getContext('webgl2', {
+    const gl = canvas.getContext('webgl2', window.CQEnv ? window.CQEnv.webglOpts('dock') : {
       alpha: true,
       antialias: false,
       depth: false,
@@ -149,21 +149,33 @@ float smin(float a, float b, float k) {
   float h = clamp(0.5 + 0.5 * (b - a) / max(k, 1e-4), 0.0, 1.0);
   return mix(b, a, h) - k * h * (1.0 - h);
 }
+const vec2 HEX[6] = vec2[6](
+  vec2(1.0, 0.0),
+  vec2(0.5, 0.8660254),
+  vec2(-0.5, 0.8660254),
+  vec2(-1.0, 0.0),
+  vec2(-0.5, -0.8660254),
+  vec2(0.5, -0.8660254)
+);
 vec3 tap(vec2 uv, float lod) {
   return textureLod(uBg, clamp(uv, 0.002, 0.998), lod).rgb;
 }
-vec3 frosted(vec2 uv, float lod, float rad) {
-  /* 源码的 13 抽样：中心 0.22，内圈 6 个 0.11，外圈 6 个 0.035（半径 ×2.1）。
-     之前把第二圈放到 0.52（内侧），等效模糊半径缩小了约 4 倍，
-     玻璃看起来是「糊了一层灰」而不是「厚玻璃」。 */
-  vec3 c = tap(uv, lod) * 0.22;
+vec3 frosted7(vec2 uv, float lod, float rad) {
+  vec3 c = tap(uv, lod) * 0.28;
+  float l2 = lod + 0.35;
   for (int i = 0; i < 6; i++) {
-    float a = float(i) * 1.04719755;
-    vec2 dir = vec2(cos(a), sin(a));
-    c += tap(uv + dir * rad, lod) * 0.11;
-    c += tap(uv + dir * rad * 2.1, lod) * 0.035;
+    c += tap(uv + HEX[i] * rad, l2) * 0.12;
   }
-  return c / (0.22 + 6.0 * (0.11 + 0.035));
+  return c;
+}
+vec2 roundBoxNormal(vec2 p, vec2 b, float r) {
+  vec2 sp = vec2(p.x < 0.0 ? -1.0 : 1.0, p.y < 0.0 ? -1.0 : 1.0);
+  vec2 q = abs(p) - b + r;
+  if (q.x > 0.0 && q.y > 0.0) {
+    float l = length(q);
+    return l > 1e-5 ? (q / l) * sp : vec2(0.0, 1.0);
+  }
+  return q.x >= q.y ? vec2(sp.x, 0.0) : vec2(0.0, sp.y);
 }
 
 void main() {
@@ -191,21 +203,18 @@ void main() {
   float depth = clamp(-d / 7.0, 0.0, 1.0);
   float bend = pow(1.0 - depth, 1.6) * 1.5 + 0.16;
 
-  float eps = 1.1;
-  float gx = sdRoundBox(p + vec2(eps, 0.0), uHalf, uRadius) - sdRoundBox(p - vec2(eps, 0.0), uHalf, uRadius);
-  float gy = sdRoundBox(p + vec2(0.0, eps), uHalf, uRadius) - sdRoundBox(p - vec2(0.0, eps), uHalf, uRadius);
-  vec2 n = length(vec2(gx, gy)) > 1e-5 ? normalize(vec2(gx, gy)) : vec2(0.0, 1.0);
+  vec2 n = roundBoxNormal(p, uHalf, uRadius);
 
   vec2 uv = gl_FragCoord.xy / uCanvas;
   vec2 off = n * bend * 9.0 / uCanvas;
   float lod = 2.2;
   float rad = 5.0 / uCanvas.y;
-  vec3 base = frosted(uv + off, lod, rad);
+  vec3 base = frosted7(uv + off, lod, rad);
   float disp = 0.048 * bend;      // 色散：位移的 4.8%（ios26-spec 2–6% 区间）
   vec3 col;
-  col.r = frosted(uv + off * (1.0 + disp), lod, rad).r;
+  col.r = tap(uv + off * (1.0 + disp), lod + 0.65).r;
   col.g = base.g;
-  col.b = frosted(uv + off * (1.0 - disp), lod, rad).b;
+  col.b = tap(uv + off * (1.0 - disp), lod + 0.65).b;
 
   float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = mix(vec3(lum), col, 1.38);
@@ -643,13 +652,24 @@ void main() {
       else if (e.key === 'Escape') { document.body.classList.remove('is-focus'); const p = document.getElementById('gdkMore'); if (p) p.hidden = true; }
     });
 
-    /* 滚到底时 Dock 自动变淡，不再压住最后一行内容（放在顶层只绑定一次） */
+    /* 滚到底时 Dock 自动变淡 + 滚动静默：合并为单个 rAF 节流监听 */
+    let lastScrollY = window.scrollY;
+    let scrollRaf = 0;
     const onScroll = () => {
-      const at = scrollY + innerHeight >= document.documentElement.scrollHeight - 90;
+      const y = window.scrollY;
+      const at = y + innerHeight >= document.documentElement.scrollHeight - 90;
       document.body.classList.toggle('at-bottom', at);
+      if (Math.abs(y - lastScrollY) >= 4) {
+        nav.classList.toggle('is-sleep', y > lastScrollY && y > 72);
+        lastScrollY = y;
+      }
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    const scheduleScroll = () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; onScroll(); });
+    };
+    window.addEventListener('scroll', scheduleScroll, { passive: true });
+    window.addEventListener('resize', scheduleScroll, { passive: true });
     onScroll();
 
     window.addEventListener('hashchange', () => {
@@ -664,15 +684,6 @@ void main() {
     // 换皮肤后画布里的三团色晕也要失效，否则和图标颜色对不上
     window.addEventListener('skinchanged', () => { pal = null; bgDirty = true; kick(); });
     new MutationObserver(syncVisibility).observe(document.body, { attributes: true, attributeFilter: ['data-role'] });
-
-    /* 滚动静默（iOS 手感）：往下滚时 Dock 下潜+半透明让位内容，往上滚/到顶立刻回来 */
-    let lastScrollY = window.scrollY;
-    window.addEventListener('scroll', () => {
-      const y = window.scrollY;
-      if (Math.abs(y - lastScrollY) < 4) return;
-      nav.classList.toggle('is-sleep', y > lastScrollY && y > 72);
-      lastScrollY = y;
-    }, { passive: true });
 
     try {
       if (localStorage.getItem('cq-no-motion') === '1') {
