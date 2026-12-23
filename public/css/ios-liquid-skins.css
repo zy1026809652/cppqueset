@@ -932,7 +932,8 @@ html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-tile {
 }
 :is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme] .gdk-item {
   color: var(--ink-2);
-  border-radius: var(--lg-r-ctl);
+  border-radius: 999px;
+  corner-shape: round;
 }
 :is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme] .gdk-item.is-active {
   color: var(--accent);
@@ -1321,7 +1322,7 @@ html:is(
   [data-skin="sk-dougong"],
   [data-skin="sk-letterpress"],
   [data-skin="sk-su-embroidery"]
-)[data-theme] :is(.topbar, .topbar::before, .gdk) {
+)[data-theme] :is(.topbar, .topbar::before, .gdk::before) {
   background: var(--lg-chrome-bg) !important;
   background-color: var(--lg-chrome-bg) !important;
   color: var(--ink) !important;
