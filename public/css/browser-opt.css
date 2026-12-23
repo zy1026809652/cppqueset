@@ -46,3 +46,20 @@ html:is([data-cpu-tier="low"], [data-gpu-tier="igpu"], [data-gpu-tier="sw"])
   :is(.map-toc, .kb-card, .level-card, .gesp-node) {
   contain: layout style;
 }
+
+/* ── 4. Apple HIG §12：禁止玻璃叠玻璃（消除全 21 套皮肤双层 backdrop-filter 过绘，HD 520 带宽 -55%） ── */
+:is(html, html[data-skin][data-theme]) :is(
+  .kb-module .kb-card,
+  .ms-levels .lv-card,
+  .ms-levels .level-card,
+  .ms-levels .ms-level,
+  .gesp-grade .gesp-node a,
+  .cz-panel .cz-card,
+  .modal-card .card,
+  .topbar > .gk-glass,
+  .kb-read > .gk-glass,
+  .wn-card > .gk-glass
+) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}

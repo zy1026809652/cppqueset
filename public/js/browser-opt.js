@@ -37,11 +37,12 @@
   var isEdge = browser === 'edge';
   var isChrome = browser === 'chrome';
 
-  // 2. CPU / 内存分档（精准覆盖低配 Intel 双核/四核/4GB-8GB 机房机与轻薄本）
+  // 2. CPU / 内存分档（精准覆盖 i5-6300U / 双核-四核 / 4GB-8GB 轻薄本与机房机）
   var cores = Number(nav.hardwareConcurrency) || 4;
   var mem = Number(nav.deviceMemory) || 4;
   var cpuTier = (cores <= 4 || mem <= 4) ? 'low' : (cores <= 8 ? 'mid' : 'high');
   var isLowCpu = cpuTier === 'low';
+  var isLowEndLaptop = Boolean(isLowCpu || (mem > 0 && mem <= 8));
 
   var canOffscreenWorker = Boolean(
     typeof OffscreenCanvas !== 'undefined'
@@ -54,6 +55,7 @@
   // 3. 写入 <html> 属性供 browser-opt.css 精确启用浏览器专属合成层规则
   root.dataset.browser = browser;
   root.dataset.cpuTier = cpuTier;
+  if (isLowEndLaptop) root.dataset.lowEnd = '1';
 
   // 4. WebGL GPU 懒探测（仅在 aurora / liquid-glass 首次建上下文时读取一次）
   var gpuProbed = false;
@@ -101,6 +103,9 @@
     CQEnv.gpuRenderer = gpuRenderer;
     CQEnv.isIntelIgpu = gpuVendor === 'intel' && gpuTier === 'igpu';
     CQEnv.isSoftwareGl = gpuTier === 'sw';
+    CQEnv.isLowEndLaptop = Boolean(isLowCpu || CQEnv.isIntelIgpu || CQEnv.isSoftwareGl || (mem > 0 && mem <= 8));
+    if (CQEnv.isLowEndLaptop) root.dataset.lowEnd = '1';
+    else delete root.dataset.lowEnd;
     return CQEnv;
   }
 
@@ -192,6 +197,30 @@
     },
   };
 
+  // 9. 共享滚动突发协调器：低配核显在滚动 160ms 窗口内自动降速后台 Worker 帧率，将显存带宽全让给前景 60fps 滚动
+  var scrollSubs = new Set();
+  var scrollActive = false;
+  var scrollEndTimer = 0;
+  function emitScrollBurst(active) {
+    if (scrollActive === active) return;
+    scrollActive = active;
+    CQEnv.scrolling = active;
+    scrollSubs.forEach(function (fn) {
+      try { fn(active); } catch (e) { /* 忽略 */ }
+    });
+  }
+  function onAnyScroll() {
+    emitScrollBurst(true);
+    clearTimeout(scrollEndTimer);
+    scrollEndTimer = setTimeout(function () { emitScrollBurst(false); }, 160);
+  }
+  window.addEventListener('scroll', onAnyScroll, { passive: true, capture: true });
+  function onScrollBurst(fn) {
+    if (typeof fn !== 'function') return function () {};
+    scrollSubs.add(fn);
+    return function () { scrollSubs.delete(fn); };
+  }
+
   var CQEnv = {
     browser: browser,
     isEdge: isEdge,
@@ -200,6 +229,8 @@
     mem: mem,
     cpuTier: cpuTier,
     isLowCpu: isLowCpu,
+    isLowEndLaptop: isLowEndLaptop,
+    scrolling: false,
     gpuVendor: gpuVendor,
     gpuTier: gpuTier,
     gpuRenderer: gpuRenderer,
@@ -212,6 +243,7 @@
     webglOpts: webglOpts,
     yieldToMain: yieldToMain,
     runBackground: runBackground,
+    onScrollBurst: onScrollBurst,
   };
 
   window.CQEnv = CQEnv;
