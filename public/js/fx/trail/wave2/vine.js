@@ -179,12 +179,10 @@
 
       if (!nodes.length) return;
 
-      // 主干
+      // 主干（零 shadowBlur，用柔光底层描边替代）
       ctx.save();
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.shadowColor = 'rgba(120,255,150,0.35)';
-      ctx.shadowBlur = 7;
       for (var i = 1; i < nodes.length; i++) {
         var p0 = nodes[i - 1];
         var p1 = nodes[i];
@@ -193,22 +191,23 @@
         if (fade <= 0.02) continue;
         var k = i / nodes.length;
         var hue = C.lerp(88, 126, k);              // 老枝深绿 → 嫩芽黄绿
-        ctx.strokeStyle = C.hsla(hue, 52, 38 + k * 18, 0.94 * fade);
-        ctx.lineWidth = 1.3 + k * 2.4;
-        ctx.beginPath();
-        ctx.moveTo(p0.x, p0.y);
         var mx = (p0.x + p1.x) / 2;
         var my = (p0.y + p1.y) / 2;
+        ctx.beginPath();
+        ctx.moveTo(p0.x, p0.y);
         ctx.quadraticCurveTo(p0.x, p0.y, mx, my);
         ctx.lineTo(p1.x, p1.y);
+        ctx.strokeStyle = 'rgba(120,255,150,' + (0.14 * fade) + ')';
+        ctx.lineWidth = 4.6 + k * 2.8;
+        ctx.stroke();
+        ctx.strokeStyle = C.hsla(hue, 52, 38 + k * 18, 0.94 * fade);
+        ctx.lineWidth = 1.3 + k * 2.4;
         ctx.stroke();
 
         // 迎光一侧的亮边
-        ctx.shadowBlur = 0;
         ctx.strokeStyle = C.hsla(hue + 18, 60, 66, 0.5 * fade);
         ctx.lineWidth = 0.8;
         ctx.stroke();
-        ctx.shadowBlur = 7;
       }
       ctx.restore();
 

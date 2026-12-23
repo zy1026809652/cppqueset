@@ -476,7 +476,9 @@ void main() {
     const nw = Math.max(1, window.innerWidth);
     const nh = Math.max(1, window.innerHeight);
     const maxTex = Math.min(3840, gl.getParameter(gl.MAX_TEXTURE_SIZE) || 3840);
-    const sd = Math.min(window.devicePixelRatio || 1, Math.min(DPR_CAP, 2));
+    const cfg = getCfg();
+    const lowCap = (window.CQEnv && window.CQEnv.isLowEndLaptop && !cfg.superRes4K && !cfg.ultimateFx && (cfg.glassScale || 1) < 1) ? 1.0 : Math.min(DPR_CAP, 2);
+    const sd = Math.min(window.devicePixelRatio || 1, lowCap);
     const targetW = Math.min(maxTex, Math.max(1, Math.floor(nw * sd)));
     const targetH = Math.min(maxTex, Math.max(1, Math.floor(nh * sd)));
     W = targetW;
@@ -549,6 +551,7 @@ void main() {
     for (const p of live) p.el.classList.add('lg-live');
     rectsDirty = true;
     clearedEmpty = false;
+    kick();
   }
 
   function scheduleScan(delay) {
@@ -574,6 +577,8 @@ void main() {
   const t0 = performance.now();
 
   function drawBg(now) {
+    const isUltimate = Boolean(getCfg().ultimateFx);
+    if (!bgDirty && !isUltimate) return;
     const lowBus = window.CQFrameBus && window.CQFrameBus.shouldStagger();
     const minBgGap = lowBus ? 66 : 50;
     if (!bgDirty && now - lastBgAt < minBgGap) return;
@@ -684,13 +689,24 @@ void main() {
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
   }
 
+  function kick() {
+    if (!raf && !stopped && !tierPaused && !document.hidden) {
+      raf = requestAnimationFrame(loop);
+    }
+  }
+
   function loop(now) {
-    if (stopped || tierPaused) { raf = 0; return; }
-    raf = requestAnimationFrame(loop);
-    if (document.hidden) { last = now; return; }
-    const active = liveT < 1 || rectsDirty || now < rectsDynamicUntil || (now - lastPointerAt < 400);
+    raf = 0;
+    if (stopped || tierPaused || document.hidden) { last = now; return; }
+    const cfg = getCfg();
+    const isUltimate = Boolean(cfg.ultimateFx);
+    const pointerMoving = Math.abs(targetLX - lightX) >= 0.002 || Math.abs(targetLY - lightY) >= 0.002;
+    const active = liveT < 1 || rectsDirty || bgDirty || now < rectsDynamicUntil || pointerMoving || (now - lastPointerAt < 400);
     const gap = active ? Math.max(16, frameGap) : Math.max(50, frameGap);
-    if (now - last < gap) return;
+    if (now - last < gap) {
+      raf = requestAnimationFrame(loop);
+      return;
+    }
     last = now;
 
     if (!live.length) {
@@ -700,17 +716,20 @@ void main() {
         gl.clear(gl.COLOR_BUFFER_BIT);
         clearedEmpty = true;
       }
+      if (isUltimate) raf = requestAnimationFrame(loop);
       return;
     }
 
     if (!palette) { palette = readPalette(); bgDirty = true; }
 
     // 淡入，避免首帧硬闪
-    if (liveT < 1) liveT = Math.min(1, liveT + 0.06);
+    if (liveT < 1) liveT = Math.min(1, liveT + 0.08);
 
     // 高光方向跟随鼠标（弹簧平滑）
-    lightX += (targetLX - lightX) * 0.06;
-    lightY += (targetLY - lightY) * 0.06;
+    lightX += (targetLX - lightX) * 0.09;
+    lightY += (targetLY - lightY) * 0.09;
+    if (Math.abs(targetLX - lightX) < 0.002) lightX = targetLX;
+    if (Math.abs(targetLY - lightY) < 0.002) lightY = targetLY;
 
     try {
       const count = packInstances(now);
@@ -718,7 +737,18 @@ void main() {
       drawGlass(now, count);
     } catch (err) {
       stop(err);
+      return;
     }
+
+    // Tier <= 8 且画面完全静止时彻底休眠（0% CPU / 0% GPU），任意交互立即 kick() 唤醒
+    const stillIdle = !isUltimate
+      && liveT >= 1
+      && !rectsDirty
+      && !bgDirty
+      && now >= rectsDynamicUntil
+      && lightX === targetLX
+      && lightY === targetLY;
+    if (!stillIdle) raf = requestAnimationFrame(loop);
   }
 
   function stop(err) {
@@ -750,10 +780,11 @@ void main() {
     targetLY = 1 - (e.clientY / Math.max(window.innerHeight, 1)) * 2;
     targetLX = Math.max(-1, Math.min(1, targetLX));
     targetLY = Math.max(-1, Math.min(1, targetLY));
+    kick();
   }
 
-  const markRectsDirty = () => { rectsDirty = true; };
-  const markDynamic = () => { rectsDynamicUntil = performance.now() + 700; };
+  const markRectsDirty = () => { rectsDirty = true; kick(); };
+  const markDynamic = () => { rectsDynamicUntil = performance.now() + 700; kick(); };
   window.addEventListener('scroll', markRectsDirty, { passive: true, capture: true });
   document.addEventListener('pointerover', markDynamic, { passive: true });
   document.addEventListener('pointerdown', markDynamic, { passive: true });
@@ -765,14 +796,15 @@ void main() {
     palette = readPalette();
     bgDirty = true;
     liveT = 0;
+    kick();
   });
   themeObserver.observe(root, { attributes: true, attributeFilter: ['data-theme', 'data-skin'] });
 
-  window.addEventListener('themechange', () => { palette = readPalette(); bgDirty = true; liveT = 0; scheduleScan(60); });
-  window.addEventListener('skinchanged', () => { cachedSkin = root.dataset.skin || ''; palette = readPalette(); bgDirty = true; liveT = 0; scheduleScan(60); });
+  window.addEventListener('themechange', () => { palette = readPalette(); bgDirty = true; liveT = 0; kick(); scheduleScan(60); });
+  window.addEventListener('skinchanged', () => { cachedSkin = root.dataset.skin || ''; palette = readPalette(); bgDirty = true; liveT = 0; kick(); scheduleScan(60); });
   window.addEventListener('resize', onResize);
   window.addEventListener('pointermove', onPointer, { passive: true });
-  document.addEventListener('visibilitychange', () => { last = 0; });
+  document.addEventListener('visibilitychange', () => { last = 0; if (!document.hidden) kick(); });
 
   function isDecorativeMutation(mutations) {
     for (let i = 0; i < mutations.length; i += 1) {
@@ -837,7 +869,7 @@ void main() {
     resize();
     if (!palette) palette = readPalette();
     scan();
-    if (!raf) raf = requestAnimationFrame(loop);
+    kick();
   }
 
   window.addEventListener('fx-tier-change', syncTier);

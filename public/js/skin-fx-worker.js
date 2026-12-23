@@ -23,6 +23,7 @@ let moteSprites = [null, null, null];
 let hidden = false;
 let disabled = false;
 let boost = false;
+let scrollBurst = false;
 let raf = 0;
 let last = 0;
 let lastPtr = 0;
@@ -478,8 +479,9 @@ function loop(now) {
   if (hidden || disabled || !ctx) return;
   const interactive = pulses.length > 0 || sparks.length > 0 || (now - lastPtr < 400);
   const cfgFps = Math.max(12, cfg.fps || 30);
-  const targetFps = interactive ? Math.min(60, cfgFps) : Math.min(30, cfgFps);
-  const gap = Math.max(16, Math.round(1000 / targetFps));
+  const baseFps = interactive ? Math.min(60, cfgFps) : Math.min(30, cfgFps);
+  const targetFps = scrollBurst ? Math.min(10, baseFps) : baseFps;
+  const gap = Math.max(16, Math.round(1000 / Math.max(8, targetFps)));
   if (now - last >= gap) {
     last = now;
     renderFrame(now);
@@ -496,7 +498,8 @@ self.onmessage = function (ev) {
   if (!m || !m.type) return;
   if (m.type === 'init') {
     canvas = m.canvas;
-    ctx = canvas.getContext('2d', { alpha: true, willReadFrequently: false });
+    try { ctx = canvas.getContext('2d', { alpha: true, desynchronized: true, willReadFrequently: false }); } catch { ctx = null; }
+    if (!ctx) ctx = canvas.getContext('2d', { alpha: true, willReadFrequently: false });
     w = m.w; h = m.h; dpr = m.dpr;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
@@ -547,5 +550,7 @@ self.onmessage = function (ev) {
     else kick();
   } else if (m.type === 'boost') {
     boost = Boolean(m.boost);
+  } else if (m.type === 'scrollBurst') {
+    scrollBurst = Boolean(m.active);
   }
 };

@@ -126,7 +126,7 @@
       canvas.width = sz.cw;
       canvas.height = sz.ch;
       const offscreen = canvas.transferControlToOffscreen();
-      const wk = new Worker('/js/aurora-worker.js?v=20261223e');
+      const wk = new Worker('/js/aurora-worker.js?v=20261223f');
       window.__cqAuroraCanvas = canvas;
       window.__cqAuroraWorker = true;
 
@@ -209,6 +209,13 @@
       document.addEventListener('visibilitychange', () => {
         wk.postMessage({ type: 'hidden', hidden: Boolean(document.hidden) });
       });
+      if (typeof window.CQEnv.onScrollBurst === 'function') {
+        window.CQEnv.onScrollBurst((active) => {
+          if (window.CQEnv.isLowEndLaptop && !getCfg().superRes4K) {
+            wk.postMessage({ type: 'scrollBurst', active: Boolean(active) });
+          }
+        });
+      }
       let rz = 0;
       window.addEventListener('resize', () => {
         clearTimeout(rz);

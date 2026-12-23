@@ -213,17 +213,13 @@
 
       curtains(now);
 
-      ctx.shadowColor = 'rgba(110,255,200,0.75)';
-      ctx.shadowBlur = 26;
+      band(now, 38, 28, 148, 176, 0.08 * gain, 0);
       band(now, 26, 18, 148, 176, 0.16 * gain, 0);
-      ctx.shadowColor = 'rgba(90,255,210,0.7)';
-      ctx.shadowBlur = 16;
+      band(now, 22, 13, 165, 200, 0.15 * gain, 1.9);
       band(now, 15, 9, 165, 200, 0.3 * gain, 1.9);
-      ctx.shadowColor = 'rgba(200,140,255,0.85)';
-      ctx.shadowBlur = 12;
+      band(now, 14, 6.2, 275, 300, 0.24 * gain, 3.6);
       band(now, 8, 3.2, 275, 300, 0.62 * gain, 3.6);
 
-      ctx.shadowBlur = 0;
       dustLayer(dt, now);
 
       ctx.restore();

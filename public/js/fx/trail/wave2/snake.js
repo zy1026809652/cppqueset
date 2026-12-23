@@ -192,10 +192,9 @@
         ctx.fill();
       }
 
-      // 身子：从尾往头画，圆点逐渐变大
+      // 身子：从尾往头画，圆点逐渐变大（零 shadowBlur）
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      ctx.shadowColor = 'rgba(130,255,160,0.45)';
       for (i = segs.length - 1; i >= 1; i--) {
         var s = segs[i];
         var k = 1 - i / segs.length;
@@ -203,8 +202,12 @@
         // 停下来的时候身子轻轻左右扭
         var sway = idle > 0.2 ? Math.sin(now * 0.006 + i * 0.55) * 1.1 * k : 0;
         var hue = C.lerp(152, 98, k);       // 尾青绿 → 头黄绿
+        // 柔光外晕
+        ctx.fillStyle = 'rgba(130,255,160,0.14)';
+        ctx.beginPath();
+        ctx.arc(s.x + sway, s.y, r + 3.4, 0, Math.PI * 2);
+        ctx.fill();
         // 暗描边
-        ctx.shadowBlur = 0;
         ctx.fillStyle = 'rgba(6,26,18,0.9)';
         ctx.beginPath();
         ctx.arc(s.x + sway, s.y, r + 1.2, 0, Math.PI * 2);
@@ -215,18 +218,15 @@
         bg.addColorStop(0.45, C.hsla(hue, 82, 52 + k * 14, 1));
         bg.addColorStop(1, C.hsla(hue - 10, 72, 34 + k * 8, 1));
         ctx.fillStyle = bg;
-        ctx.shadowBlur = 6;
         ctx.beginPath();
         ctx.arc(s.x + sway, s.y, r, 0, Math.PI * 2);
         ctx.fill();
         // 背脊高光
-        ctx.shadowBlur = 0;
         ctx.fillStyle = 'rgba(230,255,225,0.42)';
         ctx.beginPath();
         ctx.arc(s.x + sway - r * 0.26, s.y - r * 0.32, r * 0.4, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.shadowBlur = 0;
 
       // 头
       var h = segs[0];
@@ -238,13 +238,14 @@
       ctx.beginPath();
       ctx.ellipse(0, 0, hr + 1.4, hr * 0.9 + 1.4, 0, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = 'rgba(160,255,170,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(0, 0, hr + 4.5, hr * 0.9 + 4.2, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.fillStyle = C.hsla(96, 82, 64, 1);
-      ctx.shadowColor = 'rgba(160,255,170,0.55)';
-      ctx.shadowBlur = 10;
       ctx.beginPath();
       ctx.ellipse(0, 0, hr, hr * 0.9, 0, 0, Math.PI * 2);
       ctx.fill();
-      ctx.shadowBlur = 0;
 
       // 舌头：时不时弹一下
       if (now - tongue > 1400) {

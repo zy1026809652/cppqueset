@@ -178,7 +178,7 @@
       name: '灵动',
       shortLabel: '灵动',
       tag: '液态折射初启 · 细腻',
-      desc: '启用 iOS 液态玻璃折射轮廓、磁吸 Dock 与 24fps 丝滑过渡。',
+      desc: '启用 iOS 液态玻璃折射轮廓、磁吸 Dock 与高帧丝滑交互（低配核显深度优化）。',
       perf: 'balanced',
       blurScale: 0.86,
       fps: 24,

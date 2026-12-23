@@ -686,8 +686,20 @@
 
   function wireSplitterDetent() {
     let inDetent = false;
+    let isDraggingSplitter = false;
+    let activeSplitter = null;
+    document.addEventListener('pointerdown', (e) => {
+      const sp = e.target && e.target.closest ? e.target.closest('.pane-splitter') : null;
+      if (sp) {
+        isDraggingSplitter = true;
+        activeSplitter = sp;
+      }
+    }, { passive: true });
     document.addEventListener('pointermove', () => {
-      const splitter = document.querySelector('.pane-splitter.is-dragging');
+      if (!isDraggingSplitter) return;
+      const splitter = activeSplitter && activeSplitter.classList.contains('is-dragging')
+        ? activeSplitter
+        : document.querySelector('.pane-splitter.is-dragging');
       if (!splitter) { inDetent = false; return; }
       const lp = splitter.closest('.level-page');
       if (!lp) return;
@@ -711,13 +723,18 @@
       }
     }, { passive: true });
 
-    document.addEventListener('pointerup', () => {
+    const endDrag = () => {
+      if (!isDraggingSplitter) return;
+      isDraggingSplitter = false;
+      const tip = activeSplitter ? activeSplitter.querySelector('.pane-splitter-tip') : null;
+      activeSplitter = null;
       inDetent = false;
-      const tip = document.querySelector('.pane-splitter .pane-splitter-tip');
       if (tip && tip.textContent.includes('%')) {
         tip.textContent = '拖动调宽 · 双击复原';
       }
-    }, { passive: true });
+    };
+    document.addEventListener('pointerup', endDrag, { passive: true });
+    document.addEventListener('pointercancel', endDrag, { passive: true });
   }
 
   function wireCopyMicroFeedback() {

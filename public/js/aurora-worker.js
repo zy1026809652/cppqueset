@@ -168,6 +168,7 @@ let fps = 24;
 let reduced = false;
 let hidden = false;
 let paused = false;
+let scrollBurst = false;
 let raf = 0;
 let last = 0;
 let t0 = performance.now();
@@ -188,7 +189,8 @@ function drawOnce(now) {
 function frame(now) {
   raf = 0;
   if (!gl || hidden || paused || reduced) return;
-  const gap = Math.round(1000 / Math.max(10, Math.min(30, fps || 24)));
+  const effFps = scrollBurst ? Math.min(10, fps || 24) : (fps || 24);
+  const gap = Math.round(1000 / Math.max(8, Math.min(30, effFps)));
   if (now - last >= gap) {
     last = now;
     drawOnce(now);
@@ -294,5 +296,7 @@ self.onmessage = function (ev) {
     paused = Boolean(m.paused);
     if (paused && raf) { cancelAnimationFrame(raf); raf = 0; }
     else kick();
+  } else if (m.type === 'scrollBurst') {
+    scrollBurst = Boolean(m.active);
   }
 };

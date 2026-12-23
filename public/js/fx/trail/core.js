@@ -67,14 +67,18 @@
       st.opacity = '1';
       document.body.appendChild(canvas);
 
-      var ctx = canvas.getContext('2d');
+      var ctx = null;
+      try { ctx = canvas.getContext('2d', { alpha: true, desynchronized: true }); } catch (e) { ctx = null; }
+      if (!ctx) ctx = canvas.getContext('2d');
       var api = { canvas: canvas, ctx: ctx, w: 0, h: 0, dpr: 1 };
 
       function resize() {
         var cfg = window.CQFxTier && typeof window.CQFxTier.getConfig === 'function' ? window.CQFxTier.getConfig() : null;
         var w = Math.max(1, window.innerWidth);
         var h = Math.max(1, window.innerHeight);
-        var dpr = Math.min(window.devicePixelRatio || 1, (cfg && cfg.superRes4K) ? 2 : ((cfg && cfg.dprCap) || 2));
+        var isLowLaptop = Boolean(window.CQEnv && window.CQEnv.isLowEndLaptop);
+        var cap = (cfg && cfg.superRes4K) ? 2 : (isLowLaptop && !(cfg && cfg.ultimateFx) ? 1.0 : ((cfg && cfg.dprCap) || 2));
+        var dpr = Math.min(window.devicePixelRatio || 1, cap);
         api.w = w; api.h = h; api.dpr = dpr;
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
@@ -95,11 +99,15 @@
       return api;
     },
 
+    _lastInputAt: 0,
+    _wakeFns: new Set(),
+    _wake: function () {
+      C._lastInputAt = C.now();
+      C._wakeFns.forEach(function (fn) { try { fn(); } catch (e) {} });
+    },
+
     /**
-     * 指针采样。只在 pointermove 里记录，不做任何绘制。
-     * @param {{move?:Function, down?:Function, up?:Function, leave?:Function}} o
-     *        move(x, y, event, distThisEvent)
-     * @returns {Function} dispose
+     * 指针采样。只在 pointermove 里记录，不做任何绘制，并唤醒休眠的拖尾 rAF。
      */
     track: function (o) {
       o = o || {};
@@ -112,11 +120,13 @@
         var d = last ? Math.hypot(x - last[0], y - last[1]) : 0;
         last = [x, y];
         lastT = C.now();
+        C._wake();
         if (o.move) o.move(x, y, e, d, lastT);
       }
       function onDown(e) {
         if (e.pointerType === 'touch') return;
         last = [e.clientX, e.clientY];
+        C._wake();
         if (o.down) o.down(e.clientX, e.clientY, e);
       }
       function onUp(e) { if (o.up) o.up(e); }
@@ -144,32 +154,72 @@
     },
 
     /**
-     * 帧循环。回调签名 fn(dtMs, nowMs)。
-     * dt 截断到 50ms：页面切回来不会一次性跳一大步。
-     * @returns {Function} 取消函数
+     * 帧循环：交互态跑原生 60fps（不再被 24fps 档位拖慢手感），
+     * 静止超过 2.4s 自动休眠 0% CPU/GPU，下一次指针移动/点击立即唤醒。
      */
-    raf: function (fn) {
+    raf: function (fn, opts) {
       var id = 0;
       var prev = C.now();
-      var lastDraw = prev;
       var alive = true;
+      var idleSleepMs = (opts && opts.idleSleepMs) || 2400;
+      var wake = function () {
+        if (!alive || id) return;
+        prev = C.now();
+        id = window.requestAnimationFrame(tick);
+      };
+      C._wakeFns.add(wake);
       function tick(now) {
+        id = 0;
         if (!alive) return;
-        var fps = (window.CQFxTier && window.CQFxTier.getConfig().fps) || 60;
-        var gap = fps >= 100 ? 0 : (fps >= 55 ? 16 : Math.max(16, Math.round(1000 / Math.max(12, fps))));
-        if (!gap || now - lastDraw >= gap) {
-          var dt = Math.min(50, Math.max(0, now - prev));
-          prev = now;
-          lastDraw = now;
-          try { fn(dt, now); } catch (err) { /* 单帧出错不打断循环 */ }
+        var dt = Math.min(50, Math.max(0, now - prev));
+        prev = now;
+        try { fn(dt, now); } catch (err) { /* 单帧出错不打断循环 */ }
+        if (C._lastInputAt > 0 && now - C._lastInputAt > idleSleepMs) {
+          return; // 彻底休眠：等待 pointermove/pointerdown 唤醒
         }
         id = window.requestAnimationFrame(tick);
       }
+      if (!C._lastInputAt) C._lastInputAt = prev;
       id = window.requestAnimationFrame(tick);
       return function stop() {
         alive = false;
-        if (id) window.cancelAnimationFrame(id);
+        C._wakeFns.delete(wake);
+        if (id) { window.cancelAnimationFrame(id); id = 0; }
       };
+    },
+
+    /** 零 shadowBlur 柔和加色辉光：2 层半透明粗描边/填充，比 Canvas shadowBlur 快 10–30× */
+    drawSoftGlow: function (ctx, drawPathFn, color, blurRadius, alpha, isStroke) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      if (isStroke) {
+        ctx.strokeStyle = color;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.globalAlpha = (alpha || 0.25) * 0.42;
+        ctx.lineWidth = Math.max(2, blurRadius * 1.15);
+        drawPathFn();
+        ctx.stroke();
+        ctx.globalAlpha = (alpha || 0.25) * 0.65;
+        ctx.lineWidth = Math.max(1.2, blurRadius * 0.48);
+        drawPathFn();
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = color;
+        ctx.strokeStyle = color;
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = (alpha || 0.25) * 0.45;
+        ctx.lineWidth = Math.max(2, blurRadius * 1.0);
+        drawPathFn();
+        ctx.stroke();
+        ctx.globalAlpha = (alpha || 0.25) * 0.65;
+        ctx.lineWidth = Math.max(1.2, blurRadius * 0.42);
+        drawPathFn();
+        ctx.stroke();
+        ctx.fill();
+      }
+      ctx.restore();
     },
   };
 

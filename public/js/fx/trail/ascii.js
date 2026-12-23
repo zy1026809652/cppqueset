@@ -259,14 +259,15 @@
         // 前 25% 时间里再抖一下，像像素还没稳定
         var jitter = age < 0.25 ? 1.6 : 0;
         ctx.save();
-        ctx.globalAlpha = a;
-        ctx.fillStyle = p.color;
-        ctx.shadowColor = 'rgba(140,220,255,0.55)';
-        ctx.shadowBlur = 4;
-        ctx.font = '700 ' + p.size.toFixed(1) + 'px ui-monospace,Menlo,Consolas,monospace';
         ctx.translate(p.gx + CELL / 2 + p.ox + C.rnd(-jitter, jitter),
           p.gy + CELL / 2 + p.oy + C.rnd(-jitter, jitter));
         ctx.rotate(p.rot * (1 - k));
+        ctx.font = '700 ' + p.size.toFixed(1) + 'px ui-monospace,Menlo,Consolas,monospace';
+        ctx.globalAlpha = a * 0.28;
+        ctx.fillStyle = 'rgba(140,220,255,0.85)';
+        ctx.fillText(p.ch, 0.8, 0.8);
+        ctx.globalAlpha = a;
+        ctx.fillStyle = p.color;
         ctx.fillText(p.ch, 0, 0);
         ctx.restore();
       });

@@ -153,18 +153,27 @@
       }
       ctx.restore();
 
-      // 2) 岩浆：加色混合才有「烧穿屏幕」的感觉
+      // 2) 岩浆：加色混合 + 零 shadowBlur 外扩辉光
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
-      ctx.shadowColor = 'rgba(255,110,24,0.85)';
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       for (var j = 0; j < cracks.length; j++) {
         var cr = cracks[j];
         var ag = now - cr.t;
         if (ag > cr.life) continue;
         var heat = C.clamp(1 - ag / (cr.life * HOT), 0, 1);
         if (heat <= 0.02) continue;
-        ctx.shadowBlur = 10 + heat * 20;
         for (var m = 0; m < cr.paths.length; m++) {
+          var hp = cr.paths[m].pts;
+          if (hp.length > 1) {
+            ctx.strokeStyle = 'rgba(255,110,24,' + (0.20 * heat) + ')';
+            ctx.lineWidth = cr.paths[m].w * (3.2 + heat * 2.4);
+            ctx.beginPath();
+            ctx.moveTo(hp[0].x, hp[0].y);
+            for (var qh = 1; qh < hp.length; qh++) ctx.lineTo(hp[qh].x, hp[qh].y);
+            ctx.stroke();
+          }
           hotStroke(cr.paths[m], heat, now);
         }
       }

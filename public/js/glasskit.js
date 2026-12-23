@@ -53,6 +53,8 @@ export function radiusComp(order) {
 
 function supportsRefract() {
   try {
+    if (typeof document !== 'undefined' && document.documentElement.classList.contains('lg-ready')) return false;
+    if (typeof window !== 'undefined' && (window.__lq || (window.CQEnv && window.CQEnv.isLowEndLaptop))) return false;
     return typeof CSS !== 'undefined'
       && CSS.supports('backdrop-filter', 'url(#a)')
       && !matchMedia('(prefers-reduced-transparency: reduce)').matches;
@@ -199,6 +201,9 @@ export function upgrade(el, opts = {}) {
 }
 
 function attachRefract(entry, radius) {
+  if (typeof document !== 'undefined' && (document.documentElement.classList.contains('lg-ready') || Boolean(window.__lq) || (window.CQEnv && window.CQEnv.isLowEndLaptop))) {
+    return;
+  }
   const { el, glass } = entry;
   const build = () => {
     const w = Math.round(el.offsetWidth);
@@ -228,25 +233,41 @@ function attachRefract(entry, radius) {
   }
 }
 
-/** 指针驱动的镜面高光：只在元素范围内响应，rAF 节流，移出即淡出 */
+/** 指针驱动的镜面高光：只在元素范围内响应，缓存矩形 + 整数化跳过脏写 */
 function attachSpecular(entry) {
   const { el } = entry;
   let raf = 0;
+  let cachedRect = null;
+  let lastMx = -1;
+  let lastMy = -1;
+  const clearRect = () => { cachedRect = null; };
   const apply = (e) => {
     raf = 0;
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--gk-mx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
-    el.style.setProperty('--gk-my', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
+    if (!cachedRect) cachedRect = el.getBoundingClientRect();
+    const r = cachedRect;
+    if (!r.width || !r.height) return;
+    const mx = Math.round(((e.clientX - r.left) / r.width) * 100);
+    const my = Math.round(((e.clientY - r.top) / r.height) * 100);
+    if (mx !== lastMx) { lastMx = mx; el.style.setProperty('--gk-mx', `${mx}%`); }
+    if (my !== lastMy) { lastMy = my; el.style.setProperty('--gk-my', `${my}%`); }
   };
   entry.onMove = (e) => {
     if (paused) return;
     if (!raf) raf = requestAnimationFrame(() => apply(e));
   };
-  entry.onEnter = () => { if (!paused) el.style.setProperty('--gk-spec', '1'); };
-  entry.onLeave = () => el.style.setProperty('--gk-spec', '0');
+  entry.onEnter = () => {
+    cachedRect = el.getBoundingClientRect();
+    if (!paused) el.style.setProperty('--gk-spec', '1');
+  };
+  entry.onLeave = () => {
+    cachedRect = null;
+    el.style.setProperty('--gk-spec', '0');
+  };
   el.addEventListener('pointermove', entry.onMove, { passive: true });
   el.addEventListener('pointerenter', entry.onEnter, { passive: true });
   el.addEventListener('pointerleave', entry.onLeave, { passive: true });
+  window.addEventListener('scroll', clearRect, { passive: true, capture: true });
+  window.addEventListener('resize', clearRect, { passive: true });
 }
 
 /** 特效总闸：登录页 / 公告期间不跑高光和折射 */

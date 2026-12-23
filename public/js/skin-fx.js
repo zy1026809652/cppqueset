@@ -186,7 +186,8 @@
     h = Math.max(320, window.innerHeight || 720);
     const cfg = getCfg();
     lastWas4K = Boolean(cfg.superRes4K);
-    dpr = Math.min(window.devicePixelRatio || 1, lastWas4K ? 2 : (cfg.dprCap || 1.5));
+    const lowCap = (window.CQEnv && window.CQEnv.isLowEndLaptop && !lastWas4K && !cfg.ultimateFx) ? 1.0 : (cfg.dprCap || 1.5);
+    dpr = Math.min(window.devicePixelRatio || 1, lastWas4K ? 2 : lowCap);
   }
 
   function resize() {
@@ -566,7 +567,7 @@
     if (!window.CQEnv || !window.CQEnv.canOffscreenWorker) return false;
     try {
       const offscreen = canvas.transferControlToOffscreen();
-      const wk = new Worker('/js/skin-fx-worker.js?v=20261223c');
+      const wk = new Worker('/js/skin-fx-worker.js?v=20261223f');
       wk.onerror = (err) => {
         console.warn('[skin-fx] worker error:', err && err.message);
       };
@@ -618,6 +619,13 @@
     syncState();
 
     window.addEventListener('resize', () => { resize(); });
+    if (window.CQEnv && typeof window.CQEnv.onScrollBurst === 'function') {
+      window.CQEnv.onScrollBurst((active) => {
+        if (usingWorker && worker && window.CQEnv.isLowEndLaptop && !getCfg().superRes4K) {
+          worker.postMessage({ type: 'scrollBurst', active: Boolean(active) });
+        }
+      });
+    }
     window.addEventListener('pointermove', (e) => {
       if (e.pointerType === 'touch') return;
       const now = performance.now();

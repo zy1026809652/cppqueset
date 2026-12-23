@@ -88,17 +88,22 @@
       ctx.arc(rg.x, rg.y, radius * 1.9, 0, Math.PI * 2);
       ctx.fill();
 
-      // 环体
+      // 环体（零 shadowBlur 双层加色霓虹管）
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = C.hsla(hue, 100, 62, 0.28 * alpha);
+      ctx.lineWidth = width + 6;
+      ctx.beginPath();
+      ctx.arc(rg.x, rg.y, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
       ctx.strokeStyle = C.hsla(hue, 100, 68, alpha);
       ctx.lineWidth = width;
-      ctx.shadowColor = C.hsla(hue, 100, 62, 0.9 * alpha);
-      ctx.shadowBlur = 14 * alpha;
       ctx.beginPath();
       ctx.arc(rg.x, rg.y, radius, 0, Math.PI * 2);
       ctx.stroke();
 
       // 内圈细白线，霓虹管子的高光
-      ctx.shadowBlur = 0;
       ctx.strokeStyle = 'rgba(255,255,255,' + (0.55 * alpha) + ')';
       ctx.lineWidth = Math.max(0.6, width * 0.32);
       ctx.beginPath();

@@ -852,6 +852,9 @@ function bindTrail() {
     if (!cfg.allowCssTrail) return;
     const style = document.documentElement.dataset.trail;
     if (!style || style === 'off') return;
+    // Canvas 拖尾插件激活或非内置 CSS 预设时，严禁同时生成幽灵 DOM .cz-tr 节点
+    if (window.FX && window.FX.mounted && window.FX.mounted.trail) return;
+    if (window.FX && typeof window.FX.isBuiltin === 'function' && !window.FX.isBuiltin('trail', style)) return;
     const now = performance.now();
     const baseGap = Number(cfg.trailInterval || 28);
     const gap = style.startsWith('ux-') ? Math.max(12, Math.round(baseGap * 0.85)) : baseGap;

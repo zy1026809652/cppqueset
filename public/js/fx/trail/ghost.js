@@ -135,15 +135,21 @@
         ctx.rotate(g.rot);
         ctx.scale(1.5 * g.s, 1.5 * g.s);
 
-        ctx.shadowColor = g.color;
-        ctx.shadowBlur = 14 * k;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = alpha * 0.22;
+        ctx.strokeStyle = g.color;
+        ctx.lineWidth = 3.2;
+        ctx.lineJoin = 'round';
+        arrowPath();
+        ctx.stroke();
+        ctx.restore();
         ctx.globalAlpha = alpha * 0.7;
         ctx.fillStyle = g.color;
         arrowPath();
         ctx.fill();
 
         // 描一圈更亮的外轮廓，让分身像全息投影
-        ctx.shadowBlur = 6 * k;
         ctx.globalAlpha = alpha * 0.9;
         ctx.strokeStyle = '#ffffff';
         ctx.lineWidth = 0.5;

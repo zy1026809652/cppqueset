@@ -117,13 +117,8 @@
         if (fade <= 0.01) continue;
 
         var segs = cr.segs;
-        // 主干辉光
+        // 主干辉光（零 shadowBlur 加色粗描边）
         ctx.lineCap = 'round';
-        ctx.strokeStyle = 'rgba(' + lineRGB + ',1)';
-        ctx.shadowColor = light ? 'rgba(120,160,220,0.5)' : 'rgba(160,225,255,0.65)';
-        ctx.shadowBlur = 12 * fade;
-        ctx.globalAlpha = 0.18 * fade * flick;
-        ctx.lineWidth = 3.4;
         ctx.beginPath();
         for (var i = 0; i < segs.length; i++) {
           var g = segs[i];
@@ -132,8 +127,17 @@
           ctx.moveTo(g.x1, g.y1);
           ctx.lineTo(C.lerp(g.x1, g.x2, t2), C.lerp(g.y1, g.y2, t2));
         }
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = light ? 'rgba(120,160,220,0.5)' : 'rgba(160,225,255,0.65)';
+        ctx.globalAlpha = 0.14 * fade * flick;
+        ctx.lineWidth = 8.5;
         ctx.stroke();
-        ctx.shadowBlur = 0;
+        ctx.globalAlpha = 0.22 * fade * flick;
+        ctx.lineWidth = 4.2;
+        ctx.stroke();
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(' + lineRGB + ',1)';
 
         // 白色细裂纹
         ctx.globalAlpha = 0.92 * fade;
@@ -174,7 +178,6 @@
       }
 
       ctx.globalAlpha = 1;
-      ctx.shadowBlur = 0;
 
       // 停手后不再裂，剩下的自己长完淡掉
       if (now - lastMove > 1400) travel = 0;

@@ -106,15 +106,21 @@
       ctx.beginPath();
       ctx.moveTo(points[0][0], points[0][1]);
       for (var i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (blur && blur > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = '#5fd0ff';
+        ctx.lineWidth = w + blur * 0.7;
+        ctx.globalAlpha = alpha * 0.14;
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.lineWidth = w;
       ctx.strokeStyle = color;
       ctx.globalAlpha = alpha;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.shadowColor = '#5fd0ff';
-      ctx.shadowBlur = blur || 0;
       ctx.stroke();
-      ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
     }
 
