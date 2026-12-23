@@ -215,12 +215,13 @@ function pushUniforms(m) {
   if (typeof m.uhd === 'number' && uUhd) gl.uniform1f(uUhd, m.uhd);
 }
 
-function setSize(nw, nh) {
+let lastW = 0, lastH = 0;
+function setSize(nw, nh, force) {
   if (!gl || !canvas) return;
-  if (canvas.width !== nw || canvas.height !== nh) {
-    cw = nw; ch = nh;
-    canvas.width = nw;
-    canvas.height = nh;
+  if (force || canvas.width !== nw || canvas.height !== nh || lastW !== nw || lastH !== nh) {
+    cw = nw; ch = nh; lastW = nw; lastH = nh;
+    if (canvas.width !== nw) canvas.width = nw;
+    if (canvas.height !== nh) canvas.height = nh;
     gl.viewport(0, 0, nw, nh);
     gl.uniform2f(uRes, nw, nh);
   }
@@ -270,7 +271,7 @@ self.onmessage = function (ev) {
     hidden = Boolean(m.hidden);
     paused = Boolean(m.paused);
     t0 = performance.now();
-    setSize(m.cw || 640, m.ch || 360);
+    setSize(m.cw || 640, m.ch || 360, true);
     pushUniforms(m);
     self.postMessage({ type: 'ready' });
     kick();

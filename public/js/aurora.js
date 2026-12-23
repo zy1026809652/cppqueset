@@ -126,7 +126,7 @@
       canvas.width = sz.cw;
       canvas.height = sz.ch;
       const offscreen = canvas.transferControlToOffscreen();
-      const wk = new Worker('/js/aurora-worker.js?v=20261223d');
+      const wk = new Worker('/js/aurora-worker.js?v=20261223e');
       window.__cqAuroraCanvas = canvas;
       window.__cqAuroraWorker = true;
 
