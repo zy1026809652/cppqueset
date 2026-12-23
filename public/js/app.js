@@ -350,11 +350,11 @@ function loadAdminAssets() {
   });
   // 与 /admin.html 保持完全一致的层叠顺序：admin.css / ideas-admin.css 在 typography.css 之前
   const cssPromises = [
-    addCss('/css/admin.css?v=20261223a', true),
-    addCss('/css/ideas-admin.css?v=20261223a', true),
-    addCss('/css/admin-v4.css?v=20261223a'),
-    addCss('/css/admin-v6.css?v=20261223a'),
-    addCss('/css/admin-dock-home.css?v=20261223a'),
+    addCss('/css/admin.css?v=20261223f', true),
+    addCss('/css/ideas-admin.css?v=20261223f', true),
+    addCss('/css/admin-v4.css?v=20261223f'),
+    addCss('/css/admin-v6.css?v=20261223f'),
+    addCss('/css/admin-dock-home.css?v=20261223f'),
     addCss('/css/admin-hig.css?v=20261223f',
       '/css/apple-hig-layout.css?v=20261223f'),
   ];

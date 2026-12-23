@@ -1073,25 +1073,3 @@ body:is(.admin, .admin-mode).admin-scope .ad-drawer-body {
     max-width: none !important;
   }
 }
-
-/* Skip link（独立 /admin.html 与内嵌 #/admin 共用，平时隐藏，键盘聚焦时浮现） */
-body:is(.admin, .admin-mode).admin-scope .skip-link {
-  position: fixed;
-  top: 12px;
-  left: 12px;
-  z-index: 10000;
-  padding: 10px 16px;
-  border-radius: 12px;
-  background: var(--ad-accent);
-  color: var(--ad-accent-ink);
-  font-size: calc(14px * var(--font-scale, 1));
-  font-weight: 600;
-  text-decoration: none;
-  box-shadow: var(--ad-shadow-float);
-  transform: translateY(-200%);
-  transition: transform 140ms var(--ad-ease);
-}
-body:is(.admin, .admin-mode).admin-scope .skip-link:focus,
-body:is(.admin, .admin-mode).admin-scope .skip-link:focus-visible {
-  transform: translateY(0);
-}

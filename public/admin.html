@@ -2,32 +2,32 @@
 <html lang="zh-CN" data-theme="dark" data-skin="sk-dunhuang">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>教师后台 · C++ 闯关</title>
   <script src="/js/theme-boot.js?v=20261213b"></script>
   <script src="/js/fx-tier.js?v=20261213c"></script>
   <link rel="stylesheet" href="/css/tokens.css?v=20261218a">
-  <!-- macOS 规格 token（--desk-*）：admin.css?v=20261223e / admin-v4.css?v=20261223e 全靠它 -->
-  <link rel="stylesheet" href="/css/desktop-hig.css?v=20261223e">
+  <!-- macOS 规格 token（--desk-*）：admin.css?v=20261223f / admin-v4.css?v=20261223f 全靠它 -->
+  <link rel="stylesheet" href="/css/desktop-hig.css?v=20261223f">
   <!-- 自托管字体：Inter + 思源黑体 + JetBrains Mono -->
-  <link rel="stylesheet" href="/vendor/fonts/fonts.css?v=20261223e">
-  <link rel="stylesheet" href="/css/admin.css?v=20261223e">
-  <link rel="stylesheet" href="/css/ideas-admin.css?v=20261223e">
-  <link rel="stylesheet" href="/css/glass.css?v=20261223e">
-  <link rel="stylesheet" href="/css/cyberglass.css?v=20261223e">
+  <link rel="stylesheet" href="/vendor/fonts/fonts.css?v=20261223f">
+  <link rel="stylesheet" href="/css/admin.css?v=20261223f">
+  <link rel="stylesheet" href="/css/ideas-admin.css?v=20261223f">
+  <link rel="stylesheet" href="/css/glass.css?v=20261223f">
+  <link rel="stylesheet" href="/css/cyberglass.css?v=20261223f">
   <!-- 高级感收敛层 -->
-  <link rel="stylesheet" href="/css/premium.css?v=20261223e">
+  <link rel="stylesheet" href="/css/premium.css?v=20261223f">
   <!-- 全站连续曲率圆角 -->
-  <link rel="stylesheet" href="/css/squircle.css?v=20261223e">
-  <link rel="stylesheet" href="/css/desktop-motion.css?v=20261223e">
+  <link rel="stylesheet" href="/css/squircle.css?v=20261223f">
+  <link rel="stylesheet" href="/css/desktop-motion.css?v=20261223f">
   <!-- 全局字体排版与可读性系统 -->
-  <link rel="stylesheet" href="/css/typography.css?v=20261223e">
+  <link rel="stylesheet" href="/css/typography.css?v=20261223f">
   <!-- 观感重做层 -->
-  <link rel="stylesheet" href="/css/admin-v4.css?v=20261223e">
+  <link rel="stylesheet" href="/css/admin-v4.css?v=20261223f">
   <!-- 教师后台 UI 升级与 Bento 布局层 -->
-  <link rel="stylesheet" href="/css/admin-v6.css?v=20261223e">
-  <link rel="stylesheet" href="/css/fx-tiers.css?v=20261223e">
+  <link rel="stylesheet" href="/css/admin-v6.css?v=20261223f">
+  <link rel="stylesheet" href="/css/fx-tiers.css?v=20261223f">
   <link rel="stylesheet" href="/css/apple-hig-system.css?v=20261223f">
   <!-- 底部 Dock + 首页精简工作台 -->
   <link rel="stylesheet" href="/css/admin-dock-home.css?v=20261218b">
@@ -37,7 +37,6 @@
   <link rel="stylesheet" href="/css/apple-hig-layout.css?v=20261223f">
 </head>
 <body class="admin admin-scope">
-<a class="skip-link" href="#admin-main">跳到主要内容</a>
 <div class="light-spots" aria-hidden="true"></div>
 
 <!-- 登录遮罩：没登录 / 不是老师，只看得到这个 -->
@@ -108,7 +107,7 @@
   <div class="status-strip" id="statusStrip" hidden></div>
 
   <div class="adm-workspace">
-    <nav class="tabs" id="tabs" aria-label="教师后台导航">
+    <nav class="tabs" id="tabs" role="tablist" aria-label="教师后台导航">
       <span class="adm-nav-group" aria-hidden="true">教学日常</span>
       <button type="button" data-tab="today" data-group="daily" class="active">
         <svg class="adm-nav-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/></svg>
@@ -152,7 +151,7 @@
       </button>
     </nav>
 
-    <main id="admin-main" tabindex="-1">
+    <main>
       <!-- 5 秒可撤销条：归档 / 批量建号先挂在这里，时间没到不发请求 -->
       <div class="undo-bar" id="undoBar" hidden aria-live="polite"></div>
 
@@ -517,8 +516,8 @@
 <script src="/js/admin-v5.js?v=20261220a"></script>
 <script src="/js/admin-v6.js?v=20261220a"></script>
 <script src="/js/admin-classroom.js?v=20261220a"></script>
-<script type="module" src="/js/ui-motion.js?v=20261223e"></script>
+<script type="module" src="/js/ui-motion.js?v=20261223f"></script>
 <script src="/js/admin-cast.js?v=20261220a"></script>
-<script src="/js/apple-hig-motion.js?v=20261223f"></script>
+<script src="/js/apple-hig-motion.js?v=20261218a"></script>
 </body>
 </html>

@@ -222,30 +222,19 @@
     }
     return null;
   }
-  let scrollUiRaf = 0;
-  let lastProgVal = '';
   function updateScrollUi() {
     if (isAdmin()) {
-      if (progBar && lastProgVal !== '0') { lastProgVal = '0'; progBar.style.transform = 'scaleX(0)'; }
-      if (topBtn && !topBtn.hidden) topBtn.hidden = true;
+      if (progBar) progBar.style.width = '0%';
+      if (topBtn) topBtn.hidden = true;
       return;
     }
     const sc = activeScroller();
     let st = 0, max = 0;
     if (sc) { st = sc.scrollTop; max = Math.max(0, sc.scrollHeight - sc.clientHeight); }
     else { const doc = document.documentElement; st = window.scrollY || doc.scrollTop || 0; max = Math.max(0, doc.scrollHeight - window.innerHeight); }
-    const scale = max > 20 ? Math.min(1, Math.max(0, st / max)) : 0;
-    const val = scale.toFixed(4);
-    if (progBar && val !== lastProgVal) {
-      lastProgVal = val;
-      progBar.style.transform = `scaleX(${val})`;
-    }
-    const hideTop = st < 260;
-    if (topBtn && topBtn.hidden !== hideTop) topBtn.hidden = hideTop;
-  }
-  function scheduleScrollUi() {
-    if (scrollUiRaf) return;
-    scrollUiRaf = requestAnimationFrame(() => { scrollUiRaf = 0; updateScrollUi(); });
+    const pct = max > 20 ? Math.min(100, Math.max(0, (st / max) * 100)) : 0;
+    if (progBar) progBar.style.width = pct.toFixed(1) + '%';
+    if (topBtn) topBtn.hidden = st < 260;
   }
   function scrollBackTop() {
     const sc = activeScroller(), beh = reduceMotion() ? 'auto' : 'smooth';
@@ -324,6 +313,7 @@
       pre.dataset.stCopy = '1';
       if (getComputedStyle(pre).position === 'static') pre.style.position = 'relative';
       const btn = document.createElement('button');
+      if (pre.closest('.kb-code-wrap')) return;
       btn.type = 'button'; btn.className = 'st-copy-btn'; btn.textContent = '复制'; btn.title = '复制代码 / 样例文本';
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -764,9 +754,9 @@
     mountEdgeBar();
     document.getElementById('btn-toolbox')?.addEventListener('click', () => openModal('search'));
 
-    window.addEventListener('scroll', scheduleScrollUi, { passive: true });
-    document.getElementById('view')?.addEventListener('scroll', scheduleScrollUi, { passive: true });
-    window.addEventListener('hashchange', () => setTimeout(() => { scheduleScrollUi(); enhancePreCopyButtons(); syncEdgeBarVisibility(); }, 120));
+    window.addEventListener('scroll', updateScrollUi, { passive: true });
+    document.getElementById('view')?.addEventListener('scroll', updateScrollUi, { passive: true });
+    window.addEventListener('hashchange', () => setTimeout(() => { updateScrollUi(); enhancePreCopyButtons(); syncEdgeBarVisibility(); }, 120));
     window.addEventListener('skinchanged', () => setTimeout(syncEdgeBarVisibility, 60));
 
     const czObs = new MutationObserver(syncEdgeBarVisibility);
@@ -782,11 +772,7 @@
     checkCz();
 
     const viewEl = document.getElementById('view');
-    let viewMutTimer = 0;
-    if (viewEl) new MutationObserver(() => {
-      clearTimeout(viewMutTimer);
-      viewMutTimer = setTimeout(() => { enhancePreCopyButtons(); scheduleScrollUi(); }, 150);
-    }).observe(viewEl, { childList: true, subtree: true });
+    if (viewEl) new MutationObserver(() => { enhancePreCopyButtons(); updateScrollUi(); }).observe(viewEl, { childList: true, subtree: true });
 
     document.addEventListener('keydown', (e) => {
       if (isAdmin() || e.isComposing) return;

@@ -752,10 +752,9 @@ input[type="range"] {
   border-radius: 999px;
 }
 
-/* 焦点环由 apple-hig-layout.css 统一以单层 outline 渲染（兼容 Windows 高对比度与 forced-colors，避免双层叠环） */
 :where(a, button, summary, input, select, textarea, [tabindex]):not(svg):not(svg *):focus-visible {
-  outline: 2.5px solid color-mix(in srgb, var(--accent, var(--desk-control-accent, #0a84ff)) 82%, transparent);
-  outline-offset: 2px;
+  outline: none !important;
+  box-shadow: var(--apple-focus-halo) !important;
 }
 
 .admin table,

@@ -151,6 +151,7 @@ html[data-theme] .topbar .nav a.is-on {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.24),
     0 2px 8px -3px rgba(0, 0, 0, 0.22) !important;
+  outline: none !important;
 }
 
 /* 右侧工具组：统一 36px 高度横向胶囊，对齐中线 */
@@ -697,14 +698,6 @@ body:is(.admin, .admin-mode).admin-scope .ad-table-wrap {
   :is(.btn, button.btn, .nav a, #tabs button, .part-tab, .gesp-tab, .rescue-tab) {
     min-height: 44px;
   }
-  html[data-theme] .topbar .topbar-tools .icon-btn,
-  html[data-theme] .topbar .shop-cta,
-  html[data-theme] .topbar #btn-logout,
-  html[data-theme] .topbar .font-ctl,
-  html[data-theme] .topbar .font-ctl button {
-    min-height: 44px !important;
-    min-width: 44px !important;
-  }
 }
 
 /* ============================================================================
@@ -873,29 +866,19 @@ body:is(.admin, .admin-mode).admin-scope .ad-dock {
   }
 }
 
-/* 8.5 隐藏滚动条的横向导航条仅在实际溢出时显示 Apple 风格边缘渐隐提示（避免未溢出时截淡末项） */
-html[data-theme] .topbar .nav.is-overflowing {
+/* 8.5 隐藏滚动条的横向导航条增加 Apple 风格边缘渐隐提示（提示可左右滑动） */
+html[data-theme] .topbar .nav {
   -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 18px), transparent 100%);
   mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 18px), transparent 100%);
 }
 
-/* 8.6 降低后台/低配/减弱动态偏好下的无限循环 GPU 动画开销，同时保留苹果式非前庭短促淡入淡出反馈 */
+/* 8.6 降低后台/低配/减弱动态偏好下的无限循环 GPU 动画开销 */
 @media (prefers-reduced-motion: reduce) {
-  html, body {
-    scroll-behavior: auto !important;
-  }
   *, *::before, *::after {
+    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-property: opacity, color, background-color, border-color, box-shadow !important;
-    transition-duration: 140ms !important;
-    transition-timing-function: ease !important;
-  }
-  :is(
-    .light-spots, .map-dragon, .ce-bot, .node-halo, .ember-ring, .raw-core,
-    .sealed-beacon, .prism-live .ring-a, .src-scan, .shop-cta-spark, .shop-cta-burst,
-    .map-gate circle:first-child, .map-route-breathe, .map-spark, .auth-scan, .cy-scan
-  ) {
-    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 html[data-perf="eco"] :is(.light-spots, .topbar, .dsk-menubar, .dsk-dock, .gdk, .ad-topbar) {
@@ -904,4 +887,139 @@ html[data-perf="eco"] :is(.light-spots, .topbar, .dsk-menubar, .dsk-dock, .gdk, 
 html[data-perf="eco"] :is(.panel, .card, .kb-card, .level-card, .gesp-card, .ad-kpi) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+}
+
+/* ============================================================================
+ * 9. 紧急实机修复：全站代码块高对比度 + 去重复制按钮 + 阅读工具条防裁切遮字
+ * ========================================================================== */
+
+/* 9.1 彻底杜绝「浅底白字」与「深棕顶栏 + 白底代码」撕裂：统一代码块外壳与正文底色/字色 */
+/* 默认深色主题与深色阅读模式（night / term / matrix / mono） */
+html[data-theme="dark"] :is(.kb-code-wrap, .kb-code-wrap pre, .prose pre, .kb-read pre, .rescue-card pre),
+html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read :is(.kb-code-wrap, .kb-code-wrap pre, pre) {
+  background: #141922 !important;
+  background-color: #141922 !important;
+  color: #edf2f7 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+html[data-theme="dark"] :is(.kb-code-wrap pre code, .prose pre code, .kb-read pre code, .rescue-card pre code),
+html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read pre code {
+  background: transparent !important;
+  color: #edf2f7 !important;
+}
+html[data-theme="dark"] .kb-code-wrap .kb-code-tools,
+html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read .kb-code-tools {
+  background: #1c2432 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="dark"] .kb-code-wrap .kb-code-btn,
+html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read .kb-code-btn {
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: #f3f6fa !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+}
+
+/* 浅色主题与护眼浅色阅读模式（paper / green）—— 确保极高对比度 >12:1，彻底消灭白底白字！ */
+html[data-theme="light"] :is(.kb-code-wrap, .kb-code-wrap pre, .prose pre, .kb-read pre, .rescue-card pre),
+html:is([data-kb="paper"], [data-kb="green"]) .kb-read :is(.kb-code-wrap, .kb-code-wrap pre, pre) {
+  background: #f6f8f5 !important;
+  background-color: #f6f8f5 !important;
+  color: #18221a !important;
+  border-color: rgba(24, 34, 26, 0.18) !important;
+}
+html[data-kb="paper"] .kb-read :is(.kb-code-wrap, .kb-code-wrap pre, pre) {
+  background: #f7f1e3 !important;
+  background-color: #f7f1e3 !important;
+  color: #241d15 !important;
+  border-color: rgba(38, 34, 28, 0.20) !important;
+}
+html[data-theme="light"] :is(.kb-code-wrap pre code, .prose pre code, .kb-read pre code, .rescue-card pre code),
+html:is([data-kb="paper"], [data-kb="green"]) .kb-read pre code {
+  background: transparent !important;
+  color: #18221a !important;
+}
+html[data-kb="paper"] .kb-read pre code {
+  color: #241d15 !important;
+}
+html[data-theme="light"] .kb-code-wrap .kb-code-tools,
+html:is([data-kb="paper"], [data-kb="green"]) .kb-read .kb-code-tools {
+  background: #e9efe6 !important;
+  border-bottom: 1px solid rgba(24, 34, 26, 0.14) !important;
+}
+html[data-kb="paper"] .kb-read .kb-code-tools {
+  background: #ede4d1 !important;
+  border-bottom: 1px solid rgba(38, 34, 28, 0.16) !important;
+}
+html[data-theme="light"] .kb-code-wrap .kb-code-btn,
+html:is([data-kb="paper"], [data-kb="green"]) .kb-read .kb-code-btn {
+  background: #ffffff !important;
+  color: #1c2820 !important;
+  border: 1px solid rgba(24, 34, 26, 0.24) !important;
+  font-weight: 600 !important;
+}
+
+/* 9.2 彻底隐藏 .kb-code-wrap 内重复的第二个复制按钮（.st-copy-btn） */
+.kb-code-wrap .st-copy-btn,
+.kb-code-wrap pre > .st-copy-btn {
+  display: none !important;
+}
+.kb-code-wrap,
+.kb-code-wrap .kb-code-tools,
+.kb-code-wrap pre {
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+.kb-code-wrap .kb-code-tools {
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  padding: 7px 12px !important;
+}
+.kb-code-wrap pre {
+  overflow-x: auto !important;
+  padding: 14px 16px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  text-shadow: none !important;
+}
+.kb-code-wrap pre code {
+  text-shadow: none !important;
+  opacity: 1 !important;
+}
+
+/* 9.3 阅读工具条（A- 106% A+ 阅读设置 / 专注阅读 / 收藏）防右缘裁切、防遮字 */
+.kb-pro-bar {
+  max-width: 100% !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  flex-wrap: wrap !important;
+  row-gap: 6px !important;
+  column-gap: 8px !important;
+  padding: 8px 12px !important;
+  margin: 12px 0 18px !important;
+  position: sticky !important;
+  top: calc(var(--topbar-h, 58px) + 6px) !important;
+  z-index: 24 !important;
+}
+.kb-pro-bar .kb-pro-group {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.kb-pro-bar .kb-pro-btn,
+.kb-pro-bar .kb-pro-eta {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+.kb-read {
+  padding-bottom: 160px !important;
+}
+.kb-read :is(h1, h2, h3, h4, .kb-code-wrap) {
+  scroll-margin-top: calc(var(--topbar-h, 58px) + 96px) !important;
 }
