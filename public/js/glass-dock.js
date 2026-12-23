@@ -34,16 +34,30 @@
   };
 
   const ITEMS = [
-    { key: 'knowledge', label: '知识库', href: '#/knowledge' },
-    { key: 'map', label: '关卡地图', href: '#/map' },
-    { key: 'gesp', label: '考级刷题', href: '#/gesp' },
-    { key: 'progress', label: '我的进度', href: '#/progress' },
-    { key: 'shop', label: '积分商城' },
-    { key: 'tools', label: '学习工具箱' },
-    { key: 'zero', label: '问问零号' },
-    { key: 'theme', label: '切换主题' },
-    { key: 'more', label: '更多功能' },
+    { key: 'knowledge', label: '知识库', short: '知识', group: 'nav', href: '#/knowledge' },
+    { key: 'map', label: '关卡地图', short: '地图', group: 'nav', href: '#/map' },
+    { key: 'gesp', label: '考级刷题', short: '考级', group: 'nav', href: '#/gesp' },
+    { key: 'progress', label: '我的进度', short: '进度', group: 'nav', href: '#/progress' },
+    { key: 'shop', label: '积分商城', short: '商城', group: 'tool' },
+    { key: 'tools', label: '学习工具箱', short: '工具', group: 'tool' },
+    { key: 'zero', label: '问问零号', short: '零号', group: 'tool' },
+    { key: 'theme', label: '切换主题', short: '', group: 'sys', iconOnly: true },
+    { key: 'more', label: '更多功能', short: '', group: 'sys', iconOnly: true },
   ];
+
+  function renderDockItem(it) {
+    const cls = `gdk-item${it.iconOnly ? ' is-icon-only' : ' has-label'}${it.group === 'nav' ? ' is-nav' : ''}`;
+    const labelHtml = it.short ? `<span class="gdk-label" aria-hidden="true">${it.short}</span>` : '';
+    const inner = `<span class="gdk-ico" aria-hidden="true">${ICONS[it.key]}</span>${labelHtml}`;
+    const tipAttr = it.iconOnly ? ` data-tip="${it.label}"` : '';
+    return it.href
+      ? `<a class="${cls}" data-dock="${it.key}" data-label="${it.label}"${tipAttr} href="${it.href}" aria-label="${it.label}">${inner}</a>`
+      : `<button type="button" class="${cls}" data-dock="${it.key}" data-label="${it.label}"${tipAttr} aria-label="${it.label}">${inner}</button>`;
+  }
+
+  const navItemsHtml = ITEMS.filter((it) => it.group === 'nav').map(renderDockItem).join('');
+  const toolItemsHtml = ITEMS.filter((it) => it.group === 'tool').map(renderDockItem).join('');
+  const sysItemsHtml = ITEMS.filter((it) => it.group === 'sys').map(renderDockItem).join('');
 
   const nav = document.createElement('nav');
   nav.className = 'gdk';
@@ -52,9 +66,11 @@
   nav.innerHTML = `
     <canvas class="gdk-canvas" aria-hidden="true"></canvas>
     <div class="gdk-items">
-      ${ITEMS.map((it) => (it.href
-        ? `<a class="gdk-item" data-dock="${it.key}" data-label="${it.label}" href="${it.href}" aria-label="${it.label}">${ICONS[it.key]}</a>`
-        : `<button type="button" class="gdk-item" data-dock="${it.key}" data-label="${it.label}" aria-label="${it.label}">${ICONS[it.key]}</button>`)).join('')}
+      ${navItemsHtml}
+      <span class="gdk-sep" aria-hidden="true"></span>
+      ${toolItemsHtml}
+      <span class="gdk-sep gdk-sep-sys" aria-hidden="true"></span>
+      ${sysItemsHtml}
     </div>
     <div class="gdk-more" id="gdkMore" hidden>
       <div class="gdk-more-head">更多功能</div>
@@ -434,9 +450,13 @@ void main() {
       const key = /^#\/knowledge/.test(h) ? 'knowledge'
         : /^#\/progress/.test(h) ? 'progress'
         : /^#\/gesp/.test(h) ? 'gesp'
-        : /^#\/gesp/.test(h) ? 'gesp'
-          : /^#\/(map|\/)/.test(h) ? 'map' : '';
-      items.forEach((el) => el.classList.toggle('is-active', el.dataset.dock === key));
+        : /^#\/(map|\/|$)/.test(h) || h === '' ? 'map' : '';
+      items.forEach((el) => {
+        const on = el.dataset.dock === key;
+        el.classList.toggle('is-active', on);
+        if (on) el.setAttribute('aria-current', 'page');
+        else el.removeAttribute('aria-current');
+      });
     }
 
     items.forEach((el) => {
@@ -503,9 +523,12 @@ void main() {
       const el = nav.querySelector('[data-dock="theme"]');
       if (!el) return;
       const dark = document.documentElement.dataset.theme === 'dark';
-      el.innerHTML = dark ? ICONS.sun : ICONS.theme;
+      const ico = el.querySelector('.gdk-ico');
+      if (ico) ico.innerHTML = dark ? ICONS.sun : ICONS.theme;
+      else el.innerHTML = dark ? ICONS.sun : ICONS.theme;
       const label = dark ? '切回浅色主题' : '切换深色主题';
       el.dataset.label = label;
+      if (el.classList.contains('is-icon-only')) el.dataset.tip = label;
       el.setAttribute('aria-label', label);
     }
     function syncFontVal() {

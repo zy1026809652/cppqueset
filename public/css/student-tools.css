@@ -1132,8 +1132,7 @@ html[data-theme="dark"] .st-rail-search {
   background: rgba(139, 92, 246, 0.22);
 }
 .vis-cell.is-dim {
-  opacity: 0.62;
-  border-style: dashed;
+  opacity: 0.45;
 }
 .vis-sub {
   font-family: var(--font-mono);

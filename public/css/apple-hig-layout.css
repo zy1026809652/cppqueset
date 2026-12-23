@@ -1023,3 +1023,115 @@ html:is([data-kb="paper"], [data-kb="green"]) .kb-read .kb-code-btn {
 .kb-read :is(h1, h2, h3, h4, .kb-code-wrap) {
   scroll-margin-top: calc(var(--topbar-h, 58px) + 96px) !important;
 }
+
+/* ============================================================================
+ * 10. 全 21 套皮肤 Apple HIG 几何与组件形态绝对统一层（皮肤只换配色，绝不改骨架）
+ *     彻底解决切换皮肤后顶栏变圆角香肠、工具组左飘、按钮方圆混搭、字体变宋体等问题
+ * ========================================================================== */
+
+/* 10.1 顶栏外壳：全 21 套皮肤统一全宽贴顶、无白角、1px 发丝底边、右侧工具组永远靠右 */
+html[data-skin][data-theme] .topbar,
+html[data-theme] .topbar {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+  corner-shape: round !important;
+  border-top: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--ink, #888) 14%, transparent) !important;
+  justify-content: flex-start !important;
+}
+html[data-skin][data-theme] .topbar::before,
+html[data-theme] .topbar::before {
+  border-radius: 0 !important;
+  corner-shape: round !important;
+}
+html[data-skin][data-theme] .topbar .topbar-tools,
+html[data-theme] .topbar .topbar-tools {
+  margin-left: auto !important;
+}
+
+/* 10.2 顶栏全部控件：全 21 套皮肤统一 36px 高度 + 全圆胶囊 + 1px 边框 + 统一无衬线 UI 字体 */
+html[data-skin][data-theme] .topbar :is(
+  .nav a,
+  .topbar-tools .icon-btn,
+  .topbar-tools button.icon-btn,
+  .font-ctl,
+  .user-chip,
+  #btn-logout,
+  .shop-cta
+) {
+  height: 36px !important;
+  min-height: 36px !important;
+  border-radius: 999px !important;
+  corner-shape: round !important;
+  border-width: 1px !important;
+  font-family: var(--font-ui) !important;
+  box-sizing: border-box !important;
+}
+
+/* 纯图标折叠态时保持正圆 36x36，不再出现高矩形 */
+@media (max-width: 1440px) {
+  html[data-skin][data-theme] .topbar .topbar-tools :is(#btn-fun-menu, #btn-toolbox, #btn-theme) {
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+  }
+}
+@media (max-width: 1180px) {
+  html[data-skin][data-theme] .topbar .topbar-tools :is(.ib-top-btn, #btn-fx-tier) {
+    width: 36px !important;
+    min-width: 36px !important;
+    height: 36px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+  }
+}
+
+/* 统一积分商城文字与字号，杜绝「∞ 分」里「分」变成宋体/楷体 */
+html[data-skin][data-theme] .topbar .shop-cta,
+html[data-skin][data-theme] .topbar .shop-cta *,
+html[data-theme] .topbar .shop-cta,
+html[data-theme] .topbar .shop-cta * {
+  font-family: var(--font-ui) !important;
+  font-style: normal !important;
+}
+
+/* 10.3 全站普通按钮与输入框：全 21 套皮肤统一 10px 圆角与 1px 描边 */
+html[data-skin][data-theme] :is(
+  .btn, button.btn, a.btn,
+  input[type="text"], input[type="password"], input[type="number"],
+  input[type="email"], input[type="search"], select, textarea
+) {
+  border-radius: 10px !important;
+  border-width: 1px !important;
+  font-family: var(--font-ui) !important;
+}
+
+/* 10.4 全站卡片与面板：全 21 套皮肤统一 16px 圆角与 1px 描边（消除双裱框/直角/3px 粗边割裂） */
+html[data-skin][data-theme] :is(
+  .card, .panel, .kb-card, .kb-module, .level-card, .lv-card,
+  .gesp-card, .rescue-card, .cz-card, .kb-story
+) {
+  border-radius: 16px !important;
+  border-width: 1px !important;
+}
+
+/* 10.5 全站胶囊/徽标/分段标签：全 21 套皮肤统一全圆胶囊 + 统一 UI 字体 */
+html[data-skin][data-theme] :is(
+  .chip, .pill, .badge, .part-tab, .gesp-tab, .rescue-tab,
+  .seg, .map-toc-item, .ib-fab, .st-pomo-pill
+) {
+  border-radius: 999px !important;
+  border-width: 1px !important;
+  font-family: var(--font-ui) !important;
+}
+
+/* 10.6 统一全站标题字体族（除代码区 --font-mono 外，避免不同皮肤在无衬线/等宽/衬线间跳变） */
+html[data-skin][data-theme] :is(h1, h2, h3, h4, .brand-text, .page-title, .kb-title) {
+  font-family: var(--font-ui) !important;
+}
