@@ -367,30 +367,15 @@ body.cq-present .view { max-width: 1320px !important; margin-left: auto !importa
 body.cq-present .prose { font-size: calc(18px * var(--font-scale)) !important; line-height: 1.8 !important; }
 body.cq-present .sample pre { font-size: calc(15px * var(--font-scale)); }
 
-/* ------------------------------------------------------------ 移动端顶栏（浅/深主题自适应实底，修复浅色主题黑底低对比） */
+/* ------------------------------------------------------------ 移动端顶栏深色实底 */
 @media (max-width: 720px) {
-  html[data-theme="dark"] .topbar,
   .topbar {
     background: rgba(9, 14, 24, .94) !important;
     -webkit-backdrop-filter: blur(16px) saturate(130%);
     backdrop-filter: blur(16px) saturate(130%);
   }
-  html[data-theme="light"] .topbar {
-    background: rgba(255, 255, 255, .94) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(130%);
-    backdrop-filter: blur(16px) saturate(130%);
-  }
   .topbar, .topbar * { text-shadow: none !important; }
   .week-streak { margin-left: 0; }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .kb-read-meter,
-  .topbar {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    background: var(--panel-solid, var(--panel, #ffffff)) !important;
-  }
 }
 
 /* ------------------------------------------------------------ 在线自测 */

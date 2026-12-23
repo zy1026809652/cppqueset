@@ -872,23 +872,13 @@ html[data-theme] .topbar .nav {
   mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 18px), transparent 100%);
 }
 
-/* 8.6 降低后台/低配/减弱动态偏好下的无限循环 GPU 动画开销，同时保留苹果式非前庭短促淡入淡出反馈 */
+/* 8.6 降低后台/低配/减弱动态偏好下的无限循环 GPU 动画开销 */
 @media (prefers-reduced-motion: reduce) {
-  html, body {
-    scroll-behavior: auto !important;
-  }
   *, *::before, *::after {
+    animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-property: opacity, color, background-color, border-color, box-shadow !important;
-    transition-duration: 140ms !important;
-    transition-timing-function: ease !important;
-  }
-  :is(
-    .light-spots, .map-dragon, .ce-bot, .node-halo, .ember-ring, .raw-core,
-    .sealed-beacon, .prism-live .ring-a, .src-scan, .shop-cta-spark, .shop-cta-burst,
-    .map-gate circle:first-child, .map-route-breathe, .map-spark, .auth-scan, .cy-scan
-  ) {
-    animation: none !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 html[data-perf="eco"] :is(.light-spots, .topbar, .dsk-menubar, .dsk-dock, .gdk, .ad-topbar) {
@@ -1147,37 +1137,172 @@ html[data-skin][data-theme] :is(h1, h2, h3, h4, .brand-text, .page-title, .kb-ti
 }
 
 /* ============================================================================
- * 11. 反玻璃叠玻璃终极保护网（Apple HIG §12）：
- *     只保留顶层浮动 Chrome/独立浮窗的 backdrop-filter，
- *     严禁代码编辑区、行内代码、嵌套子卡片与容器内部按钮再次叠加模糊滤镜
+ * 11. 全站 1000+ 页面防遮挡 & 全局代码/行内代码高对比度终极兜底（v20261223h）
  * ========================================================================== */
-.CodeMirror,
-.cm-editor,
-body.admin code,
-.kb-module .kb-card,
-.cz-panel .cz-card,
-.today-panel .today-attn-row,
-.topbar > .gk-glass,
-:is(.panel, .card, .modal-card, .cz-panel, .st-modal, .ib-dialog) :is(.tabs, .seg, .gk-glass),
-:is(.topbar, .panel, .card, .today-panel, .kb-module, .cz-panel, .modal-card, .ad-modal-card, .dsk-window, .st-modal, .ib-dialog)
-  :is(.btn, button.btn, .icon-btn, .tool-btn, .cz-close) {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+
+/* 11.1 全站所有 <pre> 与行内 <code>（覆盖关卡样例、自测输出、GESP、救急卡、137 工具、后台代码） */
+html[data-theme="dark"] :is(pre, .kb-code-wrap, .sample pre, .st-block pre, .kb-archive-code, .cmp-col pre, .ce-pane pre, .rescue-card pre, .admin-scope pre, .ad-grade-code, .sub-preview, .sub-code, .ac-card pre, .cast-io pre) {
+  background: #141922 !important;
+  background-color: #141922 !important;
+  color: #eef3f9 !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  text-shadow: none !important;
+}
+html[data-theme="dark"] :is(pre code, .kb-code-wrap pre code, .sample pre code, .st-block pre code, .kb-archive-code code, .rescue-card pre code) {
+  background: transparent !important;
+  color: #eef3f9 !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] :not(pre) > code {
+  background: rgba(255, 255, 255, 0.11) !important;
+  color: #f3f7fc !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  padding: 0.1em 0.38em !important;
+  border-radius: 6px !important;
 }
 
-/* 11.2 触控端（pointer: coarse）顶栏与关键控件保证 >= 44px 最小点按热区 */
-@media (pointer: coarse) {
-  html[data-skin][data-theme] .topbar :is(
-    .nav a,
-    .topbar-tools .icon-btn,
-    .topbar-tools button.icon-btn,
-    .font-ctl,
-    .font-ctl button,
-    #btn-logout,
-    .shop-cta
-  ) {
-    min-height: 44px !important;
-    height: auto !important;
-    min-width: 44px !important;
-  }
+html[data-theme="light"] :is(pre, .kb-code-wrap, .sample pre, .st-block pre, .kb-archive-code, .cmp-col pre, .ce-pane pre, .rescue-card pre, .admin-scope pre, .ad-grade-code, .sub-preview, .sub-code, .ac-card pre, .cast-io pre) {
+  background: #f5f7fa !important;
+  background-color: #f5f7fa !important;
+  color: #18202c !important;
+  border-color: rgba(24, 32, 44, 0.16) !important;
+  text-shadow: none !important;
+}
+html[data-theme="light"] :is(pre code, .kb-code-wrap pre code, .sample pre code, .st-block pre code, .kb-archive-code code, .rescue-card pre code) {
+  background: transparent !important;
+  color: #18202c !important;
+  text-shadow: none !important;
+  opacity: 1 !important;
+}
+html[data-theme="light"] :not(pre) > code {
+  background: rgba(24, 32, 44, 0.07) !important;
+  color: #18202c !important;
+  border: 1px solid rgba(24, 32, 44, 0.12) !important;
+  padding: 0.1em 0.38em !important;
+  border-radius: 6px !important;
+}
+
+/* 11.2 知识库 6 大阅读模式绝对优先级锁定（彻底根治「深色皮肤 + 护眼绿/宣纸」组合白底白字 + 深棕顶栏） */
+html[data-theme][data-kb="green"] .kb-read :is(.kb-code-wrap, .kb-code-wrap pre, pre) {
+  background: #f5faf3 !important;
+  background-color: #f5faf3 !important;
+  color: #172419 !important;
+  border-color: rgba(23, 36, 25, 0.18) !important;
+}
+html[data-theme][data-kb="green"] .kb-read :is(pre code, .kb-code-wrap pre code) {
+  background: transparent !important;
+  color: #172419 !important;
+}
+html[data-theme][data-kb="green"] .kb-read .kb-code-wrap .kb-code-tools {
+  background: #e4efe0 !important;
+  background-color: #e4efe0 !important;
+  border-bottom: 1px solid rgba(23, 36, 25, 0.14) !important;
+}
+html[data-theme][data-kb="green"] .kb-read .kb-code-wrap .kb-code-btn {
+  background: #ffffff !important;
+  color: #172419 !important;
+  border: 1px solid rgba(23, 36, 25, 0.24) !important;
+  font-weight: 600 !important;
+}
+html[data-theme][data-kb="green"] .kb-read :not(pre) > code {
+  background: rgba(23, 36, 25, 0.08) !important;
+  color: #173a1b !important;
+  border-color: rgba(23, 36, 25, 0.14) !important;
+}
+
+html[data-theme][data-kb="paper"] .kb-read :is(.kb-code-wrap, .kb-code-wrap pre, pre) {
+  background: #f8f2e6 !important;
+  background-color: #f8f2e6 !important;
+  color: #241d15 !important;
+  border-color: rgba(36, 29, 21, 0.20) !important;
+}
+html[data-theme][data-kb="paper"] .kb-read :is(pre code, .kb-code-wrap pre code) {
+  background: transparent !important;
+  color: #241d15 !important;
+}
+html[data-theme][data-kb="paper"] .kb-read .kb-code-wrap .kb-code-tools {
+  background: #ede4d1 !important;
+  background-color: #ede4d1 !important;
+  border-bottom: 1px solid rgba(36, 29, 21, 0.16) !important;
+}
+html[data-theme][data-kb="paper"] .kb-read .kb-code-wrap .kb-code-btn {
+  background: #ffffff !important;
+  color: #241d15 !important;
+  border: 1px solid rgba(36, 29, 21, 0.24) !important;
+  font-weight: 600 !important;
+}
+html[data-theme][data-kb="paper"] .kb-read :not(pre) > code {
+  background: rgba(36, 29, 21, 0.08) !important;
+  color: #7c2d12 !important;
+  border-color: rgba(36, 29, 21, 0.15) !important;
+}
+
+html[data-theme]:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read :is(.kb-code-wrap, .kb-code-wrap pre, pre) {
+  background: #141922 !important;
+  background-color: #141922 !important;
+  color: #eef3f9 !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+html[data-theme]:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read :is(pre code, .kb-code-wrap pre code) {
+  background: transparent !important;
+  color: #eef3f9 !important;
+}
+html[data-theme]:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read .kb-code-wrap .kb-code-tools {
+  background: #1c2432 !important;
+  background-color: #1c2432 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+html[data-theme]:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read .kb-code-wrap .kb-code-btn {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #f4f7fb !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+}
+html[data-theme]:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read :not(pre) > code {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #f5d89a !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* 11.3 底部 Dock 真正自动隐藏 + 纤薄尺寸，彻底消灭「压在代码和正文上看不见字」 */
+.gdk {
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 6px 12px !important;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease !important;
+}
+.gdk .gdk-item {
+  width: 44px !important;
+  height: 44px !important;
+}
+.gdk .gdk-item svg {
+  width: 22px !important;
+  height: 22px !important;
+}
+.gdk.is-sleep {
+  transform: translateX(-50%) translateY(calc(100% + 22px)) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* 全站主内容区底部统一留白，滚到最底时绝不被 Dock 或悬浮按钮压住最后几行 */
+:is(#app, main, .kb-read, .level-page, .gesp-page, .rescue-page, .map-page, .progress-page, .shop-page, .admin-scope) {
+  padding-bottom: max(120px, env(safe-area-inset-bottom, 0px)) !important;
+}
+
+/* 11.4 右侧悬浮胶囊（老师留言箱 / 提需求 / 小猫助教）阅读滚动时自动淡出避让，悬停即恢复 */
+body:is(.is-scrolling-down, .is-reading-dock-hidden) :is(.ib-fab, .fb-fab, .tutor) {
+  opacity: 0.32 !important;
+  transform: scale(0.92) !important;
+  transition: opacity 200ms ease, transform 200ms ease !important;
+}
+body:is(.is-scrolling-down, .is-reading-dock-hidden) :is(.ib-fab, .fb-fab, .tutor):hover,
+body:is(.is-scrolling-down, .is-reading-dock-hidden) :is(.ib-fab, .fb-fab, .tutor):focus-within {
+  opacity: 1 !important;
+  transform: scale(1) !important;
+}
+
+/* 11.5 阅读伴侣工具条紧致化，不占满顶部视野 */
+.kb-read .kb-pro-bar {
+  padding: 6px 12px !important;
+  gap: 6px !important;
 }

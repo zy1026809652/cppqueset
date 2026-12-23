@@ -29,7 +29,7 @@
 
 /* 柔和底部渐隐遮罩（Apple Scroll Edge Effect）：仅在 Dock 实际可见的页面渲染，
    严格排除答题页 / 投屏模式 / macOS 桌面外壳 / 移动端外壳，杜绝幽灵遮罩 */
-body:not(.is-level):not(.cq-present):has(.gdk.is-on)::after {
+body:not(.is-level):not(.cq-present).gdk-on::after {
   content: "";
   position: fixed;
   left: 0;
@@ -50,8 +50,8 @@ html[data-skin="sk-desktop"].dsk-shell-on body::after,
 html[data-skin="sk-desktop"][data-m-shell] body::after {
   display: none !important;
 }
-body:has(.gdk.is-on.is-sleep)::after { opacity: .45; }
-body:not(.is-level):not(.cq-present):has(.gdk.is-on) .view {
+body.gdk-on.gdk-sleep::after { opacity: .45; }
+body:not(.is-level):not(.cq-present).gdk-on .view {
   padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
 }
 html[data-skin="sk-desktop"].dsk-shell-on body .view {
@@ -409,7 +409,7 @@ html[data-theme="dark"] .gdk-more-item.is-danger:hover { background: rgba(255, 1
   .gdk-item[data-dock="sound"],
   .gdk-item[data-dock="theme"],
   .gdk-sep-sys { display: none; }
-  body:has(.gdk) .tutor {
+  body.gdk-mounted .tutor {
     bottom: calc(82px + env(safe-area-inset-bottom, 0px));
   }
 }
@@ -471,4 +471,4 @@ html[data-theme="dark"] .gdk-more-item.is-danger:hover { background: rgba(255, 1
   }
 }
 
-@media print { .gdk, body:has(.gdk.is-on)::after { display: none !important; } }
+@media print { .gdk, body.gdk-on::after { display: none !important; } }

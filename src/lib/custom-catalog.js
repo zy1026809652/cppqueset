@@ -95,7 +95,6 @@ const CATALOG = {
     'ptriyellow',
     'pstar2',
     'gargantua',
-    'vacuum',
     'wisadel',
   ],
   trail: [
@@ -189,8 +188,6 @@ function isFree(category, presetId) {
   if (category === 'skin' && (presetId === 'sk-dunhuang' || presetId === 'sk-desktop' || presetId === 'sk-aurora-veil')) {
     return true;
   }
-  // 吸尘器是免费整蛊外观：放在表尾，但任何人都能直接用
-  if (category === 'cursor' && presetId === 'vacuum') return true;
   const ids = own(category);
   if (!ids) return false;
   const idx = ids.indexOf(presetId);
@@ -211,7 +208,7 @@ const fxCatalog = require('./fx-catalog');
 // 全局皮肤前 3 个（洞窟飞天 / 桌面 Desktop / 极光帷幕）与各板块默认预设强制保留。
 const PROTECTED_IDS = {
   skin: new Set(['sk-dunhuang', 'sk-desktop', 'sk-aurora-veil']),
-  cursor: new Set(['default', 'vacuum']),
+  cursor: new Set(['default']),
   trail: new Set(['off', 'pixel']),
   tutor: new Set(['cat']),
 };

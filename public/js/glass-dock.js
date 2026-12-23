@@ -34,30 +34,16 @@
   };
 
   const ITEMS = [
-    { key: 'knowledge', label: '知识库', short: '知识', group: 'nav', href: '#/knowledge' },
-    { key: 'map', label: '关卡地图', short: '地图', group: 'nav', href: '#/map' },
-    { key: 'gesp', label: '考级刷题', short: '考级', group: 'nav', href: '#/gesp' },
-    { key: 'progress', label: '我的进度', short: '进度', group: 'nav', href: '#/progress' },
-    { key: 'shop', label: '积分商城', short: '商城', group: 'tool' },
-    { key: 'tools', label: '学习工具箱', short: '工具', group: 'tool' },
-    { key: 'zero', label: '问问零号', short: '零号', group: 'tool' },
-    { key: 'theme', label: '切换主题', short: '', group: 'sys', iconOnly: true },
-    { key: 'more', label: '更多功能', short: '', group: 'sys', iconOnly: true },
+    { key: 'knowledge', label: '知识库', href: '#/knowledge' },
+    { key: 'map', label: '关卡地图', href: '#/map' },
+    { key: 'gesp', label: '考级刷题', href: '#/gesp' },
+    { key: 'progress', label: '我的进度', href: '#/progress' },
+    { key: 'shop', label: '积分商城' },
+    { key: 'tools', label: '学习工具箱' },
+    { key: 'zero', label: '问问零号' },
+    { key: 'theme', label: '切换主题' },
+    { key: 'more', label: '更多功能' },
   ];
-
-  function renderDockItem(it) {
-    const cls = `gdk-item${it.iconOnly ? ' is-icon-only' : ' has-label'}${it.group === 'nav' ? ' is-nav' : ''}`;
-    const labelHtml = it.short ? `<span class="gdk-label" aria-hidden="true">${it.short}</span>` : '';
-    const inner = `<span class="gdk-ico" aria-hidden="true">${ICONS[it.key]}</span>${labelHtml}`;
-    const tipAttr = it.iconOnly ? ` data-tip="${it.label}"` : '';
-    return it.href
-      ? `<a class="${cls}" data-dock="${it.key}" data-label="${it.label}"${tipAttr} href="${it.href}" aria-label="${it.label}">${inner}</a>`
-      : `<button type="button" class="${cls}" data-dock="${it.key}" data-label="${it.label}"${tipAttr} aria-label="${it.label}">${inner}</button>`;
-  }
-
-  const navItemsHtml = ITEMS.filter((it) => it.group === 'nav').map(renderDockItem).join('');
-  const toolItemsHtml = ITEMS.filter((it) => it.group === 'tool').map(renderDockItem).join('');
-  const sysItemsHtml = ITEMS.filter((it) => it.group === 'sys').map(renderDockItem).join('');
 
   const nav = document.createElement('nav');
   nav.className = 'gdk';
@@ -66,38 +52,31 @@
   nav.innerHTML = `
     <canvas class="gdk-canvas" aria-hidden="true"></canvas>
     <div class="gdk-items">
-      ${navItemsHtml}
-      <span class="gdk-sep" aria-hidden="true"></span>
-      ${toolItemsHtml}
-      <span class="gdk-sep gdk-sep-sys" aria-hidden="true"></span>
-      ${sysItemsHtml}
+      ${ITEMS.map((it) => (it.href
+        ? `<a class="gdk-item" data-dock="${it.key}" data-label="${it.label}" href="${it.href}" aria-label="${it.label}">${ICONS[it.key]}</a>`
+        : `<button type="button" class="gdk-item" data-dock="${it.key}" data-label="${it.label}" aria-label="${it.label}">${ICONS[it.key]}</button>`)).join('')}
     </div>
-    <div class="gdk-more" id="gdkMore" hidden role="menu" aria-label="更多功能">
-      <div class="gdk-more-head">显示与阅读</div>
-      <div class="gdk-more-row" role="group" aria-label="字号调节">
-        <button type="button" class="gdk-more-chip" data-more="fontMinus" aria-label="缩小字号">A−</button>
-        <span class="gdk-more-val" id="gdkFontVal">100%</span>
-        <button type="button" class="gdk-more-chip" data-more="fontPlus" aria-label="放大字号">A+</button>
-      </div>
-      <button type="button" class="gdk-more-item is-mobile-only" data-more="theme" role="menuitem"><span>切换浅色 / 深色主题</span><kbd>☀</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="fxTier" role="menuitem"><span>全局特效分级（11 档）</span><kbd>✦</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="motion" role="menuitem"><span>减少动画</span><kbd id="gdkMotionVal">关</kbd></button>
+    <div class="gdk-more" id="gdkMore" hidden>
+      <div class="gdk-more-head">更多功能</div>
+      <button type="button" class="gdk-more-item" data-more="fontMinus"><span>字号缩小</span><kbd>A−</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="fontPlus"><span>字号放大</span><kbd>A+</kbd></button>
+      <div class="gdk-more-item is-info" aria-hidden="true"><span>当前字号</span><kbd id="gdkFontVal">100%</kbd></div>
       <div class="gdk-more-sep" aria-hidden="true"></div>
-      <div class="gdk-more-head">快捷直达</div>
-      <button type="button" class="gdk-more-item is-mobile-only" data-more="tools" role="menuitem"><span>学习工具箱</span><kbd>⌘K</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="search" role="menuitem"><span>搜索知识库</span><kbd>/</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="rescue" role="menuitem"><span>GESP 救急（2–6 级）</span><kbd>急救</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="focus" role="menuitem"><span>专注模式</span><kbd>F</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="present" role="menuitem"><span>课堂投屏模式</span><kbd>▣</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="top" role="menuitem"><span>回到顶部</span><kbd>T</kbd></button>
-      <div class="gdk-more-sep" aria-hidden="true"></div>
-      <div class="gdk-more-head">消息与账号</div>
-      <button type="button" class="gdk-more-item" data-more="inbox" role="menuitem"><span>老师留言箱</span><kbd>信箱</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="feedback" role="menuitem"><span>提个需求</span><kbd>反馈</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="whatsnew" role="menuitem"><span>查看最近更新</span><kbd>★</kbd></button>
-      <button type="button" class="gdk-more-item" data-more="admin" role="menuitem" hidden><span>教师后台</span><kbd>后台</kbd></button>
-      <button type="button" class="gdk-more-item is-danger" data-more="logout" role="menuitem"><span>退出登录</span><kbd>Esc</kbd></button>
-      <div class="gdk-more-foot">/ 搜索 · F 专注 · T 顶部 · Esc 关闭</div>
+      <button type="button" class="gdk-more-item" data-more="tools"><span>学习工具箱 (80模板+128工具)</span><kbd>⌘K</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="rescue"><span>GESP 救急（2–6级）</span><kbd>救急</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="theme"><span>切换浅色 / 深色主题</span><kbd>☀</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="fxTier"><span>全局特效分级 (11档)</span><kbd>✦</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="search"><span>搜索知识库</span><kbd>/</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="focus"><span>专注模式</span><kbd>F</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="present"><span>课堂投屏模式</span><kbd>▣</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="top"><span>回到顶部</span><kbd>T</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="motion"><span>减少动画</span><kbd id="gdkMotionVal">关</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="whatsnew"><span>查看最近更新</span><kbd>★</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="feedback"><span>提个需求</span><kbd>·</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="inbox"><span>老师留言箱</span><kbd>📬</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="admin" hidden><span>教师后台</span><kbd>·</kbd></button>
+      <button type="button" class="gdk-more-item" data-more="logout"><span>退出登录</span><kbd>·</kbd></button>
+      <div class="gdk-more-foot">/ 搜索 · F 专注 · T 顶部 · Esc 关闭面板</div>
     </div>`;
 
   function mount() {
@@ -426,7 +405,7 @@ void main() {
     function syncVisibility() {
       const h = location.hash || '#/knowledge';
       const logged = Boolean(document.body.dataset.role);
-      const on = logged && (/^#\/(knowledge|map|progress|gesp|rescue)(\/|$)/.test(h) || h === '' || h === '#/' || h === '#/knowledge');
+      const on = logged && (/^#\/(knowledge|map|progress|gesp)(\/|$)/.test(h) || h === '' || h === '#/' || h === '#/knowledge');
       visible = Boolean(on);
       nav.classList.toggle('is-on', visible);
       /* 路由切换时把「更多」面板一并收起，别让菜单孤零零悬在新页面上 */
@@ -454,14 +433,10 @@ void main() {
       const h = location.hash || '';
       const key = /^#\/knowledge/.test(h) ? 'knowledge'
         : /^#\/progress/.test(h) ? 'progress'
-        : /^#\/(gesp|rescue)/.test(h) ? 'gesp'
-        : /^#\/(map|\/|$)/.test(h) || h === '' ? 'map' : '';
-      items.forEach((el) => {
-        const on = el.dataset.dock === key;
-        el.classList.toggle('is-active', on);
-        if (on) el.setAttribute('aria-current', 'page');
-        else el.removeAttribute('aria-current');
-      });
+        : /^#\/gesp/.test(h) ? 'gesp'
+        : /^#\/gesp/.test(h) ? 'gesp'
+          : /^#\/(map|\/)/.test(h) ? 'map' : '';
+      items.forEach((el) => el.classList.toggle('is-active', el.dataset.dock === key));
     }
 
     items.forEach((el) => {
@@ -528,12 +503,9 @@ void main() {
       const el = nav.querySelector('[data-dock="theme"]');
       if (!el) return;
       const dark = document.documentElement.dataset.theme === 'dark';
-      const ico = el.querySelector('.gdk-ico');
-      if (ico) ico.innerHTML = dark ? ICONS.sun : ICONS.theme;
-      else el.innerHTML = dark ? ICONS.sun : ICONS.theme;
+      el.innerHTML = dark ? ICONS.sun : ICONS.theme;
       const label = dark ? '切回浅色主题' : '切换深色主题';
       el.dataset.label = label;
-      if (el.classList.contains('is-icon-only')) el.dataset.tip = label;
       el.setAttribute('aria-label', label);
     }
     function syncFontVal() {
@@ -658,14 +630,53 @@ void main() {
     window.addEventListener('skinchanged', () => { pal = null; });
     new MutationObserver(syncVisibility).observe(document.body, { attributes: true, attributeFilter: ['data-role'] });
 
-    /* 滚动静默（iOS 手感）：往下滚时 Dock 下潜+半透明让位内容，往上滚/到顶立刻回来 */
+    /* 滚动静默 & 沉浸防遮挡（Apple HIG macOS/iPadOS 自动隐藏 Dock）：
+       阅读/刷题/考级/救急页默认自动收起至屏幕底缘外，绝不压住正文与代码；
+       鼠标靠近屏幕底部 36px、悬停 Dock 或向上滚动到顶时丝滑唤出 */
     let lastScrollY = window.scrollY;
+    let dockIdleTimer = 0;
+    let dockHovered = false;
+    const isContentDetailRoute = () => /^#\/(knowledge\/|level\/|gesp\/|rescue|tools)/.test(location.hash || '');
+    const setDockSleep = (sleep) => {
+      if (dockHovered) sleep = false;
+      const panel = document.getElementById('gdkMore');
+      if (panel && !panel.hidden) sleep = false;
+      nav.classList.toggle('is-sleep', !!sleep);
+      document.body.classList.toggle('is-reading-dock-hidden', !!sleep);
+    };
+    const scheduleDetailAutoHide = () => {
+      clearTimeout(dockIdleTimer);
+      if (isContentDetailRoute()) {
+        dockIdleTimer = setTimeout(() => setDockSleep(true), 1400);
+      } else {
+        setDockSleep(false);
+      }
+    };
+    nav.addEventListener('pointerenter', () => { dockHovered = true; clearTimeout(dockIdleTimer); setDockSleep(false); });
+    nav.addEventListener('pointerleave', () => { dockHovered = false; scheduleDetailAutoHide(); });
+    window.addEventListener('pointermove', (e) => {
+      if (e.clientY >= window.innerHeight - 36) {
+        clearTimeout(dockIdleTimer);
+        setDockSleep(false);
+      }
+    }, { passive: true });
     window.addEventListener('scroll', () => {
       const y = window.scrollY;
       if (Math.abs(y - lastScrollY) < 4) return;
-      nav.classList.toggle('is-sleep', y > lastScrollY && y > 72);
+      const down = y > lastScrollY && y > 48;
+      document.body.classList.toggle('is-scrolling-down', down);
+      if (down) {
+        setDockSleep(true);
+      } else if (y <= 48 && !isContentDetailRoute()) {
+        setDockSleep(false);
+      } else if (!down) {
+        setDockSleep(false);
+        scheduleDetailAutoHide();
+      }
       lastScrollY = y;
     }, { passive: true });
+    window.addEventListener('hashchange', scheduleDetailAutoHide);
+    scheduleDetailAutoHide();
 
     try {
       if (localStorage.getItem('cq-no-motion') === '1') {

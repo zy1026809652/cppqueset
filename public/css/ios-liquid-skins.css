@@ -366,9 +366,6 @@ html[data-skin="sk-aurora-veil"][data-theme="light"] body::after {
 }
 :is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme] .kb-module .kb-card {
   border-radius: calc(14px * var(--sq-comp, 1));
-  /* Apple HIG §12：禁止玻璃叠玻璃 */
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
 }
 
 /* 题目面板用高可读玻璃，工作区（CodeMirror）严禁 backdrop-filter */
@@ -935,8 +932,7 @@ html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-tile {
 }
 :is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme] .gdk-item {
   color: var(--ink-2);
-  border-radius: 999px;
-  corner-shape: round;
+  border-radius: var(--lg-r-ctl);
 }
 :is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme] .gdk-item.is-active {
   color: var(--accent);
@@ -944,11 +940,9 @@ html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock-tile {
 :is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme] .gdk-more {
   border-radius: var(--lg-r-card);
   border: 1px solid var(--lg-rim-edge);
-  background: color-mix(in srgb, var(--panel, #ffffff) 92%, transparent);
-  max-height: min(68vh, calc(100vh - 110px));
-  overflow-y: auto;
-  -webkit-backdrop-filter: blur(28px) saturate(var(--lg-sat));
-  backdrop-filter: blur(28px) saturate(var(--lg-sat));
+  background: var(--lg-card-bg);
+  -webkit-backdrop-filter: blur(var(--lg-blur-sheet)) saturate(var(--lg-sat));
+  backdrop-filter: blur(var(--lg-blur-sheet)) saturate(var(--lg-sat));
   box-shadow: inset 0 1px 0 var(--lg-rim-hi), inset 0 -1px 0 var(--lg-rim-sec), var(--lg-shadow-sheet);
 }
 
@@ -1327,7 +1321,7 @@ html:is(
   [data-skin="sk-dougong"],
   [data-skin="sk-letterpress"],
   [data-skin="sk-su-embroidery"]
-)[data-theme] :is(.topbar, .topbar::before, .gdk::before) {
+)[data-theme] :is(.topbar, .topbar::before, .gdk) {
   background: var(--lg-chrome-bg) !important;
   background-color: var(--lg-chrome-bg) !important;
   color: var(--ink) !important;
@@ -1590,14 +1584,12 @@ html[data-skin="sk-aurora-veil"][data-theme="dark"] .light-spots {
   background: var(--lg-well-bg, var(--panel-2));
 }
 .auth-role-btn {
-  min-height: 38px;
-  height: auto;
-  padding: 6px 10px;
+  height: 38px;
   border-radius: 10px;
   border: 1px solid transparent;
   background: transparent;
   color: var(--ink-2);
-  font-size: calc(14px * var(--font-scale, 1));
+  font-size: 14px;
   font-weight: 620;
   cursor: pointer;
   transition: background 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;

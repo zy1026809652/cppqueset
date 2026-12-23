@@ -30,7 +30,7 @@
 
   // 内置纯 CSS / SVG 预设集合（与 customize.js 完全对齐），命中时绝不加载 130+ JS 插件
   const BUILTIN = {
-    cursor: new Set(['default', 'crosshair', 'cell', 'text', 'grab', 'zoom', 'ring', 'thin', 'notallowed', 'pcross', 'pcaret', 'alias', 'colresize', 'rowresize', 'nwse', 'verticaltext', 'nodrop', 'zoomout', 'ewresize', 'parrow', 'pboxgreen', 'ptriyellow', 'pstar2', 'gargantua', 'vacuum', 'wisadel']),
+    cursor: new Set(['default', 'crosshair', 'cell', 'text', 'grab', 'zoom', 'ring', 'thin', 'notallowed', 'pcross', 'pcaret', 'alias', 'colresize', 'rowresize', 'nwse', 'verticaltext', 'nodrop', 'zoomout', 'ewresize', 'parrow', 'pboxgreen', 'ptriyellow', 'pstar2', 'gargantua', 'wisadel']),
     trail: new Set(['off', 'pixel', 'neon', 'star', 'ripple', 'digital', 'line', 'snow', 'comet', 'bubble', 'spark', 'note', 'hex', 'ring2', 'smoke', 'orb', 'rain', 'firefly', 'rune', 'plus', 'whitedot', 'magsquare', 'spiral', 'bolt', 'heart', 'moon', 'aura', 'pixelbit', 'wave', 'prismdot']),
     tutor: new Set(['cat', 'shiba', 'fox', 'panda', 'rabbit', 'penguin', 'frog', 'shark', 'magical', 'detective', 'alien', 'ghost', 'idol', 'wolf', 'bear', 'lion', 'monkey', 'koala', 'pig', 'sheep', 'hamster', 'pirate', 'princess', 'angel', 'demon', 'archer', 'traveler']),
   };

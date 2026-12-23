@@ -22,6 +22,11 @@ const KEY = 'cq:custom';
 try {
   if (!localStorage.getItem('cq:mig-dunhuang-dark-20261210')) {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
+    // 强制清理已下线的吸尘器光标，无论是否已选中
+    if (raw && raw.cursor === 'vacuum') {
+      raw.cursor = DEFAULTS.cursor;
+      try { localStorage.setItem(KEY, JSON.stringify(raw)); } catch { /* ignore */ }
+    }
     raw.skin = 'sk-dunhuang';
     localStorage.setItem(KEY, JSON.stringify(raw));
     localStorage.setItem('cq:mig-dunhuang-dark-20261210', '1');
@@ -122,8 +127,6 @@ const CURSORS = [
   { id: 'ptriyellow', name: '黄三角', note: '黄色三角', v: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Cpath d=\'M4 4 L18 11 L4 18 Z\' fill=\'%23ffe066\' stroke=\'%23000\' stroke-width=\'1\'/%3E%3C/svg%3E") 4 4, auto' },
   { id: 'pstar2', name: '粉星', note: '粉色星形', v: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Cpath d=\'M11 2 L13 9 L20 11 L13 13 L11 20 L9 13 L2 11 L9 9 Z\' fill=\'%23ff6bcb\' stroke=\'%23000\' stroke-width=\'1\'/%3E%3C/svg%3E") 11 11, auto' },
   { id: 'gargantua', name: '卡冈图雅', note: '30–80px 可调黑洞，文字经过会被引力拉弯' },
-  { id: 'vacuum', name: '吸尘器', note: '走到哪吸到哪，刷新才能复原', free: true,
-    v: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'32\' height=\'32\'%3E%3Crect x=\'3\' y=\'5\' width=\'19\' height=\'13\' rx=\'4\' fill=\'%230a84ff\' stroke=\'%23000\' stroke-width=\'1.5\'/%3E%3Crect x=\'20\' y=\'8\' width=\'10\' height=\'7\' rx=\'2\' fill=\'%238a93a6\' stroke=\'%23000\' stroke-width=\'1.5\'/%3E%3Ccircle cx=\'8\' cy=\'21\' r=\'4.5\' fill=\'%232a2f3a\' stroke=\'%23000\' stroke-width=\'1.5\'/%3E%3Ccircle cx=\'17\' cy=\'21\' r=\'4.5\' fill=\'%232a2f3a\' stroke=\'%23000\' stroke-width=\'1.5\'/%3E%3Crect x=\'4\' y=\'2\' width=\'4\' height=\'7\' rx=\'2\' fill=\'%238a93a6\'/%3E%3C/svg%3E") 10 10, auto' },
   { id: 'wisadel', name: '维什戴尔', note: 'Q 版小狙击手，戴着帽子陪你去闯关',
     v: 'url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2744%27%20height%3D%2752%27%20viewBox%3D%270%200%2044%2052%27%3E%3Cellipse%20cx%3D%2722%27%20cy%3D%2716%27%20rx%3D%2717%27%20ry%3D%279%27%20fill%3D%27%2316161d%27%2F%3E%3Cpath%20d%3D%27M6%2013%20L2%202%20L12%208%20Z%27%20fill%3D%27%2326262e%27%2F%3E%3Cpath%20d%3D%27M38%2013%20L42%202%20L32%208%20Z%27%20fill%3D%27%2326262e%27%2F%3E%3Ccircle%20cx%3D%274%27%20cy%3D%273%27%20r%3D%272.6%27%20fill%3D%27%23ff5f66%27%2F%3E%3Ccircle%20cx%3D%2740%27%20cy%3D%273%27%20r%3D%272.6%27%20fill%3D%27%23ff5f66%27%2F%3E%3Cellipse%20cx%3D%2722%27%20cy%3D%2727%27%20rx%3D%2714%27%20ry%3D%2713%27%20fill%3D%27%23ffe4d6%27%2F%3E%3Cpath%20d%3D%27M8%2022%20Q10%2012%2022%2011%20Q34%2012%2036%2022%20Q28%2015%2022%2015%20Q16%2015%208%2022%27%20fill%3D%27%2317171c%27%2F%3E%3Cpath%20d%3D%27M8%2022%20Q6%2016%209%2012%20Q13%2014%2012%2021%20Z%27%20fill%3D%27%23e9e9f2%27%2F%3E%3Cpath%20d%3D%27M36%2022%20Q38%2016%2035%2012%20Q31%2014%2032%2021%20Z%27%20fill%3D%27%23e9e9f2%27%2F%3E%3Cellipse%20cx%3D%2715%27%20cy%3D%2727%27%20rx%3D%273.4%27%20ry%3D%274%27%20fill%3D%27%23c22e3c%27%2F%3E%3Cellipse%20cx%3D%2729%27%20cy%3D%2727%27%20rx%3D%273.4%27%20ry%3D%274%27%20fill%3D%27%23c22e3c%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2725.5%27%20r%3D%271.1%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%2730%27%20cy%3D%2725.5%27%20r%3D%271.1%27%20fill%3D%27%23fff%27%2F%3E%3Cellipse%20cx%3D%2710.5%27%20cy%3D%2731%27%20rx%3D%272.6%27%20ry%3D%271.6%27%20fill%3D%27%23ffb3a6%27%20opacity%3D%27.7%27%2F%3E%3Cellipse%20cx%3D%2733.5%27%20cy%3D%2731%27%20rx%3D%272.6%27%20ry%3D%271.6%27%20fill%3D%27%23ffb3a6%27%20opacity%3D%27.7%27%2F%3E%3Cpath%20d%3D%27M19.5%2034%20Q22%2036.5%2024.5%2034%27%20stroke%3D%27%23a05a4a%27%20stroke-width%3D%271.4%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E") 20 30, auto' }
 ];
@@ -249,7 +252,7 @@ const CURSOR_GLYPH = {
   rowresize: '↕', nwse: '⤡', verticaltext: '‖', nodrop: '⊘', grabbing: '✥',
   zoomout: '⌕', context: '☰', ewresize: '↔', nsresize: '↕', parrow: '➤',
   pcrossred: '＋', pboxgreen: '□', pcircleblue: '○', ptriyellow: '▶',
-  pstar2: '★', phex: '⬡', pgear: '⚙', gargantua: '◉', vacuum: '🌀', wisadel: '🎀', poop: '💩',
+  pstar2: '★', phex: '⬡', pgear: '⚙', gargantua: '◉', wisadel: '🎀', poop: '💩',
 };
 
 let state = { ...DEFAULTS };
@@ -323,6 +326,11 @@ let lastSpawn = 0;
 function read() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
+    // 强制清理已下线的吸尘器光标，无论是否已选中
+    if (raw && raw.cursor === 'vacuum') {
+      raw.cursor = DEFAULTS.cursor;
+      try { localStorage.setItem(KEY, JSON.stringify(raw)); } catch { /* ignore */ }
+    }
     // 特效是异步注册的：读配置时可能还没注册，先留着，等 fxregistered 再补
     const pending = [];
     const pick = (v, list, def, cat) => {
@@ -682,7 +690,14 @@ function applyCursorRule(id) {
     style.id = 'cz-cursor-css';
     document.head.appendChild(style);
   }
-  const c = CURSORS.find((x) => x.id === (id || state.cursor));
+  const nextId = id || state.cursor;
+  if (nextId === 'vacuum') {
+    style.textContent = '';
+    if (window.BlackHoleCursor) window.BlackHoleCursor.destroy();
+    if (window.VacuumCursor && window.VacuumCursor.destroy) window.VacuumCursor.destroy();
+    return;
+  }
+  const c = CURSORS.find((x) => x.id === nextId);
   const cfg = fxTierCfg();
 
   // 黑洞不是 CSS cursor：藏掉系统光标，交给 canvas 层去画
