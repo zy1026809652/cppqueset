@@ -39,12 +39,12 @@
     const st = document.createElement('style');
     st.id = BASE_ID;
     st.textContent = [
-      /* 62：高于 tutor(50) / dock(46)，低于商城遮罩 .cz(75) 与 toast(80) */
-      '.fxc-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:62;contain:layout style;}',
+      /* 62：高于 tutor(50) / dock(46)，低于商城遮罩 .cz(75) 与 toast(80)；strict 隔离防止内部变更波及整页重排 */
+      '.fxc-layer{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:62;contain:strict;}',
       '.fxc-layer *{pointer-events:none;}',
-      /* 藏光标；但商城面板和表单控件要还回去，否则用户选不了东西 */
-      'html.fx-nocursor,html.fx-nocursor body,html.fx-nocursor body *{cursor:none !important;}',
-      'html.fx-nocursor .cz,html.fx-nocursor .cz *,html.fx-nocursor .cz-panel,html.fx-nocursor .cz-panel *{cursor:auto !important;}',
+      /* 藏光标：利用 cursor 属性天然继承，摒弃 body * 全站通配重算炸弹，仅覆盖自带 pointer 的交互标签 */
+      'html.fx-nocursor,html.fx-nocursor body,html.fx-nocursor a,html.fx-nocursor button,html.fx-nocursor [role="button"],html.fx-nocursor .btn,html.fx-nocursor .kb-card,html.fx-nocursor .level-card,html.fx-nocursor summary,html.fx-nocursor label{cursor:none !important;}',
+      'html.fx-nocursor .cz,html.fx-nocursor .cz button,html.fx-nocursor .cz a,html.fx-nocursor .cz input,html.fx-nocursor .cz-panel{cursor:auto !important;}',
       'html.fx-nocursor input,html.fx-nocursor textarea,html.fx-nocursor select,html.fx-nocursor [contenteditable]{cursor:auto !important;}',
       '@media (prefers-reduced-motion: reduce){.fxc-layer{display:none !important;}}',
     ].join('\n');
@@ -144,7 +144,7 @@
     return !hasTextAtLeast(el, 24);   // 大面积又没有字：当成背景
   }
 
-  // 原始 elementsFromPoint 命中栈时空缓存（22ms / 6px 内复用，对内联 accept 闭包同样生效，HitTest 开销直降 75%+）
+  // 原始 elementsFromPoint 命中栈时空缓存（45ms / 10px 内复用，大幅降低高频 HitTest 回流开销）
   let _stackT = 0;
   let _stackX = -9999;
   let _stackY = -9999;
@@ -152,7 +152,7 @@
 
   function elementsAtCached(x, y) {
     const now = performance.now();
-    if (_stackList && now - _stackT < 22 && Math.abs(x - _stackX) + Math.abs(y - _stackY) <= 6) {
+    if (_stackList && now - _stackT < 45 && Math.abs(x - _stackX) + Math.abs(y - _stackY) <= 10) {
       return _stackList;
     }
     _stackT = now;
@@ -193,28 +193,11 @@
     return out;
   }
 
-  function setTransform(el, tr, durMs) {
+  function setTransform(el, tr) {
     if (!el) return;
     if (!tr) { clearTransform(el); return; }
-    if (typeof el.animate === 'function') {
-      try {
-        var prev = el.__fxcLastTr || tr;
-        el.__fxcLastTr = tr;
-        var anim = el.__fxcAnim;
-        var frames = (durMs && durMs > 1 && prev !== tr) ? [{ transform: prev }, { transform: tr }] : [{ transform: tr }];
-        if (anim && anim.effect && typeof anim.effect.setKeyframes === 'function') {
-          anim.effect.setKeyframes(frames);
-          if (durMs && durMs > 1) {
-            anim.effect.updateTiming({ duration: durMs, easing: 'linear', fill: 'forwards' });
-            anim.currentTime = 0;
-            anim.play();
-          }
-          return;
-        }
-        el.__fxcAnim = el.animate(frames, { duration: durMs || 1, easing: 'linear', fill: 'forwards' });
-        return;
-      } catch (e) { /* 回退 */ }
-    }
+    if (el.__fxcLastTr === tr) return;
+    el.__fxcLastTr = tr;
     el.style.transform = tr;
   }
 
@@ -247,8 +230,20 @@
   }
 
   function dpr() {
-    const cap = (window.CQEnv && window.CQEnv.isLowEndLaptop) ? 1.25 : 2;
+    const active = (window.FX && typeof window.FX.activeCount === 'function') ? window.FX.activeCount() : 1;
+    const isLow = Boolean(window.CQEnv && window.CQEnv.isLowEndLaptop);
+    const cap = isLow ? 1.0 : (active >= 2 ? 1.2 : 1.35);
     return Math.min(cap, window.devicePixelRatio || 1);
+  }
+
+  /** 目标帧间隔（ms）：在高刷屏(120/165Hz)下把光标插件稳定限幅在 45~60fps，避免空烧 CPU */
+  function frameIntervalMs(maxFps) {
+    const cfg = (window.CQFxTier && typeof window.CQFxTier.getConfig === 'function') ? window.CQFxTier.getConfig() : null;
+    const active = (window.FX && typeof window.FX.activeCount === 'function') ? window.FX.activeCount() : 1;
+    let target = (cfg && cfg.fps) ? Math.min(cfg.fps, maxFps || 60) : (maxFps || 60);
+    if (target < 24) target = 24;
+    if (active >= 3) target = Math.min(target, 45);
+    return 1000 / target;
   }
 
   function behind(el, other) {
@@ -267,6 +262,7 @@
     showCursor: showCursor,
     skip: skip,
     isBackdrop: isBackdrop,
+    elementsAt: elementsAtCached,
     pick: pick,
     grab: grab,
     put: put,
@@ -275,6 +271,7 @@
     clamp: clamp,
     rand: rand,
     dpr: dpr,
+    frameIntervalMs: frameIntervalMs,
     behind: behind,
     PROPS: PROPS,
   };

@@ -15,7 +15,7 @@
   var Z_BASE = 44; // 低于 .fb-fab(45) / .fb-panel(46) / .tutor(50) / .cz(75) / toast(80)
 
   var CSS = [
-    '.fxu-stage{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:44;',
+    '.fxu-stage{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:44;contain:strict;',
     '  font-family:var(--font-mono,ui-monospace,Consolas,monospace);',
     '  -webkit-font-smoothing:antialiased;}',
     '.fxu-stage *{box-sizing:border-box;}',
@@ -146,8 +146,8 @@
         return id;
       },
 
-      /** 动画主循环。reduced-motion 下只执行一帧；后台标签自动停帧，零空转开销。 */
-      loop: function (fn) {
+      /** 动画主循环：按档位与多特效数自动限幅在 30–45fps，避免 165Hz 伴随动画烧光主线程；后台标签停帧。 */
+      loop: function (fn, opts) {
         if (S.reduced) {
           try { fn(0, 0); } catch (e) { console.warn('[fx/tutor] static frame failed', e); }
           return;
@@ -155,10 +155,24 @@
         var last = performance.now();
         var id = 0;
         var alive = true;
+        var maxFps = (opts && opts.maxFps) || 45;
+        function minGap() {
+          var cfg = window.CQFxTier && typeof window.CQFxTier.getConfig === 'function' ? window.CQFxTier.getConfig() : null;
+          var active = (window.FX && typeof window.FX.activeCount === 'function') ? window.FX.activeCount() : 1;
+          var target = (cfg && cfg.fps) ? Math.min(Math.max(24, cfg.fps), maxFps) : maxFps;
+          if (active >= 2) target = Math.min(target, 36);
+          if (active >= 3) target = Math.min(target, 30);
+          return (1000 / target) - 1.2;
+        }
         function tick(t) {
           id = 0;
           if (!alive || dead || document.hidden) return;
-          var dt = clamp(t - last, 0, 50);
+          var elapsed = t - last;
+          if (elapsed < minGap()) {
+            id = requestAnimationFrame(tick);
+            return;
+          }
+          var dt = clamp(elapsed, 0, 50);
           last = t;
           try { fn(t, dt); } catch (e) { alive = false; console.warn('[fx/tutor] frame failed', e); }
           if (alive && !dead && !document.hidden) id = requestAnimationFrame(tick);
@@ -180,9 +194,11 @@
         });
       },
 
-      /** 建一块按 devicePixelRatio 放大的画布，逻辑坐标就是 w×h（开启 desynchronized 低延迟通道）。 */
+      /** 建一块按智能 DPR 缩放的画布（1.0~1.35×，避免 4K 全屏叠加拖垮带宽）。 */
       canvas: function (w, h, cssClass) {
-        var cap = (window.CQEnv && window.CQEnv.isLowEndLaptop) ? 1.25 : 2;
+        var isLow = Boolean(window.CQEnv && window.CQEnv.isLowEndLaptop);
+        var active = (window.FX && typeof window.FX.activeCount === 'function') ? window.FX.activeCount() : 1;
+        var cap = isLow ? 1.0 : (active >= 2 ? 1.15 : 1.35);
         var dpr = Math.min(cap, window.devicePixelRatio || 1);
         var c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(w * dpr));
@@ -190,9 +206,7 @@
         c.style.width = w + 'px';
         c.style.height = h + 'px';
         if (cssClass) c.className = cssClass;
-        var ctx = null;
-        try { ctx = c.getContext('2d', { alpha: true, desynchronized: true }); } catch (e) { ctx = null; }
-        if (!ctx) ctx = c.getContext('2d');
+        var ctx = c.getContext('2d', { alpha: true }) || c.getContext('2d');
         ctx.scale(dpr, dpr);
         canvasScales.push(ctx);
         return { canvas: c, ctx: ctx, w: w, h: h, dpr: dpr };

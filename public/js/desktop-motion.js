@@ -269,7 +269,10 @@ export function initGlassLight() {
     const e = lastEv;
     if (!e) return;
     if (window.CQEnv && window.CQEnv.scrolling) return;
-    const minGap = (window.CQEnv && window.CQEnv.isLowEndLaptop) ? 33 : 20;
+    const fxCnt = (window.FX && typeof window.FX.activeCount === 'function') ? window.FX.activeCount() : 0;
+    // 多特效叠加时暂停卡片自定义属性追光，避免每帧触发数百次子树 Style Recalc 抢占主线程
+    if (fxCnt >= 2) return;
+    const minGap = (window.CQEnv && window.CQEnv.isLowEndLaptop) ? 55 : (fxCnt > 0 ? 50 : 38);
     if (now - lastSpotAt < minGap) return;
     lastSpotAt = now;
     const root = document.documentElement;
@@ -286,9 +289,9 @@ export function initGlassLight() {
     }
     const r = cachedRect;
     if (!r.width || !r.height) return;
-    // 量化到 3% 步进：视觉镜面追光完全连续，消除 65% 无意义样式重算
-    const mx = Math.round(((e.clientX - r.left) / r.width) * 33) * 3;
-    const my = Math.round(((e.clientY - r.top) / r.height) * 33) * 3;
+    // 量化到 5% 步进：镜面追光依然平滑，再降 55% 样式重算
+    const mx = Math.round(((e.clientX - r.left) / r.width) * 20) * 5;
+    const my = Math.round(((e.clientY - r.top) / r.height) * 20) * 5;
     if (el._lgMx === mx && el._lgMy === my) return;
     el._lgMx = mx;
     el._lgMy = my;

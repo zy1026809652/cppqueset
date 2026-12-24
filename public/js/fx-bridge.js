@@ -160,6 +160,24 @@
     return true;
   }
 
+  function activeCount() {
+    var n = 0;
+    if (FX.mounted.cursor) n += 1;
+    if (FX.mounted.trail) n += 1;
+    if (FX.mounted.tutor) n += 1;
+    return n;
+  }
+  FX.activeCount = activeCount;
+
+  function emitActiveChange() {
+    var cnt = activeCount();
+    try {
+      if (cnt > 0) document.documentElement.dataset.fxActive = String(cnt);
+      else delete document.documentElement.dataset.fxActive;
+      window.dispatchEvent(new CustomEvent('fx-active-change', { detail: { count: cnt, mounted: { ...FX.mounted } } }));
+    } catch { /* 忽略 */ }
+  }
+
   function sync() {
     const root = document.documentElement;
     const map = {
@@ -167,16 +185,19 @@
       trail: allowedByTier('trail') ? root.dataset.trail : '',
       tutor: allowedByTier('tutor') ? root.dataset.tutor : '',
     };
+    let changed = false;
     CHANNELS.forEach((channel) => {
       const want = map[channel] || '';
       if (want === FX.mounted[channel]) return;
       unmount(channel);
+      changed = true;
       if (want && FX.impl[channel][want]) {
         mount(channel, want);
       } else if (want && !FX.isBuiltin(channel, want) && !FX.loaded[channel] && !FX.targeted[channel]) {
         FX.loadChannel(channel);
       }
     });
+    if (changed) emitActiveChange();
   }
 
   FX.sync = sync;

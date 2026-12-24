@@ -65,35 +65,40 @@
       st.zIndex = String(z || C.Z);
       st.display = 'block';
       st.opacity = '1';
+      st.contain = 'strict';
       document.body.appendChild(canvas);
 
-      var ctx = null;
-      try { ctx = canvas.getContext('2d', { alpha: true, desynchronized: true }); } catch (e) { ctx = null; }
+      var ctx = canvas.getContext('2d', { alpha: true });
       if (!ctx) ctx = canvas.getContext('2d');
-      var api = { canvas: canvas, ctx: ctx, w: 0, h: 0, dpr: 1 };
+      var api = { canvas: canvas, ctx: ctx, w: 0, h: 0, dpr: 1, _clean: true };
 
       function resize() {
         var cfg = window.CQFxTier && typeof window.CQFxTier.getConfig === 'function' ? window.CQFxTier.getConfig() : null;
         var w = Math.max(1, window.innerWidth);
         var h = Math.max(1, window.innerHeight);
         var isLowLaptop = Boolean(window.CQEnv && window.CQEnv.isLowEndLaptop);
-        var cap = (cfg && cfg.superRes4K) ? 2 : (isLowLaptop && !(cfg && cfg.ultimateFx) ? 1.0 : ((cfg && cfg.dprCap) || 2));
+        var active = (window.FX && typeof window.FX.activeCount === 'function') ? window.FX.activeCount() : 1;
+        // 粒子/柔光拖尾在 1.0~1.35x DPR 下视觉完全一致，可减少 2.5~4 倍 GPU 像素填充与清屏带宽
+        var cap = isLowLaptop ? 1.0 : (active >= 2 ? 1.15 : ((cfg && cfg.superRes4K) ? 1.5 : 1.25));
         var dpr = Math.min(window.devicePixelRatio || 1, cap);
         api.w = w; api.h = h; api.dpr = dpr;
         canvas.width = Math.round(w * dpr);
         canvas.height = Math.round(h * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        api._clean = true;
       }
       resize();
       window.addEventListener('resize', resize);
       window.addEventListener('orientationchange', resize);
       window.addEventListener('fx-tier-change', resize);
+      window.addEventListener('fx-active-change', resize);
 
       api.clear = function () { ctx.clearRect(0, 0, api.w, api.h); };
       api.dispose = function () {
         window.removeEventListener('resize', resize);
         window.removeEventListener('orientationchange', resize);
         window.removeEventListener('fx-tier-change', resize);
+        window.removeEventListener('fx-active-change', resize);
         if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
       };
       return api;
@@ -154,14 +159,22 @@
     },
 
     /**
-     * 帧循环：交互态跑原生 60fps，切后台立即停帧，
-     * 静止超过 2.4s 自动休眠 0% CPU/GPU，下一次指针移动/点击立即唤醒。
+     * 帧循环：按当前档位与并行特效数智能限幅（30–60fps，杜绝 165Hz 空烧 CPU/GPU），
+     * 切后台立即停帧，静止超过 1.8s 自动休眠 0% CPU/GPU，下一次指针移动/点击立即唤醒。
      */
     raf: function (fn, opts) {
       var id = 0;
       var prev = C.now();
       var alive = true;
-      var idleSleepMs = (opts && opts.idleSleepMs) || 2400;
+      var idleSleepMs = (opts && opts.idleSleepMs) || 1800;
+      var maxFpsOpt = (opts && opts.maxFps) || 60;
+      function minInterval() {
+        var cfg = window.CQFxTier && typeof window.CQFxTier.getConfig === 'function' ? window.CQFxTier.getConfig() : null;
+        var active = (window.FX && typeof window.FX.activeCount === 'function') ? window.FX.activeCount() : 1;
+        var target = (cfg && cfg.fps) ? Math.min(Math.max(24, cfg.fps), maxFpsOpt) : maxFpsOpt;
+        if (active >= 3) target = Math.min(target, 45);
+        return (1000 / target) - 1.2;
+      }
       var wake = function () {
         if (!alive || id || document.hidden) return;
         prev = C.now();
@@ -179,12 +192,17 @@
       function tick(now) {
         id = 0;
         if (!alive || document.hidden) return;
-        var dt = Math.min(50, Math.max(0, now - prev));
-        prev = now;
-        try { fn(dt, now); } catch (err) { /* 单帧出错不打断循环 */ }
         if (C._lastInputAt > 0 && now - C._lastInputAt > idleSleepMs) {
           return; // 彻底休眠：等待 pointermove/pointerdown 唤醒
         }
+        var elapsed = now - prev;
+        if (elapsed < minInterval()) {
+          id = window.requestAnimationFrame(tick);
+          return;
+        }
+        var dt = Math.min(50, Math.max(0, elapsed));
+        prev = now;
+        try { fn(dt, now); } catch (err) { /* 单帧出错不打断循环 */ }
         id = window.requestAnimationFrame(tick);
       }
       if (!C._lastInputAt) C._lastInputAt = prev;

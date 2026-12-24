@@ -723,9 +723,10 @@ function applyCursorRule(id) {
   };
   const rawV = (c && c.v) || LEGACY_CURSOR_V[nextId] || '';
   const value = rawV ? scaleCursorValue(rawV, size) : '';
+  const sel = 'html[data-cursor="' + nextId + '"]';
   style.textContent = value
-    ? 'html[data-cursor="' + nextId + '"],html[data-cursor="' + nextId + '"] *{cursor:' + value + ' !important}'
-      + 'html[data-cursor="' + nextId + '"] input,html[data-cursor="' + nextId + '"] textarea,html[data-cursor="' + nextId + '"] [contenteditable]{cursor:text !important}'
+    ? sel + ',' + sel + ' body,' + sel + ' a,' + sel + ' button,' + sel + ' [role="button"],' + sel + ' .btn,' + sel + ' .kb-card,' + sel + ' .level-card,' + sel + ' summary,' + sel + ' label{cursor:' + value + ' !important}'
+      + sel + ' input,' + sel + ' textarea,' + sel + ' [contenteditable]{cursor:text !important}'
     : '';
 }
 
@@ -805,6 +806,8 @@ let trW = 1;
 let trH = 1;
 let trDpr = 1;
 let trRaf = 0;
+let trLastDraw = 0;
+let trVisible = false;
 let trDirtyBox = null; // { x0, y0, x1, y1 } 上帧脏区，用于局部 clearRect
 let trThemeCols = null;
 
@@ -839,7 +842,7 @@ function resizeTrailCanvas() {
   if (!trCanvas || !trCtx) return;
   trW = Math.max(1, window.innerWidth || 1280);
   trH = Math.max(1, window.innerHeight || 720);
-  const cap = (window.CQEnv && window.CQEnv.isLowEndLaptop) ? 1.25 : 2;
+  const cap = (window.CQEnv && window.CQEnv.isLowEndLaptop) ? 1.0 : 1.25;
   trDpr = Math.min(window.devicePixelRatio || 1, cap);
   trCanvas.width = Math.round(trW * trDpr);
   trCanvas.height = Math.round(trH * trDpr);
@@ -852,6 +855,7 @@ function clearAllBuiltInTrails() {
   trActive = 0;
   if (trRaf) { cancelAnimationFrame(trRaf); trRaf = 0; }
   if (trCtx) trCtx.clearRect(0, 0, trW, trH);
+  if (trCanvas && trVisible) { trCanvas.style.display = 'none'; trVisible = false; }
   trDirtyBox = null;
 }
 
@@ -882,6 +886,11 @@ function easeOutQuad(t) { return 1 - (1 - t) * (1 - t); }
 function renderTrailsFrame(now) {
   trRaf = 0;
   if (!trCtx || document.hidden) return;
+  if (trActive > 0 && trLastDraw && now - trLastDraw < 15.2) {
+    trRaf = requestAnimationFrame(renderTrailsFrame);
+    return;
+  }
+  trLastDraw = now;
   if (trDirtyBox) {
     const pad = 28;
     const cx = Math.max(0, Math.floor(trDirtyBox.x0 - pad));
@@ -1048,6 +1057,7 @@ function renderTrailsFrame(now) {
     trRaf = requestAnimationFrame(renderTrailsFrame);
   } else {
     trDirtyBox = null;
+    if (trCanvas && trVisible) { trCanvas.style.display = 'none'; trVisible = false; }
   }
 }
 
@@ -1100,6 +1110,7 @@ function spawnTrail(x, y, style, cfg) {
     trColor[idx] = color;
     trChar[idx] = ch === '01' ? DIGITS[Math.random() > 0.5 ? 1 : 0] : ch;
   }
+  if (trCanvas && !trVisible) { trCanvas.style.display = 'block'; trVisible = true; }
   if (!trRaf && !document.hidden) trRaf = requestAnimationFrame(renderTrailsFrame);
 }
 
@@ -1110,11 +1121,10 @@ function bindTrail() {
   trailLayer.setAttribute('aria-hidden', 'true');
   trCanvas = document.createElement('canvas');
   trCanvas.className = 'cz-trail-canvas';
-  trCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;';
+  trCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;contain:strict;';
   trailLayer.appendChild(trCanvas);
   document.body.appendChild(trailLayer);
-  try { trCtx = trCanvas.getContext('2d', { alpha: true, desynchronized: true }); } catch { trCtx = null; }
-  if (!trCtx) trCtx = trCanvas.getContext('2d');
+  trCtx = trCanvas.getContext('2d', { alpha: true }) || trCanvas.getContext('2d');
   resizeTrailCanvas();
   readTrailThemeColors();
   window.addEventListener('resize', resizeTrailCanvas, { passive: true });
