@@ -88,29 +88,34 @@
       windowHeight: window.innerHeight,
       scrollX: sx,
       scrollY: sy,
-      scale: 1,
+      scale: 0.75,
       logging: false,
       useCORS: true,
       allowTaint: false,
       backgroundColor: null,
       ignoreElements: function (el) {
-        return !!(el.classList && (el.classList.contains('fxc-layer') || el.id === 'fxc-stamp-layer'));
+        if (!el || !el.classList) return false;
+        return el.classList.contains('fxc-layer') || el.id === 'fxc-stamp-layer'
+          || el.classList.contains('lg-stage') || el.classList.contains('skin-fx-canvas')
+          || el.classList.contains('aurora-bg') || el.classList.contains('cz-trail-layer')
+          || el.classList.contains('fx-trail-canvas') || el.classList.contains('fxu-stage');
       },
     }).then(function (shot) {
       if (!alive) return;
       if (!snap) {
         snap = document.createElement('canvas');
       }
-      snap.width = w;
-      snap.height = h;
+      snap.width = shot.width || w;
+      snap.height = shot.height || h;
       var c = snap.getContext('2d');
-      c.clearRect(0, 0, w, h);
-      c.drawImage(shot, 0, 0, w, h, 0, 0, w, h);
+      c.clearRect(0, 0, snap.width, snap.height);
+      c.drawImage(shot, 0, 0);
       snapW = w;
       snapH = h;
       capX = sx;
       capY = sy;
       hasSnap = true;
+      lastDrawnX = -9999;
       if (tag) tag.textContent = '×' + ZOOM.toFixed(1) + ' LIVE';
     }).catch(function () {
       hasSnap = false;
@@ -156,74 +161,93 @@
     ctx.restore();
   }
 
-  function frame() {
-    if (!alive) return;
-    x += (tx - x) * 0.34;
-    y += (ty - y) * 0.34;
-    if (lens) lens.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+  var lastFrameAt = 0;
+  var lastDrawnX = -9999;
+  var lastDrawnY = -9999;
+  var vigGrad = null;
+  var phDrawn = false;
+
+  function frame(now) {
+    raf = 0;
+    if (!alive || document.hidden) return;
+    now = typeof now === 'number' ? now : performance.now();
+    if (lastFrameAt && now - lastFrameAt < 15.2) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    lastFrameAt = now;
+
+    var dxMove = tx - x;
+    var dyMove = ty - y;
+    var moving = Math.abs(dxMove) > 0.25 || Math.abs(dyMove) > 0.25;
+    if (moving) {
+      x += dxMove * 0.36;
+      y += dyMove * 0.36;
+      if (lens) lens.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+    }
 
     if (hasSnap && snap) {
-      /* 文档坐标 → 快照坐标：滚动变了要补差值 */
-      var docX = x + window.scrollX - capX;
-      var docY = y + window.scrollY - capY;
-      var sw = SIZE / ZOOM;
-      var sh = SIZE / ZOOM;
-      var sx0 = docX - sw / 2;
-      var sy0 = docY - sh / 2;
+      if (Math.abs(x - lastDrawnX) > 0.25 || Math.abs(y - lastDrawnY) > 0.25) {
+        lastDrawnX = x;
+        lastDrawnY = y;
+        var docX = x + window.scrollX - capX;
+        var docY = y + window.scrollY - capY;
+        var sw = SIZE / ZOOM;
+        var sh = SIZE / ZOOM;
+        var sx0 = docX - sw / 2;
+        var sy0 = docY - sh / 2;
+        var scaleX = snap.width / Math.max(1, snapW);
+        var scaleY = snap.height / Math.max(1, snapH);
 
-      ctx.save();
-      ctx.clearRect(0, 0, SIZE, SIZE);
-      ctx.fillStyle = '#050a12';
-      ctx.fillRect(0, 0, SIZE, SIZE);
+        ctx.clearRect(0, 0, SIZE, SIZE);
+        ctx.fillStyle = '#050a12';
+        ctx.fillRect(0, 0, SIZE, SIZE);
 
-      var dx = 0;
-      var dy = 0;
-      var dw = SIZE;
-      var dh = SIZE;
-      var ux = sx0;
-      var uy = sy0;
-      var uw = sw;
-      var uh = sh;
+        var dx = 0, dy = 0, dw = SIZE, dh = SIZE;
+        var ux = sx0, uy = sy0, uw = sw, uh = sh;
+        if (ux < 0) { dx = -ux * ZOOM; dw += ux * ZOOM; uw += ux; ux = 0; }
+        if (uy < 0) { dy = -uy * ZOOM; dh += uy * ZOOM; uh += uy; uy = 0; }
+        if (ux + uw > snapW) { uw = snapW - ux; dw = uw * ZOOM; }
+        if (uy + uh > snapH) { uh = snapH - uy; dh = uh * ZOOM; }
 
-      if (ux < 0) { dx = -ux * ZOOM; dw += ux * ZOOM; uw += ux; ux = 0; }
-      if (uy < 0) { dy = -uy * ZOOM; dh += uy * ZOOM; uh += uy; uy = 0; }
-      if (ux + uw > snapW) { uw = snapW - ux; dw = uw * ZOOM; }
-      if (uy + uh > snapH) { uh = snapH - uy; dh = uh * ZOOM; }
-
-      if (uw > 0 && uh > 0) {
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(snap, ux, uy, uw, uh, dx, dy, dw, dh);
+        if (uw > 0 && uh > 0) {
+          ctx.imageSmoothingEnabled = true;
+          ctx.drawImage(snap, ux * scaleX, uy * scaleY, uw * scaleX, uh * scaleY, dx, dy, dw, dh);
+        }
+        if (!vigGrad) {
+          vigGrad = ctx.createRadialGradient(R, R, R * 0.66, R, R, R);
+          vigGrad.addColorStop(0, 'rgba(0,0,0,0)');
+          vigGrad.addColorStop(1, 'rgba(2,6,12,.55)');
+        }
+        ctx.fillStyle = vigGrad;
+        ctx.beginPath();
+        ctx.arc(R, R, R, 0, Math.PI * 2);
+        ctx.fill();
       }
-
-      /* 玻璃暗角，别让放大区边缘太生硬 */
-      var vg = ctx.createRadialGradient(R, R, R * 0.66, R, R, R);
-      vg.addColorStop(0, 'rgba(0,0,0,0)');
-      vg.addColorStop(1, 'rgba(2,6,12,.55)');
-      ctx.fillStyle = vg;
-      ctx.beginPath();
-      ctx.arc(R, R, R, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    } else {
+    } else if (!phDrawn) {
+      phDrawn = true;
       drawPlaceholder();
     }
 
-    if (alive) raf = requestAnimationFrame(frame);
+    if (alive && moving) raf = requestAnimationFrame(frame);
+  }
+
+  function kick() {
+    if (alive && !raf && !document.hidden) raf = requestAnimationFrame(frame);
   }
 
   function onMove(e) {
     tx = e.clientX;
     ty = e.clientY;
-    if (!hasSnap) scheduleCapture(60);
+    kick();
   }
 
   function onScroll() {
-    scheduleCapture(380);
+    scheduleCapture(1400);
   }
 
   function onResize() {
-    scheduleCapture(380);
+    scheduleCapture(1400);
   }
 
   function onDown() {
@@ -263,19 +287,21 @@
     layer.appendChild(lens);
 
     alive = true;
+    phDrawn = false;
+    vigGrad = null;
+    lastDrawnX = -9999;
+    lastDrawnY = -9999;
     x = tx = window.innerWidth / 2;
     y = ty = window.innerHeight / 2;
+    if (lens) lens.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize);
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerdown', onDown, true);
-    raf = requestAnimationFrame(frame);
-    scheduleCapture(80);
-
-    /* 定期重拍，镜内才是"实时"的 */
-    refreshTimer = setInterval(function () {
-      if (!capturing) scheduleCapture(0);
-    }, 2400);
+    drawPlaceholder();
+    phDrawn = true;
+    // 空闲时仅拍一次视口快照（杜绝每 2.4 秒 html2canvas 全页冻结 700ms 与节点泄漏）
+    scheduleCapture(650);
   }
 
   function unmount() {

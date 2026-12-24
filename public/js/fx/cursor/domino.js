@@ -15,8 +15,8 @@
     'tr', '.shop-item', '.badge', '.chip', '.tag', 'button', '.btn',
   ].join(',');
 
-  var RADIUS = 300;
-  var MAX = 44;
+  var RADIUS = 260;
+  var MAX = 24;
   var alive = false;
   var raf = 0;
   var items = [];
@@ -25,6 +25,7 @@
   var lastWave = 0;
   var collectAt = 0;
   var waveDir = 1;
+  var BLOCK_TAGS = { LI: 1, DIV: 1, ARTICLE: 1, SECTION: 1, BUTTON: 1, TR: 1, A: 1 };
 
   function collect() {
     var nodes = document.querySelectorAll(SEL);
@@ -33,26 +34,23 @@
       var el = nodes[i];
       if (U.skip(el)) continue;
       if (el.getAttribute('data-fxc-dom') === '1') {
-        /* 已在列表里：保留原记录，避免重复 grab */
         for (var k = 0; k < items.length; k += 1) if (items[k].el === el) { next.push(items[k]); break; }
         continue;
       }
       var r = el.getBoundingClientRect();
       if (r.width < 40 || r.height < 12) continue;
       if (r.width * r.height > 260000) continue;
-      var cs = getComputedStyle(el);
-      if (cs.display === 'inline') continue;
+      if (!BLOCK_TAGS[el.tagName] && getComputedStyle(el).display === 'inline') continue;
       el.setAttribute('data-fxc-dom', '1');
       next.push({
         el: el,
-        saved: U.grab(el, ['transform', 'transition', 'boxShadow', 'transformOrigin', 'willChange', 'zIndex']),
+        saved: U.grab(el, ['transform', 'transition', 'transformOrigin']),
         cx: r.left + r.width / 2,
         cy: r.top + r.height / 2,
         down: false,
         timer: 0,
       });
     }
-    /* 清理已不在列表里的旧元素 */
     items.forEach(function (it) {
       if (next.indexOf(it) < 0) {
         it.el.removeAttribute('data-fxc-dom');
@@ -65,22 +63,19 @@
   }
 
   function lean(it, angle, lift, delay) {
+    if (it.down) return;
     it.down = true;
-    it.el.style.willChange = 'transform';
     it.el.style.transformOrigin = angle > 0 ? '0% 92%' : '100% 92%';
-    it.el.style.transition = 'transform .30s cubic-bezier(.34,1.4,.64,1) ' + delay + 'ms,'
-      + 'box-shadow .30s ' + delay + 'ms';
-    it.el.style.transform = 'translateY(' + lift + 'px) rotate(' + angle + 'deg) scaleY(.94)';
-    it.el.style.boxShadow = (angle > 0 ? '8px ' : '-8px ') + '10px 0 -6px rgba(0,0,0,.28)';
+    it.el.style.transition = 'transform .28s cubic-bezier(.34,1.4,.64,1) ' + delay + 'ms';
+    it.el.style.transform = 'translate3d(0,' + lift + 'px,0) rotate(' + angle.toFixed(1) + 'deg) scaleY(.94)';
     clearTimeout(it.timer);
     it.timer = setTimeout(function () {
-      it.el.style.transition = 'transform .34s cubic-bezier(.34,1.56,.64,1), box-shadow .34s';
+      it.el.style.transition = 'transform .32s cubic-bezier(.34,1.56,.64,1)';
       it.el.style.transform = '';
-      it.el.style.boxShadow = '';
       it.down = false;
       clearTimeout(it.timer2);
-      it.timer2 = setTimeout(function () { U.put(it.el, it.saved); }, 360);
-    }, 300 + delay + 40);
+      it.timer2 = setTimeout(function () { U.put(it.el, it.saved); }, 340);
+    }, 280 + delay + 40);
   }
 
   function wave(cx, cy, dir) {
@@ -112,7 +107,7 @@
     px = e.clientX;
     py = e.clientY;
     if (Math.abs(dx) > 1.5) waveDir = dx > 0 ? 1 : -1;
-    if (now - lastWave < 170) return;   // 一波没完不叠第二波
+    if (now - lastWave < 260) return;   // 一波没完不叠第二波
     lastWave = now;
     wave(px, py, waveDir);
   }

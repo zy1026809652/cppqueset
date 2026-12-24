@@ -123,7 +123,13 @@
       useCORS: true,
       allowTaint: false,
       backgroundColor: null,
-      ignoreElements: (el) => el.classList && (el.classList.contains('cz-bh') || el.classList.contains('cz-veil')),
+      ignoreElements: (el) => el.classList && (
+        el.classList.contains('cz-bh') || el.classList.contains('cz-veil')
+        || el.classList.contains('lg-stage') || el.classList.contains('skin-fx-canvas')
+        || el.classList.contains('aurora-bg') || el.classList.contains('cz-trail-layer')
+        || el.classList.contains('fx-trail-canvas') || el.classList.contains('fxu-stage')
+        || el.classList.contains('fxc-layer')
+      ),
     }).then((shot) => {
       if (!running) return;
       if (!snap) {
@@ -353,15 +359,34 @@
 
   /* ---------------------------------------------------------- 跟手 */
 
+  let lastFrameAt = 0;
+  let lastWarpX = -9999;
+  let lastWarpY = -9999;
+
   function frame(now) {
     if (!running) return;
+    if (document.hidden) { raf = 0; return; }
+    if (lastFrameAt && now - lastFrameAt < 15.2) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    lastFrameAt = now;
     x += (tx - x) * 0.3;
     y += (ty - y) * 0.3;
     if (layer) {
-      layer.style.transform = 'translate3d(' + (x - CX) + 'px,' + (y - CY) + 'px,0)';
+      layer.style.transform = 'translate3d(' + (x - CX).toFixed(1) + 'px,' + (y - CY).toFixed(1) + 'px,0)';
     }
 
-    const warped = warp(x, y);
+    let warped = false;
+    if (snapData) {
+      if (Math.abs(x - lastWarpX) > 0.35 || Math.abs(y - lastWarpY) > 0.35 || !warpCanvas) {
+        warped = warp(x, y);
+        if (warped) { lastWarpX = x; lastWarpY = y; }
+      } else {
+        ctx.drawImage(warpCanvas, 0, 0, SIZE, SIZE);
+        warped = true;
+      }
+    }
     if (!warped) {
       ctx.clearRect(0, 0, SIZE, SIZE);
     }
@@ -381,11 +406,11 @@
   }
 
   function onScroll() {
-    scheduleCapture(420);
+    scheduleCapture(1000);
   }
 
   function onResize() {
-    scheduleCapture(420);
+    scheduleCapture(1000);
   }
 
   /* ---------------------------------------------------------- 生命周期 */

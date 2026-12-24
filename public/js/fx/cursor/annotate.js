@@ -118,29 +118,35 @@
     tint.style.width = r.width + 'px';
     tint.style.height = r.height + 'px';
 
-    /* 标签放在框上方；顶不下就翻到框内 */
+    var lbl = labelOf(target);
+    var dim = Math.round(r.width) + '×' + Math.round(r.height);
+    var bg = bgOf(target);
     tag.style.display = 'flex';
-    tag.innerHTML = '<b>' + labelOf(target) + '</b><s>' + Math.round(r.width) + '×' + Math.round(r.height) + '</s>'
-      + '<span class="fxc-an-sw" style="background:' + bgOf(target) + '"></span>';
-    var tw = tag.offsetWidth || 120;
-    var th = tag.offsetHeight || 20;
+    tag.innerHTML = '<b>' + lbl + '</b><s>' + dim + '</s><span class="fxc-an-sw" style="background:' + bg + '"></span>';
+    // 用字符数估算标签宽度，消除写入 innerHTML 后立刻读 offsetWidth 造成的 165Hz 强制同步布局
+    var tw = Math.min(260, Math.max(96, (lbl.length + dim.length) * 7 + 34));
+    var th = 22;
     var tx = Math.max(2, Math.min(r.left, (window.innerWidth || 0) - tw - 4));
     var ty = r.top - th - 4;
     flip = ty < 2;
     if (flip) ty = Math.min(r.top + 3, (window.innerHeight || 0) - th - 4);
     tag.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0)';
-
     colorEl.style.transform = 'translate3d(' + tx + 'px,' + (ty + th + 2) + 'px,0)';
   }
 
-  function loop() {
-    if (!alive) return;
-    measure();
-    if (copied > 0) copied -= 1;
-    raf = requestAnimationFrame(loop);
+  var lastMoveAt = 0;
+  function scheduleMeasure() {
+    if (!alive || raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0;
+      if (alive) measure();
+    });
   }
 
   function onMove(e) {
+    var now = performance.now();
+    if (now - lastMoveAt < 50) return;
+    lastMoveAt = now;
     px = e.clientX;
     py = e.clientY;
     var el = U.pick(px, py);
@@ -149,10 +155,10 @@
     target = el;
     saved = el ? U.grab(el, ['outline', 'outlineOffset']) : null;
     if (el) {
-      /* 给目标描一圈极淡的轮廓，让「我在量的是这个」没有歧义 */
       el.style.outline = '1px solid rgba(0,240,255,.30)';
       el.style.outlineOffset = '0px';
     }
+    scheduleMeasure();
   }
 
   function onDown(e) {
