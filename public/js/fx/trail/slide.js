@@ -183,27 +183,31 @@
     makeTag(el, r);
   }
 
-  function loop() {
-    if (!alive) return;
-    if (lens) {
-      if (mx > -900) {
-        lens.style.opacity = '1';
-        lens.style.transform = 'translate3d(' + (mx - 38).toFixed(1) + 'px,' + (my - 38).toFixed(1) + 'px,0)';
-      } else lens.style.opacity = '0';
+  function updateLens() {
+    raf = 0;
+    if (!alive || !lens) return;
+    if (mx > -900) {
+      lens.style.opacity = '1';
+      lens.style.transform = 'translate3d(' + (mx - 38).toFixed(1) + 'px,' + (my - 38).toFixed(1) + 'px,0)';
+    } else {
+      lens.style.opacity = '0';
     }
-    raf = window.requestAnimationFrame(loop);
   }
 
   function onMove(e) {
     mx = e.clientX;
     my = e.clientY;
+    if (!raf && alive) raf = window.requestAnimationFrame(updateLens);
     var now = performance.now();
-    if (now - last < 60) return;
+    if (now - last < 110) return;
     last = now;
     try { plate(e.clientX, e.clientY); } catch (err) { /* 忽略 */ }
   }
 
-  function onLeave() { mx = -999; my = -999; }
+  function onLeave() {
+    mx = -999; my = -999;
+    if (lens) lens.style.opacity = '0';
+  }
 
   function flush() {
     for (var i = recs.length - 1; i >= 0; i -= 1) restore(recs[i]);
@@ -229,7 +233,6 @@
     document.addEventListener('pointerup', flush, true);
     document.addEventListener('mouseleave', onLeave);
     window.addEventListener('blur', flush);
-    raf = window.requestAnimationFrame(loop);
   }
 
   function unmount() {

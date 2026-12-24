@@ -50,6 +50,13 @@
   var edAt = 0;
   var palCache = null;
 
+  function kiteSvg(c) {
+    return '<svg viewBox="0 0 34 40" width="34" height="40" aria-hidden="true">' +
+      '<path d="M17 2l14 15-14 21L3 17z" fill="' + window.FXU.hexA(c.amber, 0.9) + '" stroke="' + c.ink3 + '" stroke-width="1.2"/>' +
+      '<path d="M17 2v36M3 17h28" stroke="' + c.magenta + '" stroke-width="1" opacity=".7"/>' +
+      '<path d="M17 38c-3 3 3 5 0 8" stroke="' + c.ink3 + '" stroke-width="1" fill="none"/></svg>';
+  }
+
   function anchor(now) {
     if (anchorCache && now - anchorAt < 600) return anchorCache;
     anchorAt = now;

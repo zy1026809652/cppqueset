@@ -208,14 +208,9 @@
     if (i >= 0) sups.splice(i, 1);
   }
 
-  function loop() {
-    if (!alive) return;
-    raf = window.requestAnimationFrame(loop);
-  }
-
   function onMove(e) {
     var now = performance.now();
-    if (now - last < 110) return;
+    if (now - last < 150) return;
     last = now;
     var hit;
     try { hit = wordAt(e.clientX, e.clientY); } catch (err) { return; }
@@ -241,7 +236,6 @@
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerup', flush, true);
     window.addEventListener('blur', flush);
-    raf = window.requestAnimationFrame(loop);
   }
 
   function unmount() {

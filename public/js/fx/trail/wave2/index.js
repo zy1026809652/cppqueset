@@ -60,7 +60,7 @@
       return;
     }
     var s = document.createElement('script');
-    s.src = base + '/' + FILES[i] + '?v=20261224d';
+    s.src = base + '/' + FILES[i] + '?v=20261224f';
     s.async = false;
     s.setAttribute('data-fx-trail-wave2', '1');
     s.onload = function () {
@@ -99,7 +99,7 @@
     if (loadedSingle[name]) { if (cb) cb(); return; }
     loadedSingle[name] = true;
     var s = document.createElement('script');
-    s.src = base + '/' + name + '?v=20261224d';
+    s.src = base + '/' + name + '?v=20261224f';
     s.async = false;
     s.setAttribute('data-fx-trail-wave2', '1');
     s.onload = function () { sync(); if (cb) cb(); };

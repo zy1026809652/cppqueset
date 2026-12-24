@@ -18,6 +18,7 @@
   var recs = [];
   var weaves = [];
   var shuttles = [];
+  var lastDraw = 0;
 
   var SHEET = [
     '.fxc-lm-shuttle{position:absolute;left:0;top:0;height:18px;border-radius:2px;pointer-events:none;',
@@ -159,10 +160,23 @@
     }
     hud.textContent = '经 ' + Math.round(pw) + 'px · 纬 ' + Math.round(ph) + 'px · ' + (hasBg ? '覆盖织纹' : '本块织纹');
     hud.style.transform = 'translate3d(' + (hit.rect.left + 8) + 'px,' + (hit.rect.top - 16) + 'px,0)';
+    kick();
+  }
+
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    raf = window.requestAnimationFrame(loop);
   }
 
   function loop(now) {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(40) : 25;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (shuttles.length || weaves.length) raf = window.requestAnimationFrame(loop);
+      return;
+    }
+    lastDraw = now;
     for (var i = shuttles.length - 1; i >= 0; i -= 1) {
       var s = shuttles[i];
       var k = (now - s.t0) / s.life;
@@ -185,12 +199,12 @@
       }
       w.el.style.opacity = kk < 0.7 ? '1' : (1 - (kk - 0.7) / 0.3).toFixed(2);
     }
-    raf = window.requestAnimationFrame(loop);
+    if (shuttles.length || weaves.length) raf = window.requestAnimationFrame(loop);
   }
 
   function onMove(e) {
     var now = performance.now();
-    if (now - last < 100) return;
+    if (now - last < 140) return;
     last = now;
     var hit;
     try { hit = blockAt(e.clientX, e.clientY); } catch (err) { return; }
@@ -212,10 +226,10 @@
     ensure();
     alive = true;
     last = 0;
+    lastDraw = 0;
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerup', flush, true);
     window.addEventListener('blur', flush);
-    raf = window.requestAnimationFrame(loop);
   }
 
   function unmount() {

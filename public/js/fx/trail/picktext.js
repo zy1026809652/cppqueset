@@ -15,7 +15,8 @@
   var raf = 0;
   var last = 0;
   var chips = [];
-  var MAX = 26;
+  var MAX = 14;
+  var lastDraw = 0;
   var px = -9999;
   var py = -9999;
 
@@ -112,13 +113,27 @@
     if (chips.length > MAX) {
       var dead = chips.shift();
       if (dead.el.parentNode) dead.el.parentNode.removeChild(dead.el);
-      if (dead.mark.parentNode) dead.mark.parentNode.removeChild(dead.mark);
+      if (dead.mark && dead.mark.parentNode) dead.mark.parentNode.removeChild(dead.mark);
     }
+    kick();
+  }
+
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    last = performance.now();
+    raf = requestAnimationFrame(loop);
   }
 
   function loop(now) {
-    if (!alive) return;
-    var dt = Math.min(40, now - (last || now));
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(45) : 22;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (chips.length) raf = requestAnimationFrame(loop);
+      return;
+    }
+    lastDraw = now;
+    var dt = Math.min(50, now - (last || now));
     last = now;
     for (var i = chips.length - 1; i >= 0; i -= 1) {
       var c = chips[i];
@@ -126,25 +141,28 @@
       var k = c.t / c.life;
       if (k >= 1) {
         if (c.el.parentNode) c.el.parentNode.removeChild(c.el);
+        if (c.mark && c.mark.parentNode) c.mark.parentNode.removeChild(c.mark);
         chips.splice(i, 1);
         continue;
       }
       c.x += c.vx * dt * 0.06;
       c.y += c.vy * dt * 0.06;
       c.rot += (c.vx > 0 ? 1 : -1) * dt * 0.01;
-      c.el.style.transform = 'translate3d(' + c.x + 'px,' + c.y + 'px,0) rotate(' + c.rot.toFixed(2) + 'deg)';
-      c.el.style.opacity = String(k < 0.62 ? 1 : 1 - (k - 0.62) / 0.38);
-      c.mark.style.opacity = String(Math.max(0, 0.9 - k * 1.8));
-      if (k > 0.55 && c.mark.parentNode) { c.mark.parentNode.removeChild(c.mark); c.mark = null; }
+      c.el.style.transform = 'translate3d(' + c.x.toFixed(1) + 'px,' + c.y.toFixed(1) + 'px,0) rotate(' + c.rot.toFixed(1) + 'deg)';
+      c.el.style.opacity = (k < 0.62 ? 1 : 1 - (k - 0.62) / 0.38).toFixed(2);
+      if (c.mark) {
+        c.mark.style.opacity = Math.max(0, 0.9 - k * 1.8).toFixed(2);
+        if (k > 0.55 && c.mark.parentNode) { c.mark.parentNode.removeChild(c.mark); c.mark = null; }
+      }
     }
-    raf = requestAnimationFrame(loop);
+    if (chips.length) raf = requestAnimationFrame(loop);
   }
 
   function onMove(e) {
     px = e.clientX;
     py = e.clientY;
     var now = performance.now();
-    if (now - last2 < 26) return;      // 节流：一次移动只抄一小把
+    if (now - last2 < 75) return;      // 节流：一次移动只抄一小把
     last2 = now;
     spawn(px, py);
   }
@@ -155,7 +173,7 @@
     ensure();
     alive = true;
     last = 0;
-    raf = requestAnimationFrame(loop);
+    lastDraw = 0;
     document.addEventListener('pointermove', onMove, { passive: true });
   }
 

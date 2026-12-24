@@ -22,9 +22,10 @@
   var py = -400;
   var recs = [];
   var segs = [];
-  var MAX = 22;
-  var MAXSEG = 600;
+  var MAX = 10;
+  var MAXSEG = 240;
   var lastPt = null;
+  var lastDraw = 0;
   var W = 1;
   var H = 1;
   var DPR = 1;
@@ -152,12 +153,11 @@
         return;
       }
     }
-    var snap = U.grab(el, ['backgroundImage', 'filter']);
+    var snap = U.grab(el, ['backgroundImage']);
     var ink = inkInk(el, density);
     var gap = Math.round(5 + (1 - density) * 14);
     el.style.backgroundImage = 'linear-gradient(180deg,' + ink + ' 0%,rgba(0,0,0,0) 78%),'
       + 'repeating-linear-gradient(92deg,' + ink + ' 0 2px,rgba(0,0,0,0) 2px ' + gap + 'px)';
-    el.style.filter = 'contrast(1.06)';
     recs.push({ el: el, snap: snap, t0: now, density: density });
     while (recs.length > MAX) {
       var old = recs.shift();
@@ -238,9 +238,14 @@
     }
   }
 
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    raf = requestAnimationFrame(loop);
+  }
+
   function onMove(e) {
     var now = performance.now();
-    if (now - last < 60) return;
+    if (now - last < 110) return;
     last = now;
     px = e.clientX;
     py = e.clientY;
@@ -251,7 +256,6 @@
       try { hit = blockOf({ parentElement: U.pick(e.clientX, e.clientY) }); } catch (err) { hit = null; }
       density = 0.18;
     }
-    /* 同排的邻近块也吃墨，字密度取自身探针的一半（保守） */
     var list = [];
     if (hit) list.push({ el: hit, d: density });
     if (hit && hit.parentElement) {
@@ -283,17 +287,24 @@
       }
     }
     lastPt = [e.clientX, e.clientY];
-    fill();
     if (tag) {
       tag.classList.add('on');
       tag.textContent = '墨量 ' + Math.round(density * 100) + '% · ' + (density < 0.4 ? '飞白' : '实墨');
       tag.style.transform = 'translate3d(' + U.clamp(e.clientX + 16, 4, (window.innerWidth || 800) - 120) + 'px,'
         + U.clamp(e.clientY + 14, 4, (window.innerHeight || 600) - 30) + 'px,0)';
     }
+    if (recs.length || segs.length) kick();
   }
 
   function loop(now) {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(40) : 25;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (recs.length || segs.length) raf = requestAnimationFrame(loop);
+      return;
+    }
+    lastDraw = now;
     for (var i = recs.length - 1; i >= 0; i -= 1) {
       var rec = recs[i];
       if (!rec.el.isConnected) { recs.splice(i, 1); continue; }
@@ -304,7 +315,7 @@
     }
     draw(now);
     if (tag && !recs.length && !segs.length) tag.classList.remove('on');
-    raf = requestAnimationFrame(loop);
+    if (recs.length || segs.length) raf = requestAnimationFrame(loop);
   }
 
   function flushAll() {
@@ -320,11 +331,11 @@
     if (!U.canRun()) return;
     ensure();
     alive = true;
+    lastDraw = 0;
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerup', flushAll, true);
     window.addEventListener('blur', flushAll);
     document.addEventListener('visibilitychange', flushAll);
-    raf = requestAnimationFrame(loop);
   }
 
   function unmount() {
