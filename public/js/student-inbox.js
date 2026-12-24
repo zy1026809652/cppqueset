@@ -881,9 +881,13 @@
       const hasRole = document.body.dataset.role && document.body.dataset.role !== 'guest';
       if (!st.mounted && (st.recheckNeeded || hasRole)) {
         st.recheckNeeded = false;
-        setTimeout(boot, 50);
+        st.bootRetries = (st.bootRetries || 0) + 1;
+        if (st.bootRetries <= 3) {
+          setTimeout(boot, 350 * st.bootRetries);
+        }
       } else {
         st.recheckNeeded = false;
+        if (st.mounted) st.bootRetries = 0;
       }
     }
   }

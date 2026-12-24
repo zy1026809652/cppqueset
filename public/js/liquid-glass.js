@@ -550,12 +550,29 @@ void main() {
     const picked = out.slice(0, MAX_PANELS);
 
     // 回收不再入选的元素上的标记
+    const sx = window.scrollX || 0;
+    const sy = window.scrollY || 0;
     for (const p of live) {
       if (!picked.some((x) => x.el === p.el)) p.el.classList.remove('lg-live');
     }
-    live = picked.map((x) => ({ el: x.el, scene: x.scene, rect: null, cssR: x.cssR }));
+    live = picked.map((x) => {
+      const r = x.el.getBoundingClientRect();
+      const pos = getComputedStyle(x.el).position;
+      const fixed = pos === 'fixed' || pos === 'sticky' || Boolean(x.el.closest('.cz-panel, .modal-card, .dsk-sheet, .wn-card, .tutor-panel, .fb-panel, .veil-box, .topbar'));
+      return {
+        el: x.el,
+        scene: x.scene,
+        rect: null,
+        cssR: x.cssR,
+        fixed,
+        docLeft: fixed ? r.left : r.left + sx,
+        docTop: fixed ? r.top : r.top + sy,
+        wCss: r.width,
+        hCss: r.height,
+      };
+    });
     for (const p of live) p.el.classList.add('lg-live');
-    rectsDirty = true;
+    rectsDirty = false;
     clearedEmpty = false;
     kick();
   }
@@ -567,15 +584,25 @@ void main() {
     }, delay == null ? 180 : delay);
   }
 
-  function rectOf(el) {
-    const r = el.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2) return null;
-    if (r.bottom < -2 || r.top > window.innerHeight + 2) return null;
+  function refreshDocRect(p, sx, sy) {
+    const r = p.el.getBoundingClientRect();
+    p.docLeft = p.fixed ? r.left : r.left + sx;
+    p.docTop = p.fixed ? r.top : r.top + sy;
+    p.wCss = r.width;
+    p.hCss = r.height;
+  }
+
+  function rectOf(p, sx, sy, vh) {
+    if (p.wCss < 2 || p.hCss < 2) return null;
+    const left = p.fixed ? p.docLeft : p.docLeft - sx;
+    const top = p.fixed ? p.docTop : p.docTop - sy;
+    const bottom = top + p.hCss;
+    if (bottom < -2 || top > vh + 2) return null;
     return {
-      x: r.left * dpr,
-      y: (window.innerHeight - r.bottom) * dpr,
-      w: r.width * dpr,
-      h: r.height * dpr,
+      x: left * dpr,
+      y: (vh - bottom) * dpr,
+      w: p.wCss * dpr,
+      h: p.hCss * dpr,
     };
   }
 
@@ -621,11 +648,16 @@ void main() {
     const isUltimate = Boolean(cfg.ultimateFx);
     const refractBoost = (isHeroSkin ? 1.18 : 1.0) * (is4k ? 1.24 : (isUltimate ? 1.16 : 1.0));
     const measureRects = rectsDirty || now < rectsDynamicUntil;
+    const sx = window.scrollX || 0;
+    const sy = window.scrollY || 0;
+    const vh = window.innerHeight || 720;
     let count = 0;
     for (let i = 0; i < live.length && count < INST_MAX; i += 1) {
       const p = live[i];
-      if (measureRects || !p.rect) p.rect = rectOf(p.el);
-      const r = p.rect;
+      if (measureRects) refreshDocRect(p, sx, sy);
+      // 滚动期用文档坐标纯减法求视口位置：零 getBoundingClientRect、零强制同步布局！
+      const r = rectOf(p, sx, sy, vh);
+      p.rect = r;
       if (!r) continue;
       const cssR = p.cssR;
       if (!Number.isFinite(cssR) || cssR < 2) continue;
@@ -789,9 +821,10 @@ void main() {
     kick();
   }
 
-  const markRectsDirty = () => { rectsDirty = true; kick(); };
+  let scrollWakeOnly = false;
+  const onScrollKick = () => { scrollWakeOnly = true; kick(); };
   const markDynamic = () => { rectsDynamicUntil = performance.now() + 450; kick(); };
-  window.addEventListener('scroll', markRectsDirty, { passive: true, capture: true });
+  window.addEventListener('scroll', onScrollKick, { passive: true, capture: true });
   document.addEventListener('pointerdown', markDynamic, { passive: true });
   document.addEventListener('transitionstart', markDynamic, { passive: true });
 

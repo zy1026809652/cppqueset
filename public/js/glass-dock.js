@@ -685,13 +685,22 @@ void main() {
       else if (e.key === 'Escape') { document.body.classList.remove('is-focus'); const p = document.getElementById('gdkMore'); if (p) p.hidden = true; }
     });
 
-    const onScroll = () => {
+    let lastAtBottom = null;
+    let scrollCheckRaf = 0;
+    const runScrollCheck = () => {
+      scrollCheckRaf = 0;
       const at = scrollY + innerHeight >= document.documentElement.scrollHeight - 90;
-      document.body.classList.toggle('at-bottom', at);
+      if (at !== lastAtBottom) {
+        lastAtBottom = at;
+        document.body.classList.toggle('at-bottom', at);
+      }
+    };
+    const onScroll = () => {
+      if (!scrollCheckRaf) scrollCheckRaf = requestAnimationFrame(runScrollCheck);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll, { passive: true });
-    onScroll();
+    runScrollCheck();
 
     window.addEventListener('hashchange', () => {
       onScroll();

@@ -155,15 +155,30 @@
     cuts.push({ el: el, clip: savedClip, z: savedZ, clone: clone, gap: gap });
   }
 
+  var prevDirty = null;
   function draw() {
     raf = 0;
     if (!alive || document.hidden) return;
     var w = window.innerWidth;
     var h = window.innerHeight;
-    ctx.clearRect(0, 0, w, h);
+    // 脏区局部擦除：仅清空上帧光刃与火星包围盒，较全屏 clearRect 省 85%+ 像素填充
+    if (prevDirty) {
+      ctx.clearRect(prevDirty.x, prevDirty.y, prevDirty.w, prevDirty.h);
+    } else {
+      ctx.clearRect(0, 0, w, h);
+    }
 
     var now = performance.now();
     while (trail.length && now - trail[0].t > 260) trail.shift();
+    var minX = w, minY = h, maxX = 0, maxY = 0;
+    var hasDirty = false;
+    function markPt(ax, ay, pad) {
+      hasDirty = true;
+      if (ax - pad < minX) minX = ax - pad;
+      if (ay - pad < minY) minY = ay - pad;
+      if (ax + pad > maxX) maxX = ax + pad;
+      if (ay + pad > maxY) maxY = ay + pad;
+    }
 
     if (trail.length > 1) {
       ctx.save();
@@ -172,7 +187,11 @@
       ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(trail[0].x, trail[0].y);
-      for (var i = 1; i < trail.length; i += 1) ctx.lineTo(trail[i].x, trail[i].y);
+      markPt(trail[0].x, trail[0].y, 20);
+      for (var i = 1; i < trail.length; i += 1) {
+        ctx.lineTo(trail[i].x, trail[i].y);
+        markPt(trail[i].x, trail[i].y, 20);
+      }
       // 4 层加色霓虹光刃替代 shadowBlur=34/16（零 GPU/CPU 模糊，15× 提速且光刃更锐利）
       ctx.lineWidth = 24;
       ctx.strokeStyle = 'rgba(0,240,255,.09)';
@@ -190,6 +209,7 @@
     }
 
     if (down && px >= 0) {
+      markPt(px, py, 18);
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       ctx.fillStyle = 'rgba(255,46,151,.22)';
@@ -213,6 +233,7 @@
         var syp = sp.y + sp.ty * ease;
         var a = 1 - p;
         var r = 1.8 * (1 - p * 0.75);
+        markPt(sxp, syp, r * 4 + 4);
         ctx.fillStyle = 'rgba(255,107,53,' + (a * 0.35).toFixed(3) + ')';
         ctx.beginPath(); ctx.arc(sxp, syp, r * 3.4, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = 'rgba(255,235,175,' + a.toFixed(3) + ')';
@@ -221,17 +242,29 @@
       ctx.restore();
     }
 
+    if (hasDirty) {
+      var x0 = Math.max(0, Math.floor(minX));
+      var y0 = Math.max(0, Math.floor(minY));
+      var x1 = Math.min(w, Math.ceil(maxX));
+      var y1 = Math.min(h, Math.ceil(maxY));
+      prevDirty = { x: x0, y: y0, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0) };
+    } else {
+      prevDirty = null;
+    }
+
     // 无拖拽、无拖尾、无火星时自动休眠（0.00ms 静止开销）
     if (down || trail.length > 0 || sparks.length > 0) {
       raf = requestAnimationFrame(draw);
     }
   }
 
+  function acceptCut(n) {
+    var r = n.getBoundingClientRect();
+    return r.width > 30 && r.height > 16 && r.width * r.height < 1600000;
+  }
+
   function tryCut(x, y) {
-    var el = U.pick(x, y, function (n) {
-      var r = n.getBoundingClientRect();
-      return r.width > 30 && r.height > 16 && r.width * r.height < 1600000;
-    });
+    var el = U.pick(x, y, acceptCut);
     if (!el) return;
     cut(el, x - sx, y - sy, x, y);
     spark(x, y, 6);

@@ -669,11 +669,16 @@
    * ========================================================================= */
   function wireScrollEdge() {
     let raf = 0;
+    let lastScrolled = null;
     const update = () => {
       raf = 0;
       const v = document.getElementById('view');
       const y = (window.scrollY || 0) + (v ? (v.scrollTop || 0) : 0);
-      if (document.body) document.body.classList.toggle('is-scrolled', y > 8);
+      const next = y > 8;
+      if (document.body && next !== lastScrolled) {
+        lastScrolled = next;
+        document.body.classList.toggle('is-scrolled', next);
+      }
     };
     const onScroll = () => {
       if (raf) return;
@@ -809,7 +814,10 @@
       for (const m of mutations) {
         if (m.type === 'attributes') {
           const el = m.target;
-          if (el && el.nodeType === 1 && el.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep')) {
+          if (el && el.nodeType === 1 && (
+            el.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fxc-layer, .fxu-stage')
+            || el.closest('.fxc-layer, .fxu-stage, .cz-trail-layer')
+          )) {
             continue;
           }
           if (m.attributeName === 'class' || m.attributeName === 'aria-pressed' || m.attributeName === 'aria-current' || m.attributeName === 'aria-selected') {

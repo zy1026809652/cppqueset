@@ -11,12 +11,13 @@
  * ========================================================================== */
 import { sfx } from './sound.js';
 
-const reduceMotion = () => {
-  try {
-    if (document.body && document.body.classList.contains('no-motion')) return true;
-    return matchMedia('(prefers-reduced-motion: reduce)').matches;
-  } catch { return false; }
-};
+let cachedReduced = false;
+try {
+  const rmMql = matchMedia('(prefers-reduced-motion: reduce)');
+  cachedReduced = rmMql.matches;
+  if (rmMql.addEventListener) rmMql.addEventListener('change', (e) => { cachedReduced = e.matches; });
+} catch { cachedReduced = false; }
+const reduceMotion = () => cachedReduced || Boolean(document.body && document.body.classList.contains('no-motion'));
 const reflow = (el) => { void el.offsetWidth; };
 
 /* ------------------------------------------------------------ 前进 / 后退 */
@@ -135,7 +136,7 @@ try { finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches; } 
 export function initSheen() {
   if (!finePointer) return;
   document.addEventListener('pointerover', (e) => {
-    if (reduceMotion()) return;
+    if (reduceMotion() || (window.CQEnv && window.CQEnv.scrolling)) return;
     const target = e.target;
     if (!target || typeof target.closest !== 'function') return;
     const card = target.closest(SHEEN_SEL);
@@ -143,9 +144,9 @@ export function initSheen() {
     if (!card) return;
     if (e.relatedTarget && card.contains(e.relatedTarget)) return;
 
-    /* 同一张卡 700ms 内只扫一次，免得在卡片上来回移动时闪个不停 */
+    /* 同一张卡 900ms 内只扫一次，免得在卡片上来回移动时闪个不停 */
     const now = performance.now();
-    if (now - (card.__matSheenAt || 0) < 700) return;
+    if (now - (card.__matSheenAt || 0) < 900) return;
     card.__matSheenAt = now;
 
     if (!card.__matPosChecked) {
@@ -167,7 +168,7 @@ let glassLightMounted = false;
 export function initGlassLight() {
   if (glassLightMounted || !finePointer) return;
   glassLightMounted = true;
-  const TARGETS = '.panel, .card, .kb-card, .kb-module, .level-card, .lv-card, .cz-card, .stat-cell, .btn, .icon-btn, .shop-cta, .dsk-dock-tile, .site-foot, .dq-bar, .ad-kpi, .ad-insight-card, .today-panel, .gesp-card, .achv-card, .modal-card';
+  const TARGETS = '.card, .kb-card, .level-card, .lv-card, .cz-card, .stat-cell, .btn, .icon-btn, .shop-cta, .dsk-dock-tile, .dq-bar, .ad-kpi, .ad-insight-card, .gesp-card, .achv-card';
   let raf = 0;
   let lastEv = null;
   let lastSpotAt = 0;

@@ -122,54 +122,81 @@
         rings.push({ r: 12, life: 1 });
       }, { passive: true });
 
+      /* 本地坐标预缓存渐变：零每帧 createLinearGradient/createRadialGradient 分配 */
+      var gradKey = '';
+      var beamGrad = null;
+      var glowGrad = null;
+      var discGrad = null;
+      var domeGrad = null;
+      function ensureGrads(c) {
+        var k = c.cyan + '|' + c.magenta + '|' + c.ink + '|' + c.panel + '|' + c.panel2 + '|' + H;
+        if (k === gradKey && beamGrad) return;
+        gradKey = k;
+        beamGrad = ctx.createLinearGradient(0, 0, 0, 260);
+        beamGrad.addColorStop(0, S.hexA(c.cyan, 0.24));
+        beamGrad.addColorStop(0.55, S.hexA(c.magenta, 0.1));
+        beamGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+        glowGrad = ctx.createRadialGradient(0, 12, 4, 0, 12, 88);
+        glowGrad.addColorStop(0, S.hexA(c.cyan, 0.34));
+        glowGrad.addColorStop(1, 'rgba(0,0,0,0)');
+
+        discGrad = ctx.createLinearGradient(0, -6, 0, 20);
+        discGrad.addColorStop(0, S.hexA(c.ink, 0.95));
+        discGrad.addColorStop(0.45, S.hexA(c.panel2, 1));
+        discGrad.addColorStop(1, S.hexA(c.panel, 1));
+
+        domeGrad = ctx.createLinearGradient(-20, -26, 20, 4);
+        domeGrad.addColorStop(0, S.hexA(c.ink, 0.5));
+        domeGrad.addColorStop(0.55, S.hexA(c.cyan, 0.32));
+        domeGrad.addColorStop(1, S.hexA(c.magenta, 0.22));
+      }
+
       function drawBeam(c, ux, uy, t) {
         var len = H - uy;
-        var g = ctx.createLinearGradient(0, uy, 0, H);
-        g.addColorStop(0, S.hexA(c.cyan, 0.24));
-        g.addColorStop(0.55, S.hexA(c.magenta, 0.1));
-        g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = g;
+        ctx.save();
+        ctx.translate(ux, uy);
+        ctx.fillStyle = beamGrad;
         ctx.beginPath();
-        ctx.moveTo(ux - 30, uy + 8);
-        ctx.lineTo(ux + 30, uy + 8);
-        ctx.lineTo(ux + 110, H);
-        ctx.lineTo(ux - 110, H);
+        ctx.moveTo(-30, 8);
+        ctx.lineTo(30, 8);
+        ctx.lineTo(110, len);
+        ctx.lineTo(-110, len);
         ctx.closePath();
         ctx.fill();
 
         /* 光束里的横向扫描 */
         ctx.strokeStyle = S.hexA(c.cyan, 0.12);
         ctx.lineWidth = 1;
+        ctx.beginPath();
         for (var k = 0; k < 6; k += 1) {
-          var yy = uy + ((t * 40 + k * 40) % len);
-          var spread = 30 + (yy - uy) / len * 80;
-          ctx.beginPath();
-          ctx.moveTo(ux - spread, yy);
-          ctx.lineTo(ux + spread, yy);
-          ctx.stroke();
+          var dy = ((t * 40 + k * 40) % len);
+          var spread = 30 + (dy / len) * 80;
+          ctx.moveTo(-spread, dy);
+          ctx.lineTo(spread, dy);
         }
+        ctx.stroke();
+        ctx.restore();
       }
 
       function drawUfo(c, ux, uy, t) {
+        ctx.save();
+        ctx.translate(ux, uy);
+
         /* 底光 */
-        var glow = ctx.createRadialGradient(ux, uy + 12, 4, ux, uy + 12, 88);
-        glow.addColorStop(0, S.hexA(c.cyan, 0.28 + pulse * 0.3));
-        glow.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = glow;
+        ctx.globalAlpha = Math.min(1, 0.85 + pulse * 0.7);
+        ctx.fillStyle = glowGrad;
         ctx.beginPath();
-        ctx.arc(ux, uy + 12, 88, 0, TAU);
+        ctx.arc(0, 12, 88, 0, TAU);
         ctx.fill();
+        ctx.globalAlpha = 1;
 
         /* 下盘 */
-        var disc = ctx.createLinearGradient(0, uy - 6, 0, uy + 20);
-        disc.addColorStop(0, S.hexA(c.ink, 0.95));
-        disc.addColorStop(0.45, S.hexA(c.panel2, 1));
-        disc.addColorStop(1, S.hexA(c.panel, 1));
-        ctx.fillStyle = disc;
+        ctx.fillStyle = discGrad;
         ctx.strokeStyle = S.hexA(c.cyan, 0.8);
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.ellipse(ux, uy + 6, 46, 13, 0, 0, TAU);
+        ctx.ellipse(0, 6, 46, 13, 0, 0, TAU);
         ctx.fill();
         ctx.stroke();
 
@@ -177,15 +204,15 @@
         ctx.strokeStyle = S.hexA(c.ink3, 0.9);
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(ux - 22, uy + 15); ctx.lineTo(ux - 26, uy + 24);
-        ctx.moveTo(ux + 22, uy + 15); ctx.lineTo(ux + 26, uy + 24);
+        ctx.moveTo(-22, 15); ctx.lineTo(-26, 24);
+        ctx.moveTo(22, 15); ctx.lineTo(26, 24);
         ctx.stroke();
 
         /* 舷窗灯 */
         for (var i = 0; i < 7; i += 1) {
           var a = Math.PI * (0.14 + i * 0.12);
-          var lx = ux - Math.cos(a) * 42;
-          var ly = uy + 6 + Math.sin(a) * 10;
+          var lx = -Math.cos(a) * 42;
+          var ly = 6 + Math.sin(a) * 10;
           var on = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * 4 - i * 0.9));
           ctx.fillStyle = S.hexA(i % 2 ? c.amber : c.cyan, on);
           ctx.beginPath();
@@ -194,14 +221,10 @@
         }
 
         /* 舱盖 */
-        var dome = ctx.createLinearGradient(ux - 20, uy - 26, ux + 20, uy + 4);
-        dome.addColorStop(0, S.hexA(c.ink, 0.5));
-        dome.addColorStop(0.55, S.hexA(c.cyan, 0.32));
-        dome.addColorStop(1, S.hexA(c.magenta, 0.22));
-        ctx.fillStyle = dome;
+        ctx.fillStyle = domeGrad;
         ctx.strokeStyle = S.hexA(c.cyan, 0.85);
         ctx.beginPath();
-        ctx.ellipse(ux, uy - 4, 23, 19, 0, Math.PI, TAU);
+        ctx.ellipse(0, -4, 23, 19, 0, Math.PI, TAU);
         ctx.closePath();
         ctx.fill();
         ctx.stroke();
@@ -209,41 +232,54 @@
         /* 舱里的零号：两只眼睛 */
         var blink = Math.sin(t * 0.9) > 0.97 ? 0.2 : 1;
         ctx.fillStyle = c.amber;
-        ctx.beginPath(); ctx.ellipse(ux - 6, uy - 8, 2.2, 3 * blink, 0, 0, TAU); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(ux + 6, uy - 8, 2.2, 3 * blink, 0, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-6, -8, 2.2, 3 * blink, 0, 0, TAU); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(6, -8, 2.2, 3 * blink, 0, 0, TAU); ctx.fill();
 
         /* 顶灯 */
         ctx.fillStyle = S.hexA(c.amber, 0.5 + 0.5 * Math.sin(t * 5));
         ctx.beginPath();
-        ctx.arc(ux, uy - 25, 2.4, 0, TAU);
+        ctx.arc(0, -25, 2.4, 0, TAU);
         ctx.fill();
         ctx.strokeStyle = S.hexA(c.ink3, 0.8);
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.moveTo(ux, uy - 22);
-        ctx.lineTo(ux, uy - 27);
+        ctx.moveTo(0, -22);
+        ctx.lineTo(0, -27);
         ctx.stroke();
+        ctx.restore();
       }
 
+      var prevFull = true;
       function draw(now) {
         var c = S.palette();
+        ensureGrads(c);
         var t = (now - t0) / 1000;
         var up = ufoPos(t);
 
-        ctx.clearRect(0, 0, W, H);
+        // 脏区局部擦除：无被吸错误字时仅清空右下角 UFO 区域（省 88% 全屏像素填充）
+        if (chips.length > 0 || prevFull) {
+          ctx.clearRect(0, 0, W, H);
+          prevFull = chips.length > 0;
+        } else {
+          var bx = Math.max(0, Math.floor(W - 320));
+          var by = Math.max(0, Math.floor(H - 350));
+          ctx.clearRect(bx, by, W - bx, H - by);
+        }
 
         drawBeam(c, up.x, up.y, t);
 
         /* 尘埃 */
-        for (var d = 0; d < dust.length; d += 1) {
-          var du = dust[d];
-          ctx.globalAlpha = Math.max(0, du.life / du.max) * 0.7;
+        if (dust.length) {
           ctx.fillStyle = S.hexA(c.cyan, 0.8);
-          ctx.beginPath();
-          ctx.arc(du.x, du.y, du.r, 0, TAU);
-          ctx.fill();
+          for (var d = 0; d < dust.length; d += 1) {
+            var du = dust[d];
+            ctx.globalAlpha = Math.max(0, du.life / du.max) * 0.7;
+            ctx.beginPath();
+            ctx.arc(du.x, du.y, du.r, 0, TAU);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
         }
-        ctx.globalAlpha = 1;
 
         /* 被吸的字（双层加色辉光替代 shadowBlur=10，零文字模糊停顿） */
         if (chips.length) {

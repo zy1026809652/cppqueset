@@ -28,14 +28,11 @@
   transform: translateZ(0);
 }
 
-/* ── 3. 视口外重型区块自动跳过布局/绘制/模糊（Modern Web Guidance content-visibility） ── */
-@supports (content-visibility: auto) {
-  .kb-module,
-  .gesp-grade,
-  .ms-section {
-    content-visibility: auto;
-    contain-intrinsic-size: auto 380px;
-  }
+/* ── 3. 大列表容器样式与布局隔离（避免视口滚动触发 content-visibility 重复重排） ── */
+.kb-module,
+.gesp-grade,
+.ms-section {
+  contain: style;
 }
 
 /* ── 4. Microsoft Edge 专属：Windows DirectComposition / D3D11 Flip-Model ── */
