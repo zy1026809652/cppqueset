@@ -264,11 +264,18 @@ async function boot() {
   if (typeof watchBuild === 'function') watchBuild();
   initFeedback();
   refreshSubmissions(true);
-  if (!subTimer) subTimer = setInterval(() => refreshSubmissions(false), 5000);
+  if (!subTimer) subTimer = setInterval(() => {
+    const modal = document.getElementById('adCodeInspectModal');
+    if ((typeof subExpanded !== 'undefined' && subExpanded.size > 0) || (modal && !modal.hidden)) return;
+    refreshSubmissions(false);
+  }, 5000);
   return undefined;
 }
 
 function showLogin(message) {
+  if (typeof statusTimer !== 'undefined' && statusTimer) { clearInterval(statusTimer); statusTimer = null; }
+  if (typeof subTimer !== 'undefined' && subTimer) { clearInterval(subTimer); subTimer = null; }
+  if (typeof fbPollTimer !== 'undefined' && fbPollTimer) { clearInterval(fbPollTimer); fbPollTimer = null; }
   closeDockPanel();   // 退出登录时收起「更多」，别让焦点留在隐藏节点上
   $('#app').hidden = true;
   $('#login').hidden = false;
@@ -1073,9 +1080,14 @@ async function openPoints(user) {
 }
 
 async function archiveStudent(user) {
-  const ok = window.confirm(
-    `确定把「${user.displayName}」（${user.username}）归档吗？\n\n归档后这个账号不能登录，历史成绩仍然保留在数据库里。`,
-  );
+  const ok = window.uiDialog
+    ? await window.uiDialog.confirm({
+      title: '归档学生账号',
+      message: `确定把「${user.displayName}」（${user.username}）归档吗？\n\n归档后这个账号不能登录，历史成绩仍然保留在数据库里。`,
+      confirmText: '确认归档',
+      danger: true,
+    })
+    : window.confirm(`确定把「${user.displayName}」（${user.username}）归档吗？\n\n归档后这个账号不能登录，历史成绩仍然保留在数据库里。`);
   if (!ok) return;
   // 确认之后先不请求：顶部给 5 秒撤销
   showUndoBar({
@@ -1518,12 +1530,12 @@ function refreshHomeHero() {
     ? state.attention.filter((x) => Number(x && x.days) > 0).length : 0;
   const atRisk = Array.isArray(state.students)
     ? state.students.filter((s) => s && s.atRisk).length : 0;
-  const need = attention || atRisk;
+  const need = Math.max(atRisk, attention);
 
   set('grade', grade, grade ? '份作业等你评分' : '都批完了');
   set('msg', msg, msg ? '条学生回复待处理' : '没有新留言');
   set('today', submitted, submitted ? '今天的提交笔数' : '今天还没有提交');
-  set('risk', need, need ? '没来或掉队，点名看看' : '都在正常进度');
+  set('risk', need, need ? (atRisk && attention && atRisk !== attention ? `掉队 ${atRisk} 人 · 其中 ${attention} 人长期未上线` : '没来或掉队，点名看看') : '都在正常进度');
 
   document.querySelectorAll('#adDockMorePanel [data-badge]').forEach((el) => {
     const n = dockBadgeNum(el.dataset.badge);
@@ -1969,7 +1981,9 @@ function bindStatic() {
     let next = sel.value;
 
     if (next === '__NEW__') {
-      const created = window.prompt('输入新班级名称（例如：2026春提高班）：', '');
+      const created = window.uiDialog
+        ? await window.uiDialog.prompt({ title: '新建班级', message: '输入新班级名称（例如：2026春提高班）：', placeholder: '例如：2026春提高班', confirmText: '创建班级' })
+        : window.prompt('输入新班级名称（例如：2026春提高班）：', '');
       const clean = (created || '').trim().slice(0, 32);
       if (!clean) { sel.value = prev; return; }
       sel.disabled = true;

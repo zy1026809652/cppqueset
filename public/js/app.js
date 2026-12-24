@@ -14,19 +14,19 @@
 import { api, setUnauthorizedHandler } from './api.js';
 import { boot as authBoot, logout, currentUser, syncUser } from './auth.js';
 import { checkMilestones } from './milestone.js';
-import { $, esc, applyTheme, initTheme, toggleTheme, currentTheme, toast, zeroCanSpeak } from './ui.js';
+import { $, esc, applyTheme, initTheme, toggleTheme, currentTheme, toast, zeroCanSpeak } from './ui.js?v=20261224e';
 import { beginPageTransition, initSheen, applyThemeReveal } from './desktop-motion.js?v=20261224d';
 import { initCustomize, setFxPaused } from './customize.js?v=20261224d';
 import { maybeShowWhatsNew } from './whatsnew.js';
 import { GlassKit } from './glasskit.js';
 import { initLiveUpdate } from './live-update.js';
 import { sfx } from './sound.js';
-import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20261224b';
+import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20261224e';
 import { initTutor } from './tutor.js';
 import { renderLogin } from './login.js';
 import { renderPassword } from './password.js';
-import { renderMap, renderLevel } from './levels.js?v=20261224d';
-import { renderProgress } from './progress.js';
+import { renderMap, renderLevel } from './levels.js?v=20261224e';
+import { renderProgress } from './progress.js?v=20261224e';
 import { renderGesp } from './gesp.js';
 import { renderRescue } from './rescue.js?v=20261218b';
 import { flushPending as flushSubmissionOutbox } from './code-outbox.js';
@@ -104,7 +104,7 @@ function refreshHeader() {
       ? `<button type="button" class="user-points" id="user-points" title="通过测试点可以赚积分" aria-label="我的积分，点开看说明">${Number(user.points) || 0} 分</button>`
       : '';
     userChip.innerHTML = `<i></i><b>${esc(user.displayName || user.username || '同学')}</b>${points}`;
-    userChip.title = `${user.username || ''}${user.role === 'teacher' ? '（老师）' : ''}`;
+    userChip.title = `${user.username || ''}${user.role === 'teacher' ? '（老师）' : ''} · 点击修改密码`;
 
     // 右上角那颗大按钮上的余额：老师没有积分，显示 “∞”
     const bal = document.getElementById('shop-balance');
@@ -359,8 +359,7 @@ function loadAdminAssets() {
     addCss('/css/admin-v4.css?v=20261223j'),
     addCss('/css/admin-v6.css?v=20261223j'),
     addCss('/css/admin-dock-home.css?v=20261223j'),
-    addCss('/css/admin-hig.css?v=20261223j',
-      '/css/apple-hig-layout.css?v=20261223j'),
+    addCss('/css/admin-hig.css?v=20261223j'),
   ];
 
   const loadScript = (src) => new Promise((resolve, reject) => {
@@ -373,11 +372,12 @@ function loadAdminAssets() {
     document.body.appendChild(el);
   });
 
-  const scriptChain = loadScript('/js/admin.js?v=20261220a')
+  const scriptChain = (window.uiDialog ? Promise.resolve() : loadScript('/js/hig-dialog.js?v=20261224e'))
+    .then(() => loadScript('/js/admin.js?v=20261224e'))
     .then(() => loadScript('/js/admin-cast.js?v=20261220a'))
     .then(() => loadScript('/js/admin-v5.js?v=20261220a'))
     .then(() => loadScript('/js/admin-v6.js?v=20261220a'))
-    .then(() => loadScript('/js/admin-classroom.js?v=20261220a'))
+    .then(() => loadScript('/js/admin-classroom.js?v=20261224e'))
     .then(() => {
       if (!window.CQAdmin) throw new Error('后台没挂上（CQAdmin 未就绪）');
       return window.CQAdmin;
@@ -433,8 +433,17 @@ function wireHeader() {
 
   document.addEventListener('click', (e) => {
     const chip = e.target.closest('#user-points');
-    if (!chip) return;
-    showPointsPsst(chip);
+    if (chip) { showPointsPsst(chip); return; }
+    const userBtn = e.target.closest('#user-chip');
+    if (userBtn && !userBtn.hidden && !e.target.closest('#user-points')) {
+      location.hash = '#/password';
+      return;
+    }
+    const navLink = e.target.closest('.topbar .nav a[href^="#/"]');
+    if (navLink && location.hash.startsWith('#/login') && !currentUser()) {
+      e.preventDefault();
+      toast('请先登录后再查看学习内容', 'info');
+    }
   });
 
   logoutBtn.addEventListener('click', async () => {
@@ -446,6 +455,13 @@ function wireHeader() {
     } finally {
       logoutBtn.disabled = false;
     }
+    try {
+      ['user-chip', 'btn-logout', 'nav-admin', 'ibTopBadge', 'cqInboxFab'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.hidden = true;
+      });
+      if (userChip) userChip.innerHTML = '';
+    } catch { /* 忽略 */ }
     refreshHeader();
     if (location.hash === '#/login') render();
     else location.replace('#/login');
@@ -535,7 +551,7 @@ function nightLight() {
   const tip = document.createElement('span');
   tip.className = 'theme-psst';
   tip.setAttribute('aria-hidden', 'true');
-  tip.innerHTML = '<i class="zero-dot"></i>零号：天黑啦，我也开灯了。';
+  tip.innerHTML = '<i class="zero-dot"></i>零号：深色护眼模式已开启。';
   themeBtn.parentElement.appendChild(tip);
   setTimeout(() => tip.remove(), 2000);
 }

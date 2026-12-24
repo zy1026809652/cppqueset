@@ -2,8 +2,10 @@
 <html lang="zh-CN" data-theme="dark" data-skin="sk-dunhuang">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f7fa" media="(prefers-color-scheme: light)">
   <title>教师后台 · C++ 闯关</title>
   <script src="/js/theme-boot.js?v=20261224d"></script>
   <script src="/js/browser-opt.js?v=20261224d"></script>
@@ -36,9 +38,10 @@
   <!-- Apple HIG 教师后台统一设计层：必须最后加载 -->
   <link rel="stylesheet" href="/css/admin-hig.css?v=20261223j">
   <!-- 全站 Apple HIG 排版与元素几何终极收口层：覆盖全站 976 页与 21 套皮肤，必须最后加载 -->
-  <link rel="stylesheet" href="/css/apple-hig-layout.css?v=20261223j">
+  <link rel="stylesheet" href="/css/apple-hig-layout.css?v=20261224e">
 </head>
 <body class="admin admin-scope">
+<a class="skip-link" href="#main">跳到主要内容</a>
 <div class="light-spots" aria-hidden="true"></div>
 
 <!-- 登录遮罩：没登录 / 不是老师，只看得到这个 -->
@@ -78,7 +81,7 @@
       <button type="button" class="ad-icon-pill" id="adminPrivacyBtn" aria-pressed="false" title="投屏隐私模式：隐藏学生学号与敏感密码 (P)">隐私打码</button>
       <button type="button" class="ad-icon-pill cq-fxt-btn" id="adminFxTierBtn" data-fx-tier-btn aria-haspopup="dialog" aria-expanded="false" title="调节全局特效档位（全关→顶级/4K超分 11档）">✦ <span data-fx-tier-label>特效·炫酷</span></button>
       <button type="button" class="ad-icon-pill adm-prefs-btn" id="adminPrefsBtn" aria-haspopup="true" aria-expanded="false" aria-controls="adminPrefsPop" title="显示设置、快捷键与账号">⚙ 显示</button>
-      <div class="adm-prefs-pop" id="adminPrefsPop" hidden role="dialog" aria-label="显示与快捷设置">
+      <div class="adm-prefs-pop" id="adminPrefsPop" hidden role="dialog" aria-modal="true" aria-label="显示与快捷设置">
         <div class="adm-prefs-row adm-prefs-who">
           <span class="adm-prefs-label">当前账号</span>
           <span id="whoami" class="muted"></span>
@@ -514,10 +517,11 @@
 
 <script src="/js/aurora.js?v=20261224d"></script>
 <script src="/js/dev-quotes.js?v=20261209i"></script>
-<script src="/js/admin.js?v=20261220a"></script>
+<script src="/js/hig-dialog.js?v=20261224e"></script>
+<script src="/js/admin.js?v=20261224e"></script>
 <script src="/js/admin-v5.js?v=20261220a"></script>
 <script src="/js/admin-v6.js?v=20261220a"></script>
-<script src="/js/admin-classroom.js?v=20261220a"></script>
+<script src="/js/admin-classroom.js?v=20261224e"></script>
 <script type="module" src="/js/ui-motion.js?v=20261224d"></script>
 <script src="/js/admin-cast.js?v=20261220a"></script>
 <script src="/js/apple-hig-motion.js?v=20261224d"></script>

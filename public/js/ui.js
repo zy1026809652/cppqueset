@@ -63,17 +63,22 @@ export function applyTheme(theme) {
 }
 
 export function initTheme() {
+  const MIG_KEY = 'cq:mig-dunhuang-dark-20261210';
+  const isValidTheme = (v) => v === 'dark' || v === 'light';
+  const domTheme = document.documentElement?.dataset?.theme;
   let saved = null;
   try {
-    if (!localStorage.getItem('cq:mig-dunhuang-dark-20261210')) {
-      localStorage.setItem(THEME_KEY, 'dark');
-      localStorage.setItem('cq:mig-dunhuang-dark-20261210', '1');
+    const existing = localStorage.getItem(THEME_KEY);
+    if (!localStorage.getItem(MIG_KEY)) {
+      if (!isValidTheme(existing)) localStorage.setItem(THEME_KEY, 'dark');
+      localStorage.setItem(MIG_KEY, '1');
     }
     saved = localStorage.getItem(THEME_KEY);
   } catch {
-    saved = null;
+    saved = isValidTheme(domTheme) ? domTheme : null;
   }
-  applyTheme(saved || 'dark');
+  const theme = isValidTheme(saved) ? saved : isValidTheme(domTheme) ? domTheme : 'dark';
+  applyTheme(theme);
 }
 
 export function toggleTheme() {

@@ -104,9 +104,9 @@ function mapPaint() {
 }
 
 function svgMap(levels) {
-  /* 地图 = 52 块图标砖。窄屏切成 4 列 84px 的紧凑版。 */
-  const fs = effectiveFontScale();
-  return buildMapSVG(levels, { cols: window.innerWidth <= 720 ? 3 : 4, fontScale: fs * 1.16, ...mapPaint() });
+  /* 地图图标砖：钳制字号缩放，防止全局 A+ 放大撑破 108px 砖体 */
+  const fs = Math.min(1.15, Math.max(0.92, effectiveFontScale()));
+  return buildMapSVG(levels, { cols: window.innerWidth <= 720 ? 3 : 4, fontScale: fs, ...mapPaint() });
 }
 
 /* ------------------------------------------------------------ 小零件 */
@@ -432,46 +432,37 @@ export async function renderMap(view) {
      1) 合帧：换皮肤时 customize.js 会连着发好几次事件，一帧只画一次；
      2) 同参数直接跳过：主题和强调色都没变，就没必要重建 DOM；
      3) instant：地图已经显示在学生眼前了，重画后直接呈现，不再收起来重放动画。 */
-  const fontNow = () => effectiveFontScale();
-  let paintSig = `${mapPaint().theme}|${mapPaint().accent}|${fontNow()}`;
+  const fontNow = () => Math.min(1.15, Math.max(0.92, effectiveFontScale()));
+  const colsNow = () => (window.innerWidth <= 720 ? 3 : 4);
+  let paintSig = `${mapPaint().theme}|${mapPaint().accent}|${fontNow()}|${colsNow()}`;
   let redrawRaf = 0;
   const redrawMap = () => {
     if (redrawRaf) return;
     redrawRaf = requestAnimationFrame(() => {
       redrawRaf = 0;
       const paint = mapPaint();
-      const sig = `${paint.theme}|${paint.accent}|${fontNow()}`;
+      const cols = colsNow();
+      const sig = `${paint.theme}|${paint.accent}|${fontNow()}|${cols}`;
       if (sig === paintSig) return;
       const old = view.querySelector('.map-shell > .map-svg');
       if (!old) return;
       paintSig = sig;
       const box = document.createElement('div');
-      const cols = window.innerWidth <= 720 ? 3 : 4;
-      box.innerHTML = buildMapSVG(levels, { cols, fontScale: fontNow() * 1.16, ...paint });
+      box.innerHTML = buildMapSVG(levels, { cols, fontScale: fontNow(), ...paint });
       const fresh = box.firstElementChild;
       if (!fresh) return;
       if (typeof stageCleanup === 'function') stageCleanup();
       old.replaceWith(fresh);
       stageCleanup = mountMapStage(view, { instant: true });
+      mountStartZero();
     });
   };
   window.addEventListener('themechange', redrawMap);
   window.addEventListener('skinchanged', redrawMap);
   window.addEventListener('fontscalechange', redrawMap);
+  window.addEventListener('resize', redrawMap, { passive: true });
 
-  // 站牌点击：平滑滚到下方对应章节（修复 sec-sec-* 重复前缀）
-  view.querySelectorAll('.map-sec-sign').forEach((sign) => {
-    sign.style.cursor = 'pointer';
-    sign.addEventListener('click', () => {
-      const tid = String(sign.dataset.target || '');
-      const target = document.getElementById(tid) || document.getElementById('sec-' + tid);
-      sfx.tick();
-      if (target && target.offsetParent !== null) {
-        const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-        target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-      }
-    });
-  });
+  // 站牌点击已统一收敛进下方 onMapClick 事件委托，重绘后仍有效且避免双重触发
 
   const openLevel = (slug, locked, title) => {
     if (locked) {
@@ -496,14 +487,20 @@ export async function renderMap(view) {
     try { sessionStorage.removeItem('cq:justUnlocked'); } catch { /* 忽略 */ }
   }
 
-  /* 创意 21：起点节点里藏一只零号，点它冒一句话 */
-  const firstNode = levels.length ? view.querySelector('.node[data-slug="' + levels[0].slug + '"]') : null;
-  if (firstNode) {
+  /* 创意 21：起点节点里藏一只零号，点它冒一句话（支持重绘后自动重挂，坐标精准锚定第 1 关） */
+  let startZeroTimer = 0;
+  function mountStartZero() {
+    const firstNode = levels.length ? view.querySelector('.node[data-slug="' + levels[0].slug + '"]') : null;
+    if (!firstNode || firstNode.querySelector('.start-zero')) return;
+    const fx = Number(firstNode.dataset.x || 34);
+    const fy = Number(firstNode.dataset.y || 94);
+    const fs = Number(firstNode.dataset.s || 108);
     firstNode.classList.add('has-start-zero');
     const bubble = document.createElementNS('http://www.w3.org/2000/svg', 'text');
     bubble.setAttribute('class', 'start-zero-bubble');
-    bubble.setAttribute('x', '0');
-    bubble.setAttribute('y', '-30');
+    bubble.setAttribute('x', String(fx + fs / 2));
+    bubble.setAttribute('y', String(Math.max(18, fy - 10)));
+    bubble.setAttribute('text-anchor', 'middle');
     bubble.setAttribute('aria-hidden', 'true');
     const lines = ['今天也从这里开始呀。', '第 1 关就在我身后，别怕。', '又见面了，加油。'];
     let n = 0;
@@ -515,34 +512,103 @@ export async function renderMap(view) {
       bubble.textContent = lines[(n - 1) % lines.length];
       bubble.classList.add('is-on');
       sfx.tick();
-      setTimeout(() => bubble.classList.remove('is-on'), 3000);
+      clearTimeout(startZeroTimer);
+      startZeroTimer = setTimeout(() => bubble.classList.remove('is-on'), 3000);
     });
     const zero = document.createElementNS('http://www.w3.org/2000/svg', 'g');
     zero.setAttribute('class', 'start-zero');
-    zero.innerHTML = '<circle cx="14" cy="6" r="7"></circle><circle cx="11" cy="5" r="1.4" fill="#0b1220"></circle><circle cx="17" cy="5" r="1.4" fill="#0b1220"></circle>';
+    zero.setAttribute('transform', `translate(${fx + fs - 14} ${fy + fs - 14})`);
+    zero.innerHTML = '<circle cx="0" cy="0" r="7"></circle><circle cx="-2.6" cy="-1" r="1.4" fill="#0b1220"></circle><circle cx="2.6" cy="-1" r="1.4" fill="#0b1220"></circle>';
     firstNode.appendChild(zero);
     firstNode.appendChild(bubble);
   }
+  mountStartZero();
 
-  /* 用事件委托，而不是给每个 .node 单独挂监听：
-     redrawMap() 会在切主题 / 换皮肤（skinchanged 由 customize.js 在应用外观时派发）
-     时整块替换 SVG，逐个绑定的监听会跟着旧节点一起消失，地图看起来正常但点不动。
-     委托挂在 view 上，重画多少次都还能点。 */
+  /* 用事件委托 + 顶层 HTML 浮卡（永远在最顶层，不与第二行瓦片重叠） */
   const activateNode = (node) => {
     if (!node) return;
     openLevel(node.dataset.slug, node.dataset.locked === '1', node.dataset.title || '');
   };
+  const mapShell = view.querySelector('.map-shell');
+  let tipEl = mapShell ? mapShell.querySelector('.map-float-tip') : null;
+  if (mapShell && !tipEl) {
+    tipEl = document.createElement('div');
+    tipEl.className = 'map-float-tip';
+    tipEl.setAttribute('role', 'tooltip');
+    tipEl.hidden = true;
+    mapShell.appendChild(tipEl);
+  }
+  const showTip = (node) => {
+    if (!tipEl || !mapShell || !node) return;
+    const title = node.dataset.title || '';
+    const topic = node.dataset.topic || '';
+    const diff = node.dataset.diff || '1';
+    const mins = node.dataset.mins || '5';
+    const st = node.dataset.state || 'open';
+    const idx = Number(node.dataset.i || 0);
+    const status = st === 'passed' ? '已通过 · 可以回来重做' : st === 'open' ? '现在就能闯' : (idx > 0 ? `先过第 ${idx} 关` : '暂未解锁');
+    tipEl.innerHTML = `<div class="mft-title">${esc(title)}</div><div class="mft-meta">${esc(topic ? topic + ' · ' : '')}难度 ${esc(diff)} · 约 ${esc(mins)} 分</div><div class="mft-status is-${esc(st)}">${esc(status)}</div>`;
+    tipEl.hidden = false;
+    const sr = mapShell.getBoundingClientRect();
+    const nr = node.getBoundingClientRect();
+    const tw = tipEl.offsetWidth || 210;
+    const th = tipEl.offsetHeight || 72;
+    let left = nr.left - sr.left + nr.width / 2 - tw / 2;
+    left = Math.max(8, Math.min(sr.width - tw - 8, left));
+    let top = nr.top - sr.top - th - 10;
+    if (top < 8) top = nr.bottom - sr.top + 8;
+    tipEl.style.left = `${Math.round(left)}px`;
+    tipEl.style.top = `${Math.round(top)}px`;
+  };
+  const hideTip = () => { if (tipEl) tipEl.hidden = true; };
+  const onMapOver = (e) => {
+    const node = e.target.closest ? e.target.closest('.node[data-slug]') : null;
+    if (node) showTip(node);
+    else hideTip();
+  };
+  const onMapFocusIn = (e) => {
+    const node = e.target.closest ? e.target.closest('.node[data-slug]') : null;
+    if (node) showTip(node);
+  };
+  const onMapFocusOut = (e) => {
+    if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.node[data-slug]')) hideTip();
+  };
+  const onMapEsc = (e) => { if (e.key === 'Escape') hideTip(); };
+  if (mapShell) {
+    mapShell.addEventListener('pointerover', onMapOver);
+    mapShell.addEventListener('pointerleave', hideTip);
+    mapShell.addEventListener('focusin', onMapFocusIn);
+    mapShell.addEventListener('focusout', onMapFocusOut);
+  }
+  window.addEventListener('scroll', hideTip, { passive: true });
+  window.addEventListener('keydown', onMapEsc);
+
   const onMapClick = (e) => {
+    const sign = e.target.closest ? e.target.closest('.map-sec-sign') : null;
+    if (sign) {
+      const tid = String(sign.dataset.target || '');
+      const target = document.getElementById(tid) || document.getElementById('sec-' + tid);
+      sfx.tick();
+      if (target && target.offsetParent !== null) {
+        const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+      }
+      return;
+    }
     const node = e.target.closest ? e.target.closest('.node[data-slug]') : null;
     // 起点那只零号自己处理点击，别再开关卡
     if (!node || e.target.closest('.start-zero')) return;
+    hideTip();
     activateNode(node);
   };
   const onMapKey = (e) => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
+    const sign = e.target.closest ? e.target.closest('.map-sec-sign') : null;
+    if (sign) { e.preventDefault(); sign.click(); return; }
     const node = e.target.closest ? e.target.closest('.node[data-slug]') : null;
     if (!node) return;
     e.preventDefault();
+    hideTip();
     activateNode(node);
   };
   view.addEventListener('click', onMapClick);
@@ -562,9 +628,19 @@ export async function renderMap(view) {
     window.removeEventListener('themechange', redrawMap);
     window.removeEventListener('skinchanged', redrawMap);
     window.removeEventListener('fontscalechange', redrawMap);
+    window.removeEventListener('resize', redrawMap);
+    window.removeEventListener('scroll', hideTip);
+    window.removeEventListener('keydown', onMapEsc);
+    if (mapShell) {
+      mapShell.removeEventListener('pointerover', onMapOver);
+      mapShell.removeEventListener('pointerleave', hideTip);
+      mapShell.removeEventListener('focusin', onMapFocusIn);
+      mapShell.removeEventListener('focusout', onMapFocusOut);
+    }
     view.removeEventListener('click', onMapClick);
     view.removeEventListener('keydown', onMapKey);
     if (redrawRaf) cancelAnimationFrame(redrawRaf);
+    clearTimeout(startZeroTimer);
     if (typeof tocCleanup === 'function') tocCleanup();
     if (typeof stageCleanup === 'function') stageCleanup();
   };
@@ -850,9 +926,14 @@ function openCast(level, detail) {
     }
   };
 
-  const close = (force = false) => {
+  const close = async (force = false) => {
     if (closed) return;
-    if (!force && !window.confirm('确定退出投屏？下次进来还从这一页接着讲。')) return;
+    if (!force) {
+      const ok = window.uiDialog
+        ? await window.uiDialog.confirm({ title: '退出课堂投屏', message: '确定退出投屏？下次进来还从这一页接着讲。', confirmText: '退出投屏' })
+        : window.confirm('确定退出投屏？下次进来还从这一页接着讲。');
+      if (!ok) return;
+    }
     closed = true;
     document.removeEventListener('keydown', onKey, true);
     overlay.remove();
@@ -1187,7 +1268,7 @@ export async function renderLevel(view, slug, ctx) {
             <div class="ed-history-list" data-hist-list></div>
           </div>
 
-          <div class="ed-keys" hidden role="dialog" aria-label="快捷键一览">
+          <div class="ed-keys" hidden role="dialog" aria-modal="true" aria-label="快捷键一览">
             <div class="ed-keys-head"><b>快捷键</b><button type="button" data-act="keys-close" aria-label="关闭">×</button></div>
             <dl>
               <dt>Ctrl + F</dt><dd>搜索</dd>

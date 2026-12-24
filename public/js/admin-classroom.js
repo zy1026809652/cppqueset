@@ -396,7 +396,9 @@
       if (purgeOne) {
         const id = Number(purgeOne.dataset.trPurge);
         const teacherName = (getState().me && getState().me.username) || '';
-        const typed = window.prompt(`彻底清理将永久删除全部记录且无法恢复！\n请输入您的老师账号名（${teacherName}）确认：`);
+        const typed = window.uiDialog
+          ? await window.uiDialog.prompt({ title: '永久清理账号', message: `彻底清理将永久删除全部记录且无法恢复！\n请输入您的老师账号名（${teacherName}）确认：`, placeholder: teacherName, confirmText: '永久清理', danger: true })
+          : window.prompt(`彻底清理将永久删除全部记录且无法恢复！\n请输入您的老师账号名（${teacherName}）确认：`);
         if (!typed) return;
         try {
           await apiCall('/api/admin/users/purge', {
@@ -781,7 +783,7 @@
               <h3 class="ad-hw-card-title">${esc(a.title)}</h3>
               <div class="ad-hw-badges">
                 <span class="ad-hw-pill is-accent">${esc(a.cohort || '全部班级')}</span>
-                <span class="ad-hw-pill ${a.status === 'open' ? 'is-ok' : ''}">${a.status === 'open' ? '进行中' : '已截止'}</span>
+                ${(() => { const overdue = a.status === 'open' && a.dueAt && new Date(a.dueAt).getTime() < Date.now(); return `<span class="ad-hw-pill ${overdue ? 'is-warn' : (a.status === 'open' ? 'is-ok' : '')}">${overdue ? '已逾期' : (a.status === 'open' ? '进行中' : '已截止')}</span>`; })()}
                 <span class="ad-hw-pill">截止：${esc(fmtDateTime(a.dueAt))}</span>
                 <span class="ad-hw-pill ${pending > 0 ? 'is-warn' : ''}">待批改 ${pending}</span>
                 <span class="ad-hw-pill">已批改 ${graded}${rev ? ` · 需订正 ${rev}` : ''}</span>
@@ -1045,7 +1047,10 @@
       const delBtn = e.target.closest('[data-hw-del]');
       if (delBtn) {
         const id = Number(delBtn.dataset.hwDel);
-        if (!window.confirm('确定删除这份作业及全部提交记录？删除后不可恢复。')) return;
+        const okDel = window.uiDialog
+          ? await window.uiDialog.confirm({ title: '删除作业', message: '确定删除这份作业及全部提交记录？删除后不可恢复。', confirmText: '确定删除', danger: true })
+          : window.confirm('确定删除这份作业及全部提交记录？删除后不可恢复。');
+        if (!okDel) return;
         delBtn.disabled = true;
         try {
           await apiCall(`/api/admin/assignments/${id}`, { method: 'DELETE' });
