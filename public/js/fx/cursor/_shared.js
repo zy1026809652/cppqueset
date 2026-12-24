@@ -193,17 +193,25 @@
     return out;
   }
 
-  function setTransform(el, tr) {
+  function setTransform(el, tr, durMs) {
     if (!el) return;
     if (!tr) { clearTransform(el); return; }
     if (typeof el.animate === 'function') {
       try {
+        var prev = el.__fxcLastTr || tr;
+        el.__fxcLastTr = tr;
         var anim = el.__fxcAnim;
+        var frames = (durMs && durMs > 1 && prev !== tr) ? [{ transform: prev }, { transform: tr }] : [{ transform: tr }];
         if (anim && anim.effect && typeof anim.effect.setKeyframes === 'function') {
-          anim.effect.setKeyframes([{ transform: tr }]);
+          anim.effect.setKeyframes(frames);
+          if (durMs && durMs > 1) {
+            anim.effect.updateTiming({ duration: durMs, easing: 'linear', fill: 'forwards' });
+            anim.currentTime = 0;
+            anim.play();
+          }
           return;
         }
-        el.__fxcAnim = el.animate([{ transform: tr }], { duration: 1, fill: 'forwards' });
+        el.__fxcAnim = el.animate(frames, { duration: durMs || 1, easing: 'linear', fill: 'forwards' });
         return;
       } catch (e) { /* 回退 */ }
     }
@@ -217,6 +225,7 @@
       try { anim.cancel(); } catch (e) {}
       el.__fxcAnim = null;
     }
+    el.__fxcLastTr = '';
     if (el.style.transform) el.style.transform = '';
   }
 

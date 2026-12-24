@@ -90,3 +90,8 @@ html:is([data-cpu-tier="low"], [data-gpu-tier="igpu"], [data-gpu-tier="sw"], [da
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+/* ── 8. 深色主题下清除 premium.css 已置为 background:none 的空卡片伪元素，避免每次交互多算 1 个伪元素节点（零视觉变化） ── */
+html[data-theme="dark"] :is(.kb-card, .card, .lv-card, .level-card)::before {
+  content: none !important;
+}

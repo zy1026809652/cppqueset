@@ -20,6 +20,9 @@
   var MAX_ITEMS = 220;
 
   var layer = null;
+  var canvas = null;
+  var ctx = null;
+  var prevWellBox = null;
   var raf = 0;
   var alive = false;
   var items = [];
@@ -27,18 +30,19 @@
   var px = -9999;
   var py = -9999;
   var has = false;
-  var ring = null;
-  var core = null;
   var rebuildTimer = 0;
+  var lastDomStep = 0;
 
-  var CSS = [
-    '.fxc-g-ring{position:absolute;left:0;top:0;width:190px;height:190px;margin:-95px 0 0 -95px;border-radius:50%;',
-    'border:1px dashed rgba(0,240,255,.30);box-shadow:0 0 26px rgba(0,240,255,.10) inset;}',
-    '.fxc-g-core{position:absolute;left:0;top:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;',
-    'background:radial-gradient(circle at 40% 35%,rgba(255,255,255,.9),rgba(0,240,255,.55) 45%,rgba(0,240,255,0) 72%);}',
-    '.fxc-g-dot{position:absolute;left:0;top:0;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;',
-    'background:#9be7ff;box-shadow:0 0 6px #00f0ff;}',
-  ].join('');
+  function resizeWell() {
+    if (!canvas || !ctx) return;
+    var d = U.dpr();
+    canvas.width = Math.floor(window.innerWidth * d);
+    canvas.height = Math.floor(window.innerHeight * d);
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    prevWellBox = null;
+  }
 
   var BLOCK_TAGS = { DIV: 1, ARTICLE: 1, SECTION: 1, BUTTON: 1, LI: 1, H1: 1, H2: 1, H3: 1, P: 1, MAIN: 1, ASIDE: 1, HEADER: 1, FOOTER: 1 };
 
@@ -103,81 +107,127 @@
     raf = requestAnimationFrame(frame);
   }
 
-  function frame() {
+  function frame(now) {
     raf = 0;
     if (!alive || document.hidden) return;
+    now = typeof now === 'number' ? now : performance.now();
 
     var i;
     var it;
     var anyMoving = has;
-    for (i = 0; i < items.length; i += 1) {
-      it = items[i];
-      var dx = px - it.cx;
-      var dy = py - it.cy;
-      var d = Math.sqrt(dx * dx + dy * dy);
-      if (has && d < RADIUS) {
-        var f = 1 - d / RADIUS;
-        f = f * f;
-        var ux = d > 0.001 ? dx / d : 0;
-        var uy = d > 0.001 ? dy / d : 0;
-        it.tx = ux * PULL * f;
-        it.ty = uy * PULL * f + 9 * f;
-        it.tsx = 1 + 0.13 * f;
-        it.tsy = 1 - 0.24 * f;
-        it.warm = true;
-      } else {
-        it.tx = 0;
-        it.ty = 0;
-        it.tsx = 1;
-        it.tsy = 1;
-      }
-
-      if (!it.warm && it.tx === 0 && it.ty === 0) continue;
-
-      it.x += (it.tx - it.x) * 0.18;
-      it.y += (it.ty - it.y) * 0.18;
-      it.sx += (it.tsx - it.sx) * 0.18;
-      it.sy += (it.tsy - it.sy) * 0.18;
-
-      var rest = Math.abs(it.x) < 0.04 && Math.abs(it.y) < 0.04
-        && Math.abs(it.sx - 1) < 0.0015 && Math.abs(it.sy - 1) < 0.0015;
-      if (rest && it.tx === 0 && it.ty === 0) {
-        it.x = 0; it.y = 0; it.sx = 1; it.sy = 1;
-        it.warm = false;
-        if (it.lastTr) { U.clearTransform(it.el); it.lastTr = ''; }
-      } else {
-        anyMoving = true;
-        var nextTr = 'translate3d(' + it.x.toFixed(1) + 'px,'
-          + it.y.toFixed(1) + 'px,0) scale(' + it.sx.toFixed(3) + ',' + it.sy.toFixed(3) + ')';
-        if (nextTr !== it.lastTr) {
-          it.lastTr = nextTr;
-          U.setTransform(it.el, nextTr);
+    var domInterval = 33;
+    var doDom = (now - lastDomStep) >= domInterval;
+    if (doDom) {
+      var stepFactor = Math.min(0.60, 1 - Math.pow(1 - 0.18, Math.max(1, (now - lastDomStep) / 16.67)));
+      lastDomStep = now;
+      for (i = 0; i < items.length; i += 1) {
+        it = items[i];
+        var dx = px - it.cx;
+        var dy = py - it.cy;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (has && d < RADIUS) {
+          var f = 1 - d / RADIUS;
+          f = f * f;
+          var ux = d > 0.001 ? dx / d : 0;
+          var uy = d > 0.001 ? dy / d : 0;
+          it.tx = ux * PULL * f;
+          it.ty = uy * PULL * f + 9 * f;
+          it.tsx = 1 + 0.13 * f;
+          it.tsy = 1 - 0.24 * f;
+          it.warm = true;
+        } else {
+          it.tx = 0;
+          it.ty = 0;
+          it.tsx = 1;
+          it.tsy = 1;
         }
+
+        if (!it.warm && it.tx === 0 && it.ty === 0) continue;
+
+        it.x += (it.tx - it.x) * stepFactor;
+        it.y += (it.ty - it.y) * stepFactor;
+        it.sx += (it.tsx - it.sx) * stepFactor;
+        it.sy += (it.tsy - it.sy) * stepFactor;
+
+        var rest = Math.abs(it.x) < 0.15 && Math.abs(it.y) < 0.15
+          && Math.abs(it.sx - 1) < 0.004 && Math.abs(it.sy - 1) < 0.004;
+        if (rest && it.tx === 0 && it.ty === 0) {
+          it.x = 0; it.y = 0; it.sx = 1; it.sy = 1;
+          it.warm = false;
+          if (it.lastTr) { U.clearTransform(it.el); it.lastTr = ''; }
+        } else {
+          anyMoving = true;
+          var qx = Math.round(it.x * 2) * 0.5;
+          var qy = Math.round(it.y * 2) * 0.5;
+          var qsx = Math.round(it.sx * 200) / 200;
+          var qsy = Math.round(it.sy * 200) / 200;
+          var nextTr = 'translate3d(' + qx + 'px,' + qy + 'px,0) scale(' + qsx + ',' + qsy + ')';
+          if (nextTr !== it.lastTr) {
+            it.lastTr = nextTr;
+            U.setTransform(it.el, nextTr, domInterval + 4);
+          }
+        }
+      }
+    } else {
+      for (i = 0; i < items.length; i += 1) {
+        if (items[i].warm) { anyMoving = true; break; }
       }
     }
 
-    if (ring && has) {
-      ring.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)';
-      ring.style.opacity = '1';
-      core.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)';
-      core.style.opacity = '1';
-      for (i = 0; i < dots.length; i += 1) {
-        var dot = dots[i];
-        dot.a += 0.055 + dot.sp * 0.02;
-        dot.r -= 1.6 + dot.sp;
-        if (dot.r < 6) {
-          dot.r = 88 + Math.random() * 14;
-          dot.a = Math.random() * Math.PI * 2;
-        }
-        var ox = Math.cos(dot.a) * dot.r;
-        var oy = Math.sin(dot.a) * dot.r * 0.9;
-        dot.el.style.transform = 'translate3d(' + (px + ox).toFixed(1) + 'px,' + (py + oy).toFixed(1) + 'px,0)';
-        dot.el.style.opacity = String(Math.max(0, 1 - dot.r / 100) * 0.85);
+    // Canvas 2D 局部脏区绘制重力井光环/核心/9 颗轨道尘埃（彻底消除每帧 11 个 DOM 节点样式重算）
+    if (ctx) {
+      var w = window.innerWidth;
+      var h = window.innerHeight;
+      if (prevWellBox) {
+        ctx.clearRect(prevWellBox.x, prevWellBox.y, prevWellBox.w, prevWellBox.h);
+        prevWellBox = null;
       }
-    } else if (ring) {
-      ring.style.opacity = '0';
-      core.style.opacity = '0';
-      for (i = 0; i < dots.length; i += 1) dots[i].el.style.opacity = '0';
+      if (has) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([5, 5]);
+        ctx.arc(px, py, 95, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(0,240,255,0.32)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // 内柔光
+        ctx.beginPath();
+        ctx.arc(px, py, 86, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(0,240,255,0.08)';
+        ctx.lineWidth = 14;
+        ctx.stroke();
+        // 核心亮球
+        ctx.beginPath();
+        ctx.arc(px, py, 11, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,240,255,0.36)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px - 1.5, py - 1.5, 5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.90)';
+        ctx.fill();
+        // 9 颗被吸入尘埃
+        for (i = 0; i < dots.length; i += 1) {
+          var dot = dots[i];
+          dot.a += 0.055 + dot.sp * 0.02;
+          dot.r -= 1.6 + dot.sp;
+          if (dot.r < 6) {
+            dot.r = 88 + Math.random() * 14;
+            dot.a = Math.random() * Math.PI * 2;
+          }
+          var dxp = px + Math.cos(dot.a) * dot.r;
+          var dyp = py + Math.sin(dot.a) * dot.r * 0.9;
+          var da = Math.max(0, 1 - dot.r / 100) * 0.85;
+          ctx.fillStyle = 'rgba(155,231,255,' + da.toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(dxp, dyp, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+        var bx = Math.max(0, Math.floor(px - 114));
+        var by = Math.max(0, Math.floor(py - 114));
+        prevWellBox = { x: bx, y: by, w: Math.min(w, Math.ceil(px + 114)) - bx, h: Math.min(h, Math.ceil(py + 114)) - by };
+      }
     }
 
     if (anyMoving) raf = requestAnimationFrame(frame);
@@ -212,21 +262,23 @@
   }
 
   function build() {
-    U.styleOnce('fxc-gravity-css', CSS);
     layer = U.layer('gravity');
-    ring = document.createElement('div');
-    ring.className = 'fxc-g-ring';
-    core = document.createElement('div');
-    core.className = 'fxc-g-core';
-    layer.appendChild(ring);
-    layer.appendChild(core);
+    canvas = document.createElement('canvas');
+    canvas.style.cssText = 'position:absolute;left:0;top:0;';
+    layer.appendChild(canvas);
+    try { ctx = canvas.getContext('2d', { alpha: true, desynchronized: true }); } catch (e) { ctx = null; }
+    if (!ctx) ctx = canvas.getContext('2d');
+    resizeWell();
 
+    dots = [];
     for (var i = 0; i < 9; i += 1) {
-      var el = document.createElement('i');
-      el.className = 'fxc-g-dot';
-      layer.appendChild(el);
-      dots.push({ el: el, a: Math.random() * Math.PI * 2, r: 30 + Math.random() * 70, sp: 0.4 + Math.random() * 1.4 });
+      dots.push({ a: Math.random() * Math.PI * 2, r: 30 + Math.random() * 70, sp: 0.4 + Math.random() * 1.4 });
     }
+  }
+
+  function onResize() {
+    resizeWell();
+    scheduleCollect();
   }
 
   function mount() {
@@ -242,7 +294,7 @@
     document.addEventListener('visibilitychange', onVis);
     window.addEventListener('blur', onLeave);
     window.addEventListener('scroll', scheduleCollect, { passive: true });
-    window.addEventListener('resize', scheduleCollect);
+    window.addEventListener('resize', onResize);
   }
 
   function unmount() {
@@ -255,12 +307,13 @@
     document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('blur', onLeave);
     window.removeEventListener('scroll', scheduleCollect);
-    window.removeEventListener('resize', scheduleCollect);
+    window.removeEventListener('resize', onResize);
     releaseAll(true);
     items = [];
     dots = [];
-    ring = null;
-    core = null;
+    ctx = null;
+    canvas = null;
+    prevWellBox = null;
     U.kill(layer);
     layer = null;
   }
