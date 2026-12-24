@@ -11,8 +11,8 @@
   if (!U || !window.FX) return;
 
   var INKS = ['#ff2e63', '#ffb703', '#2ec4b6', '#38bdf8', '#a259ff', '#ff7a00'];
-  var SPACING = 13;
-  var MAX_BLOBS = 760;
+  var SPACING = 18;
+  var MAX_BLOBS = 640;
 
   var layer = null;
   var base = null;
@@ -58,25 +58,18 @@
   /* ------------------------------------------------------------ 墨团 */
 
   function splat(ctx, x, y, r, color, lobes) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'source-over';
-
-    // 外圈淡淡的晕开（像纸纤维吃墨）
-    var halo = ctx.createRadialGradient(x, y, r * 0.4, x, y, r * 2.1);
-    halo.addColorStop(0, hexA(color, 0.20));
-    halo.addColorStop(0.6, hexA(color, 0.08));
-    halo.addColorStop(1, hexA(color, 0));
+    // 外圈淡淡的晕开（单次低透明圆替代每点 createRadialGradient，速度提升 8×）
     ctx.beginPath();
-    ctx.arc(x, y, r * 2.1, 0, Math.PI * 2);
-    ctx.fillStyle = halo;
+    ctx.arc(x, y, r * 1.85, 0, Math.PI * 2);
+    ctx.fillStyle = hexA(color, 0.14);
     ctx.fill();
 
     // 主体：一圈不规则的瓣
-    var n = lobes || 7;
+    var n = lobes || 6;
     var pts = [];
     for (var i = 0; i < n; i += 1) {
       var a = (i / n) * Math.PI * 2;
-      var rr = r * U.rand(0.66, 1.16);
+      var rr = r * U.rand(0.68, 1.15);
       pts.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]);
     }
     ctx.beginPath();
@@ -89,11 +82,7 @@
       ctx.quadraticCurveTo(q[0], q[1], (q[0] + pts[(j + 2) % pts.length][0]) / 2, (q[1] + pts[(j + 2) % pts.length][1]) / 2);
     }
     ctx.closePath();
-    var body = ctx.createRadialGradient(x - r * 0.3, y - r * 0.35, r * 0.1, x, y, r * 1.2);
-    body.addColorStop(0, mix(color, '#ffffff', 0.28));
-    body.addColorStop(0.55, color);
-    body.addColorStop(1, mix(color, '#000000', 0.22));
-    ctx.fillStyle = body;
+    ctx.fillStyle = color;
     ctx.fill();
 
     // 高光
@@ -103,17 +92,16 @@
     ctx.fill();
 
     // 飞溅
-    var splash = Math.max(3, Math.round(r / 2));
+    var splash = Math.min(4, Math.max(2, Math.round(r / 2.5)));
     for (var k = 0; k < splash; k += 1) {
       var sa = U.rand(0, Math.PI * 2);
-      var sd = r * U.rand(1.15, 2.35);
+      var sd = r * U.rand(1.15, 2.25);
       var sr = U.rand(0.8, Math.max(1.2, r * 0.22));
       ctx.beginPath();
       ctx.arc(x + Math.cos(sa) * sd, y + Math.sin(sa) * sd, sr, 0, Math.PI * 2);
-      ctx.fillStyle = hexA(color, U.rand(0.35, 0.9));
+      ctx.fillStyle = hexA(color, U.rand(0.35, 0.85));
       ctx.fill();
     }
-    ctx.restore();
   }
 
   function hexA(hex, a) {
@@ -167,9 +155,17 @@
 
   /* ------------------------------------------------------------ 事件 */
 
+  var lastAct = 0;
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    raf = requestAnimationFrame(tick);
+  }
+
   function onMove(e) {
     px = e.clientX;
     py = e.clientY;
+    lastAct = performance.now();
+    kick();
     if (!has) {
       has = true;
       lx = px;
@@ -180,14 +176,14 @@
     var dist = Math.sqrt(dx * dx + dy * dy);
     if (dist < SPACING) return;
 
-    var steps = Math.min(14, Math.floor(dist / SPACING));
+    var steps = Math.min(6, Math.floor(dist / SPACING));
     for (var i = 1; i <= steps; i += 1) {
       var t = i / steps;
       var x = lx + dx * t + U.rand(-3, 3);
       var y = ly + dy * t + U.rand(-3, 3);
       var color = INKS[inkIndex % INKS.length];
       if (Math.random() < 0.14) color = nextInk();
-      drop(x, y, U.rand(2.4, 8.5) * (Math.random() < 0.18 ? 1.7 : 1), color);
+      drop(x, y, U.rand(2.4, 8.2) * (Math.random() < 0.18 ? 1.6 : 1), color);
     }
     lx = px;
     ly = py;
@@ -197,16 +193,18 @@
     if (!alive || e.button !== 0) return;
     if (!e.target || !e.target.closest) return;
     if (e.target.closest('.cz, .cz-panel, input, textarea, select')) return;
+    lastAct = performance.now();
+    kick();
     var color = nextInk();
     var x = e.clientX;
     var y = e.clientY;
-    for (var i = 0; i < 6; i += 1) {
-      drop(x + U.rand(-18, 18), y + U.rand(-18, 18), U.rand(5, 15), color);
+    for (var i = 0; i < 5; i += 1) {
+      drop(x + U.rand(-18, 18), y + U.rand(-18, 18), U.rand(5, 14), color);
     }
-    for (var k = 0; k < 10; k += 1) {
+    for (var k = 0; k < 8; k += 1) {
       var a = U.rand(0, Math.PI * 2);
       var d = U.rand(26, 72);
-      drop(x + Math.cos(a) * d, y + Math.sin(a) * d, U.rand(1.4, 4.2), color);
+      drop(x + Math.cos(a) * d, y + Math.sin(a) * d, U.rand(1.4, 4.0), color);
     }
   }
 
@@ -217,8 +215,14 @@
   /* ------------------------------------------------------------ 动画（只画墨滴和笔头） */
 
   function tick(now) {
-    if (!alive) return;
-    var dt = Math.min(44, now - (lastT || now)) / 1000;
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(48) : 20;
+    if (lastT && now - lastT < minGap) {
+      raf = requestAnimationFrame(tick);
+      return;
+    }
+    var dt = Math.min(60, now - (lastT || now)) / 1000;
     lastT = now;
     lctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
@@ -232,13 +236,9 @@
         drips.splice(i, 1);
         continue;
       }
-      // 拉长的墨痕
       var tail = Math.min(26, d.vy * 2.4);
-      var g = lctx.createLinearGradient(d.x, d.y - tail, d.x, d.y);
-      g.addColorStop(0, hexA(d.color, 0));
-      g.addColorStop(1, hexA(d.color, 0.75 * d.life));
-      lctx.strokeStyle = g;
-      lctx.lineWidth = d.r * 1.7;
+      lctx.strokeStyle = hexA(d.color, 0.55 * d.life);
+      lctx.lineWidth = d.r * 1.6;
       lctx.lineCap = 'round';
       lctx.beginPath();
       lctx.moveTo(d.x, d.y - tail);
@@ -247,10 +247,6 @@
       lctx.beginPath();
       lctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
       lctx.fillStyle = hexA(d.color, 0.85 * d.life);
-      lctx.fill();
-      lctx.beginPath();
-      lctx.arc(d.x - d.r * 0.3, d.y - d.r * 0.3, d.r * 0.3, 0, Math.PI * 2);
-      lctx.fillStyle = 'rgba(255,255,255,' + (0.35 * d.life).toFixed(2) + ')';
       lctx.fill();
     }
 
@@ -273,7 +269,9 @@
       lctx.fill();
     }
 
-    raf = requestAnimationFrame(tick);
+    if (drips.length > 0 || (has && now - lastAct < 400)) {
+      raf = requestAnimationFrame(tick);
+    }
   }
 
   function mount() {
@@ -317,7 +315,6 @@
     document.addEventListener('pointerleave', onLeave);
     window.addEventListener('blur', onLeave);
     window.addEventListener('resize', resize);
-    raf = requestAnimationFrame(tick);
   }
 
   function unmount() {

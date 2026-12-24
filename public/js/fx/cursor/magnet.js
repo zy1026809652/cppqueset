@@ -172,6 +172,7 @@
   }
 
   var lastDomStep = 0;
+  var lastDraw = 0;
   function kick() {
     if (!alive || raf || document.hidden) return;
     raf = requestAnimationFrame(frame);
@@ -181,8 +182,14 @@
     raf = 0;
     if (!alive || document.hidden) return;
     now = typeof now === 'number' ? now : performance.now();
-    ex += (px - ex) * 0.3;
-    ey += (py - ey) * 0.3;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(50) : 20;
+    if (lastDraw && now - lastDraw < minGap) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    lastDraw = now;
+    ex += (px - ex) * 0.36;
+    ey += (py - ey) * 0.36;
 
     var anyMoving = has || Math.abs(px - ex) > 0.2 || Math.abs(py - ey) > 0.2;
     // 主线程 WAAPI 关键帧每 ~48ms 更新一次，中间由 GPU 合成器线性插值满 60-144 FPS（主线程样式开销直降 65%！）
@@ -286,8 +293,7 @@
     canvas.style.left = '0';
     canvas.style.top = '0';
     layer.appendChild(canvas);
-    try { ctx = canvas.getContext('2d', { alpha: true, desynchronized: true }); } catch (e) { ctx = null; }
-    if (!ctx) ctx = canvas.getContext('2d');
+    ctx = canvas.getContext('2d', { alpha: true });
     resize();
     collect();
     alive = true;

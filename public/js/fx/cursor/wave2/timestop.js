@@ -12,28 +12,25 @@
 
   var RADIUS = 200;      // 结霜半径
   var KEEP = 250;        // 迟滞：离开这个距离才解冻
+  // 局部 440×440 圆形结霜盘 + GPU translate3d 位移（替代全屏 backdrop-filter + 每帧重算 CSS mask-image）
   var CSS = [
     'html .fxc-ts-pause{animation-play-state:paused !important;}',
-    '.fxc-ts-frost{position:absolute;inset:0;opacity:0;transition:opacity .28s ease;',
-    'backdrop-filter:blur(2px) saturate(.45) brightness(1.18) contrast(.92);',
-    '-webkit-backdrop-filter:blur(2px) saturate(.45) brightness(1.18) contrast(.92);',
-    '-webkit-mask-image:radial-gradient(circle 240px at var(--fx-x,50%) var(--fx-y,50%),#000 0%,rgba(0,0,0,.92) 38%,rgba(0,0,0,.45) 66%,transparent 78%);',
-    'mask-image:radial-gradient(circle 240px at var(--fx-x,50%) var(--fx-y,50%),#000 0%,rgba(0,0,0,.92) 38%,rgba(0,0,0,.45) 66%,transparent 78%);}',
+    '.fxc-ts-frost{position:absolute;left:0;top:0;width:420px;height:420px;margin:-210px 0 0 -210px;',
+    'border-radius:50%;opacity:0;transition:opacity .24s ease;will-change:transform,opacity;pointer-events:none;',
+    'backdrop-filter:blur(2px) saturate(.48) brightness(1.16) contrast(.94);',
+    '-webkit-backdrop-filter:blur(2px) saturate(.48) brightness(1.16) contrast(.94);',
+    'background:radial-gradient(circle,rgba(195,236,255,.16) 0%,rgba(140,206,255,.07) 58%,rgba(120,190,255,0) 76%);}',
     '.fxc-ts-frost.on{opacity:1;}',
-    '.fxc-ts-badge{position:absolute;left:0;top:0;font:600 10px/1 ui-monospace,Menlo,monospace;',
+    '.fxc-ts-badge{position:absolute;left:0;top:0;font:600 10px/1 ui-monospace,Menlo,monospace;will-change:transform,opacity;',
     'letter-spacing:.34em;color:rgba(198,235,255,.9);text-shadow:0 0 10px rgba(120,200,255,.9);',
-    'transform:translate(-50%,0);white-space:nowrap;opacity:0;transition:opacity .2s;}',
+    'white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none;}',
     '.fxc-ts-badge.on{opacity:1;}',
-    '.fxc-ts-flash{position:absolute;inset:0;background:radial-gradient(circle 420px at var(--fx-x,50%) var(--fx-y,50%),rgba(180,230,255,.20),rgba(120,200,255,.06) 45%,transparent 70%);',
-    'opacity:0;transition:opacity .2s;}',
-    '.fxc-ts-flash.on{opacity:1;}',
   ].join('');
 
   var layer = null;
   var canvas = null;
   var ctx = null;
   var frost = null;
-  var flash = null;
   var badge = null;
   var raf = 0;
   var alive = false;
@@ -46,32 +43,30 @@
   var targets = [];
   var refreshTimer = 0;
   var t0 = 0;
+  var lastDraw = 0;
+  var lastFreezeCheck = 0;
   var shards = [];
 
   /* ------------------------------------------------------------ 目标收集 */
 
   function collect() {
     var seen = [];
+    var els = [];
     var i;
     if (document.getAnimations) {
       var anims = document.getAnimations();
       for (i = 0; i < anims.length; i += 1) {
         var target = anims[i].effect && anims[i].effect.target;
         if (!target || target.nodeType !== 1) continue;
-        if (seen.indexOf(target) >= 0) continue;
+        if (els.indexOf(target) >= 0) continue;
         if (U.skip(target)) continue;
-        seen.push(target);
-        if (seen.length >= 160) break;
+        els.push(target);
+        if (els.length >= 120) break;
       }
     }
-    if (!seen.length) {
-      var nodes = document.querySelectorAll('[class]');
-      for (i = 0; i < nodes.length && seen.length < 160; i += 1) {
-        var el = nodes[i];
-        if (U.skip(el)) continue;
-        var cs = getComputedStyle(el);
-        if (cs.animationName && cs.animationName !== 'none') seen.push(el);
-      }
+    for (i = 0; i < els.length; i += 1) {
+      var r = els[i].getBoundingClientRect();
+      if (r.width >= 4 && r.height >= 4) seen.push({ el: els[i], r: r });
     }
     targets = seen;
   }
@@ -98,7 +93,7 @@
   }
 
   function thawAll() {
-    for (var i = 0; i < frozen.length; i += 1) frozen[i].classList.remove('fxc-ts-pause');
+    for (var i = 0; i < frozen.length; i += 1) frozen[i].el.classList.remove('fxc-ts-pause');
     frozen = [];
   }
 
@@ -106,19 +101,23 @@
     var i;
     for (i = frozen.length - 1; i >= 0; i -= 1) {
       var f = frozen[i];
-      if (!f.isConnected) {
+      if (!f.el.isConnected) {
         frozen.splice(i, 1);
         continue;
       }
-      if (!hit(f.getBoundingClientRect(), KEEP)) thaw(f);
+      if (!hit(f.r, KEEP)) {
+        f.el.classList.remove('fxc-ts-pause');
+        frozen.splice(i, 1);
+      }
     }
     for (i = 0; i < targets.length; i += 1) {
-      var el = targets[i];
-      if (!el.isConnected) continue;
-      if (el.classList.contains('fxc-ts-pause')) continue;
-      var r = el.getBoundingClientRect();
-      if (r.width < 4 || r.height < 4) continue;
-      if (hit(r, RADIUS)) freeze(el);
+      var t = targets[i];
+      if (!t.el.isConnected) continue;
+      if (t.el.classList.contains('fxc-ts-pause')) continue;
+      if (hit(t.r, RADIUS)) {
+        t.el.classList.add('fxc-ts-pause');
+        frozen.push(t);
+      }
     }
   }
 
@@ -255,25 +254,38 @@
     }
   }
 
-  function frame() {
-    if (!alive) return;
-    ex += (px - ex) * 0.28;
-    ey += (py - ey) * 0.28;
-    updateFreeze();
-    draw(performance.now());
+  function kick() {
+    if (!alive || raf || document.hidden) return;
     raf = requestAnimationFrame(frame);
+  }
+
+  function frame(now) {
+    raf = 0;
+    if (!alive || document.hidden) return;
+    now = typeof now === 'number' ? now : performance.now();
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(45) : 22;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (has) raf = requestAnimationFrame(frame);
+      return;
+    }
+    lastDraw = now;
+    ex += (px - ex) * 0.32;
+    ey += (py - ey) * 0.32;
+    place();
+    if (now - lastFreezeCheck >= 140) {
+      lastFreezeCheck = now;
+      updateFreeze();
+    }
+    draw(now);
+    if (has) raf = requestAnimationFrame(frame);
   }
 
   /* ------------------------------------------------------------ 事件 */
 
   function place() {
-    frost.style.setProperty('--fx-x', ex + 'px');
-    frost.style.setProperty('--fx-y', ey + 'px');
-    flash.style.setProperty('--fx-x', ex + 'px');
-    flash.style.setProperty('--fx-y', ey + 'px');
+    frost.style.transform = 'translate3d(' + Math.round(ex) + 'px,' + Math.round(ey) + 'px,0)';
     frost.classList.toggle('on', has);
-    flash.classList.toggle('on', has);
-    badge.style.transform = 'translate(' + (ex + 18) + 'px,' + (ey + RADIUS * 0.5) + 'px)';
+    badge.style.transform = 'translate3d(' + Math.round(ex + 18) + 'px,' + Math.round(ey + RADIUS * 0.5) + 'px,0) translate(-50%,0)';
     badge.classList.toggle('on', has);
   }
 
@@ -286,14 +298,16 @@
       ey = py;
       t0 = performance.now();
       makeShards();
+      place();
     }
-    place();
+    kick();
   }
 
   function onLeave() {
     has = false;
     place();
     thawAll();
+    if (ctx) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
   }
 
   function onResize() {
@@ -322,9 +336,6 @@
     frost = document.createElement('div');
     frost.className = 'fxc-ts-frost';
     layer.appendChild(frost);
-    flash = document.createElement('div');
-    flash.className = 'fxc-ts-flash';
-    layer.appendChild(flash);
     badge = document.createElement('div');
     badge.className = 'fxc-ts-badge';
     badge.textContent = 'TIME  STOP';
@@ -333,13 +344,14 @@
     makeShards();
     collect();
     alive = true;
+    lastDraw = 0;
+    lastFreezeCheck = 0;
     t0 = performance.now();
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerleave', onLeave);
     window.addEventListener('blur', onLeave);
     window.addEventListener('scroll', scheduleCollect, { passive: true });
     window.addEventListener('resize', onResize);
-    raf = requestAnimationFrame(frame);
   }
 
   function unmount() {
@@ -359,7 +371,6 @@
     ctx = null;
     canvas = null;
     frost = null;
-    flash = null;
     badge = null;
     U.kill(layer);
     layer = null;

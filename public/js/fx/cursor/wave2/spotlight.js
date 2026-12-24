@@ -11,28 +11,26 @@
   if (!U || !window.FX) return;
 
   var R = 220;              // 亮区半径（题目要求 220px）
+  // 静态超大径向遮罩层，仅通过 GPU transform: translate3d 跟随光标（彻底消除每帧修改 CSS 变量触发全屏渐变重绘）
   var CSS = [
-    '.fxc-sp-dim{position:absolute;inset:0;opacity:0;will-change:opacity;',
-    'background:radial-gradient(circle 820px at var(--fx-x,50%) var(--fx-y,50%),',
+    '.fxc-sp-dim{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity;pointer-events:none;',
+    'background:radial-gradient(circle 820px at 50% 50%,',
     'rgba(2,4,10,0) 0%,rgba(2,4,10,0) 25%,rgba(3,6,14,.26) 30%,rgba(2,5,12,.62) 36%,rgba(1,3,9,.74) 52%,rgba(1,3,9,.78) 100%);}',
-    '.fxc-sp-warm{position:absolute;inset:0;pointer-events:none;opacity:0;will-change:opacity;',
-    'background:radial-gradient(circle ' + Math.round(R * 0.92) + 'px at var(--fx-x,50%) var(--fx-y,50%),',
-    'rgba(255,232,186,.16) 0%,rgba(255,214,150,.08) 42%,rgba(180,215,255,.05) 68%,rgba(120,180,255,0) 100%);}',
     '.fxc-sp-rim{position:absolute;left:0;top:0;width:' + R * 2 + 'px;height:' + R * 2 + 'px;border-radius:50%;',
-    'margin:-' + R + 'px 0 0 -' + R + 'px;opacity:0;will-change:opacity;',
-    'box-shadow:0 0 0 1px rgba(255,236,200,.10),0 0 60px 10px rgba(255,210,140,.05) inset;',
-    'background:radial-gradient(circle,rgba(255,240,210,.05) 0%,rgba(255,240,210,0) 62%);}',
-    '.fxc-sp-tag{position:absolute;left:0;top:0;font:600 9px/1 ui-monospace,Menlo,monospace;',
-    'letter-spacing:.3em;color:rgba(255,238,205,.55);transform:translate(-50%,-50%);opacity:0;will-change:opacity;}',
+    'margin:-' + R + 'px 0 0 -' + R + 'px;opacity:0;will-change:transform,opacity;pointer-events:none;',
+    'box-shadow:0 0 0 1px rgba(255,236,200,.12);',
+    'background:radial-gradient(circle,rgba(255,232,186,.16) 0%,rgba(255,214,150,.08) 44%,rgba(180,215,255,.04) 72%,rgba(120,180,255,0) 100%);}',
+    '.fxc-sp-tag{position:absolute;left:0;top:0;font:600 9px/1 ui-monospace,Menlo,monospace;pointer-events:none;',
+    'letter-spacing:.3em;color:rgba(255,238,205,.55);opacity:0;will-change:transform,opacity;}',
   ].join('');
 
   var layer = null;
   var dim = null;
-  var warm = null;
   var rim = null;
   var tag = null;
   var canvas = null;
   var ctx = null;
+  var poolSprite = null;
   var raf = 0;
   var alive = false;
   var px = -9999;
@@ -41,17 +39,45 @@
   var ey = -9999;
   var has = false;
   var t0 = 0;
+  var lastDraw = 0;
+  var dimHalf = 0;
   var motes = [];
   var rays = [];
   var fade = 0;
 
+  function makePoolSprite() {
+    var sz = Math.ceil(R * 2.2);
+    var c = document.createElement('canvas');
+    c.width = sz;
+    c.height = sz;
+    var g = c.getContext('2d');
+    var cx = sz / 2;
+    var pool = g.createRadialGradient(cx, cx, R * 0.1, cx, cx, R * 1.06);
+    pool.addColorStop(0, 'rgba(255,242,214,.10)');
+    pool.addColorStop(0.62, 'rgba(255,228,180,.05)');
+    pool.addColorStop(0.92, 'rgba(190,220,255,.035)');
+    pool.addColorStop(1, 'rgba(120,180,255,0)');
+    g.fillStyle = pool;
+    g.fillRect(0, 0, sz, sz);
+    return c;
+  }
+
   function resize() {
     var d = U.dpr();
-    canvas.width = Math.floor(window.innerWidth * d);
-    canvas.height = Math.floor(window.innerHeight * d);
-    canvas.style.width = window.innerWidth + 'px';
-    canvas.style.height = window.innerHeight + 'px';
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    canvas.width = Math.floor(w * d);
+    canvas.height = Math.floor(h * d);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
     ctx.setTransform(d, 0, 0, d, 0, 0);
+    if (dim) {
+      var side = Math.ceil(Math.max(w, h) * 2.2) + 200;
+      dimHalf = side / 2;
+      dim.style.width = side + 'px';
+      dim.style.height = side + 'px';
+      dim.style.margin = '-' + dimHalf + 'px 0 0 -' + dimHalf + 'px';
+    }
   }
 
   function seed() {
@@ -87,53 +113,42 @@
 
     var pop = Math.min(1, (now - t0) / 520) * fade;
 
-    // 光柱：从光池往斜上方打出去的扇形
+    // 光柱：从光池往斜上方打出去的扇形（简化 5 道，省去每帧 9 次 createLinearGradient）
     ctx.save();
     ctx.translate(ex, ey);
     ctx.globalCompositeOperation = 'lighter';
-    for (var i = 0; i < rays.length; i += 1) {
+    ctx.fillStyle = 'rgba(255,234,188,.032)';
+    for (var i = 0; i < rays.length; i += 2) {
       var ray = rays[i];
       var ang = ray.a + (now * ray.sp);
       var half = ray.w;
-      var len = R * 3.4 * ray.len * pop;
-      var g = ctx.createLinearGradient(0, 0, Math.cos(ang) * len, Math.sin(ang) * len);
-      g.addColorStop(0, 'rgba(255,236,196,.055)');
-      g.addColorStop(0.45, 'rgba(255,226,170,.022)');
-      g.addColorStop(1, 'rgba(255,220,160,0)');
+      var len = R * 3.1 * ray.len * pop;
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.lineTo(Math.cos(ang - half) * len, Math.sin(ang - half) * len);
       ctx.lineTo(Math.cos(ang + half) * len, Math.sin(ang + half) * len);
       ctx.closePath();
-      ctx.fillStyle = g;
       ctx.fill();
     }
     ctx.restore();
 
-    // 光池：一圈呼吸的地面光
-    var pool = ctx.createRadialGradient(ex, ey + 8, R * 0.1, ex, ey + 8, R * 1.06);
-    pool.addColorStop(0, 'rgba(255,242,214,.10)');
-    pool.addColorStop(0.62, 'rgba(255,228,180,.05)');
-    pool.addColorStop(0.92, 'rgba(190,220,255,.035)');
-    pool.addColorStop(1, 'rgba(120,180,255,0)');
-    ctx.beginPath();
-    ctx.ellipse(ex, ey + 8, R * 1.02, R * 0.98, 0, 0, Math.PI * 2);
-    ctx.fillStyle = pool;
-    ctx.fill();
+    // 光池：预烘焙贴图一次性 drawImage（替代每帧 createRadialGradient）
+    if (poolSprite) {
+      var hs = poolSprite.width / 2;
+      ctx.drawImage(poolSprite, ex - hs, ey + 8 - hs);
+    }
 
     // 尘埃
     for (var m = 0; m < motes.length; m += 1) {
       var mo = motes[m];
-      mo.a += mo.sp * 0.012;
+      mo.a += mo.sp * 0.014;
       var dd = mo.d + Math.sin(now / 1600 + mo.ph) * 10 * mo.drift;
       var mx = ex + Math.cos(mo.a) * dd;
       var my = ey + Math.sin(mo.a) * dd * 0.92;
       var glow = U.clamp(1 - dd / (R * 1.05), 0, 1);
       var tw = 0.35 + 0.65 * Math.abs(Math.sin(now / 620 + mo.ph));
-      ctx.beginPath();
-      ctx.arc(mx, my, mo.s, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(255,244,216,' + (glow * tw * 0.7).toFixed(3) + ')';
-      ctx.fill();
+      ctx.fillStyle = 'rgba(255,244,216,' + (glow * tw * 0.7).toFixed(2) + ')';
+      ctx.fillRect(mx - mo.s, my - mo.s, mo.s * 2, mo.s * 2);
     }
 
     // 光斑中心的一点耀斑
@@ -161,36 +176,42 @@
     }
   }
 
-  function frame(now) {
-    if (!alive) return;
-    ex += (px - ex) * 0.22;
-    ey += (py - ey) * 0.22;
-    dim.style.setProperty('--fx-x', ex + 'px');
-    dim.style.setProperty('--fx-y', ey + 'px');
-    warm.style.setProperty('--fx-x', ex + 'px');
-    warm.style.setProperty('--fx-y', ey + 'px');
-    fade += ((has ? 1 : 0) - fade) * 0.16;
-    dim.style.opacity = fade.toFixed(3);
-    warm.style.opacity = (fade * 0.95).toFixed(3);
-    rim.style.opacity = fade.toFixed(3);
-    tag.style.opacity = (fade * 0.8).toFixed(3);
-    rim.style.transform = 'translate(' + ex + 'px,' + ey + 'px)';
-    tag.style.transform = 'translate(' + (ex + R * 0.72) + 'px,' + (ey + R * 0.72) + 'px) translate(-50%,-50%)';
-    draw(now);
+  function kick() {
+    if (!alive || raf || document.hidden) return;
     raf = requestAnimationFrame(frame);
   }
 
-  function paintNow() {
-    dim.style.setProperty('--fx-x', ex + 'px');
-    dim.style.setProperty('--fx-y', ey + 'px');
-    warm.style.setProperty('--fx-x', ex + 'px');
-    warm.style.setProperty('--fx-y', ey + 'px');
+  function frame(now) {
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(50) : 20;
+    if (lastDraw && now - lastDraw < minGap) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    lastDraw = now;
+    ex += (px - ex) * 0.28;
+    ey += (py - ey) * 0.28;
+    fade += ((has ? 1 : 0) - fade) * 0.20;
+    var tx = 'translate3d(' + Math.round(ex) + 'px,' + Math.round(ey) + 'px,0)';
+    dim.style.transform = tx;
     dim.style.opacity = fade.toFixed(3);
-    warm.style.opacity = (fade * 0.95).toFixed(3);
+    rim.style.transform = tx;
     rim.style.opacity = fade.toFixed(3);
     tag.style.opacity = (fade * 0.8).toFixed(3);
-    rim.style.transform = 'translate(' + ex + 'px,' + ey + 'px)';
-    tag.style.transform = 'translate(' + (ex + R * 0.72) + 'px,' + (ey + R * 0.72) + 'px) translate(-50%,-50%)';
+    tag.style.transform = 'translate3d(' + Math.round(ex + R * 0.72) + 'px,' + Math.round(ey + R * 0.72) + 'px,0) translate(-50%,-50%)';
+    draw(now);
+    if (has || fade > 0.01) raf = requestAnimationFrame(frame);
+  }
+
+  function paintNow() {
+    var tx = 'translate3d(' + Math.round(ex) + 'px,' + Math.round(ey) + 'px,0)';
+    dim.style.transform = tx;
+    dim.style.opacity = fade.toFixed(3);
+    rim.style.transform = tx;
+    rim.style.opacity = fade.toFixed(3);
+    tag.style.opacity = (fade * 0.8).toFixed(3);
+    tag.style.transform = 'translate3d(' + Math.round(ex + R * 0.72) + 'px,' + Math.round(ey + R * 0.72) + 'px,0) translate(-50%,-50%)';
   }
 
   function show(on) {
@@ -201,9 +222,11 @@
       fade = Math.max(fade, 0.62);   // 首帧就压暗，别等渐入
       paintNow();
       draw(performance.now());
+      kick();
     } else {
       fade = 0;
       paintNow();
+      if (ctx) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     }
   }
 
@@ -216,6 +239,8 @@
       ey = py;
       t0 = performance.now();
       show(true);
+    } else {
+      kick();
     }
   }
 
@@ -233,15 +258,11 @@
     canvas.style.cssText = 'position:absolute;left:0;top:0;';
     layer.appendChild(canvas);
     ctx = canvas.getContext('2d');
-    resize();
+    poolSprite = makePoolSprite();
 
     dim = document.createElement('div');
     dim.className = 'fxc-sp-dim';
     layer.appendChild(dim);
-
-    warm = document.createElement('div');
-    warm.className = 'fxc-sp-warm';
-    layer.appendChild(warm);
 
     rim = document.createElement('div');
     rim.className = 'fxc-sp-rim';
@@ -252,15 +273,16 @@
     tag.textContent = 'FOLLOW';
     layer.appendChild(tag);
 
+    resize();
     seed();
     alive = true;
     has = false;
+    lastDraw = 0;
     t0 = performance.now();
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerleave', onLeave);
     window.addEventListener('blur', onLeave);
     window.addEventListener('resize', resize);
-    raf = requestAnimationFrame(frame);
   }
 
   function unmount() {
@@ -278,8 +300,8 @@
     U.dropStyle('fxc-sp-css');
     ctx = null;
     canvas = null;
+    poolSprite = null;
     dim = null;
-    warm = null;
     rim = null;
     tag = null;
     U.kill(layer);

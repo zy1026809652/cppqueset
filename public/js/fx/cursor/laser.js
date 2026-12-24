@@ -18,8 +18,8 @@
     'box-shadow:0 0 12px rgba(0,240,255,.9),0 0 26px rgba(255,46,151,.55);pointer-events:none;}',
     '.fxc-laser-spark{position:absolute;left:0;top:0;width:3px;height:3px;border-radius:50%;',
     'background:#fff;box-shadow:0 0 8px #ffd166,0 0 14px #ff6b35;}',
-    'html.fx-laser-on,html.fx-laser-on body,html.fx-laser-on body *{cursor:crosshair !important;}',
-    'html.fx-laser-on .cz,html.fx-laser-on .cz *,html.fx-laser-on input,html.fx-laser-on textarea{cursor:auto !important;}',
+    'html.fx-laser-on,html.fx-laser-on body,html.fx-laser-on a,html.fx-laser-on button{cursor:crosshair !important;}',
+    'html.fx-laser-on .cz,html.fx-laser-on input,html.fx-laser-on textarea{cursor:auto !important;}',
   ].join('');
 
   var layer = null;
@@ -156,9 +156,17 @@
   }
 
   var prevDirty = null;
-  function draw() {
+  var lastDraw = 0;
+  function draw(ts) {
     raf = 0;
     if (!alive || document.hidden) return;
+    var now = typeof ts === 'number' ? ts : performance.now();
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(55) : 18;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (down || trail.length > 0 || sparks.length > 0) raf = requestAnimationFrame(draw);
+      return;
+    }
+    lastDraw = now;
     var w = window.innerWidth;
     var h = window.innerHeight;
     // 脏区局部擦除：仅清空上帧光刃与火星包围盒，较全屏 clearRect 省 85%+ 像素填充
@@ -168,7 +176,6 @@
       ctx.clearRect(0, 0, w, h);
     }
 
-    var now = performance.now();
     while (trail.length && now - trail[0].t > 260) trail.shift();
     var minX = w, minY = h, maxX = 0, maxY = 0;
     var hasDirty = false;
@@ -313,8 +320,7 @@
     layer = U.layer('laser');
     canvas = document.createElement('canvas');
     canvas.className = 'fxc-laser-cv';
-    try { ctx = canvas.getContext('2d', { alpha: true, desynchronized: true }); } catch (e) { ctx = null; }
-    if (!ctx) ctx = canvas.getContext('2d');
+    ctx = canvas.getContext('2d', { alpha: true });
     layer.appendChild(canvas);
     resize();
     alive = true;

@@ -24,7 +24,8 @@
   var w = 0;
   var h = 0;
   var flip = false;
-  var copied = 0;
+  var copyTimer = 0;
+  var bgCache = null;
 
   var CSS = [
     '.fxc-an-box{position:absolute;left:0;top:0;border:1px solid rgba(0,240,255,.85);',
@@ -53,18 +54,21 @@
     return '#' + h2(m[1]) + h2(m[2]) + h2(m[3]);
   }
 
-  /** 元素背景色：本身透明就往上找到有底色的一层 */
+  /** 元素背景色：本身透明就往上找到有底色的一层（WeakMap 缓存消除反复 getComputedStyle） */
   function bgOf(el) {
+    if (bgCache && bgCache.has(el)) return bgCache.get(el);
     var node = el;
     var guard = 0;
+    var res = '#------';
     while (node && guard < 12) {
       var c = getComputedStyle(node).backgroundColor;
       var m = /rgba?\(([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?/.exec(c || '');
-      if (m && (m[4] === undefined || Number(m[4]) > 0.15)) return rgb2hex(c);
+      if (m && (m[4] === undefined || Number(m[4]) > 0.15)) { res = rgb2hex(c); break; }
       node = node.parentElement;
       guard += 1;
     }
-    return '#------';
+    if (bgCache) bgCache.set(el, res);
+    return res;
   }
 
   function labelOf(el) {
@@ -177,11 +181,13 @@
       }
       colorEl.textContent = '已复制 ' + hex;
       colorEl.classList.add('on');
-      copied = 90;
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () { if (colorEl) colorEl.classList.remove('on'); }, 1400);
     } catch (err) {
       colorEl.textContent = hex;
       colorEl.classList.add('on');
-      copied = 60;
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(function () { if (colorEl) colorEl.classList.remove('on'); }, 1000);
     }
   }
 
@@ -190,6 +196,7 @@
   function mount() {
     if (!U.canRun()) return;
     ensure();
+    bgCache = typeof WeakMap === 'function' ? new WeakMap() : null;
     alive = true;
     U.hideCursor();
     document.addEventListener('pointermove', onMove, { passive: true });
@@ -197,13 +204,15 @@
     document.addEventListener('pointerleave', onLeave, { passive: true });
     window.addEventListener('blur', onLeave);
     window.addEventListener('scroll', release, { passive: true });
-    raf = requestAnimationFrame(loop);
   }
 
   function unmount() {
     alive = false;
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
+    clearTimeout(copyTimer);
+    copyTimer = 0;
+    bgCache = null;
     document.removeEventListener('pointermove', onMove);
     document.removeEventListener('pointerdown', onDown, true);
     document.removeEventListener('pointerleave', onLeave);

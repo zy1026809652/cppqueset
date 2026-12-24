@@ -30,24 +30,34 @@
   var alive = false;
   var records = [];
   var bug = null;
+  var bugRaf = 0;
+  var bx = -9999;
+  var by = -9999;
+  var acceptCache = null;
   var lastAt = 0;
   var lastEl = null;
   var lastSpawn = 0;
 
-  var SAMPLES = 26;
+  var SAMPLES = 18;
 
   function accept(el) {
+    if (acceptCache && acceptCache.has(el)) return acceptCache.get(el);
     var r = el.getBoundingClientRect();
-    if (r.width < 90 || r.height < 50) return false;
-    if (r.width * r.height < 6000) return false;
-    if (r.width > window.innerWidth * 0.95 || r.height > window.innerHeight * 0.95) return false;
-    var cs = getComputedStyle(el);
-    if (cs.display === 'inline') return false;
-    /* 至少得有点「实体」（背景 / 边框 / 背景图），啃空气没意义 */
-    var painted = cs.backgroundColor !== 'rgba(0, 0, 0, 0)'
-      || cs.backgroundImage !== 'none'
-      || parseFloat(cs.borderTopWidth) > 0;
-    return painted;
+    var ok = true;
+    if (r.width < 90 || r.height < 50) ok = false;
+    else if (r.width * r.height < 6000) ok = false;
+    else if (r.width > window.innerWidth * 0.95 || r.height > window.innerHeight * 0.95) ok = false;
+    else {
+      var cs = getComputedStyle(el);
+      if (cs.display === 'inline') ok = false;
+      else {
+        ok = cs.backgroundColor !== 'rgba(0, 0, 0, 0)'
+          || cs.backgroundImage !== 'none'
+          || parseFloat(cs.borderTopWidth) > 0;
+      }
+    }
+    if (acceptCache) acceptCache.set(el, ok);
+    return ok;
   }
 
   function findRec(el) {
@@ -199,10 +209,16 @@
   }
 
   function moveBug(x, y) {
-    if (!bug) return;
-    bug.style.opacity = '1';
-    bug.style.transform = 'translate3d(' + (x + 9) + 'px,' + (y - 5) + 'px,0) rotate('
-      + Math.sin(performance.now() / 90) * 12 + 'deg)';
+    bx = x;
+    by = y;
+    if (bugRaf || !bug) return;
+    bugRaf = requestAnimationFrame(function () {
+      bugRaf = 0;
+      if (!bug || !alive) return;
+      bug.style.opacity = '1';
+      bug.style.transform = 'translate3d(' + (bx + 9) + 'px,' + (by - 5) + 'px,0) rotate('
+        + Math.round(Math.sin(performance.now() / 90) * 12) + 'deg)';
+    });
   }
 
   function onMove(e) {
@@ -212,7 +228,7 @@
     moveBug(x, y);
 
     var now = performance.now();
-    if (now - lastAt < 90) return;
+    if (now - lastAt < 120) return;
     lastAt = now;
 
     var el = U.pick(x, y, accept);
@@ -240,6 +256,7 @@
     bug = document.createElement('i');
     bug.className = 'fxc-termite';
     layer.appendChild(bug);
+    acceptCache = typeof WeakMap === 'function' ? new WeakMap() : null;
     alive = true;
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerleave', onLeave, { passive: true });
@@ -248,6 +265,9 @@
 
   function unmount() {
     alive = false;
+    if (bugRaf) cancelAnimationFrame(bugRaf);
+    bugRaf = 0;
+    acceptCache = null;
     document.removeEventListener('pointermove', onMove);
     document.removeEventListener('pointerleave', onLeave);
     window.removeEventListener('blur', onLeave);

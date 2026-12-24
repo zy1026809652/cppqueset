@@ -32,6 +32,7 @@
   var has = false;
   var rebuildTimer = 0;
   var lastDomStep = 0;
+  var lastDraw = 0;
 
   function resizeWell() {
     if (!canvas || !ctx) return;
@@ -111,6 +112,12 @@
     raf = 0;
     if (!alive || document.hidden) return;
     now = typeof now === 'number' ? now : performance.now();
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(50) : 20;
+    if (lastDraw && now - lastDraw < minGap) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    lastDraw = now;
 
     var i;
     var it;
@@ -266,8 +273,7 @@
     canvas = document.createElement('canvas');
     canvas.style.cssText = 'position:absolute;left:0;top:0;';
     layer.appendChild(canvas);
-    try { ctx = canvas.getContext('2d', { alpha: true, desynchronized: true }); } catch (e) { ctx = null; }
-    if (!ctx) ctx = canvas.getContext('2d');
+    ctx = canvas.getContext('2d', { alpha: true });
     resizeWell();
 
     dots = [];

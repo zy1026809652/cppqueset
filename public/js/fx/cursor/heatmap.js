@@ -10,20 +10,19 @@
   var U = window.FXCursorUtil;
   if (!U || !window.FX) return;
 
-  var MAX = 60;
-  var PICK_GAP = 110;
-  var TICK = 200;
+  var MAX = 36;
+  var PICK_GAP = 140;
+  var TICK = 220;
 
   var alive = false;
   var layer = null;
   var thermo = null;
   var coolBtn = null;
-  var recs = [];            // { el, saved, tile, temp, seen, hover }
-  var queue = new Map();
-  var flushRaf = 0;
+  var recs = [];            // { el, tile, temp, seen, hover, lastBucket }
   var loopRaf = 0;
   var lastTick = 0;
   var lastPick = 0;
+  var lastThermoKey = '';
   var px = -9999, py = -9999;
   var cur = null;
 
@@ -60,21 +59,9 @@
     layer.appendChild(coolBtn);
   }
 
-  function scheduleFlush() {
-    if (flushRaf) return;
-    flushRaf = requestAnimationFrame(flush);
-  }
-
-  function flush() {
-    flushRaf = 0;
-    var done = [];
-    queue.forEach(function (v, el) { if (done.length < 40) done.push([el, v]); });
-    for (var i = 0; i < done.length; i += 1) {
-      var el = done[i][0], v = done[i][1];
-      queue.delete(el);
-      try { if (el.isConnected) v.fn(); } catch (e) { /* noop */ }
-    }
-    if (queue.size) scheduleFlush();
+  function kick() {
+    if (!alive || loopRaf || document.hidden) return;
+    loopRaf = requestAnimationFrame(tick);
   }
 
   function heatColor(t) {
@@ -98,7 +85,7 @@
     for (var i = 0; i < recs.length; i += 1) if (recs[i].el === el) return recs[i];
     if (recs.length >= MAX) {
       var old = recs.shift();
-      try { U.kill(old.tile); if (old.el.isConnected) U.put(old.el, old.saved); } catch (e) { /* noop */ }
+      try { U.kill(old.tile); } catch (e) { /* noop */ }
     }
     var r;
     try { r = el.getBoundingClientRect(); } catch (e2) { return null; }
@@ -110,7 +97,7 @@
     layer.appendChild(tile);
     var rec = {
       el: el, tile: tile, temp: 0, hover: 0, seen: performance.now(),
-      saved: U.grab(el, ['filter', 'transition']),
+      lastBucket: -1,
       rect: r,
     };
     recs.push(rec);
@@ -119,40 +106,26 @@
 
   function paint(rec) {
     var t = U.clamp(rec.temp, 0, 1);
+    var bucket = Math.round(t * 16);
+    if (bucket === rec.lastBucket) return;
+    rec.lastBucket = bucket;
     var col = heatColor(t);
-    queue.set(rec.tile, {
-      fn: function () {
-        rec.tile.style.opacity = (t * 0.35).toFixed(3);
-        rec.tile.style.background = 'radial-gradient(circle at 50% 45%,' + col + ',rgba(0,0,0,0) 72%)';
-      },
-    });
-    queue.set(rec.el, {
-      fn: function () {
-        if (!rec.el.isConnected) return;
-        rec.el.style.transition = 'filter .5s linear';
-        rec.el.style.filter = 'saturate(' + (1 + 0.9 * t).toFixed(2) + ') brightness(' + (1 + 0.10 * t).toFixed(2) + ')';
-      },
-    });
-    scheduleFlush();
+    rec.tile.style.opacity = (t * 0.42).toFixed(3);
+    rec.tile.style.background = 'radial-gradient(circle at 50% 45%,' + col + ',rgba(0,0,0,0) 74%)';
   }
 
   function coolAll() {
     for (var i = 0; i < recs.length; i += 1) {
-      var rec = recs[i];
-      try {
-        U.kill(rec.tile);
-        if (rec.el.isConnected) U.put(rec.el, rec.saved);
-      } catch (e) { /* noop */ }
+      try { U.kill(recs[i].tile); } catch (e) { /* noop */ }
     }
     recs = [];
-    queue.clear();
     cur = null;
+    lastThermoKey = '';
     if (thermo) thermo.innerHTML = '<b>20</b>℃ · 待测 <s><i></i></s>';
   }
 
   function pickAt(e) {
-    if (!document.elementsFromPoint) return null;
-    var stack = document.elementsFromPoint(e.clientX, e.clientY);
+    var stack = U.elementsAt ? U.elementsAt(e.clientX, e.clientY) : (document.elementsFromPoint ? document.elementsFromPoint(e.clientX, e.clientY) : []);
     for (var i = 0; i < stack.length; i += 1) {
       var el = stack[i];
       if (U.skip(el)) continue;
@@ -180,33 +153,45 @@
       cur = rec;
       rec.hover = 1;
       rec.seen = now;
+      kick();
     } catch (err) { /* noop */ }
   }
 
   function tick(now) {
-    if (!alive) return;
+    loopRaf = 0;
+    if (!alive || document.hidden) return;
     if (now - lastTick < TICK) { loopRaf = requestAnimationFrame(tick); return; }
-    var dt = (now - (lastTick || now)) / 1000;
+    var dt = Math.min(0.5, (now - (lastTick || now)) / 1000);
     lastTick = now;
     var hottest = 0;
+    var anyActive = false;
     for (var i = 0; i < recs.length; i += 1) {
       var rec = recs[i];
       if (!rec.el.isConnected) { U.kill(rec.tile); recs.splice(i, 1); i -= 1; continue; }
       if (rec.hover) rec.temp = U.clamp(rec.temp + dt * 0.34, 0, 1);      // 约 3s 到顶
       else rec.temp = U.clamp(rec.temp - dt * 0.06, 0, 1);                // 余温慢退
-      if (rec.temp > 0.02) paint(rec);
-      else if (rec.temp <= 0.02 && rec.painted) {
+      if (rec.temp > 0.02) {
+        paint(rec);
+        rec.painted = true;
+        anyActive = true;
+      } else if (rec.painted) {
         rec.painted = false;
-        try { rec.tile.style.opacity = '0'; U.put(rec.el, rec.saved); } catch (e) { /* noop */ }
+        rec.lastBucket = -1;
+        rec.tile.style.opacity = '0';
       }
-      if (rec.temp > 0.02) rec.painted = true;
+      if (rec.hover) anyActive = true;
       hottest = Math.max(hottest, rec.temp);
     }
     if (thermo) {
       var c = Math.round(20 + hottest * 60);
-      thermo.innerHTML = '<b>' + c + '</b>℃ · ' + recs.length + ' 个测温点 <s><i style="width:' + Math.round(hottest * 100) + '%"></i></s>';
+      var pct = Math.round(hottest * 100);
+      var key = c + ':' + recs.length + ':' + pct;
+      if (key !== lastThermoKey) {
+        lastThermoKey = key;
+        thermo.innerHTML = '<b>' + c + '</b>℃ · ' + recs.length + ' 个测温点 <s><i style="width:' + pct + '%"></i></s>';
+      }
     }
-    loopRaf = requestAnimationFrame(tick);
+    if (anyActive) loopRaf = requestAnimationFrame(tick);
   }
 
   function onScroll() {
@@ -224,19 +209,18 @@
   function mount() {
     if (!U.canRun()) return;
     alive = true;
+    lastTick = 0;
+    lastThermoKey = '';
     ensure();
     document.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
-    loopRaf = requestAnimationFrame(tick);
   }
 
   function unmount() {
     alive = false;
     if (loopRaf) cancelAnimationFrame(loopRaf);
     loopRaf = 0;
-    if (flushRaf) cancelAnimationFrame(flushRaf);
-    flushRaf = 0;
     document.removeEventListener('pointermove', onMove);
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('resize', onScroll);

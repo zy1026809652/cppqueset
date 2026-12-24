@@ -130,7 +130,7 @@
     body.addColorStop(1, 'rgba(6,50,110,.42)');
     ctx.beginPath();
     ctx.moveTo(0, surface);
-    for (var x = 0; x <= w; x += 8) ctx.lineTo(x, waveY(x, surface, now, 0, 5, 1400));
+    for (var x = 0; x <= w; x += 16) ctx.lineTo(x, waveY(x, surface, now, 0, 5, 1400));
     ctx.lineTo(w, h);
     ctx.lineTo(0, h);
     ctx.closePath();
@@ -139,7 +139,7 @@
 
     // 第二层浪（更浅、更快）
     ctx.beginPath();
-    for (var x2 = 0; x2 <= w; x2 += 8) {
+    for (var x2 = 0; x2 <= w; x2 += 16) {
       var y2 = waveY(x2, surface + 9, now, 2.1, 4, 900);
       if (x2 === 0) ctx.moveTo(x2, y2); else ctx.lineTo(x2, y2);
     }
@@ -149,7 +149,7 @@
 
     // 泡沫线（双层柔光描边替代 shadowBlur=10，零模糊开销）
     ctx.beginPath();
-    for (var x3 = 0; x3 <= w; x3 += 6) {
+    for (var x3 = 0; x3 <= w; x3 += 12) {
       var y3 = waveY(x3, surface, now, 0, 5, 1400) - 1.5;
       if (x3 === 0) ctx.moveTo(x3, y3); else ctx.lineTo(x3, y3);
     }
@@ -237,7 +237,12 @@
     raf = 0;
     if (!alive || document.hidden) return;
     var now = typeof ts === 'number' ? ts : performance.now();
-    var dt = Math.min(48, now - (lastT || now));
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(48) : 20;
+    if (lastT && now - lastT < minGap) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    var dt = Math.min(60, now - (lastT || now));
     lastT = now;
     var h = window.innerHeight;
     var idle = now - lastAct > IDLE;
@@ -341,8 +346,7 @@
     canvas = document.createElement('canvas');
     canvas.style.cssText = 'position:absolute;left:0;top:0;';
     layer.appendChild(canvas);
-    try { ctx = canvas.getContext('2d', { alpha: true, desynchronized: true }); } catch (e) { ctx = null; }
-    if (!ctx) ctx = canvas.getContext('2d');
+    ctx = canvas.getContext('2d', { alpha: true });
     resize();
     collect();
 
