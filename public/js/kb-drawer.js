@@ -11,7 +11,7 @@
 
 import { api } from './api.js';
 import { esc } from './ui.js';
-import { render as md } from './md.js';
+import { render as md } from './md.js?v=20261223l';
 import { sfx } from './sound.js';
 
 let openEl = null;
@@ -108,6 +108,7 @@ export function openKbDrawer(slug, opts = {}) {
       const point = (data && data.point) || {};
       el.querySelector('.kbd-title').textContent = point.title || '这一段';
       el.querySelector('.kbd-body').innerHTML = `
+        ${point.hook ? `<div class="kb-sticky-note"><span class="kb-sticky-label">📌 一句话记住它</span><p class="kb-sticky-text">${esc(point.hook)}</p></div>` : ''}
         <div class="kb-story">${md(point.storyMd || '')}</div>
         <p class="kbd-tail">这段讲的是你正在卡的这个地方，看完回来接着写。</p>`;
       el.querySelector('.kbd-body').scrollTop = 0;

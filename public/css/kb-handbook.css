@@ -1,0 +1,1027 @@
+/* ============================================================================
+ * kb-handbook.css —— 漫画风自学习知识库视觉与提亮系统
+ *
+ * 目标：把全部 131 篇知识库统一成「五步自学漫画讲义」体验：
+ *   ① 登场·一句话看懂（人设徽章 + 特性胶囊 + 暖黄胶带便签 + 故事与插图）
+ *   ② 掀开盖子看原理（浅蓝原理卡 + 双列操作速查表 + 严谨定义与模板代码）
+ *   ③ 手把手例题精讲（虚线题目卡 + 人话思路分步 + macOS 三点代码框 + 浅绿复杂度体检）
+ *   ④ 选型对比 & 翻车踩坑警报（岔路口决策卡 + 浅粉/玫瑰红翻车警报卡）
+ *   ⑤ 爬楼梯练手（4 阶彩色递增例题 + 考场速查口袋本 + 一键刷题）
+ *
+ * 全皮肤自适应（21 套站点皮肤 × 亮/暗主题 × 7 种阅读纸色）：
+ *   - data-kb="auto"（默认跟随当前 21 套全站皮肤，自动区分亮/暗主题，WCAG AA >= 4.5:1）
+ *   - data-kb="paper" | "green" | "night" | "term" | "matrix" | "mono" 6 套专属阅读纸色
+ * ========================================================================== */
+
+/* ----------------------------------------------------------------------------
+ * 1. 语义化漫画讲义提亮色板（按阅读模式与全站亮/暗主题自适应）
+ * -------------------------------------------------------------------------- */
+
+/* 默认（宣纸 paper / 亮色系）：复刻趣味教程暖黄便签、浅蓝原理、薄荷体检、浅粉踩坑 */
+.kb-read,
+html[data-kb="paper"] .kb-read {
+  --hb-surface: var(--paper-card, #fffcf4);
+  --hb-ink: var(--paper-ink, #2c261d);
+  --hb-ink-2: var(--paper-ink-2, #4d4537);
+  --hb-ink-3: var(--paper-ink-3, #6b6152);
+  --hb-accent: var(--paper-accent, #c04320);
+  --hb-line: rgba(44, 38, 29, 0.16);
+  --hb-dash: rgba(44, 38, 29, 0.34);
+
+  --hb-warm-bg: #fff8de;
+  --hb-warm-bd: #e3b23c;
+  --hb-warm-ink: #4a3504;
+  --hb-tape: rgba(235, 196, 94, 0.52);
+
+  --hb-blue-bg: #eef6ff;
+  --hb-blue-bd: #5b9bd5;
+  --hb-blue-ink: #123659;
+
+  --hb-mint-bg: #eaf9f0;
+  --hb-mint-bd: #39a870;
+  --hb-mint-ink: #0f452a;
+
+  --hb-rose-bg: #fff0f2;
+  --hb-rose-bd: #e05268;
+  --hb-rose-ink: #6e1424;
+
+  --hb-purple-bg: #f4efff;
+  --hb-purple-bd: #8a63d2;
+  --hb-purple-ink: #381d6b;
+
+  --hb-hl-bg: rgba(255, 214, 70, 0.45);
+  --hb-hl-ink: #2c2100;
+  --hb-cx-bg: rgba(16, 138, 86, 0.12);
+  --hb-cx-bd: rgba(16, 138, 86, 0.38);
+  --hb-cx-ink: #0d5c38;
+  --hb-pill-bg: rgba(192, 67, 32, 0.10);
+  --hb-pill-bd: rgba(192, 67, 32, 0.28);
+  --hb-pill-ink: #8f2d11;
+}
+
+/* 护眼绿 paper-green */
+html[data-kb="green"] .kb-read {
+  --hb-surface: #f4faf0;
+  --hb-ink: #1d2c18;
+  --hb-ink-2: #31442a;
+  --hb-ink-3: #465b3d;
+  --hb-accent: #275c24;
+  --hb-line: rgba(29, 44, 24, 0.16);
+  --hb-dash: rgba(29, 44, 24, 0.34);
+
+  --hb-warm-bg: #f6f4d8;
+  --hb-warm-bd: #b9972e;
+  --hb-warm-ink: #3d3105;
+  --hb-tape: rgba(185, 151, 46, 0.38);
+
+  --hb-blue-bg: #e4f2f1;
+  --hb-blue-bd: #3d8e8a;
+  --hb-blue-ink: #133e3c;
+
+  --hb-mint-bg: #dff2df;
+  --hb-mint-bd: #388e47;
+  --hb-mint-ink: #143d1b;
+
+  --hb-rose-bg: #f7ece8;
+  --hb-rose-bd: #c85b4c;
+  --hb-rose-ink: #5d1b13;
+
+  --hb-purple-bg: #edeaf7;
+  --hb-purple-bd: #7560b5;
+  --hb-purple-ink: #2f2159;
+
+  --hb-hl-bg: rgba(226, 198, 66, 0.42);
+  --hb-hl-ink: #1d2c18;
+  --hb-cx-bg: rgba(39, 92, 36, 0.12);
+  --hb-cx-bd: rgba(39, 92, 36, 0.35);
+  --hb-cx-ink: #1d4e1a;
+  --hb-pill-bg: rgba(39, 92, 36, 0.11);
+  --hb-pill-bd: rgba(39, 92, 36, 0.30);
+  --hb-pill-ink: #1d4e1a;
+}
+
+/* 跟随全站 21 套皮肤（data-kb="auto"）：亮色皮肤 */
+html[data-theme="light"][data-kb="auto"] .kb-read {
+  --paper-bg: var(--panel, #ffffff);
+  --paper-card: var(--panel-2, #f7f8fa);
+  --paper-edge: var(--ink, #1b222c);
+  --paper-ink: var(--ink, #1b222c);
+  --paper-ink-2: var(--ink-2, #3b4656);
+  --paper-ink-3: var(--ink-3, #5a6678);
+  --paper-accent: var(--accent, #2563eb);
+  --paper-code-ink: #7c2d12;
+  background: color-mix(in srgb, var(--panel, #ffffff) 96%, transparent);
+  border-color: color-mix(in srgb, var(--ink, #1b222c) 14%, transparent);
+  color: var(--ink, #1b222c);
+
+  --hb-surface: color-mix(in srgb, var(--panel, #ffffff) 90%, var(--accent, #2563eb) 3%);
+  --hb-ink: var(--ink, #1b222c);
+  --hb-ink-2: var(--ink-2, #3b4656);
+  --hb-ink-3: var(--ink-3, #5a6678);
+  --hb-accent: var(--accent, #2563eb);
+  --hb-line: color-mix(in srgb, var(--ink, #1b222c) 14%, transparent);
+  --hb-dash: color-mix(in srgb, var(--accent, #2563eb) 42%, var(--ink, #1b222c) 20%);
+
+  --hb-warm-bg: #fff8df;
+  --hb-warm-bd: #d9a024;
+  --hb-warm-ink: #473203;
+  --hb-tape: rgba(217, 160, 36, 0.44);
+
+  --hb-blue-bg: color-mix(in srgb, var(--accent, #2563eb) 8%, #ffffff);
+  --hb-blue-bd: color-mix(in srgb, var(--accent, #2563eb) 55%, transparent);
+  --hb-blue-ink: var(--ink, #1b222c);
+
+  --hb-mint-bg: #ebfaf1;
+  --hb-mint-bd: #2ca36b;
+  --hb-mint-ink: #0f452a;
+
+  --hb-rose-bg: #fff1f3;
+  --hb-rose-bd: #dc4c64;
+  --hb-rose-ink: #6b1322;
+
+  --hb-purple-bg: #f5f0ff;
+  --hb-purple-bd: #7c56cc;
+  --hb-purple-ink: #351b69;
+
+  --hb-hl-bg: rgba(255, 212, 59, 0.44);
+  --hb-hl-ink: #1f1700;
+  --hb-cx-bg: rgba(16, 138, 86, 0.12);
+  --hb-cx-bd: rgba(16, 138, 86, 0.36);
+  --hb-cx-ink: #0d5c38;
+  --hb-pill-bg: color-mix(in srgb, var(--accent, #2563eb) 11%, transparent);
+  --hb-pill-bd: color-mix(in srgb, var(--accent, #2563eb) 32%, transparent);
+  --hb-pill-ink: var(--accent, #2563eb);
+}
+
+/* 跟随全站 21 套皮肤（data-kb="auto"）：深色皮肤 */
+html[data-theme="dark"][data-kb="auto"] .kb-read,
+html:not([data-theme="light"])[data-kb="auto"] .kb-read {
+  --paper-bg: var(--panel, #141923);
+  --paper-card: var(--panel-2, #1b2230);
+  --paper-edge: rgba(255, 255, 255, 0.22);
+  --paper-ink: var(--ink, #eef3fb);
+  --paper-ink-2: var(--ink-2, #c9d4e5);
+  --paper-ink-3: var(--ink-3, #9aa8be);
+  --paper-accent: var(--accent, #60a5fa);
+  --paper-code-ink: #f6d58e;
+  background: color-mix(in srgb, var(--panel, #141923) 92%, transparent);
+  border-color: color-mix(in srgb, var(--accent, #60a5fa) 22%, rgba(255, 255, 255, 0.14));
+  color: var(--ink, #eef3fb);
+
+  --hb-surface: color-mix(in srgb, var(--panel-2, #1b2230) 88%, transparent);
+  --hb-ink: var(--ink, #eef3fb);
+  --hb-ink-2: var(--ink-2, #c9d4e5);
+  --hb-ink-3: var(--ink-3, #9aa8be);
+  --hb-accent: var(--accent, #60a5fa);
+  --hb-line: rgba(255, 255, 255, 0.14);
+  --hb-dash: color-mix(in srgb, var(--accent, #60a5fa) 48%, rgba(255, 255, 255, 0.28));
+
+  --hb-warm-bg: rgba(245, 185, 66, 0.14);
+  --hb-warm-bd: rgba(245, 185, 66, 0.56);
+  --hb-warm-ink: #fce8b2;
+  --hb-tape: rgba(245, 185, 66, 0.34);
+
+  --hb-blue-bg: color-mix(in srgb, var(--accent, #60a5fa) 13%, rgba(18, 28, 44, 0.72));
+  --hb-blue-bd: color-mix(in srgb, var(--accent, #60a5fa) 54%, transparent);
+  --hb-blue-ink: #e5f0ff;
+
+  --hb-mint-bg: rgba(52, 211, 153, 0.13);
+  --hb-mint-bd: rgba(52, 211, 153, 0.50);
+  --hb-mint-ink: #c8fae5;
+
+  --hb-rose-bg: rgba(244, 92, 122, 0.14);
+  --hb-rose-bd: rgba(244, 92, 122, 0.55);
+  --hb-rose-ink: #ffd5de;
+
+  --hb-purple-bg: rgba(167, 139, 250, 0.14);
+  --hb-purple-bd: rgba(167, 139, 250, 0.52);
+  --hb-purple-ink: #e9dfff;
+
+  --hb-hl-bg: rgba(250, 204, 21, 0.28);
+  --hb-hl-ink: #fff4c2;
+  --hb-cx-bg: rgba(52, 211, 153, 0.16);
+  --hb-cx-bd: rgba(52, 211, 153, 0.46);
+  --hb-cx-ink: #9bf6d1;
+  --hb-pill-bg: color-mix(in srgb, var(--accent, #60a5fa) 18%, transparent);
+  --hb-pill-bd: color-mix(in srgb, var(--accent, #60a5fa) 46%, transparent);
+  --hb-pill-ink: #e6f2ff;
+}
+
+/* 夜读 night */
+html[data-kb="night"] .kb-read {
+  --hb-surface: #25211c;
+  --hb-ink: #e8e0d2;
+  --hb-ink-2: #c9bfae;
+  --hb-ink-3: #ada290;
+  --hb-accent: #e59366;
+  --hb-line: rgba(232, 224, 210, 0.14);
+  --hb-dash: rgba(229, 147, 102, 0.46);
+
+  --hb-warm-bg: rgba(235, 180, 74, 0.14);
+  --hb-warm-bd: rgba(235, 180, 74, 0.52);
+  --hb-warm-ink: #f7e4b6;
+  --hb-tape: rgba(235, 180, 74, 0.30);
+
+  --hb-blue-bg: rgba(105, 165, 225, 0.13);
+  --hb-blue-bd: rgba(105, 165, 225, 0.46);
+  --hb-blue-ink: #d7e9fc;
+
+  --hb-mint-bg: rgba(88, 198, 142, 0.13);
+  --hb-mint-bd: rgba(88, 198, 142, 0.46);
+  --hb-mint-ink: #c9f2dc;
+
+  --hb-rose-bg: rgba(232, 108, 122, 0.14);
+  --hb-rose-bd: rgba(232, 108, 122, 0.52);
+  --hb-rose-ink: #fbd4d9;
+
+  --hb-purple-bg: rgba(168, 138, 226, 0.14);
+  --hb-purple-bd: rgba(168, 138, 226, 0.48);
+  --hb-purple-ink: #e7dcfa;
+
+  --hb-hl-bg: rgba(235, 180, 74, 0.28);
+  --hb-hl-ink: #fff0c4;
+  --hb-cx-bg: rgba(88, 198, 142, 0.16);
+  --hb-cx-bd: rgba(88, 198, 142, 0.44);
+  --hb-cx-ink: #a6ebc6;
+  --hb-pill-bg: rgba(229, 147, 102, 0.16);
+  --hb-pill-bd: rgba(229, 147, 102, 0.45);
+  --hb-pill-ink: #f9cbb1;
+}
+
+/* 终端 term */
+html[data-kb="term"] .kb-read {
+  --hb-surface: #101d23;
+  --hb-ink: #d8f4f8;
+  --hb-ink-2: #a8d4dc;
+  --hb-ink-3: #83b4be;
+  --hb-accent: #52f2ff;
+  --hb-line: rgba(82, 242, 255, 0.18);
+  --hb-dash: rgba(82, 242, 255, 0.46);
+
+  --hb-warm-bg: rgba(255, 206, 84, 0.13);
+  --hb-warm-bd: rgba(255, 206, 84, 0.54);
+  --hb-warm-ink: #ffeaa8;
+  --hb-tape: rgba(255, 206, 84, 0.30);
+
+  --hb-blue-bg: rgba(82, 242, 255, 0.10);
+  --hb-blue-bd: rgba(82, 242, 255, 0.45);
+  --hb-blue-ink: #d8faff;
+
+  --hb-mint-bg: rgba(46, 232, 160, 0.11);
+  --hb-mint-bd: rgba(46, 232, 160, 0.46);
+  --hb-mint-ink: #b9fce2;
+
+  --hb-rose-bg: rgba(255, 72, 173, 0.13);
+  --hb-rose-bd: rgba(255, 72, 173, 0.54);
+  --hb-rose-ink: #ffd1eb;
+
+  --hb-purple-bg: rgba(168, 130, 255, 0.13);
+  --hb-purple-bd: rgba(168, 130, 255, 0.48);
+  --hb-purple-ink: #e5d8ff;
+
+  --hb-hl-bg: rgba(255, 206, 84, 0.26);
+  --hb-hl-ink: #fff2be;
+  --hb-cx-bg: rgba(46, 232, 160, 0.16);
+  --hb-cx-bd: rgba(46, 232, 160, 0.45);
+  --hb-cx-ink: #8efad0;
+  --hb-pill-bg: rgba(82, 242, 255, 0.14);
+  --hb-pill-bd: rgba(82, 242, 255, 0.42);
+  --hb-pill-ink: #9bf6ff;
+}
+
+/* 代码雨 matrix */
+html[data-kb="matrix"] .kb-read {
+  --hb-surface: rgba(4, 20, 10, 0.88);
+  --hb-ink: #dcffe7;
+  --hb-ink-2: #a0f4be;
+  --hb-ink-3: #76d897;
+  --hb-accent: #00ff66;
+  --hb-line: rgba(0, 255, 102, 0.24);
+  --hb-dash: rgba(0, 255, 102, 0.56);
+
+  --hb-warm-bg: rgba(180, 255, 70, 0.11);
+  --hb-warm-bd: rgba(180, 255, 70, 0.54);
+  --hb-warm-ink: #e9ffbe;
+  --hb-tape: rgba(180, 255, 70, 0.30);
+
+  --hb-blue-bg: rgba(0, 255, 150, 0.09);
+  --hb-blue-bd: rgba(0, 255, 150, 0.44);
+  --hb-blue-ink: #d4ffe9;
+
+  --hb-mint-bg: rgba(0, 255, 102, 0.11);
+  --hb-mint-bd: rgba(0, 255, 102, 0.50);
+  --hb-mint-ink: #d4ffe0;
+
+  --hb-rose-bg: rgba(255, 102, 118, 0.14);
+  --hb-rose-bd: rgba(255, 102, 118, 0.56);
+  --hb-rose-ink: #ffd4d9;
+
+  --hb-purple-bg: rgba(132, 255, 180, 0.10);
+  --hb-purple-bd: rgba(132, 255, 180, 0.46);
+  --hb-purple-ink: #dbffe9;
+
+  --hb-hl-bg: rgba(0, 255, 102, 0.24);
+  --hb-hl-ink: #eafff1;
+  --hb-cx-bg: rgba(0, 255, 102, 0.16);
+  --hb-cx-bd: rgba(0, 255, 102, 0.52);
+  --hb-cx-ink: #9effbf;
+  --hb-pill-bg: rgba(0, 255, 102, 0.14);
+  --hb-pill-bd: rgba(0, 255, 102, 0.45);
+  --hb-pill-ink: #b8ffd0;
+}
+
+/* 无障碍高对比 mono */
+html[data-kb="mono"] .kb-read {
+  --hb-surface: #0b0b0b;
+  --hb-ink: #ffffff;
+  --hb-ink-2: #f2f2f2;
+  --hb-ink-3: #d6d6d6;
+  --hb-accent: #ffe600;
+  --hb-line: rgba(255, 255, 255, 0.55);
+  --hb-dash: #ffe600;
+
+  --hb-warm-bg: #161400;
+  --hb-warm-bd: #ffe600;
+  --hb-warm-ink: #ffffff;
+  --hb-tape: rgba(255, 230, 0, 0.55);
+
+  --hb-blue-bg: #08121f;
+  --hb-blue-bd: #7cc4ff;
+  --hb-blue-ink: #ffffff;
+
+  --hb-mint-bg: #071a10;
+  --hb-mint-bd: #6ef7a9;
+  --hb-mint-ink: #ffffff;
+
+  --hb-rose-bg: #1f080d;
+  --hb-rose-bd: #ff7a90;
+  --hb-rose-ink: #ffffff;
+
+  --hb-purple-bg: #140c24;
+  --hb-purple-bd: #c8a6ff;
+  --hb-purple-ink: #ffffff;
+
+  --hb-hl-bg: #ffe600;
+  --hb-hl-ink: #000000;
+  --hb-cx-bg: #000000;
+  --hb-cx-bd: #6ef7a9;
+  --hb-cx-ink: #6ef7a9;
+  --hb-pill-bg: #1a1a1a;
+  --hb-pill-bd: #ffe600;
+  --hb-pill-ink: #ffe600;
+}
+
+/* auto 模式下代码块的显式高对比度锁定（防止被全局规则误伤） */
+html[data-theme="light"][data-kb="auto"] .kb-read :is(.kb-code-wrap, .kb-code-wrap pre, pre) {
+  background: #f5f7fa !important;
+  color: #18202c !important;
+  border-color: rgba(24, 32, 44, 0.16) !important;
+}
+html[data-theme="light"][data-kb="auto"] .kb-read :is(pre code, .kb-code-wrap pre code) {
+  background: transparent !important;
+  color: #18202c !important;
+}
+html[data-theme="dark"][data-kb="auto"] .kb-read :is(.kb-code-wrap, .kb-code-wrap pre, pre),
+html:not([data-theme="light"])[data-kb="auto"] .kb-read :is(.kb-code-wrap, .kb-code-wrap pre, pre) {
+  background: #121822 !important;
+  color: #eef3fb !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+html[data-theme="dark"][data-kb="auto"] .kb-read :is(pre code, .kb-code-wrap pre code),
+html:not([data-theme="light"])[data-kb="auto"] .kb-read :is(pre code, .kb-code-wrap pre code) {
+  background: transparent !important;
+  color: #eef3fb !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 2. 五步自学导航胶囊（一眼看懂本篇学习顺序）
+ * -------------------------------------------------------------------------- */
+.kb-step-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 22px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--hb-line);
+  background: var(--hb-surface);
+}
+.kb-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--hb-line);
+  background: transparent;
+  color: var(--hb-ink-2);
+  font-size: calc(13.5px * var(--font-scale, 1));
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 120ms ease;
+}
+.kb-step-pill:hover,
+.kb-step-pill.is-active {
+  background: var(--hb-pill-bg);
+  border-color: var(--hb-pill-bd);
+  color: var(--hb-pill-ink);
+}
+.kb-step-pill i {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  background: var(--hb-accent);
+  color: #ffffff;
+}
+html[data-kb="mono"] .kb-step-pill i {
+  background: #ffe600;
+  color: #000000;
+}
+
+/* ----------------------------------------------------------------------------
+ * 3. 五大章节容器与统一阶段标题（带编号大圆标）
+ * -------------------------------------------------------------------------- */
+.kb-stage {
+  margin: 26px 0;
+  scroll-margin-top: 96px;
+}
+.kb-stage-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--hb-line);
+}
+.kb-stage-no {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--hb-accent);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  font-size: 14px;
+}
+html[data-kb="mono"] .kb-stage-no {
+  background: #ffe600;
+  color: #000000;
+}
+.kb-stage-title {
+  margin: 0;
+  font-size: calc(20px * var(--font-scale, 1));
+  font-weight: 800;
+  color: var(--hb-ink);
+  line-height: 1.3;
+}
+.kb-stage-sub {
+  margin-left: auto;
+  font-size: calc(13px * var(--font-scale, 1));
+  color: var(--hb-ink-3);
+  font-family: var(--font-mono);
+}
+
+/* ----------------------------------------------------------------------------
+ * 4. 第 ① 站：漫画角色人设卡 + 特性胶囊 + 暖黄胶带「一句话记住它」便签
+ * -------------------------------------------------------------------------- */
+.kb-persona-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 14px 18px;
+  margin: 0 0 16px;
+  border-radius: 16px;
+  border: 1.5px solid var(--hb-blue-bd);
+  background: var(--hb-blue-bg);
+  color: var(--hb-blue-ink);
+}
+.kb-persona-nick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(16.5px * var(--font-scale, 1));
+  font-weight: 800;
+  color: var(--hb-blue-ink);
+}
+.kb-persona-badge {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--hb-accent);
+  color: #ffffff;
+  font-size: calc(12px * var(--font-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+html[data-kb="mono"] .kb-persona-badge {
+  background: #ffe600;
+  color: #000000;
+}
+.kb-trait-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.kb-trait-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hb-pill-bd);
+  background: var(--hb-pill-bg);
+  color: var(--hb-pill-ink);
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 600;
+}
+
+/* 暖黄胶带「一句话记住它」便签卡 */
+.kb-sticky-note {
+  position: relative;
+  margin: 18px 0 20px;
+  padding: 16px 20px 16px 22px;
+  border-radius: 14px;
+  border: 1.5px solid var(--hb-warm-bd);
+  background: var(--hb-warm-bg);
+  color: var(--hb-warm-ink);
+}
+.kb-sticky-note::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 26px;
+  width: 68px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--hb-tape);
+  transform: rotate(-1.5deg);
+}
+.kb-sticky-label {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: calc(12.5px * var(--font-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--hb-warm-ink);
+  opacity: 0.88;
+}
+.kb-sticky-text {
+  margin: 0;
+  font-size: calc(17px * var(--font-scale, 1));
+  font-weight: 700;
+  line-height: 1.65;
+  color: var(--hb-warm-ink);
+}
+
+/* ----------------------------------------------------------------------------
+ * 5. 行内提亮（荧光笔 + 复杂度胶囊 + 重点词加粗提亮）
+ * -------------------------------------------------------------------------- */
+.kb-read mark.kb-hl,
+.kbd-body mark.kb-hl {
+  background: var(--hb-hl-bg);
+  color: var(--hb-hl-ink);
+  padding: 0.06em 0.32em;
+  border-radius: 5px;
+  font-weight: 700;
+}
+.kb-read .kb-cx,
+.kbd-body .kb-cx {
+  display: inline-block;
+  padding: 0.05em 0.45em;
+  margin: 0 2px;
+  border-radius: 999px;
+  border: 1px solid var(--hb-cx-bd);
+  background: var(--hb-cx-bg);
+  color: var(--hb-cx-ink);
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  font-weight: 700;
+  vertical-align: baseline;
+}
+
+/* ----------------------------------------------------------------------------
+ * 6. 第 ② 站：原理浅蓝卡 + 常用操作速查表 + 严谨定义/模板代码
+ * -------------------------------------------------------------------------- */
+.kb-card-blue {
+  padding: 18px 20px;
+  margin: 14px 0;
+  border-radius: 16px;
+  border: 1.5px solid var(--hb-blue-bd);
+  background: var(--hb-blue-bg);
+  color: var(--hb-blue-ink);
+}
+.kb-card-blue > h3 {
+  margin: 0 0 10px;
+  font-size: calc(17.5px * var(--font-scale, 1));
+  font-weight: 800;
+  color: var(--hb-blue-ink);
+}
+.kb-card-blue :is(p, li) {
+  color: var(--hb-blue-ink) !important;
+}
+
+/* 双列操作速查表（复刻 PDF 《常用操作速查表》） */
+.kb-cheat-box {
+  margin: 16px 0;
+  border-radius: 16px;
+  border: 1.5px solid var(--hb-mint-bd);
+  background: var(--hb-surface);
+  overflow: hidden;
+}
+.kb-cheat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--hb-mint-bg);
+  border-bottom: 1px solid var(--hb-mint-bd);
+  color: var(--hb-mint-ink);
+  font-weight: 800;
+  font-size: calc(15px * var(--font-scale, 1));
+}
+.kb-cheat-table,
+.md-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: calc(15px * var(--font-scale, 1));
+  line-height: 1.6;
+}
+.md-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 14px 0;
+  border-radius: 12px;
+  border: 1px solid var(--hb-line);
+}
+.kb-cheat-table th,
+.md-table th {
+  text-align: left;
+  padding: 9px 14px;
+  background: var(--hb-mint-bg);
+  color: var(--hb-mint-ink);
+  font-weight: 700;
+  border-bottom: 1px solid var(--hb-line);
+}
+.kb-cheat-table td,
+.md-table td {
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--hb-line);
+  color: var(--hb-ink);
+  vertical-align: top;
+}
+.kb-cheat-table tr:last-child td,
+.md-table tr:last-child td {
+  border-bottom: none;
+}
+.kb-cheat-table td:first-child {
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  width: 42%;
+}
+
+/* ----------------------------------------------------------------------------
+ * 7. 第 ③ 站：虚线题目卡 + 人话思路 + macOS 三点代码框 + 浅绿复杂度体检卡
+ * -------------------------------------------------------------------------- */
+.kb-dashed-q {
+  padding: 16px 18px;
+  margin: 14px 0;
+  border-radius: 14px;
+  border: 1.8px dashed var(--hb-dash);
+  background: var(--hb-surface);
+  color: var(--hb-ink);
+}
+.kb-dashed-badge {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--hb-pill-bg);
+  border: 1px solid var(--hb-pill-bd);
+  color: var(--hb-pill-ink);
+  font-size: calc(12px * var(--font-scale, 1));
+  font-weight: 800;
+}
+.kb-dashed-q :is(p, li) {
+  color: var(--hb-ink) !important;
+  margin: 6px 0;
+}
+
+/* 浅绿「复杂度人话体检」卡 */
+.kb-mint-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 16px;
+  margin: 14px 0;
+  border-radius: 14px;
+  border: 1.5px solid var(--hb-mint-bd);
+  background: var(--hb-mint-bg);
+  color: var(--hb-mint-ink);
+  font-size: calc(15.5px * var(--font-scale, 1));
+  line-height: 1.65;
+}
+.kb-mint-tag {
+  flex: none;
+  padding: 2px 9px;
+  border-radius: 8px;
+  background: var(--hb-mint-bd);
+  color: #ffffff;
+  font-size: calc(12px * var(--font-scale, 1));
+  font-weight: 800;
+  margin-top: 2px;
+}
+html[data-kb="mono"] .kb-mint-tag {
+  background: #6ef7a9;
+  color: #000000;
+}
+.kb-mint-card p {
+  margin: 0;
+  color: var(--hb-mint-ink) !important;
+}
+
+/* macOS 三点代码框顶栏增强 */
+.kb-code-wrap .kb-code-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.kb-code-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: auto;
+}
+.kb-code-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.kb-code-dots i:nth-child(1) { background: #ff5f56; }
+.kb-code-dots i:nth-child(2) { background: #ffbd2e; }
+.kb-code-dots i:nth-child(3) { background: #27c93f; }
+.kb-code-lang {
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  opacity: 0.72;
+  letter-spacing: 0.04em;
+}
+
+/* ----------------------------------------------------------------------------
+ * 8. 第 ④ 站：选型决策卡 + 浅粉/玫瑰红「翻车踩坑警报」卡
+ * -------------------------------------------------------------------------- */
+.kb-compare-card {
+  padding: 16px 20px;
+  margin: 14px 0;
+  border-radius: 16px;
+  border: 1.5px solid var(--hb-purple-bd);
+  background: var(--hb-purple-bg);
+  color: var(--hb-purple-ink);
+}
+.kb-compare-card > h3 {
+  margin: 0 0 10px;
+  font-size: calc(17px * var(--font-scale, 1));
+  font-weight: 800;
+  color: var(--hb-purple-ink);
+}
+.kb-compare-card :is(p, li) {
+  color: var(--hb-purple-ink) !important;
+}
+
+.kb-warn-card {
+  padding: 18px 20px;
+  margin: 14px 0;
+  border-radius: 16px;
+  border: 1.5px solid var(--hb-rose-bd);
+  background: var(--hb-rose-bg);
+  color: var(--hb-rose-ink);
+}
+.kb-warn-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: calc(17px * var(--font-scale, 1));
+  font-weight: 800;
+  color: var(--hb-rose-ink);
+}
+.kb-warn-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.kb-warn-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--hb-rose-bd) 35%, transparent);
+  background: color-mix(in srgb, var(--hb-surface) 72%, var(--hb-rose-bg) 28%);
+  color: var(--hb-rose-ink);
+  font-size: calc(15.5px * var(--font-scale, 1));
+  line-height: 1.65;
+}
+.kb-warn-no {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--hb-rose-bd);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  margin-top: 2px;
+}
+html[data-kb="mono"] .kb-warn-no {
+  background: #ff7a90;
+  color: #000000;
+}
+.kb-warn-body p {
+  margin: 0;
+  color: var(--hb-rose-ink) !important;
+}
+
+/* ----------------------------------------------------------------------------
+ * 9. 第 ⑤ 站：爬楼梯 4 题（难度递增色标 + 虚线题面 + 分层讲解/避坑红条）
+ * -------------------------------------------------------------------------- */
+.kb-read .kb-ex {
+  margin: 18px 0;
+  padding: 18px 20px;
+  border-radius: 16px;
+  border: 1.8px dashed var(--hb-dash);
+  background: var(--hb-surface);
+}
+.kb-ex-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.kb-ex-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 800;
+}
+.kb-ex-step.is-s1 { background: var(--hb-mint-bg); color: var(--hb-mint-ink); border: 1px solid var(--hb-mint-bd); }
+.kb-ex-step.is-s2 { background: var(--hb-blue-bg); color: var(--hb-blue-ink); border: 1px solid var(--hb-blue-bd); }
+.kb-ex-step.is-s3 { background: var(--hb-warm-bg); color: var(--hb-warm-ink); border: 1px solid var(--hb-warm-bd); }
+.kb-ex-step.is-s4 { background: var(--hb-purple-bg); color: var(--hb-purple-ink); border: 1px solid var(--hb-purple-bd); }
+
+.kb-samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+  margin: 10px 0;
+}
+.kb-sample {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--hb-line);
+  background: color-mix(in srgb, var(--hb-surface) 80%, var(--hb-line) 20%);
+}
+.kb-sample figcaption {
+  font-size: calc(12.5px * var(--font-scale, 1));
+  font-weight: 700;
+  color: var(--hb-ink-3);
+  margin-bottom: 4px;
+}
+.kb-ex-ask {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--hb-warm-bd);
+  background: var(--hb-warm-bg);
+  color: var(--hb-warm-ink);
+}
+.kb-ex-ask > b {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--hb-warm-bd);
+  color: #ffffff;
+  font-size: calc(12.5px * var(--font-scale, 1));
+}
+html[data-kb="mono"] .kb-ex-ask > b {
+  background: #ffe600;
+  color: #000000;
+}
+.kb-ex-ask p { margin: 0; color: var(--hb-warm-ink) !important; }
+
+.kb-ex-sol {
+  margin-top: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--hb-line);
+  overflow: hidden;
+}
+.kb-ex-sol > summary {
+  padding: 10px 14px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--hb-pill-bg);
+  color: var(--hb-pill-ink);
+  list-style: none;
+}
+.kb-ex-sol > summary::-webkit-details-marker { display: none; }
+.kb-ex-a {
+  padding: 14px 16px;
+}
+.kb-ex-pit {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1.5px solid var(--hb-rose-bd);
+  background: var(--hb-rose-bg);
+  color: var(--hb-rose-ink);
+  font-size: calc(14.5px * var(--font-scale, 1));
+  line-height: 1.6;
+}
+.kb-ex-pit-tag {
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--hb-rose-bd);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+}
+html[data-kb="mono"] .kb-ex-pit-tag {
+  background: #ff7a90;
+  color: #000000;
+}
+.kb-ex-pit p { margin: 0; color: var(--hb-rose-ink) !important; }
+
+/* 考场速查口袋本：精选 4 条卡片网格 + 折叠其余 */
+.kb-pocket-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.kb-pocket-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--hb-line);
+  background: var(--hb-surface);
+  font-size: calc(14.5px * var(--font-scale, 1));
+  line-height: 1.6;
+  color: var(--hb-ink);
+}
+.kb-pocket-no {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: var(--hb-pill-bg);
+  border: 1px solid var(--hb-pill-bd);
+  color: var(--hb-pill-ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 800;
+  margin-top: 2px;
+}
+.kb-pocket-item p { margin: 0; }
+
+/* 移动端自适应收口 */
+@media (max-width: 720px) {
+  .kb-step-nav { gap: 6px; padding: 8px; }
+  .kb-step-pill { padding: 5px 10px; font-size: 12.5px; }
+  .kb-persona-card, .kb-sticky-note, .kb-card-blue, .kb-warn-card, .kb-compare-card, .kb-read .kb-ex {
+    padding: 14px;
+  }
+  .kb-cheat-table td:first-child { white-space: normal; width: auto; }
+}

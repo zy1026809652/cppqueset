@@ -1,26 +1,25 @@
 /**
- * knowledge.js —— 趣味知识库
+ * knowledge.js —— 漫画风自学习知识库
  *
- * 定位：做题之前先读故事。它不是"帮助文档"，而是和关卡并列的一条主线 ——
- * 学生可以只在知识库里逛，也能从故事页底部直接跳去做对应的题。
+ * 定位：做题之前先自学。每一篇统一按「五步漫画讲义」节奏排布：
+ *   ① 登场·一句话看懂（外号人设卡 + 暖黄胶带便签 + 生活故事与配图）
+ *   ② 掀开盖子看原理（浅蓝原理卡 + 双列操作速查表 + 严谨定义与模板代码）
+ *   ③ 手把手例题精讲（虚线题目卡 + 人话思路 + macOS 三点代码框 + 浅绿复杂度体检）
+ *   ④ 选型对比 & 翻车踩坑警报（岔路口决策卡 + 去重合并后的玫瑰红翻车警报）
+ *   ⑤ 爬楼梯练手（4 阶递增例题 + 考场速查口袋本 + 一键跳转实战关卡）
  *
  * 页面结构：
- *   #/knowledge        8 个模块，每个模块下面挂知识点卡片
- *   #/knowledge/:slug  单篇故事（故事本体 → 严谨定义折叠 → 代码 → 常见误解 → 去做题）
+ *   #/knowledge        18 个模块，每个模块下面挂知识点卡片
+ *   #/knowledge/:slug  单篇漫画讲义（自适应全站 21 套皮肤 + 6 套专属阅读纸色）
  */
 
 import { api } from './api.js';
-import { render as md } from './md.js';
+import { render as md } from './md.js?v=20261223l';
 import { esc, toast, zeroCanSpeak } from './ui.js';
 import { sfx } from './sound.js';
 
 /* ------------------------------------------------------------
  * 题面解析：把 Markdown 题面拆成「标题 / 正文 / 输入输出 / 样例 / 问」
- *
- * 以前题面只有一两句话，学生看不出输入长什么样、输出要几行。
- * 现在题面按 docs/kb-question-brief.md 写成结构化的，这里负责把它排成
- * 一张「题目卡」：输入输出各占一行带标签，样例用等宽块，问单独强调。
- * 老格式（没有标签）原样走 md()，不会因为这次改造而坏掉。
  * ---------------------------------------------------------- */
 const Q_LABEL = /^\*\*(输入|输出|样例输入|样例输出|数据范围|提示|问)\*\*\s*[：:]?\s*(.*)$/;
 
@@ -63,7 +62,6 @@ export function parseQuestion(raw) {
         i = j;
         continue;
       }
-      // 没写围栏：把到下一个标签为止的文字当样例
       const chunk = [];
       let k = i + 1;
       while (k < lines.length && !Q_LABEL.test(lines[k].trim()) && !/^```/.test(lines[k].trim())) {
@@ -86,7 +84,6 @@ export function parseQuestion(raw) {
       continue;
     }
 
-    // 输入 / 输出 / 数据范围 / 提示：标签后可能跟多行
     const chunk = rest ? [rest] : [];
     let k = i + 1;
     while (k < lines.length && !Q_LABEL.test(lines[k].trim()) && !/^```/.test(lines[k].trim())) {
@@ -122,14 +119,271 @@ export function renderQuestion(raw) {
         <pre><code>${esc(s.code)}</code></pre>
       </figure>`).join('')}</div>`);
   }
-  /* 注意这里必须用 div：md() 会吐 <p>，而 <p> 里不能套 <p>，
-     浏览器会把外层提前闭合，问句就跑到外面去了。 */
   if (q.ask) parts.push(`<div class="kb-ex-ask"><b>问</b><span>${md(q.ask)}</span></div>`);
   return parts.join('');
 }
 
-/* 零号悄悄说（创意 25）：按 slug 配一句，只放在「严谨定义」正文末尾。
-   没配的篇不渲染；一律只聊概念本身，不提任何题目的输入输出。 */
+/* ------------------------------------------------------------
+ * 漫画讲义结构化解析器：把 131 篇故事正文统一重排为 5 步自学流
+ * ---------------------------------------------------------- */
+
+const SECTION_HEAD_RE = /^(?:##\s+(.+)|###\s+[一二三四五六七八九十]+、\s*(.+))$/;
+const PERSONA_LINE_RE = /^>\s*\*\*外号[：:]\s*(.+?)\*\*\s*$/;
+
+/** 从正文与标题中提取「外号 + 特性胶囊」 */
+function extractPersona(storyMd, title, conceptMd) {
+  let nickname = '';
+  let traits = [];
+  let cleaned = String(storyMd || '').replace(/\r\n?/g, '\n');
+
+  const lines = cleaned.split('\n');
+  const kept = [];
+  let foundPersona = false;
+  for (let i = 0; i < lines.length; i++) {
+    const trimmed = lines[i].trim();
+    const m = !foundPersona && PERSONA_LINE_RE.exec(trimmed);
+    if (m) {
+      foundPersona = true;
+      const raw = m[1].trim();
+      const parts = raw.split(/\s*[·•]\s*性格[：:]\s*/);
+      nickname = (parts[0] || '').trim();
+      if (parts[1]) {
+        traits = parts[1].split(/[、，,\/｜|]+/).map((s) => s.trim()).filter(Boolean).slice(0, 4);
+      }
+      continue;
+    }
+    kept.push(lines[i]);
+  }
+  cleaned = kept.join('\n').trim();
+
+  if (!nickname) {
+    const tParts = String(title || '').split(/[：:]/);
+    nickname = (tParts[1] || tParts[0] || '').trim();
+  }
+  if (!traits.length && conceptMd) {
+    const bullets = String(conceptMd).match(/^[-*]\s+(.+)$/gm) || [];
+    traits = bullets.slice(0, 3).map((b) => {
+      const s = b.replace(/^[-*]\s+/, '').replace(/[`*]/g, '').split(/[：:，,；;。—]/)[0].trim();
+      return s.slice(0, 14);
+    }).filter((s) => s.length >= 2);
+  }
+  return { nickname, traits, cleaned };
+}
+
+/** 把一个二级小节归类到 5 步自学习流里的语义桶 */
+function classifyHeading(heading) {
+  const h = String(heading || '').trim();
+  if (/^(?:例题|最小例题|实战|看一道题|练一道|例\s*[12一二])/.test(h) || /例题[：:]/.test(h)) return 'example';
+  if (/(?:翻车现场|踩坑|易错|最危险|别掉进|常见错)/.test(h)) return 'pitfalls';
+  if (/(?:速查卡|速查表|常用操作|语法表)/.test(h)) return 'cheatsheet';
+  if (/(?:什么时候|用它|比，差|对比|选型|差别|关系|硬限制|优缺点)/.test(h)) return 'compare';
+  if (/(?:课后练手|动手试|自己试)/.test(h)) return 'practice';
+  return 'principle';
+}
+
+/** 把 storyMd 拆成五步结构 */
+export function parseHandbook(p) {
+  const { nickname, traits, cleaned } = extractPersona(p.storyMd || '', p.title, p.conceptMd);
+  const lines = cleaned.split('\n');
+
+  const introLines = [];
+  const sections = [];
+  let current = null;
+  let inFence = false;
+
+  for (const line of lines) {
+    if (/^\s*```/.test(line)) inFence = !inFence;
+    const m = !inFence && SECTION_HEAD_RE.exec(line.trim());
+    if (m) {
+      if (current) sections.push(current);
+      const heading = (m[1] || m[2] || '').trim();
+      current = { heading, kind: classifyHeading(heading), lines: [] };
+    } else if (current) {
+      current.lines.push(line);
+    } else {
+      introLines.push(line);
+    }
+  }
+  if (current) sections.push(current);
+
+  const buckets = {
+    introMd: introLines.join('\n').trim(),
+    principle: [],
+    cheatsheet: [],
+    example: [],
+    compare: [],
+    pitfalls: [],
+    practice: [],
+  };
+
+  for (const sec of sections) {
+    const body = sec.lines.join('\n').trim();
+    if (!body) continue;
+    // 如果首段就是“一、xxx”故事开篇且 introMd 为空，归入登场故事
+    if (!buckets.introMd && sec.kind === 'principle' && buckets.principle.length === 0) {
+      buckets.introMd = `### ${sec.heading}\n\n${body}`;
+      continue;
+    }
+    buckets[sec.kind].push({ heading: sec.heading, body });
+  }
+
+  return { nickname, traits, buckets };
+}
+
+/** 速查卡 Markdown 列表 → 双列《常用操作速查表》 */
+function renderCheatSheet(blocks) {
+  // 如果正文已经是 Markdown 表格（如 4 列《常用操作速查表》），直接装进薄荷表头盒
+  if (blocks.some((b) => /^\|.+\|$/m.test(b.body))) {
+    return blocks.map((b) => `
+      <div class="kb-cheat-box">
+        <div class="kb-cheat-head">
+          <span>${esc(b.heading || '常用操作速查表')}</span>
+          <span class="mono">速查</span>
+        </div>
+        <div class="kb-cheat-md">${md(b.body)}</div>
+      </div>`).join('');
+  }
+  const rows = [];
+  const fallback = [];
+  for (const blk of blocks) {
+    const lines = blk.body.split('\n');
+    for (const line of lines) {
+      const m = /^\s*[-*+]\s+(.+?)\s*(?:——|--|—)\s*(.+)$/.exec(line);
+      if (m) {
+        rows.push({ syntax: m[1].trim(), desc: m[2].trim() });
+      } else if (line.trim()) {
+        fallback.push(line);
+      }
+    }
+  }
+  if (rows.length >= 2) {
+    return `
+      <div class="kb-cheat-box">
+        <div class="kb-cheat-head">
+          <span>常用写法速查表</span>
+          <span class="mono">${rows.length} 条</span>
+        </div>
+        <div class="md-table-wrap" style="margin:0;border:none;border-radius:0">
+          <table class="kb-cheat-table">
+            <thead><tr><th>写法 / 关键词</th><th>说人话</th></tr></thead>
+            <tbody>
+              ${rows.map((r) => `<tr><td>${md(r.syntax).replace(/^<p>|<\/p>$/g, '')}</td><td>${md(r.desc).replace(/^<p>|<\/p>$/g, '')}</td></tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+  return blocks.map((b) => `<div class="kb-card-blue"><h3>${esc(b.heading)}</h3>${md(b.body)}</div>`).join('');
+}
+
+/** 例题小节增强：虚线题目卡 + 人话思路 + 代码 + 浅绿复杂度体检卡 */
+function renderStoryExample(blk) {
+  const lines = blk.body.split('\n');
+  const qLines = [];
+  const restLines = [];
+  let inQ = true;
+  let inFence = false;
+
+  for (const line of lines) {
+    if (/^\s*```/.test(line)) inFence = !inFence;
+    if (inQ && !inFence && (/^\s*>\s?/.test(line) || (!line.trim() && qLines.length === 0))) {
+      if (line.trim()) qLines.push(line.replace(/^\s*>\s?/, ''));
+    } else {
+      inQ = false;
+      restLines.push(line);
+    }
+  }
+
+  // 从末尾抽出「复杂度：...」独立放进薄荷体检卡
+  let complexityLine = '';
+  const bodyLines = [];
+  let fence2 = false;
+  for (const line of restLines) {
+    if (/^\s*```/.test(line)) fence2 = !fence2;
+    if (!fence2 && /^\s*(?:\*\*)?复杂度(?:\*\*)?[：:]/.test(line)) {
+      complexityLine = line.trim().replace(/^(?:\*\*)?复杂度(?:\*\*)?[：:]\s*/, '');
+    } else {
+      bodyLines.push(line);
+    }
+  }
+
+  return `
+    <div class="kb-story-ex">
+      <h3 class="kb-story-ex-title">${esc(blk.heading)}</h3>
+      ${qLines.length ? `
+        <div class="kb-dashed-q">
+          <span class="kb-dashed-badge">虚线题目卡 · 先看清输入输出</span>
+          ${md(qLines.join('\n'))}
+        </div>` : ''}
+      <div class="kb-story-ex-body">${md(bodyLines.join('\n'))}</div>
+      ${complexityLine ? `
+        <div class="kb-mint-card">
+          <span class="kb-mint-tag">复杂度体检</span>
+          <div>${md(complexityLine)}</div>
+        </div>` : ''}
+    </div>`;
+}
+
+/** 合并并去重 storyMd 里的「三个翻车现场」与 p.pitfalls[] */
+function renderPitfallsCard(storyPitfallBlocks, pointPitfalls) {
+  const items = [];
+  for (const blk of storyPitfallBlocks) {
+    const paras = blk.body.split(/\n{2,}/).map((s) => s.trim()).filter(Boolean);
+    for (const para of paras) {
+      if (/^[-*+]\s+/.test(para)) {
+        para.split('\n').forEach((l) => {
+          const clean = l.replace(/^[-*+]\s+/, '').trim();
+          if (clean) items.push(clean);
+        });
+      } else {
+        items.push(para);
+      }
+    }
+  }
+  // 只有当正文里没有写翻车现场时，才用 point.pitfalls 兜底，避免同一段踩坑重复两遍
+  if (!items.length && Array.isArray(pointPitfalls)) {
+    for (const t of pointPitfalls) {
+      if (typeof t === 'string' && t.trim()) items.push(t.trim());
+    }
+  }
+  if (!items.length) return '';
+
+  return `
+    <div class="kb-warn-card">
+      <h3 class="kb-warn-head">⚡ 踩坑警报 · 这些跤别人已经替你摔过了</h3>
+      <ol class="kb-warn-list">
+        ${items.map((txt, idx) => `
+          <li class="kb-warn-item">
+            <span class="kb-warn-no">${idx + 1}</span>
+            <div class="kb-warn-body">${md(txt)}</div>
+          </li>`).join('')}
+      </ol>
+    </div>`;
+}
+
+/** 4 阶例题答案增强：把末尾「坑：...」拆成独立玫瑰红避坑条 */
+function renderExampleAnswer(raw) {
+  const text = String(raw || '').replace(/\r\n?/g, '\n').trim();
+  const parts = text.split(/\n{2,}/);
+  let pitText = '';
+  if (parts.length > 1 && /^(?:\*\*)?坑(?:\*\*)?[：:]/.test(parts[parts.length - 1].trim())) {
+    pitText = parts.pop().trim().replace(/^(?:\*\*)?坑(?:\*\*)?[：:]\s*/, '');
+  }
+  const mainHtml = md(parts.join('\n\n'));
+  const pitHtml = pitText
+    ? `<div class="kb-ex-pit"><span class="kb-ex-pit-tag">避坑</span><div>${md(pitText)}</div></div>`
+    : '';
+  return mainHtml + pitHtml;
+}
+
+const STEP_META = [
+  { cls: 'is-s1', badge: '① 热身' },
+  { cls: 'is-s2', badge: '② 探雷' },
+  { cls: 'is-s3', badge: '③ 排雷' },
+  { cls: 'is-s4', badge: '④ 进阶' },
+];
+
+/* 零号悄悄说（创意 25）：按 slug 配一句，只放在「严谨定义」正文末尾。 */
 const KB_PSST = {
   'why-main': 'main 只是入口的名字，程序总得从某一行开始跑。',
   variable: '变量像贴了标签的盒子，标签写什么，以后就只能往里放什么。',
@@ -152,7 +406,6 @@ const KB_PSST = {
   dp: '动态规划是把小问题的答案先攒着，大问题直接拿来用。',
 };
 
-/* 终端开机日志（创意 40）：按 slug 可换一句，没配就用通用句。 */
 const KB_BOOT = {
   'for-loop': '> 零号 v1.0 已上线，这章它绕了 8 圈。',
   'io-dialogue': '> 零号 v1.0 已上线，这章它先去跟 cin 打了个招呼。',
@@ -212,8 +465,6 @@ export async function renderKnowledge(view) {
       </section>`;
   }).join('');
 
-  /* 左侧常驻目录：18 个模块一条竖脊，读到哪儿亮到哪儿。
-     只列模块不列篇目——篇目太多会把侧栏撑成第二个正文；模块标题点一下就到。 */
   const tocHtml = modules.map((mod) => {
     const read = mod.points.filter((p) => p.read).length;
     const done = read >= mod.points.length && mod.points.length > 0;
@@ -242,11 +493,11 @@ export async function renderKnowledge(view) {
 
       <div class="kb-page" id="kb-top">
       <header class="kb-hero">
-        <span class="auth-kicker">KNOWLEDGE BASE</span>
+        <span class="auth-kicker">KNOWLEDGE BASE · 自学漫画讲义</span>
         <h1 class="page-title">先听故事，再动手</h1>
         <p class="page-sub">
-          每个知识点都是一篇故事：先有个场景，再碰到问题，最后换个角度看明白。
-          读完想去练，故事底下就有通往那一道关的按钮。
+          每篇都按「① 登场看懂 → ② 原理速查 → ③ 精讲例题 → ④ 踩坑警报 → ⑤ 爬楼梯练手」五步排好，
+          零基础也能照着一步步自学通关。
         </p>
         <p class="kb-progress mono">已读 ${stats.read} / ${stats.total}</p>
         <div class="kb-filter-bar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
@@ -263,11 +514,8 @@ export async function renderKnowledge(view) {
       </div>
     </div>`;
 
-  /* 目录点击：滚动到模块，不换 hash。
-     · 曾经写成 href="#kb-mod-12"，SPA 路由器把它当成路径 kb-mod-12，
-       直接跳到「这个地址不存在」。 */
   const tocBox = view.querySelector('.kb-toc');
-  let lockUntil = 0;                 // 点击跳转期间冻结滚动高亮，避免停在半路时亮错
+  let lockUntil = 0;
   const onTocClick = (e) => {
     const link = e.target.closest('[data-jump]');
     if (!link || !tocBox || !tocBox.contains(link)) return;
@@ -290,8 +538,6 @@ export async function renderKnowledge(view) {
     lockUntil = Date.now() + 1600;
     window.scrollTo({ top: Math.max(0, target()), behavior: 'smooth' });
 
-    /* 知识库很长，平滑滚动途中上面的卡片/字体还在落位，一次滚到位会差几百像素。
-       滚完再校两次，差得多就补一次——直到这条模块真的落在顶栏下面。 */
     const fix = () => {
       const d = sec.getBoundingClientRect().top - gap;
       if (Math.abs(d) > 8) window.scrollBy({ top: d, behavior: 'auto' });
@@ -303,8 +549,6 @@ export async function renderKnowledge(view) {
   };
   if (tocBox) tocBox.addEventListener('click', onTocClick);
 
-  /* 模块折叠：18 个模块一次铺开会有三万像素的滚动long卷，默认只展开前两段。
-     点标题右侧「展开 / 收起」即可切换，状态只在本页内有效。 */
   const saveOpenMods = () => {
     try {
       const openIds = [...view.querySelectorAll('.kb-module:not(.is-collapsed)')].map((m) => String(m.dataset.mod));
@@ -348,7 +592,6 @@ export async function renderKnowledge(view) {
   };
   view.addEventListener('click', onFold);
 
-  /* 138 篇文章一页铺开太长：支持关键词 + 全部/未读/收藏联合筛选，清空后自动还原折叠态 */
   const kbSearch = view.querySelector('#kbSearch');
   let kbEmptyEl = null;
   let preSearchCollapsed = null;
@@ -406,7 +649,6 @@ export async function renderKnowledge(view) {
   };
   if (kbSearch) kbSearch.addEventListener('input', onSearch);
 
-  /* 滚动高亮：哪一段进了视口上半区，目录里对应那条就亮起来 */
   const sections = [...view.querySelectorAll('.kb-module')];
   const items = new Map([...view.querySelectorAll('.kb-toc-item')].map((a) => [a.dataset.mod, a]));
   if (sections.length) {
@@ -440,7 +682,7 @@ export async function renderKnowledge(view) {
   };
 }
 
-/* ------------------------------------------------------------ 故事页 */
+/* ------------------------------------------------------------ 故事页（五步漫画自学讲义） */
 
 export async function renderKnowledgePoint(view, slug) {
   view.classList.remove('is-wide');
@@ -463,37 +705,27 @@ export async function renderKnowledgePoint(view, slug) {
   const p = data.point || {};
   const mod = data.module || {};
   const levels = data.relatedLevels || [];
-  const first = levels[0] || null;
 
-  const pitfalls = (p.pitfalls || []).map((t) => `<li>${esc(t)}</li>`).join('');
+  const hb = parseHandbook(p);
   const examples = Array.isArray(p.examples) ? p.examples.filter((x) => x && x.q && x.a) : [];
   const notes = Array.isArray(p.notes) ? p.notes.filter((x) => typeof x === 'string' && x.trim()) : [];
 
-  // 提取开头的「外号 / 性格」元数据，升级为 P1 登场卡彩色标签（不丢失正文，不重复渲染）
-  let nickTag = '';
-  let traitTag = '';
-  let cleanStoryMd = String(p.storyMd || '');
-  const metaRe = /^\s*>\s*\*\*外号[：:]\s*([^·*\n]+?)(?:\s*·\s*性格[：:]\s*([^*\n]+?))?\*\*\s*\n*/;
-  const metaMatch = metaRe.exec(cleanStoryMd);
-  if (metaMatch) {
-    nickTag = (metaMatch[1] || '').trim();
-    traitTag = (metaMatch[2] || '').trim();
-    cleanStoryMd = cleanStoryMd.slice(metaMatch[0].length);
-  }
+  const hasStage2 = hb.buckets.principle.length || hb.buckets.cheatsheet.length || (p.conceptMd && p.conceptMd.trim()) || p.codeSample;
+  const hasStage3 = hb.buckets.example.length > 0;
+  const pitfallsHtml = renderPitfallsCard(hb.buckets.pitfalls, p.pitfalls);
+  const hasStage4 = hb.buckets.compare.length > 0 || !!pitfallsHtml;
+  const hasStage5 = examples.length > 0 || hb.buckets.practice.length > 0 || notes.length > 0 || levels.length > 0;
 
-  const exLevelClass = (k, tag) => {
-    const t = String(tag || '');
-    if (/挑战|压轴|综合|进阶|难/.test(t) || k >= 3) return { cls: 'is-hard', label: k >= 3 ? '挑战' : '进阶' };
-    if (/巩固|提高|练习|中/.test(t) || k === 2) return { cls: 'is-mid', label: '进阶' };
-    return { cls: 'is-basic', label: '基础' };
-  };
+  const stepNavItems = [
+    { id: 'kb-s1', no: '1', label: '登场看懂', show: true },
+    { id: 'kb-s2', no: '2', label: '原理速查', show: !!hasStage2 },
+    { id: 'kb-s3', no: '3', label: '精讲例题', show: !!hasStage3 },
+    { id: 'kb-s4', no: '4', label: '避坑选型', show: !!hasStage4 },
+    { id: 'kb-s5', no: '5', label: '爬楼梯练手', show: !!hasStage5 },
+  ].filter((x) => x.show);
 
-  const secIdStory = 'kb-sec-story';
-  const secIdEx = 'kb-sec-examples';
-  const secIdPit = 'kb-sec-pitfalls';
-  const secIdNote = 'kb-sec-notes';
-  const secIdConcept = 'kb-sec-concept';
-  const secIdGo = 'kb-sec-go';
+  const topNotes = notes.slice(0, 4);
+  const moreNotes = notes.slice(4);
 
   view.innerHTML = `
     <article class="kb-read rise" data-glass data-gk-variant="panel" data-gk-radius="44" data-gk-order="6">
@@ -505,106 +737,176 @@ export async function renderKnowledgePoint(view, slug) {
       <header class="kb-read-head">
         <span class="kb-read-module mono">${esc(mod.title || '')}</span>
         <h1 class="kb-read-title">${esc(p.title || '')}</h1>
-        ${p.hook ? `<p class="kb-read-hook">${esc(p.hook)}</p>` : ''}
-        <span class="kb-read-meta mono">${p.estimatedMinutes || 4} 分钟读完</span>
+        <span class="kb-read-meta mono">预计 ${p.estimatedMinutes || 4} 分钟自学 · 共 ${stepNavItems.length} 步</span>
         <div class="kb-skins" role="group" aria-label="阅读皮肤">
           <span class="tone-chip" data-kb-tone aria-hidden="true">学长陪读中</span>
-          <span class="kb-skins-label">皮肤</span>
-          <button type="button" data-kb-skin="paper" aria-pressed="true">纸页</button>
-          <button type="button" data-kb-skin="term" aria-pressed="false">终端</button>
-          <button type="button" data-kb-skin="night" aria-pressed="false">夜读</button>
+          <span class="kb-skins-label">纸色</span>
+          <button type="button" data-kb-skin="auto" aria-pressed="true">跟随皮肤</button>
+          <button type="button" data-kb-skin="paper" aria-pressed="false">纸页</button>
           <button type="button" data-kb-skin="green" aria-pressed="false">护眼</button>
+          <button type="button" data-kb-skin="night" aria-pressed="false">夜读</button>
+          <button type="button" data-kb-skin="term" aria-pressed="false">终端</button>
           <button type="button" data-kb-skin="mono" aria-pressed="false">高对比</button>
           <button type="button" data-kb-skin="matrix" aria-pressed="false">代码雨</button>
         </div>
       </header>
 
-      <section class="kb-hero-card" aria-label="本篇速览">
-        <div class="kb-tags">
-          ${nickTag ? `<span class="kb-tag is-nick">外号 · ${esc(nickTag)}</span>` : ''}
-          ${traitTag ? `<span class="kb-tag is-trait">性格 · ${esc(traitTag)}</span>` : ''}
-          ${mod.title ? `<span class="kb-tag is-mod">${esc(mod.title)}</span>` : ''}
-        </div>
-        <div class="kb-kv">
-          <div class="kb-kvi"><b>预计用时</b><span>${p.estimatedMinutes || 4} 分钟读完</span></div>
-          <div class="kb-kvi"><b>配套例题</b><span>${examples.length ? `${examples.length} 道（由浅入深）` : '正文内含示范'}</span></div>
-          <div class="kb-kvi"><b>对应闯关</b><span>${levels.length ? `${levels.length} 关可立即练` : '通读掌握概念'}</span></div>
-        </div>
-      </section>
-
-      <nav class="kb-book-flow" aria-label="自学顺序导览">
-        <button type="button" class="kb-flow-step" data-kb-jump="${secIdStory}"><b>1</b>讲人话 · 懂原理</button>
-        ${examples.length ? `<button type="button" class="kb-flow-step" data-tone="ex" data-kb-jump="${secIdEx}"><b>2</b>配套例题 (${examples.length})</button>` : ''}
-        ${pitfalls ? `<button type="button" class="kb-flow-step" data-tone="pit" data-kb-jump="${secIdPit}"><b>3</b>避开深坑</button>` : ''}
-        ${notes.length ? `<button type="button" class="kb-flow-step" data-tone="note" data-kb-jump="${secIdNote}"><b>4</b>考场笔记</button>` : ''}
-        ${p.conceptMd && p.conceptMd.trim() ? `<button type="button" class="kb-flow-step" data-kb-jump="${secIdConcept}"><b>5</b>严谨定义</button>` : ''}
-        ${levels.length ? `<button type="button" class="kb-flow-step" data-tone="go" data-kb-jump="${secIdGo}"><b>6</b>去闯关</button>` : ''}
+      <nav class="kb-step-nav" aria-label="五步自学路径">
+        ${stepNavItems.map((s, idx) => `
+          <button type="button" class="kb-step-pill${idx === 0 ? ' is-active' : ''}" data-step-jump="${s.id}">
+            <i>${s.no}</i><span>${s.label}</span>
+          </button>`).join('')}
       </nav>
 
-      <div class="kb-story" id="${secIdStory}">${md(cleanStoryMd)}</div>
+      <div class="kb-story">
+        <!-- ① 登场 · 一句话看懂 -->
+        <section class="kb-stage" id="kb-s1">
+          <div class="kb-stage-head">
+            <span class="kb-stage-no">01</span>
+            <h2 class="kb-stage-title">登场 · 先看人设与故事</h2>
+            <span class="kb-stage-sub">生活类比</span>
+          </div>
 
-      ${examples.length ? `
-      <section class="kb-examples" id="${secIdEx}" aria-label="配套例题">
-        <div class="kb-sec-head">
-          <h2>配套例题（先自己想，再看答案）</h2>
-          <span class="kb-sec-count mono">${examples.length} 道</span>
+          ${(hb.nickname || hb.traits.length) ? `
+          <div class="kb-persona-card">
+            ${hb.nickname ? `<div class="kb-persona-nick"><span class="kb-persona-badge">外号</span><span>${esc(hb.nickname)}</span></div>` : ''}
+            ${hb.traits.length ? `<div class="kb-trait-pills">${hb.traits.map((t) => `<span class="kb-trait-pill">${esc(t)}</span>`).join('')}</div>` : ''}
+          </div>` : ''}
+
+          ${p.hook ? `
+          <div class="kb-sticky-note">
+            <span class="kb-sticky-label">📌 一句话记住它</span>
+            <p class="kb-sticky-text">${esc(p.hook)}</p>
+          </div>` : ''}
+
+          ${hb.buckets.introMd ? `<div class="kb-intro-body">${md(hb.buckets.introMd)}</div>` : ''}
+        </section>
+
+        <!-- ② 掀开盖子看原理 + 操作速查表 -->
+        ${hasStage2 ? `
+        <section class="kb-stage" id="kb-s2">
+          <div class="kb-stage-head">
+            <span class="kb-stage-no">02</span>
+            <h2 class="kb-stage-title">掀开盖子看原理 &amp; 速查表</h2>
+            <span class="kb-stage-sub">翻成人话</span>
+          </div>
+
+          ${hb.buckets.principle.map((b) => `
+            <div class="kb-card-blue">
+              <h3>${esc(b.heading)}</h3>
+              ${md(b.body)}
+            </div>`).join('')}
+
+          ${hb.buckets.cheatsheet.length ? renderCheatSheet(hb.buckets.cheatsheet) : ''}
+
+          ${p.conceptMd && p.conceptMd.trim()
+            ? `<details class="kb-details">
+              <summary>严谨定义（考纲版，想深究再展开）</summary>
+              <div class="kb-details-body" data-kb-concept>${md(p.conceptMd)}</div>
+            </details>` : ''}
+
+          ${p.codeSample ? `
+          <details class="kb-details">
+            <summary>完整可运行演示代码（带逐行注释）</summary>
+            <div class="kb-details-body">${md('```cpp\n' + p.codeSample + '\n```')}</div>
+          </details>` : ''}
+        </section>` : ''}
+
+        <!-- ③ 手把手例题精讲 -->
+        ${hasStage3 ? `
+        <section class="kb-stage" id="kb-s3">
+          <div class="kb-stage-head">
+            <span class="kb-stage-no">03</span>
+            <h2 class="kb-stage-title">手把手例题精讲</h2>
+            <span class="kb-stage-sub">先想人话再写码</span>
+          </div>
+          ${hb.buckets.example.map((b) => renderStoryExample(b)).join('')}
+        </section>` : ''}
+
+        <!-- ④ 选型对比 & 翻车踩坑警报 -->
+        ${hasStage4 ? `
+        <section class="kb-stage" id="kb-s4">
+          <div class="kb-stage-head">
+            <span class="kb-stage-no">04</span>
+            <h2 class="kb-stage-title">什么时候用它 &amp; 翻车警报</h2>
+            <span class="kb-stage-sub">避坑指南</span>
+          </div>
+          ${hb.buckets.compare.map((b) => `
+            <div class="kb-compare-card">
+              <h3>🧭 ${esc(b.heading)}</h3>
+              ${md(b.body)}
+            </div>`).join('')}
+          ${pitfallsHtml}
+        </section>` : ''}
+      </div>
+
+      <!-- ⑤ 爬楼梯练手 + 考场口袋本 + 去刷题 -->
+      ${hasStage5 ? `
+      <section class="kb-stage" id="kb-s5">
+        <div class="kb-stage-head">
+          <span class="kb-stage-no">05</span>
+          <h2 class="kb-stage-title">课后练手 · 爬楼梯自测</h2>
+          <span class="kb-stage-sub">${examples.length} 阶递进</span>
         </div>
-        <p class="kb-sec-sub">题面看懂了先自己写，卡住再展开讲解。这 ${examples.length} 道题都只用这一篇讲过的东西。</p>
-        ${examples.map((ex, k) => {
-          const lv = exLevelClass(k, ex.tag);
-          return `
-          <article class="kb-ex">
-            <div class="kb-ex-head">
-              <span class="kb-ex-no mono">例 ${k + 1}</span>
-              <span class="kb-ex-level ${lv.cls}">${lv.label}</span>
-              ${ex.tag ? `<span class="kb-ex-tag mono">${esc(ex.tag)}</span>` : ''}
+
+        ${hb.buckets.practice.map((b) => `
+          <div class="kb-sticky-note">
+            <span class="kb-sticky-label">🎯 动手热身</span>
+            <div class="kb-sticky-text" style="font-weight:500">${md(b.body)}</div>
+          </div>`).join('')}
+
+        ${examples.length ? `
+        <div class="kb-examples" aria-label="配套例题">
+          <p class="kb-sec-sub">从热身模板到边界探雷、找错排雷、实战变形，先自己想 1 分钟再点开「看思路与代码」。</p>
+          ${examples.map((ex, k) => {
+            const st = STEP_META[k] || { cls: 'is-s4', badge: `例 ${k + 1}` };
+            return `
+            <article class="kb-ex">
+              <div class="kb-ex-head">
+                <span class="kb-ex-step ${st.cls}">${st.badge}${ex.tag ? ` · ${esc(ex.tag)}` : ''}</span>
+                <span class="kb-ex-no mono">第 ${k + 1} 阶</span>
+              </div>
+              <div class="kb-ex-q">${renderQuestion(ex.q || '')}</div>
+              <details class="kb-ex-sol">
+                <summary>▸ 展开人话思路、代码与避坑提示</summary>
+                <div class="kb-ex-a">${renderExampleAnswer(ex.a || '')}</div>
+              </details>
+            </article>`;
+          }).join('')}
+        </div>` : ''}
+
+        ${notes.length ? `
+        <section class="kb-notes" aria-label="考场速查口袋本">
+          <div class="kb-sec-head">
+            <h2>考场速查口袋本</h2>
+            <span class="kb-sec-count mono">精选 ${topNotes.length} / 共 ${notes.length} 条</span>
+          </div>
+          <p class="kb-sec-sub">做题卡壳时直接对照这几条核心口诀，不用重翻全文。</p>
+          <div class="kb-pocket-grid">
+            ${topNotes.map((n, idx) => `
+              <div class="kb-pocket-item">
+                <span class="kb-pocket-no">${idx + 1}</span>
+                <div>${md(String(n))}</div>
+              </div>`).join('')}
+          </div>
+          ${moreNotes.length ? `
+          <details class="kb-details">
+            <summary>展开其余 ${moreNotes.length} 条进阶考场口诀</summary>
+            <div class="kb-details-body">
+              <ol class="kb-note-list" start="${topNotes.length + 1}">
+                ${moreNotes.map((n) => `<li>${md(String(n))}</li>`).join('')}
+              </ol>
             </div>
-            <div class="kb-ex-q">${renderQuestion(ex.q || '')}</div>
-            <details class="kb-ex-sol">
-              <summary>看讲解与代码</summary>
-              <div class="kb-ex-a">${md(ex.a || '')}</div>
-            </details>
-          </article>`;
-        }).join('')}
+          </details>` : ''}
+        </section>` : ''}
       </section>` : ''}
 
-      ${pitfalls ? `
-      <section class="kb-pitfalls" id="${secIdPit}">
-        <h2>别人在这里摔过的跤</h2>
-        <ul>${pitfalls}</ul>
-      </section>` : ''}
-
-      ${notes.length ? `
-      <section class="kb-notes" id="${secIdNote}" aria-label="考场笔记">
-        <div class="kb-sec-head">
-          <h2>考场笔记</h2>
-          <span class="kb-sec-count mono">${notes.length} 条</span>
-        </div>
-        <p class="kb-sec-sub">不是感想，是做题时能照着抄的规则：每条都能直接用在上面例题里。</p>
-        <ol class="kb-note-list">
-          ${notes.map((n) => `<li>${md(String(n))}</li>`).join('')}
-        </ol>
-      </section>` : ''}
-
-      ${p.conceptMd && p.conceptMd.trim()
-        ? `<details class="kb-details" id="${secIdConcept}">
-        <summary>严谨定义（想深究再展开）</summary>
-        <div class="kb-details-body" data-kb-concept>${md(p.conceptMd)}</div>
-      </details>`
-        : '<p class="kb-more-hint">这篇是同一概念的另一种讲法 —— 严谨定义见这一节的主篇。</p>'}
-
-      ${p.codeSample ? `
-      <details class="kb-details">
-        <summary>完整参考代码</summary>
-        <div class="kb-details-body">${md('```cpp\n' + p.codeSample + '\n```')}</div>
-      </details>` : ''}
-
-      <footer class="kb-read-foot" id="${secIdGo}">
+      <footer class="kb-read-foot">
         ${levels.length
           ? levels.map((lv) => {
               const short = String(lv.title || '').replace(/^[^：:]*[：:]\s*/, '').slice(0, 16);
               return `<a class="btn ${lv.passed ? 'btn-ghost' : 'btn-primary'} btn-block" style="margin-bottom:8px"
-                 href="#/level/${esc(lv.slug)}" title="${esc(lv.title)}">${lv.passed ? '✓ 再练 · ' : '练这道 · '}${esc(short)}</a>`;
+                 href="#/level/${esc(lv.slug)}" title="${esc(lv.title)}">${lv.passed ? '✓ 再练 · ' : '去实战闯关 · '}${esc(short)}</a>`;
             }).join('')
           : '<p class="page-sub">这一篇暂时没有配套关卡。</p>'}
       </footer>
@@ -641,40 +943,35 @@ export async function renderKnowledgePoint(view, slug) {
   };
   const readTimer = setTimeout(markRead, 4000);
 
-  /* #65 / #81 图片懒加载 + alt 兜底；#62 代码块工具条；讲义化 DOM 语义提亮（题目卡/警示卡/步骤圆圈/导览跳转） */
+  // 五步导航点击跳转
+  const stepNav = view.querySelector('.kb-step-nav');
+  const onStepClick = (e) => {
+    const btn = e.target.closest('[data-step-jump]');
+    if (!btn) return;
+    const target = view.querySelector(`#${btn.dataset.stepJump}`);
+    if (!target) return;
+    stepNav.querySelectorAll('.kb-step-pill').forEach((b) => b.classList.toggle('is-active', b === btn));
+    const gap = (document.querySelector('.topbar')?.offsetHeight || 84) + 18;
+    const y = target.getBoundingClientRect().top + window.scrollY - gap;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  };
+  if (stepNav) stepNav.addEventListener('click', onStepClick);
+
+  /* 图片懒加载 + alt 兜底；macOS 三点代码块工具条（复制 / 超过 22 行折叠） */
   const articleEl = view.querySelector('.kb-read');
   if (articleEl) {
-    // 导览条点击平滑定位
-    articleEl.querySelectorAll('[data-kb-jump]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = document.getElementById(btn.getAttribute('data-kb-jump'));
-        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
-    // 正文 blockquote 语义分级：输入/输出 -> 蓝色虚线题目卡；翻车/踩坑/注意 -> 红色警示卡
-    articleEl.querySelectorAll('.kb-story blockquote').forEach((bq) => {
-      const t = bq.textContent || '';
-      if (/输入\s*[：:]/.test(t) && /输出\s*[：:]/.test(t)) bq.classList.add('is-problem-card');
-      else if (/翻车|踩坑|易错|注意|千万别|陷阱/.test(t)) bq.classList.add('is-warn-card');
-    });
-    // 紧跟在「思路 / 步骤 / 怎么想」标题后的有序列表升级为编号圆圈步骤条
-    articleEl.querySelectorAll('.kb-story h2, .kb-story h3').forEach((h) => {
-      if (/思路|步骤|怎么想|分三步|原理拆/.test(h.textContent || '')) {
-        let sib = h.nextElementSibling;
-        while (sib && sib.tagName === 'P') sib = sib.nextElementSibling;
-        if (sib && sib.tagName === 'OL') sib.classList.add('kb-steps');
-      }
-    });
     articleEl.querySelectorAll('img').forEach((img) => {
       img.setAttribute('loading', 'lazy');
       img.setAttribute('decoding', 'async');
       if (!img.getAttribute('alt')) img.setAttribute('alt', '文章配图');
     });
     articleEl.querySelectorAll('pre').forEach((pre) => {
-      if (pre.closest('.kb-code-wrap') || pre.closest('.kb-pro-toc')) return;
+      if (pre.closest('.kb-code-wrap') || pre.closest('.kb-pro-toc') || pre.closest('.kb-sample')) return;
       const codeEl = pre.querySelector('code') || pre;
       const text = codeEl.textContent || '';
       if (!text.trim()) return;
+      const langCls = Array.from(codeEl.classList).find((c) => c.startsWith('lang-'));
+      const langLabel = langCls ? langCls.replace('lang-', '').toUpperCase() : 'C++';
       const wrap = document.createElement('div');
       wrap.className = 'kb-code-wrap';
       pre.parentNode.insertBefore(wrap, pre);
@@ -682,9 +979,9 @@ export async function renderKnowledgePoint(view, slug) {
       const lines = text.replace(/\n$/, '').split('\n');
       const tools = document.createElement('div');
       tools.className = 'kb-code-tools';
-      tools.innerHTML = `<button type="button" class="kb-code-btn" data-copy-code>复制代码</button>${lines.length > 20 ? `<button type="button" class="kb-code-btn" data-fold-code aria-expanded="false">展开全部（${lines.length} 行）</button>` : ''}`;
+      tools.innerHTML = `<span class="kb-code-dots" aria-hidden="true"><i></i><i></i><i></i><span class="kb-code-lang">${esc(langLabel)}</span></span><button type="button" class="kb-code-btn" data-copy-code>复制代码</button>${lines.length > 22 ? `<button type="button" class="kb-code-btn" data-fold-code aria-expanded="false">展开全部（${lines.length} 行）</button>` : ''}`;
       wrap.insertBefore(tools, pre);
-      if (lines.length > 20) pre.classList.add('is-code-folded');
+      if (lines.length > 22) pre.classList.add('is-code-folded');
       const copyBtn2 = tools.querySelector('[data-copy-code]');
       if (copyBtn2) {
         copyBtn2.addEventListener('click', () => {
@@ -713,41 +1010,37 @@ export async function renderKnowledgePoint(view, slug) {
     });
   }
 
-  /* #63 正文顶部阅读进度：rAF 合帧 + GPU scaleX（零布局重排） */
+  /* 正文顶部阅读进度 + 五步高亮联动 */
   const meterEl = view.querySelector('[data-kb-meter]');
   const meterFill = meterEl ? meterEl.querySelector('i') : null;
   const meterTxt = meterEl ? meterEl.querySelector('b') : null;
-  if (meterFill) {
-    meterFill.style.width = '100%';
-    meterFill.style.transformOrigin = 'left center';
-  }
-  let artScrollRaf = 0;
-  let lastMeterPct = -1;
-  const flushArtScroll = () => {
-    artScrollRaf = 0;
+  const stageEls = [...view.querySelectorAll('.kb-stage')];
+  const onArtScroll = () => {
     if (!articleEl || !meterEl) return;
     const rect = articleEl.getBoundingClientRect();
     const totalPx = Math.max(1, articleEl.offsetHeight - innerHeight * 0.72);
     const pct = Math.max(0, Math.min(100, Math.round(((-rect.top + 90) / totalPx) * 100)));
-    if (pct === lastMeterPct) return;
-    lastMeterPct = pct;
-    if (meterFill) meterFill.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
+    if (meterFill) meterFill.style.width = pct + '%';
     if (meterTxt) meterTxt.textContent = pct >= 98 ? '读完 ✓' : pct + '%';
     meterEl.setAttribute('aria-valuenow', String(pct));
-  };
-  const onArtScroll = () => {
-    if (!artScrollRaf) artScrollRaf = requestAnimationFrame(flushArtScroll);
+    if (stepNav && stageEls.length) {
+      let activeId = stageEls[0].id;
+      for (const s of stageEls) {
+        if (s.getBoundingClientRect().top <= 160) activeId = s.id;
+      }
+      stepNav.querySelectorAll('.kb-step-pill').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.stepJump === activeId);
+      });
+    }
   };
   window.addEventListener('scroll', onArtScroll, { passive: true });
-  flushArtScroll();
+  onArtScroll();
 
-  /* 阅读皮肤：纸页 / 终端 / 夜读 / 护眼 / 高对比。
-     只切 <html data-kb>，所有配色都在 CSS 的 --paper-* 变量里。 */
+  /* 阅读皮肤：跟随全站 21 套皮肤 (auto) + 6 套专属纸色 */
   const KB_SKIN_KEY = 'cq:kb:skin';
   const KB_LEGACY_KEY = 'cq:kb:term';
-  const SKINS = ['paper', 'term', 'night', 'green', 'mono', 'matrix'];
+  const SKINS = ['auto', 'paper', 'term', 'night', 'green', 'mono', 'matrix'];
   const skinBtns = Array.from(view.querySelectorAll('[data-kb-skin]'));
-  /* ---------- 黑客代码雨：canvas 只在「代码雨」皮肤下存在 ---------- */
   const rainHost = view.querySelector('.kb-story');
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let rainCanvas = null;
@@ -802,7 +1095,6 @@ export async function renderKnowledgePoint(view, slug) {
     window.addEventListener('resize', rainResize, { passive: true });
 
     if (reduceMotion) {
-      // 静态一帧：保留绿色字符纹理，不做动画
       ctx.fillStyle = 'rgba(0,0,0,.9)';
       ctx.fillRect(0, 0, w, h);
       ctx.font = FS + 'px monospace';
@@ -818,7 +1110,7 @@ export async function renderKnowledgePoint(view, slug) {
     let last = 0;
     const draw = (t) => {
       rainRaf = requestAnimationFrame(draw);
-      if (t - last < 80) return;   // 约 12fps，省电
+      if (t - last < 80) return;
       last = t;
       ctx.fillStyle = 'rgba(0,0,0,.16)';
       ctx.fillRect(0, 0, w, h);
@@ -836,9 +1128,6 @@ export async function renderKnowledgePoint(view, slug) {
     rainRaf = requestAnimationFrame(draw);
   };
 
-  /* ---------- 零号口吻：路牌 chip + 纸页吐槽 / 终端开机日志 ----------
-     创意 43/25/40/70：chip 只是指示，不说话；真正开口的两处共用 kb 域，
-     同一时刻只留一处 —— 切模式先撤掉上一处，再按 zeroCanSpeak 决定要不要说。 */
   const toneChip = view.querySelector('[data-kb-tone]');
   const conceptBody = view.querySelector('[data-kb-concept]');
   const conceptDetails = conceptBody ? conceptBody.closest('details') : null;
@@ -867,7 +1156,6 @@ export async function renderKnowledgePoint(view, slug) {
     bootAnchor.insertAdjacentElement('afterend', el);
   };
 
-  /* 上一次发言还占着 kb 域时，等它放开再补一次（模式已经变走就放弃） */
   const retryTone = (wantTerm) => {
     toneTimer = setTimeout(() => {
       toneTimer = 0;
@@ -903,13 +1191,13 @@ export async function renderKnowledgePoint(view, slug) {
   }
 
   const applySkin = (skin) => {
-    const s2 = SKINS.includes(skin) ? skin : 'paper';
+    const s2 = SKINS.includes(skin) ? skin : 'auto';
     document.documentElement.dataset.kb = s2;
     skinBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kbSkin === s2)));
     syncTone(s2);
     if (s2 === 'matrix') startRain(); else stopRain();
   };
-  let savedSkin = 'paper';
+  let savedSkin = 'auto';
   try {
     const saved = localStorage.getItem(KB_SKIN_KEY);
     if (saved && SKINS.includes(saved)) savedSkin = saved;
@@ -923,5 +1211,12 @@ export async function renderKnowledgePoint(view, slug) {
     });
   });
 
-  return () => { clearTimeout(readTimer); if (artScrollRaf) cancelAnimationFrame(artScrollRaf); window.removeEventListener('scroll', onArtScroll); stopRain(); clearTimeout(toneTimer); dropTone(); };
+  return () => {
+    clearTimeout(readTimer);
+    window.removeEventListener('scroll', onArtScroll);
+    if (stepNav) stepNav.removeEventListener('click', onStepClick);
+    stopRain();
+    clearTimeout(toneTimer);
+    dropTone();
+  };
 }
