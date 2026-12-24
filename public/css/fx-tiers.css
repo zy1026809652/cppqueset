@@ -256,8 +256,8 @@ html[data-fx-tier="full"] :is(.topbar, .dsk-menubar, .dsk-dock, .gdk) {
 }
 
 @keyframes cqUltSpotDrift {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); filter: saturate(1.28); }
-  50% { transform: translate3d(0, -10px, 0) scale(1.04); filter: saturate(1.42); }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.90; }
+  50% { transform: translate3d(0, -10px, 0) scale(1.04); opacity: 1; }
 }
 
 @keyframes cqUltBtnStar {
@@ -299,6 +299,7 @@ html[data-fx-tier="full"] :is(.topbar, .dsk-menubar, .dsk-dock, .gdk) {
 
 html:is([data-fx-tier="ultimate"], [data-fx-tier="uhd4k"]) .light-spots {
   opacity: 1 !important;
+  filter: saturate(1.34);
   animation: cqUltSpotDrift 11s ease-in-out infinite;
 }
 
