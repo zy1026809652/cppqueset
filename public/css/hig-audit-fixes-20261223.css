@@ -1341,3 +1341,11 @@ html[data-theme] .kb-toc-top {
   html[data-theme] .kb-toc { display: none !important; }
 }
 
+
+/* 知识库阅读纸页自适应宽度收口（2026-12-24）
+ * 压过 apple-hig-layout.css 的 .kb-read{max-width:74ch}，让宽度由阅读设置档位与视口共同决定。
+ * 默认 920px ≈ 原 768px × 1.2；窄屏自动收缩，不产生横向滚动。 */
+html[data-theme] .kb-read {
+  max-width: min(var(--kb-page-width, 920px), calc(100vw - 2 * var(--desk-space-5, 24px))) !important;
+  margin-inline: auto !important;
+}
