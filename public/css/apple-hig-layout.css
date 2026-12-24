@@ -37,8 +37,11 @@
 /* ============================================================================
  * 1. 全局基础盒模型与横向防溢出（保护所有 976 页零水平滚动条）
  * ========================================================================== */
-html, body {
+html {
   overflow-x: clip;
+}
+body {
+  overflow-x: visible;
 }
 
 main.view,
@@ -59,7 +62,7 @@ main.view,
 /* ============================================================================
  * 2. 学生端全局顶栏 (.topbar) —— Apple HIG 胶囊工具栏
  * ========================================================================== */
-html[data-theme] .topbar {
+html[data-theme] .topbar:not([hidden]) {
   min-height: 58px !important;
   height: auto !important;
   padding: 8px 16px !important;
@@ -93,7 +96,7 @@ html[data-theme] .topbar .brand-text {
 }
 
 /* 主导航条：弹性占满中间，空间不足时平滑横滑，永不半字截断（「我的进」） */
-html[data-theme] .topbar .nav {
+html[data-theme] .topbar .nav:not([hidden]) {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   display: flex !important;
@@ -113,8 +116,8 @@ html[data-theme] .topbar .nav::-webkit-scrollbar {
 }
 
 /* 单个导航项：单一干净胶囊，彻底清除底部粉线 ::after / ::before 冲突 */
-html[data-theme] .topbar .nav a,
-html[data-theme] .topbar .nav a[href] {
+html[data-theme] .topbar .nav a:not([hidden]),
+html[data-theme] .topbar .nav a[href]:not([hidden]) {
   position: relative !important;
   flex: 0 0 auto !important;
   display: inline-flex !important;
@@ -277,8 +280,8 @@ html[data-theme] .topbar .font-ctl [data-font-val] {
 }
 
 /* 用户标签与退出按钮 */
-html[data-theme] .topbar .user-chip,
-html[data-theme] .topbar #btn-logout {
+html[data-theme] .topbar .user-chip:not([hidden]),
+html[data-theme] .topbar #btn-logout:not([hidden]) {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -1265,19 +1268,11 @@ html[data-theme]:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [da
   border-color: rgba(255, 255, 255, 0.16) !important;
 }
 
-/* 11.3 底部 Dock 真正自动隐藏 + 纤薄尺寸，彻底消灭「压在代码和正文上看不见字」 */
+/* 11.3 底部 Dock 真正自动隐藏 + 同心胶囊图标与短标签清晰展示（不再压扁为 44px 无字图标） */
 .gdk {
-  bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
-  padding: 6px 12px !important;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 6px 8px !important;
   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease !important;
-}
-.gdk .gdk-item {
-  width: 44px !important;
-  height: 44px !important;
-}
-.gdk .gdk-item svg {
-  width: 22px !important;
-  height: 22px !important;
 }
 .gdk.is-sleep {
   transform: translateX(-50%) translateY(calc(100% + 22px)) !important;
@@ -1286,8 +1281,8 @@ html[data-theme]:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [da
 }
 
 /* 全站主内容区底部统一留白，滚到最底时绝不被 Dock 或悬浮按钮压住最后几行 */
-:is(#app, main, .kb-read, .level-page, .gesp-page, .rescue-page, .map-page, .progress-page, .shop-page, .admin-scope) {
-  padding-bottom: max(120px, env(safe-area-inset-bottom, 0px)) !important;
+:is(#app, main.view, .kb-read, .level-page, .gesp-page, .rescue-page, .map-page, .progress-page, .shop-page, .admin-scope) {
+  padding-bottom: max(112px, env(safe-area-inset-bottom, 0px)) !important;
 }
 
 /* 11.4 右侧悬浮胶囊（老师留言箱 / 提需求 / 小猫助教）阅读滚动时自动淡出避让，悬停即恢复 */
@@ -1438,4 +1433,211 @@ html[data-theme] .topbar .topbar-tools .ib-top-btn .ib-badge {
   padding: 0 4px !important;
   font-size: 11px !important;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* ============================================================================
+ * 13. Apple HIG 全站视觉统一、对比度加固与桌面外壳/隐藏态终极收口（v20261224b）
+ * ========================================================================== */
+
+/* 13.1 [hidden] 绝对隐藏权威 + 桌面外壳 (sk-desktop) 独占顶栏与滚区 */
+[hidden] {
+  display: none !important;
+}
+html[data-skin="sk-desktop"].dsk-shell-on :is(.topbar, .gdk, .tutor-fab, .fb-fab) {
+  display: none !important;
+}
+html[data-skin="sk-desktop"].dsk-shell-on #view {
+  padding-bottom: var(--desk-space-8, 32px) !important;
+  overflow-y: auto !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+}
+
+/* 13.2 知识库文章 (data-kb="auto") 消灭深色主题下的刺眼纯白 .kb-story 卡片
+        根因：app.css 在 .kb-story 自身定义了浅色 --paper-card:#FFFCF4，遮蔽了 .kb-read 的深色令牌 */
+html[data-theme="dark"][data-kb="auto"] .kb-read .kb-story,
+html:not([data-theme="light"])[data-kb="auto"] .kb-read .kb-story {
+  --paper-bg: var(--panel, #141923);
+  --paper-card: color-mix(in srgb, var(--panel-2, #1b2230) 90%, transparent);
+  --paper-edge: rgba(255, 255, 255, 0.16);
+  --paper-ink: var(--ink, #eef3fb);
+  --paper-ink-2: var(--ink-2, #cfd9e8);
+  --paper-ink-3: var(--ink-3, #9caac0);
+  --paper-accent: var(--accent, #eab85c);
+  --paper-blue: var(--accent-2, #75d2bd);
+  --paper-quote: color-mix(in srgb, var(--accent, #eab85c) 11%, rgba(255, 255, 255, 0.04));
+  --paper-code-ink: #f6d58e;
+  --paper-dot: rgba(255, 255, 255, 0.03);
+  background: color-mix(in srgb, var(--panel-2, #1b2230) 88%, transparent) !important;
+  background-image: none !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.45) !important;
+  color: var(--ink, #eef3fb) !important;
+}
+html[data-theme="light"][data-kb="auto"] .kb-read .kb-story {
+  --paper-bg: var(--panel, #ffffff);
+  --paper-card: color-mix(in srgb, var(--panel, #ffffff) 96%, var(--panel-2, #f7f8fa));
+  --paper-edge: color-mix(in srgb, var(--ink, #1b222c) 16%, transparent);
+  --paper-ink: var(--ink, #1b222c);
+  --paper-ink-2: var(--ink-2, #3b4656);
+  --paper-ink-3: var(--ink-3, #5a6678);
+  --paper-accent: var(--accent, #2563eb);
+  --paper-blue: var(--accent-2, #0b7a52);
+  --paper-quote: color-mix(in srgb, var(--accent, #2563eb) 7%, #ffffff);
+  --paper-code-ink: #7c2d12;
+  background: color-mix(in srgb, var(--panel, #ffffff) 96%, transparent) !important;
+  background-image: none !important;
+  border: 1px solid color-mix(in srgb, var(--ink, #1b222c) 12%, transparent) !important;
+  box-shadow: 0 10px 28px -16px rgba(16, 24, 40, 0.12) !important;
+  color: var(--ink, #1b222c) !important;
+}
+
+/* 13.3 知识库阅读进度条 (.kb-read-meter)：深浅色高对比半透明胶囊 + 修复 0% 时误满宽问题 */
+.kb-read-meter {
+  position: relative !important;
+  top: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  height: 26px !important;
+  margin: 0 0 14px !important;
+  padding: 0 12px !important;
+  border-radius: 999px !important;
+  border: 1px solid color-mix(in srgb, var(--ink, #888) 14%, transparent) !important;
+  background: color-mix(in srgb, var(--panel, #1b2230) 76%, transparent) !important;
+  color: var(--ink-2, var(--ink)) !important;
+}
+html[data-theme="light"] .kb-read-meter {
+  background: color-mix(in srgb, var(--panel, #ffffff) 84%, transparent) !important;
+  border-color: rgba(24, 32, 44, 0.12) !important;
+  color: #364152 !important;
+}
+.kb-read-meter i {
+  flex: 0 0 auto !important;
+  height: 4px !important;
+  max-width: calc(100% - 54px) !important;
+  border-radius: 999px !important;
+  background: var(--accent, #eab85c) !important;
+}
+.kb-read-meter b {
+  margin-left: auto !important;
+  min-width: 40px !important;
+  text-align: right !important;
+  font-variant-numeric: tabular-nums !important;
+  color: var(--ink, #eef3fb) !important;
+}
+
+/* 13.4 消除知识详情页三层重复导航与刺眼黑分隔线，并将 7 枚纸色按钮收齐成单行分段胶囊 */
+.kb-read:has(.kb-step-nav) .kb-pro-toc {
+  display: none !important;
+}
+.kb-read-head {
+  border-bottom: 1px solid color-mix(in srgb, var(--ink, #888) 14%, transparent) !important;
+  padding-bottom: 14px !important;
+}
+.kb-skins {
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: nowrap !important;
+  gap: 5px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  max-width: 100% !important;
+  padding-bottom: 2px !important;
+}
+.kb-skins::-webkit-scrollbar {
+  display: none !important;
+}
+.kb-skins button {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  padding: 4px 10px !important;
+  min-height: 28px !important;
+  font-size: 12.5px !important;
+  border-radius: 999px !important;
+}
+
+/* 13.5 知识库左侧目录 (.kb-toc) Apple HIG 磨砂玻璃与全皮肤 >=4.5:1 对比度 */
+.kb-toc {
+  border-radius: 18px !important;
+  border: 1px solid color-mix(in srgb, var(--ink, #888) 15%, transparent) !important;
+  background: color-mix(in srgb, var(--panel, #171c26) 82%, transparent) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
+  backdrop-filter: blur(20px) saturate(165%) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 14px 36px -18px rgba(0, 0, 0, 0.36) !important;
+  overscroll-behavior: contain;
+}
+html[data-theme="light"] .kb-toc {
+  background: color-mix(in srgb, var(--panel, #ffffff) 86%, transparent) !important;
+  border-color: rgba(24, 32, 44, 0.12) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    0 12px 30px -16px rgba(16, 24, 40, 0.14) !important;
+}
+.kb-toc-list {
+  overscroll-behavior: contain;
+}
+.kb-toc-item {
+  border-radius: 10px !important;
+  color: var(--ink-2, var(--ink)) !important;
+}
+.kb-toc-item:hover {
+  background: color-mix(in srgb, var(--ink, #fff) 8%, transparent) !important;
+  color: var(--ink) !important;
+}
+.kb-toc-item.is-current {
+  background: color-mix(in srgb, var(--accent, #0a84ff) 16%, transparent) !important;
+  color: var(--ink) !important;
+}
+.kb-toc-no,
+.kb-toc-count,
+.kb-toc-total {
+  font-variant-numeric: tabular-nums !important;
+}
+
+/* 13.6 次级按钮 (.btn-ghost / .kb-fold-all) 补齐清晰的 Apple HIG 细描边与柔底，避免浮空纯文字 */
+html[data-theme="dark"] :is(.btn-ghost, .kb-fold-all) {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  color: var(--ink, #eef3fb) !important;
+}
+html[data-theme="dark"] :is(.btn-ghost, .kb-fold-all):hover {
+  background: rgba(255, 255, 255, 0.13) !important;
+  border-color: color-mix(in srgb, var(--accent, #eab85c) 50%, rgba(255, 255, 255, 0.28)) !important;
+}
+html[data-theme="light"] :is(.btn-ghost, .kb-fold-all) {
+  background: rgba(24, 32, 44, 0.045) !important;
+  border: 1px solid rgba(24, 32, 44, 0.16) !important;
+  color: var(--ink, #1b222c) !important;
+}
+html[data-theme="light"] :is(.btn-ghost, .kb-fold-all):hover {
+  background: rgba(24, 32, 44, 0.09) !important;
+  border-color: color-mix(in srgb, var(--accent, #0a84ff) 45%, rgba(24, 32, 44, 0.22)) !important;
+}
+
+/* 13.7 GESP 救急页去重：隐藏由 student-tools 注入的重复复制按钮 */
+.rescue-code pre > .st-copy-btn,
+.rescue-card pre > .st-copy-btn {
+  display: none !important;
+}
+
+/* 13.8 全站 Apple HIG 光学排版、数字对齐与零延迟触压手感 */
+:is(.page-title, .kb-read-title, .map-top h1, .gesp-top h1, .rescue-top h1, .pg-hero h1) {
+  letter-spacing: -0.02em !important;
+  line-height: 1.22 !important;
+  font-optical-sizing: auto;
+}
+:is(.stat-num, .kb-progress, .map-toc-item i, .gesp-count, #shop-balance) {
+  font-variant-numeric: tabular-nums !important;
+}
+:is(.btn, .kb-card, .gesp-node a, .map-toc-item, .kb-step-pill):active {
+  transform: scale(0.975);
+  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.btn, .kb-card, .gesp-node a, .map-toc-item, .kb-step-pill):active {
+    transform: none !important;
+  }
 }
