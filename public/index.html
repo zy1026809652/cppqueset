@@ -4,82 +4,80 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
-  <meta name="theme-color" content="#f5f7fa" media="(prefers-color-scheme: light)">
   <meta name="description" content="C++ 闯关练习 —— 一课一关，逐关点亮">
   <title>小铁匠少儿编程 · C++ 闯关</title>
   <!-- 首屏只有这一个样式表；CodeMirror 的 CSS 等进到关卡页才由 editor.js 动态插入 -->
-  <script src="/js/theme-boot.js?v=20261224d"></script>
-  <script src="/js/browser-opt.js?v=20261224d"></script>
-  <script src="/js/fx-tier.js?v=20261224d"></script>
-  <link rel="stylesheet" href="/css/tokens.css?v=20261218a">
+  <script src="/js/theme-boot.js?v=20261224e"></script>
+  <script src="/js/fx-tier.js?v=20261224e"></script>
+  <link rel="stylesheet" href="/css/tokens.css?v=20261224e">
   <!-- macOS 皮肤库（Apple HIG 规格）：颜色 / 文字 / 间距 / 圆角 / 阴影 / 材质 / 控件尺寸的唯一来源 -->
-  <link rel="stylesheet" href="/css/desktop-hig.css?v=20261223j">
+  <link rel="stylesheet" href="/css/desktop-hig.css?v=20261224e">
   <!-- 自托管字体：Inter + 思源黑体 + JetBrains Mono（按 unicode-range 分片） -->
-  <link rel="stylesheet" href="/vendor/fonts/fonts.css?v=20261223j">
+  <link rel="stylesheet" href="/vendor/fonts/fonts.css?v=20261224e">
   
-  <link rel="stylesheet" href="/css/app.css?v=20261224d">
+  <link rel="stylesheet" href="/css/app.css?v=20261224e">
   <!-- 液态玻璃外观：只覆盖视觉，不影响结构 -->
-  <link rel="stylesheet" href="/css/glass.css?v=20261224d">
+  <link rel="stylesheet" href="/css/glass.css?v=20261224e">
   <!-- 赛博朋克 × 液态玻璃融合层：霓虹 / 字体 / 动效规范 -->
-  <link rel="stylesheet" href="/css/cyberglass.css?v=20261223j">
+  <link rel="stylesheet" href="/css/cyberglass.css?v=20261224e">
   <!-- 高级感收敛层：单一强调色、单色发丝边、墨色主按钮 -->
-  <link rel="stylesheet" href="/css/ideas-progress.css?v=20261218a">
-  <link rel="stylesheet" href="/css/ideas-kb.css?v=20261218a">
+  <link rel="stylesheet" href="/css/ideas-progress.css?v=20261224e">
+  <link rel="stylesheet" href="/css/ideas-kb.css?v=20261224e">
   <!-- 赛博朋克皮肤：叠加层，不改组件结构 -->
-  <link rel="stylesheet" href="/css/cyber.css?v=20261218a">
+  <link rel="stylesheet" href="/css/cyber.css?v=20261224e">
   <!-- 高级感收敛层必须最后加载，否则被组件样式表覆盖 -->
-  <link rel="stylesheet" href="/css/glasskit.css?v=20261216d">
-  <link rel="stylesheet" href="/css/premium.css?v=20261223j">
+  <link rel="stylesheet" href="/css/glasskit.css?v=20261224e">
+  <link rel="stylesheet" href="/css/premium.css?v=20261224e">
   <!-- 全站连续曲率圆角（多次贝塞尔 / 超椭圆），必须在圆角定义之后 -->
-  <link rel="stylesheet" href="/css/squircle.css?v=20261223j">
+  <link rel="stylesheet" href="/css/squircle.css?v=20261224e">
   <!-- 自研 WebGL2 液态玻璃：画布层与接管标记 -->
-  <link rel="stylesheet" href="/css/liquid-glass.css?v=20261216d">
-  <link rel="stylesheet" href="/css/glass-dock.css?v=20261224b">
+  <link rel="stylesheet" href="/css/liquid-glass.css?v=20261224e">
+  <link rel="stylesheet" href="/css/glass-dock.css?v=20261224e">
   <!-- macOS 开关动画：形体先到、高光延迟 70ms、阴影延迟 40ms -->
-  <link rel="stylesheet" href="/css/desktop-motion.css?v=20261223j">
+  <link rel="stylesheet" href="/css/desktop-motion.css?v=20261224e">
   <!-- 20 套全方位皮肤：在它之后只剩下面一张 desktop-material.css -->
-  <link rel="stylesheet" href="/css/skins-v3.css?v=20261224d">
+  <link rel="stylesheet" href="/css/skins-v3.css?v=20261224e">
   <!-- 全局字体排版与可读性系统（在 skins-v3 之后，修正可读性与字重/行宽/卡片排版） -->
-  <link rel="stylesheet" href="/css/typography.css?v=20261223j">
+  <link rel="stylesheet" href="/css/typography.css?v=20261224e">
   <!-- macOS 皮肤的变量映射：把皮肤变量指向库变量（必须排在 skins-v3 之后） -->
-  <link rel="stylesheet" href="/css/desktop-skin.css?v=20261216d">
+  <link rel="stylesheet" href="/css/desktop-skin.css?v=20261224e">
   <!-- macOS 液态玻璃改版（2026-12-06）：一套材质 / 悬停高光 / 切页动效 / 骨架屏 / 过关庆祝。
        必须最后加载：它要用同等特异性盖过皮肤的实色卡片底，颜色仍取皮肤令牌 -->
-  <link rel="stylesheet" href="/css/desktop-material.css?v=20261224d">
+  <link rel="stylesheet" href="/css/desktop-material.css?v=20261224e">
   <!-- 开源线条图标（Lucide，ISC） -->
-  <link rel="stylesheet" href="/css/icons.css?v=20261216d">
+  <link rel="stylesheet" href="/css/icons.css?v=20261224e">
   <!-- 桌面皮肤控件全套（批 E） -->
-  <link rel="stylesheet" href="/css/desktop-controls.css?v=20261216d">
+  <link rel="stylesheet" href="/css/desktop-controls.css?v=20261224e">
   <!-- 桌面外壳（批 D）：菜单栏 / 窗口 / 侧边栏 / Dock -->
-  <link rel="stylesheet" href="/css/desktop-shell.css?v=20261218a">
+  <link rel="stylesheet" href="/css/desktop-shell.css?v=20261224e">
   <!-- 三套指定皮肤全像素 iOS 26 液态玻璃 & 连续曲率总成（macOS / 洞窟飞天 / 极光帷幕） -->
-  <link rel="stylesheet" href="/css/ios-liquid-skins.css?v=20261224d">
+  <link rel="stylesheet" href="/css/ios-liquid-skins.css?v=20261224e">
   <!-- 学生端多功能工具箱（⌘K 全站搜索 / 80 C++ 模板 / 128 实用工具 / 全皮肤工具栏） -->
-  <link rel="stylesheet" href="/css/student-tools.css?v=20261223j">
+  <link rel="stylesheet" href="/css/student-tools.css?v=20261224e">
   <!-- 深度阅读伴侣 / 读题工作室 / 代码编辑器手感增强 -->
-  <link rel="stylesheet" href="/css/reading-pro.css?v=20261223j">
+  <link rel="stylesheet" href="/css/reading-pro.css?v=20261224e">
   <!-- 学生端老师留言箱 & 班级作业浮层 -->
-  <link rel="stylesheet" href="/css/student-inbox.css?v=20261224d">
+  <link rel="stylesheet" href="/css/student-inbox.css?v=20261224e">
   <!-- 全局趣味彩蛋实验室 -->
-  <link rel="stylesheet" href="/css/fun-menu.css?v=20261223j">
+  <link rel="stylesheet" href="/css/fun-menu.css?v=20261224e">
   <!-- 全局十档特效分级控制与防模糊遮字护眼层 -->
-  <link rel="stylesheet" href="/css/fx-tiers.css?v=20261224d">
+  <link rel="stylesheet" href="/css/fx-tiers.css?v=20261224e">
   <!-- 移动端外壳：必须最后加载，媒体查询要能覆盖前面的规则 -->
-  <link rel="stylesheet" href="/css/mobile-shell.css?v=20261218a">
+  <link rel="stylesheet" href="/css/mobile-shell.css?v=20261224e">
   <!-- 学生视角走查整改层 & Apple HIG 统一交互视觉规范：必须最后加载 -->
-  <link rel="stylesheet" href="/css/student-ux-fixes.css?v=20261224f">
-  <link rel="stylesheet" href="/css/apple-hig-system.css?v=20261224d">
+  <link rel="stylesheet" href="/css/student-ux-fixes.css?v=20261224e">
+  <link rel="stylesheet" href="/css/apple-hig-system.css?v=20261224e">
   <!-- 体验走查遗漏项整改层（登录帮助 / 关卡信息 / 样例折叠 / 周报 / 投屏 / 阅读工具收纳）：必须最后加载 -->
-  <link rel="stylesheet" href="/css/polish-20261216.css?v=20261223j">
+  <link rel="stylesheet" href="/css/polish-20261216.css?v=20261224e">
   <!-- GESP 救急：工具/函数/容器速查版块 -->
-  <link rel="stylesheet" href="/css/rescue.css?v=20261223j">
-  <!-- 知识库五步漫画自学讲义与全皮肤提亮层 -->
-  <link rel="stylesheet" href="/css/kb-handbook.css?v=20261223m">
-  <!-- 全站 Apple HIG 排版与元素几何终极收口层：覆盖全站 976 页与 21 套皮肤，必须排在 kb-handbook 之后 -->
+  <link rel="stylesheet" href="/css/rescue.css?v=20261224e">
+  <!-- 全站 Apple HIG 排版与元素几何终极收口层：覆盖全站 976 页与 21 套皮肤，必须最后加载 -->
   <link rel="stylesheet" href="/css/apple-hig-layout.css?v=20261224e">
-  <!-- Edge / Chrome / 低配 Intel CPU 专属零损耗硬件图层与隔离优化（必须最后加载） -->
-  <link rel="stylesheet" href="/css/browser-opt.css?v=20261224d">
+  <!-- 知识库五步漫画自学讲义与全皮肤提亮层：必须最后加载 -->
+  <link rel="stylesheet" href="/css/kb-handbook.css?v=20261224e">
+  <link rel="stylesheet" href="/css/hig-audit-fixes-20261223.css?v=20261224e">
+  <meta name="theme-color" content="#080c14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#fdfbf3" media="(prefers-color-scheme: light)">
 </head>
 <body>
   <a class="skip-link" href="#view">跳到主要内容</a>
@@ -123,17 +121,31 @@
         <button type="button" data-font-step="1" title="放大全局字号" aria-label="放大全局字号">A+</button>
       </div>
       <button type="button" class="icon-btn" id="btn-theme" title="切换深色 / 浅色" aria-label="切换深色或浅色主题">
-        <svg class="ico ico-moon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-          <path d="M12.8 3.4a6.8 6.8 0 1 0 4 12.2 7.2 7.2 0 0 1-4-12.2z" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+        <svg class="ico ico-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <rect x="6" y="1" width="4" height="1" fill="currentColor"></rect>
+          <rect x="4" y="2" width="4" height="1" fill="currentColor"></rect>
+          <rect x="3" y="3" width="3" height="4" fill="currentColor"></rect>
+          <rect x="2" y="7" width="2" height="4" fill="currentColor"></rect>
+          <rect x="3" y="11" width="4" height="2" fill="currentColor"></rect>
+          <rect x="7" y="13" width="5" height="2" fill="currentColor"></rect>
+          <rect x="11" y="2" width="2" height="2" fill="currentColor"></rect>
+          <rect x="13" y="4" width="1" height="2" fill="currentColor"></rect>
         </svg>
-        <svg class="ico ico-sun" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
-          <circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.65"/>
-          <path d="M10 1.8v2.1M10 16.1v2.1M1.8 10h2.1M16.1 10h2.1M4.3 4.3l1.5 1.5M14.2 14.2l1.5 1.5M15.7 4.3l-1.5 1.5M5.8 14.2l-1.5 1.5" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+        <svg class="ico ico-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <rect x="7" y="0" width="2" height="2" fill="currentColor"></rect>
+          <rect x="7" y="14" width="2" height="2" fill="currentColor"></rect>
+          <rect x="0" y="7" width="2" height="2" fill="currentColor"></rect>
+          <rect x="14" y="7" width="2" height="2" fill="currentColor"></rect>
+          <rect x="5" y="5" width="6" height="6" fill="currentColor"></rect>
+          <rect x="2" y="2" width="2" height="2" fill="currentColor"></rect>
+          <rect x="12" y="2" width="2" height="2" fill="currentColor"></rect>
+          <rect x="2" y="12" width="2" height="2" fill="currentColor"></rect>
+          <rect x="12" y="12" width="2" height="2" fill="currentColor"></rect>
         </svg>
-        <span class="tool-label">主题</span>
+              <span class="tool-label">主题</span>
       </button>
       <button type="button" class="icon-btn cq-fxt-btn" id="btn-fx-tier" data-fx-tier-btn aria-haspopup="dialog" aria-expanded="false" title="调节全局特效档位（全关→顶级/4K超分 11档）">
-        <span class="ico-letter" aria-hidden="true">✦</span>
+        <span class="ico-letter" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 6.1L20 12l-6.1 1.9L12 20l-1.9-6.1L4 12l6.1-1.9L12 3z"/></svg></span>
         <span class="tool-label" data-fx-tier-label>特效·炫酷</span>
       </button>
 
@@ -152,7 +164,7 @@
           <b>积分商城</b>
           <i><span id="shop-balance">0</span> 分</i>
         </span>
-        <span class="shop-cta-spark" aria-hidden="true">✦</span>
+        <span class="shop-cta-spark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 6.1L20 12l-6.1 1.9L12 20l-1.9-6.1L4 12l6.1-1.9L12 3z"/></svg></span>
       </button>
     </div>
   </header>
@@ -171,44 +183,49 @@
   <script defer src="/vendor/html2canvas.min.js"></script>
   <!-- 自研 WebGL2 液态玻璃：双 Pass FBO + SDF 边缘折射 + 13-tap 高斯 + 色散 -->
   <!-- 极光色幕：玻璃背后流动的光，颜色跟随皮肤；弱机自动退成 CSS 渐变漂移 -->
-  <script defer src="/js/aurora.js?v=20261224d"></script>
-  <script defer src="/js/liquid-glass.js?v=20261224d"></script>
+  <script defer src="/js/aurora.js?v=20261224e"></script>
+  <script defer src="/js/liquid-glass.js?v=20261224e"></script>
   <!-- 底部液态玻璃 Dock：液滴融合 + 折射 + 双高光 -->
-  <script defer src="/js/glass-dock.js?v=20261224d"></script>
-  <script defer src="/js/poop.js?v=20261223j"></script>
-  <script defer src="/js/vacuum.js?v=20261219g"></script>
-  <script defer src="/js/blackhole.js?v=20261224d"></script>
+  <script defer src="/js/glass-dock.js?v=20261224e"></script>
+  <script defer src="/js/poop.js?v=20261224e"></script>
+  <script defer src="/js/vacuum.js?v=20261224e"></script>
+  <script defer src="/js/blackhole.js?v=20261224e"></script>
   <!-- 特效注册桥：鼠标/拖尾/零号 三类效果的挂载收口（先于各特效脚本） -->
-  <script defer src="/js/fx-bridge.js?v=20261216d"></script>
-  <script defer src="/js/fx/cursor/index.js?v=20261224d"></script>
-  <script defer src="/js/fx/trail/index.js?v=20261224d"></script>
-  <script defer src="/js/fx/tutor/index.js?v=20261224d"></script>
-  <script defer src="/js/fx/cursor/wave2/index.js?v=20261224d"></script>
-  <script defer src="/js/fx/trail/wave2/index.js?v=20261224d"></script>
-  <script defer src="/js/fx/tutor/wave2/index.js?v=20261224d"></script>
-  <script defer src="/js/hig-dialog.js?v=20261224e"></script>
-  <script type="module" src="/js/app.js?v=20261224f"></script>
+  <script defer src="/js/fx-bridge.js?v=20261224e"></script>
+  <script defer src="/js/fx/cursor/index.js?v=20261224e"></script>
+  <script defer src="/js/fx/trail/index.js?v=20261224e"></script>
+  <script defer src="/js/fx/tutor/index.js?v=20261224e"></script>
+  <script defer src="/js/fx/cursor/wave2/index.js?v=20261224e"></script>
+  <script defer src="/js/fx/trail/wave2/index.js?v=20261224e"></script>
+  <script defer src="/js/fx/tutor/wave2/index.js?v=20261224e"></script>
+  <script type="module" src="/js/app.js?v=20261224e"></script>
   <!-- 列表动效（开源 @formkit/auto-animate） -->
-  <script type="module" src="/js/ui-motion.js?v=20261224d"></script>
+  <script type="module" src="/js/ui-motion.js?v=20261224e"></script>
   <!-- 桌面控件行为层 -->
-  <script type="module" src="/js/desktop-controls.js?v=20261223j"></script>
+  <script type="module" src="/js/desktop-controls.js?v=20261224e"></script>
   <!-- 桌面外壳行为层 -->
-  <script type="module" src="/js/desktop-shell.js?v=20261218b"></script>
+  <script type="module" src="/js/desktop-shell.js?v=20261224e"></script>
   <!-- 移动端外壳行为层 -->
-  <script type="module" src="/js/mobile-shell.js?v=20261218a"></script>
+  <script type="module" src="/js/mobile-shell.js?v=20261224e"></script>
   <!-- 赛博特效：粒子/故障闪烁，降级自动关闭 -->
-  <script type="module" src="/js/cyber.js?v=20261224d"></script>
+  <script type="module" src="/js/cyber.js?v=20261224e"></script>
   <!-- 需求箱浮层：登录后右下角常驻，未登录自动隐藏 -->
-  <script type="module" src="/js/feedback.js?v=20261216m"></script>
+  <script type="module" src="/js/feedback.js?v=20261224e"></script>
   <!-- 100 条伟大程序员随机语录（全局页脚） + 全局/皮肤氛围光效粒子层 -->
-  <script defer src="/js/skin-fx.js?v=20261224d"></script>
-  <!-- 80 模板与 128 工具包由 student-tools.js 按需懒加载，零首屏解析开销 -->
-  <script defer src="/js/student-tools.js?v=20261224d"></script>
-  <script defer src="/js/reading-pro.js?v=20261224d"></script>
-  <script defer src="/js/student-inbox.js?v=20261224d"></script>
-  <script defer src="/js/fun-menu.js?v=20261218b"></script>
-  <script defer src="/js/dev-quotes.js?v=20261216d"></script>
-  <script defer src="/js/apple-hig-motion.js?v=20261224d"></script>
+  <script defer src="/js/skin-fx.js?v=20261224e"></script>
+  <script defer src="/js/cpp-templates.js?v=20261224e"></script>
+  <script defer src="/js/tools-math.js?v=20261224e"></script>
+  <script defer src="/js/tools-text.js?v=20261224e"></script>
+  <script defer src="/js/tools-visual-core.js?v=20261224e"></script>
+  <script defer src="/js/tools-visual.js?v=20261224e"></script>
+  <script defer src="/js/tools-study.js?v=20261224e"></script>
+  <script defer src="/js/student-tools.js?v=20261224e"></script>
+  <script defer src="/js/reading-pro.js?v=20261224e"></script>
+  <script defer src="/js/student-inbox.js?v=20261224e"></script>
+  <script defer src="/js/fun-menu.js?v=20261224e"></script>
+  <script defer src="/js/dev-quotes.js?v=20261224e"></script>
+  <script defer src="/js/apple-hig-motion.js?v=20261224e"></script>
   <footer class="site-foot" id="siteFoot" data-dev-quotes="1" aria-live="polite"></footer>
+  <script defer src="/js/hig-dialog.js?v=20261224e"></script>
 </body>
 </html>

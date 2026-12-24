@@ -98,6 +98,17 @@
       var blink = 0;
       var t0 = performance.now();
       var tug = 0;
+      var pc = c;
+      var knot = rig.querySelector('line');
+      var lastMouth = '';
+      var lastEyeH = '';
+      var lastHandleOp = '';
+
+      S.onTheme(function () {
+        pc = S.palette();
+        for (var i = 0; i < 3; i += 1) strings[i].setAttribute('stroke', pc.amber);
+        if (knot) knot.setAttribute('stroke', pc.cyan);
+      });
 
       function layout() {
         bx = Math.max(90, window.innerWidth - 168);
@@ -125,11 +136,10 @@
       }
 
       function paint(now) {
-        var pc = S.palette();
         var t = (now - t0) / 1000;
 
         rig.setAttribute('transform', 'translate(' + bx.toFixed(1) + ' ' + by.toFixed(1) + ') rotate(' +
-          (ang * 57.2958).toFixed(2) + ')');
+          (ang * 57.2958).toFixed(1) + ')');
 
         var mo = window.FXU.mouse();
         var hx;
@@ -146,16 +156,18 @@
         var p1 = handPos(-26, 68);
         var p2 = handPos(26, 68);
         var pts = [p0, p1, p2];
+        var hxS = hx.toFixed(1);
+        var hyS = hy.toFixed(1);
 
         for (var i = 0; i < 3; i += 1) {
           strings[i].setAttribute('x1', pts[i].x.toFixed(1));
           strings[i].setAttribute('y1', pts[i].y.toFixed(1));
-          strings[i].setAttribute('x2', hx.toFixed(1));
-          strings[i].setAttribute('y2', hy.toFixed(1));
-          strings[i].setAttribute('stroke', pc.amber);
+          strings[i].setAttribute('x2', hxS);
+          strings[i].setAttribute('y2', hyS);
         }
-        handle.setAttribute('transform', 'translate(' + hx.toFixed(1) + ' ' + hy.toFixed(1) + ')');
-        handle.setAttribute('opacity', mo.seen ? '.85' : '.4');
+        handle.setAttribute('transform', 'translate(' + hxS + ' ' + hyS + ')');
+        var hop = mo.seen ? '.85' : '.4';
+        if (hop !== lastHandleOp) { lastHandleOp = hop; handle.setAttribute('opacity', hop); }
 
         /* 眼神跟着鼠标 */
         var lookX = 0;
@@ -167,24 +179,22 @@
           lookX = Math.max(-1.6, Math.min(1.6, dx / len * 1.6));
           lookY = Math.max(-1.2, Math.min(1.2, dy / len * 1.2));
         }
-        eyeL.setAttribute('x', (-9 + lookX).toFixed(1));
-        eyeR.setAttribute('x', (4 + lookX).toFixed(1));
-        shineL.setAttribute('x', (-8 + lookX).toFixed(1));
-        shineR.setAttribute('x', (5 + lookX).toFixed(1));
-        eyeL.setAttribute('y', (33 + lookY).toFixed(1));
-        eyeR.setAttribute('y', (33 + lookY).toFixed(1));
-        shineL.setAttribute('y', (34 + lookY).toFixed(1));
-        shineR.setAttribute('y', (34 + lookY).toFixed(1));
+        var lx = lookX.toFixed(1);
+        var ly = lookY.toFixed(1);
+        eyeL.setAttribute('transform', 'translate(' + lx + ' ' + ly + ')');
+        eyeR.setAttribute('transform', 'translate(' + lx + ' ' + ly + ')');
+        shineL.setAttribute('transform', 'translate(' + lx + ' ' + ly + ')');
+        shineR.setAttribute('transform', 'translate(' + lx + ' ' + ly + ')');
 
-        var open = blink > 2.8 ? 0.18 : 1;
-        eyeL.setAttribute('height', (8 * open).toFixed(1));
-        eyeR.setAttribute('height', (8 * open).toFixed(1));
+        var eh = blink > 2.8 ? '1.4' : '8';
+        if (eh !== lastEyeH) {
+          lastEyeH = eh;
+          eyeL.setAttribute('height', eh);
+          eyeR.setAttribute('height', eh);
+        }
 
-        mouth.setAttribute('d', 'M-6 45 q6 ' + (4 + Math.sin(t * 2.2) * 1.6).toFixed(1) + ' 12 0');
-
-        /* 头顶系扣 */
-        var knot = rig.querySelector('line');
-        if (knot) knot.setAttribute('stroke', pc.cyan);
+        var md = 'M-6 45 q6 ' + (Math.round((4 + Math.sin(t * 2.2) * 1.6) * 2) / 2).toFixed(1) + ' 12 0';
+        if (md !== lastMouth) { lastMouth = md; mouth.setAttribute('d', md); }
       }
 
       function step(t, dt) {

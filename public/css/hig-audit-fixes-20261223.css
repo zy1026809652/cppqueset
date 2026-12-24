@@ -1,0 +1,941 @@
+/* ============================================================================
+ * hig-audit-fixes-20261223.css
+ * 依据 Apple HIG、WCAG 2.2 与 docs/UI-UX-HIG-AUDIT-2026-12-23.md 统一治理层
+ * ========================================================================== */
+
+:root {
+  --z-sticky: 40;
+  --z-topbar: 60;
+  --z-dock: 70;
+  --z-drawer: 85;
+  --z-modal: 960;
+  --z-toast: 980;
+}
+
+/* 1. 绝不允许任何 display:!important 压死原生 [hidden] */
+[hidden],
+html[data-theme] .topbar [hidden],
+html[data-skin] .topbar [hidden],
+body.admin-scope [hidden] {
+  display: none !important;
+}
+
+/* 2. P0 · 关卡练习页左右分栏锁死（桌面端 >= 961px 绝不塌陷） */
+@media (min-width: 961px) {
+  .level-page[data-layout="split"]:not(.is-focus) {
+    display: grid !important;
+    grid-template-columns: minmax(340px, var(--split-left, 44%)) 12px minmax(0, 1fr) !important;
+    grid-template-rows: auto !important;
+    align-items: start !important;
+    column-gap: 4px !important;
+  }
+  .level-page[data-layout="split"]:not(.is-focus) > .pane-problem {
+    grid-column: 1 !important;
+    min-width: 0 !important;
+  }
+  .level-page[data-layout="split"]:not(.is-focus) > .pane-splitter {
+    grid-column: 2 !important;
+    position: sticky !important;
+    top: 72px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 12px !important;
+    cursor: col-resize !important;
+    user-select: none !important;
+  }
+  .level-page[data-layout="split"]:not(.is-focus) > .pane-splitter::before {
+    content: "";
+    width: 4px;
+    height: 44px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.45);
+    transition: background-color 140ms ease, transform 140ms ease;
+  }
+  .level-page[data-layout="split"]:not(.is-focus) > .pane-splitter:hover::before,
+  .level-page[data-layout="split"]:not(.is-focus) > .pane-splitter.is-dragging::before {
+    background: #3b82f6;
+    transform: scaleY(1.25);
+  }
+  .level-page .pane-splitter-tip {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    position: absolute !important;
+    top: 8px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    white-space: nowrap !important;
+    padding: 4px 8px !important;
+    border-radius: 6px !important;
+    font-size: 12px !important;
+    background: rgba(15, 23, 42, 0.92) !important;
+    color: #f8fafc !important;
+    transition: opacity 150ms ease !important;
+    z-index: var(--z-sticky) !important;
+  }
+  .level-page .pane-splitter:hover .pane-splitter-tip,
+  .level-page .pane-splitter.is-dragging .pane-splitter-tip {
+    opacity: 1 !important;
+  }
+  .level-page[data-layout="split"]:not(.is-focus) > .pane-work {
+    grid-column: 3 !important;
+    min-width: 0 !important;
+    position: sticky !important;
+    top: 72px !important;
+  }
+}
+
+/* 3. P0 · 关卡地图卡片防双层文字重叠与行间溢出 */
+.level-grid .level-card,
+.level-grid .lv-card {
+  position: relative !important;
+  overflow: hidden !important;
+  contain: layout paint !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 6px !important;
+}
+.level-grid .level-card .lv-title,
+.level-grid .lv-card .lv-title,
+.level-grid .level-card h3,
+.level-grid .lv-card h3 {
+  position: relative !important;
+  z-index: 2 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  display: -webkit-box !important;
+  -webkit-line-clamp: 2 !important;
+  -webkit-box-orient: vertical !important;
+  line-height: 1.35 !important;
+}
+
+/* 4. P0 · 全局顶栏防挤压裁切 + 用户胶囊可点击提示 */
+html[data-theme] .topbar {
+  z-index: var(--z-topbar) !important;
+  gap: 6px !important;
+}
+html[data-theme] .topbar .nav {
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  gap: 4px !important;
+}
+html[data-theme] .topbar .nav::-webkit-scrollbar {
+  display: none;
+}
+html[data-theme] .topbar .user-chip:not([hidden]) {
+  cursor: pointer !important;
+}
+html[data-theme] .topbar #btn-theme {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+  line-height: 1 !important;
+}
+@media (max-width: 1380px) {
+  html[data-theme] .topbar .font-ctl {
+    display: none !important;
+  }
+  html[data-theme] .topbar .shop-cta .shop-pts {
+    display: none !important;
+  }
+}
+
+/* 5. P0 · 知识库文章纸页高对比度锁定（跨 21 皮肤 × 深浅主题 WCAG AA） */
+mark.kb-hl,
+.kbd-body mark.kb-hl,
+.kb-article mark.kb-hl {
+  background: #ffe66d !important;
+  color: #1a1612 !important;
+  padding: 0.08em 0.36em !important;
+  border-radius: 5px !important;
+  font-weight: 700 !important;
+  box-decoration-break: clone;
+}
+.kb-tldr,
+.kb-one-liner,
+.kb-hook-card,
+.kb-sec-01 {
+  color: #1e293b !important;
+}
+.kb-tldr h2,
+.kb-tldr h3,
+.kb-one-liner h2,
+.kb-one-liner h3,
+.kb-one-liner .kb-tldr-title,
+.kb-hook-card strong {
+  color: #7c3f00 !important;
+}
+
+/* 6. P1 · 知识库列表目录胶囊、文章单行吸顶、公式与 C++ 语法高亮 */
+.kb-toc,
+.kb-mod-toc,
+.kb-index-nav {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  align-items: center !important;
+}
+.kb-toc a,
+.kb-mod-toc a,
+.kb-index-nav a {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 5px 11px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(234, 88, 12, 0.35) !important;
+  background: rgba(234, 88, 12, 0.1) !important;
+  font-size: 13px !important;
+  line-height: 1.3 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+}
+.kb-step-nav {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  gap: 6px !important;
+  background: var(--panel-solid, #ffffff) !important;
+  z-index: var(--z-sticky) !important;
+}
+html[data-theme="dark"] .kb-step-nav {
+  background: #141923 !important;
+}
+.kb-step-nav > * {
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* 行内数学公式美化 */
+.md-math {
+  font-family: var(--font-ui);
+  font-style: italic;
+  font-weight: 500;
+  padding: 0 2px;
+  white-space: nowrap;
+}
+.md-math sup,
+.md-math sub {
+  font-style: normal;
+  font-size: 0.76em;
+  line-height: 0;
+}
+
+/* C++ 代码块横向滚动与轻量语法着色 */
+.kbd-body pre,
+.kb-ex-q pre,
+.kb-ex-a pre {
+  overflow-x: auto !important;
+  max-width: 100% !important;
+  -webkit-overflow-scrolling: touch;
+}
+pre code .hl-cm { color: #6ee7b7; font-style: italic; }
+pre code .hl-str { color: #fcd34d; }
+pre code .hl-pp { color: #c4b5fd; font-weight: 600; }
+pre code .hl-kw { color: #60a5fa; font-weight: 700; }
+pre code .hl-ty { color: #5eead4; }
+pre code .hl-num { color: #fda4af; }
+
+/* 课后自测题 <details> 展开/收起文案切换与单箭头 */
+details.kb-ex-sol > summary {
+  width: fit-content !important;
+  max-width: 100% !important;
+  cursor: pointer !important;
+  list-style: disclosure-closed !important;
+}
+details.kb-ex-sol[open] > summary {
+  list-style: disclosure-open !important;
+}
+details.kb-ex-sol > summary .sol-open { display: none; }
+details.kb-ex-sol[open] > summary .sol-closed { display: none; }
+details.kb-ex-sol[open] > summary .sol-open { display: inline; }
+
+/* 表格防挤压折字 + 速览省略号 + 文末下一篇高对比 */
+.md-table-wrap {
+  overflow-x: auto !important;
+  max-width: 100% !important;
+}
+.md-table th {
+  white-space: nowrap !important;
+  min-width: 72px !important;
+}
+.kb-outline a,
+.kb-quick-nav a {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+.kb-pager a,
+.kb-next-btn {
+  color: inherit !important;
+  border: 1px solid rgba(148, 163, 184, 0.45) !important;
+  font-weight: 600 !important;
+}
+
+/* 7. P1 · 留言箱弹窗防透底 + 桌面端隐藏移动端拖柄 */
+.ib-modal:not([hidden]) {
+  background: rgba(8, 12, 22, 0.62) !important;
+  z-index: var(--z-modal) !important;
+}
+.ib-modal .ib-sheet,
+.ib-modal .ib-card,
+.ib-modal .modal-card {
+  background: var(--panel-solid, #ffffff) !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] .ib-modal .ib-sheet,
+html[data-theme="dark"] .ib-modal .ib-card,
+html[data-theme="dark"] .ib-modal .modal-card {
+  background: #161c28 !important;
+}
+@media (min-width: 769px) {
+  .ib-modal .ib-handle,
+  .ib-modal .sheet-handle,
+  .ib-modal .drag-handle {
+    display: none !important;
+  }
+}
+
+/* 8. P1 · 我的进度页留白、激活态与进度条可见度 */
+.pg-page,
+.progress-page {
+  padding-top: 16px !important;
+}
+.pg-subnav a[aria-current="page"],
+.pg-subnav button[aria-pressed="true"],
+.pg-subnav .is-on,
+.pg-seg button[aria-pressed="true"],
+.pg-seg .is-on {
+  background: #2563eb !important;
+  color: #ffffff !important;
+  border-color: #2563eb !important;
+  font-weight: 700 !important;
+}
+.pg-bar,
+.progress-bar {
+  min-height: 8px !important;
+  border-radius: 999px !important;
+}
+
+/* 9. P1 · GESP 筛选标签防竖排折行 + 搜索框宽度 */
+.gesp-filters label,
+.gesp-toolbar label,
+.gesp-filter-label,
+.gesp-controls label {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+.gesp-toolbar input[type="search"],
+.gesp-toolbar input[type="text"] {
+  min-width: 240px !important;
+}
+
+/* 10. P1 · 装扮抽屉消除实时预览双层滚动条 */
+.cz-preview,
+.cz-stage {
+  overflow: visible !important;
+  max-height: none !important;
+}
+
+/* 11. P1 · 教师后台桌面端隐藏重复底部 Dock 与重复学生顶栏 + 审阅弹窗层级 */
+body.admin-mode > .topbar,
+body.admin-mode #app > .topbar.student-topbar {
+  display: none !important;
+}
+@media (min-width: 961px) {
+  body:is(.admin, .admin-mode).admin-scope .ad-dock,
+  body:is(.admin, .admin-mode).admin-scope #adDock {
+    display: none !important;
+  }
+}
+body:is(.admin, .admin-mode).admin-scope .ad-modal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 10020 !important;
+  display: grid !important;
+  place-items: center !important;
+  background: rgba(8, 12, 22, 0.56) !important;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-modal[hidden] {
+  display: none !important;
+}
+body:is(.admin, .admin-mode).admin-scope table select {
+  min-width: 136px !important;
+}
+
+/* 12. P1 · 性能救火（60 FPS）：高频列表卡片去 backdrop-filter */
+.kb-card,
+.level-card,
+.lv-card,
+.gesp-card,
+.sub-card,
+.ad-hw-card,
+.achv-card {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* 13. P2 · WCAG 2.2 统一高对比键盘焦点环 */
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #3b82f6 !important;
+  outline-offset: 2px !important;
+}
+
+/* 14. P1 · 我的进度「更多」下拉浮层与「本周目标」行对齐 */
+.pg-head,
+.pg-head-actions,
+.pg-actions {
+  overflow: visible !important;
+}
+details.pg-more-actions {
+  position: relative !important;
+  display: inline-block !important;
+  overflow: visible !important;
+}
+details.pg-more-actions > summary {
+  cursor: pointer !important;
+  user-select: none !important;
+}
+details.pg-more-actions[open] > .pg-more-menu {
+  position: absolute !important;
+  top: calc(100% + 6px) !important;
+  right: 0 !important;
+  z-index: var(--z-drawer) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  min-width: 156px !important;
+  padding: 6px !important;
+  border-radius: 10px !important;
+  border: 1px solid rgba(148, 163, 184, 0.32) !important;
+  background: var(--panel-solid, #1e2430) !important;
+  color: var(--ink, #f8fafc) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.36) !important;
+}
+html[data-theme="light"] details.pg-more-actions[open] > .pg-more-menu {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14) !important;
+}
+details.pg-more-actions[open] > .pg-more-menu .btn {
+  width: 100% !important;
+  justify-content: flex-start !important;
+  white-space: nowrap !important;
+}
+.pg-week-goal,
+.pg-goal-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+/* === ROUND 3 HIG & WCAG ADDITIONS === */
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 10050;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--accent, #2563eb);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .24);
+  transition: top .16s ease;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Desktop: hide redundant floating inbox FAB when topbar button exists; never show in admin/login */
+@media (min-width: 769px) {
+  #cqInboxFab.ib-fab {
+    display: none !important;
+  }
+}
+body.admin-mode #cqInboxFab,
+body.admin-mode #btn-inbox,
+body.view-login #cqInboxFab,
+body.view-login #cqInboxAlert {
+  display: none !important;
+}
+
+/* Prevent unread alert banner from overlapping map/level counters */
+#cqInboxAlert.ib-alert-banner {
+  top: auto !important;
+  left: auto !important;
+  right: 20px !important;
+  bottom: 20px !important;
+  transform: none !important;
+  max-width: min(420px, calc(100vw - 32px));
+  z-index: 9980;
+}
+
+/* HIG Non-blocking Confirm / Prompt Dialog */
+.hig-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10040;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(6px);
+}
+.hig-dialog-card {
+  width: min(420px, 100%);
+  border-radius: 16px;
+  padding: 22px 22px 18px;
+  background: var(--surface-solid, var(--bg-card, #1e2433));
+  color: var(--text, #f8fafc);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.36);
+}
+html[data-theme="light"] .hig-dialog-card {
+  background: #ffffff;
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.12);
+}
+.hig-dialog-title {
+  margin: 0 0 8px;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.hig-dialog-msg {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.6;
+  opacity: 0.9;
+}
+.hig-dialog-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.38);
+  background: rgba(148, 163, 184, 0.08);
+  color: inherit;
+  font-size: 14px;
+}
+.hig-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.hig-dialog-btn {
+  min-height: 38px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hig-dialog-cancel {
+  background: rgba(148, 163, 184, 0.16);
+  color: inherit;
+}
+.hig-dialog-primary {
+  background: var(--accent, #2563eb);
+  color: #ffffff;
+}
+.hig-dialog-danger {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* Apple HIG 44x44pt minimum touch target on coarse/touch pointers */
+@media (pointer: coarse) {
+  button,
+  [role="button"],
+  [role="tab"],
+  .btn,
+  .nav-link,
+  .tab-btn,
+  select,
+  input[type="text"],
+  input[type="search"],
+  input[type="password"] {
+    min-height: 44px;
+  }
+}
+
+/* === ROUND 4 MAP, PERF, A11Y & MOBILE POLISH === */
+/* Floating HTML map tooltip — always above SVG tiles, never clipped or overlapping Row 2 */
+.map-shell {
+  position: relative;
+}
+.map-float-tip {
+  position: absolute;
+  z-index: 60;
+  pointer-events: none;
+  min-width: 184px;
+  max-width: 260px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(11, 18, 32, 0.96);
+  color: #f1f5f9;
+  border: 1px solid rgba(126, 247, 255, 0.36);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+  font-family: var(--font-ui, system-ui, sans-serif);
+  line-height: 1.4;
+}
+html[data-theme="light"] .map-float-tip {
+  background: rgba(255, 253, 246, 0.98);
+  color: #0f172a;
+  border-color: rgba(11, 107, 132, 0.32);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+}
+.map-float-tip .mft-title {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 3px;
+}
+.map-float-tip .mft-meta {
+  font-size: 11.5px;
+  opacity: 0.78;
+  margin-bottom: 4px;
+}
+.map-float-tip .mft-status {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #38bdf8;
+}
+html[data-theme="light"] .map-float-tip .mft-status {
+  color: #0b6b84;
+}
+.map-float-tip .mft-status.is-locked {
+  color: #94a3b8;
+}
+.map-float-tip .mft-status.is-passed {
+  color: #fbbf24;
+}
+html[data-theme="light"] .map-float-tip .mft-status.is-passed {
+  color: #a15c00;
+}
+
+/* Crisp WCAG focus ring on SVG map tiles */
+.tilemap .node:focus-visible .tile-plate {
+  filter: drop-shadow(0 0 0 2px var(--accent, #38bdf8)) drop-shadow(0 0 10px rgba(56, 189, 248, 0.65));
+}
+
+/* Prevent scroll chaining on modals & drawers */
+.ib-modal,
+.cz-panel,
+.ad-modal-card,
+.hig-dialog-card,
+.kb-drawer-body {
+  overscroll-behavior: contain;
+}
+
+/* 60 FPS scroll optimization on long card lists */
+.kb-card,
+.gesp-card,
+.level-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 132px;
+}
+
+/* Allow text selection on admin tables & metadata */
+body.admin td,
+body.admin th,
+body.admin .ad-sub-code {
+  user-select: text;
+}
+
+/* Safe-area bottom padding on mobile bars & drawers + prevent iOS input auto-zoom */
+@media (pointer: coarse) {
+  input[type="text"],
+  input[type="search"],
+  input[type="password"],
+  textarea,
+  select {
+    font-size: 16px;
+  }
+  .cz-panel,
+  .ib-modal,
+  #adDock {
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+}
+
+/* Respect prefers-reduced-motion globally */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* === ROUND 5 LEVEL MAP COMPLETE OVERHAUL === */
+/* M-19, M-22, M-23, M-26, M-27, M-29, M-32, M-47, M-55, M-61 */
+.map-shell {
+  overflow: visible !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.tilemap .node .node-disc,
+.tilemap .node:hover .node-disc,
+.tilemap .node:focus .node-disc,
+.tilemap .node:focus-visible .node-disc {
+  stroke: none !important;
+  stroke-width: 0 !important;
+  filter: none !important;
+}
+html[data-theme="light"] .tilemap .node:hover .tile-label,
+html[data-theme="light"] .tilemap .node:focus-visible .tile-label,
+html[data-theme="light"] .map-shell .node:hover .node-name,
+html[data-theme="light"] .map-shell .node:focus-visible .node-name {
+  fill: #0b6b84 !important;
+}
+html[data-theme="light"] .stat.is-cyan b {
+  text-shadow: none !important;
+}
+.tilemap .tile-head:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 0 2px var(--accent, #38bdf8));
+}
+.node.is-found .tile-plate {
+  filter: drop-shadow(0 0 8px var(--accent, #38bdf8)) drop-shadow(0 0 18px var(--accent, #38bdf8)) !important;
+}
+.level-card.is-found,
+.plain-list a.is-found {
+  outline: 2px solid var(--accent, #38bdf8) !important;
+  box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.28) !important;
+}
+.map-legend .lg-passed {
+  border-color: #2dd4bf;
+  background: #2dd4bf;
+  border-radius: 3px;
+}
+.map-legend .lg-current {
+  border-color: #38bdf8;
+  background: #38bdf8;
+  border-radius: 3px;
+  box-shadow: 0 0 6px rgba(56, 189, 248, 0.7);
+}
+.map-legend .lg-open {
+  border-color: #38bdf8;
+  background: transparent;
+  border-radius: 3px;
+}
+.map-legend .lg-locked {
+  border-color: #64748b;
+  border-style: dashed;
+  background: transparent;
+  border-radius: 3px;
+}
+.map-toc-item {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.map-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.map-filter-bar .btn.is-active {
+  background: var(--accent, #2563eb);
+  color: #ffffff;
+  border-color: transparent;
+}
+.level-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 248px), 1fr));
+}
+
+/* ============================================================
+   编辑器「提交记录」按钮与 ACM/OI 全状态记录抽屉（2026-12-24）
+   ============================================================ */
+.ed-sub-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.ed-sub-records {
+  border-bottom: 1px solid var(--line);
+  background: var(--panel-2, var(--panel));
+  padding: 12px 14px;
+  max-height: 460px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ed-sub-records[hidden] {
+  display: none !important;
+}
+.ed-sub-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ed-sub-head-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ed-sub-head-title b {
+  font-size: 14px;
+  color: var(--ink);
+}
+.ed-sub-head-title span {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.ed-sub-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ed-sub-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ed-sub-chip {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink-2);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  line-height: 1.4;
+}
+.ed-sub-chip.is-active {
+  background: var(--accent, #2563eb);
+  border-color: var(--accent, #2563eb);
+  color: #ffffff;
+}
+.ed-sub-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ed-sub-empty {
+  padding: 18px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink-3);
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+}
+.ed-sub-item {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ed-sub-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ed-sub-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.ed-sub-badge.is-ac      { background: rgba(16, 185, 129, 0.16); color: #059669; }
+.ed-sub-badge.is-wa      { background: rgba(239, 68, 68, 0.16);  color: #dc2626; }
+.ed-sub-badge.is-tle     { background: rgba(245, 158, 11, 0.18); color: #b45309; }
+.ed-sub-badge.is-mle     { background: rgba(139, 92, 246, 0.18); color: #7c3aed; }
+.ed-sub-badge.is-re      { background: rgba(249, 115, 22, 0.18); color: #c2410c; }
+.ed-sub-badge.is-ce      { background: rgba(225, 29, 72, 0.16);  color: #be123c; }
+.ed-sub-badge.is-ole     { background: rgba(217, 119, 6, 0.18);  color: #b45309; }
+.ed-sub-badge.is-pe      { background: rgba(202, 138, 4, 0.18);  color: #a16207; }
+.ed-sub-badge.is-se      { background: rgba(100, 116, 139, 0.18); color: #475569; }
+.ed-sub-badge.is-pending { background: rgba(100, 116, 139, 0.14); color: var(--ink-2); }
+.ed-sub-badge.is-judging { background: rgba(6, 182, 212, 0.16);  color: #0e7490; }
+
+html[data-theme="dark"] .ed-sub-badge.is-ac      { color: #34d399; }
+html[data-theme="dark"] .ed-sub-badge.is-wa      { color: #f87171; }
+html[data-theme="dark"] .ed-sub-badge.is-tle     { color: #fbbf24; }
+html[data-theme="dark"] .ed-sub-badge.is-mle     { color: #c084fc; }
+html[data-theme="dark"] .ed-sub-badge.is-re      { color: #fb923c; }
+html[data-theme="dark"] .ed-sub-badge.is-ce      { color: #fb7185; }
+html[data-theme="dark"] .ed-sub-badge.is-ole     { color: #fbbf24; }
+html[data-theme="dark"] .ed-sub-badge.is-pe      { color: #facc15; }
+html[data-theme="dark"] .ed-sub-badge.is-se      { color: #cbd5e1; }
+html[data-theme="dark"] .ed-sub-badge.is-judging { color: #22d3ee; }
+
+.ed-sub-meta {
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.ed-sub-time {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.ed-sub-err {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgba(239, 68, 68, 0.08);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 120px;
+  overflow-y: auto;
+}
+.ed-sub-code-box summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  list-style: none;
+}
+.ed-sub-code-box summary::-webkit-details-marker {
+  display: none;
+}
+.ed-sub-code-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ed-sub-code {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow-x: auto;
+  max-height: 260px;
+}

@@ -178,7 +178,7 @@
       name: '灵动',
       shortLabel: '灵动',
       tag: '液态折射初启 · 细腻',
-      desc: '启用 iOS 液态玻璃折射轮廓、磁吸 Dock 与高帧丝滑交互（低配核显深度优化）。',
+      desc: '启用 iOS 液态玻璃折射轮廓、磁吸 Dock 与 24fps 丝滑过渡。',
       perf: 'balanced',
       blurScale: 0.86,
       fps: 24,
@@ -394,7 +394,7 @@
       var btn = nodes[i];
       var lbl = btn.querySelector('[data-fx-tier-label]');
       if (lbl) lbl.textContent = '特效·' + cfg.shortLabel;
-      else btn.textContent = '✦ 特效·' + cfg.shortLabel;
+      else btn.textContent = '特效·' + cfg.shortLabel;
       btn.setAttribute('aria-label', '全局特效分级，当前：' + cfg.name + '（点击切换）');
       btn.dataset.tier = cfg.id;
     }
@@ -516,11 +516,8 @@
   var CARD_4K_SEL = '.kb-card, .level-card, .gesp-node a, .cz-card, .ad-kpi, .ad-hw-card, .ad-msg-card';
   var mounted4k = false;
   var active4kCard = null;
-  var active4kRect = null;
   var pending4kEvent = null;
   var raf4kId = 0;
-
-  function clear4kRect() { active4kRect = null; }
 
   function clear4kCard(card) {
     if (!card) return;
@@ -538,20 +535,17 @@
     if (!e || !mounted4k) return;
     var t = e.target;
     if (!t || !t.closest || t.closest('.pane-work, .CodeMirror, .kb-story, .cq-fxt-pop')) {
-      if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; active4kRect = null; }
+      if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; }
       return;
     }
     var card = t.closest(CARD_4K_SEL);
     if (!card) {
-      if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; active4kRect = null; }
+      if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; }
       return;
     }
-    if (active4kCard && active4kCard !== card) { clear4kCard(active4kCard); active4kRect = null; }
-    if (active4kCard !== card || !active4kRect) {
-      active4kCard = card;
-      active4kRect = card.getBoundingClientRect();
-    }
-    var r = active4kRect;
+    if (active4kCard && active4kCard !== card) clear4kCard(active4kCard);
+    active4kCard = card;
+    var r = card.getBoundingClientRect();
     if (!r.width || !r.height) return;
     var nx = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
     var ny = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
@@ -571,7 +565,7 @@
   }
 
   function on4kLeave() {
-    if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; active4kRect = null; }
+    if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; }
   }
 
   function mount4KInteractive() {
@@ -579,8 +573,6 @@
     mounted4k = true;
     document.addEventListener('pointermove', on4kMove, { passive: true });
     document.addEventListener('mouseleave', on4kLeave);
-    window.addEventListener('scroll', clear4kRect, { passive: true, capture: true });
-    window.addEventListener('resize', clear4kRect, { passive: true });
   }
 
   function unmount4KInteractive() {
@@ -588,11 +580,9 @@
     mounted4k = false;
     document.removeEventListener('pointermove', on4kMove);
     document.removeEventListener('mouseleave', on4kLeave);
-    window.removeEventListener('scroll', clear4kRect, true);
-    window.removeEventListener('resize', clear4kRect);
     if (raf4kId) { cancelAnimationFrame(raf4kId); raf4kId = 0; }
     pending4kEvent = null;
-    if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; active4kRect = null; }
+    if (active4kCard) { clear4kCard(active4kCard); active4kCard = null; }
   }
 
   function play4kIgnitionSweep() {
@@ -771,9 +761,9 @@
   // =========================================================================
   var FPS_THRESHOLD = 30;
   var BURST_MS = 1000;
-  var SLEEP_MS = 2800;
+  var SLEEP_MS = 2500;
   var DT_SPIKE_MS = 500;
-  var CONSECUTIVE_NEEDED = 3;
+  var CONSECUTIVE_NEEDED = 2;
 
   var lastFps = 0;
   var lowStreak = 0;

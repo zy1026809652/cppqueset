@@ -81,9 +81,8 @@
     const btn = $('#adminThemeBtn');
     if (!btn) return;
     const isDark = document.documentElement.dataset.theme === 'dark';
-    btn.textContent = isDark ? '☀ 切浅色' : '☾ 切深色';
+    btn.textContent = isDark ? '☀ 浅色' : '☾ 深色';
     btn.setAttribute('aria-pressed', String(isDark));
-    btn.setAttribute('aria-label', isDark ? '当前深色主题，点击切换到浅色主题' : '当前浅色主题，点击切换到深色主题');
   }
 
   function syncPrivacyBtn() {
@@ -155,7 +154,7 @@
         const on = document.body.classList.toggle('ad-privacy');
         LS.set('cq:admin:privacy', on ? '1' : '0');
         syncPrivacyBtn();
-        showToast(on ? '投屏隐私已开启：学号与昵称已自动打码' : '投屏隐私已关闭');
+        showToast(on ? '投屏隐私已开启：学号已自动打码' : '投屏隐私已关闭');
       });
     }
 
@@ -821,20 +820,9 @@
     });
   }
 
-  function groupedLevelOpts(levels) {
-    const list = [...(Array.isArray(levels) ? levels : [])]
-      .sort((a, b) => (a.orderIndex || 0) - (b.orderIndex || 0));
-    const mains = list.filter((l) => !l.parentSlug && !String(l.slug || '').includes('-p'));
-    const parts = list.filter((l) => !mains.includes(l));
-    const fmt = (l) => `<option value="${esc(l.slug)}">#${l.orderIndex} · ${esc(l.title)}</option>`;
-    if (!parts.length) return mains.map(fmt).join('');
-    return `<optgroup label="主线关卡（${mains.length}）">${mains.map(fmt).join('')}</optgroup>`
-      + `<optgroup label="拓展分关（${parts.length}）">${parts.map(fmt).join('')}</optgroup>`;
-  }
-
   function openBatchUnlockModal(ids) {
     const lvList = Array.isArray(S().levels) ? S().levels : [];
-    const opts = groupedLevelOpts(lvList);
+    const opts = lvList.map((l) => `<option value="${esc(l.slug)}">#${l.orderIndex} · ${esc(l.title)}</option>`).join('');
     openBatchModal(
       `批量解锁关卡（已选 ${ids.length} 人）`,
       `<div class="ad-batch-form">
@@ -924,7 +912,7 @@
     if (uidEl) uidEl.classList.add('ad-drawer-uid');
 
     const lvList = Array.isArray(S().levels) ? S().levels : [];
-    const lvOpts = groupedLevelOpts(lvList);
+    const lvOpts = lvList.map((l) => `<option value="${esc(l.slug)}">#${l.orderIndex} · ${esc(l.title)}</option>`).join('');
 
     const sec = document.createElement('div');
     sec.className = 'ad-drawer-v6';
@@ -1329,10 +1317,10 @@
       }
     });
 
-    const list = $('#subList');
-    if (list && !list.dataset.v6SubClick) {
-      list.dataset.v6SubClick = '1';
-      list.addEventListener('click', async (e) => {
+    if (!document.body.dataset.v6SubClick) {
+      document.body.dataset.v6SubClick = '1';
+      document.addEventListener('click', async (e) => {
+        if (!e.target.closest('#subList')) return;
         const ib = e.target.closest('[data-sub-inspect]');
         if (ib) {
           const sid = Number(ib.dataset.subInspect);
@@ -1391,7 +1379,7 @@
       </div>`;
       document.body.appendChild(m);
       m.addEventListener('click', (e) => {
-        if (e.target === m || e.target.closest('[data-ci-close]')) m.hidden = true;
+        if (e.target === m || e.target.closest('[data-ci-close]')) { m.hidden = true; m.style.display = 'none'; }
       });
     }
     $('#adCodeTitle').textContent = title;
@@ -1403,6 +1391,8 @@
       try { navigator.clipboard.writeText(code); showToast('代码已复制'); } catch { /* 忽略 */ }
     };
     m.hidden = false;
+    m.style.display = 'grid';
+    m.style.zIndex = '10020';
   }
 
   // ── 10. 筛选名单导出 CSV & 打印 A4 课堂签到表 ─────────────────────────────
@@ -1502,6 +1492,8 @@
       });
     }
     m.hidden = false;
+    m.style.display = 'grid';
+    m.style.zIndex = '10020';
   }
 
   function wireShortcuts() {

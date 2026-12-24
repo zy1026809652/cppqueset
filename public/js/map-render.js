@@ -1,5 +1,5 @@
 /**
- * map-render.js —— 关卡矩阵：52 关 = 52 块图标砖
+ * map-render.js —— 关卡矩阵：动态 GESP 1–8 级图形化砖阵
  *
  * 每一关是一块**图形化的砖**，不是一行字：
  *   · 砖心是这一关知识点的图形符号（数组、树、图、栈、放大镜…），一眼能认出类型；
@@ -137,8 +137,17 @@ const esc = (s) => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const grab = (s, max) => {
-  const chars = [...String(s || '')];
-  return chars.length > max ? `${chars.slice(0, max).join('')}…` : String(s || '');
+  const str = String(s || '');
+  const limit = max * 2;
+  let w = 0;
+  let out = '';
+  for (const ch of str) {
+    const cw = /[\u0000-\u00ff]/.test(ch) ? 1 : 2;
+    if (w + cw > limit) return `${out}…`;
+    out += ch;
+    w += cw;
+  }
+  return str;
 };
 
 /* ------------------------------------------------------------------ 图形符号（16×16 像素画） */
@@ -181,7 +190,7 @@ function metrics(cols, vbw) {
   const narrow = vbw <= 560;
   return narrow
     ? {
-      narrow, vbw, pad: 16, cols: 4, tile: 84, gap: 22, rowGap: 34, labelGap: 17,
+      narrow, vbw, pad: 16, cols: 4, tile: 84, gap: 0, rowGap: 34, labelGap: 17,
       headH: 42, headGap: 18, labelFont: 10, numFont: 9.5, headFont: 14, bigFont: 26,
     }
     : {
@@ -209,7 +218,7 @@ function build(levels, M) {
     const passed = entries.filter((e) => e.lv.passed).length;
 
     blocks.push({ kind: 'head', y, h: M.headH, gi, items: entries.length, passed, from, secFrom: sec.from, name: sec.name });
-    y += M.headH + 16;
+    y += M.headH + 22;
 
     const rows = Math.ceil(entries.length / M.cols);
     entries.forEach(({ lv, idx }, k) => {
@@ -281,12 +290,12 @@ function tile(b, M, C, cur) {
       font-family="var(--font-mono, ui-monospace, monospace)"
       font-size="${M.numFont}" font-weight="700"
       fill="${state === 'locked' ? C.faint : state === 'passed' || cur ? '#08111c' : hue}"
-      opacity="${state === 'locked' ? '.7' : '.66'}">${String(i + 1).padStart(2, '0')}</text>
+      opacity="${state === 'locked' ? '.78' : '.88'}">${String(i + 1).padStart(2, '0')}</text>
     ${badge(x + s - 11, y + 11, cur ? 'current' : state === 'passed' ? 'passed' : state === 'open' ? 'open' : 'locked',
     cur ? '#08111c' : state === 'passed' ? C.pass : state === 'open' ? hue : C.faint,
     cur ? C.cur : state === 'passed' ? (C.dark ? '#08111c' : '#fff6e2') : '#08111c')}
     ${glyph(glyphOf(lv), cx, cy - 1, s * 0.46, glyphColor)}
-    ${Array.from({ length: diff }, (_, k) => `<circle cx="${(cx - ((diff - 1) * 5.2) / 2 + k * 5.2).toFixed(1)}" cy="${(y + s - 8).toFixed(1)}" r="1.5" fill="${state === 'locked' ? C.faint : state === 'passed' || cur ? '#08111c' : hue}" opacity="${state === 'locked' ? '.45' : '.68'}"/>`).join('')}`;
+    ${Array.from({ length: diff }, (_, k) => `<circle cx="${(cx - ((diff - 1) * 5.2) / 2 + k * 5.2).toFixed(1)}" cy="${(y + s - 8).toFixed(1)}" r="1.5" fill="${state === 'locked' ? C.faint : state === 'passed' || cur ? '#08111c' : hue}" opacity="${state === 'locked' ? '.62' : '.82'}"/>`).join('')}`;
 
   const mins = Math.max(3, Math.round((Number(lv.testCount) || 6) * 0.9));
   return `<g class="node tile is-${state}${cur ? ' is-current' : ''}"
@@ -294,7 +303,7 @@ function tile(b, M, C, cur) {
       data-title="${esc(lv.title || '')}" data-topic="${esc(lv.topic || '')}"
       data-diff="${diff}" data-mins="${mins}" data-state="${state}"
       data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" data-s="${s}"
-      role="link" tabindex="0"
+      role="link" tabindex="0"${state === 'locked' ? ' aria-disabled="true"' : ''}
       aria-label="${esc(`第 ${i + 1} 关 ${lv.title || ''}，${
         state === 'passed' ? '已通过' : state === 'open' ? '可以挑战' : '还没解锁'}`)}">
     <g class="tile-body"${cur
@@ -307,8 +316,8 @@ function tile(b, M, C, cur) {
       font-family="var(--font-mono, ui-monospace, monospace)" font-size="${M.labelFont - 2}" letter-spacing="1.6"
       fill="${C.cur}" opacity=".9">NOW</text>` : ''}
     <rect class="ripple" x="${cx - 5}" y="${cy - 1}" width="10" height="2" rx="1" fill="${hue}" opacity="0"/>
-    <rect class="tile-cell" x="${(x - 6).toFixed(1)}" y="${(y - 2).toFixed(1)}"
-      width="${(s + 12).toFixed(1)}" height="${(cellBottom - (y - 2)).toFixed(1)}"
+    <rect class="tile-cell" x="${(x - 8).toFixed(1)}" y="${(y - 6).toFixed(1)}"
+      width="${(s + 16).toFixed(1)}" height="${(cellBottom - (y - 2)).toFixed(1)}"
       fill="transparent" pointer-events="all" aria-hidden="true"/>
   </g>`;
 }
@@ -345,14 +354,15 @@ function head(b, M, C) {
   const contentW = M.vbw - M.pad * 2;
   const barW = M.narrow ? 84 : 150;
   const barX = M.vbw - M.pad - barW;
-  const segGap = 3;
-  const segW = Math.max(2, (barW - (b.items - 1) * segGap) / b.items);
+  const segGap = b.items > 12 ? 1.5 : 3;
+  const segW = Math.max(1.5, (barW - Math.max(0, b.items - 1) * segGap) / Math.max(1, b.items));
   let segs = '';
   for (let k = 0; k < b.items; k += 1) {
     segs += `<rect x="${(barX + k * (segW + segGap)).toFixed(1)}" y="${b.y + b.h - 14}" width="${segW.toFixed(1)}"
-      height="4" rx="1.6" fill="${k < b.passed ? (done ? C.pass : hue) : C.faint}" opacity="${k < b.passed ? '.95' : '.28'}"/>`;
+      height="4" rx="1.5" fill="${k < b.passed ? (done ? C.pass : hue) : C.faint}" opacity="${k < b.passed ? '.95' : '.30'}"/>`;
   }
-  return `<g class="tile-head map-sec-sign" data-draw-at="${b.from}" data-target="sec-${b.secFrom ?? (b.from + 1)}">
+  const safeName = grab(name, M.narrow ? 10 : 18);
+  return `<g class="tile-head map-sec-sign" role="button" tabindex="0" aria-label="${esc(`${name}，共 ${b.items} 关，已过 ${b.passed} 关，点击跳转`)}" data-draw-at="${b.from}" data-target="sec-${b.secFrom ?? (b.from + 1)}">
     <g transform="translate(${M.pad - 8} ${b.y})">
       <use href="#shBand" fill="${hue}" fill-opacity=".09"/>
       <use href="#shBand" fill="url(#glassSheen)" opacity=".28"/>
@@ -362,7 +372,7 @@ function head(b, M, C) {
     <text x="${M.pad + 4}" y="${b.y + b.h / 2 + M.bigFont * 0.34}" font-family="var(--font-mono, ui-monospace, monospace)"
       font-size="${M.bigFont}" font-weight="800" fill="${hue}" opacity=".9">${String(b.gi + 1).padStart(2, '0')}</text>
     <text x="${M.pad + 16 + M.bigFont * 1.65}" y="${b.y + b.h / 2 + 1}" font-size="${M.headFont}" font-weight="600"
-      fill="${C.ink}">${esc(name)}</text>
+      fill="${C.ink}">${esc(safeName)}</text>
     <text x="${M.pad + 16 + M.bigFont * 1.65}" y="${b.y + b.h / 2 + 16}" font-size="${M.labelFont - 0.5}"
       fill="${C.dim}">${b.items} 关 · 已过 ${b.passed}</text>
     ${segs}
@@ -381,7 +391,6 @@ export function buildMapSVG(levels, { cols = 4, theme = 'dark', accent = '', fon
   const { blocks, height } = build(levels, M);
   const h = height;
   const contentW = vbw - M.pad * 2;
-  const CARD_W = M.narrow ? 156 : 196;
 
   const firstOpen = levels.findIndex((l) => l.unlocked && !l.passed);
   const passedCount = levels.filter((l) => l.passed).length;
@@ -398,7 +407,6 @@ export function buildMapSVG(levels, { cols = 4, theme = 'dark', accent = '', fon
       <path id="shBoard" d="${squircle(vbw, h, 26, 4)}"/>
       <path id="shBand" d="${squircle(contentW + 16, M.headH, M.headH / 2, 3)}"/>
       <path id="shTile" d="${squircle(M.tile, M.tile, M.tile * 0.26, 3)}"/>
-      <path id="shCard" d="${squircle(CARD_W, 62, 14, 3)}"/>
       <linearGradient id="glassSheen" x1="0" y1="0" x2="0.15" y2="1">
         <stop offset="0%" stop-color="#ffffff" stop-opacity="${dark ? '.16' : '.62'}"/>
         <stop offset="34%" stop-color="#ffffff" stop-opacity="${dark ? '.04' : '.16'}"/>
@@ -442,7 +450,7 @@ export function buildMapSVG(levels, { cols = 4, theme = 'dark', accent = '', fon
     <use href="#shBoard" fill="none" stroke="url(#glassRim)" stroke-width="1.1"/>
     ${body}
     <text x="${M.pad}" y="${h - 14}" font-family="var(--font-mono, ui-monospace, monospace)" font-size="${M.labelFont - 1}"
-      fill="${C.faint}" letter-spacing="1.6">${passedCount} / ${levels.length} · ${pct}% COMPLETE</text>
+      fill="${C.faint}" letter-spacing="1.6">${passedCount} / ${levels.length} 关 · 已完成 ${pct}%</text>
   </svg>`;
 
   /* 全站字号总倍率：SVG 里的字号是写死在属性上的，统一乘一遍 --font-scale */
@@ -467,7 +475,7 @@ export function mapHeight(count, cols = 4) {
 export function nodePos(index = 0, cols = 4) {
   const vbw = cols <= 3 ? 500 : 1000;
   const M = metrics(cols, vbw);
-  const lv = Array.from({ length: Math.max(58, index + 1) }, (_, i) => ({
+  const lv = Array.from({ length: Math.max(116, index + 1) }, (_, i) => ({
     slug: `x${i}`, title: '', topic: '', difficulty: 1, unlocked: true, passed: false,
   }));
   const b = build(lv, M).blocks.find((s) => s.kind === 'tile' && s.i === index);

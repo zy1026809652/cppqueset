@@ -49,7 +49,8 @@
       S.add(canvas);
       S.closeButton('关掉星座');
 
-      var COUNT = 108;
+      var COUNT = 76;
+      var pal = S.palette();
       var stars = [];
       for (var i = 0; i < COUNT; i++) {
         stars.push({
@@ -95,7 +96,7 @@
       }
 
       function draw(t) {
-        var c = S.palette();
+        var c = pal;
         var now = t || performance.now();
         var local = (now - t0) % CYCLE;
         if (local < 0) local += CYCLE;
@@ -203,11 +204,12 @@
           var starA = 0.35 + tw * 0.55;
           if (m2 >= tg.length && gather > 0.25) starA *= (1 - gather * 0.68);
           ctx.fillStyle = isEye && gather > 0.7 ? c.cyan : S.hexA(c.ink, starA);
-          ctx.beginPath();
-          ctx.arc(st.x, st.y, size, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (size > 1.8) {
+          if (size <= 1.8) {
+            ctx.fillRect(st.x - size, st.y - size, size * 2, size * 2);
+          } else {
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, size, 0, Math.PI * 2);
+            ctx.fill();
             ctx.strokeStyle = S.hexA(c.ink, 0.22 * tw);
             ctx.beginPath();
             ctx.moveTo(st.x - size * 2.6, st.y);
@@ -244,7 +246,7 @@
       if (S.reduced) draw();
       else S.loop(draw);
 
-      S.onTheme(function () { if (S.reduced) draw(); });
+      S.onTheme(function () { pal = S.palette(); if (S.reduced) draw(); });
 
       return { stage: S };
     },

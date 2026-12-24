@@ -49,7 +49,7 @@
   font-size: calc(16px * var(--font-scale));
   line-height: 1;
   text-align: center;
-  font-family: var(--num);
+  font-family: var(--font-mono);
 }
 
 .admin-scope .today-shape.ce { color: #b42318; }
@@ -84,7 +84,7 @@ html[data-theme="dark"] .admin-scope .today-shape.tle { color: #ffab70; }
 .admin-scope .today-track i.tle { background: #c2410c; }
 
 .admin-scope .today-num {
-  font-family: var(--num);
+  font-family: var(--font-mono);
   font-size: calc(15px * var(--font-scale));
   text-align: right;
   color: var(--text);
@@ -204,7 +204,7 @@ html[data-theme="dark"] .admin-scope .today-shape.tle { color: #ffab70; }
   border-left: 4px solid var(--bad);
   border-radius: var(--r-fine);
   color: var(--bad);
-  font-family: var(--num);
+  font-family: var(--font-mono);
   font-size: calc(15px * var(--font-scale));
   line-height: 1.5;
   white-space: pre-wrap;
@@ -344,7 +344,7 @@ html[data-theme="dark"] .admin-scope .today-shape.tle { color: #ffab70; }
 }
 
 .admin-scope .chant-count {
-  font-family: var(--num);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -362,7 +362,7 @@ html[data-theme="dark"] .admin-scope .today-shape.tle { color: #ffab70; }
 .admin-scope .chant-kind { font-size: calc(18px * var(--font-scale)); color: #8f98a8; letter-spacing: 4px; }
 
 .admin-scope .chant-value {
-  font-family: var(--num);
+  font-family: var(--font-mono);
   font-size: calc(67px * var(--font-scale));
   line-height: 1.15;
   font-weight: 700;

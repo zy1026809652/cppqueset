@@ -255,11 +255,11 @@
     })();
 
     obs = new MutationObserver(function () {
-      if (throttle) return;
+      if (!document.body.classList.contains('is-level') || throttle) return;
       throttle = setTimeout(function () { throttle = 0; check(); }, 600);
     });
     var view = document.querySelector('#view') || document.body;
-    try { obs.observe(view, { childList: true, subtree: true, characterData: true }); }
+    try { obs.observe(view, { childList: true, subtree: true }); }
     catch (e) { /* 忽略 */ }
 
     window.addEventListener('cq:points-changed', onPointsEvt);

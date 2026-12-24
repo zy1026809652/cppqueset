@@ -48,6 +48,8 @@
   var arcT = 0;
   var arcs = [];
   var raf = 0;
+  var centerCache = null;
+  var centerAt = 0;
 
   function miniZero(c) {
     return '<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">' +
@@ -106,7 +108,7 @@
     S = window.FXU.stage({ cls: 'ux-static-arcs', z: 46 });
     var wrap = window.FXU.el('div', 'ux-static-wrap');
     cv = window.FXU.el('canvas', 'ux-static-cv');
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var dpr = U.dpr ? U.dpr() : Math.min(1.35, window.devicePixelRatio || 1);
     cv.width = Math.round(CW * dpr);
     cv.height = Math.round(CH * dpr);
     cv.style.width = CW + 'px';
@@ -117,11 +119,14 @@
     S.add(wrap);
   }
 
-  function hostCenter() {
+  function hostCenter(now) {
     if (!HOST || !HOST.el) return null;
+    if (centerCache && now && now - centerAt < 600) return centerCache;
     var r = HOST.el.getBoundingClientRect();
     if (!r.width) return null;
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r };
+    centerAt = now || performance.now();
+    centerCache = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r };
+    return centerCache;
   }
 
   function drawArcs(ts) {
@@ -197,7 +202,7 @@
     lastT = now;
 
     ensureHost();
-    var c = hostCenter();
+    var c = hostCenter(now);
     if (!c) return;
     var d = Math.sqrt((e.clientX - c.x) * (e.clientX - c.x) + (e.clientY - c.y) * (e.clientY - c.y));
 

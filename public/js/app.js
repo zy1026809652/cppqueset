@@ -14,20 +14,20 @@
 import { api, setUnauthorizedHandler } from './api.js';
 import { boot as authBoot, logout, currentUser, syncUser } from './auth.js';
 import { checkMilestones } from './milestone.js';
-import { $, esc, applyTheme, initTheme, toggleTheme, currentTheme, toast, zeroCanSpeak } from './ui.js?v=20261224e';
-import { beginPageTransition, initSheen, applyThemeReveal } from './desktop-motion.js?v=20261224d';
-import { initCustomize, setFxPaused } from './customize.js?v=20261224d';
+import { $, esc, applyTheme, initTheme, toggleTheme, currentTheme, toast, zeroCanSpeak } from './ui.js';
+import { beginPageTransition, initSheen, applyThemeReveal } from './desktop-motion.js?v=20261218a';
+import { initCustomize, setFxPaused } from './customize.js?v=20261218b';
 import { maybeShowWhatsNew } from './whatsnew.js';
 import { GlassKit } from './glasskit.js';
 import { initLiveUpdate } from './live-update.js';
 import { sfx } from './sound.js';
-import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20261224e';
+import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20261223z';
 import { initTutor } from './tutor.js';
 import { renderLogin } from './login.js';
 import { renderPassword } from './password.js';
-import { renderMap, renderLevel } from './levels.js?v=20261224e';
-import { renderProgress } from './progress.js?v=20261224e';
-import { renderGesp } from './gesp.js?v=20261224f';
+import { renderMap, renderLevel } from './levels.js?v=20261219c';
+import { renderProgress } from './progress.js';
+import { renderGesp } from './gesp.js';
 import { renderRescue } from './rescue.js?v=20261218b';
 import { flushPending as flushSubmissionOutbox } from './code-outbox.js';
 
@@ -104,7 +104,7 @@ function refreshHeader() {
       ? `<button type="button" class="user-points" id="user-points" title="通过测试点可以赚积分" aria-label="我的积分，点开看说明">${Number(user.points) || 0} 分</button>`
       : '';
     userChip.innerHTML = `<i></i><b>${esc(user.displayName || user.username || '同学')}</b>${points}`;
-    userChip.title = `${user.username || ''}${user.role === 'teacher' ? '（老师）' : ''} · 点击修改密码`;
+    userChip.title = `${user.username || ''}${user.role === 'teacher' ? '（老师）' : ''}`;
 
     // 右上角那颗大按钮上的余额：老师没有积分，显示 “∞”
     const bal = document.getElementById('shop-balance');
@@ -156,10 +156,6 @@ function fatal(err) {
 }
 
 async function render() {
-  /* 防御性兜底：若更新公告节点已不在 DOM 中，务必解除 html.wn-open 滚锁 */
-  if (!document.getElementById('whatsnew')) {
-    document.documentElement.classList.remove('wn-open');
-  }
   /* #22 离开旧页前先记下滚动位置（此时 DOM 还是旧页，scrollY 才是真实值） */
   if (lastRenderedHash && lastRenderedHash !== (location.hash || '#/knowledge')) {
     scrollMemo.set(lastRenderedHash, window.scrollY || 0);
@@ -358,8 +354,10 @@ function loadAdminAssets() {
     addCss('/css/ideas-admin.css?v=20261223j', true),
     addCss('/css/admin-v4.css?v=20261223j'),
     addCss('/css/admin-v6.css?v=20261223j'),
-    addCss('/css/admin-dock-home.css?v=20261223j'),
-    addCss('/css/admin-hig.css?v=20261223j'),
+    addCss('/css/hig-audit-fixes-20261223.css?v=20261224e',
+    '/css/admin-dock-home.css?v=20261223j'),
+    addCss('/css/admin-hig.css?v=20261223j',
+      '/css/apple-hig-layout.css?v=20261223j'),
   ];
 
   const loadScript = (src) => new Promise((resolve, reject) => {
@@ -372,12 +370,11 @@ function loadAdminAssets() {
     document.body.appendChild(el);
   });
 
-  const scriptChain = (window.uiDialog ? Promise.resolve() : loadScript('/js/hig-dialog.js?v=20261224e'))
-    .then(() => loadScript('/js/admin.js?v=20261224e'))
+  const scriptChain = loadScript('/js/admin.js?v=20261220a')
     .then(() => loadScript('/js/admin-cast.js?v=20261220a'))
     .then(() => loadScript('/js/admin-v5.js?v=20261220a'))
     .then(() => loadScript('/js/admin-v6.js?v=20261220a'))
-    .then(() => loadScript('/js/admin-classroom.js?v=20261224e'))
+    .then(() => loadScript('/js/hig-dialog.js?v=20261224e', '/js/admin-classroom.js?v=20261220a'))
     .then(() => {
       if (!window.CQAdmin) throw new Error('后台没挂上（CQAdmin 未就绪）');
       return window.CQAdmin;
@@ -440,8 +437,7 @@ function wireHeader() {
       return;
     }
     const navLink = e.target.closest('.topbar .nav a[href^="#/"]');
-    if (navLink && location.hash.startsWith('#/login') && !currentUser()) {
-      e.preventDefault();
+    if (navLink && location.hash.startsWith('#/login')) {
       toast('请先登录后再查看学习内容', 'info');
     }
   });
@@ -455,14 +451,14 @@ function wireHeader() {
     } finally {
       logoutBtn.disabled = false;
     }
+    refreshHeader();
     try {
-      ['user-chip', 'btn-logout', 'nav-admin', 'ibTopBadge', 'cqInboxFab'].forEach((id) => {
+      ['user-chip', 'btn-logout', 'nav-admin', 'ib-nav-btn', 'ib-fab'].forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.hidden = true;
       });
       if (userChip) userChip.innerHTML = '';
     } catch { /* 忽略 */ }
-    refreshHeader();
     if (location.hash === '#/login') render();
     else location.replace('#/login');
     toast('已退出登录', 'info');

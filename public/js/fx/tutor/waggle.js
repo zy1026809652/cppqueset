@@ -29,6 +29,8 @@
   var moveStart = 0;
   var tags = [];      // { el, phase }
   var lastAngle = 0;
+  var lastDraw = 0;
+  var danceHome = null;
 
   var LOOP = 900;     // 一圈 0.9s
   var LOOPS = 3;
@@ -148,23 +150,26 @@
   }
 
   function frame(now) {
-    if (!alive) { raf = 0; return; }
-    if (!dancing) { raf = 0; return; }
+    raf = 0;
+    if (!alive || !dancing || document.hidden) return;
+    var minGap = (window.FXCursorUtil && window.FXCursorUtil.frameIntervalMs) ? window.FXCursorUtil.frameIntervalMs(40) : 25;
+    if (lastDraw && now - lastDraw < minGap) {
+      raf = requestAnimationFrame(frame);
+      return;
+    }
+    lastDraw = now;
 
     var el = (now - danceStart) / LOOP;    // 已跑圈数
     if (el >= LOOPS) {
       endDance();
       return;
     }
-    var hm = home();
     var A = 46;
     var B = 26;
     var pos = lemniscate(el * Math.PI * 2, A, B);
 
     if (sprite) {
       sprite.style.setProperty('translate', (pos.x).toFixed(1) + 'px ' + (pos.y).toFixed(1) + 'px');
-      sprite.style.left = Math.round(hm.x - 13) + 'px';
-      sprite.style.top = Math.round(hm.y - 13) + 'px';
     }
 
     /* 标签：同一轨迹的 1/6 相位，幅度压到 10px 以内 */

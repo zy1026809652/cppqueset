@@ -1263,7 +1263,7 @@ body.admin .ad-modal-card {
 }
 
 body.admin .ad-modal-card h3 { font-size: var(--ad-fs-4); font-weight: 650; margin-bottom: var(--desk-space-3); }
-body.admin .ad-modal-card textarea { width: 100%; min-height: 200px; font-family: var(--num); font-size: var(--ad-fs-2); }
+body.admin .ad-modal-card textarea { width: 100%; min-height: 200px; font-family: var(--font-mono); font-size: var(--ad-fs-2); }
 body.admin .ad-modal-acts { display: flex; justify-content: flex-end; gap: var(--desk-space-2); margin-top: var(--desk-space-3); }
 
 @media (max-width: 980px) {

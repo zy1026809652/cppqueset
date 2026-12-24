@@ -64,72 +64,6 @@
     return rows.map(([k, v]) => `<div class="st-bit-row"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
   }
 
-  // ── 按需懒加载 6 个重型工具包（零首屏解析开销，首次打开工具箱 / ⌘K 时秒级加载） ──
-  const TOOLBOX_BUNDLES = [
-    '/js/cpp-templates.js?v=20261216d',
-    '/js/tools-math.js?v=20261216k',
-    '/js/tools-text.js?v=20261216d',
-    '/js/tools-visual-core.js?v=20261216d',
-    '/js/tools-visual.js?v=20261216d',
-    '/js/tools-study.js?v=20261216k',
-  ];
-  let bundlesPromise = null;
-  let bundlesLoaded = false;
-
-  function loadScriptOnce(src) {
-    return new Promise((resolve) => {
-      if (document.querySelector(`script[src="${src}"]`)) { resolve(); return; }
-      const s = document.createElement('script');
-      s.src = src;
-      s.async = false;
-      s.onload = () => resolve();
-      s.onerror = () => resolve();
-      document.head.appendChild(s);
-    });
-  }
-  function ensureToolboxBundles() {
-    if (bundlesLoaded) return Promise.resolve();
-    if (!bundlesPromise) {
-      bundlesPromise = (async () => {
-        // 先并行加载互不依赖的 5 份，tools-visual-core 完成后再挂 tools-visual
-        await Promise.all([
-          loadScriptOnce(TOOLBOX_BUNDLES[0]),
-          loadScriptOnce(TOOLBOX_BUNDLES[1]),
-          loadScriptOnce(TOOLBOX_BUNDLES[2]),
-          loadScriptOnce(TOOLBOX_BUNDLES[3]).then(() => loadScriptOnce(TOOLBOX_BUNDLES[4])),
-          loadScriptOnce(TOOLBOX_BUNDLES[5]),
-        ]);
-        bundlesLoaded = true;
-        refreshModalCounts();
-      })();
-    }
-    return bundlesPromise;
-  }
-  function refreshModalCounts() {
-    if (!modalVeil) return;
-    const mc = getSectionTools('math').length, tc = getSectionTools('text').length;
-    const vc = getSectionTools('visual').length, sc = getSectionTools('study').length;
-    const totalTools = mc + tc + vc + sc;
-    const tplCount = getTemplates().length;
-    const sub = modalVeil.querySelector('.st-title-wrap span');
-    if (sub) sub.textContent = `全皮肤通用 · ${totalTools} 个实用工具 · ${tplCount} 个 C++ 模板`;
-    const setTab = (k, txt) => { const b = modalVeil.querySelector(`.st-tab[data-st-tab="${k}"]`); if (b) b.textContent = txt; };
-    setTab('templates', `${tplCount} 个 C++ 模板`);
-    setTab('math', `∑ 计算与数论 (${mc})`);
-    setTab('text', `⚙ 调试与文本 (${tc})`);
-    setTab('visual', `◈ 算法可视化 (${vc})`);
-    setTab('study', `🍅 效率与考前 (${sc})`);
-    const inp = $('#stSearchInp');
-    if (inp) inp.placeholder = `搜索 ${tplCount} 个模板、${totalTools} 个工具、关卡、考级真题、皮肤或错题…`;
-    const cnt = $('#stTplCount');
-    if (cnt) cnt.textContent = `共 ${tplCount} 个模板`;
-    if (!modalVeil.hidden) {
-      if (activeTab === 'search') renderSearchResults();
-      else if (activeTab === 'templates') renderTemplatesPane();
-      else if (SECTION_KEYS.includes(activeTab)) renderWorkbench(activeTab, activeToolByTab[activeTab]);
-    }
-  }
-
   // ── 汇总 4 大工具版块（每版块 32 个，共 128 个） ─────────────────────────
   const SECTION_KEYS = ['math', 'text', 'visual', 'study'];
   function getSectionTools(tabKey) {
@@ -288,31 +222,19 @@
     }
     return null;
   }
-  let scrollUiRaf = 0;
-  function scheduleScrollUi() {
-    if (scrollUiRaf) return;
-    scrollUiRaf = requestAnimationFrame(() => {
-      scrollUiRaf = 0;
-      updateScrollUi();
-    });
-  }
-  let lastProgRatio = -1;
-  let lastTopHidden = null;
   function updateScrollUi() {
     if (isAdmin()) {
-      if (progBar && lastProgRatio !== 0) { progBar.style.transform = 'scaleX(0)'; lastProgRatio = 0; }
-      if (topBtn && lastTopHidden !== true) { topBtn.hidden = true; lastTopHidden = true; }
+      if (progBar) progBar.style.width = '0%';
+      if (topBtn) topBtn.hidden = true;
       return;
     }
     const sc = activeScroller();
     let st = 0, max = 0;
     if (sc) { st = sc.scrollTop; max = Math.max(0, sc.scrollHeight - sc.clientHeight); }
     else { const doc = document.documentElement; st = window.scrollY || doc.scrollTop || 0; max = Math.max(0, doc.scrollHeight - window.innerHeight); }
-    const ratio = max > 20 ? Math.min(1, Math.max(0, st / max)) : 0;
-    const qRatio = Math.round(ratio * 1000) / 1000;
-    if (progBar && qRatio !== lastProgRatio) { progBar.style.transform = `scaleX(${qRatio})`; lastProgRatio = qRatio; }
-    const hideTop = st < 260;
-    if (topBtn && hideTop !== lastTopHidden) { topBtn.hidden = hideTop; lastTopHidden = hideTop; }
+    const pct = max > 20 ? Math.min(100, Math.max(0, (st / max) * 100)) : 0;
+    if (progBar) progBar.style.width = pct.toFixed(1) + '%';
+    if (topBtn) topBtn.hidden = st < 260;
   }
   function scrollBackTop() {
     const sc = activeScroller(), beh = reduceMotion() ? 'auto' : 'smooth';
@@ -386,11 +308,12 @@
     const view = document.getElementById('view');
     if (!view) return;
     view.querySelectorAll('pre').forEach((pre) => {
-      if (pre.dataset.stCopy === '1' || pre.closest('.CodeMirror, .cm-editor, .ad-code-viewer, .sub-card, .kb-code-wrap, .rescue-code, .rescue-card')) return;
+      if (pre.dataset.stCopy === '1' || pre.closest('.CodeMirror, .cm-editor, .ad-code-viewer, .sub-card')) return;
       if (!(pre.textContent || '').trim()) return;
       pre.dataset.stCopy = '1';
       if (getComputedStyle(pre).position === 'static') pre.style.position = 'relative';
       const btn = document.createElement('button');
+      if (pre.closest('.kb-code-wrap')) return;
       btn.type = 'button'; btn.className = 'st-copy-btn'; btn.textContent = '复制'; btn.title = '复制代码 / 样例文本';
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -795,7 +718,6 @@
     ensureModal();
     modalVeil.hidden = false;
     switchModalTab(tab || activeTab || 'search');
-    ensureToolboxBundles();
   }
   function openTool(tab, toolId) {
     if (isAdmin()) return;
@@ -803,7 +725,6 @@
     if (tab && toolId && SECTION_KEYS.includes(tab)) activeToolByTab[tab] = toolId;
     modalVeil.hidden = false;
     switchModalTab(tab || 'math', toolId);
-    ensureToolboxBundles();
   }
   function closeModal() {
     runCleanup();
@@ -816,9 +737,6 @@
     progBar = document.createElement('div');
     progBar.className = 'st-read-prog';
     progBar.setAttribute('aria-hidden', 'true');
-    progBar.style.width = '100%';
-    progBar.style.transformOrigin = 'left center';
-    progBar.style.transform = 'scaleX(0)';
     document.body.appendChild(progBar);
 
     topBtn = document.createElement('button');
@@ -834,11 +752,16 @@
     document.body.appendChild(pomoPill);
 
     mountEdgeBar();
-    document.getElementById('btn-toolbox')?.addEventListener('click', () => openModal('search'));
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#btn-toolbox')) {
+        e.preventDefault();
+        openModal('search');
+      }
+    });
 
-    window.addEventListener('scroll', scheduleScrollUi, { passive: true });
-    document.getElementById('view')?.addEventListener('scroll', scheduleScrollUi, { passive: true });
-    window.addEventListener('hashchange', () => setTimeout(() => { scheduleScrollUi(); enhancePreCopyButtons(); syncEdgeBarVisibility(); }, 120));
+    window.addEventListener('scroll', updateScrollUi, { passive: true });
+    document.getElementById('view')?.addEventListener('scroll', updateScrollUi, { passive: true });
+    window.addEventListener('hashchange', () => setTimeout(() => { updateScrollUi(); enhancePreCopyButtons(); syncEdgeBarVisibility(); }, 120));
     window.addEventListener('skinchanged', () => setTimeout(syncEdgeBarVisibility, 60));
 
     const czObs = new MutationObserver(syncEdgeBarVisibility);
@@ -848,26 +771,13 @@
       if (cz && cz !== czWatched) { czWatched = cz; czObs.observe(cz, { attributes: true, attributeFilter: ['class', 'hidden'] }); }
       syncEdgeBarVisibility();
     };
-    let checkCzRaf = 0;
-    const scheduleCheckCz = (mutations) => {
-      if (mutations && mutations.every((m) => m.type === 'childList') && window.CQEnv && window.CQEnv.isDecorativeMutations(mutations)) return;
-      if (checkCzRaf) return;
-      checkCzRaf = requestAnimationFrame(() => { checkCzRaf = 0; checkCz(); });
-    };
-    new MutationObserver(scheduleCheckCz).observe(document.body, { childList: true, attributes: true, attributeFilter: ['class', 'data-role'] });
+    new MutationObserver(checkCz).observe(document.body, { childList: true, attributes: true, attributeFilter: ['class', 'data-role'] });
     const topbarEl = document.getElementById('topbar');
     if (topbarEl) new MutationObserver(syncEdgeBarVisibility).observe(topbarEl, { attributes: true, attributeFilter: ['hidden'] });
     checkCz();
 
     const viewEl = document.getElementById('view');
-    let viewMoTimer = 0;
-    if (viewEl) {
-      new MutationObserver((mutations) => {
-        if (window.CQEnv && window.CQEnv.isDecorativeMutations(mutations)) return;
-        clearTimeout(viewMoTimer);
-        viewMoTimer = setTimeout(() => { enhancePreCopyButtons(); scheduleScrollUi(); }, 180);
-      }).observe(viewEl, { childList: true, subtree: true });
-    }
+    if (viewEl) new MutationObserver(() => { enhancePreCopyButtons(); updateScrollUi(); }).observe(viewEl, { childList: true, subtree: true });
 
     document.addEventListener('keydown', (e) => {
       if (isAdmin() || e.isComposing) return;

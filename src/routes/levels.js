@@ -18,6 +18,9 @@ const express = require('express');
 const { requireAuth } = require('../middleware/auth');
 const { badRequest, forbidden, notFound, tooMany } = require('../middleware/errors');
 const levels = require('../db/queries/levels');
+const submissionsQueries = require('../db/queries/submissions');
+
+const STUDENT_MINIMAL_TEMPLATE = '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    return 0;\n}\n';
 
 const router = express.Router();
 
@@ -93,7 +96,8 @@ router.get('/levels/:slug', requireAuth, wrap(async (req, res, next) => {
       statementMd: row.statementMd,
       inputFormatMd: row.inputFormatMd,
       outputFormatMd: row.outputFormatMd,
-      starterCode: row.starterCode,
+      // 非教师账号统一只给最基本头文件 + 快读模板，防止任何题目暴露答案或预设代码
+      starterCode: req.user.role === 'teacher' ? (row.starterCode || STUDENT_MINIMAL_TEMPLATE) : STUDENT_MINIMAL_TEMPLATE,
       // 参考答案与解析只给老师：学生拿到就能直接抄，这里必须按角色裁掉
       referenceCode: req.user.role === 'teacher' ? (row.referenceCode || null) : null,
       solutionMd: req.user.role === 'teacher' ? (row.solutionMd || null) : null,
@@ -250,16 +254,12 @@ router.post('/levels/:slug/self-test', requireAuth, wrap(async (req, res, next) 
       judged = { ...judged, verdict: 'OK', message: null };
     }
 
-    const cleanCompileOut = (raw) => clipStr(
-      String(raw || '').replace(/\/tmp\/cq-judge\/[^/\s:]+\//g, ''),
-      4000,
-    );
     res.set('Cache-Control', 'no-store');
     return res.status(200).json({
       verdict: judged.verdict,
       compile: {
         ok: compileOk,
-        output: cleanCompileOut(compile.output),
+        output: clipStr(compile.output || '', 4000),
         explanation: compileOk ? null : explain(compile.output || ''),
       },
       run: {
@@ -329,7 +329,7 @@ router.post('/levels/:slug/sample-check', requireAuth, wrap(async (req, res, nex
       if (compile.ok === false || Number(out.statusId) === 6) {
         compileInfo = {
           ok: false,
-          output: clipStr(String(compile.output || '').replace(/\/tmp\/cq-judge\/[^/\s:]+\//g, ''), 4000),
+          output: clipStr(compile.output || '', 4000),
           explanation: explain(compile.output || ''),
         };
         res.set('Cache-Control', 'no-store');
@@ -437,6 +437,28 @@ function hintBucket(userId) {
 router.get('/levels/:slug/history', requireAuth, wrap(async (req, res) => {
   const data = await levels.historyFor(req.user.id, req.params.slug);
   res.status(200).json(data);
+}));
+
+
+/**
+ * 本关个人提交记录：包含 AC / WA / TLE / MLE / RE / CE / OLE / PE / IE / SE 等
+ * 全部 ACM/OI 评测结果与本人源代码，严格按 req.user.id 隔离。
+ */
+router.get('/levels/:slug/submissions', requireAuth, wrap(async (req, res, next) => {
+  const slug = String(req.params.slug || '');
+  if (!SLUG_RE.test(slug)) return next(notFound('找不到这一关'));
+
+  const row = await levels.detailForUser(req.user.id, slug);
+  if (!row) return next(notFound('找不到这一关，可能老师已经把它下线了'));
+
+  const limit = Math.min(100, Math.max(1, Number(req.query && req.query.limit) || 50));
+  const list = await submissionsQueries.listForUserLevel(req.user.id, row.id, limit);
+  res.set('Cache-Control', 'no-store');
+  return res.status(200).json({
+    levelSlug: slug,
+    total: list.length,
+    submissions: list,
+  });
 }));
 
 module.exports = router;

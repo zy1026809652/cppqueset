@@ -118,6 +118,7 @@ export function sectionProgress(levels) {
       to,
       count: lvls.length,
       passed: lvls.filter((l) => l.passed).length,
+      indices: lvls.map((_, k) => from - 1 + k),
     });
   }
   return out;

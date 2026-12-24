@@ -1080,14 +1080,12 @@ async function openPoints(user) {
 }
 
 async function archiveStudent(user) {
-  const ok = window.uiDialog
-    ? await window.uiDialog.confirm({
-      title: '归档学生账号',
-      message: `确定把「${user.displayName}」（${user.username}）归档吗？\n\n归档后这个账号不能登录，历史成绩仍然保留在数据库里。`,
-      confirmText: '确认归档',
-      danger: true,
-    })
-    : window.confirm(`确定把「${user.displayName}」（${user.username}）归档吗？\n\n归档后这个账号不能登录，历史成绩仍然保留在数据库里。`);
+  const ok = window.uiDialog ? await window.uiDialog.confirm({
+    title: '归档学生账号',
+    message: `确定把「${user.displayName}」（${user.username}）归档吗？\n\n归档后这个账号不能登录，历史成绩仍然保留在数据库里。`,
+    confirmText: '确认归档',
+    danger: true,
+  }) : false;
   if (!ok) return;
   // 确认之后先不请求：顶部给 5 秒撤销
   showUndoBar({
@@ -1981,9 +1979,7 @@ function bindStatic() {
     let next = sel.value;
 
     if (next === '__NEW__') {
-      const created = window.uiDialog
-        ? await window.uiDialog.prompt({ title: '新建班级', message: '输入新班级名称（例如：2026春提高班）：', placeholder: '例如：2026春提高班', confirmText: '创建班级' })
-        : window.prompt('输入新班级名称（例如：2026春提高班）：', '');
+      const created = window.uiDialog ? await window.uiDialog.prompt({ title: '新建班级', message: '输入新班级名称（例如：2026春提高班）：', placeholder: '例如：2026春提高班', confirmText: '创建班级' }) : '';
       const clean = (created || '').trim().slice(0, 32);
       if (!clean) { sel.value = prev; return; }
       sel.disabled = true;

@@ -77,6 +77,38 @@ module.exports = {
     return rows[0] || null;
   },
 
+  /**
+   * 列出当前用户在指定关卡的所有提交记录（含源码与最大测试点耗时），
+   * 严格按 user_id = $1 隔离，绝不越权返回他人代码。
+   */
+  async listForUserLevel(userId, levelId, limit = 50) {
+    const lim = Math.min(100, Math.max(1, Number(limit) || 50));
+    const { rows } = await query(
+      `SELECT s.id,
+              s.status,
+              s.verdict,
+              s.passed_tests   AS "passedTests",
+              s.total_tests    AS "totalTests",
+              s.code_bytes     AS "codeBytes",
+              s.compile_output AS "compileOutput",
+              s.error_message  AS "errorMessage",
+              s.source_code    AS "sourceCode",
+              s.created_at     AS "createdAt",
+              s.finished_at    AS "finishedAt",
+              (
+                SELECT MAX(sr.time_ms)
+                FROM submission_results sr
+                WHERE sr.submission_id = s.id
+              ) AS "maxTimeMs"
+       FROM submissions s
+       WHERE s.user_id = $1 AND s.level_id = $2
+       ORDER BY s.id DESC
+       LIMIT $3`,
+      [userId, levelId, lim],
+    );
+    return rows;
+  },
+
   async findByIdForUser(id, userId) {
     const { rows } = await query(
       `SELECT ${SUMMARY} FROM submissions WHERE id = $1 AND user_id = $2`,

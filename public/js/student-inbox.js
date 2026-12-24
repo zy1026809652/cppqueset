@@ -135,7 +135,8 @@
   }
 
   function syncBadges() {
-    const total = totalAlertCount();
+    const inAdmin = document.body.classList.contains('admin-mode') || (window.location.hash || '').startsWith('#/admin');
+    const total = inAdmin ? 0 : totalAlertCount();
     const label = total > 99 ? '99+' : String(total);
 
     const topBtn = document.getElementById('btn-inbox');
@@ -792,7 +793,7 @@
             <span class="ib-cohort-chip">${esc(st.cohort ? `班级：${st.cohort}` : '暂未分班')}</span>
           </div>
           <div style="display:flex;align-items:center;gap:8px">
-            ${st.unreadCount > 0 ? '<button type="button" class="ib-btn" id="ibReadAllBtn">全部已读</button>' : ''}
+            ${st.activeTab === 'messages' && st.unreadCount > 0 ? '<button type="button" class="ib-btn" id="ibReadAllBtn">全部已读</button>' : ''}
             <button type="button" class="ib-btn" data-ib-close>关闭</button>
           </div>
         </div>
@@ -881,13 +882,9 @@
       const hasRole = document.body.dataset.role && document.body.dataset.role !== 'guest';
       if (!st.mounted && (st.recheckNeeded || hasRole)) {
         st.recheckNeeded = false;
-        st.bootRetries = (st.bootRetries || 0) + 1;
-        if (st.bootRetries <= 3) {
-          setTimeout(boot, 350 * st.bootRetries);
-        }
+        setTimeout(boot, 50);
       } else {
         st.recheckNeeded = false;
-        if (st.mounted) st.bootRetries = 0;
       }
     }
   }

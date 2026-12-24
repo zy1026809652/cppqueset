@@ -765,10 +765,10 @@ html[data-theme='dark'] .ac-stat.is-combo {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--accent);
 }
-/* 还原 2026-12-16 经典考级站牌状态文字（无多余圆点/符号前缀） */
-.gesp-node.is-passed .gn-state::before,
-.gesp-node.is-open .gn-state::before,
-.gesp-node.is-locked .gn-state::before { content: none; }
+/* 状态不只靠颜色：色弱学生也能区分 */
+.gesp-node.is-passed .gn-state::before { content: '✓ '; }
+.gesp-node.is-open .gn-state::before { content: '• '; }
+.gesp-node.is-locked .gn-state::before { content: '🔒 '; }
 
 /* --------------------------------------------------------------- 4. 进度页 */
 
@@ -995,6 +995,7 @@ body.at-bottom .gdk:hover { opacity: 1; }
   font-size: calc(12.5px * var(--font-scale, 1));
   padding: 6px 12px;
 }
+.node.is-found .tile-plate,
 .node.is-found .node-disc {
   filter: drop-shadow(0 0 10px var(--accent)) drop-shadow(0 0 22px var(--accent));
 }
@@ -1002,11 +1003,12 @@ body.at-bottom .gdk:hover { opacity: 1; }
 /* 知识库：展开 / 收起全部 */
 .kb-fold-all { margin-left: 8px; }
 
-/* 保持精确文档高度，避免 Chromium/Edge 下 content-visibility:auto 造成滚轮截停与跳动 */
+/* 长列表首屏性能：屏幕外的模块不参与布局与绘制。
+   155 篇文章 / 212 道考级题一页铺开时，这一条比任何动画优化都值钱。 */
 .kb-module.is-collapsed,
 .gesp-grade {
-  content-visibility: visible;
-  contain-intrinsic-size: none;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
 }
 
 /* 标题统一阴影：亮色壁纸上白色标题不再糊成一片 */
@@ -1117,27 +1119,16 @@ body.kb-soft-open .mobile-submit-bar {
   }
 }
 
-/* --------------------------------------------------------------- 8. 对比度归零补丁（2026-12-18 / HIG 统一高对比） */
+/* --------------------------------------------------------------- 8. 对比度归零补丁（2026-12-18） */
 .map-toc-item.is-active {
   background: var(--ink) !important;
   border-color: var(--ink) !important;
-  color: #ffffff !important;
+  color: var(--bg) !important;
 }
 .map-toc-item.is-active b,
 .map-toc-item.is-active span,
 .map-toc-item.is-active i {
-  color: #ffffff !important;
-  opacity: 1 !important;
-}
-html[data-theme="dark"] .map-toc-item.is-active {
-  background: var(--accent, #eab85c) !important;
-  border-color: var(--accent, #eab85c) !important;
-  color: #12161c !important;
-}
-html[data-theme="dark"] .map-toc-item.is-active b,
-html[data-theme="dark"] .map-toc-item.is-active span,
-html[data-theme="dark"] .map-toc-item.is-active i {
-  color: #12161c !important;
+  color: var(--bg) !important;
   opacity: 1 !important;
 }
 .toast.is-warn,

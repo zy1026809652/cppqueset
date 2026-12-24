@@ -90,10 +90,17 @@
       var dial = svg.querySelectorAll('circle')[2];
 
       var left = null;
+      var pc = c;
+      var lastTickMs = 0;
+      var lastS = '';
+      var lastM = '';
+      var lastH = '';
+      var lastWarn = null;
 
       function refresh() {
         var n = counts();
         var c2 = S.palette();
+        pc = c2;
         left = n.left;
         var show = left == null ? '--' : String(left);
         if (leftText.textContent !== show) leftText.textContent = show;
@@ -103,30 +110,37 @@
           ticks[i].setAttribute('stroke', lit ? c2.cyan : c2.line);
           ticks[i].setAttribute('opacity', lit ? '.95' : '.45');
         }
+        lastWarn = null;
       }
 
       S.onTheme(refresh);
 
       function frame(t) {
         var now = t || performance.now();
+        // 怀表指针每 100ms 步进一次（10Hz 扫秒，视觉丝滑且 SVG 属性写入降 16×）
+        if (!S.reduced && lastTickMs && now - lastTickMs < 100) return;
+        lastTickMs = now;
         var d = new Date();
         var sec = d.getSeconds() + (S.reduced ? 0 : d.getMilliseconds() / 1000);
         var min = d.getMinutes() + sec / 60;
         var hr = (d.getHours() % 12) + min / 60;
         if (S.reduced) { hr = 10; min = 10; sec = 30; }
 
-        sHand.setAttribute('transform', 'rotate(' + (sec * 6).toFixed(2) + ' ' + CX + ' ' + CY + ')');
-        mHand.setAttribute('transform', 'rotate(' + (min * 6).toFixed(2) + ' ' + CX + ' ' + CY + ')');
-        hHand.setAttribute('transform', 'rotate(' + (hr * 30).toFixed(2) + ' ' + CX + ' ' + CY + ')');
+        var sA = (sec * 6).toFixed(1);
+        var mA = (min * 6).toFixed(1);
+        var hA = (hr * 30).toFixed(1);
+        if (sA !== lastS) { lastS = sA; sHand.setAttribute('transform', 'rotate(' + sA + ' ' + CX + ' ' + CY + ')'); }
+        if (mA !== lastM) { lastM = mA; mHand.setAttribute('transform', 'rotate(' + mA + ' ' + CX + ' ' + CY + ')'); }
+        if (hA !== lastH) { lastH = hA; hHand.setAttribute('transform', 'rotate(' + hA + ' ' + CX + ' ' + CY + ')'); }
 
-        // 剩得越少，表盘边缘越红
-        if (!S.reduced) {
-          if (dial) {
-            var pc = S.palette();
-            var warn = left != null && left <= 3;
+        if (!S.reduced && dial) {
+          var warn = left != null && left <= 3;
+          if (warn !== lastWarn) {
+            lastWarn = warn;
             dial.setAttribute('stroke', warn ? pc.magenta : pc.cyan);
-            dial.setAttribute('opacity', warn ? String(0.75 + Math.sin(now / 260) * 0.25) : '1');
+            if (!warn) dial.setAttribute('opacity', '1');
           }
+          if (warn) dial.setAttribute('opacity', (0.75 + Math.sin(now / 260) * 0.25).toFixed(2));
         }
       }
 

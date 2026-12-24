@@ -14,7 +14,7 @@
  */
 
 import { api } from './api.js';
-import { render as md, renderInline as mdInline } from './md.js?v=20261224e';
+import { render as md, renderInline as mdInline } from './md.js?v=20261223z';
 import { esc, toast, zeroCanSpeak } from './ui.js';
 import { sfx } from './sound.js';
 
@@ -666,18 +666,7 @@ export async function renderKnowledge(view) {
         const cur = items.get(mod);
         if (cur) {
           cur.classList.add('is-current');
-          /* 严禁调用 cur.scrollIntoView()：Chromium/Edge 会连带滚动 window 祖先容器，
-             直接中断用户的鼠标滚轮滑动并把页面拉回！改为仅调整侧栏内部 scrollTop。 */
-          const list = cur.closest('.kb-toc-list');
-          if (list && list.scrollHeight > list.clientHeight + 2) {
-            const cTop = cur.offsetTop;
-            const cBot = cTop + cur.offsetHeight;
-            if (cTop < list.scrollTop + 12) {
-              list.scrollTop = Math.max(0, cTop - 12);
-            } else if (cBot > list.scrollTop + list.clientHeight - 12) {
-              list.scrollTop = cBot - list.clientHeight + 12;
-            }
-          }
+          try { cur.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch {}
         }
       }
     }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });
@@ -748,7 +737,7 @@ export async function renderKnowledgePoint(view, slug) {
       <header class="kb-read-head">
         <span class="kb-read-module mono">${esc(mod.title || '')}</span>
         <h1 class="kb-read-title">${esc(p.title || '')}</h1>
-        <span class="kb-read-meta mono">预计 ${Math.max(Number(p.estimatedMinutes) || 4, Math.round((String(p.storyMd || '').length + JSON.stringify(p.examples || []).length) / 550))} 分钟自学 · 共 ${stepNavItems.length} 步</span>
+        <span class="kb-read-meta mono">预计 ${Math.max(Number(p.estimatedMinutes) || 4, Math.round((String(p.storyMd || "").length + JSON.stringify(p.examples || []).length) / 550))} 分钟自学 · 共 ${stepNavItems.length} 步</span>
         <div class="kb-skins" role="group" aria-label="阅读皮肤">
           <span class="tone-chip" data-kb-tone aria-hidden="true">学长陪读中</span>
           <span class="kb-skins-label">纸色</span>
@@ -897,7 +886,7 @@ export async function renderKnowledgePoint(view, slug) {
             ${topNotes.map((n, idx) => `
               <div class="kb-pocket-item">
                 <span class="kb-pocket-no">${idx + 1}</span>
-                <div>${md(String(n).replace(/^\s*\d+[.)、]\s*/, ''))}</div>
+                <div>${md(String(n).replace(/^\s*\d+[.)、]\s*/, ""))}</div>
               </div>`).join('')}
           </div>
           ${moreNotes.length ? `
@@ -982,10 +971,7 @@ export async function renderKnowledgePoint(view, slug) {
       const text = codeEl.textContent || '';
       if (!text.trim()) return;
       const langCls = Array.from(codeEl.classList).find((c) => c.startsWith('lang-'));
-      const rawLang = langCls ? langCls.replace('lang-', '').toLowerCase() : '';
-      const langLabel = (rawLang === 'cpp' || rawLang === 'c++' || rawLang === 'cc' || rawLang === 'cxx')
-        ? 'C++'
-        : rawLang ? rawLang.toUpperCase() : '示例 / 输出';
+      const rawLang = langCls ? langCls.replace('lang-', '').toLowerCase() : ''; const langLabel = (rawLang === 'cpp' || rawLang === 'c++' || rawLang === 'cc') ? 'C++' : rawLang ? rawLang.toUpperCase() : '示例 / 输出';
       const wrap = document.createElement('div');
       wrap.className = 'kb-code-wrap';
       pre.parentNode.insertBefore(wrap, pre);

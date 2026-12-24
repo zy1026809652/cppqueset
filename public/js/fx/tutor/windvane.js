@@ -39,6 +39,9 @@
   var lastMove = 0;
   var idleT = 0;
   var moveT = 0;
+  var lastLvText = '';
+  var lastTilt = 0;
+  var lastAngQ = -9999;
 
   function miniZero(c) {
     return '<svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">' +
@@ -129,13 +132,19 @@
   }
 
   function applyAngle(deg) {
-    angle = deg;
-    if (rotEl) rotEl.style.transform = 'rotate(' + deg.toFixed(1) + 'deg)';
+    var q = Math.round(deg / 3) * 3;
+    if (q === lastAngQ) return;
+    lastAngQ = q;
+    angle = q;
+    if (rotEl) rotEl.style.transform = 'rotate(' + q + 'deg)';
   }
 
   function tilt(deg) {
     if (!HOST) return;
-    HOST.el.style.rotate = deg ? deg.toFixed(1) + 'deg' : '';
+    var q = Math.round(deg * 2) / 2;
+    if (q === lastTilt) return;
+    lastTilt = q;
+    HOST.el.style.rotate = q ? q + 'deg' : '';
   }
 
   function calm() {
@@ -148,8 +157,9 @@
   function onMove(e) {
     if (!alive) return;
     var now = performance.now();
-    var dt = Math.max(1, now - lastT);
     if (!lastT) { lastX = e.clientX; lastY = e.clientY; lastT = now; return; }
+    var dt = now - lastT;
+    if (dt < 75) return;                              // 节流 75ms，消除 250Hz 原始 pointermove 触发 235 次布局
     var dx = e.clientX - lastX;
     var dy = e.clientY - lastY;
     lastX = e.clientX;
@@ -161,12 +171,16 @@
 
     if (v < 30) return;
     var dir = Math.atan2(dy, dx) * 180 / Math.PI;
-    applyAngle(dir + 90);                              // 箭头指向「风吹向」
+    applyAngle(dir + 90);
     var lv = Math.min(12, Math.round(v / 150));
     tilt((dx >= 0 ? 1 : -1) * Math.min(8, lv * 0.9));
 
     if (lvEl) {
-      lvEl.textContent = lv + ' 级 ' + Math.round(v / 10) + 'm/s';
+      var txt = lv + ' 级 ' + Math.round(v / 10) + 'm/s';
+      if (txt !== lastLvText) {
+        lastLvText = txt;
+        lvEl.textContent = txt;
+      }
       lvEl.classList.add('is-on');
     }
 

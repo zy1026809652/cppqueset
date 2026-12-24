@@ -43,26 +43,31 @@
   var stalling = false;
   var stallAt = 0;
   var surge = 1;
+  var lastDraw = 0;
+  var anchorCache = null;
+  var anchorAt = 0;
+  var edCache = false;
+  var edAt = 0;
+  var palCache = null;
 
-  function kiteSvg(c) {
-    return '<svg viewBox="0 0 34 40" width="34" height="40" aria-hidden="true">' +
-      '<path d="M17 2l14 15-14 21L3 17z" fill="' + window.FXU.hexA(c.amber, 0.9) + '" stroke="' + c.ink3 + '" stroke-width="1.2"/>' +
-      '<path d="M17 2v36M3 17h28" stroke="' + c.magenta + '" stroke-width="1" opacity=".7"/>' +
-      '<path d="M17 38c-3 3 3 5 0 8" stroke="' + c.ink3 + '" stroke-width="1" fill="none"/></svg>';
-  }
-
-  function anchor() {
+  function anchor(now) {
+    if (anchorCache && now - anchorAt < 600) return anchorCache;
+    anchorAt = now;
     var fab = document.querySelector('.tutor .tutor-fab');
     if (fab && fab.isConnected) {
       var r = fab.getBoundingClientRect();
-      if (r.width > 2) return { x: r.left + r.width / 2, y: r.top + 6 };
+      if (r.width > 2) {
+        anchorCache = { x: r.left + r.width / 2, y: r.top + 6 };
+        return anchorCache;
+      }
     }
-    return { x: window.innerWidth - 44, y: window.innerHeight - 66 };
+    anchorCache = { x: window.innerWidth - 44, y: window.innerHeight - 66 };
+    return anchorCache;
   }
 
   function sizeCanvas() {
     if (!cv) return;
-    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var dpr = U.dpr ? U.dpr() : Math.min(1.35, window.devicePixelRatio || 1);
     W = window.innerWidth;
     H = window.innerHeight;
     cv.width = Math.round(W * dpr);
@@ -70,27 +75,30 @@
     cv.style.width = W + 'px';
     cv.style.height = H + 'px';
     cvp.setTransform(dpr, 0, 0, dpr, 0, 0);
+    anchorAt = 0;
   }
 
   function ensure() {
     if (S) return;
     U.styleOnce(STYLE_ID, CSS);
     S = window.FXU.stage({ cls: 'ux-kite-stage' });
+    palCache = S.palette();
+    S.onTheme(function () { if (S) palCache = S.palette(); });
     var c = window.FXU.el('canvas', 'ux-kite-cv');
     S.add(c);
     cv = c;
     cvp = c.getContext('2d');
     sprite = window.FXU.el('div', 'ux-kite-sprite is-hidden');
-    sprite.innerHTML = kiteSvg(S.palette());
+    sprite.innerHTML = kiteSvg(palCache);
     S.add(sprite);
     sizeCanvas();
     S.on(window, 'resize', sizeCanvas);
   }
 
   function start() {
-    if (running) return;
+    if (running || document.hidden) return;
     running = true;
-    loop(performance.now());
+    raf = requestAnimationFrame(loop);
   }
 
   function stop() {
@@ -101,15 +109,26 @@
     if (sprite) sprite.classList.add('is-hidden');
   }
 
-  function overEditor() {
+  function overEditor(now) {
+    if (now - edAt < 160) return edCache;
+    edAt = now;
     try {
-      var el = document.elementFromPoint(mx, my);
-      return !!(el && el.closest && el.closest('.cm-editor,.cm-scroller,textarea,input,.CodeMirror'));
-    } catch (err) { return false; }
+      var list = U.elementsAt ? U.elementsAt(mx, my) : null;
+      var el = list && list.length ? list[0] : document.elementFromPoint(mx, my);
+      edCache = !!(el && el.closest && el.closest('.cm-editor,.cm-scroller,textarea,input,.CodeMirror'));
+    } catch (err) { edCache = false; }
+    return edCache;
   }
 
   function loop(now) {
-    if (!alive || !running) return;
+    raf = 0;
+    if (!alive || !running || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(45) : 22;
+    if (lastDraw && now - lastDraw < minGap) {
+      raf = requestAnimationFrame(loop);
+      return;
+    }
+    lastDraw = now;
     var idle = now - lastMove;
 
     if (idle > 900 && !stalling) {
@@ -117,7 +136,7 @@
       stallAt = now;
     }
 
-    var a = anchor();
+    var a = anchor(now);
     var tx = mx;
     var ty = my;
 
@@ -147,7 +166,7 @@
     cvp.clearRect(0, 0, W, H);
     if (!stalling && idle > 2400) { running = false; if (sprite) sprite.classList.add('is-hidden'); return; }
 
-    var c = S.palette();
+    var c = palCache || S.palette();
     var sag = stalling ? 10 : Math.max(6, 66 - Math.min(60, speed / 22));
     var cx = (a.x + tx) / 2;
     var cy = (a.y + ty) / 2 + sag * surge;
@@ -158,7 +177,7 @@
     cvp.globalAlpha = 0.12 * op;
     cvp.strokeStyle = c.dark ? c.cyan : c.ink3;
     cvp.lineWidth = taut ? 1.4 : 1;
-    if (overEditor()) cvp.setLineDash([4, 5]);
+    if (overEditor(now)) cvp.setLineDash([4, 5]);
     cvp.beginPath();
     cvp.moveTo(a.x, a.y);
     cvp.quadraticCurveTo(cx, cy, tx, ty);
@@ -167,7 +186,7 @@
 
     if (sprite) {
       sprite.classList.remove('is-hidden');
-      sprite.style.opacity = String(Math.max(0, op));
+      sprite.style.opacity = Math.max(0, op).toFixed(2);
       sprite.style.transform = 'translate3d(' + (tx - 17).toFixed(1) + 'px,' + (ty - 20).toFixed(1) + 'px,0)' +
         ' rotate(' + (Math.sin(now / 260) * 6 + (taut ? (Math.random() - 0.5) * 8 : 0)).toFixed(1) + 'deg)';
     }

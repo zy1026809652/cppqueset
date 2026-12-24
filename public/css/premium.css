@@ -589,7 +589,7 @@ html[data-theme="dark"] .ms-intro, html[data-theme="dark"] .map-sub,
 html[data-theme="dark"] .hero-sub { color: var(--ink-2); }
 
 /* 地图插画：降饱和，保留可读的游戏感，但不再是糖果色 */
-.map-svg { filter: saturate(.5) contrast(1.02) brightness(.98); }
+.map-svg { filter: none; }
 .map-svg .node-disc, .map-svg .node { filter: none; }
 
 /* 右下反馈按钮是橙色 emoji，与整体色彩纪律冲突 */
@@ -1792,7 +1792,7 @@ html[data-kb="mono"] .kb-read {
 /* ============================================================
    阅读页 3.0 —— 一张玻璃桌，上面摊一页纸
    · 版心 ×1.4（760 → 1064）
-   · 外壳用六次超椭圆（superellipse(6)）：曲率变化比四次更缓，边到角更「软」
+   · 外壳用六次超椭圆（superellipse(var(--curve-k, 1.77))）：曲率变化比四次更缓，边到角更「软」
    · 外壳玻璃的底色取阅读皮肤的纸色，所以六种皮肤都能自洽
    · 例题 / 笔记跟着纸色走，不再用主题的 --ink（深色主题下会变成浅字压浅底）
    ============================================================ */

@@ -22,11 +22,6 @@ const KEY = 'cq:custom';
 try {
   if (!localStorage.getItem('cq:mig-dunhuang-dark-20261210')) {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-    // 强制清理已下线的吸尘器光标，无论是否已选中
-    if (raw && raw.cursor === 'vacuum') {
-      raw.cursor = DEFAULTS.cursor;
-      try { localStorage.setItem(KEY, JSON.stringify(raw)); } catch { /* ignore */ }
-    }
     raw.skin = 'sk-dunhuang';
     localStorage.setItem(KEY, JSON.stringify(raw));
     localStorage.setItem('cq:mig-dunhuang-dark-20261210', '1');
@@ -104,16 +99,16 @@ const SKINS = [
 
 const CURSORS = [
   { id: 'default', name: '系统默认', note: '原生箭头' },
-  { id: 'crosshair', name: '准星', note: '十字瞄准', v: 'crosshair' },
-  { id: 'cell', name: '格子', note: '单元格', v: 'cell' },
-  { id: 'text', name: '文本', note: 'I 形光标', v: 'text' },
-  { id: 'grab', name: '抓手', note: '可拖拽', v: 'grab' },
-  { id: 'zoom', name: '放大镜', note: '查看细节', v: 'zoom-in' },
-  { id: 'ring', name: '空心环', note: '圆圈准星', v: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Ccircle cx=\'11\' cy=\'11\' r=\'7\' fill=\'none\' stroke=\'%23ffd166\' stroke-width=\'2\'/%3E%3C/svg%3E") 11 11, auto' },
-  { id: 'thin', name: '细十字', note: '精密定位', v: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'18\' height=\'18\'%3E%3Cpath d=\'M9 1 L9 17 M1 9 L17 9\' stroke=\'%23ecebff\' stroke-width=\'1\'/%3E%3C/svg%3E") 9 9, auto' },
-  { id: 'notallowed', name: '禁止', note: '不可操作', v: 'not-allowed' },
-  { id: 'pcross', name: '像素十字', note: '青色准星', v: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Cpath d=\'M11 3 L11 19 M3 11 L19 11\' stroke=\'%2300f0ff\' stroke-width=\'2\'/%3E%3Crect x=\'9\' y=\'9\' width=\'4\' height=\'4\' fill=\'%23ff2e97\'/%3E%3C/svg%3E") 11 11, auto' },
-  { id: 'pcaret', name: '像素三角', note: '实心箭头', v: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Cpath d=\'M4 4 L18 11 L4 18 Z\' fill=\'%23ff6bcb\' stroke=\'%23000\' stroke-width=\'1\'/%3E%3C/svg%3E") 4 4, auto' },
+  { id: 'crosshair', name: '准星', note: '十字瞄准' },
+  { id: 'cell', name: '格子', note: '单元格' },
+  { id: 'text', name: '文本', note: 'I 形光标' },
+  { id: 'grab', name: '抓手', note: '可拖拽' },
+  { id: 'zoom', name: '放大镜', note: '查看细节' },
+  { id: 'ring', name: '空心环', note: '圆圈准星' },
+  { id: 'thin', name: '细十字', note: '精密定位' },
+  { id: 'notallowed', name: '禁止', note: '不可操作' },
+  { id: 'pcross', name: '像素十字', note: '青色准星' },
+  { id: 'pcaret', name: '像素三角', note: '实心箭头' },
   { id: 'alias', name: '别名', note: '系统', v: 'alias' },
   { id: 'colresize', name: '列宽', note: '系统', v: 'col-resize' },
   { id: 'rowresize', name: '行高', note: '系统', v: 'row-resize' },
@@ -127,6 +122,8 @@ const CURSORS = [
   { id: 'ptriyellow', name: '黄三角', note: '黄色三角', v: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Cpath d=\'M4 4 L18 11 L4 18 Z\' fill=\'%23ffe066\' stroke=\'%23000\' stroke-width=\'1\'/%3E%3C/svg%3E") 4 4, auto' },
   { id: 'pstar2', name: '粉星', note: '粉色星形', v: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Cpath d=\'M11 2 L13 9 L20 11 L13 13 L11 20 L9 13 L2 11 L9 9 Z\' fill=\'%23ff6bcb\' stroke=\'%23000\' stroke-width=\'1\'/%3E%3C/svg%3E") 11 11, auto' },
   { id: 'gargantua', name: '卡冈图雅', note: '30–80px 可调黑洞，文字经过会被引力拉弯' },
+  { id: 'vacuum', name: '吸尘器', note: '走到哪吸到哪，刷新才能复原', free: true,
+    v: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'32\' height=\'32\'%3E%3Crect x=\'3\' y=\'5\' width=\'19\' height=\'13\' rx=\'4\' fill=\'%230a84ff\' stroke=\'%23000\' stroke-width=\'1.5\'/%3E%3Crect x=\'20\' y=\'8\' width=\'10\' height=\'7\' rx=\'2\' fill=\'%238a93a6\' stroke=\'%23000\' stroke-width=\'1.5\'/%3E%3Ccircle cx=\'8\' cy=\'21\' r=\'4.5\' fill=\'%232a2f3a\' stroke=\'%23000\' stroke-width=\'1.5\'/%3E%3Ccircle cx=\'17\' cy=\'21\' r=\'4.5\' fill=\'%232a2f3a\' stroke=\'%23000\' stroke-width=\'1.5\'/%3E%3Crect x=\'4\' y=\'2\' width=\'4\' height=\'7\' rx=\'2\' fill=\'%238a93a6\'/%3E%3C/svg%3E") 10 10, auto' },
   { id: 'wisadel', name: '维什戴尔', note: 'Q 版小狙击手，戴着帽子陪你去闯关',
     v: 'url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2744%27%20height%3D%2752%27%20viewBox%3D%270%200%2044%2052%27%3E%3Cellipse%20cx%3D%2722%27%20cy%3D%2716%27%20rx%3D%2717%27%20ry%3D%279%27%20fill%3D%27%2316161d%27%2F%3E%3Cpath%20d%3D%27M6%2013%20L2%202%20L12%208%20Z%27%20fill%3D%27%2326262e%27%2F%3E%3Cpath%20d%3D%27M38%2013%20L42%202%20L32%208%20Z%27%20fill%3D%27%2326262e%27%2F%3E%3Ccircle%20cx%3D%274%27%20cy%3D%273%27%20r%3D%272.6%27%20fill%3D%27%23ff5f66%27%2F%3E%3Ccircle%20cx%3D%2740%27%20cy%3D%273%27%20r%3D%272.6%27%20fill%3D%27%23ff5f66%27%2F%3E%3Cellipse%20cx%3D%2722%27%20cy%3D%2727%27%20rx%3D%2714%27%20ry%3D%2713%27%20fill%3D%27%23ffe4d6%27%2F%3E%3Cpath%20d%3D%27M8%2022%20Q10%2012%2022%2011%20Q34%2012%2036%2022%20Q28%2015%2022%2015%20Q16%2015%208%2022%27%20fill%3D%27%2317171c%27%2F%3E%3Cpath%20d%3D%27M8%2022%20Q6%2016%209%2012%20Q13%2014%2012%2021%20Z%27%20fill%3D%27%23e9e9f2%27%2F%3E%3Cpath%20d%3D%27M36%2022%20Q38%2016%2035%2012%20Q31%2014%2032%2021%20Z%27%20fill%3D%27%23e9e9f2%27%2F%3E%3Cellipse%20cx%3D%2715%27%20cy%3D%2727%27%20rx%3D%273.4%27%20ry%3D%274%27%20fill%3D%27%23c22e3c%27%2F%3E%3Cellipse%20cx%3D%2729%27%20cy%3D%2727%27%20rx%3D%273.4%27%20ry%3D%274%27%20fill%3D%27%23c22e3c%27%2F%3E%3Ccircle%20cx%3D%2716%27%20cy%3D%2725.5%27%20r%3D%271.1%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%2730%27%20cy%3D%2725.5%27%20r%3D%271.1%27%20fill%3D%27%23fff%27%2F%3E%3Cellipse%20cx%3D%2710.5%27%20cy%3D%2731%27%20rx%3D%272.6%27%20ry%3D%271.6%27%20fill%3D%27%23ffb3a6%27%20opacity%3D%27.7%27%2F%3E%3Cellipse%20cx%3D%2733.5%27%20cy%3D%2731%27%20rx%3D%272.6%27%20ry%3D%271.6%27%20fill%3D%27%23ffb3a6%27%20opacity%3D%27.7%27%2F%3E%3Cpath%20d%3D%27M19.5%2034%20Q22%2036.5%2024.5%2034%27%20stroke%3D%27%23a05a4a%27%20stroke-width%3D%271.4%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E") 20 30, auto' }
 ];
@@ -252,7 +249,7 @@ const CURSOR_GLYPH = {
   rowresize: '↕', nwse: '⤡', verticaltext: '‖', nodrop: '⊘', grabbing: '✥',
   zoomout: '⌕', context: '☰', ewresize: '↔', nsresize: '↕', parrow: '➤',
   pcrossred: '＋', pboxgreen: '□', pcircleblue: '○', ptriyellow: '▶',
-  pstar2: '★', phex: '⬡', pgear: '⚙', gargantua: '◉', wisadel: '🎀', poop: '💩',
+  pstar2: '★', phex: '⬡', pgear: '⚙', gargantua: '◉', vacuum: '🌀', wisadel: '🎀', poop: '💩',
 };
 
 let state = { ...DEFAULTS };
@@ -326,11 +323,6 @@ let lastSpawn = 0;
 function read() {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-    // 强制清理已下线的吸尘器光标，无论是否已选中
-    if (raw && raw.cursor === 'vacuum') {
-      raw.cursor = DEFAULTS.cursor;
-      try { localStorage.setItem(KEY, JSON.stringify(raw)); } catch { /* ignore */ }
-    }
     // 特效是异步注册的：读配置时可能还没注册，先留着，等 fxregistered 再补
     const pending = [];
     const pick = (v, list, def, cat) => {
@@ -690,14 +682,7 @@ function applyCursorRule(id) {
     style.id = 'cz-cursor-css';
     document.head.appendChild(style);
   }
-  const nextId = id || state.cursor;
-  if (nextId === 'vacuum') {
-    style.textContent = '';
-    if (window.BlackHoleCursor) window.BlackHoleCursor.destroy();
-    if (window.VacuumCursor && window.VacuumCursor.destroy) window.VacuumCursor.destroy();
-    return;
-  }
-  const c = CURSORS.find((x) => x.id === nextId);
+  const c = CURSORS.find((x) => x.id === (id || state.cursor));
   const cfg = fxTierCfg();
 
   // 黑洞不是 CSS cursor：藏掉系统光标，交给 canvas 层去画
@@ -713,20 +698,9 @@ function applyCursorRule(id) {
     return;
   }
   if (window.BlackHoleCursor) window.BlackHoleCursor.destroy();
-  const LEGACY_CURSOR_V = {
-    pixel: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Cpath d=\'M2 2 L2 16 L7 12 L10 19 L13 17 L10 11 L17 11 Z\' fill=\'%2300f0ff\' stroke=\'%23000\' stroke-width=\'1.5\'/%3E%3C/svg%3E") 2 2, auto',
-    dot: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\'%3E%3Crect x=\'5\' y=\'5\' width=\'6\' height=\'6\' fill=\'%2300f0ff\'/%3E%3C/svg%3E") 8 8, auto',
-    progress: 'progress', copy: 'copy', move: 'move', help: 'help',
-    pbox: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Crect x=\'4\' y=\'4\' width=\'14\' height=\'14\' fill=\'none\' stroke=\'%23a8f0ff\' stroke-width=\'2\'/%3E%3C/svg%3E") 11 11, auto',
-    pstar: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Cpath d=\'M11 2 L13 9 L20 11 L13 13 L11 20 L9 13 L2 11 L9 9 Z\' fill=\'%23ffe066\' stroke=\'%23000\' stroke-width=\'1\'/%3E%3C/svg%3E") 11 11, auto',
-    pdiamond: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Cpath d=\'M11 2 L19 11 L11 20 L3 11 Z\' fill=\'none\' stroke=\'%23b06bff\' stroke-width=\'2\'/%3E%3C/svg%3E") 11 11, auto',
-  };
-  const rawV = (c && c.v) || LEGACY_CURSOR_V[nextId] || '';
-  const value = rawV ? scaleCursorValue(rawV, size) : '';
-  const sel = 'html[data-cursor="' + nextId + '"]';
+  const value = c && c.v ? scaleCursorValue(c.v, size) : '';
   style.textContent = value
-    ? sel + ',' + sel + ' body,' + sel + ' a,' + sel + ' button,' + sel + ' [role="button"],' + sel + ' .btn,' + sel + ' .kb-card,' + sel + ' .level-card,' + sel + ' summary,' + sel + ' label{cursor:' + value + ' !important}'
-      + sel + ' input,' + sel + ' textarea,' + sel + ' [contenteditable]{cursor:text !important}'
+    ? 'html[data-cursor="' + c.id + '"],html[data-cursor="' + c.id + '"] *{cursor:' + value + ' !important}'
     : '';
 }
 
@@ -782,336 +756,46 @@ function apply() {
   } catch { /* 忽略 */ }
 }
 
-/* ------------------------------------------------------------ 拖尾（零 DOM 分配 Canvas 2D 环形缓冲引擎，视觉 100% 还原全 30 款预设） */
+/* ------------------------------------------------------------ 拖尾 */
 
 const DIGITS = ['0', '1'];
-const TRAIL_MAP = new Map(TRAILS.map((t) => [t.id, t]));
-const TRAIL_CAP = 420;
-const trX = new Float32Array(TRAIL_CAP);
-const trY = new Float32Array(TRAIL_CAP);
-const trBirth = new Float32Array(TRAIL_CAP);
-const trDur = new Float32Array(TRAIL_CAP);
-const trSize = new Float32Array(TRAIL_CAP);
-const trAlive = new Uint8Array(TRAIL_CAP);
-const trKind = new Array(TRAIL_CAP);
-const trChar = new Array(TRAIL_CAP);
-const trColor = new Array(TRAIL_CAP);
-const trAnim = new Array(TRAIL_CAP);
-const trShape = new Array(TRAIL_CAP);
-let trHead = 0;
-let trActive = 0;
-let trCanvas = null;
-let trCtx = null;
-let trW = 1;
-let trH = 1;
-let trDpr = 1;
-let trRaf = 0;
-let trLastDraw = 0;
-let trVisible = false;
-let trDirtyBox = null; // { x0, y0, x1, y1 } 上帧脏区，用于局部 clearRect
-let trThemeCols = null;
-
-function readTrailThemeColors() {
-  const get = (window.CQEnv && typeof window.CQEnv.getCssVar === 'function')
-    ? window.CQEnv.getCssVar
-    : (n, fb) => {
-        try { return (getComputedStyle(document.documentElement).getPropertyValue(n) || '').trim() || fb; }
-        catch { return fb; }
-      };
-  trThemeCols = {
-    cyan: get('--cyan', '#00f0ff'),
-    magenta: get('--magenta', '#ff2e97'),
-    amber: get('--amber', '#ffd166'),
-    ok: get('--ok', '#05ffa1'),
-    lavender: get('--lavender', '#c9a7ff'),
-  };
-  return trThemeCols;
-}
-
-function resolveTrailColor(spec) {
-  const cols = trThemeCols || readTrailThemeColors();
-  if (!spec) return cols.cyan;
-  if (spec === 'var(--cyan)') return cols.cyan;
-  if (spec === 'var(--magenta)') return cols.magenta;
-  if (spec === 'var(--amber)') return cols.amber;
-  if (spec === 'var(--ok)') return cols.ok;
-  return spec;
-}
-
-function resizeTrailCanvas() {
-  if (!trCanvas || !trCtx) return;
-  trW = Math.max(1, window.innerWidth || 1280);
-  trH = Math.max(1, window.innerHeight || 720);
-  const cap = (window.CQEnv && window.CQEnv.isLowEndLaptop) ? 1.0 : 1.25;
-  trDpr = Math.min(window.devicePixelRatio || 1, cap);
-  trCanvas.width = Math.round(trW * trDpr);
-  trCanvas.height = Math.round(trH * trDpr);
-  trCtx.setTransform(trDpr, 0, 0, trDpr, 0, 0);
-  trDirtyBox = null;
-}
-
-function clearAllBuiltInTrails() {
-  trAlive.fill(0);
-  trActive = 0;
-  if (trRaf) { cancelAnimationFrame(trRaf); trRaf = 0; }
-  if (trCtx) trCtx.clearRect(0, 0, trW, trH);
-  if (trCanvas && trVisible) { trCanvas.style.display = 'none'; trVisible = false; }
-  trDirtyBox = null;
-}
-
-const BUILTIN_SPEC = {
-  pixel:   { shape: 'square', size: 6,  dur: 620, anim: 'cz-fade',   col: 'cyan',     glow: 1 },
-  neon:    { shape: 'neon',   size: 10, dur: 620, anim: 'cz-fade',   col: 'cyan',     glow: 2 },
-  star:    { shape: 'text',   size: 18, dur: 620, anim: 'cz-fade',   col: 'amber',    char: '✦', glow: 1 },
-  ripple:  { shape: 'ring',   size: 18, dur: 700, anim: 'cz-ripple', col: 'cyan',     glow: 0 },
-  digital: { shape: 'text',   size: 15, dur: 620, anim: 'cz-fade',   col: 'ok',       char: '01', glow: 1 },
-  line:    { shape: 'line',   size: 16, dur: 500, anim: 'cz-fade',   col: 'magenta',  glow: 0 },
-  ember:   { shape: 'circle', size: 6,  dur: 800, anim: 'cz-ember',  col: 'amber',    glow: 1 },
-  snow:    { shape: 'circle', size: 5,  dur: 900, anim: 'cz-snow',   col: '#e8f6ff',  glow: 0 },
-  comet:   { shape: 'comet',  size: 26, dur: 900, anim: 'cz-fade',   col: 'cyan',     glow: 0 },
-  bubble:  { shape: 'ring',   size: 14, dur: 800, anim: 'cz-bubble', col: 'cyan',     glow: 0 },
-  spark:   { shape: 'spark',  size: 12, dur: 450, anim: 'cz-spark',  col: 'amber',    glow: 0 },
-  leaf:    { shape: 'square', size: 8,  dur: 900, anim: 'cz-leaf',   col: '#4dff8a',  glow: 0 },
-  note:    { shape: 'text',   size: 17, dur: 900, anim: 'cz-float',  col: 'lavender', char: '♪', glow: 0 },
-  cross:   { shape: 'text',   size: 18, dur: 550, anim: 'cz-fade',   col: 'magenta',  char: '+', glow: 0 },
-  hex:     { shape: 'hex',    size: 12, dur: 600, anim: 'cz-fade',   col: 'cyan',     glow: 0 },
-  ring2:   { shape: 'ring2',  size: 16, dur: 750, anim: 'cz-ring2',  col: 'ok',       glow: 0 },
-  arrow:   { shape: 'text',   size: 17, dur: 600, anim: 'cz-arrow',  col: 'amber',    char: '→', glow: 0 },
-  smoke:   { shape: 'smoke',  size: 12, dur: 900, anim: 'cz-smoke',  col: '#9a9a9a',  glow: 0 },
-  glitch:  { shape: 'glitch', size: 10, dur: 400, anim: 'cz-glitch', col: 'cyan',     glow: 0 },
-};
-
-function easeOutQuad(t) { return 1 - (1 - t) * (1 - t); }
-
-function renderTrailsFrame(now) {
-  trRaf = 0;
-  if (!trCtx || document.hidden) return;
-  if (trActive > 0 && trLastDraw && now - trLastDraw < 15.2) {
-    trRaf = requestAnimationFrame(renderTrailsFrame);
-    return;
-  }
-  trLastDraw = now;
-  if (trDirtyBox) {
-    const pad = 28;
-    const cx = Math.max(0, Math.floor(trDirtyBox.x0 - pad));
-    const cy = Math.max(0, Math.floor(trDirtyBox.y0 - pad));
-    const cw = Math.min(trW - cx, Math.ceil(trDirtyBox.x1 - trDirtyBox.x0 + pad * 2));
-    const ch = Math.min(trH - cy, Math.ceil(trDirtyBox.y1 - trDirtyBox.y0 + pad * 2));
-    if (cw > 0 && ch > 0) trCtx.clearRect(cx, cy, cw, ch);
-  } else {
-    trCtx.clearRect(0, 0, trW, trH);
-  }
-  if (trActive <= 0) { trDirtyBox = null; return; }
-
-  const ctx = trCtx;
-  const cols = trThemeCols || readTrailThemeColors();
-  let minX = trW, minY = trH, maxX = 0, maxY = 0;
-  let aliveCount = 0;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-
-  for (let i = 0; i < TRAIL_CAP; i += 1) {
-    if (!trAlive[i]) continue;
-    const rawP = (now - trBirth[i]) / trDur[i];
-    if (rawP >= 1 || rawP < 0) {
-      trAlive[i] = 0;
-      continue;
-    }
-    aliveCount += 1;
-    const anim = trAnim[i];
-    const p = anim === 'cz-snow' ? rawP : easeOutQuad(rawP);
-    const sz = trSize[i];
-    let x = trX[i];
-    let y = trY[i];
-    let sc = 1;
-    let rot = 0;
-    let alpha = 1 - p;
-
-    if (anim === 'cz-fade') { sc = 1 - 0.6 * p; }
-    else if (anim === 'cz-ripple') { sc = 0.35 + 1.35 * p; alpha = 0.9 * (1 - p); }
-    else if (anim === 'cz-ember') { y -= sz * 0.3 * p; sc = 1 - 0.5 * p; }
-    else if (anim === 'cz-snow') { y += sz * 1.4 * p; sc = 1 - 0.4 * p; }
-    else if (anim === 'cz-bubble') { y -= sz * 1.1 * p; sc = 0.5 + 0.65 * p; alpha = 0.9 * (1 - p); }
-    else if (anim === 'cz-spark') { sc = 1.3 - 0.9 * p; rot = 0.7854 * p; }
-    else if (anim === 'cz-leaf') { y += sz * 0.9 * p; sc = 1 - 0.4 * p; rot = 2.443 * p; }
-    else if (anim === 'cz-float') { y -= sz * 0.9 * p; sc = 1 + 0.2 * p; }
-    else if (anim === 'cz-ring2') { sc = 0.6 + 0.9 * p; }
-    else if (anim === 'cz-arrow') { x += 14 * p; sc = 1 - 0.3 * p; }
-    else if (anim === 'cz-smoke') { sc = 0.6 + 1.6 * p; alpha = 0.45 * (1 - p); }
-    else if (anim === 'cz-glitch') { if (rawP < 0.5) { x += 2 * (rawP * 2); y -= 2 * (rawP * 2); } }
-    else if (anim === 'cz-g-fade') { sc = 1 - 0.5 * p; }
-    else if (anim === 'cz-g-rise') { y -= sz * 1.2 * p; sc = 1 + 0.1 * p; }
-    else if (anim === 'cz-g-fall') { y += sz * 1.1 * p; sc = 1 - 0.2 * p; }
-    else if (anim === 'cz-g-scale') { sc = 0.4 + 1.5 * p; alpha = 0.9 * (1 - p); }
-    else if (anim === 'cz-g-spin') { sc = 1 - 0.4 * p; rot = 3.49 * p; }
-    else if (anim === 'cz-g-drift') { x += sz * 0.3 * p; y -= sz * 0.9 * p; }
-    else if (anim === 'cz-g-flash') { sc = 1.3 - p; }
-
-    if (alpha <= 0.01) continue;
-    const rad = Math.max(4, sz * sc * 0.95);
-    if (x - rad < minX) minX = x - rad;
-    if (y - rad < minY) minY = y - rad;
-    if (x + rad > maxX) maxX = x + rad;
-    if (y + rad > maxY) maxY = y + rad;
-
-    const shape = trShape[i];
-    const col = trColor[i];
-    ctx.globalAlpha = alpha;
-
-    if (shape === 'neon') {
-      const r = sz * 0.5 * sc;
-      ctx.fillStyle = col;
-      ctx.globalAlpha = alpha * 0.22;
-      ctx.beginPath(); ctx.arc(x, y, r * 2.2, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = alpha * 0.45;
-      ctx.beginPath(); ctx.arc(x, y, r * 1.45, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = alpha;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    } else if (shape === 'smoke') {
-      const r = sz * 0.5 * sc;
-      ctx.fillStyle = col;
-      ctx.globalAlpha = alpha * 0.38;
-      ctx.beginPath(); ctx.arc(x, y, r * 1.45, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = alpha * 0.72;
-      ctx.beginPath(); ctx.arc(x, y, r * 0.88, 0, Math.PI * 2); ctx.fill();
-    } else if (shape === 'circle') {
-      const r = sz * 0.5 * sc;
-      ctx.fillStyle = col;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    } else if (shape === 'ring' || shape === 'ring2') {
-      const r = sz * 0.5 * sc;
-      ctx.strokeStyle = col;
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
-      if (shape === 'ring2') {
-        ctx.globalAlpha = alpha * 0.45;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(x, y, r + 6 * p, 0, Math.PI * 2); ctx.stroke();
-      }
-    } else if (shape === 'square' || shape === 'line') {
-      const w = sz * sc;
-      const h = (shape === 'line' ? Math.max(2, sz / 3) : sz) * sc;
-      ctx.fillStyle = col;
-      if (rot) {
-        ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-        ctx.fillRect(-w * 0.5, -h * 0.5, w, h);
-        ctx.restore();
-      } else {
-        ctx.fillRect(x - w * 0.5, y - h * 0.5, w, h);
-      }
-    } else if (shape === 'comet') {
-      const w = sz * sc;
-      const h = 4 * sc;
-      const g = ctx.createLinearGradient(x - w * 0.5, y, x + w * 0.5, y);
-      g.addColorStop(0, 'rgba(0,0,0,0)');
-      g.addColorStop(1, col);
-      ctx.fillStyle = g;
-      ctx.fillRect(x - w * 0.5, y - h * 0.5, w, h);
-    } else if (shape === 'spark') {
-      const arm = sz * 0.5 * sc;
-      ctx.strokeStyle = col;
-      ctx.lineWidth = 2;
-      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-      ctx.beginPath();
-      ctx.moveTo(-arm, 0); ctx.lineTo(arm, 0);
-      ctx.moveTo(0, -arm); ctx.lineTo(0, arm);
-      ctx.stroke();
-      ctx.restore();
-    } else if (shape === 'hex') {
-      const r = sz * 0.5 * sc;
-      ctx.fillStyle = col;
-      ctx.beginPath();
-      for (let k = 0; k < 6; k += 1) {
-        const a = k * 1.04719755;
-        const hx = x + Math.cos(a) * r;
-        const hy = y + Math.sin(a) * r;
-        if (k === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
-      }
-      ctx.closePath();
-      ctx.fill();
-    } else if (shape === 'glitch') {
-      const s = sz * sc;
-      ctx.fillStyle = cols.magenta;
-      ctx.fillRect(x - s * 0.5 + 3, y - s * 0.5, s, s);
-      ctx.fillStyle = cols.amber;
-      ctx.fillRect(x - s * 0.5 - 3, y - s * 0.5, s, s);
-      ctx.fillStyle = col;
-      ctx.fillRect(x - s * 0.5, y - s * 0.5, s, s);
-    } else if (shape === 'text') {
-      const fsz = Math.max(10, Math.round(sz * sc));
-      ctx.font = '600 ' + fsz + 'px ui-monospace,Menlo,Consolas,monospace';
-      ctx.fillStyle = col;
-      if (rot) {
-        ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-        ctx.fillText(trChar[i], 0, 0);
-        ctx.restore();
-      } else {
-        ctx.fillText(trChar[i], x, y);
-      }
-    }
-  }
-  ctx.globalAlpha = 1;
-  trActive = aliveCount;
-  if (aliveCount > 0) {
-    trDirtyBox = { x0: minX, y0: minY, x1: maxX, y1: maxY };
-    trRaf = requestAnimationFrame(renderTrailsFrame);
-  } else {
-    trDirtyBox = null;
-    if (trCanvas && trVisible) { trCanvas.style.display = 'none'; trVisible = false; }
-  }
-}
 
 function spawnTrail(x, y, style, cfg) {
-  if (!trCtx) return;
+  if (!trailLayer) return;
   const c = cfg || fxTierCfg();
-  const maxNodes = Math.min(TRAIL_CAP, Math.max(0, Number(c.trailMax != null ? c.trailMax : 140)));
-  if (maxNodes <= 0) return;
-  const t = TRAIL_MAP.get(style);
-  const b = BUILTIN_SPEC[style];
-  if (!t && !b) return;
-  const cols = trThemeCols || readTrailThemeColors();
-  const now = performance.now();
+  const maxNodes = Math.max(0, Number(c.trailMax != null ? c.trailMax : 140));
+  if (maxNodes <= 0 || trailLayer.childElementCount >= maxNodes) return;
+  const t = TRAILS.find((v) => v.id === style);
 
-  let shape, size, dur, anim, color, ch = '';
-  if (t && t.p) {
-    const q = t.p;
-    shape = q.shape || 'circle';
-    size = q.size || 10;
-    dur = q.dur || 700;
-    anim = q.anim || 'cz-g-fade';
-    color = resolveTrailColor(q.color);
-    ch = q.char || '';
-  } else if (b) {
-    shape = b.shape;
-    size = b.size;
-    dur = b.dur;
-    anim = b.anim;
-    color = cols[b.col] || b.col;
-    ch = b.char || '';
-  } else {
-    return;
-  }
+  const make = (ox, oy) => {
+    const el = document.createElement('i');
+    if (t && t.p) {
+      const q = t.p;
+      el.className = 'cz-tr cz-tr--g';
+      el.dataset.shape = q.shape;
+      el.style.width = q.size + 'px';
+      el.style.height = (q.shape === 'line' ? Math.max(2, Math.round(q.size / 3)) : q.size) + 'px';
+      el.style.background = q.color;
+      el.style.color = q.color;
+      el.style.setProperty('--tr-anim', q.anim);
+      el.style.setProperty('--tr-dur', q.dur + 'ms');
+      if (q.char) el.textContent = q.char;
+    } else {
+      el.className = 'cz-tr cz-tr--' + style;
+      if (style === 'digital') el.textContent = DIGITS[Math.random() > 0.5 ? 1 : 0];
+      if (style === 'star') el.textContent = '✦';
+    }
+    el.style.left = (x + ox) + 'px';
+    el.style.top = (y + oy) + 'px';
+    trailLayer.appendChild(el);
+    setTimeout(() => el.remove(), (t && t.p ? t.p.dur : 900) + 120);
+  };
 
   const count = Math.max(0, Math.min(4, Number(c.trailCount != null ? c.trailCount : 2)));
   for (let i = 0; i < count; i += 1) {
-    if (trActive >= maxNodes) break;
-    const idx = trHead;
-    trHead = (trHead + 1) % TRAIL_CAP;
-    if (!trAlive[idx]) trActive += 1;
-    trAlive[idx] = 1;
-    trX[idx] = i === 0 ? x : x + Math.random() * 10 - 5;
-    trY[idx] = i === 0 ? y : y + Math.random() * 10 - 5;
-    trBirth[idx] = now;
-    trDur[idx] = dur;
-    trSize[idx] = size;
-    trKind[idx] = style;
-    trShape[idx] = shape;
-    trAnim[idx] = anim;
-    trColor[idx] = color;
-    trChar[idx] = ch === '01' ? DIGITS[Math.random() > 0.5 ? 1 : 0] : ch;
+    if (i === 0) make(0, 0);
+    else make(Math.random() * 10 - 5, Math.random() * 10 - 5);
   }
-  if (trCanvas && !trVisible) { trCanvas.style.display = 'block'; trVisible = true; }
-  if (!trRaf && !document.hidden) trRaf = requestAnimationFrame(renderTrailsFrame);
 }
 
 function bindTrail() {
@@ -1119,21 +803,7 @@ function bindTrail() {
   trailLayer = document.createElement('div');
   trailLayer.className = 'cz-trail-layer';
   trailLayer.setAttribute('aria-hidden', 'true');
-  trCanvas = document.createElement('canvas');
-  trCanvas.className = 'cz-trail-canvas';
-  trCanvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none;contain:strict;';
-  trailLayer.appendChild(trCanvas);
   document.body.appendChild(trailLayer);
-  trCtx = trCanvas.getContext('2d', { alpha: true }) || trCanvas.getContext('2d');
-  resizeTrailCanvas();
-  readTrailThemeColors();
-  window.addEventListener('resize', resizeTrailCanvas, { passive: true });
-  window.addEventListener('themechange', readTrailThemeColors);
-  window.addEventListener('skinchanged', readTrailThemeColors);
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden && trRaf) { cancelAnimationFrame(trRaf); trRaf = 0; }
-    else if (!document.hidden && trActive > 0 && !trRaf) trRaf = requestAnimationFrame(renderTrailsFrame);
-  });
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   document.addEventListener('pointermove', (e) => {
@@ -1144,9 +814,6 @@ function bindTrail() {
     if (!cfg.allowCssTrail) return;
     const style = document.documentElement.dataset.trail;
     if (!style || style === 'off') return;
-    // Canvas 拖尾插件激活或非内置预设时，不重复生成残影
-    if (window.FX && window.FX.mounted && window.FX.mounted.trail) return;
-    if (window.FX && typeof window.FX.isBuiltin === 'function' && !window.FX.isBuiltin('trail', style)) return;
     const now = performance.now();
     const baseGap = Number(cfg.trailInterval || 28);
     const gap = style.startsWith('ux-') ? Math.max(12, Math.round(baseGap * 0.85)) : baseGap;
@@ -1157,7 +824,7 @@ function bindTrail() {
 
   window.addEventListener('fx-tier-change', () => {
     const cfg = fxTierCfg();
-    if (!cfg.allowCssTrail) clearAllBuiltInTrails();
+    if (!cfg.allowCssTrail && trailLayer) trailLayer.replaceChildren();
     if (fxPauseReasons.size === 0) {
       document.documentElement.dataset.trail = (cfg.allowCssTrail || cfg.allowTrailFx) ? effective('trail') : 'off';
       applyCursorRule(effective('cursor'));
@@ -1187,7 +854,7 @@ function buildPanel() {
         <button type="button" data-cz-tab="cursor">鼠标样式</button>
         <button type="button" data-cz-tab="trail">遗留渐消</button>
         <button type="button" data-cz-tab="tutor">零号外表</button>
-        <button type="button" data-cz-tab="special" class="cz-tab-special">✦ 特殊奖励</button>
+        <button type="button" data-cz-tab="special" class="cz-tab-special"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 6.1L20 12l-6.1 1.9L12 20l-1.9-6.1L4 12l6.1-1.9L12 3z"/></svg> 特殊奖励</button>
       </nav>
       <div class="cz-body">
         <p class="cz-hint" data-cz-hint></p>
@@ -1902,12 +1569,9 @@ async function open() {
   if (!panel) buildPanel();
   stopTrial();
   if (preview) { preview = null; apply(); }
-  if (window.FX && typeof window.FX.loadAll === 'function') window.FX.loadAll();
   await loadShop();
-  mergeFxPresets();
   render();
   panel.classList.add('is-open');
-  document.body.classList.add('cz-open');
   panel.querySelector('.cz-close').focus();
 }
 
@@ -1919,7 +1583,6 @@ function close() {
   stopTrial();
   if (preview) { preview = null; apply(); render(); }
   panel.classList.remove('is-open');
-  document.body.classList.remove('cz-open');
   const btn = document.getElementById('btn-customize');
   if (btn) btn.focus();
 }
@@ -1947,15 +1610,11 @@ export function initCustomize() {
       try { applySkinVars(ds || state.skin); } finally { syncing = false; }
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-skin', 'data-theme'] });
   } catch {}
-  // 特效脚本是异步注入的，可能晚于本文件初始化：去抖合并，避免 130+ 脚本逐个触发重绘
-  let fxRegTimer = 0;
+  // 特效脚本是异步注入的，可能晚于本文件初始化：注册后补合并一次
   window.addEventListener('fxregistered', () => {
-    clearTimeout(fxRegTimer);
-    fxRegTimer = setTimeout(() => {
-      mergeFxPresets();
-      if (panel && panel.classList.contains('is-open')) render();
-      apply();
-    }, 60);
+    mergeFxPresets();
+    if (panel && panel.classList.contains('is-open')) render();
+    apply();
   });
   bindTrail();
   // 只有本地确实存了非默认外观时才回服务器核对一次：

@@ -104,9 +104,9 @@ function mapPaint() {
 }
 
 function svgMap(levels) {
-  /* 地图图标砖：钳制字号缩放，防止全局 A+ 放大撑破 108px 砖体 */
-  const fs = Math.min(1.15, Math.max(0.92, effectiveFontScale()));
-  return buildMapSVG(levels, { cols: window.innerWidth <= 720 ? 3 : 4, fontScale: fs, ...mapPaint() });
+  /* 地图 = 52 块图标砖。窄屏切成 4 列 84px 的紧凑版。 */
+  const fs = effectiveFontScale();
+  return buildMapSVG(levels, { cols: window.innerWidth <= 720 ? 3 : 4, fontScale: Math.min(1.15, Math.max(0.92, fs)), ...mapPaint() });
 }
 
 /* ------------------------------------------------------------ 小零件 */
@@ -143,14 +143,37 @@ function levelCard(lv, index) {
 
 /* ------------------------------------------------------------ 地图页 */
 
-export async function renderMap(view) {
+let _mapRenderSeq = 0;
+
+function sectionLevels(sec, levels) {
+  if (Array.isArray(sec.indices) && sec.indices.length) {
+    return sec.indices.map((idx) => ({ lv: levels[idx], index: idx })).filter((x) => x.lv);
+  }
+  const out = [];
+  for (let k = sec.from - 1; k < Math.min(sec.to, levels.length); k += 1) {
+    out.push({ lv: levels[k], index: k });
+  }
+  return out;
+}
+
+function cssEsc(v) {
+  if (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') return CSS.escape(String(v));
+  return String(v).replace(/["\\]/g, '\\$&');
+}
+
+export async function renderMap(view, { forceReload = false } = {}) {
+  const seq = ++_mapRenderSeq;
   view.classList.remove('is-wide');
   view.innerHTML = `<div class="empty"><strong>正在载入关卡</strong>马上就好</div>`;
 
+  let justSlug = null;
+  try { justSlug = sessionStorage.getItem('cq:justUnlocked'); } catch { /* 忽略 */ }
+
   let levels;
   try {
-    levels = (await loadLevels(true)).map(decorate);
+    levels = (await loadLevels(Boolean(forceReload || justSlug))).map(decorate);
   } catch (err) {
+    if (seq !== _mapRenderSeq) return null;
     view.innerHTML = `
       <div class="panel panel-notch" style="padding:24px">
         <h2 class="page-title">关卡没载入出来</h2>
@@ -159,28 +182,35 @@ export async function renderMap(view) {
       </div>`;
     view.querySelector('[data-act="reload"]').addEventListener('click', () => {
       sfx.click();
-      renderMap(view);
+      renderMap(view, { forceReload: true });
     });
     return null;
+  }
+  if (seq !== _mapRenderSeq) return null;
+
+  if (!levels.length) {
+    view.innerHTML = `
+      <div class="panel panel-notch" style="padding:28px;text-align:center">
+        <h2 class="page-title">暂时还没有开放关卡</h2>
+        <p class="page-sub">老师配置好题库后刷新一下就能看到全部关卡啦。</p>
+      </div>`;
+    return () => {};
   }
 
   const total = levels.length;
   const passed = levels.filter((l) => l.passed).length;
-  const firstOpen = levels.findIndex((l) => l.unlocked && !l.passed);
+  let firstOpen = levels.findIndex((l) => l.unlocked && !l.passed);
+  if (firstOpen < 0) firstOpen = levels.findIndex((l) => !l.passed && !l.locked);
   const nextLevel = firstOpen >= 0 ? levels[firstOpen] : null;
   const pct = total ? Math.round((passed / total) * 100) : 0;
 
-  /* 分段必须和 SVG 用同一个函数：关数翻倍后固定 1–58 的区间会让
-     目录只显示前 58 关，点第 10 章还会跳到错误位置。 */
   const sections = sectionProgress(levels);
-
-  // 底部「全部关卡」也按 GESP 一级→八级分组：和上面地图章头同一套边界，
-  // 学生从地图往下滑，看到的顺序不会又跳回旧的「基础 / 拓展 / GESP 1」混排。
-  const groups = sections.map((sec) => {
-    const items = [];
-    for (let k = sec.from - 1; k < sec.to; k += 1) items.push({ lv: levels[k], index: k });
-    return { name: sec.name, short: sec.short, items };
-  });
+  const groups = sections.map((sec) => ({
+    secFrom: sec.from,
+    name: sec.name,
+    short: sec.short,
+    items: sectionLevels(sec, levels),
+  }));
 
   view.innerHTML = `
     <div class="map-top rise">
@@ -192,10 +222,10 @@ export async function renderMap(view) {
         <div class="stat is-cyan"><b>${passed}</b><span>/ ${total} 关</span></div>
         <div style="min-width:150px">
           <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}"
-               aria-valuenow="${passed}" aria-label="通关进度"><i style="width:${pct}%"></i></div>
+               aria-valuenow="${passed}" aria-valuetext="已通过 ${passed} / ${total} 关（${pct}%）" aria-label="通关进度"><i style="width:${pct}%"></i></div>
         </div>
         ${nextLevel
-          ? `<a class="btn btn-primary btn-sm" href="#/level/${esc(nextLevel.slug)}" title="第 ${levels.indexOf(nextLevel) + 1} 关 · ${esc(nextLevel.title)}">继续第 ${levels.indexOf(nextLevel) + 1} 关 ${ICON.play}</a>`
+          ? `<a class="btn btn-primary btn-sm" href="#/level/${esc(nextLevel.slug)}" title="第 ${firstOpen + 1} 关 · ${esc(nextLevel.title)}">继续第 ${firstOpen + 1} 关 ${ICON.play}</a>`
           : '<span class="chip chip-cyan">全部通关</span>'}
       </div>
     </div>
@@ -212,55 +242,52 @@ export async function renderMap(view) {
       <span class="map-toc-label">等级</span>
       <div class="map-toc-track">
         ${sections.map((sec, gi) => {
-          const lvls = levels.slice(sec.from - 1, sec.to);
-          const p = lvls.filter((x) => x.passed).length;
-          const done = lvls.length > 0 && p >= lvls.length;
+          const entries = sectionLevels(sec, levels);
+          const p = entries.filter((x) => x.lv.passed).length;
+          const done = entries.length > 0 && p >= entries.length;
           const short = ['', '一级', '二级', '三级', '四级', '五级', '六级', '七级', '八级'][Number(sec.grade)]
             || sec.short || String(sec.name).replace(/^.*?·\s*/, '');
           return `<button type="button" class="map-toc-item${done ? ' is-done' : ''}" data-toc="${sec.from}"
                   title="${esc(sec.name)}：${esc(sec.intro || '')}">
-            <b>${gi + 1}</b><span>${esc(short)}</span><i>${p}/${lvls.length}</i>
+            <b>${gi + 1}</b><span>${esc(short)}</span><i>${p}/${entries.length}</i>
           </button>`;
         }).join('')}
       </div>
       <label class="map-find">
         <span class="sr-only">搜关卡</span>
-        <input id="mapFind" list="mapFindList" type="search" placeholder="搜关卡名，直接跳过去" autocomplete="off">
+        <input id="mapFind" list="mapFindList" type="search" aria-label="搜索关卡名、知识点或关号" placeholder="搜关卡名或关号" autocomplete="off">
       </label>
       <datalist id="mapFindList">
-        ${levels.map((lv) => `<option value="${esc(lv.title)}"></option>`).join('')}
+        ${levels.map((lv, idx) => `<option value="${esc(lv.title)}">${String(idx + 1).padStart(2, '0')} · ${esc(lv.topic || '')}</option>`).join('')}
       </datalist>
     </nav>
 
     <section class="panel panel-notch map-shell rise" aria-label="关卡路径">
       ${svgMap(levels)}
-      ${(() => {
-        const cur = levels.find((lv) => !lv.passed && !lv.locked);
-        if (!cur) return '';
-        return `<div class="map-you-are">
-          <span>第 ${levels.indexOf(cur) + 1} 关 · ${esc(cur.title)}</span>
-          <a class="btn btn-amber btn-sm" href="#/level/${esc(cur.slug)}">继续闯关</a>
-        </div>`;
-      })()}
+      ${nextLevel ? `<div class="map-you-are">
+        <span>当前进度：第 ${firstOpen + 1} 关 · ${esc(nextLevel.title)}</span>
+        <a class="btn btn-ghost btn-sm" href="#/level/${esc(nextLevel.slug)}">前往此关</a>
+      </div>` : ''}
       <div class="plain-list">
         ${sections.map((sec) => {
-          const lvls = levels.slice(sec.from - 1, sec.to);
-          const p = lvls.filter((x) => x.passed).length;
+          const entries = sectionLevels(sec, levels);
+          const p = entries.filter((x) => x.lv.passed).length;
           return `
           <div class="map-section" id="sec-${sec.from}">
             <div class="ms-head">
               <b>${esc(sec.name)}</b>
-              <span class="ms-progress">${p}/${lvls.length} 已过</span>
+              <span class="ms-progress">${p}/${entries.length} 已过</span>
             </div>
             <p class="ms-intro">${esc(sec.intro)}</p>
             <div class="ms-levels">
-              ${lvls.map((lv, k) => `
+              ${entries.map(({ lv, index }) => `
                 <a class="btn ${lv.passed ? 'btn-primary' : lv.locked ? 'btn-ghost' : 'btn-amber'} btn-block"
-                   href="#/level/${esc(lv.slug)}" ${lv.locked ? 'aria-disabled="true" data-locked="1"' : ''}
+                   href="#/level/${esc(lv.slug)}" data-slug="${esc(lv.slug)}" data-title="${esc(lv.title || '')}"
+                   ${lv.locked ? 'aria-disabled="true" data-locked="1"' : ''}
                    style="justify-content:flex-start">
-                  <span class="mono">${String(sec.from + k).padStart(2, '0')}</span>
+                  <span class="mono">${String(index + 1).padStart(2, '0')}</span>
                   <span class="ms-lv-title">${esc(lv.title)}</span>
-                  <span class="mono ms-lv-state">${lv.passed ? '已过' : lv.locked ? '锁' : '可闯'}</span>
+                  <span class="mono ms-lv-state">${lv.passed ? '已过' : lv.locked ? '未解锁' : '可闯'}</span>
                 </a>`).join('')}
             </div>
           </div>`;
@@ -268,45 +295,55 @@ export async function renderMap(view) {
       </div>
       <div class="map-legend">
         <span><i class="lg-passed"></i>已通过</span>
+        <span><i class="lg-current"></i>当前挑战</span>
         <span><i class="lg-open"></i>可以挑战</span>
         <span><i class="lg-locked"></i>通过上一关后解锁</span>
-        <span class="lg-note">砖心的图形 = 这一关的知识点</span>
+        <span class="lg-note">砖心像素图 = 本关核心知识点</span>
       </div>
     </section>
 
-    <div class="map-top" style="margin-top:32px">
-      <h2 class="page-title" style="font-size:16px">全部关卡</h2>
-      <p class="page-sub">按老师排的顺序，从易到难</p>
+    <div class="map-top map-all-head" style="margin-top:32px">
+      <div>
+        <h2 class="page-title" style="font-size:16px">全部关卡</h2>
+        <p class="page-sub">按 GESP 1–8 级从易到难排列</p>
+      </div>
+      <div class="map-filter-bar" role="group" aria-label="按通关状态筛选">
+        <button type="button" class="btn btn-sm btn-ghost is-active" data-map-filter="all" aria-pressed="true">全部 (${total})</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-map-filter="open" aria-pressed="false">可挑战</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-map-filter="passed" aria-pressed="false">已通过 (${passed})</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-map-filter="locked" aria-pressed="false">未解锁</button>
+      </div>
     </div>
 
-    ${groups.map((g) => `
-      <section style="margin-bottom:24px">
-        <h3 class="chip" style="margin-bottom:12px">${esc(g.name)}</h3>
-        <div class="level-grid">
-          ${g.items.map(({ lv, index }) => levelCard(lv, index)).join('')}
-        </div>
-      </section>`).join('')}
+    <div class="map-all-groups">
+      ${groups.map((g) => `
+        <section class="map-all-sec" id="all-sec-${g.secFrom}" style="margin-bottom:24px">
+          <h3 class="chip" style="margin-bottom:12px">${esc(g.name)}</h3>
+          <div class="level-grid">
+            ${g.items.map(({ lv, index }) => levelCard(lv, index)).join('')}
+          </div>
+        </section>`).join('')}
+    </div>
   `;
 
-  // 节点交互：点击 / 回车。锁定节点给出明确理由，不要静默无反应
-  /* 创意 111：GESP 等级目录。地图长 4000px，先给一眼能跳的地方。
-     滚动目标取 SVG 里章节站牌的真实坐标——不能直接用 plain-list 的 id，
-     那一列在桌面端是 display:none，scrollIntoView 对隐藏元素无效。 */
+  const prefersReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scrollBehavior = () => (prefersReduced() ? 'auto' : 'smooth');
+
+  let findTimer = 0;
+  let zeroTimer = 0;
+
   const tocCleanup = (() => {
     const toc = view.querySelector('.map-toc');
     if (!toc) return () => {};
 
-    /* 有些浏览器（Safari、部分国产内核）对 position:sticky 支持不稳，
-       滚动时整条会跟着页面走。这里补一层「钉住」：顶到顶栏下面以后改成
-       fixed，并用一个占位块撑住它原本的高度。注意不能把 nav 包进新容器 ——
-       那会把 sticky 的包含块缩小成一条，反而让整条跟着滚。 */
     const spacer = document.createElement('div');
     spacer.className = 'map-toc-spacer';
     toc.parentNode.insertBefore(spacer, toc);
 
     const topbarH = () => (document.querySelector('.topbar')?.offsetHeight || 84);
-    let anchorTop = 0;                 // 这条在文档里的原始 y
-    let geom = null;                   // 原始位置下的 left / width / height
+    let anchorTop = 0;
+    let geom = null;
+    let scrollRaf = 0;
 
     const measure = () => {
       if (toc.classList.contains('is-pinned')) return;
@@ -322,7 +359,8 @@ export async function renderMap(view) {
       toc.style.width = '';
     };
 
-    const sync = () => {
+    const syncNow = () => {
+      scrollRaf = 0;
       const tbH = topbarH();
       const limit = tbH + 6;
       const pinned = toc.classList.contains('is-pinned');
@@ -339,100 +377,198 @@ export async function renderMap(view) {
         toc.style.top = '';
         unpin();
       }
-      // ScrollSpy：随滚动自动高亮当前所在章
-      const signs = Array.from(view.querySelectorAll('.map-sec-sign[data-target]'));
+
+      const svgEl = view.querySelector('.map-svg');
+      const svgVisible = svgEl && svgEl.getBoundingClientRect().height > 20;
+      const signs = svgVisible
+        ? Array.from(view.querySelectorAll('.map-sec-sign[data-target]'))
+        : Array.from(view.querySelectorAll('.plain-list .map-section[id^="sec-"]'));
       if (signs.length) {
-        let activeTarget = signs[0].dataset.target;
-        const cut = tbH + 92;
+        let activeTarget = signs[0].dataset.target || signs[0].id;
+        const cut = tbH + 96;
         for (const s of signs) {
-          if (s.getBoundingClientRect().top <= cut) activeTarget = s.dataset.target;
+          if (s.getBoundingClientRect().top <= cut) activeTarget = s.dataset.target || s.id;
           else break;
         }
         const activeFrom = String(activeTarget || '').replace(/^sec-/, '');
         toc.querySelectorAll('.map-toc-item').forEach((x) => {
-          x.classList.toggle('is-active', x.dataset.toc === activeFrom);
+          const isAct = x.dataset.toc === activeFrom;
+          const wasAct = x.classList.contains('is-active');
+          x.classList.toggle('is-active', isAct);
+          if (isAct) {
+            x.setAttribute('aria-current', 'true');
+            if (!wasAct && typeof x.scrollIntoView === 'function') {
+              try { x.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'auto' }); } catch {}
+            }
+          } else {
+            x.removeAttribute('aria-current');
+          }
         });
       }
     };
 
-    window.addEventListener('scroll', sync, { passive: true });
+    const onScroll = () => {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(syncNow);
+    };
+
     const onResize = () => {
       if (toc.classList.contains('is-pinned')) unpin();
       measure();
-      sync();
+      syncNow();
     };
-    window.addEventListener('resize', onResize);
+
+    const glossary = view.querySelector('.map-glossary');
+    const onGlossaryToggle = () => {
+      if (toc.classList.contains('is-pinned')) unpin();
+      requestAnimationFrame(() => { measure(); syncNow(); });
+    };
+    if (glossary) glossary.addEventListener('toggle', onGlossaryToggle);
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
 
     const onClick = (e) => {
       const btn = e.target.closest('[data-toc]');
       if (!btn) return;
       const from = btn.dataset.toc;
-      const sign = view.querySelector(`.map-sec-sign[data-target="sec-${from}"]`);
-      const shell = view.querySelector('.map-shell');
-      if (!sign || !shell) return;
-      const r = sign.getBoundingClientRect();
-      const top = r.top + window.scrollY - (document.querySelector('.topbar')?.offsetHeight || 0) - 96;
-      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-      toc.querySelectorAll('.map-toc-item').forEach((x) => x.classList.toggle('is-active', x === btn));
+      const sign = view.querySelector(`.map-sec-sign[data-target="sec-${cssEsc(from)}"]`);
+      const plainSec = view.querySelector(`.plain-list #sec-${cssEsc(from)}`);
+      const allSec = view.querySelector(`#all-sec-${cssEsc(from)}`);
+      const target = (sign && sign.getBoundingClientRect().height > 0)
+        ? sign
+        : (plainSec && plainSec.getBoundingClientRect().height > 0 ? plainSec : allSec);
+      if (!target) return;
+      const r = target.getBoundingClientRect();
+      const top = r.top + window.scrollY - topbarH() - 96;
+      window.scrollTo({ top: Math.max(0, top), behavior: scrollBehavior() });
+      toc.querySelectorAll('.map-toc-item').forEach((x) => {
+        x.classList.toggle('is-active', x === btn);
+        if (x === btn) x.setAttribute('aria-current', 'true');
+        else x.removeAttribute('aria-current');
+      });
     };
     toc.addEventListener('click', onClick);
 
-    /* 搜关卡名直接滚到那颗星：支持多结果回车循环切换 */
     const find = toc.querySelector('#mapFind');
     let lastQuery = '';
     let lastHitIdx = -1;
-    const onFind = () => {
-      const q = (find.value || '').trim().toLowerCase();
+    let lastEnterAt = 0;
+    const onFind = (fromChange = false) => {
+      if (fromChange && Date.now() - lastEnterAt < 250) return;
+      const raw = (find.value || '').trim();
+      const q = raw.toLowerCase();
+      const qNum = /^\d+$/.test(q) ? String(Number(q)) : '';
       if (!q) {
         lastQuery = '';
         lastHitIdx = -1;
-        view.querySelectorAll('.node.is-found').forEach((n) => n.classList.remove('is-found'));
+        view.querySelectorAll('.is-found').forEach((n) => n.classList.remove('is-found'));
         return;
       }
-      const hits = levels.filter((lv) =>
-        String(lv.title || '').toLowerCase().includes(q)
-        || String(lv.topic || '').toLowerCase().includes(q)
-        || String(lv.orderIndex || '') === q
-      );
+      const hits = [];
+      levels.forEach((lv, idx) => {
+        const no = String(idx + 1);
+        const noPad = no.padStart(2, '0');
+        const hitMatch =
+          String(lv.title || '').toLowerCase().includes(q)
+          || String(lv.topic || '').toLowerCase().includes(q)
+          || String(lv.slug || '').toLowerCase().includes(q)
+          || String(lv.section || '').toLowerCase().includes(q)
+          || (qNum && (no === qNum || String(lv.orderIndex || '') === qNum))
+          || noPad === q;
+        if (hitMatch) hits.push({ lv, idx });
+      });
       if (!hits.length) {
-        toast(`没找到叫「${find.value.trim()}」的关卡，换个关键词试试`, 'info');
+        toast(`没找到叫「${raw}」的关卡，换个关键词试试`, 'info');
         return;
       }
       if (q === lastQuery) lastHitIdx = (lastHitIdx + 1) % hits.length;
       else { lastQuery = q; lastHitIdx = 0; }
-      const hit = hits[lastHitIdx];
-      const node = view.querySelector(`.node[data-slug="${hit.slug}"]`);
+      const { lv: hit } = hits[lastHitIdx];
+      const slugEsc = cssEsc(hit.slug);
+      const svgNode = view.querySelector(`.node[data-slug="${slugEsc}"]`);
+      const plainNode = view.querySelector(`.plain-list a[data-slug="${slugEsc}"]`);
+      const cardNode = view.querySelector(`.level-card[href="#/level/${slugEsc}"]`);
+      const node = (svgNode && svgNode.getBoundingClientRect().height > 0)
+        ? svgNode
+        : (plainNode && plainNode.getBoundingClientRect().height > 0 ? plainNode : cardNode);
       if (!node) return;
-      view.querySelectorAll('.node.is-found').forEach((n) => n.classList.remove('is-found'));
+      view.querySelectorAll('.is-found').forEach((n) => n.classList.remove('is-found'));
       const r = node.getBoundingClientRect();
-      const top = r.top + window.scrollY - (document.querySelector('.topbar')?.offsetHeight || 0) - 120;
-      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      const top = r.top + window.scrollY - topbarH() - 120;
+      window.scrollTo({ top: Math.max(0, top), behavior: scrollBehavior() });
       node.classList.add('is-found');
       if (hits.length > 1) toast(`已定位第 ${lastHitIdx + 1}/${hits.length} 个匹配：${hit.title}（再按回车看下一个）`, 'info');
-      setTimeout(() => node.classList.remove('is-found'), 3400);
+      if (findTimer) clearTimeout(findTimer);
+      findTimer = setTimeout(() => { node.classList.remove('is-found'); findTimer = 0; }, 3400);
+    };
+    const onFindChange = () => onFind(true);
+    const onFindKey = (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        lastEnterAt = Date.now();
+        onFind(false);
+      } else if (e.key === 'Escape') {
+        find.value = '';
+        onFind(false);
+        find.blur();
+      }
     };
     if (find) {
-      find.addEventListener('change', onFind);
-      find.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); onFind(); } });
+      find.addEventListener('change', onFindChange);
+      find.addEventListener('keydown', onFindKey);
     }
     measure();
-    sync();
+    syncNow();
     return () => {
       toc.removeEventListener('click', onClick);
-      if (find) { find.removeEventListener('change', onFind); find.removeEventListener('keydown', onFind); }
-      window.removeEventListener('scroll', sync);
+      if (find) {
+        find.removeEventListener('change', onFindChange);
+        find.removeEventListener('keydown', onFindKey);
+      }
+      if (glossary) glossary.removeEventListener('toggle', onGlossaryToggle);
+      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
     };
   })();
 
-  let stageCleanup = mountMapStage(view);   // 逐个绘制舞台；返回销毁函数
+  let stageCleanup = mountMapStage(view);
 
-  // 地图把配色写死在 SVG 里，切主题必须重画一次（否则浅色页面留着一块黑板）
-  /* 重画的三个限制，缺一个都会出现「刷新时图标一直闪」：
-     1) 合帧：换皮肤时 customize.js 会连着发好几次事件，一帧只画一次；
-     2) 同参数直接跳过：主题和强调色都没变，就没必要重建 DOM；
-     3) instant：地图已经显示在学生眼前了，重画后直接呈现，不再收起来重放动画。 */
-  const fontNow = () => Math.min(1.15, Math.max(0.92, effectiveFontScale()));
+  const mountStartZero = () => {
+    const firstNode = levels.length ? view.querySelector(`.node[data-slug="${cssEsc(levels[0].slug)}"]`) : null;
+    if (!firstNode || firstNode.querySelector('.start-zero')) return;
+    const fx = Number(firstNode.dataset.x || 34);
+    const fy = Number(firstNode.dataset.y || 94);
+    const fs = Number(firstNode.dataset.s || 108);
+    firstNode.classList.add('has-start-zero');
+    const bubble = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    bubble.setAttribute('class', 'start-zero-bubble');
+    bubble.setAttribute('x', String(fx + fs / 2));
+    bubble.setAttribute('y', String(Math.max(18, fy - 10)));
+    bubble.setAttribute('text-anchor', 'middle');
+    bubble.setAttribute('aria-hidden', 'true');
+    const lines = ['今天也从这里开始呀。', '第 1 关就在我身后，别怕。', '又见面了，加油。'];
+    let n = 0;
+    const zero = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    zero.setAttribute('class', 'start-zero');
+    zero.setAttribute('transform', `translate(${fx + fs - 14} ${fy + fs - 14})`);
+    zero.innerHTML = '<circle cx="0" cy="0" r="7"></circle><circle cx="-2.6" cy="-1" r="1.4" fill="#0b1220"></circle><circle cx="2.6" cy="-1" r="1.4" fill="#0b1220"></circle>';
+    zero.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!zeroCanSpeak('map-start')) return;
+      n += 1;
+      bubble.textContent = lines[(n - 1) % lines.length];
+      bubble.classList.add('is-on');
+      sfx.tick();
+      if (zeroTimer) clearTimeout(zeroTimer);
+      zeroTimer = setTimeout(() => { bubble.classList.remove('is-on'); zeroTimer = 0; }, 3000);
+    });
+    firstNode.appendChild(zero);
+    firstNode.appendChild(bubble);
+  };
+  mountStartZero();
+
+  const fontNow = () => effectiveFontScale();
   const colsNow = () => (window.innerWidth <= 720 ? 3 : 4);
   let paintSig = `${mapPaint().theme}|${mapPaint().accent}|${fontNow()}|${colsNow()}`;
   let redrawRaf = 0;
@@ -448,7 +584,7 @@ export async function renderMap(view) {
       if (!old) return;
       paintSig = sig;
       const box = document.createElement('div');
-      box.innerHTML = buildMapSVG(levels, { cols, fontScale: fontNow(), ...paint });
+      box.innerHTML = buildMapSVG(levels, { cols, fontScale: Math.min(1.15, Math.max(0.92, fontNow())), ...paint });
       const fresh = box.firstElementChild;
       if (!fresh) return;
       if (typeof stageCleanup === 'function') stageCleanup();
@@ -462,73 +598,28 @@ export async function renderMap(view) {
   window.addEventListener('fontscalechange', redrawMap);
   window.addEventListener('resize', redrawMap, { passive: true });
 
-  // 站牌点击已统一收敛进下方 onMapClick 事件委托，重绘后仍有效且避免双重触发
-
   const openLevel = (slug, locked, title) => {
     if (locked) {
       sfx.error();
-      toast(`「${title}」还没解锁，先通过上一关`, 'warn');
+      toast(`「${title || '这一关'}」还没解锁，先通过上一关`, 'warn');
       return;
     }
     sfx.tick();
     location.hash = `#/level/${slug}`;
   };
 
-  /* 创意 48：本次会话刚解锁的节点亮一次相 */
-  let justSlug = null;
-  try { justSlug = sessionStorage.getItem('cq:justUnlocked'); } catch { /* 忽略 */ }
   if (justSlug) {
-    const just = view.querySelector(`.node[data-slug="${justSlug}"]`);
+    const just = view.querySelector(`.node[data-slug="${cssEsc(justSlug)}"]`);
     if (just) {
       just.classList.add('node-just-unlocked');
       sfx.unlock();
+      try { just.scrollIntoView({ behavior: scrollBehavior(), block: 'center' }); } catch {}
       setTimeout(() => just.classList.remove('node-just-unlocked'), 2600);
     }
     try { sessionStorage.removeItem('cq:justUnlocked'); } catch { /* 忽略 */ }
   }
 
-  /* 创意 21：起点节点里藏一只零号，点它冒一句话（支持重绘后自动重挂，坐标精准锚定第 1 关） */
-  let startZeroTimer = 0;
-  function mountStartZero() {
-    const firstNode = levels.length ? view.querySelector('.node[data-slug="' + levels[0].slug + '"]') : null;
-    if (!firstNode || firstNode.querySelector('.start-zero')) return;
-    const fx = Number(firstNode.dataset.x || 34);
-    const fy = Number(firstNode.dataset.y || 94);
-    const fs = Number(firstNode.dataset.s || 108);
-    firstNode.classList.add('has-start-zero');
-    const bubble = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-    bubble.setAttribute('class', 'start-zero-bubble');
-    bubble.setAttribute('x', String(fx + fs / 2));
-    bubble.setAttribute('y', String(Math.max(18, fy - 10)));
-    bubble.setAttribute('text-anchor', 'middle');
-    bubble.setAttribute('aria-hidden', 'true');
-    const lines = ['今天也从这里开始呀。', '第 1 关就在我身后，别怕。', '又见面了，加油。'];
-    let n = 0;
-    firstNode.addEventListener('click', (e) => {
-      if (!e.target.closest('.start-zero')) return;
-      e.stopPropagation();
-      if (!zeroCanSpeak('map-start')) return;
-      n += 1;
-      bubble.textContent = lines[(n - 1) % lines.length];
-      bubble.classList.add('is-on');
-      sfx.tick();
-      clearTimeout(startZeroTimer);
-      startZeroTimer = setTimeout(() => bubble.classList.remove('is-on'), 3000);
-    });
-    const zero = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-    zero.setAttribute('class', 'start-zero');
-    zero.setAttribute('transform', `translate(${fx + fs - 14} ${fy + fs - 14})`);
-    zero.innerHTML = '<circle cx="0" cy="0" r="7"></circle><circle cx="-2.6" cy="-1" r="1.4" fill="#0b1220"></circle><circle cx="2.6" cy="-1" r="1.4" fill="#0b1220"></circle>';
-    firstNode.appendChild(zero);
-    firstNode.appendChild(bubble);
-  }
-  mountStartZero();
-
-  /* 用事件委托 + 顶层 HTML 浮卡（永远在最顶层，不与第二行瓦片重叠） */
-  const activateNode = (node) => {
-    if (!node) return;
-    openLevel(node.dataset.slug, node.dataset.locked === '1', node.dataset.title || '');
-  };
+  // 统一浮层提示卡：永远在最顶层，不与第二行卡片重叠，也不受 SVG fontScale 截断
   const mapShell = view.querySelector('.map-shell');
   let tipEl = mapShell ? mapShell.querySelector('.map-float-tip') : null;
   if (mapShell && !tipEl) {
@@ -573,7 +664,6 @@ export async function renderMap(view) {
   const onMapFocusOut = (e) => {
     if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest('.node[data-slug]')) hideTip();
   };
-  const onMapEsc = (e) => { if (e.key === 'Escape') hideTip(); };
   if (mapShell) {
     mapShell.addEventListener('pointerover', onMapOver);
     mapShell.addEventListener('pointerleave', hideTip);
@@ -581,48 +671,82 @@ export async function renderMap(view) {
     mapShell.addEventListener('focusout', onMapFocusOut);
   }
   window.addEventListener('scroll', hideTip, { passive: true });
-  window.addEventListener('keydown', onMapEsc);
+
+  const jumpToSection = (sign) => {
+    const tid = String(sign.dataset.target || '');
+    const fromNum = tid.replace(/^sec-/, '');
+    const target = document.getElementById(tid)
+      || document.getElementById('all-sec-' + fromNum)
+      || document.getElementById('sec-' + tid);
+    sfx.tick();
+    if (target) {
+      target.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+    }
+  };
+
+  const activateNode = (node) => {
+    if (!node) return;
+    openLevel(node.dataset.slug, node.dataset.locked === '1', node.dataset.title || '');
+  };
 
   const onMapClick = (e) => {
-    const sign = e.target.closest ? e.target.closest('.map-sec-sign') : null;
-    if (sign) {
-      const tid = String(sign.dataset.target || '');
-      const target = document.getElementById(tid) || document.getElementById('sec-' + tid);
-      sfx.tick();
-      if (target && target.offsetParent !== null) {
-        const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-        target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
-      }
+    // 底部「全部关卡」四态筛选
+    const fBtn = e.target.closest ? e.target.closest('[data-map-filter]') : null;
+    if (fBtn) {
+      const mode = fBtn.dataset.mapFilter;
+      view.querySelectorAll('[data-map-filter]').forEach((b) => {
+        const act = b === fBtn;
+        b.classList.toggle('is-active', act);
+        b.setAttribute('aria-pressed', act ? 'true' : 'false');
+      });
+      view.querySelectorAll('.map-all-sec').forEach((secEl) => {
+        let shown = 0;
+        secEl.querySelectorAll('.level-card').forEach((card) => {
+          const ok = mode === 'all'
+            || (mode === 'passed' && card.classList.contains('is-passed'))
+            || (mode === 'open' && card.classList.contains('is-open'))
+            || (mode === 'locked' && card.classList.contains('is-locked'));
+          card.hidden = !ok;
+          if (ok) shown += 1;
+        });
+        secEl.hidden = shown === 0;
+      });
       return;
     }
+
+    // 锁定卡片 / 列表项统一提示
+    const lockedLink = e.target.closest ? e.target.closest('a[data-locked="1"]') : null;
+    if (lockedLink) {
+      e.preventDefault();
+      openLevel('', true, lockedLink.dataset.title || lockedLink.querySelector('h3, .ms-lv-title')?.textContent || '');
+      return;
+    }
+
+    const sign = e.target.closest ? e.target.closest('.map-sec-sign') : null;
+    if (sign) {
+      jumpToSection(sign);
+      return;
+    }
+
     const node = e.target.closest ? e.target.closest('.node[data-slug]') : null;
-    // 起点那只零号自己处理点击，别再开关卡
     if (!node || e.target.closest('.start-zero')) return;
     hideTip();
     activateNode(node);
   };
+
   const onMapKey = (e) => {
+    if (e.key === 'Escape') { hideTip(); return; }
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const sign = e.target.closest ? e.target.closest('.map-sec-sign') : null;
-    if (sign) { e.preventDefault(); sign.click(); return; }
+    if (sign) { e.preventDefault(); jumpToSection(sign); return; }
     const node = e.target.closest ? e.target.closest('.node[data-slug]') : null;
     if (!node) return;
     e.preventDefault();
-    hideTip();
     activateNode(node);
   };
   view.addEventListener('click', onMapClick);
   view.addEventListener('keydown', onMapKey);
 
-  view.querySelectorAll('a[data-locked="1"]').forEach((a) => {
-    a.addEventListener('click', (e) => {
-      e.preventDefault();
-      sfx.error();
-      toast('这一关还没解锁，先通过上一关', 'warn');
-    });
-  });
-
-  // 刚通关回来时放一声解锁音（只在真的有进展时响）
   // 路由切换时销毁舞台：不返回的话每次进地图都泄漏一套 scroll 监听 + 整棵 SVG
   return () => {
     window.removeEventListener('themechange', redrawMap);
@@ -630,17 +754,17 @@ export async function renderMap(view) {
     window.removeEventListener('fontscalechange', redrawMap);
     window.removeEventListener('resize', redrawMap);
     window.removeEventListener('scroll', hideTip);
-    window.removeEventListener('keydown', onMapEsc);
+    view.removeEventListener('click', onMapClick);
+    view.removeEventListener('keydown', onMapKey);
     if (mapShell) {
       mapShell.removeEventListener('pointerover', onMapOver);
       mapShell.removeEventListener('pointerleave', hideTip);
       mapShell.removeEventListener('focusin', onMapFocusIn);
       mapShell.removeEventListener('focusout', onMapFocusOut);
     }
-    view.removeEventListener('click', onMapClick);
-    view.removeEventListener('keydown', onMapKey);
     if (redrawRaf) cancelAnimationFrame(redrawRaf);
-    clearTimeout(startZeroTimer);
+    if (findTimer) clearTimeout(findTimer);
+    if (zeroTimer) clearTimeout(zeroTimer);
     if (typeof tocCleanup === 'function') tocCleanup();
     if (typeof stageCleanup === 'function') stageCleanup();
   };
@@ -928,12 +1052,7 @@ function openCast(level, detail) {
 
   const close = async (force = false) => {
     if (closed) return;
-    if (!force) {
-      const ok = window.uiDialog
-        ? await window.uiDialog.confirm({ title: '退出课堂投屏', message: '确定退出投屏？下次进来还从这一页接着讲。', confirmText: '退出投屏' })
-        : window.confirm('确定退出投屏？下次进来还从这一页接着讲。');
-      if (!ok) return;
-    }
+    if (!force && window.uiDialog && !(await window.uiDialog.confirm({ title: '退出投屏', message: '确定退出投屏？下次进来还从这一页接着讲。', confirmText: '退出投屏' }))) return;
     closed = true;
     document.removeEventListener('keydown', onKey, true);
     overlay.remove();
@@ -1144,9 +1263,13 @@ export async function renderLevel(view, slug, ctx) {
             <span class="mono" data-char-count>0 / ${MAX_CODE_CHARS}</span>
             <span class="mono" data-save-state></span>
             <span class="spacer"></span>
-            <button type="button" class="btn btn-ghost btn-sm ed-mini" data-act="undo" title="撤销 (Ctrl+Z)" aria-label="撤销">↶</button>
-            <button type="button" class="btn btn-ghost btn-sm ed-mini" data-act="redo" title="重做 (Ctrl+Y)" aria-label="重做">↷</button>
+            <button type="button" class="btn btn-ghost btn-sm ed-mini" data-act="undo" title="撤销 (Ctrl+Z)" aria-label="撤销"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
+            <button type="button" class="btn btn-ghost btn-sm ed-mini" data-act="redo" title="重做 (Ctrl+Y)" aria-label="重做"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14l5-5l-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg></button>
             <button type="button" class="btn btn-ghost btn-sm" data-act="quick-format" title="整理缩进">整理</button>
+            <button type="button" class="btn btn-ghost btn-sm ed-sub-btn" data-act="sub-records" aria-expanded="false" title="查看本题所有提交记录（AC / WA / TLE / MLE / RE / CE 等）与本人源代码">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>提交记录</span>
+            </button>
             <button type="button" class="btn btn-ghost btn-sm" data-act="notepad">小抄</button>
             <button type="button" class="btn btn-ghost btn-sm" data-act="reset">${ICON.reset} ${isTeacher && refCode ? '参考答案' : '初始代码'}</button>
             <button type="button" class="btn btn-ghost btn-sm" data-act="tools"
@@ -1266,6 +1389,21 @@ export async function renderLevel(view, slug, ctx) {
               <button type="button" class="ed-history-close" data-act="hist-close" aria-label="关闭">×</button>
             </div>
             <div class="ed-history-list" data-hist-list></div>
+          </div>
+
+          <div class="ed-sub-records" hidden role="region" aria-label="本题提交记录">
+            <div class="ed-sub-head">
+              <div class="ed-sub-head-title">
+                <b>提交记录</b>
+                <span data-sub-summary>含 AC / WA / TLE / MLE / RE / CE / OLE / PE 等全部结果与本人源代码</span>
+              </div>
+              <div class="ed-sub-head-actions">
+                <button type="button" class="btn btn-ghost btn-sm" data-act="sub-refresh">刷新</button>
+                <button type="button" class="ed-history-close" data-act="sub-close" aria-label="关闭">×</button>
+              </div>
+            </div>
+            <div class="ed-sub-filters" data-sub-filters></div>
+            <div class="ed-sub-list" data-sub-list></div>
           </div>
 
           <div class="ed-keys" hidden role="dialog" aria-modal="true" aria-label="快捷键一览">
@@ -2004,16 +2142,21 @@ export async function renderLevel(view, slug, ctx) {
 
   /* 全站统一的起始模板：任何关卡打开时，编辑器里只有这五行，
    学生从零写起。题库里的 starterCode 也统一成这一段（seed 后一致）。 */
-const DEFAULT_STARTER = '#include<bits/stdc++.h>\nusing namespace std;\nint main(){\nreturn 0;\n}\n';
 const UNIVERSAL_HW_TEMPLATE = '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    return 0;\n}\n';
+const DEFAULT_STARTER = UNIVERSAL_HW_TEMPLATE;
 
 const draftKeySlug = isHwMode ? `hw:${hwId}:${slug}` : slug;
-const draft = loadDraft(draftKeySlug);
-  const starter = isHwMode
-    ? UNIVERSAL_HW_TEMPLATE
-    : (refCode || level.starterCode || level.starter_code || DEFAULT_STARTER);
-  // 老师不读草稿：否则上次留下的旧模板会盖住参考答案，看起来像没生效
-  const initial = (!isTeacher && draft && draft.code) ? draft.code : starter;
+// 除教师端外，任何学生账号打开任何题目（关卡地图、考级刷题、作业、配套题等），
+// 无论之前是否写过或提交过代码，编辑器永远只加载「最基本头文件 + 快读」模板，绝不回填旧草稿或答案代码。
+if (!isTeacher) {
+  clearDraft(draftKeySlug);
+  if (draftKeySlug !== slug) clearDraft(slug);
+}
+const draft = null;
+  const starter = isTeacher
+    ? (isHwMode ? UNIVERSAL_HW_TEMPLATE : (refCode || level.starterCode || level.starter_code || DEFAULT_STARTER))
+    : UNIVERSAL_HW_TEMPLATE;
+  const initial = starter;
 
   const saver = createDraftSaver(draftKeySlug);
   /* 自动更新会 reload 页面：卸载前必须把草稿落盘，否则最后半秒的输入会丢 */
@@ -2733,6 +2876,191 @@ const draft = loadDraft(draftKeySlug);
   view.addEventListener('keydown', onKeydown);
 
   /* --- 初始代码 / 清空（防误触：先留历史快照 + 二次点击确认） --- */
+  /* --- 本题提交记录（含全部 ACM / OI 评测状态与本人源代码） --- */
+  const subRecordsBtn = view.querySelector('[data-act="sub-records"]');
+  const subRecordsPanel = view.querySelector('.ed-sub-records');
+  const subSummaryEl = view.querySelector('[data-sub-summary]');
+  const subFiltersEl = view.querySelector('[data-sub-filters]');
+  const subListEl = view.querySelector('[data-sub-list]');
+  const subRefreshBtn = view.querySelector('[data-act="sub-refresh"]');
+  const subCloseBtn = view.querySelector('[data-act="sub-close"]');
+
+  const ACM_VERDICT_META = {
+    AC:      { code: 'AC',      cn: '答案正确',   en: 'Accepted',                cls: 'is-ac' },
+    WA:      { code: 'WA',      cn: '答案错误',   en: 'Wrong Answer',            cls: 'is-wa' },
+    TLE:     { code: 'TLE',     cn: '运行超时',   en: 'Time Limit Exceeded',     cls: 'is-tle' },
+    MLE:     { code: 'MLE',     cn: '内存超限',   en: 'Memory Limit Exceeded',   cls: 'is-mle' },
+    RE:      { code: 'RE',      cn: '运行时错误', en: 'Runtime Error',           cls: 'is-re' },
+    CE:      { code: 'CE',      cn: '编译错误',   en: 'Compile Error',           cls: 'is-ce' },
+    OLE:     { code: 'OLE',     cn: '输出超限',   en: 'Output Limit Exceeded',   cls: 'is-ole' },
+    PE:      { code: 'PE',      cn: '格式错误',   en: 'Presentation Error',      cls: 'is-pe' },
+    SE:      { code: 'SE',      cn: '系统错误',   en: 'System Error',            cls: 'is-se' },
+    IE:      { code: 'IE',      cn: '评测异常',   en: 'Internal Error',          cls: 'is-se' },
+    QUEUED:  { code: 'PENDING', cn: '等待评测',   en: 'Pending',                 cls: 'is-pending' },
+    PENDING: { code: 'PENDING', cn: '等待评测',   en: 'Pending',                 cls: 'is-pending' },
+    RUNNING: { code: 'JUDGING', cn: '评测中',     en: 'Judging',                 cls: 'is-judging' },
+    JUDGING: { code: 'JUDGING', cn: '评测中',     en: 'Judging',                 cls: 'is-judging' },
+  };
+
+  const resolveVerdictMeta = (row) => {
+    const raw = String(row.verdict || row.status || 'PENDING').toUpperCase();
+    return ACM_VERDICT_META[raw] || { code: raw, cn: '未知状态', en: raw, cls: 'is-se' };
+  };
+
+  const fmtSubTime = (iso) => {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (Number.isNaN(d.getTime())) return '';
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  };
+
+  let cachedSubRows = [];
+  let activeSubFilter = 'ALL';
+
+  const renderSubRecords = () => {
+    if (!subListEl || !subFiltersEl) return;
+    const counts = { ALL: cachedSubRows.length };
+    cachedSubRows.forEach((row) => {
+      const m = resolveVerdictMeta(row);
+      counts[m.code] = (counts[m.code] || 0) + 1;
+    });
+
+    if (subSummaryEl) {
+      const acCnt = counts.AC || 0;
+      subSummaryEl.textContent = cachedSubRows.length
+        ? `共 ${cachedSubRows.length} 次提交 · AC ${acCnt} 次`
+        : '本题还没有提交记录';
+    }
+
+    const filterOrder = ['ALL', 'AC', 'WA', 'TLE', 'MLE', 'RE', 'CE', 'OLE', 'PE', 'SE', 'IE', 'PENDING', 'JUDGING'];
+    const present = filterOrder.filter((k) => k === 'ALL' || (counts[k] || 0) > 0);
+    if (!present.includes(activeSubFilter)) activeSubFilter = 'ALL';
+
+    subFiltersEl.innerHTML = present.map((k) => {
+      const label = k === 'ALL' ? `全部 (${counts.ALL})` : `${k} (${counts[k]})`;
+      return `<button type="button" class="ed-sub-chip${activeSubFilter === k ? ' is-active' : ''}" data-sub-filter="${k}">${esc(label)}</button>`;
+    }).join('');
+
+    const shown = activeSubFilter === 'ALL'
+      ? cachedSubRows
+      : cachedSubRows.filter((r) => resolveVerdictMeta(r).code === activeSubFilter);
+
+    if (!shown.length) {
+      subListEl.innerHTML = '<div class="ed-sub-empty">本题还没有符合条件的提交记录，写完代码点「提交评测」后会自动保存在这里。</div>';
+      return;
+    }
+
+    subListEl.innerHTML = shown.map((row, idx) => {
+      const m = resolveVerdictMeta(row);
+      const passed = Number(row.passedTests) || 0;
+      const total = Number(row.totalTests) || 0;
+      const scoreText = total > 0 ? `${passed}/${total} 测试点` : '—';
+      const timeText = row.maxTimeMs != null ? `${row.maxTimeMs} ms` : '';
+      const errDetail = (row.compileOutput || row.errorMessage || '').trim();
+      const src = String(row.sourceCode || '');
+      const lineCnt = src ? src.split('\n').length : 0;
+      return `
+        <article class="ed-sub-item" data-sub-idx="${idx}">
+          <div class="ed-sub-row">
+            <span class="ed-sub-badge ${m.cls}" title="${esc(m.en)}">${esc(m.code)} · ${esc(m.cn)}</span>
+            <span class="ed-sub-meta mono">#${esc(String(row.id))}</span>
+            <span class="ed-sub-meta">${esc(scoreText)}</span>
+            ${timeText ? `<span class="ed-sub-meta mono">${esc(timeText)}</span>` : ''}
+            <span class="ed-sub-time mono">${esc(fmtSubTime(row.createdAt))}</span>
+          </div>
+          ${errDetail ? `<pre class="ed-sub-err">${esc(errDetail.slice(0, 600))}</pre>` : ''}
+          <details class="ed-sub-code-box">
+            <summary>
+              <span>查看本人源代码（${lineCnt} 行）</span>
+              <span class="ed-sub-code-actions">
+                <button type="button" class="btn btn-ghost btn-sm" data-sub-copy="${row.id}">复制代码</button>
+                <button type="button" class="btn btn-ghost btn-sm" data-sub-load="${row.id}">载入编辑器</button>
+              </span>
+            </summary>
+            <pre class="ed-sub-code"><code>${esc(src)}</code></pre>
+          </details>
+        </article>`;
+    }).join('');
+  };
+
+  const loadSubRecords = async () => {
+    if (!subListEl) return;
+    subListEl.innerHTML = '<div class="ed-sub-empty">正在读取提交记录…</div>';
+    try {
+      const data = await api.get(`/api/levels/${encodeURIComponent(slug)}/submissions`);
+      cachedSubRows = Array.isArray(data && data.submissions) ? data.submissions : [];
+      renderSubRecords();
+    } catch (err) {
+      subListEl.innerHTML = `<div class="ed-sub-empty">读取提交记录失败：${esc((err && err.message) || '请稍后重试')}</div>`;
+    }
+  };
+
+  if (subRecordsBtn && subRecordsPanel) {
+    subRecordsBtn.addEventListener('click', () => {
+      sfx.click();
+      const willOpen = subRecordsPanel.hidden;
+      subRecordsPanel.hidden = !willOpen;
+      subRecordsBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (willOpen) loadSubRecords();
+    });
+  }
+  if (subRefreshBtn) {
+    subRefreshBtn.addEventListener('click', () => {
+      sfx.click();
+      loadSubRecords();
+    });
+  }
+  if (subCloseBtn && subRecordsPanel) {
+    subCloseBtn.addEventListener('click', () => {
+      sfx.click();
+      subRecordsPanel.hidden = true;
+      if (subRecordsBtn) subRecordsBtn.setAttribute('aria-expanded', 'false');
+    });
+  }
+  if (subFiltersEl) {
+    subFiltersEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-sub-filter]');
+      if (!btn) return;
+      sfx.click();
+      activeSubFilter = btn.dataset.subFilter || 'ALL';
+      renderSubRecords();
+    });
+  }
+  if (subListEl) {
+    subListEl.addEventListener('click', (e) => {
+      const copyBtn = e.target.closest('[data-sub-copy]');
+      if (copyBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = String(copyBtn.dataset.subCopy);
+        const rec = cachedSubRows.find((r) => String(r.id) === id);
+        if (rec && rec.sourceCode != null) {
+          navigator.clipboard?.writeText(rec.sourceCode).then(
+            () => toast('已复制该次提交的源代码', 'ok'),
+            () => toast('复制失败，请展开后手动选中复制', 'warn')
+          );
+        }
+        return;
+      }
+      const loadBtn = e.target.closest('[data-sub-load]');
+      if (loadBtn) {
+        e.preventDefault();
+        e.stopPropagation();
+        const id = String(loadBtn.dataset.subLoad);
+        const rec = cachedSubRows.find((r) => String(r.id) === id);
+        if (rec && rec.sourceCode != null && editor) {
+          if (typeof pushHist === 'function') pushHist('载入提交记录前');
+          editor.setValue(rec.sourceCode);
+          onEditorChange(rec.sourceCode);
+          subRecordsPanel.hidden = true;
+          if (subRecordsBtn) subRecordsBtn.setAttribute('aria-expanded', 'false');
+          toast(`已载入提交 #${id} 的源代码到编辑器`, 'ok');
+        }
+      }
+    });
+  }
+
   let resetArm = 0;
   const resetBtn = view.querySelector('[data-act="reset"]');
   resetBtn.addEventListener('click', () => {
@@ -3253,19 +3581,9 @@ if (typeof window !== 'undefined') {
       el.remove();
     }
   };
-  let archiveTimer = 0;
   const scanArchive = () => {
-    archiveTimer = 0;
-    const host = document.getElementById('view') || document.body;
-    if (!host) return;
-    host.querySelectorAll('[data-archive][data-archive-slug]:not([data-loaded])').forEach(loadArchive);
+    document.querySelectorAll('[data-archive][data-archive-slug]:not([data-loaded])').forEach(loadArchive);
   };
-  const scheduleArchive = (mutations) => {
-    if (mutations && window.CQEnv && window.CQEnv.isDecorativeMutations(mutations)) return;
-    if (archiveTimer) return;
-    archiveTimer = setTimeout(scanArchive, 140);
-  };
-  const archiveHost = document.getElementById('view') || document.body || document.documentElement;
-  new MutationObserver(scheduleArchive).observe(archiveHost, { childList: true, subtree: true });
+  new MutationObserver(scanArchive).observe(document.documentElement, { childList: true, subtree: true });
   scanArchive();
 }

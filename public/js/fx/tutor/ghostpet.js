@@ -64,6 +64,8 @@
       var H = window.innerHeight;
 
       for (var bi = 0; bi < blush.length; bi++) blush[bi].style.opacity = '0';
+      eyes.style.transformOrigin = '50px 52px';
+      box.style.filter = 'drop-shadow(0 6px 14px rgba(0,240,255,.18))';
 
       var x = W - 180;
       var y = H - 300;
@@ -72,6 +74,9 @@
       var shy = 0;        // 害羞剩余时间（ms）
       var shyCool = 0;
       var wobble = 0;
+      var prevScared = false;
+      var prevEyeTr = '';
+      var prevOp = '1';
 
       S.on(window, 'resize', function () {
         W = window.innerWidth;
@@ -133,18 +138,27 @@
         y = S.clamp(y, 70, H - 140);
 
         var scared = shy > 0;
-        eyes.style.transform = scared ? 'scaleY(.35) translateY(6px)' : (Math.sin(now / 2400) > 0.985 ? 'scaleY(.2)' : '');
-        eyes.style.transformOrigin = '50px 52px';
-        mouth.setAttribute('d', scared ? 'M44 66 q6 -4 12 0' : 'M45 66 q5 5 10 0');
-        for (var i = 0; i < blush.length; i++) {
-          blush[i].style.opacity = scared ? '1' : '0';
+        var eyeTr = scared ? 'scaleY(.35) translateY(6px)' : (Math.sin(now / 2400) > 0.985 ? 'scaleY(.2)' : '');
+        if (eyeTr !== prevEyeTr) {
+          prevEyeTr = eyeTr;
+          eyes.style.transform = eyeTr;
         }
-        arms.style.transform = scared ? 'translateY(-3px)' : '';
-        box.style.opacity = scared ? '0.55' : '1';
-        box.style.filter = scared ? 'drop-shadow(0 0 10px rgba(255,120,170,.45))' : 'drop-shadow(0 6px 14px rgba(0,240,255,.18))';
+        if (scared !== prevScared) {
+          prevScared = scared;
+          mouth.setAttribute('d', scared ? 'M44 66 q6 -4 12 0' : 'M45 66 q5 5 10 0');
+          for (var i = 0; i < blush.length; i++) {
+            blush[i].style.opacity = scared ? '1' : '0';
+          }
+          arms.style.transform = scared ? 'translateY(-3px)' : '';
+          box.style.filter = scared ? 'drop-shadow(0 0 10px rgba(255,120,170,.45))' : 'drop-shadow(0 6px 14px rgba(0,240,255,.18))';
+        }
 
         wobble = Math.max(0, wobble - 0.02);
-        if (wobble > 0.01) box.style.opacity = String(0.55 + (1 - wobble) * 0.45);
+        var nextOp = wobble > 0.01 ? (0.55 + (1 - wobble) * 0.45).toFixed(2) : (scared ? '0.55' : '1');
+        if (nextOp !== prevOp) {
+          prevOp = nextOp;
+          box.style.opacity = nextOp;
+        }
 
         // 速度是瞬时值，用完清零，否则站着不动也会一直「害羞」
         m.speed = 0;

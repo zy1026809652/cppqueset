@@ -37,11 +37,8 @@
 /* ============================================================================
  * 1. 全局基础盒模型与横向防溢出（保护所有 976 页零水平滚动条）
  * ========================================================================== */
-html {
+html, body {
   overflow-x: clip;
-}
-body {
-  overflow-x: visible;
 }
 
 main.view,
@@ -62,7 +59,7 @@ main.view,
 /* ============================================================================
  * 2. 学生端全局顶栏 (.topbar) —— Apple HIG 胶囊工具栏
  * ========================================================================== */
-html[data-theme] .topbar:not([hidden]) {
+html[data-theme] .topbar {
   min-height: 58px !important;
   height: auto !important;
   padding: 8px 16px !important;
@@ -96,7 +93,7 @@ html[data-theme] .topbar .brand-text {
 }
 
 /* 主导航条：弹性占满中间，空间不足时平滑横滑，永不半字截断（「我的进」） */
-html[data-theme] .topbar .nav:not([hidden]) {
+html[data-theme] .topbar .nav {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   display: flex !important;
@@ -116,8 +113,8 @@ html[data-theme] .topbar .nav::-webkit-scrollbar {
 }
 
 /* 单个导航项：单一干净胶囊，彻底清除底部粉线 ::after / ::before 冲突 */
-html[data-theme] .topbar .nav a:not([hidden]),
-html[data-theme] .topbar .nav a[href]:not([hidden]) {
+html[data-theme] .topbar .nav a,
+html[data-theme] .topbar .nav a[href] {
   position: relative !important;
   flex: 0 0 auto !important;
   display: inline-flex !important;
@@ -154,7 +151,6 @@ html[data-theme] .topbar .nav a.is-on {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.24),
     0 2px 8px -3px rgba(0, 0, 0, 0.22) !important;
-  outline: none !important;
 }
 
 /* 右侧工具组：统一 36px 高度横向胶囊，对齐中线 */
@@ -219,8 +215,8 @@ html[data-theme] .topbar .topbar-tools .icon-btn .tool-label {
   padding: 0 !important;
 }
 
-/* 留言箱红色未读角标：iOS/macOS 标准右上角悬浮徽章，不撑破按钮底部（[hidden] 时严格隐藏） */
-html[data-theme] .topbar .topbar-tools .ib-top-btn .ib-badge:not([hidden]) {
+/* 留言箱红色未读角标：iOS/macOS 标准右上角悬浮徽章，不撑破按钮底部 */
+html[data-theme] .topbar .topbar-tools .ib-top-btn .ib-badge {
   position: absolute !important;
   top: -5px !important;
   right: -5px !important;
@@ -1268,11 +1264,19 @@ html[data-theme]:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [da
   border-color: rgba(255, 255, 255, 0.16) !important;
 }
 
-/* 11.3 底部 Dock 真正自动隐藏 + 同心胶囊图标与短标签清晰展示（不再压扁为 44px 无字图标） */
+/* 11.3 底部 Dock 真正自动隐藏 + 纤薄尺寸，彻底消灭「压在代码和正文上看不见字」 */
 .gdk {
-  bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
-  padding: 6px 8px !important;
+  bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 6px 12px !important;
   transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease !important;
+}
+.gdk .gdk-item {
+  width: 44px !important;
+  height: 44px !important;
+}
+.gdk .gdk-item svg {
+  width: 22px !important;
+  height: 22px !important;
 }
 .gdk.is-sleep {
   transform: translateX(-50%) translateY(calc(100% + 22px)) !important;
@@ -1281,8 +1285,8 @@ html[data-theme]:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [da
 }
 
 /* 全站主内容区底部统一留白，滚到最底时绝不被 Dock 或悬浮按钮压住最后几行 */
-:is(#app, main.view, .kb-read, .level-page, .gesp-page, .rescue-page, .map-page, .progress-page, .shop-page, .admin-scope) {
-  padding-bottom: max(112px, env(safe-area-inset-bottom, 0px)) !important;
+:is(#app, main, .kb-read, .level-page, .gesp-page, .rescue-page, .map-page, .progress-page, .shop-page, .admin-scope) {
+  padding-bottom: max(120px, env(safe-area-inset-bottom, 0px)) !important;
 }
 
 /* 11.4 右侧悬浮胶囊（老师留言箱 / 提需求 / 小猫助教）阅读滚动时自动淡出避让，悬停即恢复 */
@@ -1418,7 +1422,6 @@ html[data-theme] .topbar .nav a.is-on {
   background: color-mix(in srgb, var(--accent, #0a84ff) 20%, transparent) !important;
   border: 1px solid color-mix(in srgb, var(--accent, #0a84ff) 48%, transparent) !important;
   box-shadow: none !important;
-  outline: none !important;
 }
 html[data-theme] .topbar .topbar-tools {
   gap: 5px !important;
@@ -1433,509 +1436,4 @@ html[data-theme] .topbar .topbar-tools .ib-top-btn .ib-badge {
   padding: 0 4px !important;
   font-size: 11px !important;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35) !important;
-}
-
-/* ============================================================================
- * 13. Apple HIG 全站视觉统一、对比度加固与桌面外壳/隐藏态终极收口（v20261224b）
- * ========================================================================== */
-
-/* 13.1 [hidden] 绝对隐藏权威 + 桌面外壳 (sk-desktop) 独占顶栏与滚区 */
-[hidden],
-html[data-theme] [hidden],
-html[data-skin][data-theme] [hidden],
-html[data-theme] .topbar [hidden],
-html[data-theme] .topbar .topbar-tools [hidden] {
-  display: none !important;
-}
-html[data-skin="sk-desktop"].dsk-shell-on :is(.topbar, .gdk, .tutor-fab, .fb-fab) {
-  display: none !important;
-}
-html[data-skin="sk-desktop"].dsk-shell-on #view {
-  padding-bottom: var(--desk-space-8, 32px) !important;
-  overflow-y: auto !important;
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-}
-
-/* 13.2 知识库文章 (data-kb="auto") 消灭深色主题下的刺眼纯白 .kb-story 卡片
-        根因：app.css 在 .kb-story 自身定义了浅色 --paper-card:#FFFCF4，遮蔽了 .kb-read 的深色令牌 */
-html[data-theme="dark"][data-kb="auto"] .kb-read .kb-story,
-html:not([data-theme="light"])[data-kb="auto"] .kb-read .kb-story {
-  --paper-bg: var(--panel, #141923);
-  --paper-card: color-mix(in srgb, var(--panel-2, #1b2230) 90%, transparent);
-  --paper-edge: rgba(255, 255, 255, 0.16);
-  --paper-ink: var(--ink, #eef3fb);
-  --paper-ink-2: var(--ink-2, #cfd9e8);
-  --paper-ink-3: var(--ink-3, #9caac0);
-  --paper-accent: var(--accent, #eab85c);
-  --paper-blue: var(--accent-2, #75d2bd);
-  --paper-quote: color-mix(in srgb, var(--accent, #eab85c) 11%, rgba(255, 255, 255, 0.04));
-  --paper-code-ink: #f6d58e;
-  --paper-dot: rgba(255, 255, 255, 0.03);
-  background: color-mix(in srgb, var(--panel-2, #1b2230) 88%, transparent) !important;
-  background-image: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 12px 32px -18px rgba(0, 0, 0, 0.45) !important;
-  color: var(--ink, #eef3fb) !important;
-}
-html[data-theme="light"][data-kb="auto"] .kb-read .kb-story {
-  --paper-bg: var(--panel, #ffffff);
-  --paper-card: color-mix(in srgb, var(--panel, #ffffff) 96%, var(--panel-2, #f7f8fa));
-  --paper-edge: color-mix(in srgb, var(--ink, #1b222c) 16%, transparent);
-  --paper-ink: var(--ink, #1b222c);
-  --paper-ink-2: var(--ink-2, #3b4656);
-  --paper-ink-3: var(--ink-3, #5a6678);
-  --paper-accent: var(--accent, #2563eb);
-  --paper-blue: var(--accent-2, #0b7a52);
-  --paper-quote: color-mix(in srgb, var(--accent, #2563eb) 7%, #ffffff);
-  --paper-code-ink: #7c2d12;
-  background: color-mix(in srgb, var(--panel, #ffffff) 96%, transparent) !important;
-  background-image: none !important;
-  border: 1px solid color-mix(in srgb, var(--ink, #1b222c) 12%, transparent) !important;
-  box-shadow: 0 10px 28px -16px rgba(16, 24, 40, 0.12) !important;
-  color: var(--ink, #1b222c) !important;
-}
-
-/* 13.3 知识库阅读进度条 (.kb-read-meter)：深浅色高对比半透明胶囊 + 修复 0% 时误满宽问题 */
-.kb-read-meter {
-  position: relative !important;
-  top: auto !important;
-  display: flex !important;
-  align-items: center !important;
-  gap: 10px !important;
-  height: 26px !important;
-  margin: 0 0 14px !important;
-  padding: 0 12px !important;
-  border-radius: 999px !important;
-  border: 1px solid color-mix(in srgb, var(--ink, #888) 14%, transparent) !important;
-  background: color-mix(in srgb, var(--panel, #1b2230) 76%, transparent) !important;
-  color: var(--ink-2, var(--ink)) !important;
-}
-html[data-theme="light"] .kb-read-meter {
-  background: color-mix(in srgb, var(--panel, #ffffff) 84%, transparent) !important;
-  border-color: rgba(24, 32, 44, 0.12) !important;
-  color: #364152 !important;
-}
-.kb-read-meter i {
-  flex: 0 0 auto !important;
-  height: 4px !important;
-  max-width: calc(100% - 54px) !important;
-  border-radius: 999px !important;
-  background: var(--accent, #eab85c) !important;
-}
-.kb-read-meter b {
-  margin-left: auto !important;
-  min-width: 40px !important;
-  text-align: right !important;
-  font-variant-numeric: tabular-nums !important;
-  color: var(--ink, #eef3fb) !important;
-}
-html[data-theme="light"] .kb-read-meter b {
-  color: #1b222c !important;
-}
-
-/* 13.4 消除知识详情页三层重复导航与刺眼黑分隔线，并将 7 枚纸色按钮收齐成单行分段胶囊 */
-.kb-read:has(.kb-step-nav) .kb-pro-toc {
-  display: none !important;
-}
-.kb-read-head {
-  border-bottom: 1px solid color-mix(in srgb, var(--ink, #888) 14%, transparent) !important;
-  padding-bottom: 14px !important;
-}
-/* 漫画讲义五步大标题已有编号徽标，不再叠加旧版手绘纸页的 "§ " 与虚线底边 */
-.kb-story .kb-stage-title {
-  margin: 0 !important;
-  padding: 0 !important;
-  border-bottom: none !important;
-}
-.kb-story .kb-stage-title::before {
-  content: none !important;
-}
-.kb-skins {
-  display: flex !important;
-  align-items: center !important;
-  flex-wrap: nowrap !important;
-  gap: 5px !important;
-  overflow-x: auto !important;
-  scrollbar-width: none !important;
-  max-width: 100% !important;
-  padding-bottom: 2px !important;
-}
-.kb-skins::-webkit-scrollbar {
-  display: none !important;
-}
-.kb-skins button {
-  flex: 0 0 auto !important;
-  white-space: nowrap !important;
-  padding: 4px 10px !important;
-  min-height: 28px !important;
-  font-size: 12.5px !important;
-  border-radius: 999px !important;
-}
-
-/* 13.5 知识库左侧目录 (.kb-toc) Apple HIG 磨砂玻璃与全皮肤 >=4.5:1 对比度 */
-.kb-toc {
-  border-radius: 18px !important;
-  border: 1px solid color-mix(in srgb, var(--ink, #888) 15%, transparent) !important;
-  background: color-mix(in srgb, var(--panel, #171c26) 82%, transparent) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(165%) !important;
-  backdrop-filter: blur(20px) saturate(165%) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 14px 36px -18px rgba(0, 0, 0, 0.36) !important;
-  overscroll-behavior: contain;
-}
-html[data-theme="light"] .kb-toc {
-  background: color-mix(in srgb, var(--panel, #ffffff) 86%, transparent) !important;
-  border-color: rgba(24, 32, 44, 0.12) !important;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.85),
-    0 12px 30px -16px rgba(16, 24, 40, 0.14) !important;
-}
-.kb-toc-list {
-  overscroll-behavior: contain;
-}
-.kb-toc-item {
-  border-radius: 10px !important;
-  color: var(--ink-2, var(--ink)) !important;
-}
-.kb-toc-item:hover {
-  background: color-mix(in srgb, var(--ink, #fff) 8%, transparent) !important;
-  color: var(--ink) !important;
-}
-.kb-toc-item.is-current {
-  background: color-mix(in srgb, var(--accent, #0a84ff) 16%, transparent) !important;
-  color: var(--ink) !important;
-}
-.kb-toc-no,
-.kb-toc-count,
-.kb-toc-total {
-  font-variant-numeric: tabular-nums !important;
-}
-
-/* 13.6 次级按钮 (.btn-ghost / .kb-fold-all) 补齐清晰的 Apple HIG 细描边与柔底，避免浮空纯文字 */
-html[data-theme="dark"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all),
-html[data-skin][data-theme="dark"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all),
-:is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme="dark"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all) {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  border: 1px solid rgba(255, 255, 255, 0.20) !important;
-  color: var(--ink, #eef3fb) !important;
-}
-html[data-theme="dark"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all):hover,
-html[data-skin][data-theme="dark"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all):hover,
-:is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme="dark"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all):hover {
-  background-color: rgba(255, 255, 255, 0.14) !important;
-  border-color: color-mix(in srgb, var(--accent, #eab85c) 52%, rgba(255, 255, 255, 0.28)) !important;
-}
-html[data-theme="light"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all),
-html[data-skin][data-theme="light"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all),
-:is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme="light"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all) {
-  background-color: rgba(24, 32, 44, 0.05) !important;
-  border: 1px solid rgba(24, 32, 44, 0.18) !important;
-  color: var(--ink, #1b222c) !important;
-}
-html[data-theme="light"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all):hover,
-html[data-skin][data-theme="light"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all):hover,
-:is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme="light"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all):hover {
-  background-color: rgba(24, 32, 44, 0.10) !important;
-  border-color: color-mix(in srgb, var(--accent, #0a84ff) 48%, rgba(24, 32, 44, 0.24)) !important;
-}
-
-/* 13.7 GESP 救急页去重：隐藏由 student-tools 注入的重复复制按钮 */
-.rescue-code pre > .st-copy-btn,
-.rescue-card pre > .st-copy-btn {
-  display: none !important;
-}
-
-/* 13.8 全站 Apple HIG 光学排版、数字对齐与零延迟触压手感 */
-:is(.page-title, .kb-read-title, .map-top h1, .gesp-top h1, .rescue-top h1, .pg-hero h1) {
-  letter-spacing: -0.02em !important;
-  line-height: 1.22 !important;
-  font-optical-sizing: auto;
-}
-:is(.stat-num, .kb-progress, .map-toc-item i, .gesp-count, #shop-balance) {
-  font-variant-numeric: tabular-nums !important;
-}
-:is(.btn, .kb-card, .gesp-node a, .map-toc-item, .kb-step-pill):active {
-  transform: scale(0.975);
-  transition: transform 90ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-@media (prefers-reduced-motion: reduce) {
-  :is(.btn, .kb-card, .gesp-node a, .map-toc-item, .kb-step-pill):active {
-    transform: none !important;
-  }
-}
-
-/* ============================================================================
- * 14. 全站增强收口（LaTeX 公式 + 双主题 C++ 语法着色 + 地图浮卡 + 非阻塞弹窗 + 进度菜单 + 后台去遮挡）
- * ========================================================================== */
-
-/* 14.1 行内数学公式 (.md-math) 与荧光笔高对比锁定 */
-.md-math {
-  font-family: var(--font-ui);
-  font-style: italic;
-  font-weight: 560;
-  padding: 0 2px;
-  white-space: nowrap;
-}
-.md-math sup,
-.md-math sub {
-  font-style: normal;
-  font-size: 0.76em;
-  line-height: 0;
-}
-.kb-read mark.kb-hl,
-.kbd-body mark.kb-hl,
-mark.kb-hl {
-  background: rgba(250, 204, 21, 0.30) !important;
-  color: #fff6cf !important;
-  padding: 0.06em 0.34em !important;
-  border-radius: 5px !important;
-  font-weight: 700 !important;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-}
-html[data-theme="light"] :is(.kb-read mark.kb-hl, .kbd-body mark.kb-hl, mark.kb-hl),
-html:is([data-kb="paper"], [data-kb="green"]) .kb-read mark.kb-hl {
-  background: #ffe66d !important;
-  color: #1a1612 !important;
-}
-
-/* 14.2 双主题 WCAG AA (>=4.5:1) C++ 语法着色 */
-/* 深色代码块（默认深色主题与 night/term/matrix/mono 阅读模式） */
-html[data-theme="dark"] pre code .hl-cm,
-html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read pre code .hl-cm { color: #7ee7b8 !important; font-style: italic; }
-html[data-theme="dark"] pre code .hl-str,
-html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read pre code .hl-str { color: #fcd34d !important; }
-html[data-theme="dark"] pre code .hl-pp,
-html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read pre code .hl-pp { color: #c4b5fd !important; font-weight: 600; }
-html[data-theme="dark"] pre code .hl-kw,
-html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read pre code .hl-kw { color: #6bb5ff !important; font-weight: 700; }
-html[data-theme="dark"] pre code .hl-ty,
-html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read pre code .hl-ty { color: #5eead4 !important; }
-html[data-theme="dark"] pre code .hl-num,
-html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read pre code .hl-num { color: #fda4af !important; }
-
-/* 浅色代码块（浅色主题与 paper/green 护眼阅读模式：深色高对比墨水，绝不刺眼发虚） */
-html[data-theme="light"] pre code .hl-cm,
-html:is([data-kb="paper"], [data-kb="green"]) .kb-read pre code .hl-cm { color: #166534 !important; font-style: italic; }
-html[data-theme="light"] pre code .hl-str,
-html:is([data-kb="paper"], [data-kb="green"]) .kb-read pre code .hl-str { color: #9a3412 !important; }
-html[data-theme="light"] pre code .hl-pp,
-html:is([data-kb="paper"], [data-kb="green"]) .kb-read pre code .hl-pp { color: #6d28d9 !important; font-weight: 600; }
-html[data-theme="light"] pre code .hl-kw,
-html:is([data-kb="paper"], [data-kb="green"]) .kb-read pre code .hl-kw { color: #1d4ed8 !important; font-weight: 700; }
-html[data-theme="light"] pre code .hl-ty,
-html:is([data-kb="paper"], [data-kb="green"]) .kb-read pre code .hl-ty { color: #0f766e !important; }
-html[data-theme="light"] pre code .hl-num,
-html:is([data-kb="paper"], [data-kb="green"]) .kb-read pre code .hl-num { color: #be123c !important; }
-
-/* 14.3 课后自测题 <details> 单箭头与展开/收起文案切换 */
-details.kb-ex-sol > summary {
-  width: fit-content !important;
-  max-width: 100% !important;
-  cursor: pointer !important;
-  list-style: disclosure-closed !important;
-}
-details.kb-ex-sol[open] > summary {
-  list-style: disclosure-open !important;
-}
-details.kb-ex-sol > summary .sol-open { display: none; }
-details.kb-ex-sol[open] > summary .sol-closed { display: none; }
-details.kb-ex-sol[open] > summary .sol-open { display: inline; }
-
-/* 14.4 关卡地图：顶层玻璃浮卡 (.map-float-tip)、章头可点击、防裁切与焦点环 */
-.map-shell {
-  position: relative;
-  overflow: visible !important;
-}
-.tilemap .tile-head {
-  pointer-events: auto !important;
-  cursor: pointer !important;
-}
-.tilemap .node:focus-visible .tile-plate {
-  filter: drop-shadow(0 0 0 2px var(--accent, #38bdf8)) drop-shadow(0 0 10px rgba(56, 189, 248, 0.55));
-}
-.map-float-tip {
-  position: absolute;
-  z-index: 60;
-  pointer-events: none;
-  min-width: 184px;
-  max-width: 264px;
-  padding: 10px 13px;
-  border-radius: 13px;
-  background: rgba(14, 20, 32, 0.94);
-  color: #f1f5f9;
-  border: 1px solid color-mix(in srgb, var(--accent, #eab85c) 40%, rgba(255, 255, 255, 0.16));
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.44);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  backdrop-filter: blur(16px) saturate(160%);
-  font-family: var(--font-ui, system-ui, sans-serif);
-  line-height: 1.42;
-}
-html[data-theme="light"] .map-float-tip {
-  background: rgba(255, 253, 248, 0.96);
-  color: #141c27;
-  border-color: rgba(20, 28, 39, 0.16);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
-}
-.map-float-tip .mft-title { font-size: 13.5px; font-weight: 700; margin-bottom: 3px; }
-.map-float-tip .mft-meta { font-size: 12px; opacity: 0.78; margin-bottom: 4px; }
-.map-float-tip .mft-status { font-size: 12px; font-weight: 650; color: var(--accent, #eab85c); }
-html[data-theme="light"] .map-float-tip .mft-status { color: #0b6b84; }
-.map-float-tip .mft-status.is-locked { color: #94a3b8; }
-.map-float-tip .mft-status.is-passed { color: #4ade80; }
-html[data-theme="light"] .map-float-tip .mft-status.is-passed { color: #15803d; }
-
-/* 14.5 顶栏用户胶囊可点击改密提示 + 我的进度页「更多 ▾」下拉浮层 */
-html[data-theme] .topbar .user-chip:not([hidden]) {
-  cursor: pointer !important;
-}
-.pg-head,
-.pg-head-actions,
-.pg-actions {
-  overflow: visible !important;
-}
-details.pg-more-actions {
-  position: relative !important;
-  display: inline-block !important;
-  overflow: visible !important;
-}
-details.pg-more-actions > summary {
-  cursor: pointer !important;
-  user-select: none !important;
-}
-details.pg-more-actions[open] > .pg-more-menu {
-  position: absolute !important;
-  top: calc(100% + 6px) !important;
-  right: 0 !important;
-  z-index: 85 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 4px !important;
-  min-width: 158px !important;
-  padding: 6px !important;
-  border-radius: 12px !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  background: rgba(20, 26, 38, 0.96) !important;
-  color: #f4f7fb !important;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42) !important;
-}
-html[data-theme="light"] details.pg-more-actions[open] > .pg-more-menu {
-  background: #ffffff !important;
-  color: #141c27 !important;
-  border-color: rgba(20, 28, 39, 0.14) !important;
-  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.14) !important;
-}
-details.pg-more-actions[open] > .pg-more-menu .btn {
-  width: 100% !important;
-  justify-content: flex-start !important;
-  white-space: nowrap !important;
-}
-
-/* 14.6 Apple HIG 非阻塞确认/输入弹窗 (.hig-dialog-*) */
-.hig-dialog-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 10040;
-  display: grid;
-  place-items: center;
-  padding: 16px;
-  background: rgba(10, 14, 24, 0.56);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-.hig-dialog-card {
-  width: min(420px, 100%);
-  border-radius: 18px;
-  padding: 22px 22px 18px;
-  background: rgba(22, 28, 40, 0.96);
-  color: #f4f7fb;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44);
-  font-family: var(--font-ui, system-ui, sans-serif);
-  overscroll-behavior: contain;
-}
-html[data-theme="light"] .hig-dialog-card {
-  background: #ffffff;
-  color: #141c27;
-  border-color: rgba(20, 28, 39, 0.12);
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16);
-}
-.hig-dialog-title { margin: 0 0 8px; font-size: 17px; font-weight: 700; line-height: 1.35; }
-.hig-dialog-msg { margin: 0 0 16px; font-size: 14px; line-height: 1.6; opacity: 0.9; }
-.hig-dialog-input {
-  width: 100%;
-  box-sizing: border-box;
-  margin-bottom: 16px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.38);
-  background: rgba(148, 163, 184, 0.10);
-  color: inherit;
-  font-size: 14px;
-}
-.hig-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.hig-dialog-btn {
-  min-height: 38px;
-  padding: 8px 16px;
-  border-radius: 10px;
-  border: 1px solid transparent;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-.hig-dialog-cancel { background: rgba(148, 163, 184, 0.18); color: inherit; }
-.hig-dialog-primary { background: var(--accent, #2563eb); color: #ffffff; }
-.hig-dialog-danger { background: #dc2626; color: #ffffff; }
-
-/* 14.7 教师后台桌面端隐藏重复底部 Dock + 审阅弹窗层级 + 跳过导航链接 + 触屏防缩放 */
-@media (min-width: 961px) {
-  body:is(.admin, .admin-mode).admin-scope .ad-dock,
-  body:is(.admin, .admin-mode).admin-scope #adDock {
-    display: none !important;
-  }
-}
-body.admin-mode #cqInboxFab,
-body.admin-mode #btn-inbox,
-body.is-logged-out #cqInboxFab,
-body.is-logged-out #cqInboxAlert {
-  display: none !important;
-}
-body:is(.admin, .admin-mode).admin-scope .ad-modal:not([hidden]) {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 10020 !important;
-  display: grid !important;
-  place-items: center !important;
-  background: rgba(8, 12, 22, 0.56) !important;
-}
-body:is(.admin, .admin-mode).admin-scope table select {
-  min-width: 136px !important;
-}
-.skip-link {
-  position: fixed;
-  top: -120px;
-  left: 16px;
-  z-index: 10050;
-  padding: 10px 16px;
-  border-radius: 10px;
-  background: var(--accent, #2563eb);
-  color: #ffffff;
-  font-weight: 600;
-  text-decoration: none;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
-  transition: top 0.16s ease;
-}
-.skip-link:focus {
-  top: 12px;
-}
-@media (pointer: coarse) {
-  input[type="text"],
-  input[type="search"],
-  input[type="password"],
-  textarea,
-  select {
-    font-size: 16px;
-  }
 }

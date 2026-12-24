@@ -27,49 +27,129 @@
             },
             {
               "seq": 2,
-              "name": "隐藏 1",
+              "name": "隐藏 1：最小边界 1:00:00 + 1s",
               "visibility": "hidden",
-              "stdin": "12\n59\n59\n8\n",
-              "expectedStdout": "13 0 7\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1\n0\n0\n1\n",
+              "expectedStdout": "1 0 1\n"
             },
             {
               "seq": 3,
-              "name": "隐藏 2",
+              "name": "隐藏 2：不进位 1:23:45 + 10s",
               "visibility": "hidden",
-              "stdin": "12\n59\n59\n14\n",
-              "expectedStdout": "13 0 13\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1\n23\n45\n10\n",
+              "expectedStdout": "1 23 55\n"
             },
             {
               "seq": 4,
-              "name": "隐藏 3",
+              "name": "隐藏 3：恰好进分 1:00:59 + 1s",
               "visibility": "hidden",
-              "stdin": "12\n59\n59\n9\n",
-              "expectedStdout": "13 0 8\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1\n0\n59\n1\n",
+              "expectedStdout": "1 1 0\n"
             },
             {
               "seq": 5,
-              "name": "隐藏 4",
+              "name": "隐藏 4：恰好进时 1:59:59 + 1s",
               "visibility": "hidden",
-              "stdin": "12\n59\n59\n15\n",
-              "expectedStdout": "13 0 14\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1\n59\n59\n1\n",
+              "expectedStdout": "2 0 0\n"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5：恰好整1小时 k=3600",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "3\n15\n20\n3600\n",
+              "expectedStdout": "4 15 20\n"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 6：跨越两小时边界",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "5\n59\n59\n3600\n",
+              "expectedStdout": "6 59 59\n"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 7：多分钟进位 8:30:40 + 1820s",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "8\n30\n40\n1820\n",
+              "expectedStdout": "9 1 0\n"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 8：秒刚好归零 10:12:30 + 30s",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n12\n30\n30\n",
+              "expectedStdout": "10 13 0\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 9：分秒同时进位 6:59:30 + 30s",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "6\n59\n30\n30\n",
+              "expectedStdout": "7 0 0\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 10：整点加半小时",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "12\n0\n0\n1800\n",
+              "expectedStdout": "12 30 0\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 11：午后边界 12:30:30 + 2000s",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "12\n30\n30\n2000\n",
+              "expectedStdout": "13 3 50\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 12：12:59:59 + 1s",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "12\n59\n59\n1\n",
+              "expectedStdout": "13 0 0\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 13：12:59:59 + 3599s",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "12\n59\n59\n3599\n",
+              "expectedStdout": "13 59 58\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 14：上限规模 12:59:59 + 3600s",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "12\n59\n59\n3600\n",
+              "expectedStdout": "13 59 59\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：前三行每行包含一个整数，分别表示小杨开始学习时刻的时 h、分 m、秒 s（h,m,s 的值符合 1≤h≤12,0≤m≤59,0≤s≤59）。\n\n输出：输出一行，包含三个整数，分别表示小杨开始休息时刻的时、分、秒。\n\n要算的是：小杨计划在某个时刻开始学习，并决定在学习 k 秒后开始休息。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+              "contentMd": "输入四个整数：`h, m, s`（$1 \\le h \\le 12, 0 \\le m, s \\le 59$）表示开始时刻，以及学习的秒数 `k`（$1 \\le k \\le 3600$）。要求输出学习结束时的“时 分 秒”，用空格隔开。\n\n手算样例 `12 59 59` 加 `10` 秒：先加秒变 `69`，进 1 分余 `9` 秒；分变 `60`，进 1 时余 `0` 分；时变 `13`。输出 `13 0 9`。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **模拟 / 按题意逐步计算**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（模拟 / 按题意逐步计算 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+              "contentMd": "最稳妥、最不易出错的方法是**统一换算成总秒数**再拆回时分秒，时间复杂度 $O(1)$：\n1. `now = h * 3600 + m * 60 + s + k`。\n2. `hh = now / 3600; now %= 3600;`。\n3. `mm = now / 60; ss = now % 60;`。\n4. 依次输出 `hh mm ss`。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\ncin>>h>>m>>s;\ncin>>k;\nint now=h*60*60+m*60+s;\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+              "contentMd": "易错边界：\n- 本题**不要**对小时 `% 24` 或 `% 12`（样例 `12:59:59 + 10s` 直接输出 `13 0 9`）。\n- 不要用 `09` 这种补零格式，直接输出整数即可。\n\n核心代码思路：\n```cpp\nint now = h * 3600 + m * 60 + s + k;\nint hh = now / 3600;\nnow %= 3600;\nint mm = now / 60, ss = now % 60;\ncout << hh << \" \" << mm << \" \" << ss << \"\\n\";\n```"
             }
           ]
         },
@@ -100,73 +180,121 @@
             },
             {
               "seq": 3,
-              "name": "隐藏 1",
+              "name": "隐藏 1：最小立方数 n=1",
               "visibility": "hidden",
-              "stdin": "11\n",
-              "expectedStdout": "No\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1\n",
+              "expectedStdout": "Yes\n"
             },
             {
               "seq": 4,
-              "name": "隐藏 2",
+              "name": "隐藏 2：非立方数 n=2",
               "visibility": "hidden",
-              "stdin": "13\n",
-              "expectedStdout": "No\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "2\n",
+              "expectedStdout": "No\n"
             },
             {
               "seq": 5,
-              "name": "隐藏 3",
+              "name": "隐藏 3：非立方数 n=7",
               "visibility": "hidden",
-              "stdin": "6\n",
-              "expectedStdout": "No\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "7\n",
+              "expectedStdout": "No\n"
             },
             {
               "seq": 6,
-              "name": "隐藏 4",
+              "name": "隐藏 4：非立方数 n=26",
               "visibility": "hidden",
-              "stdin": "12\n",
-              "expectedStdout": "No\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "26\n",
+              "expectedStdout": "No\n"
             },
             {
               "seq": 7,
-              "name": "隐藏 5",
+              "name": "隐藏 5：立方数 n=27",
               "visibility": "hidden",
-              "stdin": "4\n",
-              "expectedStdout": "No\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "27\n",
+              "expectedStdout": "Yes\n"
             },
             {
               "seq": 8,
-              "name": "隐藏 6",
+              "name": "隐藏 6：立方数 n=64",
               "visibility": "hidden",
-              "stdin": "7\n",
-              "expectedStdout": "No\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "64\n",
+              "expectedStdout": "Yes\n"
             },
             {
               "seq": 9,
-              "name": "隐藏 7",
+              "name": "隐藏 7：立方数 n=125",
               "visibility": "hidden",
-              "stdin": "5\n",
-              "expectedStdout": "No\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "125\n",
+              "expectedStdout": "Yes\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 8：立方数 n=216",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "216\n",
+              "expectedStdout": "Yes\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 9：立方数 n=343",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "343\n",
+              "expectedStdout": "Yes\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 10：立方数 n=512",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "512\n",
+              "expectedStdout": "Yes\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 11：立方数 n=729",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "729\n",
+              "expectedStdout": "Yes\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 12：接近上限非立方 n=999",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "999\n",
+              "expectedStdout": "No\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 13：上限规模立方数 n=1000",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1000\n",
+              "expectedStdout": "Yes\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含一个正整数 n。\n\n输出：如果正整数 n 是一个立方数，输出 Yes，否则输出 No。\n\n要算的是：小杨有一个正整数 n，他想知道 n 是否是一个立方数。\n\n拿这 2 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+              "contentMd": "输入一个正整数 $n$（$1 \\le n \\le 1000$），判断是否存在正整数 $x$ 满足 $x \\times x \\times x = n$。存在输出 `Yes`，否则输出 `No`。\n\n样例 1：`8 = 2 × 2 × 2`，输出 `Yes`；样例 2：`9` 不是任何整数的立方，输出 `No`。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **模拟 / 按题意逐步计算**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（模拟 / 按题意逐步计算 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+              "contentMd": "直接用循环从小到大枚举 `i`，检查 `i * i * i == n` 即可，时间复杂度 $O(\\sqrt[3]{n})$：\n1. 枚举 `i` 从 `1` 开始，直到 `i * i * i > n`（或 `i <= n`）。\n2. 一旦发现 `i * i * i == n`，标记找到并 `break`。\n3. 最后根据标记输出 `Yes` 或 `No`。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\ncin>>n;\nint fl=0;\nfor(int i=1;i<=n;i++){\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+              "contentMd": "易错边界：\n- 输出大小写必须严格匹配 `Yes` / `No`，不能写成 `YES` 或 `yes`。\n- 别漏掉 `n = 1`（`1 × 1 × 1 = 1`，答案是 `Yes`）和 `n = 1000`（`10^3 = 1000`，答案是 `Yes`）。\n- 尽量不要用 `cbrt` 或 `pow(n, 1.0/3)`，避免浮点精度误差。\n\n核心代码思路：\n```cpp\nbool ok = false;\nfor (int i = 1; i * i * i <= n; ++i) {\n    if (i * i * i == n) { ok = true; break; }\n}\ncout << (ok ? \"Yes\\n\" : \"No\\n\");\n```"
             }
           ]
         }
@@ -195,49 +323,129 @@
             },
             {
               "seq": 2,
-              "name": "隐藏 1",
+              "name": "隐藏 1：最小边界 n=1, a1=1",
               "visibility": "hidden",
-              "stdin": "2\n5\n3\n",
-              "expectedStdout": "Yes\nNo\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1\n1\n",
+              "expectedStdout": "No\n"
             },
             {
               "seq": 3,
-              "name": "隐藏 2",
+              "name": "隐藏 2：最小有解 n=1, a1=2",
               "visibility": "hidden",
-              "stdin": "2\n5\n9\n",
-              "expectedStdout": "Yes\nNo\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1\n2\n",
+              "expectedStdout": "Yes\n"
             },
             {
               "seq": 4,
-              "name": "隐藏 3",
+              "name": "隐藏 3：全无解小值",
               "visibility": "hidden",
-              "stdin": "2\n5\n2\n",
-              "expectedStdout": "Yes\nYes\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "6\n1\n3\n4\n6\n7\n9\n",
+              "expectedStdout": "No\nNo\nNo\nNo\nNo\nNo\n"
             },
             {
               "seq": 5,
-              "name": "隐藏 4",
+              "name": "隐藏 4：全有解小值",
               "visibility": "hidden",
-              "stdin": "2\n5\n6\n",
-              "expectedStdout": "Yes\nNo\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "6\n2\n5\n8\n10\n13\n18\n",
+              "expectedStdout": "Yes\nYes\nYes\nYes\nYes\nYes\n"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5：含平方数本身(不可用0)",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n1\n4\n9\n16\n25\n36\n49\n64\n81\n100\n",
+              "expectedStdout": "No\nNo\nNo\nNo\nYes\nNo\nNo\nNo\nNo\nYes\n"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 6：毕达哥拉斯数",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "6\n25\n100\n169\n289\n625\n10000\n",
+              "expectedStdout": "Yes\nYes\nYes\nYes\nYes\nYes\n"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 7：相等双平方 x=y",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n2\n8\n18\n32\n50\n72\n98\n200\n500000\n980000\n",
+              "expectedStdout": "Yes\nYes\nYes\nYes\nYes\nYes\nYes\nYes\nYes\nYes\n"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 8：质数模4分类",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n5\n13\n17\n29\n3\n7\n11\n19\n23\n31\n",
+              "expectedStdout": "Yes\nYes\nYes\nYes\nNo\nNo\nNo\nNo\nNo\nNo\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 9：中等混合 10个",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n121\n122\n123\n124\n125\n126\n127\n128\n129\n130\n",
+              "expectedStdout": "No\nYes\nNo\nNo\nYes\nNo\nNo\nYes\nNo\nYes\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 10：接近上限有解",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "5\n999998\n998001\n998002\n1000000\n999997\n",
+              "expectedStdout": "No\nYes\nYes\nYes\nYes\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 11：大质数混合",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "5\n999983\n999979\n999961\n999959\n999953\n",
+              "expectedStdout": "No\nNo\nYes\nNo\nYes\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 12：接近上限混合 10个",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n1000000\n999999\n999998\n999997\n999996\n999995\n999994\n999993\n999992\n999991\n",
+              "expectedStdout": "Yes\nNo\nNo\nYes\nNo\nNo\nNo\nNo\nNo\nNo\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 13：上限规模 n=10 全大平方和",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n200000\n500000\n625000\n800000\n900000\n980000\n990000\n999000\n999998\n1000000\n",
+              "expectedStdout": "Yes\nYes\nYes\nYes\nYes\nYes\nNo\nNo\nNo\nYes\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 14：随机大值 n=10",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n898133\n518161\n538912\n455880\n680286\n215793\n186651\n215119\n466048\n166935\n",
+              "expectedStdout": "Yes\nNo\nNo\nNo\nNo\nYes\nNo\nNo\nNo\nNo\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含一个正整数 n，代表正整数数量。\n\n输出：对于每个正整数 ai，如果存在两个正整数 x 和 y 满足 x×x+y×y=ai，输出 Yes，否则输出 No。\n\n要算的是：小杨有 n 个正整数 a1,a2,…,an，他想知道对于所有的 i(1≤i≤n)，是否存在两个正整数 x 和 y 满足 x×x+y×y=ai。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：对于全部数据，保证有 1≤n≤10，1≤a_i≤10^6。——范围会决定用不用 `long long`。"
+              "contentMd": "输入 $n$（$1 \\le n \\le 10$）组询问，每组给一个正整数 $a_i$（$1 \\le a_i \\le 10^6$）。判断是否存在两个**正整数** $x, y$（都 $\\ge 1$）使得 $x^2 + y^2 = a_i$。\n\n样例：`5 = 1^2 + 2^2` 输出 `Yes`；`4` 虽然是 `0^2 + 2^2`，但 `0` 不是正整数，所以输出 `No`。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **模拟 / 按题意逐步计算**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（模拟 / 按题意逐步计算 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：对于第一个正整数，存在 1^2 + 2^2 = 5，因此答案为 Yes。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+              "contentMd": "单组只需枚举 $x$ 即可，时间复杂度 $O(n \\sqrt{a})$：\n1. 令 `i` 从 `1` 枚举到满足 `i * i < a_i`（保证剩下的 `j = a_i - i * i` 严格大于 `0`）。\n2. 判断 `j` 是否为完全平方数：取 `y = (int)sqrt(j + 1e-7)`，检查 `y * y == j`。\n3. 若存在任意一对，输出 `Yes`；否则输出 `No`。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nint y = sqrt(x);\nreturn y*y==x;\ncin>>t;\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+              "contentMd": "易错边界：\n- **关键陷阱**：`x` 和 `y` 都必须是**正整数**，循环条件必须写 `i * i < n`（不能写 `<=`），且 `i` 从 `1` 开始。\n- 允许 `x == y`，如 `2 = 1^2 + 1^2`、`8 = 2^2 + 2^2` 都要输出 `Yes`。\n- 别用双重循环 `i, j` 从 `1` 跑到 `1000`，虽然 $10 \\times 1000^2 = 10^7$ 勉强能过，但单层枚举快得多。\n\n核心代码思路：\n```cpp\nbool ok = false;\nfor (int i = 1; i * i < x; ++i) {\n    int j = x - i * i;\n    int y = (int)sqrt(j + 1e-7);\n    if (y * y == j) { ok = true; break; }\n}\ncout << (ok ? \"Yes\\n\" : \"No\\n\");\n```"
             }
           ]
         },
@@ -258,20 +466,132 @@
               "visibility": "sample",
               "stdin": "25\n2\n",
               "expectedStdout": "9\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1：最小边界 n=1, k=1",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n1\n",
+              "expectedStdout": "1\n"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2：未出现 n=1, k=9",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n9\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3：临界 n=9, k=9",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "9\n9\n",
+              "expectedStdout": "1\n"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4：两位边界 n=10, k=1",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n1\n",
+              "expectedStdout": "2\n"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5：含连续1 n=11, k=1",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "11\n1\n",
+              "expectedStdout": "4\n"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 6：k=9 到99",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "99\n9\n",
+              "expectedStdout": "20\n"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 7：k=5 到100",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "100\n5\n",
+              "expectedStdout": "20\n"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 8：k=1 到111",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "111\n1\n",
+              "expectedStdout": "36\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 9：k=7 到277",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "277\n7\n",
+              "expectedStdout": "56\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 10：k=3 到333",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "333\n3\n",
+              "expectedStdout": "102\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 11：k=8 到500",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "500\n8\n",
+              "expectedStdout": "100\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 12：k=4 到888",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "888\n4\n",
+              "expectedStdout": "279\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 13：上限规模 n=1000, k=1",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1000\n1\n",
+              "expectedStdout": "301\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 14：上限规模 n=1000, k=9",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1000\n9\n",
+              "expectedStdout": "300\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含一个正整数 n。\n\n输出：输出从 1 到 n 的所有正整数中， k 出现的次数。\n\n要算的是：小杨认为自己的幸运数是正整数 k（注：保证 1≤k≤9）。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：对于全部数据，保证有 1≤n≤10^5，1≤k≤9。——范围会决定用不用 `long long`。"
+              "contentMd": "输入两个正整数 $n$（$1 \\le n \\le 1000$）和幸运数字 $k$（$1 \\le k \\le 9$）。统计从 `1` 到 `n` 的所有正整数写出来后，数字 `k` 一共出现了多少**次**。\n\n样例 `n = 25, k = 2`：`2, 12, 20, 21, 22(算2次!), 23, 24, 25`，一共出现 `9` 次。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **枚举 / 计数**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（枚举 / 计数 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：从 1 到 25 中，2 出现的正整数有 2, 12, 20, 21, 22, 23, 24, 25，一共出现了 9 次。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+              "contentMd": "逐个枚举 `i = 1..n` 并用**短除法拆位**统计，时间复杂度 $O(n \\log_{10} n)$：\n1. 写函数 `countDigit(x, k)`：当 `x > 0` 时，检查个位 `x % 10 == k`，成立则 `cnt++`，然后 `x /= 10`。\n2. 累加 `1..n` 所有 `countDigit(i, k)` 的结果并输出。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nint cnt = 0;\nwhile (x > 0) {\nint tmp = x % 10;\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+              "contentMd": "易错边界：\n- 题目问的是数字 `k` 出现的**总次数**，不是“包含 `k` 的整数个数”——例如 `22` 中 `2` 出现两次，必须加 `2`。\n- 不要修改外层循环变量 `i`，把 `i` 传值进函数或在临时变量 `tmp = i` 上不断 `/= 10`。\n\n核心代码思路：\n```cpp\nint check(int x, int k) {\n    int cnt = 0;\n    while (x > 0) {\n        if (x % 10 == k) cnt++;\n        x /= 10;\n    }\n    return cnt;\n}\n```"
             }
           ]
         }
@@ -300,33 +620,129 @@
             },
             {
               "seq": 2,
-              "name": "隐藏 1",
+              "name": "隐藏 1：最小偏移 n=1",
               "visibility": "hidden",
-              "stdin": "4\n",
-              "expectedStdout": "EFGHIJKLMNOPQRSTUVWXYZABCD\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1\n",
+              "expectedStdout": "BCDEFGHIJKLMNOPQRSTUVWXYZA\n"
             },
             {
               "seq": 3,
-              "name": "隐藏 2",
+              "name": "隐藏 2：偏移 n=2",
               "visibility": "hidden",
-              "stdin": "1\n",
-              "expectedStdout": "BCDEFGHIJKLMNOPQRSTUVWXYZA\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "2\n",
+              "expectedStdout": "CDEFGHIJKLMNOPQRSTUVWXYZAB\n"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3：偏移 n=5",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "5\n",
+              "expectedStdout": "FGHIJKLMNOPQRSTUVWXYZABCDE\n"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4：偏移 n=10",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n",
+              "expectedStdout": "KLMNOPQRSTUVWXYZABCDEFGHIJ\n"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5：偏移 n=13",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "13\n",
+              "expectedStdout": "NOPQRSTUVWXYZABCDEFGHIJKLM\n"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 6：偏移 n=25",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "25\n",
+              "expectedStdout": "ZABCDEFGHIJKLMNOPQRSTUVWXY\n"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 7：恰好一圈 n=26",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "26\n",
+              "expectedStdout": "ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 8：偏移 n=27",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "27\n",
+              "expectedStdout": "BCDEFGHIJKLMNOPQRSTUVWXYZA\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 9：偏移 n=51",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "51\n",
+              "expectedStdout": "ZABCDEFGHIJKLMNOPQRSTUVWXY\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 10：恰好两圈 n=52",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "52\n",
+              "expectedStdout": "ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 11：偏移 n=53",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "53\n",
+              "expectedStdout": "BCDEFGHIJKLMNOPQRSTUVWXYZA\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 12：偏移 n=78",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "78\n",
+              "expectedStdout": "ABCDEFGHIJKLMNOPQRSTUVWXYZ\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 13：偏移 n=99",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "99\n",
+              "expectedStdout": "VWXYZABCDEFGHIJKLMNOPQRSTU\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 14：上限规模 n=100",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "100\n",
+              "expectedStdout": "WXYZABCDEFGHIJKLMNOPQRSTUV\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含一个正整数 n。\n\n输出：输出在偏移量为 n 的情况下，大写字母表 ABCDEFGHIJKLMNOPQRSTUVWXYZ 移位替换后的结果。\n\n要算的是：小杨学习了加密技术移位，所有大写字母都向后按照⼀个固定数目进行偏移。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：对于全部数据，保证有1≤n≤1000。——范围会决定用不用 `long long`。"
+              "contentMd": "输入一个正整数偏移量 $n$（$1 \\le n \\le 100$）。将大写字母表 `A~Z` 视作首尾相接的环，每个字母向后移动 `n` 位，输出移位后的完整 26 个大写字母。\n\n样例 `n = 3`：`A→D, ..., W→Z, X→A, Y→B, Z→C`，输出 `DEFGHIJKLMNOPQRSTUVWXYZABC`。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **字符串处理 / 数论 / 数学计算**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（字符串处理 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+              "contentMd": "直接用取模公式计算每个位置的新字母，时间复杂度 $O(26) = O(1)$：\n1. 枚举 `i = 0..25`。\n2. 偏移后的字母序号为 `j = (i + n) % 26`。\n3. 输出字符 `char('A' + j)`，最后换行。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\ncin>>n;\nint fl=0;\nfor(int i=0;i<26;i++){\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+              "contentMd": "易错边界：\n- `n` 可能大于 `26`（最大到 `100`），**必须**对 `26` 取模，不能直接写 `'A' + i + n` 否则会输出非字母 ASCII 字符。\n- 题目只要求输出移位后的 **26 位大写字母表**，不要多读一个字符串，也不要输出空格。\n\n核心代码思路：\n```cpp\nfor (int i = 0; i < 26; ++i) {\n    char ch = 'A' + (i + n) % 26;\n    cout << ch;\n}\ncout << '\\n';\n```"
             }
           ]
         },
@@ -347,20 +763,132 @@
               "visibility": "sample",
               "stdin": "2\n3\n1 2 4\n5\n1 2 3 4 5\n",
               "expectedStdout": "Yes\nNo\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1：最小边界 t=1, n=1",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n1\n1\n",
+              "expectedStdout": "Yes\n"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2：单元素最大值 10^9",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n1\n1000000000\n",
+              "expectedStdout": "Yes\n"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3：全相等 Yes",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n5\n7 7 7 7 7\n",
+              "expectedStdout": "Yes\n"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4：最大值不能整除某元素 No",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n4\n2 3 5 6\n",
+              "expectedStdout": "No\n"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5：2的幂次链 Yes",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n10\n1 2 4 8 16 32 64 128 256 512\n",
+              "expectedStdout": "Yes\n"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 6：含重复最大值 Yes",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n6\n2 6 3 6 1 6\n",
+              "expectedStdout": "Yes\n"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 7：乱序且唯一倍数在首位",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n16\n120 1 2 3 4 5 6 8 10 12 15 20 24 30 40 60\n",
+              "expectedStdout": "Yes\n"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 8：最大值上限 10^9 整除",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n4\n1 1000 1000000 1000000000\n",
+              "expectedStdout": "Yes\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 9：最大值上限 10^9 不整除",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n4\n1 3 1000 1000000000\n",
+              "expectedStdout": "No\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 10：多组混合 t=10",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n4\n1 2 4 8\n3\n2 3 4\n3\n5 5 5\n2\n1 1000000000\n2\n3 1000000000\n6\n12 1 2 3 4 6\n4\n10 2 5 3\n5\n100 25 50 20 4\n4\n999999999 3 9 27\n2\n1000000000 999999999\n",
+              "expectedStdout": "Yes\nNo\nYes\nYes\nNo\nYes\nNo\nYes\nYes\nNo\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 11：中等全因数 Yes n=100",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n100\n1 2 3 4 5 6 10 12 15 20 30 60 120 240 360 720 1 2 3 4 5 6 10 12 15 20 30 60 120 240 360 720 1 2 3 4 5 6 10 12 15 20 30 60 120 240 360 720 1 2 3 4 5 6 10 12 15 20 30 60 120 240 360 720 1 2 3 4 5 6 10 12 15 20 30 60 120 240 360 720 1 2 3 4 5 6 10 12 15 20 30 60 120 240 360 720 720 720 720 720\n",
+              "expectedStdout": "Yes\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 12：中等随机 No n=200",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n200\n2793 9115 2014 8756 5797 2998 4887 7141 4165 3698 5397 984 923 8943 816 1286 2399 9977 2675 1721 4522 3289 5287 7370 6202 2832 5321 2408 6395 1286 8741 930 6199 6170 9697 1731 3451 1523 304 5931 9132 4349 8275 9898 7296 5898 792 3182 9119 2357 7693 6907 836 4009 6498 4323 959 5683 1996 1443 2931 1146 741 1953 8333 9566 7331 3036 4420 1104 5237 4286 2714 3438 9807 7128 1641 122 2833 2987 7411 9205 5064 8277 1856 9285 9819 5011 8930 6804 2184 1860 2388 4515 4004 9786 418 2468 2901 6107 2458 4737 3776 4479 5653 7320 6471 7060 5800 2000 9081 6629 9879 4994 6073 2239 6418 8525 9245 9975 5250 285 4177 5253 5800 9814 378 4315 5452 2850 5753 7166 7959 7088 4668 4687 241 667 6220 4184 4924 1004 5695 3682 7335 1841 6232 6549 5425 8514 5235 3053 3981 313 2103 6644 4376 9754 2457 2268 6479 7753 1000 7689 8702 4626 3574 9004 726 7812 5341 2994 4947 8134 8785 7981 384 6719 9887 2743 3635 5617 7428 4882 4359 7196 4315 9935 5194 6755 3347 3410 1502 1333 6813 5867 333 6926 371 6359\n",
+              "expectedStdout": "No\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 13：较大规模 Yes n=500",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n500\n720 60 720 720 1 180 10 4 180 720 20 12 12 4 15 5040 6 60 120 12 12 720 3 5040 1 10 20 180 30 360 6 60 5 60 60 12 720 5 20 5 5040 1440 30 5040 180 1 2520 60 4 10 5 4 20 20 60 60 5040 4 20 360 1440 6 180 720 30 720 1440 5 30 1 20 15 6 2520 30 10 360 5 60 360 60 30 5 1440 5 30 360 2 120 20 180 4 5040 6 20 10 2 2520 60 1 360 2520 3 12 12 720 30 2520 1 5040 360 1440 120 10 5040 6 60 10 4 2 1440 360 120 60 4 60 20 1440 5 15 15 15 3 5040 12 180 60 360 60 10 10 6 1 10 180 15 360 2520 1 720 6 1 360 10 15 180 30 5040 20 60 720 12 720 1 30 6 120 2520 1 10 3 60 180 60 5040 60 4 30 60 120 10 1 2520 10 180 4 10 180 6 12 20 5 30 20 60 6 720 60 4 15 1 5040 15 360 3 15 15 1 720 1440 12 1 6 120 2 120 5040 12 20 4 1 15 5 120 3 10 180 5040 5 2520 4 120 5 2 120 3 15 12 20 10 720 720 2520 180 20 3 5 60 20 30 720 5 30 5 30 15 1440 2 30 15 30 60 1440 12 10 2 2 4 5 2520 5040 720 120 2520 1440 10 10 15 60 180 1 360 720 4 1 3 1 15 180 5 15 15 120 120 1440 720 5040 12 2 3 5 720 30 720 180 15 2520 180 6 15 6 20 30 5 120 5040 6 12 2520 10 2 2 15 1440 5 120 3 12 12 4 15 60 10 10 3 4 5 5 15 5040 6 6 720 10 3 60 120 3 360 30 5040 120 15 20 30 5040 180 2520 3 120 60 720 6 120 30 1440 120 2 1 60 3 5 2520 3 3 2520 1 1440 30 4 720 360 60 15 20 720 5 30 2 6 4 12 30 5 5040 4 3 180 30 60 120 20 5040 180 2520 4 360 2520 2520 5040 3 30 12 360 12 6 1 360 1440 10 1440 20 2 1 4 15 60 180 360 6 20 6 3 180 3 12 10 12 15 2 2520 2520 1440 120 20 15 180 30 5040 360 360 5040 60 12 10 60 30 720 1440 1440 6 180 180 6 2520 2520 60 10 2520 2520 2520 2520 5 1 180 2 6 30 1440 2 3 15 2 3 2520 20 180 180 1440 5040 2520 20 2 10 2 180 5040 3 60 5040\n",
+              "expectedStdout": "No\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 14：较大规模含上限值 n=500",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n500\n5 1000000000 40 5 250 500 200 20 5 500 200 40 10 200 20 250 125 100 8 100 20 250 1000000000 1000000000 250 500 200 100 1000000000 200 100 40 25 125 1000000000 200 40 1 10 50 2 125 200 100 10 100 250 1000 1000000000 100 500 2 1000 8 8 4 10 100 1000000000 500 1000 4 1000 100 1000000000 10 100 200 2 10 25 50 2 5 25 4 1 5 100 10 2 125 200 10 100 8 500 500 500 200 100 20 1000000000 40 40 200 8 200 500 100 20 10 125 125 10 1000000000 40 4 20 25 50 100 4 1000 10 1000000000 200 2 125 5 20 50 250 50 40 2 250 1000 1000000000 50 1000000000 1000 4 500 4 2 5 50 250 1 5 10 5 500 8 100 5 200 5 1000 2 250 5 50 100 1000 8 500 10 1000000000 25 2 40 500 10 2 1000000000 50 25 25 500 1 40 1000000000 1 4 25 20 10 500 25 100 40 5 1000000000 20 25 50 125 500 25 100 500 1000000000 250 500 1 100 20 8 10 20 500 500 125 4 10 2 125 50 500 200 125 250 20 1000000000 250 200 5 50 1000 40 1000000000 100 10 4 5 4 1000000000 1 1000000000 200 1000000000 4 1000 40 200 40 1000000000 1000000000 5 5 1 4 4 1 5 200 10 50 100 200 25 1000 1000 50 100 100 25 250 5 40 2 8 500 1000 40 25 50 500 2 8 4 5 5 100 10 40 20 125 100 40 500 20 50 40 4 200 500 2 1000000000 500 1 250 2 20 500 5 40 20 200 25 40 20 5 50 50 40 2 10 40 5 250 250 10 1000000000 1000 500 8 200 25 50 5 8 25 40 1000000000 20 2 1000000000 20 2 25 500 100 20 1 250 5 20 40 2 250 8 10 1 8 125 1000 4 5 40 50 200 5 200 40 1000000000 25 25 40 50 4 1 200 4 125 200 125 100 50 8 5 10 200 50 250 4 100 1 20 25 200 40 200 200 4 8 4 25 25 1000000000 20 20 10 1 1000000000 125 1 2 4 50 25 250 40 1000 8 2 20 4 2 4 2 2 40 20 1 50 25 1 1 20 125 250 125 250 8 4 5 250 20 125 4 10 50 4 2 1000000000 2 5 4 4 100 50 100 25 1000 10 4 1 5 125 8 40 40 125 10 2 50 4 2 2 25 4 25 1000 1000000000 200 50 50 5 1000 40 1 125 20 20 500 20 250 8 1 1000000000 5 4 50 50 40 200 125 5 10 1000 8 20 100 125 10 10 1000000000\n",
+              "expectedStdout": "Yes\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含一个正整数 t，代表测试用例组数。\n\n输出：对于每组测试用例，如果存在 i(1≤i≤n) ，满足对于所有 k(1≤k≤n) ai 是 ak 的倍数，输出 Yes，否则输出 No。\n\n要算的是：小杨有一个包含 n 个正整数的序列 A=[a1,a2,…,an]，他想知道是否存在 i(1≤i≤n) 使得 ai 是序列 A 中所有数的倍数。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：对于全部数据，保证有1≤T≤100，1≤n≤100000。——范围会决定用不用 `long long`。"
+              "contentMd": "共 $t$（$1 \\le t \\le 10$）组数据。每组给一个长度为 $n$（$1 \\le n \\le 10^5$）的正整数序列 $A$（$1 \\le a_i \\le 10^9$），判断是否存在某个 $a_i$ 是序列中**所有数**的倍数。\n\n样例第 1 组 `[1, 2, 4]` 中 `4` 是所有数的倍数，输出 `Yes`；第 2 组 `[1, 2, 3, 4, 5]` 中没有任何数同时是 `4` 和 `5` 的倍数，输出 `No`。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **数论 / 数学计算**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（数论 / 数学计算 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+              "contentMd": "抓住**关键性质**：如果存在某个数是所有数的倍数，那么这个数一定等于序列的**最大值** `x`（因为所有数均为正整数，若 `a_i` 是 `max` 的倍数则必有 `a_i = max`）。时间复杂度 $O(n)$：\n1. 读入序列的同时求出最大值 `x`。\n2. 再次遍历序列，检查是否所有 `a[i]` 都满足 `x % a[i] == 0`。\n3. 全部整除则输出 `Yes`，只要有一个不整除就输出 `No`。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nconst int N = 1e5+10;\ncin>>t;\nwhile(t--){\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+              "contentMd": "易错边界：\n- 不要用 $O(n^2)$ 双重循环验证每个数，$n = 10^5$ 必然超时。\n- 所有数都是正整数，`a[i] >= 1` 不会发生除零；`x` 最大 $10^9$，`int` 能存下。\n- 注意每组数据都要重置最大值 `x = 0` 和标记 `fl = 0`。\n\n核心代码思路：\n```cpp\nint x = 0;\nfor (int i = 1; i <= n; ++i) { cin >> a[i]; x = max(x, a[i]); }\nbool ok = true;\nfor (int i = 1; i <= n; ++i)\n    if (x % a[i] != 0) ok = false;\ncout << (ok ? \"Yes\\n\" : \"No\\n\");\n```"
             }
           ]
         }
@@ -389,57 +917,129 @@
             },
             {
               "seq": 2,
-              "name": "隐藏 1",
+              "name": "隐藏 1：最小边界 1x1 全0（无解0）",
               "visibility": "hidden",
-              "stdin": "4 4\n00000\n01111\n00011\n10\n",
-              "expectedStdout": "8\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1 1\n0\n",
+              "expectedStdout": "0\n"
             },
             {
               "seq": 3,
-              "name": "隐藏 2",
+              "name": "隐藏 2：最小边界 1x1 全1（无解0）",
               "visibility": "hidden",
-              "stdin": "4 8\n00000\n01111\n00011\n14\n",
-              "expectedStdout": "32\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1 1\n1\n",
+              "expectedStdout": "0\n"
             },
             {
               "seq": 4,
-              "name": "隐藏 3",
+              "name": "隐藏 3：全0网格 5x5（无解0）",
               "visibility": "hidden",
-              "stdin": "4 4\n00000\n01111\n00011\n8\n",
-              "expectedStdout": "12\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "5 5\n00000\n00000\n00000\n00000\n00000\n",
+              "expectedStdout": "0\n"
             },
             {
               "seq": 5,
-              "name": "隐藏 4",
+              "name": "隐藏 4：全1网格 6x6（无解0）",
               "visibility": "hidden",
-              "stdin": "4 3\n00000\n01111\n00011\n8\n",
-              "expectedStdout": "4\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "6 6\n111111\n111111\n111111\n111111\n111111\n111111\n",
+              "expectedStdout": "0\n"
             },
             {
               "seq": 6,
-              "name": "隐藏 5",
+              "name": "隐藏 5：最小有解 1x2",
               "visibility": "hidden",
-              "stdin": "4 2\n00000\n01111\n00011\n10\n",
-              "expectedStdout": "2\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1 2\n01\n",
+              "expectedStdout": "2\n"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 6：单行 1x10 交替",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1 10\n0101010101\n",
+              "expectedStdout": "10\n"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 7：单列 10x1 交替",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10 1\n0\n1\n0\n1\n0\n1\n0\n1\n0\n1\n",
+              "expectedStdout": "10\n"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 8：棋盘格 8x8",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "8 8\n01010101\n10101010\n01010101\n10101010\n01010101\n10101010\n01010101\n10101010\n",
+              "expectedStdout": "64\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 9：棋盘格上限 10x10",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10 10\n0101010101\n1010101010\n0101010101\n1010101010\n0101010101\n1010101010\n0101010101\n1010101010\n0101010101\n1010101010\n",
+              "expectedStdout": "100\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 10：一半0一半1 10x10",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10 10\n0000011111\n0000011111\n0000011111\n0000011111\n0000011111\n0000011111\n0000011111\n0000011111\n0000011111\n0000011111\n",
+              "expectedStdout": "100\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 11：稀疏黑格 10x10",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10 10\n0000000010\n0000100100\n0000000001\n1010000000\n0000000000\n0000011000\n0010000000\n1000000000\n0000010010\n0000011000\n",
+              "expectedStdout": "10\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 12：密集黑格 10x10",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10 10\n0111101111\n1110100101\n1111111111\n0111111111\n1111111111\n1110010111\n1111111111\n0111110101\n1111111111\n0111110110\n",
+              "expectedStdout": "8\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 13：随机均衡 9x9",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "9 9\n100000110\n001100011\n010111010\n011100110\n001010011\n101001011\n001010011\n000111111\n011111101\n",
+              "expectedStdout": "72\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 14：上限规模随机 10x10",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10 10\n0100010011\n0000000100\n0100011111\n1101000000\n1101010010\n0000000101\n1001100001\n0010100001\n0011101010\n0100011011\n",
+              "expectedStdout": "24\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含两个正整数 n,m，含义如题面所示。\n\n输出：输出一个整数，代表最大的平衡子矩形包含格子的数量，如果不存在则输出 0。\n\n要算的是：小杨有一个 n 行 m 列的网格图，其中每个格子要么是白色，要么是黑色。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：对于全部数据，保证有1 <= n, m <= 50。——范围会决定用不用 `long long`。"
+              "contentMd": "给出 $n \\times m$（$1 \\le n, m \\le 10$）的 `01` 网格。如果某个子矩形中 `0`（白）和 `1`（黑）的个数**完全相等**，称它为平衡子矩形。求最大平衡子矩形的格子数，不存在则输出 `0`。\n\n样例 `4×5` 中，以 `(1,2)` 为左上角、`(4,5)` 为右下角的 `4×4` 子矩形内恰好有 8 个 `0` 和 8 个 `1`，输出 `16`。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **字符串处理 / 图形 / 矩阵输出 / 排序 / 极值 / 枚举 / 计数 / 数据结构**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（字符串处理 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：对于样例1，假设(i,j)代表第i行第j列，最大的平衡子矩形的四个顶点分别为(1,1)，(1,5)，(4,1)，(4,5)。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+              "contentMd": "因为 $n, m \\le 10$ 非常小，直接**四重循环枚举子矩形**并检查即可，时间复杂度 $O(n^3 m^3)$（最多约 $10^6$ 次操作）：\n1. 枚举左上角 `(i, j)` 和右下角 `(ii, jj)`（`ii >= i, jj >= j`）。\n2. 统计子矩形内 `0` 和 `1` 的个数。\n3. 若相等，用面积 `(ii - i + 1) * (jj - j + 1)` 更新最大值 `ans`。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nconst int N = 55;\nint a[2]={0,0};\nfor(int i = xa;i<=xb;i++){\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+              "contentMd": "易错边界：\n- **输入格式**：每行是一个**无空格的 01 字符串**，必须用 `string s; cin >> s;` 读入后再取 `s[j-1] - '0'`，不能直接 `cin >> w[i][j]`。\n- 如果全为 `0` 或全为 `1`，不存在平衡子矩形，输出 `0`。\n- 进阶优化：也可把 `0` 视作 `-1` 做二维前缀和，降到 $O(n^2 m^2)$。\n\n核心代码思路：\n```cpp\nfor (int i = 1; i <= n; ++i)\n  for (int j = 1; j <= m; ++j)\n    for (int ii = i; ii <= n; ++ii)\n      for (int jj = j; jj <= m; ++jj)\n        if (check(i, j, ii, jj))\n          ans = max(ans, (ii - i + 1) * (jj - j + 1));\n```"
             }
           ]
         },
@@ -460,20 +1060,132 @@
               "visibility": "sample",
               "stdin": "5 1\n1 2 3 1 2\n",
               "expectedStdout": "7\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1：最小边界 n=1, k=0",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1 0\n1\n",
+              "expectedStdout": "1\n"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2：单元素上限 n=1, k=1000, a1=1000",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1 1000\n1000\n",
+              "expectedStdout": "1000\n"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3：k=0 全相等",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "20 0\n100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100 100\n",
+              "expectedStdout": "2000\n"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4：k=0 多组相等选总价值最大组",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "13 0\n1 1 1 1 1 1 1 1 1 1 10 10 100\n",
+              "expectedStdout": "100\n"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5：全可带走 k=1000",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "50 1000\n784 982 100 208 301 193 993 311 767 867 117 338 986 960 788 119 772 902 190 418 495 135 905 903 638 743 564 699 105 415 44 782 971 756 359 783 3 657 808 616 123 874 562 286 568 249 581 413 445 600\n",
+              "expectedStdout": "27178\n"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 6：k=1 相邻价值权衡",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "25 1\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 10 11 10 11 100\n",
+              "expectedStdout": "100\n"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 7：严格递增 n=50, k=5",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "50 5\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50\n",
+              "expectedStdout": "285\n"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 8：严格递减 n=50, k=10",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "50 10\n100 99 98 97 96 95 94 93 92 91 90 89 88 87 86 85 84 83 82 81 80 79 78 77 76 75 74 73 72 71 70 69 68 67 66 65 64 63 62 61 60 59 58 57 56 55 54 53 52 51\n",
+              "expectedStdout": "1045\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 9：两簇分布",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "45 20\n100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 900 901 902 903 904 905 906 907 908 909 910 911 912 913 914\n",
+              "expectedStdout": "13605\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 10：全1000上限 n=100, k=0",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "100 0\n1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000\n",
+              "expectedStdout": "100000\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 11：随机小规模 n=100, k=50",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "100 50\n150 415 664 324 775 138 668 572 94 22 764 41 380 707 933 772 862 103 403 587 988 324 551 161 533 874 34 412 540 137 918 349 177 111 684 415 109 790 565 463 191 951 249 992 457 179 809 414 38 779 4 999 154 376 875 352 787 588 659 498 536 467 39 820 911 648 100 552 87 534 301 656 549 33 601 205 213 71 735 571 585 147 40 548 923 490 66 403 820 407 142 79 98 917 575 336 686 608 985 386\n",
+              "expectedStdout": "6783\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 12：随机中规模 n=300, k=100",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "300 100\n876 369 545 394 176 436 867 412 654 905 126 339 197 940 839 448 549 562 417 783 29 666 280 37 637 418 968 838 722 207 151 498 296 957 424 824 544 526 894 843 315 95 335 305 448 820 733 378 926 413 564 705 167 542 641 114 833 615 812 991 423 883 654 880 693 352 389 830 568 811 269 761 348 768 537 815 605 569 161 577 678 933 738 121 179 156 540 234 111 815 196 837 245 954 355 73 934 313 33 569 334 853 688 293 370 304 638 13 3 680 423 546 448 67 846 496 474 527 67 269 618 103 310 232 124 890 822 303 288 635 18 292 898 891 524 252 206 171 292 711 597 532 337 795 558 609 52 282 474 521 617 480 706 139 720 333 330 718 847 684 949 503 107 548 177 207 385 838 405 314 254 26 145 771 776 893 862 849 918 352 580 874 943 299 90 10 749 656 663 25 947 352 497 65 257 602 826 752 515 361 375 494 889 586 956 47 915 771 719 50 568 125 464 729 343 516 263 701 528 85 142 854 103 123 840 530 965 279 240 782 656 561 148 520 518 272 331 790 971 552 220 43 551 242 816 939 460 75 277 767 433 288 990 769 785 710 21 570 642 393 207 254 407 916 622 278 909 582 548 189 797 854 134 754 771 743 940 561 512 145 873 171 494 78 733 611 634 561 961 637 383 575 932 274 796 885 403 72 497 142\n",
+              "expectedStdout": "33331\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 13：随机大值 n=500, k=200",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "500 200\n993 100 283 3 601 608 823 387 84 667 74 450 507 835 252 899 753 269 683 444 52 325 488 895 888 449 322 931 90 945 755 866 941 10 798 6 496 962 912 439 398 613 325 560 229 733 159 82 842 198 31 832 512 599 457 203 879 239 681 308 311 428 97 66 317 608 39 645 69 806 765 989 621 255 528 674 716 65 770 951 528 812 180 917 184 865 738 816 541 267 887 25 977 263 104 935 733 465 256 40 720 32 386 857 972 627 806 954 980 724 170 878 828 345 864 57 87 831 891 502 688 55 438 214 31 747 482 361 577 483 70 959 82 224 680 760 596 220 18 673 286 290 698 296 594 363 506 376 376 577 170 897 554 70 780 734 357 842 44 244 365 779 946 615 463 320 640 994 681 233 598 551 537 78 367 88 963 847 303 639 340 61 786 575 436 235 317 661 280 883 789 702 709 913 423 757 158 231 277 732 519 710 324 310 545 412 450 386 78 474 440 555 784 33 435 225 61 834 414 896 67 636 760 760 137 602 367 386 164 704 609 158 159 391 528 574 927 683 361 258 794 500 609 180 674 22 272 162 306 684 55 563 10 517 671 788 401 548 55 440 419 235 894 801 960 833 600 52 782 518 960 320 431 180 647 949 182 928 243 23 838 987 953 455 851 868 331 693 223 232 560 818 219 668 244 722 118 429 744 839 815 863 121 563 677 711 419 940 760 499 67 866 544 278 107 408 224 574 623 102 785 771 228 601 187 77 755 267 85 811 458 510 891 310 187 158 620 952 473 715 717 788 217 708 268 392 493 599 617 117 115 769 730 306 263 878 274 305 992 66 499 855 417 23 384 75 565 960 569 954 793 733 274 881 611 583 114 690 226 656 109 680 160 987 633 296 228 395 520 865 396 178 603 187 812 200 582 473 175 771 850 690 286 807 440 324 571 185 51 618 296 478 126 245 465 421 323 46 965 798 575 691 522 347 982 127 435 627 54 907 962 45 447 390 264 33 591 880 541 63 136 148 138 831 622 713 933 539 720 972 284 134 269 669 772 341 1 399 312 366 111 607 740 451 698 238 255 835 186 319 427 850 742 737 464 254 894 54 666 285 571 21 270 321 885 902 3 553 200 766 303 797 29 795 84 109 677 880 706 512\n",
+              "expectedStdout": "89812\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 14：上限规模 n=1000, k=150",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1000 150\n544 277 499 538 649 267 398 358 293 138 415 102 941 19 812 38 732 943 782 976 716 133 718 240 351 210 186 479 955 489 906 246 430 542 772 185 470 434 533 201 173 422 114 232 23 798 491 785 519 883 617 785 234 134 333 562 788 844 718 489 798 990 561 463 917 590 73 177 647 804 542 101 809 501 946 562 370 311 118 284 812 660 923 144 341 975 590 504 62 6 103 696 488 529 836 235 281 762 455 188 141 878 940 30 453 965 180 915 424 341 591 147 549 236 995 407 172 211 675 122 72 469 361 678 416 317 370 54 378 724 478 357 221 950 92 216 917 162 546 128 174 599 724 589 370 400 403 627 690 697 868 523 346 156 605 599 563 125 900 100 430 64 325 879 173 867 22 729 275 853 985 296 370 798 853 416 889 466 129 838 351 683 402 236 987 721 667 26 280 244 492 195 500 454 523 497 674 563 704 233 545 643 813 473 361 168 321 33 362 871 921 641 441 96 396 719 772 165 510 897 919 870 344 841 249 135 280 42 294 41 195 382 322 227 227 683 441 751 886 175 613 71 122 665 193 127 833 149 951 815 937 981 679 76 637 214 21 62 849 646 542 552 320 799 725 347 432 905 936 811 716 776 693 99 551 221 299 744 237 534 276 315 731 922 121 586 288 185 534 656 330 874 247 332 733 45 740 903 224 197 247 638 484 823 483 1000 374 50 702 773 60 606 295 252 868 345 883 882 128 483 521 706 862 739 561 379 900 489 486 127 504 273 659 724 708 502 787 486 177 251 273 42 206 745 796 163 140 889 849 429 124 414 852 435 236 748 979 206 926 352 569 359 249 201 709 739 156 891 425 465 159 888 897 589 916 903 461 727 796 760 732 260 180 922 942 785 501 31 926 847 439 652 768 302 666 428 772 944 215 951 967 53 589 918 876 45 520 139 862 483 456 526 976 701 141 647 767 207 252 610 17 258 21 634 898 984 391 922 325 860 680 512 391 106 166 53 528 904 426 670 393 891 368 555 436 328 149 687 682 893 137 970 245 39 535 254 160 579 346 281 792 389 239 556 595 570 713 62 176 607 716 629 668 493 347 380 308 684 480 265 254 853 360 17 707 846 7 415 500 4 425 427 89 496 968 840 918 620 799 445 697 919 25 699 160 21 167 896 736 536 423 995 676 148 957 946 995 443 100 953 42 292 418 391 767 781 188 821 457 262 224 880 351 256 670 212 760 252 470 938 80 906 885 942 821 167 627 375 938 625 898 18 459 500 755 291 336 527 208 984 504 964 635 776 919 574 167 96 225 11 438 727 208 138 62 11 411 840 840 305 526 673 309 819 191 963 183 191 968 922 63 751 436 988 668 350 765 949 610 686 764 57 704 25 665 55 742 905 780 505 958 991 81 82 928 325 21 345 610 521 954 691 305 960 973 2 106 299 628 825 205 105 183 194 766 836 967 312 155 311 77 84 738 979 331 54 417 640 36 285 453 731 420 658 300 389 105 70 221 710 677 637 876 674 463 927 523 347 474 474 368 178 737 366 607 845 785 589 456 667 888 775 149 900 396 45 754 153 825 326 855 811 238 458 482 159 146 879 444 322 459 10 594 475 922 713 989 894 740 163 484 666 780 110 403 108 861 813 124 829 294 515 241 500 636 340 517 252 486 955 128 686 659 379 84 453 263 942 427 313 191 747 894 642 13 101 224 258 869 144 450 904 749 152 112 883 868 938 504 309 939 714 814 390 555 617 705 130 534 460 307 752 735 162 82 639 431 97 301 492 331 345 832 139 821 319 381 371 161 711 435 374 701 597 627 50 154 773 702 963 740 633 674 593 760 694 575 14 583 106 728 485 411 842 131 863 565 771 607 975 102 7 235 179 752 65 164 245 732 395 505 864 2 977 749 161 883 644 13 38 359 37 421 962 148 782 362 121 949 402 663 363 964 719 204 267 684 304 935 460 548 903 482 805 870 680 438 707 792 345 406 192 25 243 65 733 7 871 191 725 614 471 733 676 709 964 610 716 979 179 778 5 507 828 666 76 799 289 752 296 766 573 365 112 294 834 79 308 203 487 684 500 726 321 398 48 480 995 913 269 863 408 458 678 969 389 997 675 135 777 898 150 546 654 812 632 654 665 197 935 827 237 919 83 751 690 983 583 499 768 175 368 907 519 514 644 775 354 482 750 274 272 215 726 144 173 932 335 487 171 819 949 577 239 682 781 701 548 613 87 722 390 235 900 194 427 580 748 141 953 180 808 139 777 458 544 585 743 259 708\n",
+              "expectedStdout": "146503\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含两个正整数 n,k，含义如题面所示。\n\n输出：输出一个整数，代表带走宝箱的最大总价值。\n\n要算的是：小杨发现了 n 个宝箱，其中第 i 个宝箱的价值是 ai。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：对于全部数据，保证有1 <= n <= 1000，1 <= k <= 10^9，1 <= ai <= 10^9。——范围会决定用不用 `long long`。"
+              "contentMd": "有 $n$（$1 \\le n \\le 1000$）个宝箱，价值为 $a_i$（$1 \\le a_i \\le 1000$）。可以选择任意子集，但要求所选宝箱的**最大值减最小值 $\\le k$**（$0 \\le k \\le 1000$）。求能带走的最大总价值。\n\n样例 `n = 5, k = 1`，价值 `[1, 2, 3, 1, 2]`：选 `[2, 2, 3]`，极差 `3 - 2 = 1 <= 1`，总价值 `7`。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **递推 / 动态规划 / 排序 / 极值**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（递推 / 动态规划 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：在背包不损坏的情况下，小杨可以拿走两个价值为1的宝箱和一个价值为2的宝箱。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+              "contentMd": "由于只关心最大值与最小值的差，**排序后一定是取连续的一段**。时间复杂度 $O(n \\log n)$（双指针）或 $O(n^2)$（枚举右端点）：\n1. 将 `a[1..n]` 从小到大排序。\n2. 枚举右端点 `i`（作为最大值 `a[i]`），向左累加上所有满足 `a[i] - a[j] <= k` 的 `a[j]`（或用双指针维护窗口 `[l, i]`）。\n3. 取所有窗口总和的最大值。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nconst int N = 1010;\ncin>>n>>k;\nfor(int i=1;i<=n;i++){\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+              "contentMd": "易错边界：\n- $k$ 可以为 `0`（只能选价值完全相等的宝箱），排序后依然适用。\n- 不要误以为必须选满 `k+1` 种值，或者选完所有数后再减；最优子集在排序后**一定**是某个连续区间。\n- 最大总价值不超过 $1000 \\times 1000 = 10^6$，`int` 足够。\n\n核心代码思路：\n```cpp\nsort(a + 1, a + n + 1);\nint ans = 0;\nfor (int i = 1; i <= n; ++i) {\n    int sum = 0;\n    for (int j = i; j >= 1 && a[i] - a[j] <= k; --j)\n        sum += a[j];\n    ans = max(ans, sum);\n}\n```"
             }
           ]
         }
@@ -502,57 +1214,129 @@
             },
             {
               "seq": 2,
-              "name": "隐藏 1",
+              "name": "隐藏 1：最小边界 1x1 k=1 有解",
               "visibility": "hidden",
-              "stdin": "4 8 5\n00000\n01111\n00011\n11\n",
-              "expectedStdout": "6\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1 1 1\n1\n",
+              "expectedStdout": "1\n"
             },
             {
               "seq": 3,
-              "name": "隐藏 2",
+              "name": "隐藏 2：最小边界 1x1 k=1 无解0",
               "visibility": "hidden",
-              "stdin": "4 6 6\n00000\n01111\n00011\n15\n",
-              "expectedStdout": "2\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1 1 1\n0\n",
+              "expectedStdout": "0\n"
             },
             {
               "seq": 4,
-              "name": "隐藏 3",
+              "name": "隐藏 3：全0网格无解",
               "visibility": "hidden",
-              "stdin": "4 2 1\n00000\n01111\n00011\n9\n",
-              "expectedStdout": "1\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "5 5 1\n00000\n00000\n00000\n00000\n00000\n",
+              "expectedStdout": "0\n"
             },
             {
               "seq": 5,
-              "name": "隐藏 4",
+              "name": "隐藏 4：单行 1x20 k=5",
               "visibility": "hidden",
-              "stdin": "4 5 8\n00000\n01111\n00011\n15\n",
-              "expectedStdout": "0\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1 20 5\n01001110101100111100\n",
+              "expectedStdout": "7\n"
             },
             {
               "seq": 6,
-              "name": "隐藏 5",
+              "name": "隐藏 5：单列 20x1 k=4",
               "visibility": "hidden",
-              "stdin": "4 2 1\n00000\n01111\n00011\n14\n",
-              "expectedStdout": "1\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "20 1 4\n0\n1\n0\n1\n1\n1\n0\n0\n1\n1\n1\n1\n0\n0\n1\n0\n1\n0\n1\n1\n",
+              "expectedStdout": "4\n"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 6：全1网格 k=n*m",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10 10 100\n1111111111\n1111111111\n1111111111\n1111111111\n1111111111\n1111111111\n1111111111\n1111111111\n1111111111\n1111111111\n",
+              "expectedStdout": "100\n"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 7：全1网格 k=1",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10 10 1\n1111111111\n1111111111\n1111111111\n1111111111\n1111111111\n1111111111\n1111111111\n1111111111\n1111111111\n1111111111\n",
+              "expectedStdout": "1\n"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 8：棋盘格 10x10 k=10",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10 10 10\n0101010101\n1010101010\n0101010101\n1010101010\n0101010101\n1010101010\n0101010101\n1010101010\n0101010101\n1010101010\n",
+              "expectedStdout": "20\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 9：中心密集块 12x12 k=9",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "12 12 9\n000000000000\n000000000000\n000000000000\n000000000000\n000011100000\n000011100000\n000011100000\n000000000000\n000000000000\n000000000000\n000000000000\n000000000000\n",
+              "expectedStdout": "9\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 10：无解 k大于黑格总数",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10 10 50\n0011000000\n0100010101\n0001100100\n0000011010\n0000000000\n0101011110\n0001110000\n1100100001\n0010000101\n0001010010\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 11：随机中规模 15x15 k=20",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "15 15 20\n110110010100101\n110110011101000\n100101100110000\n111111000010000\n111011011101101\n101100001110010\n101010110101101\n101101000111011\n010000010111100\n001101001001100\n100010001000011\n011001100001001\n010011000010011\n100001010101111\n101001001011001\n",
+              "expectedStdout": "28\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 12：随机中规模 20x20 k=30",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "20 20 30\n01000000100011101000\n11100101001001011001\n00110000111000100000\n01010000000000000000\n11000001011000010110\n01000000100001011010\n00011100110011001110\n00111010101111111010\n00001000000001110010\n00101000100111011010\n00010000111001001110\n10011100100001001010\n01110000100110011110\n10000001010101000011\n00000000001010101001\n10010010011000100000\n01111100010000111001\n10100010100011001100\n00111010001000000001\n10100000100010000000\n",
+              "expectedStdout": "48\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 13：较大规模 30x30 k=50",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "30 30 50\n000000001010100010000011110000\n011010000111000000100000000110\n100000011100101000000011001101\n011100100100001101011000011001\n011011000100010000000001100111\n010000001111001110010000000000\n000000001111110101001011010000\n100100101101100010010010110111\n010010000010000100000000000101\n110001110101001011100100010001\n000001001001000100101010010010\n000001000101110000011010100001\n101100100101110111001001000110\n111100100000000000011011100011\n010001011010100100000100000000\n001001000001000100000010010011\n001000000010101110000100100000\n000001110101010001010101010000\n000000001001000001101111100011\n011000110001010100001001000101\n010100011100111100011001011000\n110000000000000000001000000101\n100000100001000000111000110000\n000000110001000100000000100000\n011100010010000001101000010000\n001010000110101000100011000001\n000110010000100100001100010001\n010101101001000010000010000000\n101001011010001101100110100001\n010000001001111000001000000100\n",
+              "expectedStdout": "104\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 14：较大规模 40x40 k=100",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "40 40 100\n0000010010011111001100110000011111111111\n0000100111010101010100001001100111111111\n0011101111100110010001100111011000011010\n0101010000001000001011010101000111010100\n0001011011100111000100100000011000011001\n0000010101100111111011001110110100001100\n1100011100101010111101010011011010111001\n1101111101000011011011101110111011111100\n0000101111110000111100101111101100110100\n0111110111010100111000100111101001110101\n1101001110000011010110110011111101001011\n1101000111110101110100100010001011111100\n0100111000111001010000011000001110010001\n1010011111110110101011101101101011110110\n0000011011101000110110011011100111110000\n0001111010011010111111010101010010000011\n0001001110011011001000101111100101000000\n1111110010001110100010111011101011000111\n0111001000011110111000110011010110000001\n0101001111111000000011000001111011000101\n0111010001101101101110001110010101100011\n1000111111101000000000100001001111111001\n1100000100100100000100101111001101101100\n0110100000101011000111010000101000011111\n0110001101101011111001100101100111101000\n0000111100011110001101101111111011000100\n0110110000100100100111101100111100010101\n0111001010000000110100111111100000111010\n0101011110101010001000011110100101010001\n1001111000010001111101010001011001110000\n0011001100101100010101011110111011000000\n0111101111001001100110010111100110000111\n1110110100000110110001101110100010100000\n0001011111100111010101101010011111100111\n0000111001101100111011100000101110010010\n0101111011100100001110100110001000000010\n0001001011101010010111101010111111001001\n0110000001100101001010100101011001111111\n1000010100001101011000001101101110000101\n1011111110101001110011110110110110011000\n",
+              "expectedStdout": "161\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含三个正整数 n,m,k，含义如题面所示。\n\n输出：输出一个整数，代表至少包含 k 个黑色格子的最小子矩形包含格子的数量，如果不存在则输出 0。\n\n要算的是：小杨有一个 n 行 m 列的网格图，其中每个格子要么是白色，要么是黑色。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：| 子任务编号 | 数据点占比 | 数据范围 | | :--- | :--- | :--- | | 1 | 20% | $n, m \\le 10$ | | 2 | 40% | $n——范围会决定用不用 `long long`。"
+              "contentMd": "给出 $n \\times m$（$1 \\le n, m \\le 100$）的 `01` 网格（`1` 为黑，`0` 为白）和整数 $k$（$1 \\le k \\le n \\times m$）。求**至少包含 $k$ 个黑色格子**的子矩形中，面积（总格子数）最小是多少；不存在则输出 `0`。\n\n样例 `4×5, k=5`：`(2,4)~(4,5)` 这 `3×2` 区域有 `6` 个格子且含 `6 >= 5` 个黑格，面积最小为 `6`。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **字符串处理 / 图形 / 矩阵输出 / 排序 / 极值 / 枚举 / 计数 / 数据结构**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（字符串处理 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：对于样例1，假设 $(r, c)$ 代表第 $r$ 行第 $c$ 列，至少包含 $5$ 个黑色格子的最小子矩形的四个顶点为 $(2, 2)$，$(2, 5)$，$(4, 2)$，$(4, 5)$，共包含 $6$ 个格子。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+              "contentMd": "采用**枚举左右列边界 + 一维前缀和二分/双指针**，时间复杂度 $O(m^2 n \\log n)$（双指针可达 $O(m^2 n)$）：\n1. 预处理每行的横向一维前缀和 `sum[row][col]`。\n2. 枚举左右列 `i <= j`，将第 `l` 行在 `[i, j]` 列的黑格数压缩成一个一维数组 `tmp = sum[l][j] - sum[l][i-1]`。\n3. 因为黑格数非负，纵向前缀和 `now` **单调不减**，所以对当前底行 `l`，二分/双指针找最大的顶行 `L` 满足 `now - pre[L] >= k`，用 `(j - i + 1) * (l - L)` 更新最小值。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nconst int N = 110;\ncin>>n>>m>>k;\nfor(int i=1;i<=n;i++){\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+              "contentMd": "易错边界：\n- 不要忘了检查“从第 1 行到第 `l` 行”整段本身（即 `L = 0`）是否满足 `now >= k`，此时高度是 `l`。\n- 当 `ans == 0` 表示尚未找到合法子矩形，必须特殊处理或把 `ans` 初始化为 `INF`（如 `1e9`），最后再转回 `0`。\n- 网格每行是无空格 `01` 串，必须按字符串读入。\n\n核心代码思路：\n```cpp\n// 固定左右列 i..j 后，用双指针维护行区间 [l..r]\nint cur = 0, l = 1;\nfor (int r = 1; r <= n; ++r) {\n    cur += sum[r][j] - sum[r][i - 1];\n    while (l <= r && cur - (sum[l][j] - sum[l][i - 1]) >= k) {\n        cur -= sum[l][j] - sum[l][i - 1]; l++;\n    }\n    if (cur >= k) ans = min(ans, (j - i + 1) * (r - l + 1));\n}\n```"
             }
           ]
         },
@@ -576,49 +1360,129 @@
             },
             {
               "seq": 2,
-              "name": "隐藏 1",
+              "name": "隐藏 1：最小边界 n=1, a1=2（1种质因子）",
               "visibility": "hidden",
-              "stdin": "3\n7\n12\n28\n",
-              "expectedStdout": "0\n1\n1\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1\n2\n",
+              "expectedStdout": "0\n"
             },
             {
               "seq": 3,
-              "name": "隐藏 2",
+              "name": "隐藏 2：最小幸运数字 n=1, a1=6（2×3）",
               "visibility": "hidden",
-              "stdin": "3\n7\n12\n34\n",
-              "expectedStdout": "0\n1\n1\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1\n6\n",
+              "expectedStdout": "1\n"
             },
             {
               "seq": 4,
-              "name": "隐藏 3",
+              "name": "隐藏 3：质数与质数幂（均0）",
               "visibility": "hidden",
-              "stdin": "3\n7\n12\n29\n",
-              "expectedStdout": "0\n1\n0\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "15\n2\n3\n4\n5\n7\n8\n9\n16\n25\n27\n32\n49\n64\n81\n128\n",
+              "expectedStdout": "0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n"
             },
             {
               "seq": 5,
-              "name": "隐藏 4",
+              "name": "隐藏 4：双质因子小值（均1）",
               "visibility": "hidden",
-              "stdin": "3\n7\n12\n33\n",
-              "expectedStdout": "0\n1\n1\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "15\n6\n10\n12\n14\n15\n18\n20\n21\n22\n24\n26\n28\n33\n34\n35\n",
+              "expectedStdout": "1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n1\n"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5：三质因子及以上（均0）",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "11\n30\n42\n60\n66\n70\n78\n84\n90\n105\n210\n2310\n",
+              "expectedStdout": "0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 6：大质数接近10^6",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "5\n999983\n999979\n999961\n999959\n999953\n",
+              "expectedStdout": "0\n0\n0\n0\n0\n"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 7：大质数平方接近10^6",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "4\n994009\n982081\n966289\n954529\n",
+              "expectedStdout": "0\n0\n0\n0\n"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 8：两个大质数之积",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "4\n988027\n980051\n974153\n999919\n",
+              "expectedStdout": "1\n1\n1\n1\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 9：上限10^6与附近值",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "7\n1000000\n999999\n999998\n999997\n999996\n999995\n999994\n",
+              "expectedStdout": "1\n0\n0\n1\n0\n1\n0\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 10：2×3×5×7×11×13×17",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "4\n510510\n30030\n2310\n576\n",
+              "expectedStdout": "0\n0\n0\n1\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 11：随机小规模 n=50",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "50\n705\n90\n442\n402\n431\n614\n966\n920\n671\n905\n260\n349\n836\n232\n413\n424\n18\n405\n918\n807\n253\n9\n438\n379\n192\n696\n624\n272\n387\n857\n461\n854\n580\n695\n859\n998\n559\n722\n92\n881\n22\n67\n398\n965\n624\n684\n35\n966\n345\n957\n",
+              "expectedStdout": "0\n0\n0\n0\n0\n1\n0\n0\n1\n1\n0\n0\n0\n1\n1\n1\n1\n1\n0\n1\n1\n0\n0\n0\n1\n0\n0\n1\n1\n0\n0\n0\n0\n1\n0\n1\n1\n1\n1\n0\n1\n0\n1\n1\n0\n0\n1\n0\n0\n0\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 12：随机中规模 n=200",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "200\n44354\n80040\n41029\n10228\n18236\n38755\n50047\n86669\n29379\n863\n13390\n97108\n57296\n77882\n12533\n6163\n73520\n609\n43029\n33931\n73859\n89034\n91373\n70568\n70339\n83775\n27673\n42897\n24564\n77674\n79513\n64062\n41920\n75954\n42277\n95285\n88193\n94051\n91818\n34975\n47131\n39622\n80055\n80133\n4831\n48647\n14670\n19868\n43236\n80972\n30008\n73426\n96960\n92367\n68911\n57248\n6136\n43252\n83896\n47130\n27162\n3663\n91222\n13021\n94527\n88152\n76910\n25383\n38060\n46699\n42087\n72534\n63720\n1875\n80255\n69589\n86387\n15232\n65795\n77286\n80160\n91521\n42943\n49936\n54629\n30759\n71826\n2101\n64585\n40457\n18912\n90168\n31834\n91928\n50789\n30921\n52263\n80129\n24752\n14496\n67119\n17886\n83002\n13013\n30840\n18294\n51641\n81561\n20813\n71804\n86282\n77003\n92486\n13709\n40061\n67743\n79793\n76544\n22539\n76269\n49199\n77620\n42744\n78030\n36897\n70325\n68131\n99505\n59483\n83292\n64884\n23677\n49809\n82886\n68196\n17866\n16986\n55285\n44985\n86528\n33546\n47122\n2424\n49103\n71011\n22311\n87807\n64564\n95279\n99098\n65128\n17396\n43248\n14349\n88913\n92296\n8101\n44170\n91029\n30732\n15263\n39309\n79753\n53313\n41419\n63965\n3359\n63699\n49702\n78764\n28517\n17207\n6556\n48508\n40392\n82118\n86551\n44289\n87081\n33279\n58883\n23570\n36826\n49112\n85233\n62523\n38495\n83374\n18698\n27433\n60281\n17253\n7278\n69531\n313\n67553\n9941\n59089\n6962\n79472\n",
+              "expectedStdout": "0\n0\n1\n1\n0\n0\n0\n1\n0\n0\n0\n0\n1\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n1\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n1\n0\n1\n1\n0\n0\n1\n0\n0\n0\n1\n0\n0\n0\n1\n0\n0\n1\n1\n0\n0\n1\n0\n0\n0\n0\n1\n1\n0\n0\n1\n0\n0\n1\n0\n0\n1\n0\n0\n0\n0\n1\n0\n0\n1\n0\n1\n0\n1\n0\n1\n1\n1\n0\n0\n0\n1\n0\n0\n1\n1\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n1\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n1\n0\n0\n0\n0\n0\n0\n1\n0\n1\n0\n0\n0\n1\n1\n0\n1\n0\n1\n0\n1\n0\n1\n0\n0\n0\n0\n1\n1\n0\n1\n0\n1\n0\n1\n0\n0\n0\n0\n0\n0\n0\n1\n1\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n1\n0\n1\n1\n0\n0\n1\n0\n1\n1\n1\n1\n1\n1\n1\n1\n0\n0\n0\n1\n0\n1\n1\n1\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 13：随机大值 n=400",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "400\n146592\n699351\n98128\n256967\n427708\n103210\n927451\n327987\n853331\n205263\n5545\n813883\n157349\n479339\n240826\n480956\n935931\n274803\n172572\n244103\n793353\n765180\n381542\n366755\n268441\n354874\n346571\n809150\n324450\n796615\n900999\n591137\n763160\n634308\n195015\n700410\n249757\n534941\n430084\n251584\n294108\n363092\n749910\n290134\n714739\n507864\n594434\n687026\n254741\n304008\n599354\n450077\n822923\n497454\n816119\n977294\n123525\n681012\n774366\n456276\n152157\n274067\n284607\n581722\n448862\n661360\n403911\n359071\n655379\n393304\n289651\n487313\n855600\n994074\n500176\n955253\n332967\n919632\n923651\n923804\n487742\n191752\n677323\n750834\n384231\n430807\n578763\n720405\n544824\n874129\n176612\n415507\n297608\n300208\n151736\n724200\n326040\n864390\n593180\n681008\n959064\n568360\n890038\n958580\n252030\n135965\n785750\n275876\n590391\n194174\n438072\n19179\n183389\n396489\n671934\n664600\n527193\n433683\n738140\n858161\n372909\n628415\n101850\n580162\n307875\n119808\n569471\n492169\n875603\n543344\n930875\n347519\n783818\n301823\n594573\n346824\n463135\n777498\n115024\n664959\n946589\n513450\n961035\n655056\n739727\n357767\n349202\n614288\n737002\n114396\n431389\n508862\n564537\n817245\n84130\n787562\n147848\n611472\n753924\n155065\n163833\n288093\n765350\n725309\n61581\n983076\n130690\n455962\n47555\n552542\n553025\n579743\n47886\n985134\n411279\n264015\n181712\n189680\n709270\n944713\n862852\n132297\n100701\n215077\n675433\n879810\n809123\n190455\n967615\n389662\n614494\n811991\n121566\n406037\n117783\n518889\n509585\n649303\n461627\n891051\n897171\n616951\n138192\n43133\n224450\n556757\n665015\n464013\n420375\n180170\n570236\n737363\n84073\n562050\n900524\n214430\n543587\n406150\n332114\n221223\n992665\n245074\n167765\n452126\n141065\n555184\n485948\n367727\n294810\n342618\n768386\n315836\n168165\n670337\n494340\n562657\n588829\n257114\n476819\n308400\n395541\n286983\n892420\n272780\n897245\n357951\n311194\n388419\n611341\n268003\n6173\n649823\n160330\n998030\n4265\n965237\n406628\n873376\n377895\n468595\n951546\n708755\n465196\n548408\n995493\n182321\n573447\n924614\n809132\n64959\n9963\n279486\n558774\n691344\n483181\n515450\n532625\n542847\n394984\n347472\n247042\n921326\n571041\n610689\n512468\n253770\n875576\n678066\n841965\n682492\n213173\n526610\n551274\n167719\n820811\n262467\n37058\n580088\n486546\n994340\n293548\n452819\n348680\n58166\n695075\n173001\n859823\n584756\n512387\n455098\n306812\n642819\n803917\n542580\n998510\n445387\n491842\n912065\n148340\n145757\n804956\n229002\n169676\n849816\n769239\n65065\n871403\n402654\n407130\n687222\n208672\n67959\n816954\n5535\n24415\n226690\n770081\n25538\n810687\n630976\n998725\n30116\n942922\n533147\n293102\n813651\n307979\n992590\n879104\n773194\n620777\n182333\n215155\n664001\n262505\n469379\n906572\n937556\n998476\n143772\n672884\n136455\n215923\n593585\n26208\n512831\n944513\n646580\n32541\n874572\n906880\n953659\n324914\n519626\n997855\n477443\n313435\n466606\n955226\n26762\n332859\n399841\n284148\n668005\n672083\n514752\n110750\n32636\n826050\n910461\n577055\n579556\n822192\n790654\n851382\n993126\n318717\n345491\n483021\n262081\n",
+              "expectedStdout": "0\n1\n1\n0\n0\n0\n0\n0\n1\n1\n1\n1\n0\n1\n1\n0\n0\n0\n0\n0\n0\n0\n0\n1\n1\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n1\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n1\n0\n0\n1\n1\n0\n0\n1\n0\n0\n0\n0\n0\n1\n0\n1\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n1\n0\n0\n1\n0\n0\n0\n0\n0\n1\n0\n0\n1\n1\n0\n0\n0\n0\n1\n1\n1\n0\n0\n0\n0\n1\n0\n0\n1\n0\n0\n1\n0\n0\n0\n0\n1\n0\n0\n1\n0\n0\n1\n0\n1\n0\n0\n0\n1\n0\n0\n1\n0\n0\n0\n1\n0\n0\n0\n0\n1\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n1\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n1\n1\n1\n0\n0\n0\n1\n0\n0\n0\n1\n0\n0\n1\n0\n0\n1\n0\n0\n0\n1\n0\n0\n1\n0\n1\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n0\n1\n0\n0\n1\n0\n0\n1\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n1\n0\n1\n0\n0\n1\n0\n0\n0\n1\n0\n1\n1\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n1\n0\n0\n0\n0\n1\n1\n0\n0\n1\n1\n0\n0\n1\n0\n0\n0\n1\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n1\n0\n0\n0\n0\n0\n1\n1\n1\n0\n1\n0\n1\n0\n1\n1\n0\n0\n0\n0\n0\n0\n1\n1\n0\n1\n0\n0\n0\n0\n0\n1\n1\n0\n0\n0\n0\n1\n0\n0\n1\n1\n1\n0\n1\n1\n0\n0\n1\n0\n1\n0\n0\n1\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n1\n0\n1\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 14：大规模上限值域 n=700",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "700\n990581\n733292\n802355\n531800\n568707\n614605\n614791\n524104\n899289\n639390\n972721\n706191\n518207\n862654\n900731\n960564\n671276\n607479\n743480\n919631\n703221\n959585\n702843\n841950\n974075\n786096\n639431\n882731\n863623\n995172\n799991\n719843\n855295\n781123\n903759\n921014\n879916\n860235\n503385\n872597\n505649\n562562\n511946\n763534\n522780\n816027\n785761\n522626\n906063\n564792\n599920\n751819\n641394\n591626\n785234\n552243\n851552\n987967\n740409\n827814\n969998\n612079\n635127\n620445\n796724\n728267\n932845\n803447\n986558\n617430\n693510\n817554\n552267\n771701\n643895\n873105\n937310\n837117\n587420\n657197\n984446\n544582\n873174\n869096\n743675\n627720\n723067\n678800\n891968\n628732\n574245\n913273\n592527\n605742\n518100\n825496\n835240\n684976\n968867\n582813\n907463\n981982\n917958\n539122\n881358\n672164\n896080\n589547\n893070\n673579\n597598\n787774\n689192\n765077\n672182\n710774\n805070\n540510\n652381\n767759\n673543\n506688\n983523\n774852\n704036\n755378\n824225\n776069\n547713\n505625\n899961\n684465\n972010\n612571\n806721\n549108\n534538\n928658\n742170\n970003\n810858\n872832\n947224\n720159\n681938\n941497\n710383\n521448\n874561\n724955\n723588\n847438\n676474\n572171\n570546\n840308\n567795\n616379\n725512\n801796\n722060\n524567\n800092\n960667\n948855\n540269\n603116\n749377\n685061\n605490\n539647\n520747\n823146\n514755\n678447\n954261\n840659\n789780\n619639\n652580\n911130\n567525\n718990\n977534\n809041\n544919\n871018\n753117\n721335\n789314\n877399\n734864\n640496\n986372\n514302\n628663\n590578\n648100\n697149\n862248\n909529\n681295\n776561\n588490\n984599\n976724\n566160\n769610\n725557\n772437\n678837\n723626\n682284\n830574\n862010\n665471\n781041\n732785\n577876\n775146\n504120\n959208\n695661\n993669\n896517\n539364\n746779\n643652\n629181\n624708\n731177\n621796\n618307\n617121\n681273\n623998\n891390\n679680\n810226\n659154\n907481\n719603\n629629\n861670\n674116\n923269\n744302\n885322\n790121\n747359\n595959\n693632\n971535\n737714\n705519\n776214\n999655\n987691\n923641\n911854\n537416\n540759\n582898\n639934\n754565\n515471\n866357\n731587\n730376\n949940\n539538\n992745\n618883\n739096\n601716\n605830\n932742\n640938\n592323\n541538\n549470\n757005\n647964\n538020\n884514\n954537\n965131\n696149\n660404\n856436\n720515\n566227\n577153\n673051\n917286\n932439\n835700\n733889\n637856\n579828\n549391\n773677\n705427\n655895\n681519\n651219\n569984\n626855\n829655\n828916\n974286\n827938\n912299\n820805\n679397\n989501\n641812\n853666\n669045\n775172\n630137\n856656\n976842\n535721\n557995\n674770\n923086\n638070\n529661\n862658\n780175\n552839\n504754\n783805\n675905\n668698\n783414\n807863\n510205\n831563\n949265\n664844\n972751\n902249\n736022\n782478\n937741\n881980\n940208\n652577\n895475\n628145\n634721\n728376\n994615\n901486\n871173\n862899\n892326\n887890\n631138\n740377\n630584\n907191\n979311\n530258\n998454\n864054\n730025\n928133\n697283\n751905\n554803\n869114\n771149\n712814\n828927\n619135\n862296\n697029\n835922\n898421\n575017\n597020\n537130\n856179\n721989\n965402\n697208\n545214\n619408\n848127\n669298\n816713\n782797\n587935\n516022\n812141\n736260\n682723\n899324\n566436\n603698\n832932\n722301\n893104\n987969\n743338\n732211\n771372\n970845\n924237\n925465\n772749\n539175\n588413\n958147\n977703\n725494\n995894\n539784\n735074\n640412\n801621\n935376\n955288\n525823\n653169\n916557\n845048\n850796\n917080\n652573\n530677\n706597\n986636\n837355\n582459\n583326\n822694\n610774\n698924\n941034\n574362\n931918\n600686\n581177\n521906\n868679\n734755\n598311\n706784\n506797\n795095\n658615\n804250\n998899\n994288\n696340\n673429\n770689\n598573\n618828\n977855\n673355\n763798\n592329\n747511\n500869\n806873\n555786\n568328\n616696\n875596\n694699\n543494\n818645\n935091\n829378\n892812\n958932\n720455\n934524\n559746\n668971\n677361\n827435\n696078\n734399\n696328\n774553\n641013\n792770\n884501\n839663\n836604\n795649\n537837\n890964\n695046\n754117\n535060\n817049\n678236\n872330\n718895\n838175\n885162\n774320\n914760\n749655\n997796\n856810\n554088\n625785\n942886\n829617\n811478\n778021\n799855\n606787\n969099\n600926\n580262\n800116\n629104\n877838\n926383\n686816\n936090\n777927\n909299\n843068\n601413\n806070\n953561\n863386\n771136\n692708\n777613\n559678\n791930\n801496\n948613\n601288\n987138\n837215\n883724\n693266\n970363\n941193\n697336\n597857\n529868\n539403\n825709\n805115\n569426\n913674\n785140\n639045\n685272\n515403\n929704\n832352\n818818\n803572\n862002\n962542\n505287\n729590\n968535\n628281\n918982\n713937\n551170\n701078\n501727\n741978\n524089\n981099\n874762\n728784\n637181\n944355\n733766\n618510\n848677\n973700\n729971\n667564\n738398\n643640\n665792\n908628\n935586\n898600\n776047\n624495\n785156\n519698\n718571\n558637\n667337\n680731\n967271\n762697\n518470\n663260\n730841\n591899\n945160\n722547\n684161\n952959\n516146\n518685\n968992\n985707\n938397\n959916\n594517\n767224\n635535\n688294\n929402\n657854\n938782\n996730\n743370\n815034\n698936\n903714\n513799\n737994\n733691\n630410\n767605\n953618\n949722\n785872\n640893\n545781\n735401\n636260\n800925\n841122\n676332\n770928\n640784\n729451\n500022\n655151\n603764\n500442\n596078\n970219\n654573\n967070\n777500\n507910\n618165\n721560\n867153\n595874\n571307\n602831\n686388\n810900\n587727\n789731\n591121\n876274\n792474\n733217\n840776\n627549\n890512\n964822\n590060\n625656\n635276\n742825\n648734\n700054\n856522\n923366\n617369\n586044\n812217\n823845\n744116\n512656\n715314\n846020\n586851\n686382\n946259\n754093\n855915\n",
+              "expectedStdout": "1\n0\n0\n0\n0\n1\n1\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n1\n0\n0\n1\n0\n0\n0\n0\n1\n0\n0\n0\n1\n0\n1\n0\n0\n1\n1\n0\n0\n0\n0\n1\n0\n0\n0\n1\n0\n1\n1\n0\n1\n0\n0\n0\n1\n0\n1\n0\n1\n0\n0\n0\n1\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n1\n0\n1\n0\n0\n0\n1\n0\n0\n1\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n1\n0\n0\n0\n1\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n1\n0\n0\n1\n0\n0\n0\n1\n1\n0\n0\n0\n1\n0\n0\n0\n1\n1\n0\n0\n0\n1\n1\n1\n0\n1\n0\n0\n0\n0\n0\n1\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n1\n0\n1\n0\n1\n0\n0\n1\n0\n0\n0\n0\n0\n0\n1\n0\n1\n1\n0\n1\n0\n0\n0\n0\n1\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n1\n0\n0\n1\n0\n0\n0\n1\n0\n0\n0\n1\n0\n0\n0\n0\n0\n1\n1\n0\n0\n0\n1\n0\n0\n1\n1\n0\n0\n1\n1\n0\n0\n1\n1\n0\n0\n0\n0\n1\n0\n1\n0\n0\n1\n1\n0\n1\n0\n1\n1\n0\n1\n1\n0\n0\n1\n0\n1\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n1\n1\n1\n1\n1\n1\n0\n0\n1\n1\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n1\n0\n1\n0\n0\n1\n1\n0\n1\n0\n1\n0\n0\n1\n1\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n1\n0\n1\n0\n0\n0\n1\n0\n0\n0\n1\n1\n1\n0\n0\n0\n0\n0\n1\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n1\n0\n0\n0\n0\n0\n1\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n1\n1\n0\n0\n0\n0\n0\n0\n1\n1\n0\n0\n0\n0\n1\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n1\n1\n0\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n0\n1\n0\n1\n0\n1\n0\n1\n0\n0\n1\n0\n0\n1\n0\n0\n0\n0\n1\n1\n1\n1\n1\n0\n0\n0\n1\n1\n0\n1\n1\n0\n1\n0\n0\n1\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n1\n0\n1\n0\n0\n0\n1\n0\n0\n0\n1\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n1\n0\n0\n1\n1\n0\n0\n1\n0\n0\n0\n1\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n1\n0\n1\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n0\n1\n0\n0\n0\n0\n1\n0\n0\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含一个正整数 n，代表正整数个数。\n\n输出：输出 n 行，对于每个正整数，如果是幸运数字，输出 1，否则输出 0。\n\n要算的是：小杨认为他的幸运数字应该恰好有两种不同的质因子，例如，12=2×2×3 的质因子有 2,3，恰好为两种不同的质因子，因此 12 是幸运数字，而 30=2×3×5 的质因子有 2,3…\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：| 子任务编号 | 数据点占比 | $n$ | 正整数值域 | | :--- | :--- | :--- | :--- | | 1 | 40% | $\\le 100$ | $\\le——范围会决定用不用 `long long`。"
+              "contentMd": "给出 $n$（$1 \\le n \\le 10^4$）个正整数 $a_i$（$2 \\le a_i \\le 10^6$）。若 $a_i$ **恰好有两种不同的质因子**，输出 `1`，否则输出 `0`。\n\n样例：`7` 只有 `{7}`（1种）→ `0`；`12 = 2^2 × 3` 有 `{2, 3}`（2种）→ `1`；`30 = 2×3×5`（3种）→ `0`。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **数论 / 数学计算**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（数论 / 数学计算 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：$7$ 的质因子有 $7$，只有一种。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+              "contentMd": "对每个数做**试除法分解质因数**统计不同质因子个数，时间复杂度 $O(n \\sqrt{\\max a})$（最坏也可改为线性筛预处理最小质因子做到 $O(\\max a + n \\log \\max a)$）：\n1. 从 `i = 2` 枚举到 `i * i <= x`。\n2. 若 `x % i == 0`，说明找到一个新质因子 `cnt++`，然后用 `while (x % i == 0) x /= i;` 把它的所有次幂除干净。\n3. 循环结束后若 `x > 1`，说明剩下一个大于 $\\sqrt{\\text{原}x}$ 的大质因子，`cnt++`。\n4. 判断 `cnt == 2`。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nconst int N = 1e5+10;\nint res = 0;\nfor (int i = 2; i * i <= x; i++) {\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+              "contentMd": "易错边界：\n- 最易漏的是循环结束后 `if (x > 1) cnt++;` 这一步（如 `6 = 2 × 3`，除完 `2` 后剩下 `x = 3 > 1` 必须计入）。\n- 注意算的是**不同**质因子的种类数，重复因子（如 `12 = 2 × 2 × 3` 中的两个 `2`）只能算一次，必须用 `while` 除尽。\n- 数据范围 `a_i <= 10^6`，无需 `long long`，但注意 `i * i <= x` 中 `i <= 1000` 不会溢出。\n\n核心代码思路：\n```cpp\nint cnt = 0;\nfor (int i = 2; i * i <= x; ++i) {\n    if (x % i == 0) {\n        cnt++;\n        while (x % i == 0) x /= i;\n    }\n}\nif (x > 1) cnt++;\ncout << (cnt == 2 ? \"1\\n\" : \"0\\n\");\n```"
             }
           ]
         }
@@ -644,20 +1508,132 @@
               "visibility": "sample",
               "stdin": "3\n3 1 2\n13\ndabcabcabcabz\n",
               "expectedStdout": "9\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1：最小边界 n=1, m=1 无abc",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n10\n1\na\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2：恰好一个abc",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n10\n3\nabc\n",
+              "expectedStdout": "10\n"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3：无任何abc",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "3\n10 20 30\n14\nabacbcababccba\n",
+              "expectedStdout": "10\n"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4：单调递减计分",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "4\n100 50 20 10\n15\nabcabcabcabcabc\n",
+              "expectedStdout": "500\n"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5：单调递增鼓励合并",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "4\n1 10 100 1000\n12\nabcabcabcabc\n",
+              "expectedStdout": "1000\n"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 6：合并优于拆分（k=2更优）",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "3\n3 10 12\n15\nabcabcabcabcabc\n",
+              "expectedStdout": "23\n"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 7：间隔干扰字符",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "3\n5 12 20\n20\nababcabcababcabcabcc\n",
+              "expectedStdout": "32\n"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 8：超过n的连续abc",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "3\n2 6 11\n30\nabcabcabcabcabcabcabcabcabcabc\n",
+              "expectedStdout": "35\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 9：全相同得分",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n50 50 50 50 50 50 50 50 50 50\n60\nabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc\n",
+              "expectedStdout": "1000\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 10：n=20 上限且连续20个abc",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "20\n50 100 150 200 250 300 350 400 450 500 550 600 650 700 750 800 850 900 950 1000\n60\nabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc\n",
+              "expectedStdout": "1000\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 11：a_i 全1000上限",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "20\n1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000 1000\n120\nabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc\n",
+              "expectedStdout": "40000\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 12：混合干扰与连续块 m=300",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n752 680 961 710 981 540 266 879 393 258\n279\nabcabcaabcabcabcabcabcababcbabcabcabcabcabcbcabcabcabcabcabcabczabcbbabcabcabcabcabcabcaabcabcabcabcabcababcazzbababcabababcbcabcabczabcabczaababczbabcabcabcababcabcababcabcaaabcabcabcabczabcabccabcabcababcabcabcabcabcbabcabczabcbabcabcabzabcababcbcabcabcabccabcbaabcabcabcabcabc\n",
+              "expectedStdout": "56400\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 13：中等规模 m=1500",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "20\n129 352 199 743 500 399 351 692 865 287 893 521 838 148 580 729 646 541 184 617\n1485\nabcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcababcabcabcxabcabcabcabcabcab\n",
+              "expectedStdout": "74415\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 14：大规模 n=20 接近6KB",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "20\n163 54 702 682 913 301 133 527 677 841 657 300 387 425 555 923 213 256 452 742\n5400\nabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc\n",
+              "expectedStdout": "421200\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含一个正整数 n，代表计分序列 A 的长度。\n\n输出：输出一个整数，代表给定字符串的最大总得分。\n\n要算的是：小杨想要计算由 m 个小写字母组成的字符串的得分。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：| 子任务编号 | 数据点占比 | 特殊条件 | |:---:|:---:|:---:| | 1 | 20% | 对于所有的 $k$（$1 \\leq k \\leq n$），存在 $——范围会决定用不用 `long long`。"
+              "contentMd": "给出计分序列 $A[1..n]$（$1 \\le n \\le 20, 1 \\le a_i \\le 1000$）和长度为 $m$（$1 \\le m \\le 10^5$）的小写字符串 $s$。若某个子串恰好由 $k$（$1 \\le k \\le n$）个 `abc` 首尾相接组成，可得 $a_k$ 分（字符不能重复使用）。求最大总得分。\n\n样例 `n = 3, A = [3, 1, 2], s = dabcabcabcabz`：连续 3 个 `abc` 拆成 3 次 `k=1` 得 `3+3+3=9` 分，优于 `a_3=2` 或 `a_1+a_2=4`。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **字符串处理 / 递推 / 动态规划 / 排序 / 极值**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（字符串处理 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：最优的计分方式为 d+abc+abc+abc+abz，总得分为 $A_1+A_1+A_1=3+3+3=9$，共 9 分。\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+              "contentMd": "采用**线性动态规划**，时间复杂度 $O(nm)$：\n1. 定义 `dp[i]` 表示字符串前 `i` 个字符能获得的最大总得分。\n2. 不选第 `i` 个字符时，继承 `dp[i] = dp[i - 1]`。\n3. 若从位置 `i` 往前能连续匹配 `j` 个 `abc`（`1 <= j <= n` 且 `i - 3 * j >= 0`），就尝试转移 `dp[i] = max(dp[i], dp[i - 3 * j] + a[j])`；一旦有一段不等于 `abc` 就立即 `break`。\n4. 最终答案输出 `dp[m]`。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nconst int N = 1e5+10;\ncin>>n;\nfor(int i=1;i<=n;i++){\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+              "contentMd": "易错边界：\n- 注意**参考标程边界**：`l = i - 3 * j + 1`（1-indexed 起点），在标准 DP 中前驱状态应是 `dp[i - 3 * j]`（即 `dp[l - 1]`）；本题标程写作 `dp[l]`，当连续 `abc` 的前驱 `s[l-1]` 是 `a` 时，因为 `a` 不能作为 `abc` 结尾，所以 `dp[l] == dp[l - 1]`，结果等价。\n- `j` 循环遇到不匹配必须 `break`，因为子串必须是**连续**的 `k` 个 `abc`。\n- 得分最大值不超过 `10^5 / 3 × 1000 ≈ 3.3 × 10^7`，`int` 足够。\n\n核心代码思路：\n```cpp\nfor (int i = 1; i <= m; ++i) {\n    dp[i] = dp[i - 1];\n    for (int j = 1; j <= n && i - 3 * j >= 0; ++j) {\n        if (s.substr(i - 3 * j, 3) == \"abc\")\n            dp[i] = max(dp[i], dp[i - 3 * j] + a[j]);\n        else break;\n    }\n}\n```"
             }
           ]
         },
@@ -681,41 +1657,129 @@
             },
             {
               "seq": 2,
-              "name": "隐藏 1",
+              "name": "隐藏 1：最小边界 n=1, q=1",
               "visibility": "hidden",
-              "stdin": "6\n3 1 1 3 7\n100101\n3\n1\n3\n2\n",
-              "expectedStdout": "010001\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1\n\n0\n1\n1\n",
+              "expectedStdout": "1\n"
             },
             {
               "seq": 3,
-              "name": "隐藏 2",
+              "name": "隐藏 2：最小边界翻转两次还原",
               "visibility": "hidden",
-              "stdin": "6\n3 1 1 3 2\n100101\n3\n1\n3\n2\n",
-              "expectedStdout": "010000\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "1\n\n1\n2\n1\n1\n",
+              "expectedStdout": "1\n"
             },
             {
               "seq": 4,
-              "name": "隐藏 3",
+              "name": "隐藏 3：两节点树",
               "visibility": "hidden",
-              "stdin": "6\n3 1 1 3 5\n100101\n3\n1\n3\n2\n",
-              "expectedStdout": "010001\n",
-              "compareMode": "trimmed"
+              "compareMode": "trimmed",
+              "stdin": "2\n1\n01\n3\n1\n2\n1\n",
+              "expectedStdout": "00\n"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4：链状树 n=5",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "5\n1 2 3 4\n00000\n5\n1\n2\n3\n4\n5\n",
+              "expectedStdout": "10101\n"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5：完全二叉树 n=7 全0",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "7\n1 1 2 2 3 3\n0000000\n3\n1\n2\n3\n",
+              "expectedStdout": "1000000\n"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 6：同一节点反复翻转奇数次",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "7\n1 1 2 2 3 3\n1010101\n8\n2\n2\n2\n2\n2\n1\n1\n1\n",
+              "expectedStdout": "0000110\n"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 7：仅翻转叶子节点",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "7\n1 1 2 2 3 3\n1111111\n4\n4\n5\n6\n7\n",
+              "expectedStdout": "1110000\n"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 8：链状树 n=50",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "50\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49\n01010101010101010101010101010101010101010101010101\n25\n1\n3\n5\n7\n9\n11\n13\n15\n17\n19\n21\n23\n25\n27\n29\n31\n33\n35\n37\n39\n41\n43\n45\n47\n49\n",
+              "expectedStdout": "10011001100110011001100110011001100110011001100110\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 9：完全二叉树 n=63",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "63\n1 1 2 2 3 3 4 4 5 5 6 6 7 7 8 8 9 9 10 10 11 11 12 12 13 13 14 14 15 15 16 16 17 17 18 18 19 19 20 20 21 21 22 22 23 23 24 24 25 25 26 26 27 27 28 28 29 29 30 30 31 31\n000000000000000000000000000000000000000000000000000000000000000\n9\n1\n2\n5\n10\n20\n40\n63\n1\n3\n",
+              "expectedStdout": "011101111101111111101001111111111111111101100001111111111111110\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 10：随机二叉树 n=30, q=40",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "30\n1 2 2 1 3 4 3 6 5 5 9 11 9 8 14 11 6 7 7 8 20 22 22 12 13 12 18 26 21\n110011101010000001010001100110\n40\n20\n18\n2\n18\n30\n6\n10\n17\n20\n29\n26\n29\n24\n30\n9\n30\n4\n6\n14\n29\n28\n3\n4\n5\n22\n9\n25\n6\n27\n5\n18\n27\n24\n10\n25\n4\n29\n11\n18\n7\n",
+              "expectedStdout": "100010000001100000100001001111\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 11：随机二叉树 n=100, q=100",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "100\n1 1 3 2 4 3 4 5 2 6 6 10 7 9 15 8 14 9 17 11 18 21 11 15 13 17 14 24 13 21 27 32 16 26 24 19 22 5 29 35 22 25 30 20 16 20 36 34 30 26 28 50 44 39 18 47 41 39 33 37 35 10 40 48 36 12 53 34 46 43 67 40 48 46 27 68 53 68 33 58 29 25 65 41 61 55 23 70 59 42 83 74 93 49 73 85 86 90 80\n0011001000110101100001110010111110111101111100101111101011100111100001101000011110001011101001110011\n100\n41\n18\n11\n56\n71\n76\n82\n16\n83\n28\n34\n90\n71\n56\n70\n20\n74\n46\n16\n29\n97\n47\n85\n7\n24\n51\n85\n65\n46\n94\n50\n74\n64\n42\n97\n50\n15\n27\n29\n60\n43\n74\n72\n63\n60\n80\n59\n28\n33\n41\n34\n62\n72\n17\n83\n60\n57\n10\n44\n41\n76\n54\n70\n83\n20\n9\n17\n91\n70\n45\n7\n15\n2\n19\n2\n73\n56\n79\n72\n24\n39\n5\n70\n14\n80\n13\n9\n77\n58\n54\n6\n36\n37\n44\n90\n79\n12\n56\n35\n35\n",
+              "expectedStdout": "0011111011110010100001111001111011100101001111010100101011011010110010110011111111000111011000001101\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 12：大规模链状树 n=500, q=500",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "500\n1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288 289 290 291 292 293 294 295 296 297 298 299 300 301 302 303 304 305 306 307 308 309 310 311 312 313 314 315 316 317 318 319 320 321 322 323 324 325 326 327 328 329 330 331 332 333 334 335 336 337 338 339 340 341 342 343 344 345 346 347 348 349 350 351 352 353 354 355 356 357 358 359 360 361 362 363 364 365 366 367 368 369 370 371 372 373 374 375 376 377 378 379 380 381 382 383 384 385 386 387 388 389 390 391 392 393 394 395 396 397 398 399 400 401 402 403 404 405 406 407 408 409 410 411 412 413 414 415 416 417 418 419 420 421 422 423 424 425 426 427 428 429 430 431 432 433 434 435 436 437 438 439 440 441 442 443 444 445 446 447 448 449 450 451 452 453 454 455 456 457 458 459 460 461 462 463 464 465 466 467 468 469 470 471 472 473 474 475 476 477 478 479 480 481 482 483 484 485 486 487 488 489 490 491 492 493 494 495 496 497 498 499\n01110010001110000111010110110100101000011000110100101100101110111111001100111001011010000110000100101010100001111011100111010110101000001111000100001100000001011110100111001111010100111010001001110100110000101110010000111111111101011110101101111110000111100000010000101011000010101111010001101000000100100001011111000000100001001110100101101110001000110010110011011100000000000011000000111110010110101101101110100111010001001100001011010001111000100000101000010001011010001000100000100000001000011010\n500\n88\n429\n429\n482\n72\n164\n365\n274\n99\n109\n312\n342\n190\n78\n383\n221\n354\n42\n215\n306\n384\n378\n466\n187\n408\n377\n274\n362\n121\n184\n192\n422\n353\n483\n130\n372\n251\n478\n427\n8\n126\n211\n99\n364\n168\n180\n8\n330\n19\n359\n19\n293\n473\n176\n91\n317\n86\n70\n273\n487\n215\n443\n31\n331\n160\n310\n149\n117\n351\n492\n8\n366\n386\n364\n476\n267\n118\n121\n154\n261\n282\n178\n441\n460\n155\n223\n45\n137\n342\n431\n329\n482\n371\n26\n167\n183\n276\n125\n269\n374\n40\n246\n376\n355\n224\n141\n336\n32\n497\n308\n139\n181\n398\n205\n184\n134\n73\n496\n332\n476\n490\n108\n232\n45\n323\n132\n251\n224\n113\n422\n108\n30\n184\n135\n424\n93\n2\n216\n434\n218\n6\n146\n151\n423\n435\n194\n67\n369\n141\n270\n460\n3\n464\n255\n135\n23\n114\n292\n53\n466\n80\n255\n73\n437\n429\n298\n4\n436\n18\n107\n207\n110\n137\n113\n108\n416\n39\n242\n113\n345\n121\n439\n429\n309\n323\n297\n73\n100\n243\n492\n273\n137\n180\n35\n37\n18\n183\n437\n400\n368\n469\n427\n313\n423\n440\n398\n405\n153\n38\n220\n452\n15\n88\n170\n198\n15\n89\n444\n471\n419\n293\n183\n61\n413\n332\n497\n102\n439\n250\n445\n394\n172\n238\n14\n45\n252\n156\n84\n95\n326\n345\n435\n4\n432\n331\n202\n322\n490\n27\n188\n444\n113\n67\n413\n369\n271\n231\n471\n357\n152\n497\n12\n129\n179\n165\n8\n333\n130\n406\n276\n303\n408\n6\n76\n64\n492\n378\n500\n12\n310\n325\n87\n369\n28\n304\n254\n285\n307\n27\n81\n369\n320\n350\n310\n297\n159\n55\n91\n420\n142\n158\n210\n259\n18\n119\n387\n117\n240\n260\n70\n91\n5\n75\n144\n439\n3\n136\n337\n213\n352\n75\n338\n10\n11\n268\n360\n496\n434\n228\n469\n494\n251\n287\n208\n63\n7\n160\n235\n179\n227\n367\n212\n232\n479\n210\n217\n456\n208\n482\n260\n348\n473\n50\n269\n94\n135\n106\n85\n442\n363\n387\n71\n23\n348\n452\n174\n176\n364\n382\n473\n473\n454\n450\n472\n331\n325\n484\n384\n120\n219\n204\n55\n27\n435\n394\n306\n98\n473\n382\n466\n39\n339\n364\n7\n163\n259\n494\n22\n351\n232\n199\n158\n491\n241\n229\n199\n211\n354\n349\n268\n77\n44\n449\n407\n269\n35\n95\n464\n428\n413\n177\n68\n79\n394\n475\n395\n302\n439\n441\n219\n101\n136\n274\n91\n91\n166\n121\n65\n451\n231\n499\n390\n127\n125\n452\n328\n366\n485\n441\n267\n146\n335\n460\n495\n142\n206\n161\n132\n211\n313\n258\n296\n122\n496\n196\n231\n237\n357\n135\n485\n142\n343\n148\n331\n77\n171\n298\n138\n261\n483\n89\n16\n285\n444\n164\n407\n465\n181\n492\n397\n291\n120\n180\n97\n174\n224\n330\n145\n490\n74\n",
+              "expectedStdout": "00000010011111100000110111101110101010000001110101011100101101101110111001011100011111000101011001000010110100000011110110101101101001111011011111100001010110010010001110010000001100011000010000010011010101101100101010101101110110000010001000111001101110011000010000100000100010101000100001001001111010000011111000110001000000100001101111010010001010100001000101101110001001101100110001000110000101001101001110101001011001010010000011110000101100101010110000001110000101100100110001000011100111001000\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 13：大规模完全二叉树 n=500, q=500",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "500\n1 1 2 2 3 3 4 4 5 5 6 6 7 7 8 8 9 9 10 10 11 11 12 12 13 13 14 14 15 15 16 16 17 17 18 18 19 19 20 20 21 21 22 22 23 23 24 24 25 25 26 26 27 27 28 28 29 29 30 30 31 31 32 32 33 33 34 34 35 35 36 36 37 37 38 38 39 39 40 40 41 41 42 42 43 43 44 44 45 45 46 46 47 47 48 48 49 49 50 50 51 51 52 52 53 53 54 54 55 55 56 56 57 57 58 58 59 59 60 60 61 61 62 62 63 63 64 64 65 65 66 66 67 67 68 68 69 69 70 70 71 71 72 72 73 73 74 74 75 75 76 76 77 77 78 78 79 79 80 80 81 81 82 82 83 83 84 84 85 85 86 86 87 87 88 88 89 89 90 90 91 91 92 92 93 93 94 94 95 95 96 96 97 97 98 98 99 99 100 100 101 101 102 102 103 103 104 104 105 105 106 106 107 107 108 108 109 109 110 110 111 111 112 112 113 113 114 114 115 115 116 116 117 117 118 118 119 119 120 120 121 121 122 122 123 123 124 124 125 125 126 126 127 127 128 128 129 129 130 130 131 131 132 132 133 133 134 134 135 135 136 136 137 137 138 138 139 139 140 140 141 141 142 142 143 143 144 144 145 145 146 146 147 147 148 148 149 149 150 150 151 151 152 152 153 153 154 154 155 155 156 156 157 157 158 158 159 159 160 160 161 161 162 162 163 163 164 164 165 165 166 166 167 167 168 168 169 169 170 170 171 171 172 172 173 173 174 174 175 175 176 176 177 177 178 178 179 179 180 180 181 181 182 182 183 183 184 184 185 185 186 186 187 187 188 188 189 189 190 190 191 191 192 192 193 193 194 194 195 195 196 196 197 197 198 198 199 199 200 200 201 201 202 202 203 203 204 204 205 205 206 206 207 207 208 208 209 209 210 210 211 211 212 212 213 213 214 214 215 215 216 216 217 217 218 218 219 219 220 220 221 221 222 222 223 223 224 224 225 225 226 226 227 227 228 228 229 229 230 230 231 231 232 232 233 233 234 234 235 235 236 236 237 237 238 238 239 239 240 240 241 241 242 242 243 243 244 244 245 245 246 246 247 247 248 248 249 249 250\n00001011110100100101011100110101011000101000000110101000110011111101110010111010110010011011011011011110111110110100110001011110111100110010010000101011010101011111110100110110011100010110110001011000101001111010011111000110010101011011110111111010011101011100101001011100000100100000110101100011110110010000000100011011001010100110101111111100111001101101101110110100000110001011111101110110000101010010011001100010101101000001000001000100000011000110110100001100001110100100010101110110110111100110\n500\n70\n329\n339\n318\n307\n382\n350\n291\n286\n193\n126\n377\n37\n473\n476\n25\n442\n363\n225\n317\n378\n451\n158\n117\n500\n304\n415\n53\n497\n156\n445\n161\n485\n73\n128\n218\n460\n420\n305\n470\n15\n2\n147\n69\n283\n375\n12\n50\n300\n319\n161\n358\n303\n449\n184\n22\n90\n375\n7\n487\n103\n7\n328\n169\n168\n310\n54\n430\n22\n30\n319\n165\n47\n183\n422\n121\n238\n309\n336\n352\n305\n116\n222\n488\n44\n493\n41\n190\n347\n203\n455\n30\n378\n127\n73\n124\n329\n252\n247\n443\n162\n263\n98\n127\n359\n142\n207\n389\n28\n222\n327\n145\n173\n96\n17\n93\n171\n481\n108\n33\n35\n276\n240\n193\n43\n377\n113\n85\n458\n395\n362\n437\n109\n86\n286\n451\n17\n110\n167\n119\n423\n440\n207\n250\n162\n464\n107\n175\n495\n32\n195\n436\n468\n16\n82\n37\n256\n78\n400\n219\n161\n318\n177\n397\n77\n157\n440\n384\n214\n500\n219\n206\n486\n400\n44\n70\n368\n487\n458\n374\n143\n66\n339\n289\n188\n180\n147\n456\n491\n465\n110\n426\n154\n60\n31\n63\n380\n329\n70\n469\n173\n219\n461\n394\n355\n445\n100\n29\n139\n37\n470\n13\n354\n27\n64\n97\n280\n168\n104\n300\n69\n181\n383\n193\n182\n98\n118\n342\n168\n349\n445\n202\n427\n69\n332\n344\n480\n422\n187\n85\n395\n138\n433\n167\n88\n246\n28\n158\n448\n192\n335\n485\n161\n476\n109\n154\n92\n304\n372\n197\n237\n147\n10\n434\n165\n419\n440\n210\n230\n306\n73\n341\n72\n19\n459\n97\n426\n141\n240\n418\n138\n250\n371\n2\n239\n436\n52\n394\n441\n361\n275\n75\n455\n241\n160\n319\n202\n322\n130\n406\n259\n337\n399\n54\n335\n315\n291\n417\n449\n11\n421\n175\n197\n400\n434\n492\n99\n139\n58\n364\n407\n223\n409\n172\n449\n468\n357\n64\n255\n460\n224\n316\n405\n96\n256\n450\n124\n150\n16\n474\n230\n39\n125\n451\n115\n316\n275\n132\n133\n242\n254\n25\n103\n234\n116\n31\n470\n181\n298\n305\n346\n191\n365\n164\n263\n94\n142\n271\n262\n161\n344\n385\n466\n147\n491\n386\n400\n37\n199\n425\n401\n204\n54\n339\n168\n222\n104\n132\n262\n310\n280\n76\n376\n94\n341\n431\n245\n333\n106\n252\n409\n250\n494\n48\n192\n343\n205\n161\n394\n330\n48\n460\n264\n231\n366\n223\n152\n162\n5\n135\n103\n192\n493\n244\n203\n450\n373\n242\n246\n93\n206\n169\n130\n481\n76\n32\n387\n396\n261\n322\n493\n204\n367\n8\n312\n90\n390\n495\n8\n287\n28\n122\n365\n251\n227\n205\n222\n335\n147\n223\n330\n98\n267\n101\n160\n93\n105\n202\n233\n425\n15\n20\n357\n194\n377\n413\n70\n149\n369\n402\n444\n354\n152\n447\n429\n457\n173\n477\n423\n285\n150\n71\n126\n395\n196\n393\n295\n29\n498\n394\n",
+              "expectedStdout": "00000011110010100110011011100101110001111010001000001101000111011111000100001111000010101010100101000010000100100001101100010001111111110101011101100100110101000101010100001001011001111010010001001011000111111001110111000100011011101110110011111000011011000110001100000110000111011010000001111001111001000000100000110000110011111001000001011101011101000111110011011101110111010100100010011011001010000000111110001000010010111101100011001101111100011100101101010010011011110000110111110011110001001010\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 14：全1初始化随机翻转 n=200, q=300",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "200\n1 2 1 3 5 6 4 8 3 7 5 10 4 11 15 10 14 8 13 20 16 19 23 11 21 20 6 22 12 27 16 24 9 33 7 32 28 27 2 12 33 24 25 39 32 34 39 42 19 28 46 38 25 52 17 29 17 37 57 35 34 38 45 41 53 31 13 67 48 41 26 64 31 70 75 61 71 58 64 47 43 36 61 55 78 65 35 65 88 57 81 15 84 71 76 51 40 21 51 83 89 23 56 74 36 52 55 62 98 14 101 62 53 113 18 94 110 30 30 104 58 105 66 69 73 90 70 101 91 54 130 29 124 59 106 127 78 116 40 59 100 130 92 95 85 92 91 79 146 18 76 144 43 134 103 81 141 45 67 142 77 94 102 119 152 127 54 136 116 102 135 50 167 160 125 90 75 105 103 128 63 156 44 99 69 114 68 170 136 112 169 142 96 26 172 143 63 120 180\n11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111\n300\n191\n7\n180\n18\n136\n178\n75\n89\n71\n156\n101\n74\n69\n175\n1\n8\n27\n191\n67\n43\n175\n128\n154\n74\n140\n14\n13\n78\n59\n127\n94\n75\n30\n155\n90\n175\n96\n186\n169\n118\n126\n101\n136\n31\n70\n116\n140\n144\n51\n42\n141\n180\n93\n100\n142\n32\n118\n118\n198\n163\n147\n139\n173\n176\n195\n118\n27\n191\n95\n196\n59\n59\n137\n165\n174\n181\n196\n193\n139\n124\n153\n197\n194\n7\n144\n76\n98\n45\n90\n144\n25\n110\n2\n103\n45\n122\n179\n117\n124\n179\n164\n193\n36\n142\n48\n84\n79\n190\n197\n179\n60\n36\n168\n175\n54\n62\n184\n29\n182\n84\n83\n20\n38\n181\n180\n99\n197\n61\n19\n69\n174\n159\n154\n185\n131\n197\n153\n58\n197\n119\n132\n172\n10\n14\n130\n40\n157\n102\n127\n195\n42\n24\n155\n126\n159\n45\n80\n132\n27\n77\n47\n109\n96\n198\n2\n138\n30\n114\n156\n48\n150\n156\n41\n64\n40\n193\n74\n19\n16\n65\n182\n81\n156\n66\n71\n108\n125\n90\n155\n70\n129\n147\n49\n151\n159\n125\n132\n71\n55\n159\n47\n156\n41\n179\n114\n188\n33\n148\n33\n19\n46\n169\n80\n108\n94\n76\n14\n192\n138\n35\n66\n91\n166\n119\n96\n18\n72\n188\n67\n183\n8\n199\n82\n170\n41\n59\n69\n53\n184\n168\n34\n98\n90\n57\n54\n88\n96\n108\n23\n131\n30\n74\n93\n122\n89\n134\n12\n62\n161\n123\n112\n165\n123\n182\n173\n106\n112\n142\n20\n165\n38\n112\n73\n108\n52\n10\n94\n96\n160\n63\n73\n175\n145\n189\n193\n25\n114\n16\n86\n156\n41\n94\n17\n89\n10\n53\n87\n102\n71\n38\n",
+              "expectedStdout": "00000000010101000110000100101001110011101100001101111000011111010100111110110001011101111110010010101110011001101010010001011110000110110000010110000101101110010000101011101100100001000000001011001010\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行一个正整数 n，表示二叉树的节点数量。\n\n输出：输出一行一个长度为 n 的 01 串，表示 q 次操作全部完成之后每个节点的颜色。\n\n要算的是：小杨有一棵包含 n 个节点的二叉树，且根节点的编号为 1。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。\n\n注意数据范围：| 子任务编号 | 数据点占比 | 特殊条件 | |:---:|:---:|:---:| | 1 | 20% | 对于所有 $i$，节点 $i$ 的父亲节点编号为 $i-1$ | ——范围会决定用不用 `long long`。"
+              "contentMd": "有一棵 $n$（$n \\le 10^5$）个节点的有根二叉树（根为 `1`），给出每个节点的父节点及初始 `01` 颜色。随后有 $q$（$q \\le 10^5$）次操作，每次选一个节点 `x`，将该节点**整棵子树**的颜色反转。求最终所有节点的 `01` 颜色串。\n\n样例中 `q = 3` 次操作节点为 `1, 3, 2`：节点 `3` 的子树共翻转 `1 + 1 = 2` 次（等于不变），节点 `2` 的子树共翻转 `1 + 1 = 2` 次，最后只有节点 `2` 的状态变为 `1`（输出 `010000`）。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **字符串处理 / 枚举 / 计数 / 数据结构**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（字符串处理 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n提示：第一次操作后，节点颜色为：011010 第二次操作后，节点颜色为：000000 第三次操作后，节点颜色为：010000\n\n卡住了就点开下一级，那里有更具体的实现要点。"
+              "contentMd": "利用**打懒标记（差分）+ 一次 DFS 向下传递**，时间复杂度 $O(n + q)$：\n1. **不要**每次操作都暴力遍历整棵子树反转（会退化到 $O(nq)$ 超时）。\n2. 只需用 `sum[x]++` 记录节点 `x` 被操作了多少次。\n3. 从根 `1` 做一次 DFS，携带祖先累计翻转次数 `now`；到节点 `x` 时先 `now += sum[x]`，若 `now` 是奇数则反转 `col[x] ^= 1`，再递归传递给左右儿子。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。\n\n参考程序里最关键的是这几行（只给思路，不给完整代码）：\n\n```cpp\nconst int N = 1e5+10;\nnow+=sum[x];\nif(now&1)col[x]^=1;\n```\n\n完整参考程序老师端可见；自己先写到能通过样例，再看第 3 级也不迟。"
+              "contentMd": "易错边界：\n- 同一个节点可能被操作多次，必须累加次数（`sum[x]++`）或异或（`sum[x] ^= 1`），不能简单设成 `1`。\n- 链状树深度可达 $10^5$，某些评测环境若栈空间小，递归 DFS 可能有爆栈风险（也可改用队列 BFS/显式栈）。\n- 注意 `n = 1` 时第二行（`n - 1` 个父节点）为空。\n\n核心代码思路：\n```cpp\nwhile (q--) { int x; cin >> x; sum[x]++; }\nvoid dfs(int x, int now) {\n    now += sum[x];\n    if (now & 1) col[x] ^= 1;\n    for (int i = 0; i < 2; ++i)\n        if (son[x][i] != -1) dfs(son[x][i], now);\n}\n```"
             }
           ]
         }
@@ -741,20 +1805,132 @@
               "visibility": "sample",
               "stdin": "5\n0 1 0 1 0\n1 2\n1 3\n3 4\n3 5\n",
               "expectedStdout": "2\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1：最小边界 n=1 白点",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n0\n\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2：最小边界 n=1 黑点",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n1\n\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3：全白树无需操作",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n0 0 0 0 0 0 0 0 0 0\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n8 9\n9 10\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4：全黑树无需操作",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n1 1 1 1 1 1 1 1 1 1\n1 2\n1 3\n3 4\n2 5\n5 6\n6 7\n7 8\n8 9\n4 10\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5：仅一个黑点无需操作",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "5\n0 0 1 0 0\n1 2\n1 3\n1 4\n1 5\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 6：链两端黑点中间全白",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "20\n1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n8 9\n9 10\n10 11\n11 12\n12 13\n13 14\n14 15\n15 16\n16 17\n17 18\n18 19\n19 20\n",
+              "expectedStdout": "18\n"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 7：星形仅叶子黑点（中心白）",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n0 1 1 1 1 1 1 1 1 1\n1 2\n1 3\n1 4\n1 5\n1 6\n1 7\n1 8\n1 9\n1 10\n",
+              "expectedStdout": "1\n"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 8：星形中心黑点部分叶子黑",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "7\n1 1 0 1 0 1 0\n1 2\n1 3\n1 4\n1 5\n1 6\n1 7\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 9：树两端黑中间白枝",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "8\n0 1 0 0 0 1 0 0\n1 2\n1 3\n3 4\n4 5\n5 6\n3 7\n7 8\n",
+              "expectedStdout": "4\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 10：随机小树 n=30",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "30\n0 0 1 0 0 1 0 0 1 0 0 0 0 1 1 1 0 0 0 0 1 0 0 0 0 0 0 1 0 1\n1 2\n2 3\n1 4\n4 5\n5 6\n2 7\n5 8\n2 9\n1 10\n1 11\n6 12\n1 13\n2 14\n11 15\n4 16\n13 17\n3 18\n2 19\n12 20\n14 21\n10 22\n10 23\n18 24\n13 25\n23 26\n17 27\n26 28\n18 29\n26 30\n",
+              "expectedStdout": "8\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 11：随机中树 n=100",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "100\n1 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 1 0 0 1 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 0 0 0 1 0 1 1 0 0 1 0 0 1 0 0 0 1 0 0 1 0 0 1 0 0 0 0 0 0 1 0 0 0 0 1 1 0\n1 2\n2 3\n3 4\n3 5\n5 6\n5 7\n1 8\n1 9\n7 10\n9 11\n1 12\n10 13\n10 14\n8 15\n15 16\n9 17\n13 18\n17 19\n6 20\n6 21\n8 22\n2 23\n16 24\n21 25\n18 26\n6 27\n23 28\n11 29\n24 30\n6 31\n17 32\n23 33\n27 34\n11 35\n9 36\n2 37\n36 38\n3 39\n28 40\n11 41\n10 42\n13 43\n1 44\n39 45\n37 46\n17 47\n36 48\n11 49\n30 50\n35 51\n30 52\n52 53\n47 54\n51 55\n36 56\n40 57\n31 58\n33 59\n28 60\n47 61\n18 62\n33 63\n58 64\n7 65\n3 66\n20 67\n64 68\n35 69\n66 70\n16 71\n3 72\n38 73\n5 74\n66 75\n44 76\n30 77\n36 78\n64 79\n62 80\n67 81\n34 82\n10 83\n42 84\n78 85\n20 86\n81 87\n63 88\n13 89\n35 90\n16 91\n7 92\n70 93\n83 94\n21 95\n51 96\n91 97\n95 98\n33 99\n68 100\n",
+              "expectedStdout": "23\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 12：链状稀疏黑点 n=200",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "200\n1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n8 9\n9 10\n10 11\n11 12\n12 13\n13 14\n14 15\n15 16\n16 17\n17 18\n18 19\n19 20\n20 21\n21 22\n22 23\n23 24\n24 25\n25 26\n26 27\n27 28\n28 29\n29 30\n30 31\n31 32\n32 33\n33 34\n34 35\n35 36\n36 37\n37 38\n38 39\n39 40\n40 41\n41 42\n42 43\n43 44\n44 45\n45 46\n46 47\n47 48\n48 49\n49 50\n50 51\n51 52\n52 53\n53 54\n54 55\n55 56\n56 57\n57 58\n58 59\n59 60\n60 61\n61 62\n62 63\n63 64\n64 65\n65 66\n66 67\n67 68\n68 69\n69 70\n70 71\n71 72\n72 73\n73 74\n74 75\n75 76\n76 77\n77 78\n78 79\n79 80\n80 81\n81 82\n82 83\n83 84\n84 85\n85 86\n86 87\n87 88\n88 89\n89 90\n90 91\n91 92\n92 93\n93 94\n94 95\n95 96\n96 97\n97 98\n98 99\n99 100\n100 101\n101 102\n102 103\n103 104\n104 105\n105 106\n106 107\n107 108\n108 109\n109 110\n110 111\n111 112\n112 113\n113 114\n114 115\n115 116\n116 117\n117 118\n118 119\n119 120\n120 121\n121 122\n122 123\n123 124\n124 125\n125 126\n126 127\n127 128\n128 129\n129 130\n130 131\n131 132\n132 133\n133 134\n134 135\n135 136\n136 137\n137 138\n138 139\n139 140\n140 141\n141 142\n142 143\n143 144\n144 145\n145 146\n146 147\n147 148\n148 149\n149 150\n150 151\n151 152\n152 153\n153 154\n154 155\n155 156\n156 157\n157 158\n158 159\n159 160\n160 161\n161 162\n162 163\n163 164\n164 165\n165 166\n166 167\n167 168\n168 169\n169 170\n170 171\n171 172\n172 173\n173 174\n174 175\n175 176\n176 177\n177 178\n178 179\n179 180\n180 181\n181 182\n182 183\n183 184\n184 185\n185 186\n186 187\n187 188\n188 189\n189 190\n190 191\n191 192\n192 193\n193 194\n194 195\n195 196\n196 197\n197 198\n198 199\n199 200\n",
+              "expectedStdout": "196\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 13：随机大树 n=300",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "300\n1 0 1 0 1 0 0 0 0 0 1 0 1 1 0 0 0 0 1 1 0 1 0 0 0 0 1 0 1 1 1 0 0 1 0 0 0 0 0 1 0 1 1 0 0 0 1 1 0 1 1 1 1 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 0 1 0 1 1 0 0 0 1 0 1 0 0 1 0 0 1 0 1 0 0 0 0 0 0 1 1 1 0 0 0 0 1 1 1 1 0 1 1 1 1 1 0 0 1 0 0 0 0 0 1 1 0 0 0 0 1 1 0 1 0 1 0 1 1 0 1 0 0 1 0 1 1 1 1 1 0 0 1 0 0 0 0 0 0 0 0 0 1 1 0 0 0 1 0 1 0 0 1 1 0 0 1 0 0 1 1 0 0 0 1 1 1 0 1 1 0 1 0 1 0 0 0 1 1 1 1 0 0 1 1 0 1 0 0 1 0 1 1 0 1 0 1 1 0 1 0 1 1 1 1 1 0 1 0 0 0 1 0 0 1 0 0 0 0 1 0 0 0 0 0 1 0 0 1 0 1 0 1 1 1 1 0 0 0 0 1 1 1 1 0 0 0 1 1 0 1 0 0 1 0 1 0 0 1 1 0 1 1 0 1 0 0 1 0 0 1 0 0 0 1 1 0 1 1 1 0 0 0 0 0 0\n1 2\n2 3\n3 4\n3 5\n1 6\n2 7\n4 8\n5 9\n6 10\n1 11\n9 12\n1 13\n7 14\n12 15\n13 16\n2 17\n4 18\n2 19\n11 20\n18 21\n7 22\n20 23\n21 24\n3 25\n15 26\n24 27\n14 28\n13 29\n6 30\n1 31\n29 32\n25 33\n27 34\n15 35\n18 36\n32 37\n36 38\n14 39\n12 40\n30 41\n14 42\n9 43\n10 44\n41 45\n45 46\n13 47\n9 48\n5 49\n31 50\n43 51\n27 52\n34 53\n1 54\n1 55\n21 56\n24 57\n8 58\n10 59\n39 60\n30 61\n23 62\n26 63\n31 64\n58 65\n53 66\n48 67\n60 68\n28 69\n15 70\n60 71\n28 72\n11 73\n24 74\n70 75\n40 76\n25 77\n51 78\n74 79\n22 80\n61 81\n9 82\n54 83\n9 84\n37 85\n24 86\n79 87\n34 88\n80 89\n55 90\n51 91\n24 92\n3 93\n46 94\n44 95\n29 96\n80 97\n3 98\n17 99\n18 100\n70 101\n11 102\n34 103\n85 104\n32 105\n19 106\n17 107\n55 108\n103 109\n42 110\n74 111\n21 112\n53 113\n57 114\n18 115\n6 116\n34 117\n117 118\n69 119\n53 120\n43 121\n25 122\n12 123\n50 124\n59 125\n2 126\n11 127\n49 128\n126 129\n4 130\n64 131\n6 132\n62 133\n16 134\n96 135\n3 136\n59 137\n17 138\n74 139\n107 140\n39 141\n40 142\n64 143\n92 144\n119 145\n92 146\n80 147\n115 148\n21 149\n119 150\n98 151\n62 152\n68 153\n121 154\n108 155\n47 156\n65 157\n90 158\n115 159\n77 160\n145 161\n105 162\n5 163\n68 164\n11 165\n96 166\n120 167\n14 168\n121 169\n70 170\n58 171\n87 172\n56 173\n116 174\n15 175\n36 176\n147 177\n81 178\n36 179\n30 180\n101 181\n31 182\n74 183\n12 184\n24 185\n34 186\n124 187\n26 188\n122 189\n18 190\n80 191\n84 192\n42 193\n55 194\n14 195\n33 196\n80 197\n40 198\n1 199\n77 200\n41 201\n104 202\n107 203\n155 204\n190 205\n114 206\n88 207\n26 208\n202 209\n6 210\n47 211\n210 212\n212 213\n208 214\n79 215\n73 216\n148 217\n74 218\n79 219\n184 220\n57 221\n149 222\n16 223\n208 224\n222 225\n141 226\n163 227\n25 228\n79 229\n74 230\n8 231\n107 232\n230 233\n192 234\n163 235\n212 236\n126 237\n17 238\n145 239\n43 240\n96 241\n129 242\n241 243\n61 244\n87 245\n217 246\n221 247\n118 248\n86 249\n22 250\n221 251\n236 252\n86 253\n68 254\n32 255\n42 256\n248 257\n13 258\n250 259\n34 260\n42 261\n11 262\n160 263\n179 264\n174 265\n33 266\n51 267\n159 268\n114 269\n243 270\n56 271\n248 272\n72 273\n136 274\n74 275\n270 276\n193 277\n239 278\n83 279\n115 280\n52 281\n175 282\n197 283\n131 284\n32 285\n182 286\n166 287\n24 288\n223 289\n69 290\n22 291\n213 292\n100 293\n149 294\n86 295\n51 296\n231 297\n34 298\n104 299\n149 300\n",
+              "expectedStdout": "57\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 14：较大规模 n=450",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "450\n1 0 0 0 0 0 0 0 0 1 0 0 1 1 0 1 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 1 0 1 1 0 0 1 1 0 0 0 1 0 1 1 1 1 1 0 1 0 0 0 0 0 0 0 1 1 1 0 0 0 1 0 0 0 1 0 0 0 1 0 0 0 1 0 1 0 0 1 0 0 1 0 0 0 0 0 0 0 1 0 0 1 0 0 0 0 0 1 1 1 0 0 0 0 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 0 0 1 0 0 0 0 1 1 0 1 0 0 0 0 0 0 0 1 0 0 0 0 0 1 0 0 1 0 0 1 0 1 0 0 1 0 1 0 0 0 0 1 1 0 1 0 0 0 0 0 0 0 0 0 1 1 0 0 0 1 0 0 1 0 1 1 0 1 0 0 0 0 0 0 1 0 0 0 0 0 0 1 0 0 1 1 1 0 0 1 1 0 0 0 0 0 0 0 0 0 1 0 0 0 0 1 0 1 0 0 0 0 0 1 0 1 1 0 1 0 0 1 0 1 0 1 1 1 0 0 0 1 1 1 0 1 0 1 0 0 0 1 0 0 0 0 0 0 0 1 0 0 0 1 0 1 1 1 0 1 0 1 1 1 0 0 0 0 1 1 1 0 0 1 0 0 1 0 0 1 0 0 0 0 0 0 1 0 1 1 0 0 0 0 1 0 0 0 1 0 1 0 0 0 0 0 1 0 1 1 1 0 1 0 1 0 1 0 0 1 0 0 1 1 1 1 0 0 0 1 1 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 1 1 1 0 0 1 1 0 1 0 0 1 0 0 0 1 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 1 1 1 0 1 1 0 0 0 0 0 0 1 1 0 0 1 1 1 1 0 0 0 0 1 0 1 1 1 0 0 0 0 0 1 0 0 1\n1 2\n2 3\n3 4\n3 5\n4 6\n3 7\n6 8\n2 9\n9 10\n10 11\n3 12\n5 13\n11 14\n11 15\n13 16\n3 17\n3 18\n16 19\n16 20\n19 21\n16 22\n13 23\n11 24\n23 25\n3 26\n3 27\n9 28\n3 29\n3 30\n3 31\n4 32\n1 33\n21 34\n14 35\n6 36\n8 37\n27 38\n16 39\n35 40\n31 41\n40 42\n18 43\n36 44\n13 45\n18 46\n9 47\n35 48\n9 49\n3 50\n44 51\n16 52\n35 53\n49 54\n46 55\n1 56\n38 57\n33 58\n41 59\n41 60\n20 61\n61 62\n60 63\n33 64\n21 65\n64 66\n40 67\n47 68\n13 69\n59 70\n32 71\n1 72\n9 73\n54 74\n13 75\n53 76\n30 77\n21 78\n20 79\n65 80\n58 81\n31 82\n43 83\n61 84\n48 85\n68 86\n64 87\n29 88\n66 89\n23 90\n71 91\n75 92\n38 93\n63 94\n55 95\n10 96\n12 97\n82 98\n59 99\n15 100\n34 101\n6 102\n40 103\n19 104\n25 105\n92 106\n12 107\n79 108\n24 109\n64 110\n7 111\n104 112\n112 113\n34 114\n79 115\n82 116\n60 117\n91 118\n78 119\n8 120\n74 121\n5 122\n47 123\n10 124\n38 125\n112 126\n79 127\n7 128\n34 129\n23 130\n70 131\n119 132\n109 133\n50 134\n93 135\n45 136\n103 137\n79 138\n34 139\n119 140\n9 141\n11 142\n54 143\n18 144\n131 145\n142 146\n104 147\n7 148\n45 149\n123 150\n121 151\n134 152\n111 153\n28 154\n147 155\n3 156\n80 157\n126 158\n111 159\n43 160\n60 161\n61 162\n23 163\n103 164\n99 165\n101 166\n53 167\n98 168\n70 169\n81 170\n74 171\n75 172\n127 173\n11 174\n15 175\n50 176\n110 177\n176 178\n75 179\n162 180\n103 181\n1 182\n98 183\n173 184\n163 185\n25 186\n167 187\n168 188\n176 189\n87 190\n170 191\n11 192\n17 193\n143 194\n139 195\n76 196\n33 197\n21 198\n13 199\n130 200\n100 201\n86 202\n120 203\n65 204\n74 205\n77 206\n19 207\n69 208\n197 209\n208 210\n174 211\n64 212\n188 213\n56 214\n193 215\n168 216\n103 217\n180 218\n182 219\n108 220\n195 221\n50 222\n21 223\n223 224\n104 225\n115 226\n81 227\n48 228\n163 229\n123 230\n218 231\n38 232\n206 233\n119 234\n188 235\n192 236\n2 237\n203 238\n73 239\n61 240\n138 241\n73 242\n106 243\n144 244\n212 245\n179 246\n72 247\n122 248\n245 249\n239 250\n50 251\n206 252\n139 253\n35 254\n96 255\n251 256\n194 257\n103 258\n238 259\n136 260\n158 261\n189 262\n251 263\n38 264\n105 265\n205 266\n247 267\n98 268\n20 269\n61 270\n118 271\n146 272\n246 273\n236 274\n165 275\n45 276\n180 277\n27 278\n46 279\n30 280\n51 281\n119 282\n58 283\n131 284\n76 285\n113 286\n195 287\n239 288\n45 289\n17 290\n12 291\n235 292\n39 293\n3 294\n10 295\n73 296\n107 297\n200 298\n252 299\n172 300\n270 301\n161 302\n157 303\n7 304\n210 305\n237 306\n220 307\n86 308\n56 309\n4 310\n265 311\n36 312\n22 313\n103 314\n18 315\n167 316\n133 317\n131 318\n116 319\n40 320\n158 321\n111 322\n80 323\n222 324\n104 325\n187 326\n112 327\n310 328\n311 329\n250 330\n22 331\n87 332\n290 333\n5 334\n218 335\n318 336\n33 337\n150 338\n29 339\n60 340\n156 341\n338 342\n272 343\n202 344\n287 345\n183 346\n334 347\n117 348\n33 349\n341 350\n57 351\n319 352\n336 353\n71 354\n212 355\n179 356\n55 357\n313 358\n142 359\n125 360\n84 361\n44 362\n263 363\n216 364\n325 365\n174 366\n15 367\n325 368\n132 369\n62 370\n168 371\n255 372\n367 373\n310 374\n61 375\n240 376\n57 377\n181 378\n238 379\n263 380\n299 381\n93 382\n342 383\n43 384\n246 385\n358 386\n130 387\n150 388\n209 389\n149 390\n199 391\n89 392\n7 393\n26 394\n301 395\n340 396\n63 397\n126 398\n68 399\n376 400\n72 401\n76 402\n268 403\n75 404\n354 405\n335 406\n141 407\n175 408\n193 409\n338 410\n405 411\n78 412\n203 413\n74 414\n161 415\n15 416\n254 417\n340 418\n201 419\n231 420\n401 421\n255 422\n33 423\n106 424\n248 425\n304 426\n409 427\n364 428\n214 429\n308 430\n395 431\n76 432\n130 433\n248 434\n48 435\n166 436\n193 437\n167 438\n417 439\n114 440\n184 441\n244 442\n423 443\n213 444\n29 445\n239 446\n398 447\n123 448\n314 449\n6 450\n",
+              "expectedStdout": "113\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含一个正整数 n，代表树的节点数。\n\n输出：输出一个整数，代表最少执行的操作次数。\n\n要算的是：小杨有一棵包含 n 个节点的树，这棵树上的任意一个节点要么是白色，要么是黑色。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+              "contentMd": "给出一棵 $n$（$1 \\le n \\le 10^5$）个节点的树，每个点是白(`0`)或黑(`1`)。要求把最少的白点染成黑点，使得删除所有白点后，剩下的黑点依然**连通成一棵树**。\n\n样例中黑点是 `2` 和 `4`，连接它们的路径经过白点 `1` 和 `3`，所以必须把 `1` 和 `3` 染黑，答案为 `2`。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **排序 / 极值 / 数据结构**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（排序 / 极值 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住时先回到题面，把输入、要算什么、输出什么各写一句话，再动手。"
+              "contentMd": "最优解就是**所有黑点的最小连通子树（虚树/极小生成子树）中原本是白色的节点数**。用一次遍历即可 $O(n)$ 求出：\n1. 任选一个**黑点**作为树根 `root`（若全白则直接输出 `0`）。\n2. 统计每个点 `u` 的子树内原有黑点数量 `cnt[u]`。\n3. 只要 `cnt[u] > 0`，点 `u` 就一定位于某个黑点到根 `root` 的路径上，因此**必须**保留为黑点！\n4. 统计 `cnt[u] > 0` 的点数 `keep`，答案就是 `keep - cnt[root]`（保留点数减去原有黑点总数）。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。"
+              "contentMd": "易错边界：\n- 如果整棵树**全为白点**（`a[i] == 0`），`keep = 0, cnt[root] = 0`，输出 `0`；如果只有 1 个黑点，`keep = 1, cnt[root] = 1`，也输出 `0`。\n- 链状树可达 $10^5$，参考标程用**显式栈**求 BFS/DFS 序并逆序回传 `cnt`，彻底避免递归爆栈。\n- 树边存双向，数组需开 `2 * n`。\n\n核心代码思路：\n```cpp\n// 任选一个黑点做 root，用显式栈得出遍历序 order[1..oc]\nfor (int i = 1; i <= n; ++i) cnt[i] = a[i];\nfor (int i = oc; i >= 1; --i) {\n    int u = order[i];\n    if (par[u] != 0) cnt[par[u]] += cnt[u];\n}\nint keep = 0;\nfor (int i = 1; i <= n; ++i) if (cnt[i] > 0) keep++;\ncout << keep - cnt[root] << '\\n';\n```"
             }
           ]
         },
@@ -775,20 +1951,132 @@
               "visibility": "sample",
               "stdin": "5\n3 2 4 3 2\n",
               "expectedStdout": "2\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1：最小边界 n=1, a1=1",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n1\n",
+              "expectedStdout": "1\n"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2：最小边界 n=1, a1=2（无解0）",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n2\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3：全1序列 n=10",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n1 1 1 1 1 1 1 1 1 1\n",
+              "expectedStdout": "55\n"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4：全2序列 n=10",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n2 2 2 2 2 2 2 2 2 2\n",
+              "expectedStdout": "25\n"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5：全完全平方数",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n1 4 9 16 25 1 4 9 16 25\n",
+              "expectedStdout": "55\n"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 6：前10个质数（全无解0）",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n2 3 5 7 11 13 17 19 23 29\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 7：含质数29与成对",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "7\n29 2 2 29 1 30 30\n",
+              "expectedStdout": "7\n"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 8：含平方因子如12,18,24,27",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "8\n12 3 18 2 24 6 27 3\n",
+              "expectedStdout": "11\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 9：仅含1和2 n=100",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "100\n1 2 1 1 1 2 1 1 2 2 1 2 2 2 1 2 1 2 2 2 2 2 1 1 2 1 2 2 1 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 1 2 2 1 2 2 1 1 2 1 2 1 1 2 1 2 1 2 1 1 2 2 2 2 2 1 1 2 2 2 2 2 1 1 1 1 1 1 1 1 1 2 1 1 1 2 1 1 1 2 1 2 1 2 1 1\n",
+              "expectedStdout": "2502\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 10：全1大规模 n=500（校验组合数）",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "500\n1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1\n",
+              "expectedStdout": "125250\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 11：随机小规模 n=100",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "100\n13 15 25 3 29 24 2 26 1 24 1 2 12 3 12 20 27 10 27 5 20 13 8 18 7 1 18 10 8 8 30 9 14 9 24 17 9 8 13 21 22 29 30 7 25 24 17 28 28 25 3 10 9 27 21 19 21 20 25 22 7 19 17 18 16 8 4 7 1 26 10 24 7 30 28 12 2 7 14 2 30 26 30 13 16 21 22 5 21 19 27 18 2 22 23 28 8 27 18 8\n",
+              "expectedStdout": "47\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 12：随机中规模 n=400",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "400\n13 4 22 26 30 23 26 2 17 30 10 24 2 28 10 22 11 10 9 14 22 12 2 12 25 27 2 14 14 18 17 11 10 5 19 18 3 19 17 6 23 19 5 4 25 9 12 17 9 8 23 24 29 24 2 30 12 16 23 18 16 5 17 30 11 26 30 11 22 13 24 15 21 24 13 19 29 2 24 1 23 6 24 9 30 12 25 27 19 22 3 3 8 12 3 22 19 23 21 27 12 16 27 15 9 30 17 12 17 12 21 7 12 20 8 5 22 10 15 22 10 2 3 29 25 7 15 29 27 12 3 10 17 10 26 10 2 22 9 6 6 14 17 29 3 29 25 22 25 18 7 21 8 30 27 16 26 2 22 24 23 20 30 6 18 17 21 7 28 5 16 19 21 21 23 7 6 15 11 7 8 11 14 9 6 16 18 2 29 28 26 15 26 28 21 14 24 17 10 1 1 26 22 18 11 21 7 7 13 13 25 22 16 14 2 6 3 2 15 1 28 10 22 2 23 1 7 1 22 1 10 21 5 14 27 4 1 1 11 13 1 25 27 20 20 14 14 23 3 18 23 19 6 18 7 4 18 28 16 3 15 29 24 13 8 12 18 27 14 14 3 10 26 10 17 1 12 24 30 15 13 1 13 21 23 18 13 1 7 20 29 28 17 5 6 6 25 24 9 20 11 10 8 18 30 29 14 18 15 3 16 7 30 1 5 21 3 6 26 16 1 9 23 21 25 25 27 21 24 20 6 30 1 26 4 5 12 11 23 17 13 2 30 10 11 11 17 2 19 5 17 8 17 16 3 30 15 10 22 30 10 12 7 16 30 13 25 9 20 12 26 10 26 29 23 22 14 3 30 3 20 23 6 6 14 25 8 12 8 1 3 17 11 17 4 14 6 5 10 13\n",
+              "expectedStdout": "254\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 13：上限值域 n=1000",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1000\n14 24 19 22 18 11 7 5 10 4 21 11 26 7 2 19 8 14 11 3 26 14 2 20 15 13 5 11 10 15 6 29 23 1 2 2 15 15 21 6 22 12 13 7 3 2 24 25 10 11 23 29 27 10 19 11 8 16 22 14 11 13 27 18 30 23 21 11 8 18 3 21 20 13 28 8 2 30 8 10 28 28 21 11 19 17 10 28 1 4 18 27 20 4 7 5 21 1 29 2 28 3 28 27 16 24 14 13 9 22 14 9 5 16 2 7 9 17 12 26 1 22 30 20 27 24 5 8 30 30 29 18 12 7 9 13 15 13 21 8 16 30 27 11 30 12 24 3 24 14 21 24 21 8 25 20 1 10 12 18 30 25 17 30 22 10 4 19 9 18 24 18 14 8 11 20 15 18 23 21 23 9 19 25 22 27 18 22 22 8 19 7 26 5 27 18 25 11 3 15 5 14 20 22 2 21 8 1 30 6 28 8 7 30 30 1 18 27 29 18 6 22 23 30 12 5 27 17 14 6 24 28 14 21 23 4 8 6 10 22 26 27 21 9 29 12 23 10 17 7 11 14 8 12 25 27 23 4 6 19 12 21 29 3 10 15 9 25 6 9 14 18 5 17 24 7 9 1 11 21 8 29 7 9 7 13 22 8 15 13 10 6 4 23 25 28 20 23 2 19 17 6 26 4 21 17 30 16 24 16 19 10 24 8 7 12 28 11 15 25 6 12 30 28 1 25 4 1 29 19 13 23 7 16 14 19 22 9 1 30 6 1 15 11 27 24 2 18 7 6 10 3 21 26 10 6 14 21 8 25 11 16 30 29 9 9 29 15 23 21 2 21 8 26 13 18 28 30 15 2 25 13 27 25 15 14 4 19 22 15 1 2 17 28 6 2 7 16 16 21 10 24 28 23 13 30 6 8 4 18 29 14 25 16 20 23 17 17 29 24 17 21 25 2 24 22 28 18 22 11 4 4 19 1 6 11 2 1 14 8 30 10 11 27 19 9 23 13 10 26 7 8 11 19 20 1 21 7 10 29 30 13 12 29 25 17 25 12 28 18 2 8 20 5 6 28 5 15 16 11 4 27 19 17 8 7 4 24 25 24 10 22 8 24 9 3 19 8 27 30 4 25 30 20 25 11 23 13 17 1 28 25 14 27 6 20 20 5 18 9 28 14 11 19 17 25 13 27 30 21 17 16 10 28 22 15 17 28 15 11 18 27 26 1 12 8 2 6 12 16 2 26 10 9 19 7 17 22 9 28 12 24 19 5 8 4 21 18 3 21 9 19 25 8 30 14 18 18 27 28 14 26 6 21 13 11 19 27 4 29 17 2 16 6 19 18 22 11 18 19 1 7 23 9 24 7 20 17 23 12 18 26 30 5 21 27 13 24 10 20 15 26 1 17 27 9 22 16 23 9 22 22 4 24 7 19 14 29 12 18 12 14 28 8 3 11 23 3 29 29 9 27 14 15 8 6 19 15 25 20 14 6 24 10 30 9 19 8 11 20 17 5 18 14 28 28 6 5 28 28 9 1 16 16 17 28 27 1 28 28 22 19 3 27 6 15 20 13 26 18 8 9 30 19 25 6 15 22 11 26 23 4 6 1 19 16 8 10 7 11 11 1 14 15 15 24 5 18 27 22 8 20 21 16 23 8 21 19 5 3 19 20 14 27 26 23 14 16 17 11 20 4 30 19 15 4 7 15 24 23 29 1 10 9 9 30 21 8 4 16 25 4 8 17 1 14 2 6 8 11 18 7 17 22 13 18 26 30 29 20 30 29 16 11 23 14 7 27 18 7 21 30 18 13 17 17 8 20 4 6 9 11 9 21 30 6 16 23 17 25 10 13 27 30 18 26 25 22 12 5 17 20 14 27 15 6 27 3 10 18 28 12 20 7 23 27 4 17 9 7 25 20 12 30 23 3 1 22 16 21 15 25 24 17 15 5 2 6 26 18 26 6 22 7 18 11 26 5 17 12 11 9 26 5 21 11 9 30 9 9 21 15 3 5 2 13 9 7 28 12 30 14 10 14 22 22 16 29 18 22 16 26 30 25 24 13 11 13 15 22 10 13 26 15 14 5 6 5 16 22 9 22 12 18 24 6 7 10 8 3 25 10 7 30 27 17 28 3 8 22 15 19 24 20 5 13 24 5 28 8 5 22 10 22 14 1 20 12 24 23 11 9 19 7 20 30 9 11 10 7 24 6 14 18 14 26 5 4 26 21 16 7 26 25 24 11 10 26 9 12\n",
+              "expectedStdout": "871\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 14：较大规模 n=2000",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "2000\n4 11 22 22 27 16 3 17 4 21 22 8 28 9 4 6 20 12 3 11 2 23 13 13 25 2 3 5 5 3 8 29 16 13 5 11 17 5 30 14 21 25 20 6 6 2 28 7 17 5 8 18 22 12 8 27 6 27 22 19 3 1 26 3 11 11 20 20 4 10 26 1 17 27 24 27 5 18 19 26 18 19 15 13 16 8 4 21 12 23 8 21 17 8 30 24 14 4 12 23 12 10 9 26 29 22 12 7 2 7 10 27 28 22 10 26 27 21 2 18 14 29 8 15 13 4 21 27 22 26 18 2 22 23 8 15 13 19 19 5 11 24 24 29 20 28 6 14 22 30 13 1 12 26 11 19 22 25 11 6 6 21 8 18 15 29 27 23 23 3 26 10 28 21 29 21 30 23 28 4 5 28 11 3 30 27 30 2 13 1 3 27 23 22 20 9 28 15 5 30 2 17 13 2 21 29 16 26 10 26 8 27 11 30 27 3 21 3 14 18 7 29 18 16 25 19 17 4 30 9 23 17 25 25 11 27 23 12 2 13 21 18 10 9 4 11 18 30 24 10 22 8 20 26 18 18 7 18 20 16 16 11 16 25 17 13 19 26 7 15 8 19 12 20 24 19 16 18 12 14 1 13 4 27 23 11 21 22 19 23 27 7 13 30 10 16 3 1 29 9 15 16 9 3 26 27 30 25 22 11 3 22 22 18 3 6 18 21 23 4 10 7 2 19 28 1 24 20 16 24 6 10 3 21 12 25 3 4 24 17 12 15 30 18 24 12 9 17 17 7 18 1 4 21 28 11 23 6 22 5 15 21 10 29 10 30 19 10 4 29 17 7 17 2 22 5 16 8 20 26 18 6 21 29 20 19 29 20 20 28 4 25 14 8 8 17 20 23 1 8 20 28 14 16 7 29 6 23 3 24 8 2 7 25 23 5 12 20 6 18 12 14 11 29 27 14 16 11 5 25 19 25 25 10 27 3 26 28 4 19 13 25 2 5 14 29 2 22 13 18 10 7 2 29 26 16 22 22 19 27 11 24 21 23 15 10 12 25 7 9 25 23 16 23 30 30 29 8 30 10 16 12 16 14 22 5 1 26 11 14 28 7 9 23 11 15 3 18 24 21 25 17 13 30 29 11 4 28 7 20 19 29 28 22 18 11 3 2 16 5 20 19 19 4 13 19 3 18 13 1 10 20 28 24 24 8 11 29 22 9 29 19 6 20 24 13 25 9 17 12 24 18 6 2 29 21 1 20 3 8 27 22 9 28 1 9 20 3 21 15 3 16 14 17 25 27 28 28 19 7 29 20 17 24 24 15 8 14 14 6 23 8 11 21 23 27 5 3 16 12 30 29 20 19 19 10 3 18 12 28 18 28 24 11 9 5 3 1 10 10 12 5 6 3 25 16 9 11 17 28 20 3 27 20 23 2 29 4 23 15 2 22 3 11 1 29 19 8 29 7 5 3 17 27 29 9 1 15 9 19 27 26 17 24 23 16 19 17 11 16 4 11 19 17 12 16 19 16 28 11 7 23 17 16 21 9 23 28 2 24 20 9 23 29 25 12 29 5 17 23 17 26 19 30 8 1 12 4 24 16 30 17 15 30 8 15 14 6 22 9 1 2 30 24 19 5 10 13 2 17 5 22 5 1 29 3 23 11 10 15 26 2 8 26 22 9 26 4 29 30 30 2 15 21 27 5 27 28 1 8 23 3 23 23 29 15 19 6 10 3 29 3 18 19 21 3 15 24 3 25 14 27 22 16 15 15 29 14 27 11 13 5 13 27 21 1 16 18 19 30 23 3 4 30 30 6 26 22 19 20 8 20 9 13 30 8 3 26 7 14 27 23 7 8 21 25 29 15 17 12 6 24 4 5 29 12 11 4 10 10 11 14 5 11 9 15 26 14 7 5 7 5 18 27 26 25 11 26 30 28 3 8 3 29 11 3 26 28 19 7 16 6 30 25 29 22 20 28 30 10 29 20 20 18 20 12 4 23 7 28 12 6 9 23 21 1 28 19 29 29 27 30 21 5 17 2 16 4 22 27 17 10 1 30 10 6 22 10 23 22 5 17 29 9 29 10 23 24 27 27 8 17 12 23 19 20 7 1 13 17 24 4 30 27 9 17 17 8 20 20 11 11 29 6 21 6 20 29 3 10 24 23 10 23 16 14 5 27 15 14 17 29 28 15 20 14 2 4 28 22 7 24 15 22 7 10 1 9 3 25 15 20 26 25 11 6 30 19 4 14 12 9 12 29 27 2 11 22 14 1 16 2 21 7 24 6 10 12 7 25 5 2 5 19 3 26 19 7 8 6 26 29 25 2 17 3 13 22 18 2 10 7 3 11 15 25 6 14 17 1 18 13 18 2 1 21 26 20 19 30 26 20 25 21 5 6 21 22 22 4 4 2 8 3 16 23 30 30 2 26 29 28 20 17 19 22 15 13 29 6 8 4 14 14 17 12 30 19 12 12 29 3 15 26 29 23 25 5 27 15 26 6 7 17 29 1 28 21 8 21 4 2 30 25 24 14 11 28 15 12 15 30 29 3 2 26 1 3 28 11 7 10 19 8 4 2 23 23 14 5 9 27 2 24 17 25 17 3 7 17 18 10 14 10 20 30 9 10 30 24 20 16 4 13 9 20 16 13 12 27 30 30 5 12 6 16 7 21 14 6 11 4 30 7 8 26 19 28 13 30 19 24 18 27 17 27 5 20 17 24 29 26 2 17 21 22 21 26 8 13 25 12 23 15 6 1 22 12 6 7 12 8 12 10 22 17 28 25 28 18 14 14 4 16 5 29 27 21 29 14 6 25 1 17 25 13 5 25 28 6 17 14 6 25 3 29 10 20 16 6 4 7 24 15 22 27 25 9 26 11 3 9 3 18 8 4 24 17 27 28 16 12 17 19 4 16 10 26 7 2 8 26 4 11 25 19 26 9 20 9 19 10 6 16 22 2 15 30 17 27 3 14 13 13 22 27 1 23 14 19 27 26 11 15 15 2 5 21 12 21 3 15 17 9 22 25 22 6 19 9 7 24 8 20 11 19 28 11 21 20 10 25 25 9 9 11 18 21 14 18 25 17 20 1 9 9 18 15 3 25 3 30 26 16 16 4 27 7 24 5 20 14 9 8 16 21 2 23 11 6 16 13 6 4 11 5 8 8 19 15 20 21 10 9 2 14 1 28 7 13 28 22 3 29 11 17 22 23 3 15 1 10 5 11 16 28 13 5 7 7 22 4 23 13 6 2 29 20 8 27 15 2 24 26 3 28 15 28 19 24 1 9 8 23 26 7 10 6 9 26 8 26 29 18 22 13 24 13 27 9 19 4 15 14 8 17 18 8 19 23 8 21 15 21 20 12 8 11 26 13 22 2 8 7 19 6 17 1 25 24 18 26 1 30 28 5 27 13 21 7 22 26 25 13 9 12 8 7 8 5 6 12 16 21 8 10 6 26 19 10 29 18 20 21 4 3 22 23 3 1 24 24 25 10 11 29 13 30 15 11 29 21 11 20 25 4 27 23 9 25 10 22 4 7 30 29 20 28 14 22 20 12 5 5 1 6 30 17 22 21 8 20 25 18 20 25 26 10 8 27 29 11 24 20 4 19 25 14 2 10 29 11 20 14 20 20 7 23 28 28 3 1 19 28 8 24 7 17 25 21 6 10 21 23 1 16 21 10 8 27 6 17 16 20 18 15 18 18 12 18 22 10 25 29 10 11 13 4 21 30 11 5 4 26 25 11 17 18 2 11 22 14 9 17 28 27 6 16 28 19 26 16 25 21 22 11 4 5 1 20 14 8 12 8 1 15 3 3 1 28 13 4 9 15 15 7 3 30 1 19 26 16 20 5 26 6 16 2 6 10 14 30 6 5 4 27 20 5 3 7 2 16 14 10 3 24 14 8 29 7 8 16 12 20 4 9 27 12 7 6 25 30 3 26 19 18 22 11 26 29 30 4 27 20 23 23 25 10 12 1 27 11 17 27 13 21 27 20 5 3 6 18 24 15 22 9 11 22 29 9 25 10 22 9 12 11 13 16 10 25 13 23 9 28 23 17 27 4 28 14 10 18 17 25 10 17 29 30 6 26 19 23 24 21 1 25 24 4 9 29 17 6 12 25 28 24 28 24 25 15 16 24 27 1 24 19 28 24 24 3 21 9 7 23 7 10 2 28 17 26 29 24 17 19 2 26 29 4 14 14 28 28 7 24 19 9 25 21 6 1 30 9 13 28 10 18 26 5 24 14 6 13 14 25 26 12 6 10 1 25 20 30 10 22 1 11 29 22 23 3 26 7 21 28 25 13 9 3 2 21 30 11 10 13 6 2 11 2 15 26 1 20 10 7 21 28 24 1 19 11 7 11 16 27 22 17 18 29 6 18 25 7 20 1 16 18 4 22 2 3 23 8 14 14 27 14 11 16 20 18 8 7 11 26 5 18 27 21 22 5 5 8 28 15 15 23 2 14 22 5 23 8 23 7 29 18 30 9 4 9\n",
+              "expectedStdout": "2512\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含一个正整数 n，代表正整数个数。\n\n输出：输出一个整数，代表满足要求的 {l,r} 数量。\n\n要算的是：小杨有一个包含 n 个正整数的序列 A=[a1,a2,…,an]。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+              "contentMd": "给出长度为 $n$（$1 \\le n \\le 10^5$）的正整数序列 $A$（$1 \\le a_i \\le 30$）。统计有多少个区间 `[l, r]`（$1 \\le l \\le r \\le n$）满足区间乘积 $a_l \\times \\dots \\times a_r$ 是完全平方数。\n\n样例 `[3, 2, 4, 3, 2]` 中，合法区间为 `[1, 5]`（乘积 `144 = 12^2`）和 `[3, 3]`（`4 = 2^2`），共 `2` 个。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **数论 / 数学计算**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（数论 / 数学计算 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住时先回到题面，把输入、要算什么、输出什么各写一句话，再动手。"
+              "contentMd": "利用**质因子幂次奇偶性状压 + 前缀异或哈希计数**，时间复杂度 $O(n \\cdot 10)$：\n1. 注意 $a_i \\le 30$，以内只有 **10 个质数**：`{2, 3, 5, 7, 11, 13, 17, 19, 23, 29}`。\n2. 乘积是完全平方数 $\\iff$ 这 10 个质数的总指数**全为偶数**。\n3. 把每个数 `x` 的各质数指数奇偶性压成一个 10 位二进制数 `mask(x)`（范围 `0..1023`）。\n4. 维护前缀异或 `cur ^= mask(x)`，两个前缀异或相等 `cur[r] == cur[l-1]` 意味着区间 `[l, r]` 乘积为平方数。用 `cnt[1024]` 动态累加即可（初始 `cnt[0] = 1`）。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。"
+              "contentMd": "易错边界：\n- **必须用 `long long`**：当 $n = 10^5$ 且全为 `1` 时，答案高达 $\\frac{n(n+1)}{2} \\approx 5 \\times 10^9$，超过 `int` 上限！\n- 千万不要漏掉初始状态 `cnt[0] = 1`（对应前缀为空，使从下标 `1` 开始的合法区间也能被计入）。\n- 绝对不能直接把区间元素乘起来（会严重溢出）。\n\n核心代码思路：\n```cpp\ncnt[0] = 1;\nint cur = 0;\nlong long ans = 0;\nfor (int i = 1; i <= n; ++i) {\n    cin >> x;\n    cur ^= getMask(x);\n    ans += cnt[cur];\n    cnt[cur]++;\n}\n```"
             }
           ]
         }
@@ -814,20 +2102,132 @@
               "visibility": "sample",
               "stdin": "5\n0 1 0 1 0\n1 2\n1 3\n3 4\n3 5\n",
               "expectedStdout": "3\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1：最小边界 n=2 异色",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "2\n0 1\n1 2\n",
+              "expectedStdout": "1\n"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2：链两端异色 n=10",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n1 0 0 0 0 0 0 0 0 0\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n8 9\n9 10\n",
+              "expectedStdout": "9\n"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3：链中间唯一异色 n=9",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "9\n0 0 0 0 1 0 0 0 0\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n8 9\n",
+              "expectedStdout": "4\n"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4：星形仅叶子异色",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n0 0 0 0 0 1 1 1 1 1\n1 2\n1 3\n1 4\n1 5\n1 6\n1 7\n1 8\n1 9\n1 10\n",
+              "expectedStdout": "2\n"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5：星形仅中心黑点",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n1 0 0 0 0 0 0 0 0 0\n1 2\n1 3\n1 4\n1 5\n1 6\n1 7\n1 8\n1 9\n1 10\n",
+              "expectedStdout": "1\n"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 6：直径同色但次长异色",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "7\n1 0 0 0 1 0 1\n1 2\n2 3\n3 4\n4 5\n3 6\n6 7\n",
+              "expectedStdout": "3\n"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 7：双分支异色",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n0 1 1 0 0 1 0 1 0 0\n1 2\n2 3\n1 4\n4 5\n5 6\n1 7\n7 8\n8 9\n9 10\n",
+              "expectedStdout": "7\n"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 8：全黑白交替链 n=50",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "50\n0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n8 9\n9 10\n10 11\n11 12\n12 13\n13 14\n14 15\n15 16\n16 17\n17 18\n18 19\n19 20\n20 21\n21 22\n22 23\n23 24\n24 25\n25 26\n26 27\n27 28\n28 29\n29 30\n30 31\n31 32\n32 33\n33 34\n34 35\n35 36\n36 37\n37 38\n38 39\n39 40\n40 41\n41 42\n42 43\n43 44\n44 45\n45 46\n46 47\n47 48\n48 49\n49 50\n",
+              "expectedStdout": "49\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 9：长链两端异色 n=200",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "200\n0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1\n1 2\n2 3\n3 4\n4 5\n5 6\n6 7\n7 8\n8 9\n9 10\n10 11\n11 12\n12 13\n13 14\n14 15\n15 16\n16 17\n17 18\n18 19\n19 20\n20 21\n21 22\n22 23\n23 24\n24 25\n25 26\n26 27\n27 28\n28 29\n29 30\n30 31\n31 32\n32 33\n33 34\n34 35\n35 36\n36 37\n37 38\n38 39\n39 40\n40 41\n41 42\n42 43\n43 44\n44 45\n45 46\n46 47\n47 48\n48 49\n49 50\n50 51\n51 52\n52 53\n53 54\n54 55\n55 56\n56 57\n57 58\n58 59\n59 60\n60 61\n61 62\n62 63\n63 64\n64 65\n65 66\n66 67\n67 68\n68 69\n69 70\n70 71\n71 72\n72 73\n73 74\n74 75\n75 76\n76 77\n77 78\n78 79\n79 80\n80 81\n81 82\n82 83\n83 84\n84 85\n85 86\n86 87\n87 88\n88 89\n89 90\n90 91\n91 92\n92 93\n93 94\n94 95\n95 96\n96 97\n97 98\n98 99\n99 100\n100 101\n101 102\n102 103\n103 104\n104 105\n105 106\n106 107\n107 108\n108 109\n109 110\n110 111\n111 112\n112 113\n113 114\n114 115\n115 116\n116 117\n117 118\n118 119\n119 120\n120 121\n121 122\n122 123\n123 124\n124 125\n125 126\n126 127\n127 128\n128 129\n129 130\n130 131\n131 132\n132 133\n133 134\n134 135\n135 136\n136 137\n137 138\n138 139\n139 140\n140 141\n141 142\n142 143\n143 144\n144 145\n145 146\n146 147\n147 148\n148 149\n149 150\n150 151\n151 152\n152 153\n153 154\n154 155\n155 156\n156 157\n157 158\n158 159\n159 160\n160 161\n161 162\n162 163\n163 164\n164 165\n165 166\n166 167\n167 168\n168 169\n169 170\n170 171\n171 172\n172 173\n173 174\n174 175\n175 176\n176 177\n177 178\n178 179\n179 180\n180 181\n181 182\n182 183\n183 184\n184 185\n185 186\n186 187\n187 188\n188 189\n189 190\n190 191\n191 192\n192 193\n193 194\n194 195\n195 196\n196 197\n197 198\n198 199\n199 200\n",
+              "expectedStdout": "199\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 10：随机小树 n=30",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "30\n1 0 0 0 1 0 1 1 1 0 1 0 1 0 1 1 1 0 0 0 0 0 0 1 0 1 0 0 1 1\n1 2\n2 3\n3 4\n4 5\n4 6\n1 7\n6 8\n5 9\n8 10\n2 11\n11 12\n11 13\n4 14\n8 15\n5 16\n12 17\n3 18\n7 19\n13 20\n11 21\n3 22\n11 23\n15 24\n20 25\n3 26\n26 27\n23 28\n16 29\n18 30\n",
+              "expectedStdout": "10\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 11：随机中树 n=100",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "100\n0 1 0 0 0 0 0 1 0 1 1 0 1 0 1 1 0 0 0 1 0 0 0 1 1 0 1 0 0 0 0 1 1 0 1 0 1 1 1 0 0 0 0 1 1 1 0 1 1 1 0 1 1 0 0 0 0 1 0 0 0 1 1 1 1 0 0 1 0 1 0 1 1 0 1 0 1 0 0 1 0 0 0 1 1 1 0 0 1 0 1 0 0 1 0 0 0 0 0 1\n1 2\n2 3\n1 4\n3 5\n3 6\n2 7\n3 8\n4 9\n6 10\n4 11\n5 12\n2 13\n6 14\n14 15\n5 16\n1 17\n9 18\n6 19\n11 20\n7 21\n15 22\n5 23\n16 24\n7 25\n22 26\n5 27\n7 28\n17 29\n25 30\n3 31\n18 32\n9 33\n21 34\n27 35\n1 36\n22 37\n34 38\n34 39\n4 40\n3 41\n29 42\n24 43\n14 44\n15 45\n8 46\n26 47\n31 48\n19 49\n31 50\n34 51\n9 52\n44 53\n41 54\n33 55\n33 56\n15 57\n38 58\n32 59\n50 60\n44 61\n2 62\n20 63\n27 64\n8 65\n61 66\n26 67\n33 68\n23 69\n36 70\n26 71\n38 72\n48 73\n23 74\n73 75\n10 76\n64 77\n39 78\n47 79\n69 80\n29 81\n45 82\n6 83\n4 84\n77 85\n59 86\n15 87\n11 88\n52 89\n57 90\n17 91\n84 92\n27 93\n62 94\n17 95\n13 96\n83 97\n17 98\n9 99\n33 100\n",
+              "expectedStdout": "15\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 12：稀疏黑点大树 n=200",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "200\n0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 1 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0 0 0\n1 2\n1 3\n1 4\n3 5\n3 6\n4 7\n1 8\n2 9\n3 10\n1 11\n9 12\n7 13\n11 14\n1 15\n11 16\n15 17\n5 18\n8 19\n13 20\n17 21\n12 22\n15 23\n22 24\n19 25\n6 26\n23 27\n14 28\n21 29\n18 30\n22 31\n12 32\n12 33\n31 34\n4 35\n6 36\n9 37\n28 38\n9 39\n36 40\n22 41\n30 42\n36 43\n30 44\n24 45\n45 46\n19 47\n34 48\n27 49\n22 50\n30 51\n2 52\n37 53\n1 54\n20 55\n8 56\n28 57\n39 58\n40 59\n50 60\n22 61\n60 62\n8 63\n28 64\n20 65\n56 66\n45 67\n67 68\n38 69\n36 70\n54 71\n25 72\n67 73\n66 74\n71 75\n25 76\n68 77\n65 78\n12 79\n11 80\n62 81\n38 82\n58 83\n81 84\n55 85\n85 86\n32 87\n32 88\n28 89\n21 90\n25 91\n86 92\n62 93\n91 94\n77 95\n45 96\n6 97\n49 98\n17 99\n59 100\n99 101\n79 102\n64 103\n65 104\n71 105\n85 106\n51 107\n62 108\n107 109\n37 110\n71 111\n89 112\n77 113\n43 114\n98 115\n108 116\n41 117\n77 118\n75 119\n59 120\n26 121\n98 122\n103 123\n3 124\n80 125\n45 126\n34 127\n59 128\n118 129\n15 130\n55 131\n95 132\n130 133\n35 134\n111 135\n78 136\n59 137\n82 138\n112 139\n137 140\n119 141\n120 142\n141 143\n25 144\n129 145\n115 146\n99 147\n45 148\n47 149\n76 150\n96 151\n144 152\n64 153\n28 154\n87 155\n55 156\n116 157\n1 158\n48 159\n99 160\n19 161\n49 162\n41 163\n35 164\n59 165\n76 166\n122 167\n79 168\n168 169\n84 170\n68 171\n76 172\n53 173\n39 174\n66 175\n102 176\n14 177\n109 178\n17 179\n1 180\n58 181\n177 182\n84 183\n50 184\n25 185\n58 186\n22 187\n164 188\n118 189\n142 190\n132 191\n117 192\n15 193\n74 194\n131 195\n91 196\n29 197\n177 198\n171 199\n28 200\n",
+              "expectedStdout": "18\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 13：随机大树 n=300",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "300\n1 0 1 1 1 1 1 1 0 1 0 1 0 0 1 0 1 1 1 1 0 0 0 1 1 0 1 1 1 0 0 1 0 0 0 0 0 1 1 1 1 0 1 1 0 0 0 1 0 1 0 0 0 0 0 0 1 0 0 1 1 0 1 1 0 0 0 0 0 1 0 0 0 1 1 1 0 1 0 0 0 0 1 1 1 0 1 1 0 1 1 0 1 0 1 1 0 1 0 1 1 0 1 0 0 0 1 1 0 0 1 1 0 0 1 0 1 0 0 0 1 0 0 0 1 1 0 1 0 1 0 0 0 1 1 0 1 1 0 0 1 1 0 1 1 0 1 0 0 1 1 0 0 0 1 0 0 1 0 0 0 0 0 1 0 0 1 1 1 1 1 0 0 1 1 1 1 1 0 1 1 0 1 0 0 0 0 1 1 1 0 0 0 1 0 0 1 1 1 1 0 1 0 0 1 0 1 0 1 0 1 0 0 1 0 1 0 0 1 1 0 0 0 0 0 1 1 0 0 1 1 0 0 1 0 0 0 1 1 1 1 1 1 0 0 0 1 0 1 0 1 0 0 0 1 1 0 0 1 0 0 0 0 0 0 1 0 1 0 0 0 0 0 1 0 1 0 0 1 1 1 1 1 1 0 1 1 0 0 1 0 1 0 1 1 1 1 0 1 0\n1 2\n1 3\n1 4\n4 5\n1 6\n6 7\n4 8\n3 9\n9 10\n1 11\n11 12\n4 13\n7 14\n5 15\n13 16\n7 17\n1 18\n8 19\n2 20\n1 21\n6 22\n15 23\n8 24\n19 25\n24 26\n11 27\n12 28\n23 29\n5 30\n1 31\n20 32\n20 33\n11 34\n20 35\n9 36\n32 37\n26 38\n24 39\n11 40\n24 41\n29 42\n2 43\n22 44\n40 45\n34 46\n41 47\n26 48\n42 49\n29 50\n18 51\n47 52\n52 53\n53 54\n14 55\n14 56\n17 57\n57 58\n32 59\n21 60\n14 61\n23 62\n51 63\n45 64\n35 65\n45 66\n50 67\n64 68\n2 69\n61 70\n36 71\n16 72\n49 73\n3 74\n40 75\n72 76\n19 77\n66 78\n48 79\n66 80\n44 81\n8 82\n74 83\n41 84\n59 85\n30 86\n61 87\n14 88\n27 89\n24 90\n41 91\n27 92\n91 93\n42 94\n80 95\n69 96\n19 97\n50 98\n7 99\n91 100\n41 101\n28 102\n16 103\n96 104\n60 105\n38 106\n32 107\n89 108\n6 109\n57 110\n79 111\n20 112\n66 113\n23 114\n54 115\n63 116\n96 117\n87 118\n13 119\n103 120\n117 121\n100 122\n28 123\n108 124\n106 125\n51 126\n98 127\n36 128\n23 129\n52 130\n83 131\n58 132\n78 133\n65 134\n33 135\n22 136\n135 137\n40 138\n83 139\n101 140\n105 141\n36 142\n127 143\n130 144\n77 145\n7 146\n108 147\n142 148\n105 149\n49 150\n108 151\n71 152\n126 153\n22 154\n43 155\n40 156\n100 157\n110 158\n45 159\n32 160\n100 161\n102 162\n129 163\n152 164\n154 165\n7 166\n94 167\n121 168\n68 169\n87 170\n109 171\n141 172\n170 173\n160 174\n57 175\n163 176\n5 177\n107 178\n66 179\n83 180\n170 181\n38 182\n93 183\n80 184\n73 185\n128 186\n82 187\n73 188\n69 189\n13 190\n189 191\n165 192\n73 193\n36 194\n97 195\n58 196\n13 197\n119 198\n48 199\n47 200\n171 201\n112 202\n91 203\n144 204\n43 205\n142 206\n49 207\n126 208\n151 209\n95 210\n132 211\n14 212\n94 213\n117 214\n165 215\n58 216\n83 217\n55 218\n38 219\n162 220\n27 221\n52 222\n203 223\n120 224\n65 225\n206 226\n109 227\n210 228\n201 229\n167 230\n108 231\n150 232\n167 233\n145 234\n160 235\n52 236\n124 237\n32 238\n128 239\n25 240\n239 241\n181 242\n202 243\n70 244\n181 245\n175 246\n202 247\n44 248\n28 249\n35 250\n29 251\n241 252\n170 253\n86 254\n146 255\n205 256\n178 257\n201 258\n4 259\n22 260\n174 261\n50 262\n230 263\n7 264\n142 265\n102 266\n109 267\n192 268\n80 269\n119 270\n20 271\n154 272\n174 273\n129 274\n145 275\n234 276\n29 277\n12 278\n198 279\n153 280\n4 281\n81 282\n53 283\n106 284\n175 285\n4 286\n224 287\n138 288\n202 289\n216 290\n209 291\n100 292\n8 293\n129 294\n28 295\n192 296\n34 297\n173 298\n252 299\n198 300\n",
+              "expectedStdout": "18\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 14：较大规模 n=450",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "450\n1 1 1 1 1 0 0 0 1 1 0 1 0 0 1 1 1 1 1 0 0 1 0 1 0 1 0 0 0 1 1 0 1 0 1 1 0 1 0 0 0 1 0 1 0 1 1 1 0 0 0 1 0 1 0 0 0 1 0 1 0 1 1 0 0 0 1 0 1 1 0 0 1 0 1 0 0 1 0 1 1 1 0 1 0 0 1 1 0 0 1 1 1 1 1 0 1 1 1 1 0 1 1 0 0 1 0 0 0 1 1 1 1 1 1 1 1 1 1 1 0 0 1 1 0 0 0 0 0 1 0 1 1 1 0 0 1 1 0 0 0 0 1 0 0 0 0 1 0 0 1 0 1 0 1 1 0 0 0 0 1 0 0 1 0 0 1 0 0 0 0 1 1 1 0 1 1 0 0 1 0 0 0 0 1 1 0 0 0 0 0 0 1 1 1 0 1 0 0 1 0 0 1 1 0 0 1 1 1 0 0 0 0 1 1 1 1 1 1 0 0 0 1 1 1 0 0 1 0 1 0 1 1 1 0 0 1 0 1 0 1 1 1 1 0 0 0 1 1 0 1 1 0 0 0 0 1 1 0 1 1 1 0 0 1 1 1 0 1 1 1 1 0 0 1 1 0 0 1 0 0 1 0 1 1 0 0 1 1 0 1 1 1 1 0 1 0 1 1 0 0 0 1 0 1 0 0 1 0 0 0 1 1 1 1 0 1 1 1 0 0 0 1 0 1 1 0 0 0 0 0 1 1 1 1 1 0 1 1 1 0 0 0 1 0 1 0 0 0 1 0 1 0 0 0 0 0 0 0 1 1 1 1 0 1 0 0 0 0 1 0 0 1 0 0 1 1 1 1 1 0 0 1 0 0 0 1 1 0 1 0 1 1 1 1 0 1 1 1 0 1 1 0 1 0 0 0 0 0 1 1 1 0 0 1 1 1 0 1 0 0 1 1 0 1 1 1 0 1 1 0 0 1 0 1 0 1 1 0 1 1 1 1 1 1 1 1 0 0 1\n1 2\n1 3\n1 4\n4 5\n5 6\n2 7\n5 8\n1 9\n2 10\n9 11\n6 12\n7 13\n10 14\n8 15\n15 16\n1 17\n9 18\n5 19\n14 20\n20 21\n17 22\n11 23\n2 24\n4 25\n22 26\n25 27\n21 28\n26 29\n4 30\n30 31\n16 32\n3 33\n23 34\n3 35\n21 36\n4 37\n17 38\n3 39\n38 40\n29 41\n32 42\n37 43\n3 44\n40 45\n26 46\n24 47\n22 48\n2 49\n10 50\n50 51\n4 52\n9 53\n52 54\n38 55\n19 56\n44 57\n25 58\n52 59\n19 60\n2 61\n9 62\n18 63\n2 64\n43 65\n18 66\n43 67\n43 68\n35 69\n45 70\n18 71\n45 72\n52 73\n10 74\n64 75\n36 76\n32 77\n71 78\n77 79\n22 80\n46 81\n38 82\n50 83\n51 84\n35 85\n20 86\n71 87\n51 88\n82 89\n49 90\n90 91\n82 92\n4 93\n72 94\n93 95\n25 96\n26 97\n74 98\n3 99\n82 100\n12 101\n56 102\n15 103\n24 104\n45 105\n46 106\n26 107\n97 108\n73 109\n67 110\n80 111\n104 112\n23 113\n23 114\n2 115\n90 116\n72 117\n100 118\n109 119\n107 120\n71 121\n75 122\n121 123\n77 124\n85 125\n113 126\n62 127\n77 128\n77 129\n69 130\n56 131\n74 132\n36 133\n83 134\n55 135\n11 136\n83 137\n44 138\n74 139\n105 140\n122 141\n19 142\n98 143\n76 144\n27 145\n21 146\n18 147\n125 148\n82 149\n22 150\n2 151\n88 152\n3 153\n50 154\n140 155\n46 156\n104 157\n36 158\n73 159\n1 160\n58 161\n63 162\n15 163\n49 164\n56 165\n91 166\n164 167\n95 168\n96 169\n5 170\n90 171\n26 172\n169 173\n55 174\n158 175\n139 176\n30 177\n39 178\n57 179\n80 180\n14 181\n164 182\n138 183\n162 184\n142 185\n14 186\n5 187\n14 188\n173 189\n124 190\n134 191\n89 192\n72 193\n50 194\n88 195\n56 196\n129 197\n128 198\n154 199\n116 200\n62 201\n139 202\n145 203\n101 204\n26 205\n46 206\n21 207\n30 208\n37 209\n195 210\n97 211\n16 212\n46 213\n38 214\n149 215\n204 216\n165 217\n207 218\n3 219\n19 220\n47 221\n52 222\n45 223\n77 224\n205 225\n17 226\n224 227\n177 228\n130 229\n176 230\n184 231\n159 232\n32 233\n227 234\n41 235\n7 236\n229 237\n74 238\n213 239\n228 240\n195 241\n226 242\n114 243\n89 244\n131 245\n20 246\n212 247\n126 248\n183 249\n163 250\n44 251\n89 252\n244 253\n134 254\n155 255\n5 256\n152 257\n89 258\n141 259\n167 260\n243 261\n59 262\n3 263\n97 264\n97 265\n67 266\n146 267\n227 268\n178 269\n80 270\n137 271\n20 272\n66 273\n244 274\n225 275\n148 276\n105 277\n34 278\n35 279\n76 280\n44 281\n169 282\n249 283\n11 284\n191 285\n153 286\n133 287\n170 288\n226 289\n147 290\n285 291\n111 292\n94 293\n51 294\n228 295\n177 296\n85 297\n124 298\n139 299\n164 300\n74 301\n128 302\n119 303\n111 304\n63 305\n39 306\n13 307\n81 308\n176 309\n59 310\n4 311\n279 312\n236 313\n175 314\n42 315\n178 316\n267 317\n153 318\n213 319\n77 320\n5 321\n58 322\n302 323\n159 324\n116 325\n131 326\n228 327\n130 328\n211 329\n14 330\n218 331\n178 332\n259 333\n2 334\n118 335\n335 336\n218 337\n237 338\n251 339\n105 340\n302 341\n249 342\n283 343\n160 344\n180 345\n55 346\n345 347\n289 348\n90 349\n68 350\n37 351\n5 352\n263 353\n177 354\n157 355\n278 356\n127 357\n146 358\n60 359\n336 360\n194 361\n37 362\n336 363\n89 364\n115 365\n130 366\n219 367\n268 368\n151 369\n131 370\n168 371\n250 372\n74 373\n279 374\n312 375\n367 376\n105 377\n19 378\n240 379\n208 380\n124 381\n114 382\n196 383\n17 384\n266 385\n148 386\n125 387\n284 388\n313 389\n96 390\n104 391\n261 392\n20 393\n209 394\n282 395\n384 396\n362 397\n327 398\n79 399\n327 400\n375 401\n317 402\n62 403\n82 404\n314 405\n224 406\n170 407\n54 408\n251 409\n59 410\n299 411\n282 412\n317 413\n359 414\n215 415\n299 416\n290 417\n295 418\n195 419\n64 420\n411 421\n10 422\n52 423\n88 424\n378 425\n203 426\n188 427\n311 428\n170 429\n79 430\n86 431\n366 432\n390 433\n79 434\n124 435\n158 436\n225 437\n135 438\n161 439\n254 440\n223 441\n234 442\n306 443\n386 444\n181 445\n40 446\n243 447\n48 448\n309 449\n371 450\n",
+              "expectedStdout": "21\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含一个正整数 n，代表树的节点数。\n\n输出：输出一个整数，代表相距最远的一对不同颜色节点的距离。\n\n要算的是：小杨有一棵包含 n 个节点的树，这棵树上的任意一个节点要么是白色，要么是黑色。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+              "contentMd": "给出一棵 $n$（$2 \\le n \\le 10^5$）个节点的树，每个点为白(`0`)或黑(`1`)，保证至少存在一对异色点。求树上距离最远的一对**不同颜色**节点之间的边数。\n\n样例中节点 `2`（黑）和节点 `5`（白）距离为 `3`（路径 `2-1-3-5`），是所有异色点对中最远的。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **数据结构**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（数据结构 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住时先回到题面，把输入、要算什么、输出什么各写一句话，再动手。"
+              "contentMd": "使用**树形 DP（求带颜色限制的直径）**，时间复杂度 $O(n)$：\n1. 对每个节点 `u` 维护两个值：`best0[u]` 表示 `u` 的子树内到 `u` 最远的白点距离，`best1[u]` 表示最远的黑点距离（不存在则设为 `-INF`）。\n2. 沿后序（自底向上）遍历节点 `u`，每合并一个儿子 `v` 时：\n   - 用 `b0 + best1[v] + 1` 和 `b1 + best0[v] + 1` 尝试更新全局答案 `ans`（跨两棵子树或经过 `u` 本身的异色路径）。\n   - 再用 `best0[v] + 1` 和 `best1[v] + 1` 分别更新 `b0` 和 `b1`。\n3. 因为 `b0`、`b1` 是边合并边更新，天然避免了同子树内重复拼接。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。"
+              "contentMd": "易错边界：\n- 不要误用两次 BFS 求树直径直接套用——因为最远的一对点可能是**同色**的！\n- 合并前必须检查 `b0 >= 0 && best1[v] >= 0`（防止用 `NEG` 负无穷误算成正数或小负数）。\n- $n \\le 10^5$ 时务必使用迭代 BFS 建出拓扑序 `order`，再倒序 DP，防止链状树递归爆栈。\n\n核心代码思路：\n```cpp\nint b0 = (col[u] == 0) ? 0 : NEG;\nint b1 = (col[u] == 1) ? 0 : NEG;\nfor (int v : child[u]) {\n    if (b0 >= 0 && best1[v] >= 0) ans = max(ans, b0 + best1[v] + 1);\n    if (b1 >= 0 && best0[v] >= 0) ans = max(ans, b1 + best0[v] + 1);\n    if (best0[v] >= 0) b0 = max(b0, best0[v] + 1);\n    if (best1[v] >= 0) b1 = max(b1, best1[v] + 1);\n}\n```"
             }
           ]
         },
@@ -848,20 +2248,132 @@
               "visibility": "sample",
               "stdin": "3\n3 1\n5 6 3\n3 5 6\n1 4 100000\n",
               "expectedStdout": "100001\n"
+            },
+            {
+              "seq": 2,
+              "name": "隐藏 1：最小边界 n=1, s=t=1",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "1\n1 1\n1 10 5\n",
+              "expectedStdout": "0\n"
+            },
+            {
+              "seq": 3,
+              "name": "隐藏 2：两板无法到达（高度s<t）",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "2\n1 2\n1 10 5\n1 10 10\n",
+              "expectedStdout": "-1\n"
+            },
+            {
+              "seq": 4,
+              "name": "隐藏 3：两板水平错开无法到达",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "2\n1 2\n1 5 10\n6 10 5\n",
+              "expectedStdout": "-1\n"
+            },
+            {
+              "seq": 5,
+              "name": "隐藏 4：直接左端掉落",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "2\n1 2\n5 10 20\n1 6 5\n",
+              "expectedStdout": "15\n"
+            },
+            {
+              "seq": 6,
+              "name": "隐藏 5：直接右端掉落",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "2\n1 2\n1 5 20\n5 10 5\n",
+              "expectedStdout": "19\n"
+            },
+            {
+              "seq": 7,
+              "name": "隐藏 6：左右都能落取更短",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "2\n1 2\n10 20 50\n1 100 10\n",
+              "expectedStdout": "40\n"
+            },
+            {
+              "seq": 8,
+              "name": "隐藏 7：多条路径取最短",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "4\n1 4\n10 20 100\n5 12 80\n18 30 80\n1 35 10\n",
+              "expectedStdout": "92\n"
+            },
+            {
+              "seq": 9,
+              "name": "隐藏 8：台阶式 li=i, ri=i+1",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n10 1\n1 2 100\n2 3 200\n3 4 300\n4 5 400\n5 6 500\n6 7 600\n7 8 700\n8 9 800\n9 10 900\n10 11 1000\n",
+              "expectedStdout": "908\n"
+            },
+            {
+              "seq": 10,
+              "name": "隐藏 9：全部左对齐 li=1",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "10\n10 1\n1 21 1000\n1 22 2000\n1 23 3000\n1 24 4000\n1 25 5000\n1 26 6000\n1 27 7000\n1 28 8000\n1 29 9000\n1 30 10000\n",
+              "expectedStdout": "9000\n"
+            },
+            {
+              "seq": 11,
+              "name": "隐藏 10：高度上限10^5到1",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "2\n2 1\n1 100000 1\n50000 100000 100000\n",
+              "expectedStdout": "99999\n"
+            },
+            {
+              "seq": 12,
+              "name": "隐藏 11：不可达大间隔",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "5\n5 1\n1 2 1\n10 20 100\n15 25 200\n20 30 300\n25 35 400\n",
+              "expectedStdout": "-1\n"
+            },
+            {
+              "seq": 13,
+              "name": "隐藏 12：复杂阶梯 30层",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "30\n30 1\n10 25 1000\n20 35 2000\n30 45 3000\n40 55 4000\n50 65 5000\n60 75 6000\n70 85 7000\n80 95 8000\n90 105 9000\n100 115 10000\n110 125 11000\n120 135 12000\n130 145 13000\n140 155 14000\n150 165 15000\n160 175 16000\n170 185 17000\n180 195 18000\n190 205 19000\n200 215 20000\n210 225 21000\n220 235 22000\n230 245 23000\n240 255 24000\n250 265 25000\n260 275 26000\n270 285 27000\n280 295 28000\n290 305 29000\n300 315 30000\n",
+              "expectedStdout": "29280\n"
+            },
+            {
+              "seq": 14,
+              "name": "隐藏 13：中等规模 100层可达",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "100\n100 1\n5 15 500\n10 20 1000\n15 25 1500\n20 30 2000\n25 35 2500\n30 40 3000\n35 45 3500\n40 50 4000\n45 55 4500\n50 60 5000\n55 65 5500\n60 70 6000\n65 75 6500\n70 80 7000\n75 85 7500\n80 90 8000\n85 95 8500\n90 100 9000\n95 105 9500\n100 110 10000\n105 115 10500\n110 120 11000\n115 125 11500\n120 130 12000\n125 135 12500\n130 140 13000\n135 145 13500\n140 150 14000\n145 155 14500\n150 160 15000\n155 165 15500\n160 170 16000\n165 175 16500\n170 180 17000\n175 185 17500\n180 190 18000\n185 195 18500\n190 200 19000\n195 205 19500\n200 210 20000\n205 215 20500\n210 220 21000\n215 225 21500\n220 230 22000\n225 235 22500\n230 240 23000\n235 245 23500\n240 250 24000\n245 255 24500\n250 260 25000\n255 265 25500\n260 270 26000\n265 275 26500\n270 280 27000\n275 285 27500\n280 290 28000\n285 295 28500\n290 300 29000\n295 305 29500\n300 310 30000\n305 315 30500\n310 320 31000\n315 325 31500\n320 330 32000\n325 335 32500\n330 340 33000\n335 345 33500\n340 350 34000\n345 355 34500\n350 360 35000\n355 365 35500\n360 370 36000\n365 375 36500\n370 380 37000\n375 385 37500\n380 390 38000\n385 395 38500\n390 400 39000\n395 405 39500\n400 410 40000\n405 415 40500\n410 420 41000\n415 425 41500\n420 430 42000\n425 435 42500\n430 440 43000\n435 445 43500\n440 450 44000\n445 455 44500\n450 460 45000\n455 465 45500\n460 470 46000\n465 475 46500\n470 480 47000\n475 485 47500\n480 490 48000\n485 495 48500\n490 500 49000\n495 505 49500\n500 510 50000\n",
+              "expectedStdout": "49990\n"
+            },
+            {
+              "seq": 15,
+              "name": "隐藏 14：大规模 250层台阶",
+              "visibility": "hidden",
+              "compareMode": "trimmed",
+              "stdin": "250\n250 1\n2 6 400\n4 8 800\n6 10 1200\n8 12 1600\n10 14 2000\n12 16 2400\n14 18 2800\n16 20 3200\n18 22 3600\n20 24 4000\n22 26 4400\n24 28 4800\n26 30 5200\n28 32 5600\n30 34 6000\n32 36 6400\n34 38 6800\n36 40 7200\n38 42 7600\n40 44 8000\n42 46 8400\n44 48 8800\n46 50 9200\n48 52 9600\n50 54 10000\n52 56 10400\n54 58 10800\n56 60 11200\n58 62 11600\n60 64 12000\n62 66 12400\n64 68 12800\n66 70 13200\n68 72 13600\n70 74 14000\n72 76 14400\n74 78 14800\n76 80 15200\n78 82 15600\n80 84 16000\n82 86 16400\n84 88 16800\n86 90 17200\n88 92 17600\n90 94 18000\n92 96 18400\n94 98 18800\n96 100 19200\n98 102 19600\n100 104 20000\n102 106 20400\n104 108 20800\n106 110 21200\n108 112 21600\n110 114 22000\n112 116 22400\n114 118 22800\n116 120 23200\n118 122 23600\n120 124 24000\n122 126 24400\n124 128 24800\n126 130 25200\n128 132 25600\n130 134 26000\n132 136 26400\n134 138 26800\n136 140 27200\n138 142 27600\n140 144 28000\n142 146 28400\n144 148 28800\n146 150 29200\n148 152 29600\n150 154 30000\n152 156 30400\n154 158 30800\n156 160 31200\n158 162 31600\n160 164 32000\n162 166 32400\n164 168 32800\n166 170 33200\n168 172 33600\n170 174 34000\n172 176 34400\n174 178 34800\n176 180 35200\n178 182 35600\n180 184 36000\n182 186 36400\n184 188 36800\n186 190 37200\n188 192 37600\n190 194 38000\n192 196 38400\n194 198 38800\n196 200 39200\n198 202 39600\n200 204 40000\n202 206 40400\n204 208 40800\n206 210 41200\n208 212 41600\n210 214 42000\n212 216 42400\n214 218 42800\n216 220 43200\n218 222 43600\n220 224 44000\n222 226 44400\n224 228 44800\n226 230 45200\n228 232 45600\n230 234 46000\n232 236 46400\n234 238 46800\n236 240 47200\n238 242 47600\n240 244 48000\n242 246 48400\n244 248 48800\n246 250 49200\n248 252 49600\n250 254 50000\n252 256 50400\n254 258 50800\n256 260 51200\n258 262 51600\n260 264 52000\n262 266 52400\n264 268 52800\n266 270 53200\n268 272 53600\n270 274 54000\n272 276 54400\n274 278 54800\n276 280 55200\n278 282 55600\n280 284 56000\n282 286 56400\n284 288 56800\n286 290 57200\n288 292 57600\n290 294 58000\n292 296 58400\n294 298 58800\n296 300 59200\n298 302 59600\n300 304 60000\n302 306 60400\n304 308 60800\n306 310 61200\n308 312 61600\n310 314 62000\n312 316 62400\n314 318 62800\n316 320 63200\n318 322 63600\n320 324 64000\n322 326 64400\n324 328 64800\n326 330 65200\n328 332 65600\n330 334 66000\n332 336 66400\n334 338 66800\n336 340 67200\n338 342 67600\n340 344 68000\n342 346 68400\n344 348 68800\n346 350 69200\n348 352 69600\n350 354 70000\n352 356 70400\n354 358 70800\n356 360 71200\n358 362 71600\n360 364 72000\n362 366 72400\n364 368 72800\n366 370 73200\n368 372 73600\n370 374 74000\n372 376 74400\n374 378 74800\n376 380 75200\n378 382 75600\n380 384 76000\n382 386 76400\n384 388 76800\n386 390 77200\n388 392 77600\n390 394 78000\n392 396 78400\n394 398 78800\n396 400 79200\n398 402 79600\n400 404 80000\n402 406 80400\n404 408 80800\n406 410 81200\n408 412 81600\n410 414 82000\n412 416 82400\n414 418 82800\n416 420 83200\n418 422 83600\n420 424 84000\n422 426 84400\n424 428 84800\n426 430 85200\n428 432 85600\n430 434 86000\n432 436 86400\n434 438 86800\n436 440 87200\n438 442 87600\n440 444 88000\n442 446 88400\n444 448 88800\n446 450 89200\n448 452 89600\n450 454 90000\n452 456 90400\n454 458 90800\n456 460 91200\n458 462 91600\n460 464 92000\n462 466 92400\n464 468 92800\n466 470 93200\n468 472 93600\n470 474 94000\n472 476 94400\n474 478 94800\n476 480 95200\n478 482 95600\n480 484 96000\n482 486 96400\n484 488 96800\n486 490 97200\n488 492 97600\n490 494 98000\n492 496 98400\n494 498 98800\n496 500 99200\n498 502 99600\n500 504 100000\n",
+              "expectedStdout": "100096\n"
             }
           ],
           "hints": [
             {
               "level": 1,
-              "contentMd": "先别急着写代码，把题目拆成三句：**输入**是什么、**要算**什么、**输出**什么。\n\n输入：第一行包含一个正整数 n，代表挡板数量。\n\n输出：输出一个整数代表需要耗费的最少时间，如果无法到达则输出 −1。\n\n要算的是：小杨在二维空间中有 n 个水平挡板，并且挡板之间彼此不重叠，其中第 i 个挡板处于水平高度 hi，左右端点分别位于 li 与 ri。\n\n拿这 1 组样例手算一遍，确认你理解的输出和题目给的完全一致再动手。"
+              "contentMd": "有 $n$（$1 \\le n \\le 1000$）块水平挡板，第 $i$ 块高度为 $h_i$、范围为 $[l_i, r_i]$（$1 \\le l_i \\le r_i, h_i \\le 10^5$）。在挡板上横移与竖直掉落速度均为 `1` 单位/秒。从第 `s` 块挡板的**左端点**出发，求到达第 `t` 块挡板（任意位置）的最少时间，无法到达输出 `-1`。\n\n样例中从 3 号板左端 `(1, 100000)` 右移 `3` 到右端 `(4, 100000)`，掉落 `99994` 到 2 号板 `(4, 6)`，右移 `1` 到 `(5, 6)`，掉落 `3` 到 1 号板 `(5, 3)`，总耗时 `100001`。"
             },
             {
               "level": 2,
-              "contentMd": "方向：这题属于 **排序 / 极值**，先想清楚「一个数据要怎么处理」，再想「所有数据怎么组织」。\n\n1. 按输入格式把数据读进来；需要存多个数时，先决定用数组还是边读边算。\n\n2. 写出核心的一步计算（排序 / 极值 的关键逻辑），确认对样例能得出正确结果。\n\n3. 把这一步放到循环 / 条件里覆盖全部数据，最后按输出格式打印（注意空格与换行）。\n\n卡住时先回到题面，把输入、要算什么、输出什么各写一句话，再动手。"
+              "contentMd": "**建图 + Dijkstra 最短路**，时间复杂度 $O(n^2)$：\n1. 对每块挡板 `i` 的左右端点 `l[i]`、`r[i]`，暴力找正下方最高且覆盖该 `x` 坐标的挡板 `dropL[i]`、`dropR[i]`（注意 `h[j] < h[i]` 且 `l[j] <= x <= r[j]`）。\n2. 将每块挡板的左、右端点拆成两个图节点 `2*i` 和 `2*i+1`（共 `2n` 个点）。\n3. 用朴素 $O(V^2)$ Dijkstra 从 `dist[2*s] = 0` 出发：同板横移代价 `r[i] - l[i]`；从端点掉落到板 `k` 时，**落地瞬间**即可判定是否到达目标 `t`（更新 `ans = min(ans, du + fall)`），同时再松弛到板 `k` 的左右端点。\n4. 注意若 `s == t`，答案直接为 `0`。"
             },
             {
               "level": 3,
-              "contentMd": "动手前再核对这几个最容易丢分的地方：\n\n- **边界**：最小值、最大值、只有一个数据、刚好整除、0 和 1，都要试一遍。\n\n- **类型**：累乘 / 累加 / 大范围计数优先用 `long long`，别让 `int` 悄悄溢出。\n\n- **输出格式**：多组结果之间的空格、行末换行、大小写、保留几位小数，和样例逐字对齐。\n\n- **读入**：看清楚是一组输入还是要读到文件结束（`while (cin >> ...)`）。"
+              "contentMd": "易错边界：\n- **终点判定**：只要**落到**第 `t` 块挡板上任意一点就完成了，不需要再额外走到 `t` 的左/右端点！\n- 掉到正下方挡板的判定是 `l[j] <= x && x <= r[j]`（包含端点，样例中 2 号板右端 `x=5` 正好落在 1 号板左端 `l=5` 上）。\n- 距离 `dist` 与 `INF` 建议用 `long long`，防止极端路径累加溢出。\n\n核心代码思路：\n```cpp\nif (k != -1) {\n    long long land = du + (h[i] - h[k]);\n    if (k == t) ans = min(ans, land);\n    dist[2 * k]     = min(dist[2 * k],     land + (x - l[k]));\n    dist[2 * k + 1] = min(dist[2 * k + 1], land + (r[k] - x));\n}\n```"
             }
           ]
         }

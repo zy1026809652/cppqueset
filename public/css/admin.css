@@ -44,7 +44,7 @@
 .admin-scope h2 { font-size: calc(17px * var(--font-scale)); margin-bottom: var(--desk-space-1); }
 .admin-scope h3 { font-size: calc(17px * var(--font-scale)); }
 .admin-scope p { margin: 0 0 var(--desk-space-3); }
-.admin-scope code { font-family: var(--num); font-size: calc(15px * var(--font-scale)); background: #f1f2f4; padding: 1px var(--desk-space-1); border-radius: var(--r-fine); }
+.admin-scope code { font-family: var(--font-mono); font-size: calc(15px * var(--font-scale)); background: #f1f2f4; padding: 1px var(--desk-space-1); border-radius: var(--r-fine); }
 .admin-scope a { color: var(--accent); }
 
 .admin-scope .muted { color: var(--muted); }
@@ -56,7 +56,7 @@
 /* ---------- 登录 ---------- */
 
 .admin-scope #login {
-  min-height: 100vh;
+  min-height: 100vh; min-height: 100dvh;
   min-height: 100dvh;
   display: grid;
   place-items: center;
@@ -100,7 +100,7 @@
   box-shadow: 0 0 0 3px rgba(29, 111, 184, .12);
 }
 
-.admin-scope textarea { resize: vertical; font-family: var(--num); font-size: calc(15px * var(--font-scale)); }
+.admin-scope textarea { resize: vertical; font-family: var(--font-mono); font-size: calc(15px * var(--font-scale)); }
 
 /* ---------- 顶栏与状态灯 ---------- */
 
@@ -310,7 +310,7 @@ html[data-theme="dark"] .admin-scope .card {
 
 .admin-scope .fmt pre {
   margin: var(--desk-space-3) 0 0;
-  font-family: var(--num);
+  font-family: var(--font-mono);
   font-size: calc(15px * var(--font-scale));
   line-height: 1.75;
   white-space: pre-wrap;
@@ -364,8 +364,8 @@ html[data-theme="dark"] .admin-scope .card {
 .admin-scope tbody tr:hover { background: #fbfcfd; }
 .admin-scope tbody tr.at-risk td { background: #fffafa; }
 
-.admin-scope td.num, .admin-scope th.num { text-align: right; font-family: var(--num); font-size: calc(15px * var(--font-scale)); }
-.admin-scope td.mono { font-family: var(--num); font-size: calc(15px * var(--font-scale)); }
+.admin-scope td.num, .admin-scope th.num { text-align: right; font-family: var(--font-mono); font-size: calc(15px * var(--font-scale)); }
+.admin-scope td.mono { font-family: var(--font-mono); font-size: calc(15px * var(--font-scale)); }
 
 .admin-scope .group-row td {
   background: #f7f8fa;
@@ -459,7 +459,7 @@ html[data-theme="dark"] .admin-scope .card {
 
 .admin-scope .reset-item .who-name { min-width: 140px; }
 .admin-scope .reset-item .pw {
-  font-family: var(--num);
+  font-family: var(--font-mono);
   font-size: calc(21px * var(--font-scale));
   font-weight: 600;
   letter-spacing: 1.5px;
@@ -486,7 +486,7 @@ html[data-theme="dark"] .admin-scope .card {
 .admin-scope .slip-h { font-weight: 600; margin-bottom: var(--desk-space-1); }
 .admin-scope .slip-row { display: flex; gap: var(--desk-space-2); }
 .admin-scope .slip-row span { color: var(--muted); min-width: 56px; }
-.admin-scope .slip-row b { font-weight: 600; font-family: var(--num); letter-spacing: .5px; }
+.admin-scope .slip-row b { font-weight: 600; font-family: var(--font-mono); letter-spacing: .5px; }
 .admin-scope .slip-url { color: var(--muted); margin-top: var(--desk-space-1); word-break: break-all; }
 .admin-scope .slip-tip { color: var(--muted); font-size: calc(14px * var(--font-scale)); }
 
@@ -682,7 +682,7 @@ html[data-theme="dark"] .admin-scope .card {
 .admin-scope .sub-head { display: flex; align-items: center; gap: var(--desk-space-3); flex-wrap: wrap; }
 .admin-scope .sub-time { color: var(--muted); font-size: calc(15px * var(--font-scale)); }
 .admin-scope .sub-who { font-size: calc(16.5px * var(--font-scale)); color: var(--text); display: inline-flex; gap: var(--desk-space-2); align-items: baseline; }
-.admin-scope .sub-who i { font-style: normal; color: var(--muted); font-size: calc(14.5px * var(--font-scale)); font-family: var(--num); }
+.admin-scope .sub-who i { font-style: normal; color: var(--muted); font-size: calc(14.5px * var(--font-scale)); font-family: var(--font-mono); }
 .admin-scope .sub-level { font-size: calc(16px * var(--font-scale)); color: var(--text); }
 .admin-scope .sub-len { color: var(--muted); font-size: calc(14.5px * var(--font-scale)); }
 .admin-scope .sub-head .btn { margin-left: auto; }

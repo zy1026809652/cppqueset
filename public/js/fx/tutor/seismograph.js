@@ -259,8 +259,12 @@
     add({ type: 'keydown' });
   }
 
+  var lastMoveSample = 0;
   function onMove(e) {
     if (!alive) return;
+    var now = performance.now();
+    if (now - lastMoveSample < 55) return;
+    lastMoveSample = now;
     var dx = e.clientX - lastX;
     var dy = e.clientY - lastY;
     if (lastX || lastY) {

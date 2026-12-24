@@ -19,7 +19,7 @@
   var GLYPH_IDX = Object.create(null);
   for (var gi = 0; gi < GLYPHS.length; gi++) GLYPH_IDX[GLYPHS[gi]] = gi;
   var ATLAS_CELL = 20;
-  var MAX_CHAR = 480;
+  var MAX_CHAR = 260;
 
   var S = null;
 
@@ -251,16 +251,7 @@
         if (cx + half > maxX) maxX = cx + half;
         if (cy + half > maxY) maxY = cy + half;
         ctx.globalAlpha = a;
-        var rot = p.rot * (1 - k);
-        if (Math.abs(rot) > 0.08) {
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(rot);
-          ctx.drawImage(atlas, gIdx * ATLAS_CELL, 0, ATLAS_CELL, ATLAS_CELL, -half, -half, dst, dst);
-          ctx.restore();
-        } else {
-          ctx.drawImage(atlas, gIdx * ATLAS_CELL, 0, ATLAS_CELL, ATLAS_CELL, cx - half, cy - half, dst, dst);
-        }
+        ctx.drawImage(atlas, gIdx * ATLAS_CELL, 0, ATLAS_CELL, ATLAS_CELL, cx - half, cy - half, dst, dst);
       });
 
       if (maxX > minX && maxY > minY) {

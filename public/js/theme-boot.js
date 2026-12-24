@@ -59,11 +59,7 @@
     try { rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { rm = false; }
     var saveData = navigator.connection && navigator.connection.saveData;
     if (rm || saveData) return 'smooth';
-    // 低配轻薄本/机房核显（如 i5-6300U / <=4 线程 / <=8GB 内存）首帧默认落在 7 档「炫酷」（完整 iOS 26 液态玻璃 + 全商城特效），稳住 50-60 帧而不误拉 4K 超分
-    var cores = Number(navigator.hardwareConcurrency) || 4;
-    var mem = Number(navigator.deviceMemory) || 0;
-    if (cores <= 4 || (mem > 0 && mem <= 8)) return 'cool';
-    return 'uhd4k';
+    return 'cool';
   }
 
   try {
