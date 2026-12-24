@@ -584,6 +584,16 @@ void main() {
     }, delay == null ? 180 : delay);
   }
 
+  let cachedScrollX = window.scrollX || 0;
+  let cachedScrollY = window.scrollY || 0;
+  let cachedVH = window.innerHeight || 720;
+
+  function refreshScrollCache() {
+    cachedScrollX = window.scrollX || 0;
+    cachedScrollY = window.scrollY || 0;
+    cachedVH = window.innerHeight || 720;
+  }
+
   function refreshDocRect(p, sx, sy) {
     const r = p.el.getBoundingClientRect();
     p.docLeft = p.fixed ? r.left : r.left + sx;
@@ -648,9 +658,11 @@ void main() {
     const isUltimate = Boolean(cfg.ultimateFx);
     const refractBoost = (isHeroSkin ? 1.18 : 1.0) * (is4k ? 1.24 : (isUltimate ? 1.16 : 1.0));
     const measureRects = rectsDirty || now < rectsDynamicUntil;
-    const sx = window.scrollX || 0;
-    const sy = window.scrollY || 0;
-    const vh = window.innerHeight || 720;
+    if (measureRects) refreshScrollCache();
+    // 绝不在高频渲染帧内直接读取 window.scrollX/scrollY（会触发 Blink ForcedStyleAndLayout！）
+    const sx = cachedScrollX;
+    const sy = cachedScrollY;
+    const vh = cachedVH;
     let count = 0;
     for (let i = 0; i < live.length && count < INST_MAX; i += 1) {
       const p = live[i];
@@ -823,7 +835,7 @@ void main() {
   }
 
   let scrollWakeOnly = false;
-  const onScrollKick = () => { scrollWakeOnly = true; kick(); };
+  const onScrollKick = () => { refreshScrollCache(); scrollWakeOnly = true; kick(); };
   const markDynamic = () => { rectsDynamicUntil = performance.now() + 420; kick(); };
   const onTransitionStart = (e) => {
     const prop = e && e.propertyName;

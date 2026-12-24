@@ -56,10 +56,19 @@
       if (!BLOCK_TAGS[el.tagName] && getComputedStyle(el).display === 'inline') continue;
       found.push({ el: el, cx: r.left + r.width / 2, cy: r.top + r.height / 2 });
     }
-    // 相位 2：集中记录（WAAPI 按需提升合成层，不预占核显显存）
+    // 相位 2：去重父子嵌套（避免父卡片与子元素同时受压，视觉更完整且合成层减半）
     items = [];
+    var picked = new Set();
     for (var j = 0; j < found.length; j += 1) {
       var f = found[j];
+      var p = f.el.parentElement;
+      var hasAnc = false;
+      while (p && p !== document.body) {
+        if (picked.has(p)) { hasAnc = true; break; }
+        p = p.parentElement;
+      }
+      if (hasAnc) continue;
+      picked.add(f.el);
       f.el.setAttribute('data-fxc-g', '1');
       items.push({
         el: f.el,

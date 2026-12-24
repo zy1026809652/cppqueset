@@ -128,10 +128,81 @@ export function beginPageTransition(view, routeName) {
   };
 }
 
-/* ------------------------------------------------------------ 悬停高光 */
+/* ------------------------------------------------------------ 悬停高光（零 DOM 变更 Canvas 2D 按需扫光层） */
 const SHEEN_SEL = '.kb-card, .level-card, .lv-card, .stat-cell, .cz-card, .card';
 let finePointer = true;
 try { finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches; } catch { /* 默认当作鼠标 */ }
+
+let sheenCanvas = null;
+let sheenCtx = null;
+let sheenW = 0;
+let sheenH = 0;
+let sheenDpr = 1;
+let sheenRaf = 0;
+const activeSheens = [];
+
+function ensureSheenCanvas() {
+  if (sheenCanvas && sheenCanvas.isConnected) return sheenCtx;
+  if (!document.body) return null;
+  sheenCanvas = document.createElement('canvas');
+  sheenCanvas.className = 'mat-sheen-cv';
+  sheenCanvas.setAttribute('aria-hidden', 'true');
+  sheenCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:44;display:block;';
+  document.body.appendChild(sheenCanvas);
+  try { sheenCtx = sheenCanvas.getContext('2d', { alpha: true, desynchronized: true }); } catch { sheenCtx = null; }
+  if (!sheenCtx) sheenCtx = sheenCanvas.getContext('2d');
+  resizeSheenCanvas();
+  window.addEventListener('resize', resizeSheenCanvas, { passive: true });
+  return sheenCtx;
+}
+
+function resizeSheenCanvas() {
+  if (!sheenCanvas || !sheenCtx) return;
+  sheenW = Math.max(1, window.innerWidth);
+  sheenH = Math.max(1, window.innerHeight);
+  sheenDpr = Math.min((window.CQEnv && window.CQEnv.isLowEndLaptop) ? 1.25 : 2, window.devicePixelRatio || 1);
+  sheenCanvas.width = Math.round(sheenW * sheenDpr);
+  sheenCanvas.height = Math.round(sheenH * sheenDpr);
+  sheenCtx.setTransform(sheenDpr, 0, 0, sheenDpr, 0, 0);
+}
+
+function drawSheenFrame(now) {
+  sheenRaf = 0;
+  if (!sheenCtx || document.hidden) { activeSheens.length = 0; return; }
+  sheenCtx.clearRect(0, 0, sheenW, sheenH);
+  const dark = document.documentElement.dataset.theme !== 'light';
+  const peakA = dark ? 0.22 : 0.30;
+  for (let i = activeSheens.length - 1; i >= 0; i -= 1) {
+    const s = activeSheens[i];
+    const p = (now - s.t0) / 308;
+    if (p >= 1) { activeSheens.splice(i, 1); continue; }
+    // cubic-bezier(.3, 1.3, .5, 1) 近似缓动
+    const e = 1 - Math.pow(1 - p, 2.4);
+    const bw = s.w * 0.42;
+    const x0 = s.x + (-1.2 * bw) + e * (s.w + 2.4 * bw);
+    const rad = Math.min(18, s.h * 0.35, s.w * 0.25);
+    sheenCtx.save();
+    sheenCtx.beginPath();
+    if (typeof sheenCtx.roundRect === 'function') {
+      sheenCtx.roundRect(s.x, s.y, s.w, s.h, rad);
+    } else {
+      sheenCtx.rect(s.x, s.y, s.w, s.h);
+    }
+    sheenCtx.clip();
+    sheenCtx.transform(1, 0, -0.28, 1, x0, s.y);
+    const g = sheenCtx.createLinearGradient(0, 0, bw, 0);
+    const fade = Math.sin(Math.min(1, p) * Math.PI);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.38, 'rgba(255,255,255,' + (peakA * 0.25 * fade).toFixed(3) + ')');
+    g.addColorStop(0.50, 'rgba(255,255,255,' + (peakA * fade).toFixed(3) + ')');
+    g.addColorStop(0.62, 'rgba(255,255,255,' + (peakA * 0.25 * fade).toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    sheenCtx.fillStyle = g;
+    sheenCtx.fillRect(0, -s.h * 0.2, bw, s.h * 1.4);
+    sheenCtx.restore();
+  }
+  if (activeSheens.length) sheenRaf = requestAnimationFrame(drawSheenFrame);
+}
 
 export function initSheen() {
   if (!finePointer) return;
@@ -149,13 +220,15 @@ export function initSheen() {
     if (now - (card.__matSheenAt || 0) < 900) return;
     card.__matSheenAt = now;
 
-    // browser-opt.css 已为全部 SHEEN_SEL 卡片声明 position:relative，免去首次 hover 触发 getComputedStyle 强制回流
-    const sheen = document.createElement('i');
-    sheen.className = 'mat-sheen';
-    sheen.setAttribute('aria-hidden', 'true');
-    card.appendChild(sheen);
-    sheen.addEventListener('animationend', () => sheen.remove(), { once: true });
-    setTimeout(() => { if (sheen.parentNode) sheen.remove(); }, 1200);          // 动画被打断时的兜底
+    // 复用 initGlassLight 缓存矩形，零 DOM 插入/删除，零卡片重排！
+    if (!ensureSheenCanvas()) return;
+    const r = card.getBoundingClientRect();
+    if (r.width < 12 || r.height < 12) return;
+    card.__lgRectCache = r;
+    card.__lgRectAt = now;
+    if (activeSheens.length >= 6) activeSheens.shift();
+    activeSheens.push({ x: r.left, y: r.top, w: r.width, h: r.height, t0: now });
+    if (!sheenRaf) sheenRaf = requestAnimationFrame(drawSheenFrame);
   });
   initGlassLight();
 }
@@ -190,7 +263,9 @@ export function initGlassLight() {
     if (!el) { cachedEl = null; cachedRect = null; return; }
     if (el !== cachedEl || !cachedRect) {
       cachedEl = el;
-      cachedRect = el.getBoundingClientRect();
+      cachedRect = (el.__lgRectCache && now - (el.__lgRectAt || 0) < 350)
+        ? el.__lgRectCache
+        : el.getBoundingClientRect();
     }
     const r = cachedRect;
     if (!r.width || !r.height) return;

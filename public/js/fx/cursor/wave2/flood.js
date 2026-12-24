@@ -289,9 +289,9 @@
 
     if (gauge) {
       var pct = Math.round((level / (h * MAX_RATIO)) * 100);
-      if (pct !== lastPct) {
+      if (pct !== lastPct && (pct === 0 || pct === 100 || Math.abs(pct - lastPct) >= 2)) {
         lastPct = pct;
-        fill.style.height = Math.max(0, pct) + '%';
+        fill.style.transform = 'scaleY(' + Math.max(0, pct / 100).toFixed(3) + ')';
         txt.textContent = pct + '%';
       }
     }

@@ -223,7 +223,7 @@
     if (!cl || !cl.length) return false;
     if (
       cl.contains('cz-tr') || cl.contains('cz-trail-layer') || cl.contains('cz-trail-canvas')
-      || cl.contains('mat-sheen') || cl.contains('mat-shard') || cl.contains('cy-particle')
+      || cl.contains('mat-sheen') || cl.contains('mat-sheen-cv') || cl.contains('mat-shard') || cl.contains('cy-particle')
       || cl.contains('fx-trail-canvas') || cl.contains('fxc-layer') || cl.contains('fxu-stage')
       || cl.contains('lg-stage') || cl.contains('cq-4k-sweep') || cl.contains('apple-seg-pill')
       || cl.contains('apple-grabber') || cl.contains('st-read-prog')

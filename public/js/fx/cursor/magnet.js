@@ -35,11 +35,12 @@
     var nodes = document.querySelectorAll(SEL);
     var vw = window.innerWidth;
     var found = [];
-    // 相位 1：纯读取几何（杜绝 140× 交错读写强制同步布局）
+    // 相位 1：纯读取几何（杜绝 140× 交错读写强制同步布局），并跳过固定导航/悬浮壳与嵌套子按钮
     for (var i = 0; i < nodes.length && found.length < MAX_ITEMS; i += 1) {
       var el = nodes[i];
       if (U.skip(el)) continue;
       if (el.getAttribute('data-fxc-m') === '1') continue;
+      if (el.closest && el.closest('.gdk, .skip-link, .tutor-fab, .fb-fab, .ib-fab')) continue;
       var r = el.getBoundingClientRect();
       if (r.width < 20 || r.height < 14) continue;
       if (r.width * r.height > 300000) continue;
@@ -47,10 +48,19 @@
       if (!BLOCK_TAGS[el.tagName] && getComputedStyle(el).display === 'inline') continue;
       found.push({ el: el, cx: r.left + r.width / 2, cy: r.top + r.height / 2 });
     }
-    // 相位 2：集中写入标记（不提前给 140 个静止卡片挂 will-change，节省核显显存）
+    // 相位 2：去重父子嵌套（若卡片已入列，跳过其内部按钮，避免双重合成层与按钮飞离卡片）
     items = [];
+    var picked = new Set();
     for (var j = 0; j < found.length; j += 1) {
       var f = found[j];
+      var p = f.el.parentElement;
+      var hasAnc = false;
+      while (p && p !== document.body) {
+        if (picked.has(p)) { hasAnc = true; break; }
+        p = p.parentElement;
+      }
+      if (hasAnc) continue;
+      picked.add(f.el);
       f.el.setAttribute('data-fxc-m', '1');
       items.push({
         el: f.el,
