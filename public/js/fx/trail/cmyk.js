@@ -13,13 +13,20 @@
 
   var layer = null;
   var cross = null;
+  var tagEl = null;
+  var cDot = null;
+  var mDot = null;
+  var yDot = null;
   var alive = false;
   var raf = 0;
   var last = 0;
+  var lastDraw = 0;
+  var lastTagText = '';
+  var lastCrossOn = false;
   var px = -400;
   var py = -400;
   var recs = [];
-  var MAX = 18;
+  var MAX = 8;
 
   var CSS = [
     '.fxc-cy-cross{position:absolute;left:0;top:0;width:26px;height:26px;pointer-events:none;opacity:0;',
@@ -48,6 +55,10 @@
     cross.innerHTML = '<span></span><span class="v"></span><i class="c"></i><i class="m"></i><i class="y"></i>'
       + '<b class="fxc-cy-tag">套准 +1.2px</b>';
     layer.appendChild(cross);
+    tagEl = cross.querySelector('.fxc-cy-tag');
+    cDot = cross.querySelector('i.c');
+    mDot = cross.querySelector('i.m');
+    yDot = cross.querySelector('i.y');
   }
 
   function parseRgb(str) {
@@ -129,8 +140,7 @@
 
   function corridor(x, y) {
     var out = [];
-    var stack = [];
-    try { stack = document.elementsFromPoint(x, y) || []; } catch (err) { stack = []; }
+    var stack = U.elementsAt ? U.elementsAt(x, y) : [];
     var host = null;
     for (var i = 0; i < stack.length && out.length < 4; i += 1) {
       if (!usable(stack[i])) continue;
@@ -168,8 +178,20 @@
     return out;
   }
 
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    raf = requestAnimationFrame(loop);
+  }
+
   function loop(now) {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(30) : 33;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (recs.length) raf = requestAnimationFrame(loop);
+      return;
+    }
+    lastDraw = now;
     var worst = 0;
     for (var i = recs.length - 1; i >= 0; i -= 1) {
       var rec = recs[i];
@@ -190,77 +212,60 @@
     }
     if (cross) {
       var on = recs.length > 0;
-      cross.classList.toggle('on', on);
-      var tagEl = cross.querySelector('.fxc-cy-tag');
-      cross.style.transform = 'translate3d(' + U.clamp(px + 16, 4, (window.innerWidth || 800) - 120) + 'px,'
-        + U.clamp(py - 40, 20, (window.innerHeight || 600) - 30) + 'px,0)';
-      var off = (1.2 * worst).toFixed(1);
-      var c = cross.querySelector('i.c');
-      var m = cross.querySelector('i.m');
-      var y = cross.querySelector('i.y');
-      if (c) c.style.transform = 'translate(' + (11 + off) + 'px,' + (10 - off * 0.5) + 'px)';
-      if (m) m.style.transform = 'translate(' + (10 - off) + 'px,' + (11 + off * 0.4) + 'px)';
-      if (y) y.style.transform = 'translate(' + (12 + off * 0.3) + 'px,' + (12 + off) + 'px)';
-      if (tagEl) {
-        tagEl.textContent = off === '0.0' ? '套准 ✓' : '套准偏差 ' + off + 'px';
-        tagEl.classList.toggle('on', on);
+      if (on !== lastCrossOn) {
+        lastCrossOn = on;
+        cross.classList.toggle('on', on);
+        if (tagEl) tagEl.classList.toggle('on', on);
+      }
+      if (on) {
+        cross.style.transform = 'translate3d(' + U.clamp(px + 16, 4, (window.innerWidth || 800) - 120) + 'px,'
+          + U.clamp(py - 40, 20, (window.innerHeight || 600) - 30) + 'px,0)';
+        var offNum = Math.round(12 * worst) / 10;
+        var off = offNum.toFixed(1);
+        if (cDot) cDot.style.transform = 'translate3d(' + (11 + offNum).toFixed(1) + 'px,' + (10 - offNum * 0.5).toFixed(1) + 'px,0)';
+        if (mDot) mDot.style.transform = 'translate3d(' + (10 - offNum).toFixed(1) + 'px,' + (11 + offNum * 0.4).toFixed(1) + 'px,0)';
+        if (yDot) yDot.style.transform = 'translate3d(' + (12 + offNum * 0.3).toFixed(1) + 'px,' + (12 + offNum).toFixed(1) + 'px,0)';
+        var txt = off === '0.0' ? '套准 ✓' : '套准偏差 ' + off + 'px';
+        if (tagEl && txt !== lastTagText) {
+          lastTagText = txt;
+          tagEl.textContent = txt;
+        }
       }
     }
-    raf = requestAnimationFrame(loop);
-  }
-
-  /* 走廊不够 8 个就就近补真实文本块（还是改它们的 textShadow） */
-  function fill() {
-    if (recs.length >= 8) return;
-    var pool = [];
-    try {
-      pool = document.querySelectorAll('.kb-card, .kb-card-title, .kb-card-hook, .kb-module-sum, .level-card, h2, h3, p, pre, .badge');
-    } catch (err) { return; }
-    var vw = window.innerWidth || 1;
-    var vh = window.innerHeight || 1;
-    var near = [];
-    for (var i = 0; i < pool.length && i < 60; i += 1) {
-      var el = pool[i];
-      if (!usable(el)) continue;
-      var r = el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > vh) continue;
-      var dup = false;
-      for (var j = 0; j < recs.length; j += 1) if (recs[j].el === el) dup = true;
-      if (dup) continue;
-      var dx = r.left + r.width / 2 - px;
-      var dy = r.top + r.height / 2 - py;
-      near.push({ el: el, d2: dx * dx + dy * dy });
-    }
-    near.sort(function (a, b) { return a.d2 - b.d2; });
-    for (var k = 0; k < near.length && recs.length < 10; k += 1) misregister(near[k].el);
+    if (recs.length) raf = requestAnimationFrame(loop);
   }
 
   function onMove(e) {
     var now = performance.now();
-    if (now - last < 90) return;
+    if (now - last < 150) return;
     last = now;
     px = e.clientX;
     py = e.clientY;
     var list = corridor(e.clientX, e.clientY);
-    for (var i = 0; i < list.length; i += 1) misregister(list[i]);
-    fill();
+    for (var i = 0; i < list.length && i < 4; i += 1) misregister(list[i]);
+    if (recs.length) kick();
   }
 
   function flushAll() {
     for (var i = 0; i < recs.length; i += 1) U.put(recs[i].el, recs[i].snap);
     recs = [];
+    lastCrossOn = false;
+    lastTagText = '';
     if (cross) cross.classList.remove('on');
+    if (tagEl) tagEl.classList.remove('on');
   }
 
   function mount() {
     if (!U.canRun()) return;
     ensure();
     alive = true;
+    lastDraw = 0;
+    lastCrossOn = false;
+    lastTagText = '';
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerup', flushAll, true);
     window.addEventListener('blur', flushAll);
     document.addEventListener('visibilitychange', flushAll);
-    raf = requestAnimationFrame(loop);
   }
 
   function unmount() {
@@ -274,7 +279,7 @@
     flushAll();
     U.dropStyle('fxc-cy-css');
     if (layer) { U.kill(layer); layer = null; }
-    cross = null;
+    cross = tagEl = cDot = mDot = yDot = null;
   }
 
   window.FX.register('trail', 'ux-cmyk', {

@@ -13,11 +13,11 @@
   if (!window.FXTrailCore || !window.FX) return;
   var C = window.FXTrailCore;
 
-  var GRID = 16;        // 像素块边长
+  var GRID = 18;        // 像素块边长
   var BRUSH = 34;       // 触碰半径
   var DELAY = 150;      // 出现后延迟多久开始还原
   var DUR = 430;        // 还原动画时长
-  var MAX_CELLS = 900;
+  var MAX_CELLS = 360;
 
   var S = null;
 
@@ -26,8 +26,8 @@
 
     var L = C.layer(9972);
     var ctx = L.ctx;
-    var cells = new Map();       // "gx,gy" -> {gx, gy, rgb, t, delay}
-    var cache = new Map();       // 元素 -> {rgb, t}
+    var cells = new Map();       // "gx,gy" -> {gx, gy, color, t, delay}
+    var cache = typeof WeakMap === 'function' ? new WeakMap() : new Map();
     var last = null;
     var light = C.pageIsLight();
     var fallback = toRgb(C.cssVar('--bg', C.cssVar('--panel', '#0d1020')));
@@ -110,14 +110,15 @@
       }
       var cx = gx * GRID + GRID / 2;
       var cy = gy * GRID + GRID / 2;
+      var rgb = sample(cx, cy);
       cells.set(key, {
         gx: gx,
         gy: gy,
-        rgb: sample(cx, cy),
+        color: quantize(rgb, gx, gy),
+        tint: (((gx * 5 + gy * 3) & 7) === 0),
         t: now,
-        delay: DELAY + C.rnd(0, 420),
+        delay: DELAY + C.rnd(0, 380),
         dur: DUR * C.rnd(0.8, 1.25),
-        // 轻微抖动：让像素块像被「采样错位」，更有 CRT 味
         jx: C.rnd(-1.2, 1.2),
         jy: C.rnd(-1.2, 1.2),
       });
@@ -177,16 +178,15 @@
         var oy = by + (GRID - size) / 2 + c.jy;
 
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = quantize(c.rgb, c.gx, c.gy);
+        ctx.fillStyle = c.color;
         ctx.fillRect(ox, oy, size, size);
 
-        // 块边高光，像素感更强
-        if (size > GRID * 0.6) {
+        // 块边高光（仅在较大块上绘制，省去半数 strokeRect）
+        if (size > GRID * 0.72) {
           ctx.strokeStyle = light ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.16)';
           ctx.lineWidth = 1;
           ctx.strokeRect(ox + 0.5, oy + 0.5, size - 1, size - 1);
-          // 少数格子带一点青色偏色，像被显卡塞了色偏
-          if (((c.gx * 5 + c.gy * 3) & 7) === 0) {
+          if (c.tint) {
             ctx.fillStyle = 'rgba(90,225,255,0.09)';
             ctx.fillRect(ox, oy, size, size);
           }
@@ -232,7 +232,7 @@
       try { untrack(); } catch (err) { /* 忽略 */ }
       try { L.dispose(); } catch (err) { /* 忽略 */ }
       cells.clear();
-      cache.clear();
+      if (cache.clear) cache.clear();
       S = null;
     }
 

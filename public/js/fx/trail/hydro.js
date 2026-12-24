@@ -31,6 +31,9 @@
   var lab = null;
   var level = 0;
   var pending = false;
+  var candCache = [];
+  var candAt = 0;
+  var lastLabTxt = '';
 
   var SHEET = [
     '::highlight(fxc-hy-wet){background-color:rgba(78,158,214,.28);color:inherit;}',
@@ -69,7 +72,7 @@
     for (var i = 0; i < recs.length; i += 1) if (recs[i].el === el) return recs[i];
     var r = {
       el: el, done: false,
-      snap: U.grab(el, ['filter', 'boxShadow', 'transition']),
+      snap: U.grab(el, ['boxShadow', 'transition']),
     };
     recs.push(r);
     var delay = life + batch * 90;
@@ -102,12 +105,13 @@
     return U.clamp(y / span, 0, 1);
   }
 
-  function candidates() {
+  function candidates(now) {
+    if (candCache.length && now - candAt < 2500) return candCache;
     var out = [];
     var list;
     try { list = document.querySelectorAll(SEL); } catch (e) { return out; }
     var vh = window.innerHeight;
-    for (var i = 0; i < list.length && out.length < 90; i += 1) {
+    for (var i = 0; i < list.length && out.length < 48; i += 1) {
       var el = list[i];
       if (U.skip(el)) continue;
       var r;
@@ -117,6 +121,8 @@
       if (U.isBackdrop(el)) continue;
       out.push({ el: el, r: r });
     }
+    candCache = out;
+    candAt = now;
     return out;
   }
 
@@ -136,31 +142,30 @@
     if (line) line.style.transform = 'translate3d(0,' + wy.toFixed(1) + 'px,0)';
     if (ruler) ruler.style.transform = 'translate3d(0,' + (wy - 110).toFixed(1) + 'px,0)';
     if (lab) {
-      lab.textContent = '水位 ' + (p * 100).toFixed(1) + '% · 读深 ' + (p * 12.4).toFixed(2) + ' m';
+      var ltxt = '水位 ' + (p * 100).toFixed(1) + '% · 读深 ' + (p * 12.4).toFixed(2) + ' m';
+      if (ltxt !== lastLabTxt) { lastLabTxt = ltxt; lab.textContent = ltxt; }
       lab.style.transform = 'translate3d(' + Math.max(8, Math.min(window.innerWidth - 150, x + 14)).toFixed(1) + 'px,'
         + (wy - 22).toFixed(1) + 'px,0)';
     }
 
-    var list = candidates();
-    var hit = 0;
     var now = performance.now();
-    /* 清掉已经还原的，别让 30 个额度被旧元素占住 */
+    var list = candidates(now);
+    var hit = 0;
     for (var w = wet.length - 1; w >= 0; w -= 1) if (now - wet[w].t > 1700 || !wet[w].el.isConnected) wet.splice(w, 1);
     for (var i = 0; i < list.length; i += 1) {
       var c = list[i];
-      if (c.r.top < wy) continue;                  // 只淹水位线以下的
-      if (wet.length >= 30) break;
+      if (c.r.top < wy) continue;
+      if (wet.length >= 16) break;
       if (wetIndex(c.el) >= 0) continue;
-      var rec = keep(c.el, 1400, hit % 3);          // 分 3 批错峰写回
+      var rec = keep(c.el, 1400, hit % 3);
       if (!rec) continue;
       try {
-        c.el.style.transition = 'filter .3s linear,box-shadow .3s linear';
-        c.el.style.filter = 'brightness(.92) saturate(.85)';
-        c.el.style.boxShadow = 'inset 0 -1px 0 rgba(120,200,255,.42),inset 0 -16px 24px -20px rgba(60,150,220,.55)';
+        c.el.style.transition = 'box-shadow .28s linear';
+        c.el.style.boxShadow = 'inset 0 -1px 0 rgba(120,200,255,.48),inset 0 -18px 26px -18px rgba(40,130,210,.55)';
       } catch (e) { continue; }
       wet.push({ el: c.el, t: now });
       hit += 1;
-      if (hit >= 10) break;                        // 单帧 ≤ 10 个块（20 次写）
+      if (hit >= 5) break;
     }
 
     /* 水位线正下方那几行字染水浸蓝 */
@@ -198,19 +203,15 @@
     }
   }
 
-  function loop() {
-    if (!alive) return;
-    raf = window.requestAnimationFrame(loop);
-  }
-
   function onMove(e) {
     var now = performance.now();
-    if (now - last < 120) return;
+    if (now - last < 180) return;
     last = now;
     try { flood(e.clientX, e.clientY); } catch (err) { /* 忽略 */ }
   }
 
   function onScroll() {
+    candAt = 0;
     if (pending) return;
     pending = true;
     window.requestAnimationFrame(function () {
@@ -223,6 +224,9 @@
   function flush() {
     restoreAll();
     wet = [];
+    candCache = [];
+    candAt = 0;
+    lastLabTxt = '';
     clearRanges();
     if (line) line.style.transform = 'translate3d(0,-200px,0)';
     if (ruler) ruler.style.transform = 'translate3d(0,-320px,0)';
@@ -235,11 +239,13 @@
     alive = true;
     last = 0;
     wet = [];
+    candCache = [];
+    candAt = 0;
+    lastLabTxt = '';
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerup', flush, true);
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('blur', flush);
-    raf = window.requestAnimationFrame(loop);
   }
 
   function unmount() {

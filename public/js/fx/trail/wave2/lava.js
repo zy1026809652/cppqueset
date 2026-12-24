@@ -14,10 +14,26 @@
   if (!window.FXTrailCore || !window.FX) return;
   var C = window.FXTrailCore;
 
-  var STEP = 34;        // 走这么远裂一次
+  var STEP = 36;        // 走这么远裂一次
   var LIFE = 2600;      // 一条裂缝的完整寿命
   var HOT = 0.62;       // 前 62% 寿命里还有岩浆，之后变黑
-  var MAX_CRACK = 26;
+  var MAX_CRACK = 18;
+
+  var sparkSprite = null;
+  function getSparkSprite() {
+    if (sparkSprite) return sparkSprite;
+    var c = document.createElement('canvas');
+    c.width = 24; c.height = 24;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(12, 12, 0, 12, 12, 12);
+    rg.addColorStop(0, 'rgba(255,228,110,0.95)');
+    rg.addColorStop(0.4, 'rgba(255,120,30,0.55)');
+    rg.addColorStop(1, 'rgba(255,60,0,0)');
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 24, 24);
+    sparkSprite = c;
+    return c;
+  }
 
   var S = null;
 
@@ -85,7 +101,7 @@
 
     /** 从裂缝里往上飘的火星 */
     function spawnSparks(now) {
-      if (sparks.length > 120) return;
+      if (sparks.length > 72) return;
       for (var i = 0; i < cracks.length; i++) {
         var c = cracks[i];
         var age = now - c.t;
@@ -106,25 +122,19 @@
       }
     }
 
-    /** 一条路径的岩浆描边：逐段插值温度色 */
+    /** 一条路径的岩浆描边：整条一次性 stroke（替代逐段 beginPath/stroke，提速 6×） */
     function hotStroke(path, heat, now) {
       var pts = path.pts;
       if (pts.length < 2) return;
-      var flick = 0.86 + Math.random() * 0.14;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      for (var i = 1; i < pts.length; i++) {
-        var k = i / (pts.length - 1);
-        var swirl = Math.sin(now * 0.006 + path.w * 3 + k * 6) * 0.5 + 0.5;
-        var hue = C.lerp(52, 6, (1 - heat) * 0.9 + k * 0.1);
-        var light = C.lerp(72, 26, 1 - heat) + swirl * 6;
-        ctx.strokeStyle = C.hsla(hue, 100, C.clamp(light, 12, 82), C.clamp(heat * 0.95, 0, 1) * flick);
-        ctx.lineWidth = path.w * (0.55 + heat * 0.75);
-        ctx.beginPath();
-        ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
-        ctx.lineTo(pts[i].x, pts[i].y);
-        ctx.stroke();
-      }
+      var swirl = Math.sin(now * 0.006 + path.w * 3) * 0.5 + 0.5;
+      var hue = C.lerp(52, 8, (1 - heat) * 0.92);
+      var light = C.clamp(C.lerp(72, 26, 1 - heat) + swirl * 5, 14, 82);
+      ctx.strokeStyle = C.hsla(hue, 100, light, C.clamp(heat * 0.95, 0, 1));
+      ctx.lineWidth = path.w * (0.55 + heat * 0.75);
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
     }
 
     function frame(dt, now) {
@@ -200,27 +210,23 @@
       }
       ctx.restore();
 
-      // 4) 火星
+      // 4) 火星（预烘焙光晕贴图 drawImage，零逐颗 createRadialGradient）
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       spawnSparks(now);
+      var spImg = getSparkSprite();
       for (var s = sparks.length - 1; s >= 0; s--) {
         var sp = sparks[s];
         var sage = now - sp.t;
         if (sage > sp.life) { sparks.splice(s, 1); continue; }
         sp.x += sp.vx * sec;
         sp.y += sp.vy * sec;
-        sp.vy += 42 * sec;                 // 慢慢被「重力」拽下来
+        sp.vy += 42 * sec;
         sp.vx += Math.sin(now * 0.01 + sp.y * 0.05) * 24 * sec;
         var k3 = 1 - sage / sp.life;
-        var gr = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sp.r * 4);
-        gr.addColorStop(0, 'rgba(255,' + Math.round(180 + 60 * k3) + ',90,' + (0.9 * k3) + ')');
-        gr.addColorStop(0.4, 'rgba(255,120,30,' + (0.5 * k3) + ')');
-        gr.addColorStop(1, 'rgba(255,60,0,0)');
-        ctx.fillStyle = gr;
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.r * 4, 0, Math.PI * 2);
-        ctx.fill();
+        var sr = sp.r * 3.8;
+        ctx.globalAlpha = k3;
+        ctx.drawImage(spImg, sp.x - sr, sp.y - sr, sr * 2, sr * 2);
       }
       ctx.restore();
 

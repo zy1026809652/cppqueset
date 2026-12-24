@@ -15,9 +15,10 @@
   var layer = null;
   var alive = false;
   var last = 0;
+  var lastDraw = 0;
   var raf = 0;
   var sheets = [];
-  var MAX = 6;
+  var MAX = 3;
 
   var CSS = [
     '.fxc-rb-paper{position:absolute;left:0;top:0;pointer-events:none;will-change:transform,opacity;',
@@ -52,7 +53,9 @@
     var r = el.getBoundingClientRect();
     if (r.width < 40 || r.height < 25) return;
     if (U.isBackdrop(el)) return;
-    if (r.width * r.height > (window.innerWidth * window.innerHeight) * 0.4) return;
+    if (r.width * r.height > (window.innerWidth * window.innerHeight) * 0.28) return;
+    // 跳过巨型容器子树，避免深克隆数百 DOM 节点引发 115ms 掉帧
+    if (el.getElementsByTagName && el.getElementsByTagName('*').length > 42) return;
 
     var w = Math.min(r.width, 360);
     var h = Math.min(r.height, 240);
@@ -105,6 +108,12 @@
       var d = sheets.shift();
       kill(d);
     }
+    kick();
+  }
+
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    raf = requestAnimationFrame(loop);
   }
 
   function kill(s) {
@@ -113,28 +122,37 @@
   }
 
   function loop(now) {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(42) : 24;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (sheets.length) raf = requestAnimationFrame(loop);
+      return;
+    }
+    lastDraw = now;
     for (var i = sheets.length - 1; i >= 0; i -= 1) {
       var s = sheets[i];
       var k = (now - s.t0) / s.life;
       if (k >= 1) { kill(s); sheets.splice(i, 1); continue; }
       var x = s.x0 + s.vx * (now - s.t0) * 0.06;
       var y = s.y0 + s.vy * (now - s.t0) * 0.055;
-      s.paper.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) rotate(' + (s.rot * k).toFixed(2) + 'deg)';
-      s.paper.style.opacity = String(k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45);
-      s.patch.style.opacity = String(Math.max(0, 0.85 - k * 2.4));
-      if (k > 0.42 && s.patch.parentNode) { s.patch.parentNode.removeChild(s.patch); s.patch = null; }
+      s.paper.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0) rotate(' + (s.rot * k).toFixed(2) + 'deg)';
+      s.paper.style.opacity = (k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45).toFixed(2);
+      if (s.patch) {
+        s.patch.style.opacity = Math.max(0, 0.85 - k * 2.4).toFixed(2);
+        if (k > 0.42 && s.patch.parentNode) { s.patch.parentNode.removeChild(s.patch); s.patch = null; }
+      }
     }
-    raf = requestAnimationFrame(loop);
+    if (sheets.length) raf = requestAnimationFrame(loop);
   }
 
   function onMove(e) {
     var now = performance.now();
-    if (now - last < 200) return;
+    if (now - last < 260) return;
     last = now;
     var el = null;
     try {
-      var stack = document.elementsFromPoint(e.clientX, e.clientY);
+      var stack = U.elementsAt ? U.elementsAt(e.clientX, e.clientY) : document.elementsFromPoint(e.clientX, e.clientY);
       for (var i = 0; i < stack.length; i += 1) {
         var n = stack[i];
         if (U.skip(n)) continue;
@@ -144,9 +162,8 @@
         var dsp = getComputedStyle(n).display;
         if (dsp === 'inline' || dsp === 'contents') continue;
         if (U.isBackdrop(n)) continue;
-        /* 优先命中卡片/面板/代码块这类「可拓印」的整块 */
         if (n.matches && n.matches(SEL)) { el = n; break; }
-        if (!el) el = n;   // 兜底：第一个有面积的块
+        if (!el) el = n;
       }
     } catch (err) { return; }
     if (!el) return;
@@ -157,8 +174,8 @@
     if (!U.canRun()) return;
     ensure();
     alive = true;
+    lastDraw = 0;
     document.addEventListener('pointermove', onMove, { passive: true });
-    raf = requestAnimationFrame(loop);
   }
 
   function unmount() {

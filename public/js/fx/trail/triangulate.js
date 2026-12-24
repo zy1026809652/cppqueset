@@ -20,14 +20,15 @@
   var raf = 0;
   var last = 0;
   var recs = [];
-  var dots = [];
-  var names = [];
   var stars = [];
   var starAt = 0;
   var mx = -999;
   var my = -999;
-  var t = 0;
-  var MAXLIT = 12;
+  var hasDrawn = false;
+  var hideTimer = 0;
+  var hudEl = null;
+  var MAXLIT = 7;
+  var TAG_FS = { H1: 24, H2: 20, H3: 16, H4: 14 };
 
   var SHEET = [
     '.fxc-sf-dot{position:absolute;left:0;top:0;width:5px;height:5px;border-radius:50%;',
@@ -66,7 +67,7 @@
     for (var i = 0; i < recs.length; i += 1) if (recs[i].el === el) return recs[i];
     var r = {
       el: el, done: false,
-      snap: U.grab(el, ['boxShadow', 'transform', 'willChange', 'transition', 'zIndex']),
+      snap: U.grab(el, ['transform', 'transition']),
     };
     recs.push(r);
     r.timer = window.setTimeout(function () { restore(r); }, life);
@@ -88,20 +89,19 @@
   }
 
   function clearMarks() {
-    for (var i = 0; i < dots.length; i += 1) if (dots[i].parentNode) dots[i].parentNode.removeChild(dots[i]);
-    for (var j = 0; j < names.length; j += 1) if (names[j].parentNode) names[j].parentNode.removeChild(names[j]);
-    dots = [];
-    names = [];
+    hasDrawn = false;
+    if (ctx) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    if (hudEl) hudEl.style.display = 'none';
   }
 
-  /* ------------------------------------------------ 星表 */
+  /* ------------------------------------------------ 星表（零 getComputedStyle，消除 157ms 建表卡顿） */
   function catalog() {
     var out = [];
     var vw = window.innerWidth;
     var vh = window.innerHeight;
     var list;
     try { list = document.querySelectorAll(SEL); } catch (e) { return out; }
-    for (var i = 0; i < list.length && out.length < 150; i += 1) {
+    for (var i = 0; i < list.length && out.length < 75; i += 1) {
       var el = list[i];
       if (U.skip(el)) continue;
       var r;
@@ -110,8 +110,7 @@
       if (r.right < 0 || r.bottom < 0 || r.left > vw || r.top > vh) continue;
       var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
       if (!txt) continue;
-      var fs = 12;
-      try { fs = parseFloat(getComputedStyle(el).fontSize) || 12; } catch (e) { fs = 12; }
+      var fs = TAG_FS[el.tagName] || (r.height > 44 ? 15 : 13);
       out.push({ el: el, x: r.left + r.width / 2, y: r.top + r.height / 2, name: txt.slice(0, 6), fs: fs, r: r });
     }
     return out;
@@ -122,9 +121,9 @@
     starAt = performance.now();
   }
 
-  /* ------------------------------------------------ 点亮 */
+  /* ------------------------------------------------ 点亮（星点与星名全用 Canvas 绘制，零 DOM 增删抖动） */
   function shine(x, y) {
-    if (!stars.length || performance.now() - starAt > 3000) {
+    if (!stars.length || performance.now() - starAt > 4000) {
       try { rebuild(); } catch (e) { /* 忽略 */ }
       if (!stars.length) return;
     }
@@ -133,86 +132,75 @@
       var s = stars[i];
       if (!s.el.isConnected) continue;
       var d = Math.hypot(s.x - x, s.y - y);
-      if (d > 430) continue;
+      if (d > 420) continue;
       near.push({ s: s, d: d });
     }
     near.sort(function (a, b) { return a.d - b.d; });
     if (!near.length) return;
 
-    clearMarks();
     var lit = 0;
-    var pts = [{ x: x, y: y, d: 0 }];
+    var pts = [{ x: x, y: y, d: 0, s: null }];
     for (var k = 0; k < near.length && lit < MAXLIT; k += 1) {
       var s2 = near[k].s;
-      var mag = U.clamp(18 - s2.fs, 2, 14);          // 星等：字号越大越亮
-      var col = s2.fs >= 20 ? 'rgba(255,236,180,.95)' : (s2.fs >= 14 ? 'rgba(196,224,255,.95)' : 'rgba(150,180,255,.9)');
-      var rec = keep(s2.el, 900);
+      var rec = keep(s2.el, 850);
       if (rec) {
-        s2.el.style.boxShadow = '0 0 ' + (mag + 6) + 'px ' + col + ',0 0 2px rgba(255,255,255,.8)';
-        s2.el.style.transform = 'scale(1.03)';
+        s2.el.style.transition = 'transform .18s ease';
+        s2.el.style.transform = 'scale(1.025)';
       }
-      var dot = document.createElement('div');
-      dot.className = 'fxc-sf-dot';
-      dot.style.transform = 'translate3d(' + (s2.x - 2.5).toFixed(1) + 'px,' + (s2.y - 2.5).toFixed(1) + 'px,0)';
-      dot.style.width = dot.style.height = (3 + Math.max(0, 8 - mag / 2)).toFixed(1) + 'px';
-      layer.appendChild(dot);
-      dots.push(dot);
-      if (lit < 6) {
-        var nm = document.createElement('div');
-        nm.className = 'fxc-sf-name';
-        nm.textContent = s2.name + '  ' + (s2.fs | 0) + 'pt';
-        nm.style.transform = 'translate3d(' + (s2.x + 7).toFixed(1) + 'px,' + (s2.y + 3).toFixed(1) + 'px,0)';
-        layer.appendChild(nm);
-        names.push(nm);
-      }
-      pts.push({ x: s2.x, y: s2.y, d: near[k].d });
+      pts.push({ x: s2.x, y: s2.y, d: near[k].d, s: s2 });
       lit += 1;
     }
 
-    /* 星座线：光标 → 最近的几颗星，逐条连 */
     if (ctx) {
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       ctx.lineWidth = 1;
       for (var p = 1; p < pts.length; p += 1) {
         var a = pts[p - 1];
         var b = pts[p];
-        var alpha = U.clamp(0.42 - p * 0.03, 0.08, 0.42);
+        var alpha = U.clamp(0.45 - p * 0.04, 0.10, 0.45);
         ctx.strokeStyle = 'rgba(150,190,255,' + alpha.toFixed(2) + ')';
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
         ctx.stroke();
       }
-      ctx.setLineDash([]);
+      ctx.font = '600 9px ui-monospace, Menlo, monospace';
+      for (var q = 1; q < pts.length; q += 1) {
+        var st = pts[q].s;
+        var col = st.fs >= 20 ? 'rgba(255,236,180,.92)' : (st.fs >= 14 ? 'rgba(196,224,255,.92)' : 'rgba(150,180,255,.88)');
+        ctx.fillStyle = 'rgba(150,190,255,0.22)';
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(st.x, st.y, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+        if (q <= 5) {
+          ctx.fillStyle = '#cfe2ff';
+          ctx.fillText(st.name + ' ' + (st.fs | 0) + 'pt', st.x + 8, st.y + 4);
+        }
+      }
+      hasDrawn = true;
     }
-    /* 星表 HUD */
-    var hud = layer.querySelector('.fxc-sf-hud');
-    if (!hud) {
-      hud = document.createElement('div');
-      hud.className = 'fxc-sf-hud';
-      layer.appendChild(hud);
+    if (!hudEl) {
+      hudEl = document.createElement('div');
+      hudEl.className = 'fxc-sf-hud';
+      layer.appendChild(hudEl);
     }
-    hud.textContent = '星表 ' + stars.length + ' 颗 · 本次连线 ' + (lit - 1) + ' 条';
-    hud.style.transform = 'translate3d(' + (x + 14).toFixed(1) + 'px,' + (y + 16).toFixed(1) + 'px,0)';
-  }
+    hudEl.style.display = 'block';
+    hudEl.textContent = '星表 ' + stars.length + ' 颗 · 本次连线 ' + lit + ' 条';
+    hudEl.style.transform = 'translate3d(' + (x + 14).toFixed(1) + 'px,' + (y + 16).toFixed(1) + 'px,0)';
 
-  function loop(now) {
-    if (!alive) return;
-    /* 指针停了就把星图收掉，别留在页面上挡字 */
-    if (dots.length && now - last > 320) {
-      clearMarks();
-      if (ctx) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      var hud = layer.querySelector('.fxc-sf-hud');
-      if (hud) hud.textContent = '';
-    }
-    raf = window.requestAnimationFrame(loop);
+    if (hideTimer) window.clearTimeout(hideTimer);
+    hideTimer = window.setTimeout(clearMarks, 420);
   }
 
   function onMove(e) {
     mx = e.clientX;
     my = e.clientY;
     var now = performance.now();
-    if (now - last < 90) return;
+    if (now - last < 140) return;
     last = now;
     try { shine(mx, my); } catch (err) { /* 忽略 */ }
   }
@@ -225,9 +213,9 @@
   }
 
   function flush() {
+    if (hideTimer) { window.clearTimeout(hideTimer); hideTimer = 0; }
     restoreAll();
     clearMarks();
-    if (ctx) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
   }
 
   function mount() {
@@ -237,13 +225,13 @@
     last = 0;
     mx = -999;
     my = -999;
-    try { rebuild(); } catch (e) { stars = []; }
+    stars = [];
+    starAt = 0;
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerup', flush, true);
     window.addEventListener('blur', flush);
     window.addEventListener('resize', onResize);
     window.addEventListener('scroll', onResize, { passive: true });
-    raf = window.requestAnimationFrame(loop);
   }
 
   function unmount() {
@@ -251,6 +239,7 @@
     if (raf) window.cancelAnimationFrame(raf);
     raf = 0;
     if (rtimer) window.clearTimeout(rtimer);
+    if (hideTimer) window.clearTimeout(hideTimer);
     document.removeEventListener('pointermove', onMove);
     document.removeEventListener('pointerup', flush, true);
     window.removeEventListener('blur', flush);
@@ -260,6 +249,7 @@
     stars = [];
     ctx = null;
     cv = null;
+    hudEl = null;
     U.dropStyle('fxc-sf-css');
     if (layer) { U.kill(layer); layer = null; }
   }

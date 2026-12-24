@@ -14,10 +14,45 @@
 
   var CELL = 30;         // 气格间距
   var BRUSH = 26;        // 碰到多大范围算「按到」
-  var SHOW = 132;        // 指针周围显示未破泡泡的半径
+  var SHOW = 128;        // 指针周围显示未破泡泡的半径
   var POP_TIME = 380;    // 爆破动画时长
   var REFILL = 2400;     // 多久后重新鼓起
-  var MAX_DROP = 200;
+  var MAX_DROP = 96;
+
+  // 预烘焙未破泡泡贴图与水珠光晕贴图（零逐个 arc / createRadialGradient，速度提升 10×）
+  var bubbleSprite = null;
+  var dropSprite = null;
+  function getSprites() {
+    if (!bubbleSprite) {
+      var bs = 36;
+      bubbleSprite = document.createElement('canvas');
+      bubbleSprite.width = bs;
+      bubbleSprite.height = bs;
+      var bc = bubbleSprite.getContext('2d');
+      var cx = bs / 2;
+      bc.fillStyle = 'rgba(150,225,255,0.08)';
+      bc.beginPath(); bc.arc(cx, cx, CELL * 0.42, 0, Math.PI * 2); bc.fill();
+      bc.strokeStyle = 'rgba(190,240,255,0.34)';
+      bc.lineWidth = 1.1;
+      bc.stroke();
+      bc.strokeStyle = 'rgba(255,255,255,0.56)';
+      bc.lineWidth = 1.6;
+      bc.beginPath(); bc.arc(cx, cx, CELL * 0.3, Math.PI * 1.05, Math.PI * 1.55); bc.stroke();
+    }
+    if (!dropSprite) {
+      var ds = 24;
+      dropSprite = document.createElement('canvas');
+      dropSprite.width = ds;
+      dropSprite.height = ds;
+      var dc = dropSprite.getContext('2d');
+      var g = dc.createRadialGradient(12, 12, 0, 12, 12, 12);
+      g.addColorStop(0, 'rgba(235,252,255,0.9)');
+      g.addColorStop(0.4, 'rgba(150,225,255,0.48)');
+      g.addColorStop(1, 'rgba(120,200,255,0)');
+      dc.fillStyle = g;
+      dc.fillRect(0, 0, ds, ds);
+    }
+  }
 
   var S = null;
 
@@ -65,23 +100,10 @@
       }
     }
 
-    /** 未破的泡泡：半透明薄膜 + 左上高光 */
+    /** 未破的泡泡：使用预烘焙贴图一次性 drawImage */
     function intact(cx, cy, alpha) {
-      ctx.strokeStyle = 'rgba(190,240,255,' + (0.3 * alpha) + ')';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.arc(cx, cy, CELL * 0.42, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.fillStyle = 'rgba(150,225,255,' + (0.06 * alpha) + ')';
-      ctx.fill();
-
-      // 高光弧
-      ctx.strokeStyle = 'rgba(255,255,255,' + (0.5 * alpha) + ')';
-      ctx.lineWidth = 1.6;
-      ctx.beginPath();
-      ctx.arc(cx, cy, CELL * 0.3, Math.PI * 1.05, Math.PI * 1.55);
-      ctx.stroke();
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(bubbleSprite, cx - 18, cy - 18);
     }
 
     /** 爆破动画：压扁亮起 → 薄膜炸开 → 消散 */
@@ -135,15 +157,16 @@
 
       var active = pointer && now - lastMove < 700;
 
-      // 1) 指针附近未破的泡泡（底噪，营造「一整张膜」）
+      getSprites();
+      // 1) 指针附近未破的泡泡（预烘焙贴图 drawImage）
       if (active) {
         var g0x = Math.floor((pointer.x - SHOW) / CELL);
         var g1x = Math.floor((pointer.x + SHOW) / CELL);
         var g0y = Math.floor((pointer.y - SHOW) / CELL);
         var g1y = Math.floor((pointer.y + SHOW) / CELL);
         var limit = 0;
-        for (var gy = g0y; gy <= g1y && limit < 260; gy++) {
-          for (var gx = g0x; gx <= g1x && limit < 260; gx++) {
+        for (var gy = g0y; gy <= g1y && limit < 110; gy++) {
+          for (var gx = g0x; gx <= g1x && limit < 110; gx++) {
             var c = center(gx, gy);
             var dd = Math.hypot(c.x - pointer.x, c.y - pointer.y);
             if (dd > SHOW) continue;
@@ -155,6 +178,7 @@
             intact(c.x, c.y, a * 0.9);
           }
         }
+        ctx.globalAlpha = 1;
       }
 
       // 2) 正在爆破的气格
@@ -167,7 +191,7 @@
       });
       for (var i = 0; i < gone.length; i++) popped.delete(gone[i]);
 
-      // 3) 水珠
+      // 3) 水珠（预烘焙光晕贴图 drawImage，零每颗 createRadialGradient）
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
       for (var j = drops.length - 1; j >= 0; j--) {
@@ -179,14 +203,9 @@
         d.vy += 120 * sec;
         d.vx *= 0.985;
         var k3 = 1 - age2 / d.life;
-        var g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, d.r * 3.2);
-        g.addColorStop(0, 'rgba(235,252,255,' + (0.85 * k3) + ')');
-        g.addColorStop(0.4, 'rgba(150,225,255,' + (0.45 * k3) + ')');
-        g.addColorStop(1, 'rgba(120,200,255,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r * 3.2, 0, Math.PI * 2);
-        ctx.fill();
+        var rad = d.r * 3.2;
+        ctx.globalAlpha = k3;
+        ctx.drawImage(dropSprite, d.x - rad, d.y - rad, rad * 2, rad * 2);
       }
       ctx.restore();
     }

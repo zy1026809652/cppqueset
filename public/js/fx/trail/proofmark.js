@@ -23,11 +23,12 @@
   var last = 0;
   var hl = null;
   var ranges = [];     // { rng, rec }
-  var MAXR = 10;
+  var MAXR = 6;
   var recs = [];
   var marks = [];
   var SIGNS = ['⌫', '¶', '⌐', '∕', '⌥', '≈', '⟲', '⌦'];
   var shot = 0;
+  var lastDraw = 0;
 
   var SHEET = [
     '::highlight(fxc-pm-lines){text-decoration:underline wavy #e0483b 1.4px;text-underline-offset:3px;',
@@ -158,15 +159,28 @@
     layer.appendChild(note);
     marks.push({ el: note, t0: performance.now(), life: 900 });
 
-    while (marks.length > 10) {
+    while (marks.length > 6) {
       var m = marks.shift();
       if (m.el && m.el.parentNode) m.el.parentNode.removeChild(m.el);
     }
+    kick();
     return true;
   }
 
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    raf = window.requestAnimationFrame(loop);
+  }
+
   function loop(now) {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(30) : 33;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (marks.length) raf = window.requestAnimationFrame(loop);
+      return;
+    }
+    lastDraw = now;
     for (var i = marks.length - 1; i >= 0; i -= 1) {
       var m = marks[i];
       var k = (now - m.t0) / m.life;
@@ -175,14 +189,14 @@
         marks.splice(i, 1);
         continue;
       }
-      if (m.el) m.el.style.opacity = k < 0.72 ? '1' : (1 - (k - 0.72) / 0.28).toFixed(2);
+      if (m.el && k >= 0.72) m.el.style.opacity = (1 - (k - 0.72) / 0.28).toFixed(2);
     }
-    raf = window.requestAnimationFrame(loop);
+    if (marks.length) raf = window.requestAnimationFrame(loop);
   }
 
   function onMove(e) {
     var now = performance.now();
-    if (now - last < 80) return;
+    if (now - last < 150) return;
     last = now;
     var hit;
     try { hit = textAt(e.clientX, e.clientY); } catch (err) { return; }
@@ -202,10 +216,10 @@
     ensure();
     alive = true;
     shot = 0;
+    lastDraw = 0;
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerup', flush, true);
     window.addEventListener('blur', flush);
-    raf = window.requestAnimationFrame(loop);
   }
 
   function unmount() {

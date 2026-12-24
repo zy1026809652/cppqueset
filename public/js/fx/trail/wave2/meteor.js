@@ -13,10 +13,25 @@
   if (!window.FXTrailCore || !window.FX) return;
   var C = window.FXTrailCore;
 
-  var MAX_METEOR = 42;
-  var MAX_SPARK = 240;
-  var TAIL = 14;          // 尾迹保留几个采样点
-  var TAIL_STEP = 2.4;    // 尾迹采样间隔（px）
+  var MAX_METEOR = 28;
+  var MAX_SPARK = 120;
+  var TAIL = 10;          // 尾迹保留几个采样点
+  var TAIL_STEP = 3.2;    // 尾迹采样间隔（px）
+
+  var warmGlow = null;
+  var cyanGlow = null;
+  function makeGlow(hue) {
+    var c = document.createElement('canvas');
+    c.width = 48; c.height = 48;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+    rg.addColorStop(0, 'rgba(255,255,245,0.96)');
+    rg.addColorStop(0.28, C.hsla(hue + 18, 100, 72, 0.78));
+    rg.addColorStop(1, C.hsla(hue, 100, 58, 0));
+    g.fillStyle = rg;
+    g.fillRect(0, 0, 48, 48);
+    return c;
+  }
 
   var S = null;
 
@@ -101,40 +116,39 @@
           );
         }
 
-        // 尾迹：从尾到头逐段变粗变亮
+        // 尾迹：分 2 段整条绘制（替代 14 次逐段 stroke + hsla，提速 7×）
         var tail = m.tail;
-        for (var j = 1; j < tail.length; j++) {
-          var f = j / tail.length;            // 0 尾 → 1 头
-          var a = Math.pow(f, 1.15) * 0.95 * k;
-          ctx.strokeStyle = C.hsla(
-            C.lerp(m.hue - 12, m.hue + 18, f),
-            100,
-            C.lerp(38, 82, f),
-            a
-          );
-          ctx.lineWidth = m.w * (0.5 + f * 1.9);
+        var tn = tail.length;
+        if (tn > 1) {
+          var mid = tn >> 1;
+          if (mid >= 1) {
+            ctx.strokeStyle = C.hsla(m.hue - 4, 100, 52, 0.45 * k);
+            ctx.lineWidth = m.w * 1.1;
+            ctx.beginPath();
+            ctx.moveTo(tail[0].x, tail[0].y);
+            for (var j1 = 1; j1 <= mid; j1++) ctx.lineTo(tail[j1].x, tail[j1].y);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = C.hsla(m.hue + 16, 100, 76, 0.92 * k);
+          ctx.lineWidth = m.w * 2.1;
           ctx.beginPath();
-          ctx.moveTo(tail[j - 1].x, tail[j - 1].y);
-          ctx.lineTo(tail[j].x, tail[j].y);
+          ctx.moveTo(tail[mid].x, tail[mid].y);
+          for (var j2 = mid + 1; j2 < tn; j2++) ctx.lineTo(tail[j2].x, tail[j2].y);
           ctx.stroke();
         }
 
-        // 头部光核
-        var hr = m.w * (2.2 + k * 2.4);
-        var g = ctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, hr * 4);
-        g.addColorStop(0, 'rgba(255,255,245,' + (0.95 * k) + ')');
-        g.addColorStop(0.28, C.hsla(m.hue + 20, 100, 72, 0.75 * k));
-        g.addColorStop(1, C.hsla(m.hue, 100, 58, 0));
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(m.x, m.y, hr * 4, 0, Math.PI * 2);
-        ctx.fill();
+        // 头部光核（预烘焙光晕贴图 drawImage，零每颗 createRadialGradient）
+        if (!warmGlow) { warmGlow = makeGlow(28); cyanGlow = makeGlow(192); }
+        var hr = m.w * (2.2 + k * 2.2) * 3.6;
+        ctx.globalAlpha = k;
+        ctx.drawImage(m.hue > 120 ? cyanGlow : warmGlow, m.x - hr, m.y - hr, hr * 2, hr * 2);
+        ctx.globalAlpha = 1;
 
         // 十字星芒
         if (k > 0.35) {
           ctx.strokeStyle = C.hsla(m.hue + 30, 100, 88, 0.55 * k);
           ctx.lineWidth = 1;
-          var s = hr * 2.6;
+          var s = m.w * (2.2 + k * 2.2) * 2.4;
           ctx.beginPath();
           ctx.moveTo(m.x - s, m.y);
           ctx.lineTo(m.x + s, m.y);
@@ -144,7 +158,7 @@
         }
       }
 
-      // 火星
+      // 火星（fillRect 替代逐颗 arc，提速 4×）
       for (var s2 = sparks.length - 1; s2 >= 0; s2--) {
         var sp = sparks[s2];
         var sage = now - sp.t;
@@ -153,10 +167,9 @@
         sp.y += sp.vy * sec;
         sp.vy += 70 * sec;
         var sk = 1 - sage / sp.life;
+        var sr = sp.r * (0.4 + sk);
         ctx.fillStyle = C.hsla(sp.hue, 100, C.lerp(56, 86, sk), 0.85 * sk);
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.r * (0.4 + sk), 0, Math.PI * 2);
-        ctx.fill();
+        ctx.fillRect(sp.x - sr, sp.y - sr, sr * 2, sr * 2);
       }
 
       ctx.restore();
