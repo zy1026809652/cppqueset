@@ -1002,12 +1002,11 @@ body.at-bottom .gdk:hover { opacity: 1; }
 /* 知识库：展开 / 收起全部 */
 .kb-fold-all { margin-left: 8px; }
 
-/* 长列表首屏性能：屏幕外的模块不参与布局与绘制。
-   155 篇文章 / 212 道考级题一页铺开时，这一条比任何动画优化都值钱。 */
+/* 保持精确文档高度，避免 Chromium/Edge 下 content-visibility:auto 造成滚轮截停与跳动 */
 .kb-module.is-collapsed,
 .gesp-grade {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 320px;
+  content-visibility: visible;
+  contain-intrinsic-size: none;
 }
 
 /* 标题统一阴影：亮色壁纸上白色标题不再糊成一片 */
@@ -1118,16 +1117,27 @@ body.kb-soft-open .mobile-submit-bar {
   }
 }
 
-/* --------------------------------------------------------------- 8. 对比度归零补丁（2026-12-18） */
+/* --------------------------------------------------------------- 8. 对比度归零补丁（2026-12-18 / HIG 统一高对比） */
 .map-toc-item.is-active {
   background: var(--ink) !important;
   border-color: var(--ink) !important;
-  color: var(--bg) !important;
+  color: #ffffff !important;
 }
 .map-toc-item.is-active b,
 .map-toc-item.is-active span,
 .map-toc-item.is-active i {
-  color: var(--bg) !important;
+  color: #ffffff !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] .map-toc-item.is-active {
+  background: var(--accent, #eab85c) !important;
+  border-color: var(--accent, #eab85c) !important;
+  color: #12161c !important;
+}
+html[data-theme="dark"] .map-toc-item.is-active b,
+html[data-theme="dark"] .map-toc-item.is-active span,
+html[data-theme="dark"] .map-toc-item.is-active i {
+  color: #12161c !important;
   opacity: 1 !important;
 }
 .toast.is-warn,

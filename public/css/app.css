@@ -136,7 +136,7 @@ html[data-theme="dark"] {
     inset 0 1.5px .5px rgba(255, 255, 255, .22),
     inset 1px 0 0 rgba(255, 255, 255, .06),
     inset -1px 0 0 rgba(0, 0, 0, .14),
-    inset 0 -.5px 0 rgba(0, 0, 0, .24);
+    inset 0 -.5px 0 rgba(0, 0, 0, .24),
     inset 2.5px 0 7px rgba(255, 46, 151, .08),
     inset -2.5px 0 7px rgba(0, 240, 255, .08);
   --glass-shadow: 0 14px 40px rgba(0, 0, 0, .42);
@@ -193,7 +193,7 @@ html[data-theme="light"] {
     inset 0 1.5px .5px rgba(255, 255, 255, .72),
     inset 1px 0 0 rgba(255, 255, 255, .38),
     inset -1px 0 0 rgba(18, 22, 28, .03),
-    inset 0 -.5px 0 rgba(18, 22, 28, .05);
+    inset 0 -.5px 0 rgba(18, 22, 28, .05),
     inset 2.5px 0 7px rgba(188, 0, 92, .05),
     inset -2.5px 0 7px rgba(5, 128, 143, .05);
   --glass-shadow: 0 12px 36px rgba(16, 24, 40, .20), 0 3px 10px rgba(16, 24, 40, .08);
@@ -456,7 +456,7 @@ html[data-theme="light"] .ico-moon { display: none; }
 /* 关卡分栏页：上下边距对称（24px）——卡片底边到视口的距离必须与顶边一致 */
 .view:has(> .level-page[data-layout="split"]) { padding-bottom: var(--u5); }
 /* 兜底：任何子元素再宽，也不许把整页撑出横向滚动条 */
-html, body { overflow-x: clip; }
+html { overflow-x: clip; }
 
 /* 全宽模式：关卡详情用满宽度，不被 1180 卡住 */
 .view.is-wide { max-width: 1560px; }
@@ -2652,8 +2652,8 @@ html[data-theme="light"] .veil { background: rgba(243, 240, 250, 0.88); }
 .sk-cell { height: 34px; }
 @keyframes sk-sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }
 
-/* ---------- 内容可见性：首屏外的长列表不参与布局 ---------- */
-.level-grid, .kb-cards, .section-list, .fb-admin-list, .map-section {
+/* ---------- 内容可见性：仅用于独立非滚锚管理列表，避免知识库/地图滚轮锚点抖动 ---------- */
+.section-list, .fb-admin-list {
   content-visibility: auto;
   contain-intrinsic-size: auto 220px;
 }
@@ -5171,7 +5171,6 @@ html.cz-bh-on, html.cz-bh-on * { cursor: none !important; }
   -webkit-backdrop-filter: blur(.7px) saturate(1.1);
   -webkit-mask-image: radial-gradient(circle at 50% 50%,
       transparent 0 30%, #000 40%, #000 57%, transparent 73%);
-  -webkit-mask-image: radial-gradient(circle at 50% 50%,
   mask-image: radial-gradient(circle at 50% 50%,
       transparent 0 30%, #000 40%, #000 57%, transparent 73%);
 }

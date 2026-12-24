@@ -155,7 +155,10 @@ export async function maybeShowWhatsNew() {
   GlassKit.setPaused(true);
   GlassKit.init(root);
 
+  let closed = false;
   const close = () => {
+    if (closed) return;
+    closed = true;
     root.classList.add('is-out');
     document.documentElement.classList.remove('wn-open');
     setFxPaused('whatsnew', false);

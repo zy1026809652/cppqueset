@@ -145,7 +145,7 @@ html[data-theme="dark"] .gdk-sep {
   background: rgba(255, 255, 255, .14);
 }
 
-/* ---- 4. 同心胶囊项（图标 + 克制短标签） ---- */
+/* ---- 4. 同心胶囊项（图标 + 克制短标签，Apple HIG 光学对齐与 >=4.5:1 对比度） ---- */
 .gdk-item {
   position: relative;
   display: inline-flex;
@@ -153,14 +153,14 @@ html[data-theme="dark"] .gdk-sep {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-width: 58px;
+  min-width: 56px;
   height: 50px;
-  padding: 0 12px;
+  padding: 0 10px;
   border: 0;
   border-radius: 999px;
   corner-shape: round;
   background: transparent;
-  color: rgba(21, 23, 27, .68);
+  color: rgba(21, 23, 27, .78);
   cursor: pointer;
   text-decoration: none;
   transition:
@@ -177,7 +177,7 @@ html[data-theme="dark"] .gdk-sep {
   padding: 0;
 }
 
-html[data-theme="dark"] .gdk-item { color: rgba(245, 246, 248, .72); }
+html[data-theme="dark"] .gdk-item { color: rgba(245, 246, 248, .86); }
 
 .gdk-ico {
   display: inline-flex;
@@ -187,8 +187,8 @@ html[data-theme="dark"] .gdk-item { color: rgba(245, 246, 248, .72); }
 }
 
 .gdk-item svg {
-  width: 21px;
-  height: 21px;
+  width: 20px;
+  height: 20px;
   display: block;
   transition: transform 180ms cubic-bezier(.22, 1, .36, 1);
 }
@@ -198,12 +198,13 @@ html[data-theme="dark"] .gdk-item { color: rgba(245, 246, 248, .72); }
 }
 
 .gdk-label {
-  font-size: calc(11.5px * var(--font-scale, 1));
-  font-weight: 500;
+  display: block;
+  font-size: clamp(11px, calc(11.5px * var(--font-scale, 1)), 12.5px);
+  font-weight: 560;
   line-height: 1.15;
   letter-spacing: .015em;
   white-space: nowrap;
-  opacity: .94;
+  opacity: .96;
   pointer-events: none;
 }
 
@@ -371,7 +372,7 @@ html[data-theme="dark"] .gdk-more-item.is-danger:hover { background: rgba(255, 1
 /* ---- 平板 / 窄桌面（721px–1080px）：收紧横向留白，避免挤压右侧悬浮球 ---- */
 @media (min-width: 721px) and (max-width: 1080px) {
   .gdk { padding: 5px 6px; }
-  .gdk-item { min-width: 50px; padding: 0 9px; height: 48px; }
+  .gdk-item { min-width: 48px; padding: 0 7px; height: 48px; }
   .gdk-item.is-icon-only { min-width: 40px; width: 40px; height: 40px; }
   .gdk-sep { margin: 0 3px; }
 }

@@ -156,6 +156,10 @@ function fatal(err) {
 }
 
 async function render() {
+  /* 防御性兜底：若更新公告节点已不在 DOM 中，务必解除 html.wn-open 滚锁 */
+  if (!document.getElementById('whatsnew')) {
+    document.documentElement.classList.remove('wn-open');
+  }
   /* #22 离开旧页前先记下滚动位置（此时 DOM 还是旧页，scrollY 才是真实值） */
   if (lastRenderedHash && lastRenderedHash !== (location.hash || '#/knowledge')) {
     scrollMemo.set(lastRenderedHash, window.scrollY || 0);
