@@ -210,6 +210,9 @@
       ctx.fillRect(sx, sy, 1.6, 1.6);
     }
     ctx.globalAlpha = 1;
+    if (hint && has) {
+      hint.style.transform = 'translate3d(' + Math.round(px + 20) + 'px,' + Math.round(py - 18) + 'px,0) translate(0,-50%)';
+    }
 
     raf = requestAnimationFrame(tick);
   }
@@ -219,10 +222,9 @@
   function onMove(e) {
     px = e.clientX;
     py = e.clientY;
-    has = true;
-    if (hint) {
-      hint.style.transform = 'translate(' + (px + 20) + 'px,' + (py - 18) + 'px) translate(-0%,-50%)';
-      hint.classList.add('on');
+    if (!has) {
+      has = true;
+      if (hint) hint.classList.add('on');
     }
     var now = performance.now();
     if (now - last < COOLDOWN) return;

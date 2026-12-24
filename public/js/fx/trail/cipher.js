@@ -134,6 +134,8 @@
     }
     lastDraw = now;
     var any = false;
+    var hudJob = null;
+    var hudK = 0;
     for (var i = 0; i < jobs.length; i += 1) {
       var j = jobs[i];
       if (j.done) continue;
@@ -148,13 +150,8 @@
           j.curK = k;
           try { j.node.data = encrypt(j.original, k); } catch (err) { j.done = true; continue; }
         }
-        if (hud && k !== lastHudK) {
-          lastHudK = k;
-          hud.classList.add('on');
-          hud.style.transform = 'translate3d(' + (j.x + 14) + 'px,' + (j.y - 30) + 'px,0)';
-          if (hudB) hudB.textContent = '+' + Math.min(26, k);
-          if (hudDial) hudDial.style.transform = 'rotate(' + (k * 13.8) + 'deg)';
-        }
+        hudJob = j;
+        hudK = k;
       } else if (dt < 1480) {
         /* 解密阶段：仅在位移格变化时写 TextNode，消除 165Hz 重复触发文本布局 */
         var back = Math.floor((dt - 720) / 76);
@@ -167,6 +164,13 @@
       } else {
         restoreJob(j);
       }
+    }
+    if (hud && hudJob && hudK !== lastHudK) {
+      lastHudK = hudK;
+      hud.classList.add('on');
+      hud.style.transform = 'translate3d(' + (hudJob.x + 14) + 'px,' + (hudJob.y - 30) + 'px,0)';
+      if (hudB) hudB.textContent = '+' + Math.min(26, hudK);
+      if (hudDial) hudDial.style.transform = 'rotate(' + (hudK * 13.8) + 'deg)';
     }
     /* 清掉已完成的 */
     for (var m = jobs.length - 1; m >= 0; m -= 1) if (jobs[m].done) jobs.splice(m, 1);

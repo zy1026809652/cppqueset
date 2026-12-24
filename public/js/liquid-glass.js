@@ -842,6 +842,11 @@ void main() {
     if (prop !== 'transform' && prop !== 'width' && prop !== 'height' && prop !== 'top' && prop !== 'left' && prop !== 'right' && prop !== 'bottom') return;
     const t = e && e.target;
     if (!t || t.nodeType !== 1) return;
+    // 特效插件临时变形/位移卡片时不触发全页玻璃重排检测
+    if (window.FX && typeof window.FX.activeCount === 'function' && window.FX.activeCount() >= 1) {
+      if (t.matches('.cz-panel, .modal-card, .wn-card') || t.closest('.cz-panel, .modal-card, .wn-card')) markDynamic();
+      return;
+    }
     if (t.matches('[data-glass], .cz-panel, .modal-card, .wn-card, .view, .panel, .kb-module') || t.closest('.cz-panel, .modal-card, .wn-card')) {
       markDynamic();
     }
@@ -874,7 +879,11 @@ void main() {
     for (let i = 0; i < mutations.length; i += 1) {
       const m = mutations[i];
       const t = m.target;
-      if (t && t.nodeType === 1 && (t.matches('.cz-trail-layer, .fxc-layer, .fxu-stage, #cyberParticles, #toasts') || t.closest('.cz-trail-layer, .fxc-layer, .fxu-stage, #cyberParticles'))) {
+      if (t && t.nodeType === 1 && (
+        t.matches('.cz-trail-layer, .fxc-layer, .fxu-stage, .tutor, .tutor-fab, #cyberParticles, #toasts')
+        || t.closest('.cz-trail-layer, .fxc-layer, .fxu-stage, .tutor, #cyberParticles')
+        || (typeof t.className === 'string' && /(?:^|\s)(?:ux-|fxc-|fxu-)/.test(t.className))
+      )) {
         continue;
       }
       const list = [];
@@ -884,7 +893,15 @@ void main() {
       let onlyDeco = true;
       for (let j = 0; j < list.length; j += 1) {
         const n = list[j];
-        if (!n || n.nodeType !== 1 || !n.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fx-trail-canvas, .fxc-layer, .fxu-stage')) {
+        if (!n) continue;
+        if (n.nodeType === 3) {
+          // 文本变更（如 ux-windvane-lv / ux-cipher）不应引发整页玻璃几何重扫
+          continue;
+        }
+        if (n.nodeType !== 1) { onlyDeco = false; break; }
+        const cn = typeof n.className === 'string' ? n.className : '';
+        if (!n.matches('.cz-tr, .cz-trail-canvas, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fx-trail-canvas, .fxc-layer, .fxu-stage, .apple-seg-pill')
+          && !/(?:^|\s)(?:ux-|fxc-|fxu-)/.test(cn)) {
           onlyDeco = false;
           break;
         }

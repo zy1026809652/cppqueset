@@ -666,7 +666,7 @@ export function setFxPaused(reason, paused) {
 
   if (off) {
     if (window.BlackHoleCursor) window.BlackHoleCursor.destroy();
-    if (trailLayer) trailLayer.replaceChildren();
+    clearBuiltInTrail();
     root.dataset.trail = 'off';
     applyCursorRule('none');
   } else {
@@ -699,8 +699,13 @@ function applyCursorRule(id) {
   }
   if (window.BlackHoleCursor) window.BlackHoleCursor.destroy();
   const value = c && c.v ? scaleCursorValue(c.v, size) : '';
+  // 禁止全文档通配符 `html[data-cursor="..."] *`（防止每次动 DOM 引发全树样式重算风暴），改用根继承 + 交互标签覆盖
   style.textContent = value
-    ? 'html[data-cursor="' + c.id + '"],html[data-cursor="' + c.id + '"] *{cursor:' + value + ' !important}'
+    ? 'html[data-cursor="' + c.id + '"],html[data-cursor="' + c.id + '"] body,'
+      + 'html[data-cursor="' + c.id + '"] a,html[data-cursor="' + c.id + '"] button,'
+      + 'html[data-cursor="' + c.id + '"] [role="button"],html[data-cursor="' + c.id + '"] summary,'
+      + 'html[data-cursor="' + c.id + '"] .kb-card,html[data-cursor="' + c.id + '"] .lv-card,'
+      + 'html[data-cursor="' + c.id + '"] .gdk-item{cursor:' + value + ' !important}'
     : '';
 }
 
@@ -756,46 +761,133 @@ function apply() {
   } catch { /* 忽略 */ }
 }
 
-/* ------------------------------------------------------------ 拖尾 */
+/* ------------------------------------------------------------ 拖尾（纯 Canvas 2D 零 DOM 粒子 + 与插件拖尾互斥） */
 
 const DIGITS = ['0', '1'];
+let trailCanvas = null;
+let trailCtx = null;
+let trailParticles = [];
+let trailRaf = 0;
+let trailLastDraw = 0;
+let trailW = 0;
+let trailH = 0;
+let trailDpr = 1;
+const TRAIL_BY_ID = new Map(TRAILS.map((t) => [t.id, t]));
+
+function resizeTrailCanvas() {
+  if (!trailCanvas || !trailCtx) return;
+  const low = (navigator.hardwareConcurrency || 4) <= 4;
+  trailDpr = low ? 1 : Math.min(1.25, window.devicePixelRatio || 1);
+  trailW = window.innerWidth || 1;
+  trailH = window.innerHeight || 1;
+  trailCanvas.width = Math.max(1, Math.round(trailW * trailDpr));
+  trailCanvas.height = Math.max(1, Math.round(trailH * trailDpr));
+  trailCanvas.style.width = trailW + 'px';
+  trailCanvas.style.height = trailH + 'px';
+  trailCtx.setTransform(trailDpr, 0, 0, trailDpr, 0, 0);
+}
+
+function clearBuiltInTrail() {
+  trailParticles.length = 0;
+  if (trailRaf) { cancelAnimationFrame(trailRaf); trailRaf = 0; }
+  if (trailCtx && trailCanvas) {
+    trailCtx.clearRect(0, 0, trailW, trailH);
+    trailCanvas.style.display = 'none';
+  }
+}
+
+function renderBuiltInTrail(now) {
+  trailRaf = 0;
+  if (!trailCtx || !trailCanvas || document.hidden || fxPauseReasons.size > 0) return;
+  const activeFx = (window.FX && typeof window.FX.activeCount === 'function') ? window.FX.activeCount() : 0;
+  const minGap = activeFx >= 2 ? 22 : 16;
+  if (trailLastDraw && now - trailLastDraw < minGap) {
+    if (trailParticles.length) trailRaf = requestAnimationFrame(renderBuiltInTrail);
+    return;
+  }
+  trailLastDraw = now;
+  trailCtx.clearRect(0, 0, trailW, trailH);
+
+  let write = 0;
+  for (let i = 0; i < trailParticles.length; i += 1) {
+    const p = trailParticles[i];
+    const k = (now - p.t0) / p.dur;
+    if (k >= 1) continue;
+    trailParticles[write++] = p;
+    const alpha = (1 - k) * (1 - k * 0.35);
+    const x = p.x + p.vx * k;
+    const y = p.y + p.vy * k;
+    const sc = p.grow ? (0.85 + k * 0.55) : (1 - k * 0.45);
+    trailCtx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    if (p.char) {
+      trailCtx.fillStyle = p.color;
+      trailCtx.font = '700 ' + Math.max(10, Math.round(p.size * 1.35 * sc)) + 'px ui-monospace, Menlo, monospace';
+      trailCtx.textAlign = 'center';
+      trailCtx.textBaseline = 'middle';
+      trailCtx.fillText(p.char, x, y);
+    } else if (p.shape === 'ring') {
+      trailCtx.strokeStyle = p.color;
+      trailCtx.lineWidth = 1.6;
+      trailCtx.beginPath();
+      trailCtx.arc(x, y, Math.max(1, p.size * 0.55 * (0.7 + k * 1.1)), 0, Math.PI * 2);
+      trailCtx.stroke();
+    } else if (p.shape === 'line') {
+      trailCtx.fillStyle = p.color;
+      const w = p.size * sc;
+      const h = Math.max(2, p.size * 0.32);
+      trailCtx.fillRect(x - w * 0.5, y - h * 0.5, w, h);
+    } else if (p.shape === 'square' || p.shape === 'diamond') {
+      trailCtx.fillStyle = p.color;
+      const s = p.size * sc;
+      trailCtx.fillRect(x - s * 0.5, y - s * 0.5, s, s);
+    } else {
+      trailCtx.fillStyle = p.color;
+      const r = Math.max(1, p.size * 0.5 * sc);
+      trailCtx.beginPath();
+      trailCtx.arc(x, y, r, 0, Math.PI * 2);
+      trailCtx.fill();
+    }
+  }
+  trailParticles.length = write;
+  trailCtx.globalAlpha = 1;
+
+  if (trailParticles.length > 0) {
+    trailRaf = requestAnimationFrame(renderBuiltInTrail);
+  } else {
+    trailCanvas.style.display = 'none';
+  }
+}
 
 function spawnTrail(x, y, style, cfg) {
-  if (!trailLayer) return;
+  if (!trailCanvas || !trailCtx) return;
   const c = cfg || fxTierCfg();
-  const maxNodes = Math.max(0, Number(c.trailMax != null ? c.trailMax : 140));
-  if (maxNodes <= 0 || trailLayer.childElementCount >= maxNodes) return;
-  const t = TRAILS.find((v) => v.id === style);
+  const maxNodes = Math.min(110, Math.max(0, Number(c.trailMax != null ? c.trailMax : 96)));
+  if (maxNodes <= 0) return;
+  const t = TRAIL_BY_ID.get(style);
+  const q = t && t.p ? t.p : null;
+  const count = Math.max(1, Math.min(3, Number(c.trailCount != null ? c.trailCount : 2)));
+  const now = performance.now();
+  const color = q ? q.color : (style === 'star' ? '#ffd166' : (style === 'digital' ? '#43ff9c' : '#00f0ff'));
+  const size = q ? q.size : (style === 'digital' || style === 'star' ? 11 : 7);
+  const dur = q ? q.dur : 680;
+  const shape = q ? q.shape : 'dot';
+  const anim = q ? q.anim : 'fade';
 
-  const make = (ox, oy) => {
-    const el = document.createElement('i');
-    if (t && t.p) {
-      const q = t.p;
-      el.className = 'cz-tr cz-tr--g';
-      el.dataset.shape = q.shape;
-      el.style.width = q.size + 'px';
-      el.style.height = (q.shape === 'line' ? Math.max(2, Math.round(q.size / 3)) : q.size) + 'px';
-      el.style.background = q.color;
-      el.style.color = q.color;
-      el.style.setProperty('--tr-anim', q.anim);
-      el.style.setProperty('--tr-dur', q.dur + 'ms');
-      if (q.char) el.textContent = q.char;
-    } else {
-      el.className = 'cz-tr cz-tr--' + style;
-      if (style === 'digital') el.textContent = DIGITS[Math.random() > 0.5 ? 1 : 0];
-      if (style === 'star') el.textContent = '✦';
-    }
-    el.style.left = (x + ox) + 'px';
-    el.style.top = (y + oy) + 'px';
-    trailLayer.appendChild(el);
-    setTimeout(() => el.remove(), (t && t.p ? t.p.dur : 900) + 120);
-  };
-
-  const count = Math.max(0, Math.min(4, Number(c.trailCount != null ? c.trailCount : 2)));
   for (let i = 0; i < count; i += 1) {
-    if (i === 0) make(0, 0);
-    else make(Math.random() * 10 - 5, Math.random() * 10 - 5);
+    if (trailParticles.length >= maxNodes) trailParticles.shift();
+    const ox = i === 0 ? 0 : (Math.random() * 10 - 5);
+    const oy = i === 0 ? 0 : (Math.random() * 10 - 5);
+    const ch = q && q.char ? q.char : (style === 'digital' ? DIGITS[Math.random() > 0.5 ? 1 : 0] : (style === 'star' ? '✦' : ''));
+    let vx = (Math.random() - 0.5) * 18;
+    let vy = anim === 'rise' ? -28 : (anim === 'fall' ? 30 : (Math.random() - 0.5) * 14);
+    trailParticles.push({
+      x: x + ox, y: y + oy, vx, vy,
+      t0: now, dur, size, color, shape, char: ch,
+      grow: shape === 'ring' || anim === 'expand',
+    });
   }
+  if (trailCanvas.style.display === 'none') trailCanvas.style.display = 'block';
+  if (!trailRaf && !document.hidden) trailRaf = requestAnimationFrame(renderBuiltInTrail);
 }
 
 function bindTrail() {
@@ -803,7 +895,19 @@ function bindTrail() {
   trailLayer = document.createElement('div');
   trailLayer.className = 'cz-trail-layer';
   trailLayer.setAttribute('aria-hidden', 'true');
+  trailLayer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9970;contain:strict;';
+  trailCanvas = document.createElement('canvas');
+  trailCanvas.className = 'cz-trail-canvas';
+  trailCanvas.style.cssText = 'position:absolute;left:0;top:0;display:none;pointer-events:none;contain:strict;';
+  trailLayer.appendChild(trailCanvas);
   document.body.appendChild(trailLayer);
+  trailCtx = trailCanvas.getContext('2d', { alpha: true });
+  resizeTrailCanvas();
+  window.addEventListener('resize', resizeTrailCanvas, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && trailRaf) { cancelAnimationFrame(trailRaf); trailRaf = 0; }
+    else if (!document.hidden && trailParticles.length && !trailRaf) trailRaf = requestAnimationFrame(renderBuiltInTrail);
+  });
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   document.addEventListener('pointermove', (e) => {
@@ -814,17 +918,23 @@ function bindTrail() {
     if (!cfg.allowCssTrail) return;
     const style = document.documentElement.dataset.trail;
     if (!style || style === 'off') return;
+    // 插件拖尾由 FX 独立渲染：内置拖尾彻底退场（消除双重拖尾叠加 + 146 次/秒 DOM 节点风暴）
+    if (window.FX && typeof window.FX.has === 'function' && window.FX.has('trail', style)) {
+      if (trailParticles.length) clearBuiltInTrail();
+      return;
+    }
+    // 已知插件 ID（含 ux-* 与尚未懒加载完成的插件）：只在内置 TRAILS 列表里才走内置渲染
+    if (!TRAIL_BY_ID.has(style)) return;
     const now = performance.now();
-    const baseGap = Number(cfg.trailInterval || 28);
-    const gap = style.startsWith('ux-') ? Math.max(12, Math.round(baseGap * 0.85)) : baseGap;
-    if (now - lastSpawn < gap) return;
+    const baseGap = Number(cfg.trailInterval || 32);
+    if (now - lastSpawn < baseGap) return;
     lastSpawn = now;
     spawnTrail(e.clientX, e.clientY, style, cfg);
   }, { passive: true });
 
   window.addEventListener('fx-tier-change', () => {
     const cfg = fxTierCfg();
-    if (!cfg.allowCssTrail && trailLayer) trailLayer.replaceChildren();
+    if (!cfg.allowCssTrail) clearBuiltInTrail();
     if (fxPauseReasons.size === 0) {
       document.documentElement.dataset.trail = (cfg.allowCssTrail || cfg.allowTrailFx) ? effective('trail') : 'off';
       applyCursorRule(effective('cursor'));

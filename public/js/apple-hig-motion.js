@@ -791,18 +791,26 @@
     const isDecorativeChildList = (m) => {
       if (window.CQEnv && window.CQEnv.isDecorativeMutations([m])) return true;
       const t = m.target;
-      if (t && t.nodeType === 1 && (t.matches('.cz-trail-layer, .fxc-layer, .fxu-stage, #cyberParticles, #toasts') || t.closest('.cz-trail-layer, .fxc-layer, .fxu-stage, #cyberParticles'))) {
+      if (t && t.nodeType === 1 && (
+        t.matches('.cz-trail-layer, .fxc-layer, .fxu-stage, .tutor, .tutor-fab, #cyberParticles, #toasts')
+        || t.closest('.cz-trail-layer, .fxc-layer, .fxu-stage, .tutor, #cyberParticles')
+        || (typeof t.className === 'string' && /(?:^|\s)(?:ux-|fxc-|fxu-)/.test(t.className))
+      )) {
         return true;
       }
       const total = m.addedNodes.length + m.removedNodes.length;
       if (!total) return true;
       for (let i = 0; i < m.addedNodes.length; i += 1) {
         const n = m.addedNodes[i];
-        if (!n || n.nodeType !== 1 || !n.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fx-trail-canvas, .fxc-layer, .fxu-stage')) return false;
+        if (n && n.nodeType === 3) continue;
+        const cn = n && typeof n.className === 'string' ? n.className : '';
+        if (!n || n.nodeType !== 1 || (!n.matches('.cz-tr, .cz-trail-canvas, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fx-trail-canvas, .fxc-layer, .fxu-stage, .apple-seg-pill') && !/(?:^|\s)(?:ux-|fxc-|fxu-)/.test(cn))) return false;
       }
       for (let i = 0; i < m.removedNodes.length; i += 1) {
         const n = m.removedNodes[i];
-        if (!n || n.nodeType !== 1 || !n.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fx-trail-canvas, .fxc-layer, .fxu-stage')) return false;
+        if (n && n.nodeType === 3) continue;
+        const cn = n && typeof n.className === 'string' ? n.className : '';
+        if (!n || n.nodeType !== 1 || (!n.matches('.cz-tr, .cz-trail-canvas, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fx-trail-canvas, .fxc-layer, .fxu-stage, .apple-seg-pill') && !/(?:^|\s)(?:ux-|fxc-|fxu-)/.test(cn))) return false;
       }
       return true;
     };
@@ -815,8 +823,9 @@
           const el = m.target;
           if (el && el.nodeType === 1 && (
             el.classList.contains('apple-seg-pill') || el.classList.contains('apple-grabber')
-            || el.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fxc-layer, .fxu-stage')
-            || el.closest('.fxc-layer, .fxu-stage, .cz-trail-layer')
+            || el.matches('.cz-tr, .cz-trail-canvas, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fxc-layer, .fxu-stage, .tutor-fab')
+            || el.closest('.fxc-layer, .fxu-stage, .cz-trail-layer, .tutor-fab')
+            || (typeof el.className === 'string' && /(?:^|\s)(?:ux-|fxc-|fxu-)/.test(el.className))
           )) {
             continue;
           }
