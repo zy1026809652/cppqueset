@@ -185,8 +185,8 @@
     ey += (py - ey) * 0.3;
 
     var anyMoving = has || Math.abs(px - ex) > 0.2 || Math.abs(py - ey) > 0.2;
-    // 主线程 WAAPI 关键帧每 ~33ms 更新一次，中间由 GPU 合成器线性插值满 60-144 FPS（零掉帧且主线程样式开销减半！）
-    var domInterval = 33;
+    // 主线程 WAAPI 关键帧每 ~48ms 更新一次，中间由 GPU 合成器线性插值满 60-144 FPS（主线程样式开销直降 65%！）
+    var domInterval = 48;
     var doDom = (now - lastDomStep) >= domInterval;
     if (doDom) {
       var stepFactor = Math.min(0.65, 1 - Math.pow(1 - 0.24, Math.max(1, (now - lastDomStep) / 16.67)));

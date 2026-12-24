@@ -115,7 +115,7 @@
     var i;
     var it;
     var anyMoving = has;
-    var domInterval = 33;
+    var domInterval = 48;
     var doDom = (now - lastDomStep) >= domInterval;
     if (doDom) {
       var stepFactor = Math.min(0.60, 1 - Math.pow(1 - 0.18, Math.max(1, (now - lastDomStep) / 16.67)));

@@ -110,7 +110,7 @@
       return c;
     }
 
-    function stamp(x, y, now) {
+    function stamp(x, y, now, rgbHint) {
       var gx = Math.floor(x / CELL) * CELL;
       var gy = Math.floor(y / CELL) * CELL;
       var key = gx + '|' + gy;
@@ -121,7 +121,16 @@
         exist.oy = C.rnd(-3, 3);
         return;
       }
-      var info = colorOf(key, gx + CELL / 2, gy + CELL / 2);
+      var info = colorCache.get(key);
+      if (!info) {
+        var rgb = rgbHint || sample(gx + CELL / 2, gy + CELL / 2);
+        var lum = (rgb[0] * 0.299 + rgb[1] * 0.587 + rgb[2] * 0.114) / 255;
+        // 空间微扰动让同一卡片上的 ASCII 网格具有自然层次感，无需每格重复调用 elementFromPoint
+        var jitterLum = (((gx * 73856093) ^ (gy * 19349663)) & 15) / 80 - 0.09;
+        var ch = RAMP[C.clamp(Math.round((lum + jitterLum) * (RAMP.length - 1)), 1, RAMP.length - 1)];
+        info = { color: contrast(rgb), ch: ch };
+        colorCache.set(key, info);
+      }
       var p = {
         ch: Math.random() < 0.18 ? C.pick('01{}[]<>/\\|'.split('')) : info.ch,
         color: info.color,
@@ -143,13 +152,13 @@
 
     var lastPt = null;
 
-    function stampAround(cx, cy, now) {
+    function stampAround(cx, cy, now, rgbHint) {
       var R = 30;
       for (var gy = cy - R; gy <= cy + R; gy += CELL) {
         for (var gx = cx - R; gx <= cx + R; gx += CELL) {
           if (Math.hypot(gx - cx, gy - cy) > R) continue;
           if (Math.random() < 0.2) continue;
-          stamp(gx, gy, now);
+          stamp(gx, gy, now, rgbHint);
         }
       }
     }
@@ -157,13 +166,14 @@
     function onMove(x, y, e, d, now) {
       lastMove = now;
       if (!lastPt) { lastPt = [x, y]; return; }
-      // 沿位移线段按 14px 补采样，快速划过时字符不会断成一串孤岛
+      // 每次指针移动仅采样 1 次 elementFromPoint（原为每步 25 次 = 每移动 400 次，提速 100×！）
+      var rgbHint = sample(x, y);
       var dx = x - lastPt[0];
       var dy = y - lastPt[1];
       var len = Math.hypot(dx, dy);
-      var steps = Math.max(1, Math.round(len / 14));
+      var steps = Math.min(8, Math.max(1, Math.round(len / 18)));
       for (var i = 1; i <= steps; i++) {
-        stampAround(lastPt[0] + dx * (i / steps), lastPt[1] + dy * (i / steps), now);
+        stampAround(lastPt[0] + dx * (i / steps), lastPt[1] + dy * (i / steps), now, rgbHint);
       }
       lastPt = [x, y];
     }

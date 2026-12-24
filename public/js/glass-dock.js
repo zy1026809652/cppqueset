@@ -721,15 +721,20 @@ void main() {
     let lastScrollY = window.scrollY;
     let dockIdleTimer = 0;
     let dockHovered = false;
+    let lastSleep = null;
+    let lastDown = null;
     const isContentDetailRoute = () => /^#\/(knowledge\/|level\/|gesp\/)/.test(location.hash || '');
     const setDockSleep = (sleep) => {
       if (dockHovered) sleep = false;
       const panel = document.getElementById('gdkMore');
       if (panel && !panel.hidden) sleep = false;
-      nav.classList.toggle('is-sleep', !!sleep);
-      document.body.classList.toggle('gdk-sleep', !!sleep);
-      document.body.classList.toggle('is-reading-dock-hidden', !!sleep);
-      if (!sleep) wake();
+      const next = !!sleep;
+      if (next === lastSleep) return;
+      lastSleep = next;
+      nav.classList.toggle('is-sleep', next);
+      document.body.classList.toggle('gdk-sleep', next);
+      document.body.classList.toggle('is-reading-dock-hidden', next);
+      if (!next) wake();
     };
     const scheduleDetailAutoHide = () => {
       clearTimeout(dockIdleTimer);
@@ -751,7 +756,10 @@ void main() {
       const y = window.scrollY;
       if (Math.abs(y - lastScrollY) < 4) return;
       const down = y > lastScrollY && y > 48;
-      document.body.classList.toggle('is-scrolling-down', down);
+      if (down !== lastDown) {
+        lastDown = down;
+        document.body.classList.toggle('is-scrolling-down', down);
+      }
       if (down) {
         setDockSleep(true);
       } else if (y <= 48 && !isContentDetailRoute()) {

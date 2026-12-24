@@ -226,6 +226,7 @@
 
   var lastPct = -1;
   var hadWater = false;
+  var lastDomStep = 0;
   function kick() {
     if (!alive || raf || document.hidden) return;
     lastT = performance.now();
@@ -247,32 +248,42 @@
     var surface = h - level;
     var anyWet = false;
     var i;
-    // 读取已缓存的 baseTop/baseBottom，彻底消除每帧 90× 交错读写强制同步布局
-    for (i = 0; i < floats.length; i += 1) {
-      var rec = floats[i];
-      var el = rec.el;
-      if (!el.isConnected) continue;
-      var baseTop = rec.baseTop;
-      var baseBottom = rec.baseBottom;
-      var wet = level > 4 && baseBottom > surface - 8 && baseTop < h;
-      var k = U.clamp((baseBottom - (surface - 8)) / 90, 0, 1);
-      if (wet) {
-        anyWet = true;
-        var ty = Math.sin(now / 720 * rec.speed + rec.phase) * rec.amp * k - 3 * k;
-        var rot = Math.sin(now / 980 * rec.speed + rec.phase) * 1.1 * k;
-        rec.ty = ty;
-        rec.rot = rot;
-        var nextTr = 'translate3d(0,' + ty.toFixed(1) + 'px,0) rotate(' + rot.toFixed(1) + 'deg)';
-        if (nextTr !== rec.lastTr) {
-          rec.lastTr = nextTr;
-          U.setTransform(el, nextTr);
+    // 主线程 WAAPI 每 ~33ms 更新一次关键帧，中间由 GPU 合成器插值满 60-144 FPS
+    var domInterval = 33;
+    var doDom = (now - lastDomStep) >= domInterval;
+    if (doDom) {
+      lastDomStep = now;
+      // 读取已缓存的 baseTop/baseBottom，彻底消除每帧 90× 交错读写强制同步布局
+      for (i = 0; i < floats.length; i += 1) {
+        var rec = floats[i];
+        var el = rec.el;
+        if (!el.isConnected) continue;
+        var baseTop = rec.baseTop;
+        var baseBottom = rec.baseBottom;
+        var wet = level > 4 && baseBottom > surface - 8 && baseTop < h;
+        var k = U.clamp((baseBottom - (surface - 8)) / 90, 0, 1);
+        if (wet) {
+          anyWet = true;
+          var ty = Math.sin(now / 720 * rec.speed + rec.phase) * rec.amp * k - 3 * k;
+          var rot = Math.sin(now / 980 * rec.speed + rec.phase) * 1.1 * k;
+          rec.ty = ty;
+          rec.rot = rot;
+          var qty = Math.round(ty * 2) * 0.5;
+          var qrot = Math.round(rot * 5) * 0.2;
+          var nextTr = 'translate3d(0,' + qty + 'px,0) rotate(' + qrot + 'deg)';
+          if (nextTr !== rec.lastTr) {
+            rec.lastTr = nextTr;
+            U.setTransform(el, nextTr, domInterval + 4);
+          }
+        } else if (rec.ty !== 0 || rec.rot !== 0 || rec.lastTr) {
+          rec.ty = 0;
+          rec.rot = 0;
+          rec.lastTr = '';
+          U.clearTransform(el);
         }
-      } else if (rec.ty !== 0 || rec.rot !== 0 || rec.lastTr) {
-        rec.ty = 0;
-        rec.rot = 0;
-        rec.lastTr = '';
-        U.clearTransform(el);
       }
+    } else if (level > 4) {
+      anyWet = true;
     }
 
     if (level > 0.6) {

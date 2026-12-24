@@ -752,7 +752,7 @@ void main() {
     const isUltimate = Boolean(cfg.ultimateFx);
     const pointerMoving = Math.abs(targetLX - lightX) >= 0.002 || Math.abs(targetLY - lightY) >= 0.002;
     const active = scrollWakeOnly || liveT < 1 || rectsDirty || bgDirty || now < rectsDynamicUntil || pointerMoving || (now - lastPointerAt < 400);
-    const gap = scrollWakeOnly ? 0 : (active ? Math.max(16, frameGap) : Math.max(50, frameGap));
+    const gap = scrollWakeOnly ? Math.max(16, Math.round(frameGap * 0.5)) : (active ? Math.max(16, frameGap) : Math.max(50, frameGap));
     if (now - last < gap) {
       raf = requestAnimationFrame(loop);
       return;
