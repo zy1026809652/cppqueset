@@ -10,7 +10,7 @@
  */
 import { api } from './api.js';
 import { esc } from './ui.js';
-import { setFxPaused } from './customize.js';
+import { setFxPaused } from './customize.js?v=20261224f';
 import { GlassKit } from './glasskit.js';
 
 const ENTRIES = [

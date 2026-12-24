@@ -20,7 +20,7 @@
 import { sfx } from './sound.js';
 import { currentUser } from './auth.js';
 import { toast, applyTheme, currentTheme } from './ui.js';
-import { applyThemeReveal } from './desktop-motion.js';
+import { applyThemeReveal } from './desktop-motion.js?v=20261224f';
 
 const SKIN = 'sk-desktop';
 const WIDE = '(min-width: 900px)';

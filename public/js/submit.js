@@ -13,7 +13,7 @@ import { api, normalizeSubmission, isFinished, ApiError } from './api.js';
 import { enqueue as enqueueOutOfBox } from './code-outbox.js';
 import { esc, clip, banner } from './ui.js';
 import { sfx } from './sound.js';
-import { celebrate } from './desktop-motion.js';
+import { celebrate } from './desktop-motion.js?v=20261224f';
 import { openKbDrawer } from './kb-drawer.js';
 
 /* ------------------------------------------------------------ 常量表 */
