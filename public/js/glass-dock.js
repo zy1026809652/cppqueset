@@ -259,13 +259,10 @@ void main() {
 
     let bgProg = null, glassProg = null, bgU = null, glassU = null;
     let bgTex = null, fbo = null, W = 2, H = 2, dockW = 0, dockH = 0;
-    let navRect = null;
     let drop = { x: 0, y: 0, r: 0, tx: 0, ty: 0, tr: 0 };
     let lightX = -0.6, lightY = 0.8;
     let visible = false;
     let pal = null;
-    let dirty = true;
-    let lastDrawAt = 0;
 
     if (gl) {
       bgProg = link(BG_FS);
@@ -303,10 +300,9 @@ void main() {
     function resize() {
       if (!gl || !bgProg) return;
       const r = nav.getBoundingClientRect();
-      navRect = r;
       dockW = Math.round(r.width);
       dockH = Math.round(r.height);
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const nw = Math.max(2, Math.round((dockW + PAD * 2) * dpr));
       const nh = Math.max(2, Math.round((dockH + PAD * 2) * dpr));
       if (nw === W && nh === H) return;
@@ -322,7 +318,6 @@ void main() {
         drop.x = drop.tx = W * 0.5;
         drop.y = drop.ty = (PAD + 26) * dpr;
       }
-      dirty = true;
     }
 
     let colorProbe = null;
@@ -359,7 +354,7 @@ void main() {
 
     function render() {
       if (!gl || !bgProg || !visible) return;
-      if (!dockW || !dockH) resize();
+      resize();
       if (!dockW || !dockH) return;
       if (!pal) pal = palette();
       const dpr = W / (dockW + PAD * 2);
@@ -397,41 +392,14 @@ void main() {
     }
 
     let raf = 0;
-    function kick() {
-      dirty = true;
-      if (raf || !gl || !bgProg || !visible || document.hidden) return;
-      if (window.CQFxTier && !window.CQFxTier.getConfig().allowWebGL) return;
+    function loop() {
+      if (window.CQFxTier && !window.CQFxTier.getConfig().allowWebGL) { raf = 0; return; }
       raf = requestAnimationFrame(loop);
-    }
-
-    function loop(now) {
-      raf = 0;
-      if (!visible || document.hidden) return;
-      if (window.CQFxTier && !window.CQFxTier.getConfig().allowWebGL) return;
-      if (lastDrawAt && now - lastDrawAt < 16) {
-        raf = requestAnimationFrame(loop);
-        return;
-      }
-      lastDrawAt = now;
-      const dx = drop.tx - drop.x;
-      const dy = drop.ty - drop.y;
-      const dr = drop.tr - drop.r;
-      const moving = Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25 || Math.abs(dr) > 0.25;
-      if (moving) {
-        drop.x += dx * 0.22;
-        drop.y += dy * 0.16;
-        drop.r += dr * 0.14;
-      } else {
-        drop.x = drop.tx;
-        drop.y = drop.ty;
-        drop.r = drop.tr;
-      }
-      if (moving || dirty) {
-        dirty = false;
-        render();
-      }
-      // 液滴归位静止后自动休眠（彻底消除 165Hz 空转 WebGL2 渲染 + 205 次/秒强同步布局！）
-      if (moving) raf = requestAnimationFrame(loop);
+      if (!visible) return;
+      drop.x += (drop.tx - drop.x) * 0.17;
+      drop.y += (drop.ty - drop.y) * 0.11;
+      drop.r += (drop.tr - drop.r) * 0.09;
+      render();
     }
 
     function syncVisibility() {
@@ -447,19 +415,18 @@ void main() {
         resize();
         const active = nav.querySelector('.gdk-item.is-active') || items[0];
         if (active) setDropTo(active, 0.8);
-        kick();
       }
     }
 
     function setDropTo(el, strength) {
       const nr = nav.getBoundingClientRect();
-      navRect = nr;
       const r = el.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       drop.tx = (r.left - nr.left + r.width / 2 + PAD) * dpr;
+      /* 液滴要在 Dock 的垂直中线上。之前贴在 PAD+4（胶囊底边），
+         一半光晕溢出到页面里，看起来像一团悬浮在 Dock 下面的灰雾。 */
       drop.ty = (PAD + nr.height * 0.5) * dpr;
       drop.tr = Math.min(r.width, r.height) * 0.52 * dpr * (strength == null ? 1 : strength);
-      kick();
     }
 
     function syncActive() {
@@ -481,17 +448,16 @@ void main() {
       el.addEventListener('pointerleave', () => {
         const active = nav.querySelector('.gdk-item.is-active');
         if (active) setDropTo(active, 0.65);
-        else { drop.tr = 0; drop.tx = W * 0.5; drop.ty = (PAD + 22) * Math.min(window.devicePixelRatio || 1, 1.5); kick(); }
+        else { drop.tr = 0; drop.tx = W * 0.5; drop.ty = (PAD + 22) * dpr; }
       });
-      el.addEventListener('pointerdown', () => { drop.tr *= 1.10; kick(); });
+      el.addEventListener('pointerdown', () => { drop.tr *= 1.10; });
     });
 
     nav.addEventListener('pointermove', (e) => {
-      const r = navRect || nav.getBoundingClientRect();
+      const r = nav.getBoundingClientRect();
       lightX = ((e.clientX - r.left) / Math.max(r.width, 1)) * 2 - 1;
       lightY = 1 - ((e.clientY - r.top) / Math.max(r.height, 1)) * 2;
-      kick();
-    }, { passive: true });
+    });
 
     nav.addEventListener('click', (e) => {
       const el = e.target.closest('.gdk-item');
@@ -658,10 +624,10 @@ void main() {
       const active = nav.querySelector('.gdk-item.is-active');
       if (active) setDropTo(active, 0.9);
     });
-    window.addEventListener('resize', () => { drop.r = 0; resize(); kick(); });
-    window.addEventListener('themechange', () => { pal = null; syncThemeIcon(); kick(); });
+    window.addEventListener('resize', () => { drop.r = 0; resize(); });
+    window.addEventListener('themechange', () => { pal = null; syncThemeIcon(); });
     // 换皮肤后画布里的三团色晕也要失效，否则和图标颜色对不上
-    window.addEventListener('skinchanged', () => { pal = null; kick(); });
+    window.addEventListener('skinchanged', () => { pal = null; });
     new MutationObserver(syncVisibility).observe(document.body, { attributes: true, attributeFilter: ['data-role'] });
 
     /* 滚动静默 & 沉浸防遮挡（Apple HIG macOS/iPadOS 自动隐藏 Dock）：
@@ -726,14 +692,14 @@ void main() {
     syncThemeIcon();
     syncFontVal();
     const glEnabled = () => !window.CQFxTier || window.CQFxTier.getConfig().allowWebGL;
-    if (glEnabled()) kick();
+    if (glEnabled()) raf = requestAnimationFrame(loop);
     else canvas.style.display = 'none';
 
     window.addEventListener('fx-tier-change', () => {
       const ok = glEnabled();
       canvas.style.display = ok ? '' : 'none';
-      if (ok) { drop.r = 0; resize(); kick(); }
-      else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      if (ok && !raf) { drop.r = 0; resize(); raf = requestAnimationFrame(loop); }
+      else if (!ok && raf) { cancelAnimationFrame(raf); raf = 0; }
     });
 
     window.__dock = {

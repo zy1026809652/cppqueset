@@ -18,13 +18,13 @@
   var CSS = [
     '.ux-windvane-vane{position:absolute;right:2px;bottom:calc(100% + 1px);width:44px;height:54px;pointer-events:none;',
     '  filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));}',
-    '.ux-windvane-rot{transform-box:fill-box;transform-origin:50% 88%;transition:transform .16s linear;}',
+    '.ux-windvane-rot{transform-origin:22px 47px;transition:transform .16s linear;}',
     '.ux-windvane-lv{position:absolute;right:calc(100% + 4px);top:2px;padding:1px 4px;pointer-events:none;',
     '  border:1px solid var(--line-2,#3d3475);background:var(--panel-2,#15122b);',
     '  font:700 9px/1.2 var(--font-mono,monospace);color:var(--cyan,#00f0ff);opacity:0;transition:opacity .2s;white-space:nowrap;}',
     '.ux-windvane-lv.is-on{opacity:.92;}',
-    '.ux-windvane-calm{animation:ux-windvane-sway 3s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 88%;}',
-    '@keyframes ux-windvane-sway{0%,100%{rotate:0deg}50%{rotate:2deg}}'
+    '.ux-windvane-calm{animation:ux-windvane-sway 3s ease-in-out infinite;transform-origin:22px 47px;}',
+    '@keyframes ux-windvane-sway{0%,100%{transform:rotate(0deg)}50%{transform:rotate(2deg)}}'
   ].join('\n');
 
   var HOST = null;

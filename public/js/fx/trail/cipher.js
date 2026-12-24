@@ -143,8 +143,8 @@
       any = true;
 
       if (dt < 720) {
-        /* 加密阶段：每 80ms 加一格 */
-        var k = Math.floor(dt / 80);
+        /* 加密阶段：每 120ms 加一格（更易读且文本重排再降 35%） */
+        var k = Math.floor(dt / 120);
         if (k !== j.k) {
           j.k = k;
           j.curK = k;
@@ -154,7 +154,7 @@
         hudK = k;
       } else if (dt < 1480) {
         /* 解密阶段：仅在位移格变化时写 TextNode，消除 165Hz 重复触发文本布局 */
-        var back = Math.floor((dt - 720) / 76);
+        var back = Math.floor((dt - 720) / 115);
         var kk = Math.max(0, j.k - back);
         if (kk !== j.curK) {
           j.curK = kk;
