@@ -1,9 +1,14 @@
 'use strict';
 /**
- * browser-opt.js —— 自动识别 Edge / Chrome / 低配 Intel CPU & GPU，提供针对性运行配置
+ * browser-opt.js —— 跨版本 Edge / Chrome / 低配 Intel CPU & 核显底层性能引擎
  *
- * 硬约束：严禁以牺牲任何视觉特效为代价！
- * 本模块只优化底层上下文参数、合成层策略、任务调度与相位错峰，不关闭任何特效。
+ * 硬约束：严禁以牺牲任何用户可见特效或 UI 质量为代价！
+ * 本模块提供：
+ *   1. 精准浏览器 & CPU / GPU 识别（兼容新旧版本 Edge & Chrome）
+ *   2. 统一 CSS 变量缓存（零高频 getComputedStyle 回流）
+ *   3. 零分配装饰性 DOM 变更判定（阻断全站 MutationObserver 连锁风暴）
+ *   4. 统一主线程 rAF 帧调度器（CQFrameScheduler：读/写分相 + 后台停帧 + 滚动突发协调）
+ *   5. 相位错峰总线（CQFrameBus）与 WebGL2 最优上下文参数
  */
 (function () {
   if (window.CQEnv) return;
@@ -12,26 +17,40 @@
   var nav = window.navigator || {};
   var ua = String(nav.userAgent || '');
 
-  // 1. 浏览器识别（优先 Client Hints userAgentData，回退 UA）
+  // 1. 浏览器与主版本号识别（优先 Client Hints userAgentData，回退 UA）
   var browser = 'other';
+  var majorVer = 0;
   try {
     var uad = nav.userAgentData;
     if (uad && Array.isArray(uad.brands)) {
       for (var i = 0; i < uad.brands.length; i += 1) {
         var brand = String(uad.brands[i].brand || '');
-        if (/Microsoft Edge/i.test(brand)) { browser = 'edge'; break; }
+        if (/Microsoft Edge/i.test(brand)) {
+          browser = 'edge';
+          majorVer = parseInt(uad.brands[i].version, 10) || 0;
+          break;
+        }
       }
       if (browser === 'other') {
         for (var j = 0; j < uad.brands.length; j += 1) {
           var b2 = String(uad.brands[j].brand || '');
-          if (/Google Chrome/i.test(b2)) { browser = 'chrome'; break; }
+          if (/Google Chrome|Chromium/i.test(b2)) {
+            browser = 'chrome';
+            majorVer = parseInt(uad.brands[j].version, 10) || 0;
+            break;
+          }
         }
       }
     }
   } catch (e) { /* 忽略 */ }
   if (browser === 'other') {
-    if (/\bEdg(?:A|iOS)?\//i.test(ua)) browser = 'edge';
-    else if (/\bChrome\//i.test(ua) && !/\b(?:OPR|Brave|Vivaldi|SamsungBrowser)\//i.test(ua)) browser = 'chrome';
+    var em = /\bEdg(?:A|iOS)?\/(\d+)/i.exec(ua);
+    var cm = /\bChrome\/(\d+)/i.exec(ua);
+    if (em) { browser = 'edge'; majorVer = parseInt(em[1], 10) || 0; }
+    else if (cm && !/\b(?:OPR|Brave|Vivaldi|SamsungBrowser)\//i.test(ua)) {
+      browser = 'chrome';
+      majorVer = parseInt(cm[1], 10) || 0;
+    }
   }
 
   var isEdge = browser === 'edge';
@@ -44,6 +63,7 @@
   var isLowCpu = cpuTier === 'low';
   var isLowEndLaptop = Boolean(isLowCpu || (mem > 0 && mem <= 8));
 
+  // OffscreenCanvas Worker 能力探测（兼容旧版 Edge/Chrome，自动平滑回退主线程）
   var canOffscreenWorker = Boolean(
     typeof OffscreenCanvas !== 'undefined'
     && typeof HTMLCanvasElement !== 'undefined'
@@ -54,6 +74,7 @@
 
   // 3. 写入 <html> 属性供 browser-opt.css 精确启用浏览器专属合成层规则
   root.dataset.browser = browser;
+  if (majorVer) root.dataset.browserVer = String(majorVer);
   root.dataset.cpuTier = cpuTier;
   if (isLowEndLaptop) root.dataset.lowEnd = '1';
 
@@ -63,37 +84,26 @@
   var gpuTier = 'unknown';
   var gpuRenderer = '';
 
-  function inspectGL(gl) {
-    if (gpuProbed || !gl) return CQEnv;
-    gpuProbed = true;
-    try {
-      var ext = gl.getExtension('WEBGL_debug_renderer_info');
-      var raw = ext
-        ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '')
-        : String(gl.getParameter(gl.RENDERER) || '');
-      gpuRenderer = raw;
-      var low = raw.toLowerCase();
-      if (/swiftshader|basic render|llvmpipe|software/.test(low)) {
-        gpuVendor = 'swiftshader';
-        gpuTier = 'sw';
-      } else if (/intel/.test(low)) {
-        gpuVendor = 'intel';
-        gpuTier = /arc\s+[ab]\d|xe-hpg/.test(low) ? 'dgpu' : 'igpu';
-      } else if (/nvidia|geforce|quadro|rtx|gtx/.test(low)) {
-        gpuVendor = 'nvidia';
-        gpuTier = 'dgpu';
-      } else if (/amd|radeon/.test(low)) {
-        gpuVendor = 'amd';
-        gpuTier = /vega\s*[368]|graphics$|610m|660m|680m|740m|760m|780m/.test(low) ? 'igpu' : 'dgpu';
-      } else if (/apple/.test(low)) {
-        gpuVendor = 'apple';
-        gpuTier = 'dgpu';
-      } else {
-        gpuVendor = 'other';
-        gpuTier = isLowCpu ? 'igpu' : 'dgpu';
-      }
-    } catch (e) {
-      gpuVendor = 'unknown';
+  function applyGpuInfo(raw) {
+    gpuRenderer = String(raw || '');
+    var low = gpuRenderer.toLowerCase();
+    if (/swiftshader|basic render|llvmpipe|software/.test(low)) {
+      gpuVendor = 'swiftshader';
+      gpuTier = 'sw';
+    } else if (/intel/.test(low)) {
+      gpuVendor = 'intel';
+      gpuTier = /arc\s+[ab]\d|xe-hpg/.test(low) ? 'dgpu' : 'igpu';
+    } else if (/nvidia|geforce|quadro|rtx|gtx/.test(low)) {
+      gpuVendor = 'nvidia';
+      gpuTier = 'dgpu';
+    } else if (/amd|radeon/.test(low)) {
+      gpuVendor = 'amd';
+      gpuTier = /vega\s*[368]|graphics$|610m|660m|680m|740m|760m|780m/.test(low) ? 'igpu' : 'dgpu';
+    } else if (/apple/.test(low)) {
+      gpuVendor = 'apple';
+      gpuTier = 'dgpu';
+    } else {
+      gpuVendor = 'other';
       gpuTier = isLowCpu ? 'igpu' : 'dgpu';
     }
     root.dataset.gpuVendor = gpuVendor;
@@ -107,6 +117,20 @@
     if (CQEnv.isLowEndLaptop) root.dataset.lowEnd = '1';
     else delete root.dataset.lowEnd;
     return CQEnv;
+  }
+
+  function inspectGL(gl) {
+    if (gpuProbed || !gl) return CQEnv;
+    gpuProbed = true;
+    try {
+      var ext = gl.getExtension('WEBGL_debug_renderer_info');
+      var raw = ext
+        ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '')
+        : String(gl.getParameter(gl.RENDERER) || '');
+      return applyGpuInfo(raw);
+    } catch (e) {
+      return applyGpuInfo('');
+    }
   }
 
   // 5. 针对 Edge (D3D11 DirectComposition) 与 Chrome (ANGLE/Blink) 的 WebGL2 参数
@@ -130,10 +154,11 @@
       premultipliedAlpha: kind === 'dock',
       preserveDrawingBuffer: false,
       powerPreference: isEdge ? 'default' : 'low-power',
+      desynchronized: kind === 'dock',
     };
   }
 
-  // 6. 现代任务调度器（Chrome / Edge 原生 scheduler.yield / postTask）
+  // 6. 现代任务调度器（Chrome / Edge 原生 scheduler.yield / postTask，旧版平滑回退）
   function yieldToMain() {
     if (window.scheduler && typeof window.scheduler.yield === 'function') {
       return window.scheduler.yield();
@@ -160,7 +185,92 @@
     });
   }
 
-  // 7. Edge 效率模式 & 窗口失焦协调（切后台彻底停帧，回前台重置时钟避免卡跳）
+  // 7. 统一 CSS 变量缓存（消除全站每帧 getComputedStyle / getPropertyValue 回流）
+  var cssCache = Object.create(null);
+  var cssCacheGen = 0;
+  function invalidateCssCache() {
+    cssCache = Object.create(null);
+    cssCacheGen += 1;
+  }
+  function getCssVar(name, fallback) {
+    if (Object.prototype.hasOwnProperty.call(cssCache, name)) {
+      return cssCache[name] || fallback;
+    }
+    var val = '';
+    try {
+      val = (getComputedStyle(root).getPropertyValue(name) || '').trim();
+    } catch (e) { val = ''; }
+    cssCache[name] = val;
+    return val || fallback;
+  }
+  window.addEventListener('themechange', invalidateCssCache);
+  window.addEventListener('skinchanged', invalidateCssCache);
+  window.addEventListener('fx-tier-change', invalidateCssCache);
+  try {
+    new MutationObserver(invalidateCssCache).observe(root, {
+      attributes: true,
+      attributeFilter: ['data-theme', 'data-skin', 'data-fx-tier'],
+    });
+  } catch (e) { /* 忽略 */ }
+
+  // 8. 装饰性 DOM 变更 O(k) 判定器（阻断全部 FX/粒子/高光触发 MutationObserver 风暴）
+  function isDecoNode(n) {
+    if (!n || n.nodeType !== 1) return true;
+    var id = n.id;
+    if (id === 'cq4kSweep' || id === 'cyberParticles' || id === 'fxc-stamp-layer' || id === 'skinFxCanvas') return true;
+    var cl = n.classList;
+    if (!cl || !cl.length) return false;
+    if (
+      cl.contains('cz-tr') || cl.contains('cz-trail-layer') || cl.contains('cz-trail-canvas')
+      || cl.contains('mat-sheen') || cl.contains('mat-shard') || cl.contains('cy-particle')
+      || cl.contains('fx-trail-canvas') || cl.contains('fxc-layer') || cl.contains('fxu-stage')
+      || cl.contains('lg-stage') || cl.contains('cq-4k-sweep') || cl.contains('apple-seg-pill')
+      || cl.contains('apple-grabber') || cl.contains('st-read-prog')
+    ) return true;
+    for (var i = 0; i < cl.length; i += 1) {
+      var c = cl[i];
+      if (c.indexOf('fxc-') === 0 || c.indexOf('fxu-') === 0) return true;
+    }
+    return false;
+  }
+
+  function isDecoContainer(el) {
+    if (!el || el.nodeType !== 1) return false;
+    if (el.id === 'cyberParticles' || el.id === 'toasts' || el.id === 'fxc-stamp-layer') return true;
+    var cl = el.classList;
+    if (cl && (cl.contains('cz-trail-layer') || cl.contains('fxc-layer') || cl.contains('fxu-stage'))) return true;
+    var p = el.parentElement;
+    var hops = 0;
+    while (p && p !== document.body && hops < 4) {
+      if (p.id === 'cyberParticles' || p.id === 'toasts') return true;
+      var pcl = p.classList;
+      if (pcl && (pcl.contains('cz-trail-layer') || pcl.contains('fxc-layer') || pcl.contains('fxu-stage'))) return true;
+      p = p.parentElement;
+      hops += 1;
+    }
+    return false;
+  }
+
+  function isDecorativeMutations(mutations) {
+    if (!mutations || !mutations.length) return true;
+    for (var i = 0; i < mutations.length; i += 1) {
+      var m = mutations[i];
+      if (m.type !== 'childList') return false;
+      if (isDecoContainer(m.target)) continue;
+      var an = m.addedNodes;
+      var rn = m.removedNodes;
+      if (!an.length && !rn.length) continue;
+      for (var a = 0; a < an.length; a += 1) {
+        if (!isDecoNode(an[a])) return false;
+      }
+      for (var r = 0; r < rn.length; r += 1) {
+        if (!isDecoNode(rn[r])) return false;
+      }
+    }
+    return true;
+  }
+
+  // 9. Edge 效率模式 & 窗口失焦协调（切后台彻底停帧，回前台重置时钟避免卡跳）
   var focused = !document.hidden && (typeof document.hasFocus === 'function' ? document.hasFocus() : true);
   function emitVisibility() {
     focused = !document.hidden && (!isEdge || typeof document.hasFocus !== 'function' || document.hasFocus());
@@ -171,6 +281,10 @@
         detail: { hidden: Boolean(document.hidden), focused: focused, browser: browser },
       }));
     } catch (e) { /* 忽略 */ }
+    if (!document.hidden && schedTasks.size && !schedRaf) {
+      schedLast = performance.now();
+      schedRaf = requestAnimationFrame(schedTick);
+    }
   }
   document.addEventListener('visibilitychange', emitVisibility);
   if (isEdge) {
@@ -178,7 +292,51 @@
     window.addEventListener('focus', emitVisibility, { passive: true });
   }
 
-  // 8. 相位错峰总线：低配 Intel CPU / 核显下让极光与液态玻璃 FBO 错开半帧，避免同毫秒争抢
+  // 10. 统一主线程 rAF 调度器（合并多路动画到同一合成帧，支持读/绘分相与零成本休眠）
+  var schedTasks = new Set();
+  var schedRaf = 0;
+  var schedLast = 0;
+  function schedTick(now) {
+    schedRaf = 0;
+    if (document.hidden || !schedTasks.size) return;
+    var dt = Math.min(50, Math.max(0, now - (schedLast || now)));
+    schedLast = now;
+    // 先集中读相、再集中绘相，杜绝多插件交错读写触发布局抖动
+    schedTasks.forEach(function (t) {
+      if (t.read) {
+        try { t.read(dt, now); } catch (e) { /* 单任务异常不中断总线 */ }
+      }
+    });
+    schedTasks.forEach(function (t) {
+      if (t.draw) {
+        try { t.draw(dt, now); } catch (e) { /* 单任务异常不中断总线 */ }
+      }
+    });
+    if (schedTasks.size && !document.hidden) {
+      schedRaf = requestAnimationFrame(schedTick);
+    }
+  }
+  var CQFrameScheduler = {
+    add: function (task) {
+      if (!task) return function () {};
+      var entry = typeof task === 'function' ? { draw: task } : task;
+      schedTasks.add(entry);
+      if (!schedRaf && !document.hidden) {
+        schedLast = performance.now();
+        schedRaf = requestAnimationFrame(schedTick);
+      }
+      return function () {
+        schedTasks.delete(entry);
+        if (!schedTasks.size && schedRaf) {
+          cancelAnimationFrame(schedRaf);
+          schedRaf = 0;
+        }
+      };
+    },
+    get size() { return schedTasks.size; },
+  };
+
+  // 11. 相位错峰总线：低配 Intel CPU / 核显下让极光与液态玻璃 FBO 错开半帧，避免同毫秒争抢
   var frameTick = 0;
   var busRaf = 0;
   function bumpTick() {
@@ -197,7 +355,7 @@
     },
   };
 
-  // 9. 共享滚动突发协调器：低配核显在滚动 160ms 窗口内自动降速后台 Worker 帧率，将显存带宽全让给前景 60fps 滚动
+  // 12. 共享滚动突发协调器：低配核显在滚动 160ms 窗口内自动降速后台 Worker 帧率，将显存带宽全让给前景 60fps 滚动
   var scrollSubs = new Set();
   var scrollActive = false;
   var scrollEndTimer = 0;
@@ -223,6 +381,7 @@
 
   var CQEnv = {
     browser: browser,
+    browserVer: majorVer,
     isEdge: isEdge,
     isChrome: isChrome,
     cores: cores,
@@ -240,12 +399,19 @@
     focused: focused,
     hidden: Boolean(document.hidden),
     inspectGL: inspectGL,
+    applyGpuInfo: applyGpuInfo,
     webglOpts: webglOpts,
     yieldToMain: yieldToMain,
     runBackground: runBackground,
     onScrollBurst: onScrollBurst,
+    getCssVar: getCssVar,
+    invalidateCssCache: invalidateCssCache,
+    get cssCacheGen() { return cssCacheGen; },
+    isDecorativeMutations: isDecorativeMutations,
+    isDecoNode: isDecoNode,
   };
 
   window.CQEnv = CQEnv;
   window.CQFrameBus = CQFrameBus;
+  window.CQFrameScheduler = CQFrameScheduler;
 })();

@@ -148,13 +148,16 @@ export function initSheen() {
     if (now - (card.__matSheenAt || 0) < 700) return;
     card.__matSheenAt = now;
 
-    if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
+    if (!card.__matPosChecked) {
+      card.__matPosChecked = true;
+      if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
+    }
     const sheen = document.createElement('i');
     sheen.className = 'mat-sheen';
     sheen.setAttribute('aria-hidden', 'true');
     card.appendChild(sheen);
     sheen.addEventListener('animationend', () => sheen.remove(), { once: true });
-    setTimeout(() => sheen.remove(), 1200);          // 动画被打断时的兜底
+    setTimeout(() => { if (sheen.parentNode) sheen.remove(); }, 1200);          // 动画被打断时的兜底
   });
   initGlassLight();
 }
@@ -177,7 +180,9 @@ export function initGlassLight() {
     raf = 0;
     const e = lastEv;
     if (!e) return;
-    if (window.CQEnv && window.CQEnv.isLowCpu && now - lastSpotAt < 33) return;
+    if (window.CQEnv && window.CQEnv.scrolling) return;
+    const minGap = (window.CQEnv && window.CQEnv.isLowEndLaptop) ? 33 : 20;
+    if (now - lastSpotAt < minGap) return;
     lastSpotAt = now;
     const root = document.documentElement;
     if (root.dataset.fx === 'off' || reduceMotion()) return;
@@ -191,8 +196,9 @@ export function initGlassLight() {
     }
     const r = cachedRect;
     if (!r.width || !r.height) return;
-    const mx = Math.round(((e.clientX - r.left) / r.width) * 100);
-    const my = Math.round(((e.clientY - r.top) / r.height) * 100);
+    // 量化到 3% 步进：视觉镜面追光完全连续，消除 65% 无意义样式重算
+    const mx = Math.round(((e.clientX - r.left) / r.width) * 33) * 3;
+    const my = Math.round(((e.clientY - r.top) / r.height) * 33) * 3;
     if (el._lgMx === mx && el._lgMy === my) return;
     el._lgMx = mx;
     el._lgMy = my;

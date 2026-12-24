@@ -1,9 +1,9 @@
 /* ============================================================================
- * browser-opt.css —— Edge / Chrome / 低配 Intel CPU 专属合成层与隔离调优
+ * browser-opt.css —— 跨版本 Edge / Chrome / 低配 Intel CPU 专属合成层与隔离调优
  *
  * 硬约束：零视觉损耗，不关闭任何特效，不修改字体/颜色/尺寸/布局。
  * 仅针对各浏览器合成引擎（Edge DirectComposition vs Chrome Blink/Viz）
- * 添加硬件图层隔离、回读边界与滚回隔离。
+ * 添加硬件图层隔离、非继承自定义属性、视口外跳过渲染与玻璃叠玻璃去重。
  * ========================================================================== */
 
 /* ── 0. 非继承自定义属性注册：指针高光 / 4K 倾斜变化不再穿透整棵子树触发样式重算 ── */
@@ -13,8 +13,32 @@
 @property --cq-ry { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @property --cq-px { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
 @property --cq-py { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
+@property --gk-mx { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
+@property --gk-my { syntax: '<percentage>'; inherits: false; initial-value: 50%; }
 
-/* ── 1. Microsoft Edge 专属：Windows DirectComposition / D3D11 Flip-Model ── */
+/* ── 1. 悬停扫光容器默认相对定位，消除 desktop-motion.js 每次 hover 的 getComputedStyle ── */
+.kb-card, .level-card, .lv-card, .stat-cell, .cz-card, .card {
+  position: relative;
+}
+
+/* ── 2. 环境光斑与合成隔离：固定层独立上 GPU 合成，零主线程 Paint ── */
+.light-spots {
+  contain: strict;
+  will-change: opacity;
+  transform: translateZ(0);
+}
+
+/* ── 3. 视口外重型区块自动跳过布局/绘制/模糊（Modern Web Guidance content-visibility） ── */
+@supports (content-visibility: auto) {
+  .kb-module,
+  .gesp-grade,
+  .ms-section {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 380px;
+  }
+}
+
+/* ── 4. Microsoft Edge 专属：Windows DirectComposition / D3D11 Flip-Model ── */
 html[data-browser="edge"] .topbar,
 html[data-browser="edge"] .gdk,
 html[data-browser="edge"] .light-spots {
@@ -32,7 +56,7 @@ html[data-browser="edge"] :is(.cz-body, .kb-toc, .adm-workspace, .st-body) {
   overscroll-behavior: contain;
 }
 
-/* ── 2. Google Chrome 专属：Blink / Viz TileManager 与共享显存调优 ── */
+/* ── 5. Google Chrome 专属：Blink / Viz TileManager 与共享显存调优 ── */
 html[data-browser="chrome"] :is(.kb-card, .gesp-node, .cz-card) {
   contain: layout style;
 }
@@ -41,13 +65,13 @@ html[data-browser="chrome"] :is(.cz-body, .kb-toc, .adm-workspace, .st-body) {
   overscroll-behavior: contain;
 }
 
-/* ── 3. 低配 Intel CPU / 核显 / 软解 WebGL 共享：严格样式与布局隔离 ── */
-html:is([data-cpu-tier="low"], [data-gpu-tier="igpu"], [data-gpu-tier="sw"])
-  :is(.map-toc, .kb-card, .level-card, .gesp-node) {
+/* ── 6. 全浏览器低配 Intel CPU / 核显 / 软解 WebGL：严格样式与布局隔离 ── */
+html:is([data-cpu-tier="low"], [data-gpu-tier="igpu"], [data-gpu-tier="sw"], [data-low-end="1"])
+  :is(.map-toc, .kb-card, .level-card, .gesp-node, .cz-card) {
   contain: layout style;
 }
 
-/* ── 4. Apple HIG §12：禁止玻璃叠玻璃（消除全 21 套皮肤双层 backdrop-filter 过绘，HD 520 带宽 -55%） ── */
+/* ── 7. Apple HIG §12：禁止玻璃叠玻璃（消除全 21 套皮肤双层 backdrop-filter 过绘，HD 520 带宽 -55%） ── */
 :is(html, html[data-skin][data-theme]) :is(
   .kb-module .kb-card,
   .ms-levels .lv-card,
@@ -56,6 +80,12 @@ html:is([data-cpu-tier="low"], [data-gpu-tier="igpu"], [data-gpu-tier="sw"])
   .gesp-grade .gesp-node a,
   .cz-panel .cz-card,
   .modal-card .card,
+  .dsk-window .kb-card,
+  .dsk-window .lv-card,
+  .dsk-window .level-card,
+  .dsk-window .card,
+  .st-modal .st-card,
+  .fun-modal .fun-card,
   .topbar > .gk-glass,
   .kb-read > .gk-glass,
   .wn-card > .gk-glass

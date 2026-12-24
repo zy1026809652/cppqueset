@@ -785,19 +785,20 @@
 
     const pillContainerSel = PILL_CONFIGS.map((c) => c.container).join(', ');
     const isDecorativeChildList = (m) => {
+      if (window.CQEnv && window.CQEnv.isDecorativeMutations([m])) return true;
       const t = m.target;
-      if (t && t.nodeType === 1 && (t.matches('.cz-trail-layer, #cyberParticles, #toasts') || t.closest('.cz-trail-layer, #cyberParticles'))) {
+      if (t && t.nodeType === 1 && (t.matches('.cz-trail-layer, .fxc-layer, .fxu-stage, #cyberParticles, #toasts') || t.closest('.cz-trail-layer, .fxc-layer, .fxu-stage, #cyberParticles'))) {
         return true;
       }
       const total = m.addedNodes.length + m.removedNodes.length;
       if (!total) return true;
       for (let i = 0; i < m.addedNodes.length; i += 1) {
         const n = m.addedNodes[i];
-        if (!n || n.nodeType !== 1 || !n.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep')) return false;
+        if (!n || n.nodeType !== 1 || !n.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fx-trail-canvas, .fxc-layer, .fxu-stage')) return false;
       }
       for (let i = 0; i < m.removedNodes.length; i += 1) {
         const n = m.removedNodes[i];
-        if (!n || n.nodeType !== 1 || !n.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep')) return false;
+        if (!n || n.nodeType !== 1 || !n.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fx-trail-canvas, .fxc-layer, .fxu-stage')) return false;
       }
       return true;
     };

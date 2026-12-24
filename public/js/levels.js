@@ -3172,9 +3172,19 @@ if (typeof window !== 'undefined') {
       el.remove();
     }
   };
+  let archiveTimer = 0;
   const scanArchive = () => {
-    document.querySelectorAll('[data-archive][data-archive-slug]:not([data-loaded])').forEach(loadArchive);
+    archiveTimer = 0;
+    const host = document.getElementById('view') || document.body;
+    if (!host) return;
+    host.querySelectorAll('[data-archive][data-archive-slug]:not([data-loaded])').forEach(loadArchive);
   };
-  new MutationObserver(scanArchive).observe(document.documentElement, { childList: true, subtree: true });
+  const scheduleArchive = (mutations) => {
+    if (mutations && window.CQEnv && window.CQEnv.isDecorativeMutations(mutations)) return;
+    if (archiveTimer) return;
+    archiveTimer = setTimeout(scanArchive, 140);
+  };
+  const archiveHost = document.getElementById('view') || document.body || document.documentElement;
+  new MutationObserver(scheduleArchive).observe(archiveHost, { childList: true, subtree: true });
   scanArchive();
 }

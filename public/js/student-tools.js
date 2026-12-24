@@ -296,10 +296,12 @@
       updateScrollUi();
     });
   }
+  let lastProgRatio = -1;
+  let lastTopHidden = null;
   function updateScrollUi() {
     if (isAdmin()) {
-      if (progBar) progBar.style.transform = 'scaleX(0)';
-      if (topBtn) topBtn.hidden = true;
+      if (progBar && lastProgRatio !== 0) { progBar.style.transform = 'scaleX(0)'; lastProgRatio = 0; }
+      if (topBtn && lastTopHidden !== true) { topBtn.hidden = true; lastTopHidden = true; }
       return;
     }
     const sc = activeScroller();
@@ -307,8 +309,10 @@
     if (sc) { st = sc.scrollTop; max = Math.max(0, sc.scrollHeight - sc.clientHeight); }
     else { const doc = document.documentElement; st = window.scrollY || doc.scrollTop || 0; max = Math.max(0, doc.scrollHeight - window.innerHeight); }
     const ratio = max > 20 ? Math.min(1, Math.max(0, st / max)) : 0;
-    if (progBar) progBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
-    if (topBtn) topBtn.hidden = st < 260;
+    const qRatio = Math.round(ratio * 1000) / 1000;
+    if (progBar && qRatio !== lastProgRatio) { progBar.style.transform = `scaleX(${qRatio})`; lastProgRatio = qRatio; }
+    const hideTop = st < 260;
+    if (topBtn && hideTop !== lastTopHidden) { topBtn.hidden = hideTop; lastTopHidden = hideTop; }
   }
   function scrollBackTop() {
     const sc = activeScroller(), beh = reduceMotion() ? 'auto' : 'smooth';
@@ -844,7 +848,13 @@
       if (cz && cz !== czWatched) { czWatched = cz; czObs.observe(cz, { attributes: true, attributeFilter: ['class', 'hidden'] }); }
       syncEdgeBarVisibility();
     };
-    new MutationObserver(checkCz).observe(document.body, { childList: true, attributes: true, attributeFilter: ['class', 'data-role'] });
+    let checkCzRaf = 0;
+    const scheduleCheckCz = (mutations) => {
+      if (mutations && mutations.every((m) => m.type === 'childList') && window.CQEnv && window.CQEnv.isDecorativeMutations(mutations)) return;
+      if (checkCzRaf) return;
+      checkCzRaf = requestAnimationFrame(() => { checkCzRaf = 0; checkCz(); });
+    };
+    new MutationObserver(scheduleCheckCz).observe(document.body, { childList: true, attributes: true, attributeFilter: ['class', 'data-role'] });
     const topbarEl = document.getElementById('topbar');
     if (topbarEl) new MutationObserver(syncEdgeBarVisibility).observe(topbarEl, { attributes: true, attributeFilter: ['hidden'] });
     checkCz();
@@ -852,9 +862,10 @@
     const viewEl = document.getElementById('view');
     let viewMoTimer = 0;
     if (viewEl) {
-      new MutationObserver(() => {
+      new MutationObserver((mutations) => {
+        if (window.CQEnv && window.CQEnv.isDecorativeMutations(mutations)) return;
         clearTimeout(viewMoTimer);
-        viewMoTimer = setTimeout(() => { enhancePreCopyButtons(); scheduleScrollUi(); }, 150);
+        viewMoTimer = setTimeout(() => { enhancePreCopyButtons(); scheduleScrollUi(); }, 180);
       }).observe(viewEl, { childList: true, subtree: true });
     }
 

@@ -66,6 +66,7 @@ function isDecorative(mutations) {
 }
 
 new MutationObserver((mutations) => {
+  if (window.CQEnv && window.CQEnv.isDecorativeMutations(mutations)) return;
   if (isDecorative(mutations)) return;
   schedule();
 }).observe(document.body, { childList: true, subtree: true });

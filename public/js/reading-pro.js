@@ -590,7 +590,12 @@
     if (!document.body || isAdmin()) return;
     const view = document.getElementById('view');
     if (view) {
-      new MutationObserver(() => setTimeout(scan, 60)).observe(view, { childList: true, subtree: true });
+      let rpTimer = 0;
+      new MutationObserver((mutations) => {
+        if (window.CQEnv && window.CQEnv.isDecorativeMutations(mutations)) return;
+        clearTimeout(rpTimer);
+        rpTimer = setTimeout(scan, 100);
+      }).observe(view, { childList: true, subtree: true });
     }
     window.addEventListener('hashchange', () => setTimeout(scan, 150));
     document.addEventListener('keydown', (e) => {
