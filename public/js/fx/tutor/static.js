@@ -132,20 +132,23 @@
     var top = window.innerHeight - CH;
     var k = Math.max(0, 1 - (ts - arcT) / 130);
     if (k <= 0) { arcs = []; raf = 0; cvp.clearRect(0, 0, CW, CH); return; }
-    cvp.globalAlpha = k;
-    cvp.lineWidth = 1.5;
+    cvp.lineCap = 'round';
+    cvp.lineJoin = 'round';
     cvp.strokeStyle = c.cyan;
-    cvp.shadowColor = c.cyan;
-    cvp.shadowBlur = 6;
+    // 双层柔光电弧替代 shadowBlur=6（零逐弧模糊）
     for (var i = 0; i < arcs.length; i += 1) {
       var a = arcs[i];
       cvp.beginPath();
       cvp.moveTo(a[0].x - left, a[0].y - top);
       for (var j = 1; j < a.length; j += 1) cvp.lineTo(a[j].x - left, a[j].y - top);
+      cvp.globalAlpha = k * 0.28;
+      cvp.lineWidth = 5;
+      cvp.stroke();
+      cvp.globalAlpha = k;
+      cvp.lineWidth = 1.5;
       cvp.stroke();
     }
     cvp.globalAlpha = 1;
-    cvp.shadowBlur = 0;
     raf = requestAnimationFrame(drawArcs);
   }
 

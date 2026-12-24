@@ -5260,13 +5260,16 @@ html.cz-bh-on, html.cz-bh-on * { cursor: none !important; }
   50% { opacity: .95; }
 }
 
-/* 当前节点：呼吸光用全站强调色，不再单独用琥珀 */
+/* 当前节点：呼吸光用全站强调色（纯 GPU 合成层动画，零 SVG 逐帧滤镜重算） */
 .map-shell .node.is-current .node-disc {
+  filter: drop-shadow(0 0 9px var(--accent-glow));
+  transform-box: fill-box;
+  transform-origin: center;
   animation: node-pulse 2.6s ease-in-out infinite;
 }
 @keyframes node-pulse {
-  0%, 100% { filter: drop-shadow(0 0 4px var(--accent-glow)); }
-  50% { filter: drop-shadow(0 0 14px var(--accent-glow)); }
+  0%, 100% { transform: scale(1); opacity: .88; }
+  50% { transform: scale(1.06); opacity: 1; }
 }
 
 /* 未解锁节点：虚线环不参与任何动画，避免「雾在动」的干扰 */

@@ -34,13 +34,16 @@
       var canvas = document.createElement('canvas');
       canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;';
       S.el.appendChild(canvas);
-      var ctx = canvas.getContext('2d');
+      var ctx = null;
+      try { ctx = canvas.getContext('2d', { alpha: true, desynchronized: true }); } catch (e) { ctx = null; }
+      if (!ctx) ctx = canvas.getContext('2d');
 
       var W = 0;
       var H = 0;
       var dpr = 1;
       function fit() {
-        dpr = Math.min(2, window.devicePixelRatio || 1);
+        var cap = (window.CQEnv && window.CQEnv.isLowEndLaptop) ? 1.25 : 2;
+        dpr = Math.min(cap, window.devicePixelRatio || 1);
         W = window.innerWidth;
         H = window.innerHeight;
         canvas.width = Math.max(1, Math.round(W * dpr));
@@ -242,29 +245,33 @@
         }
         ctx.globalAlpha = 1;
 
-        /* 被吸的字 */
-        ctx.font = '600 11px ui-monospace,Consolas,monospace';
-        ctx.textAlign = 'center';
-        for (var i = 0; i < chips.length; i += 1) {
-          var ch = chips[i];
-          if (ch.p < 0) continue;
-          var p = ch.p;
-          var ease = p * p * (3 - 2 * p);
-          var x = (1 - ease) * (1 - ease) * ch.x + 2 * (1 - ease) * ease * ch.cx + ease * ease * up.x;
-          var y = (1 - ease) * (1 - ease) * ch.y + 2 * (1 - ease) * ease * ch.cy + ease * ease * up.y;
-          var sc = 1 - ease * 0.55;
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.scale(sc, sc);
-          ctx.globalAlpha = p > 0.78 ? Math.max(0, (1 - p) / 0.22) : Math.min(1, p * 6);
-          ctx.shadowColor = c.magenta;
-          ctx.shadowBlur = 10;
-          ctx.fillStyle = c.magenta;
-          ctx.fillText(ch.text, 0, 0);
-          ctx.restore();
+        /* 被吸的字（双层加色辉光替代 shadowBlur=10，零文字模糊停顿） */
+        if (chips.length) {
+          ctx.font = '600 11px ui-monospace,Consolas,monospace';
+          ctx.textAlign = 'center';
+          for (var i = 0; i < chips.length; i += 1) {
+            var ch = chips[i];
+            if (ch.p < 0) continue;
+            var p = ch.p;
+            var ease = p * p * (3 - 2 * p);
+            var x = (1 - ease) * (1 - ease) * ch.x + 2 * (1 - ease) * ease * ch.cx + ease * ease * up.x;
+            var y = (1 - ease) * (1 - ease) * ch.y + 2 * (1 - ease) * ease * ch.cy + ease * ease * up.y;
+            var sc = 1 - ease * 0.55;
+            var aChip = p > 0.78 ? Math.max(0, (1 - p) / 0.22) : Math.min(1, p * 6);
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(sc, sc);
+            ctx.globalAlpha = aChip * 0.34;
+            ctx.strokeStyle = c.magenta;
+            ctx.lineWidth = 4;
+            ctx.strokeText(ch.text, 0, 0);
+            ctx.globalAlpha = aChip;
+            ctx.fillStyle = c.magenta;
+            ctx.fillText(ch.text, 0, 0);
+            ctx.restore();
+          }
+          ctx.textAlign = 'left';
         }
-        ctx.shadowBlur = 0;
-        ctx.textAlign = 'left';
 
         drawUfo(c, up.x, up.y, t);
 
