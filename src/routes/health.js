@@ -11,13 +11,13 @@
  * 表达，让老师看到中文诊断，而不是让进程退出。
  */
 
+const { execFileSync } = require('node:child_process');
 const express = require('express');
 const config = require('../config');
 const pool = require('../db/pool');
 const judge0 = require('../judge/judge0');
 const { getContentError } = require('../db/bootstrap');
 
-const localJudge = require('../judge/local');
 const router = express.Router();
 
 const startedAt = Date.now();
@@ -74,13 +74,24 @@ router.get('/health', async (req, res) => {
   if (config.judgeMode === 'mock') {
     checks.judge = { ok: true, mode: 'mock', message: '本地模拟判题，不调用外部服务' };
   } else if (config.judgeMode === 'local') {
-    const caps = localJudge.capabilities();
-    checks.judge = {
-      ok: Boolean(caps.ok),
-      mode: 'local',
-      message: caps.ok ? `本机 ${caps.gpp} (${caps.std || 'c++17'}) 沙箱判题正常` : '本机 g++ 或沙箱不可用',
-      detail: caps,
-    };
+    const gpp = process.env.LOCAL_JUDGE_GPP || 'g++';
+    try {
+      const out = execFileSync(gpp, ['--version'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'pipe'],
+        timeout: 3000,
+      });
+      const version = String(out || '').split(/\r?\n/)[0].trim().slice(0, 120);
+      checks.judge = { ok: true, mode: 'local', message: '本机 g++ 判题可用', version };
+    } catch (err) {
+      checks.judge = {
+        ok: false,
+        mode: 'local',
+        message: '本机 g++ 不可用',
+        hint: `请确认服务器已安装 ${gpp} 且在 PATH 中，或检查 LOCAL_JUDGE_GPP 配置。`,
+        reason: String(err.message || err).slice(0, 160),
+      };
+    }
   } else if (config.judgeMode === 'judge0') {
     // 必须探真正干活的端点。之前探 Piston 的 /runtimes 能通、/execute 却被白名单拦，
     // 于是健康检查报了「可达」，实际一交题就废——这种假绿灯比红灯更害人。

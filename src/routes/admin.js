@@ -182,21 +182,43 @@ router.post('/admin/special-redemptions/:id/redeem', wrap(async (req, res) => {
 // 集训周/开学前，老师要让所有人先把所有关摸一遍。存一个截止时间，
 // 到点自动失效；不逐人写 teacher_unlocked，免得一周后还要一条条清。
 
+function teacherUnlockKey(teacherId) {
+  return `unlock_all_teacher_${teacherId}`;
+}
+
 router.get('/admin/unlock-all', wrap(async (req, res) => {
-  const iso = await globalUnlock.until(req.user.id);
+  const key = teacherUnlockKey(req.user.id);
+  const { rows } = await query('SELECT value FROM app_meta WHERE key = $1', [key]);
+  let iso = null;
+  let scoped = false;
+  if (rows.length) {
+    const t = new Date(rows[0].value);
+    if (!Number.isNaN(t.getTime())) {
+      iso = t.toISOString();
+      scoped = true;
+    }
+  } else {
+    iso = await globalUnlock.until();
+  }
   res.set('Cache-Control', 'no-store');
-  return res.status(200).json({ until: iso, active: Boolean(iso && new Date(iso) > new Date()) });
+  return res.status(200).json({ until: iso, active: Boolean(iso && new Date(iso) > new Date()), scoped });
 }));
 
 router.post('/admin/unlock-all', wrap(async (req, res) => {
   const body = req.body || {};
+  const key = teacherUnlockKey(req.user.id);
   if (body.off) {
-    await globalUnlock.clear(req.user.id);
-    return res.status(200).json({ ok: true, until: null, active: false });
+    await query('DELETE FROM app_meta WHERE key = $1', [key]);
+    return res.status(200).json({ ok: true, until: null, active: false, scoped: true });
   }
   const days = Math.min(60, Math.max(1, Math.round(Number(body.days) || 7)));
-  const iso = await globalUnlock.setDays(days, req.user.id);
-  return res.status(200).json({ ok: true, until: iso, active: true, days });
+  const iso = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+  await query(
+    `INSERT INTO app_meta (key, value, updated_at) VALUES ($1, $2, now())
+     ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
+    [key, iso],
+  );
+  return res.status(200).json({ ok: true, until: iso, active: true, days, scoped: true });
 }));
 
 // ---------- 报表 ----------
@@ -226,14 +248,13 @@ router.get('/admin/overview', wrap(async (req, res) => {
     atRisk: s.lastActiveAt ? now - new Date(s.lastActiveAt).getTime() > AT_RISK_MS : false,
   }));
 
-  // 今日提交：统计全部评测结果（含 RE / MLE / OLE / IE），同时保留三色条键位
-  const today = { CE: 0, WA: 0, TLE: 0, AC: 0, RE: 0, MLE: 0, OLE: 0, IE: 0, other: 0, total: 0 };
+  const today = { CE: 0, WA: 0, TLE: 0, AC: 0, RE: 0, MLE: 0, OLE: 0, IE: 0, total: 0 };
+  const counted = new Set(['CE', 'WA', 'TLE', 'AC', 'RE', 'MLE', 'OLE', 'IE']);
   for (const row of todayRows.rows) {
-    const v = String(row.verdict || 'other');
-    const n = Number(row.n) || 0;
-    if (Object.prototype.hasOwnProperty.call(today, v)) today[v] += n;
-    else today.other += n;
-    today.total += n;
+    if (counted.has(row.verdict)) {
+      today[row.verdict] = row.n;
+      today.total += row.n;
+    }
   }
 
   // 「先看看谁没来」：未归档学生按最近活跃时间从旧到新取前 3。
@@ -659,7 +680,6 @@ router.post('/admin/users/:id/archive', wrap(async (req, res) => {
   await users.archiveMany([id]);
   await sessions.removeAllForUser(id);
   clearUserSessions(id);
-  invalidateUserCache(id);
   res.status(204).end();
 }));
 
@@ -751,7 +771,6 @@ router.post('/admin/users/:id/cohort', wrap(async (req, res) => {
   }
 
   await query('UPDATE users SET cohort = $1 WHERE id = $2', [name || null, id]);
-  invalidateUserCache(id);
   res.status(200).json({ ok: true, cohort: name || null });
 }));
 
@@ -774,22 +793,20 @@ router.post('/admin/classes/:id/delete', wrap(async (req, res) => {
   const found = await findOwnClass(req, id);
   const name = found.name;
 
-  // 只把「活跃（未归档且未进回收站）」的学生计入拦截口径，与 GET /admin/classes 保持一致
   const count = await query(
-    `SELECT COUNT(*)::int AS n FROM users
-      WHERE cohort = $1 AND role = 'student' AND teacher_id = $2
-        AND is_archived = FALSE AND deleted_at IS NULL`,
+    "SELECT COUNT(*)::int AS n FROM users WHERE cohort = $1 AND role = 'student' AND teacher_id = $2",
     [name, req.user.id],
   );
   const n = count.rows[0].n;
   const detach = String((req.body || {}).detach || '') === '1';
   if (n > 0 && !detach) throw conflict('这个班还有 ' + n + ' 名学生，删除后他们会变成未分班');
 
-  // 无论是否活跃，统一解除对该班级的引用（含归档/回收站记录），避免删班后出现悬空班名
-  await query(
-    "UPDATE users SET cohort = NULL WHERE cohort = $1 AND role = 'student' AND teacher_id = $2",
-    [name, req.user.id],
-  );
+  if (n > 0) {
+    await query(
+      "UPDATE users SET cohort = NULL WHERE cohort = $1 AND role = 'student' AND teacher_id = $2",
+      [name, req.user.id],
+    );
+  }
   await query('DELETE FROM classes WHERE id = $1', [id]);
   res.status(200).json({ deleted: true, detached: n });
 }));
@@ -1018,11 +1035,21 @@ router.get('/admin/users/:id/summary', wrap(async (req, res) => {
  */
 router.get('/admin/submissions', wrap(async (req, res) => {
   const since = Number.parseInt(req.query.since, 10) || 0;
-  const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 40, 1), 100);
+  const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 60, 1), 150);
+  const cohort = String(req.query.cohort || '').trim();
+  const params = [since, limit, req.user.id];
+  let cohortClause = '';
+  if (cohort === '__none__') {
+    cohortClause = ` AND COALESCE(NULLIF(trim(u.cohort), ''), '') = ''`;
+  } else if (cohort) {
+    params.push(cohort);
+    cohortClause = ` AND u.cohort = $${params.length}`;
+  }
 
   const { rows } = await query(
     `SELECT s.id, s.created_at AS "createdAt", s.status, s.verdict,
             s.passed_tests AS "passedTests", s.total_tests AS "totalTests",
+            s.error_message AS "errorMessage",
             u.id AS "userId", u.username, u.display_name AS "displayName", u.cohort,
             l.order_index AS "levelNo", l.title AS "levelTitle", l.slug AS "levelSlug",
             left(s.source_code, 300) AS preview,
@@ -1033,10 +1060,10 @@ router.get('/admin/submissions', wrap(async (req, res) => {
        JOIN users u ON u.id = s.user_id
        JOIN levels l ON l.id = s.level_id
        LEFT JOIN hint_usage hu ON hu.user_id = s.user_id AND hu.level_id = s.level_id
-      WHERE s.id > $1 AND u.role = 'student' AND u.teacher_id = $3
+      WHERE s.id > $1 AND u.role = 'student' AND u.teacher_id = $3${cohortClause}
       ORDER BY s.id DESC
       LIMIT $2`,
-    [since, limit, req.user.id],
+    params,
   );
 
   res.set('Cache-Control', 'no-store');
@@ -1073,8 +1100,8 @@ router.post('/admin/archive-semester', wrap(async (req, res) => {
   for (const r of rows) {
     await sessions.removeAllForUser(r.id);
     clearUserSessions(r.id);
-    invalidateUserCache(r.id);
   }
+
   res.status(200).json({ archived: rows.length, cohort });
 }));
 

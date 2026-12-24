@@ -39,7 +39,19 @@
 
   // ── 1. 知识库阅读伴侣增强 ────────────────────────────────────────────────
   const BM_KEY = 'cq:kb:bookmarks:v1';
-  const getBookmarks = () => { try { return JSON.parse(localStorage.getItem(BM_KEY) || '[]'); } catch { return []; } };
+  const LEGACY_BM_KEY = 'cq:read:bookmarks';
+  const getBookmarks = () => {
+    const out = new Set();
+    try {
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_BM_KEY) || '[]');
+      if (Array.isArray(legacy)) legacy.forEach((s) => { if (s) out.add(String(s)); });
+    } catch {}
+    try {
+      const cur = JSON.parse(localStorage.getItem(BM_KEY) || '[]');
+      if (Array.isArray(cur)) cur.forEach((s) => { if (s) out.add(String(s)); });
+    } catch {}
+    return Array.from(out);
+  };
 
   function enhanceKnowledgeArticle() {
     const art = $('#view .kb-read');
@@ -67,7 +79,7 @@
 
     const slug = (location.hash || '').replace(/^#\/knowledge\//, '').split('?')[0];
     const totalChars = (art.textContent || '').replace(/\s+/g, '').length;
-    const estTotalMins = Math.max(1, Math.round(totalChars / 380));
+    const estTotalMins = Math.max(1, Math.round(totalChars / 450));
 
     const bar = document.createElement('div');
     bar.className = 'kb-pro-bar';
@@ -164,34 +176,18 @@
       }
     });
 
-    let etaRaf = 0;
-    let lastEtaText = '';
-    const viewEl = document.getElementById('view');
-    const detachEta = () => {
-      window.removeEventListener('scroll', scheduleEta);
-      if (viewEl) viewEl.removeEventListener('scroll', scheduleEta);
-    };
     const updateEta = () => {
-      etaRaf = 0;
-      if (!document.body.contains(bar)) { detachEta(); return; }
+      if (!document.body.contains(bar)) return;
       const rect = art.getBoundingClientRect();
       const scrolled = Math.max(0, -rect.top);
       const total = Math.max(1, art.scrollHeight - window.innerHeight * 0.7);
       const pct = Math.min(100, Math.round((scrolled / total) * 100));
       const rem = Math.max(0, Math.ceil(estTotalMins * (1 - pct / 100)));
-      const text = pct >= 95 ? '✓ 已读完' : `约剩 ${rem} 分钟 · ${pct}%`;
-      if (text !== lastEtaText) {
-        lastEtaText = text;
-        const eta = bar.querySelector('[data-eta]');
-        if (eta) eta.textContent = text;
-      }
+      const eta = bar.querySelector('[data-eta]');
+      if (eta) eta.textContent = pct >= 95 ? '✓ 已读完' : `约剩 ${rem} 分钟 · ${pct}%`;
     };
-    function scheduleEta() {
-      if (etaRaf) return;
-      etaRaf = requestAnimationFrame(updateEta);
-    }
-    window.addEventListener('scroll', scheduleEta, { passive: true });
-    if (viewEl) viewEl.addEventListener('scroll', scheduleEta, { passive: true });
+    window.addEventListener('scroll', updateEta, { passive: true });
+    document.getElementById('view')?.addEventListener('scroll', updateEta, { passive: true });
     applyPrefs();
     syncBm();
     updateEta();
@@ -590,12 +586,7 @@
     if (!document.body || isAdmin()) return;
     const view = document.getElementById('view');
     if (view) {
-      let rpTimer = 0;
-      new MutationObserver((mutations) => {
-        if (window.CQEnv && window.CQEnv.isDecorativeMutations(mutations)) return;
-        clearTimeout(rpTimer);
-        rpTimer = setTimeout(scan, 100);
-      }).observe(view, { childList: true, subtree: true });
+      new MutationObserver(() => setTimeout(scan, 60)).observe(view, { childList: true, subtree: true });
     }
     window.addEventListener('hashchange', () => setTimeout(scan, 150));
     document.addEventListener('keydown', (e) => {

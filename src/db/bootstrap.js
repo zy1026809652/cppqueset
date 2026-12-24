@@ -479,9 +479,9 @@ async function seedLevels(client, levels) {
       `INSERT INTO levels (
          slug, order_index, title, section, topic, difficulty,
          statement_md, input_format_md, output_format_md, starter_code, reference_code,
-         display_time_limit_ms, exec_time_limit_ms, memory_limit_mb,
-         is_published, part_no, parent_level_id, grade, updated_at
-       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,TRUE,$15,$16,$17,now())
+         display_time_limit_ms, exec_time_limit_ms, memory_limit_mb, grade,
+         is_published, part_no, parent_level_id, updated_at
+       ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,TRUE,$16,$17,now())
        ON CONFLICT (slug) DO UPDATE SET
          order_index = EXCLUDED.order_index,
          title = EXCLUDED.title,
@@ -493,9 +493,9 @@ async function seedLevels(client, levels) {
          output_format_md = EXCLUDED.output_format_md,
          starter_code = EXCLUDED.starter_code,
          reference_code = EXCLUDED.reference_code,
+         grade = EXCLUDED.grade,
          part_no = EXCLUDED.part_no,
          parent_level_id = EXCLUDED.parent_level_id,
-         grade = EXCLUDED.grade,
          is_published = TRUE,
          updated_at = now()
        RETURNING id`,
@@ -514,9 +514,9 @@ async function seedLevels(client, levels) {
         pt.displayTimeLimitMs || (parent ? parent.displayTimeLimitMs : 1000),
         pt.execTimeLimitMs || (parent ? parent.execTimeLimitMs : 2000),
         pt.memoryLimitMb || (parent ? parent.memoryLimitMb : 128),
+        (parent ? parent.grade : null) || pt.grade || null,
         Number(pt.partNo) || 2,
         parentId,
-        pt.grade || (parent ? parent.grade : null) || null,
       ],
     );
     idBySlug.set(pt.slug, rows[0].id);

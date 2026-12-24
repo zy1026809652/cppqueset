@@ -2395,31 +2395,78 @@ function fmtSubTime(iso) {
   return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
 }
 
-function subTag(s) {
-  if (s.status === 'queued' || s.status === 'running') return '<span class="tag">评测中</span>';
-  if (s.verdict === 'AC') return '<span class="tag ok">AC</span>';
-  if (!s.verdict) return '<span class="tag warn">—</span>';
-  return '<span class="tag bad">' + esc(String(s.verdict)) + '</span>';
+const SUB_VERDICT_INFO = {
+  AC:      { cls: 'ok v-ac',      label: 'AC',  tip: '答案正确 (Accepted)' },
+  WA:      { cls: 'bad v-wa',     label: 'WA',  tip: '答案错误 (Wrong Answer)' },
+  CE:      { cls: 'bad v-ce',     label: 'CE',  tip: '编译错误 (Compile Error)' },
+  TLE:     { cls: 'warn v-tle',   label: 'TLE', tip: '运行超时 (Time Limit Exceeded)' },
+  MLE:     { cls: 'bad v-mle',    label: 'MLE', tip: '内存超限 (Memory Limit Exceeded)' },
+  RE:      { cls: 'bad v-re',     label: 'RE',  tip: '运行时错误 (Runtime Error)' },
+  OLE:     { cls: 'warn v-ole',   label: 'OLE', tip: '输出超限 (Output Limit Exceeded)' },
+  PE:      { cls: 'warn v-pe',    label: 'PE',  tip: '格式错误 (Presentation Error)' },
+  SE:      { cls: 'warn v-se',    label: 'SE',  tip: '系统错误 (System Error)' },
+  IE:      { cls: 'warn v-ie',    label: 'IE',  tip: '评测异常 (Internal Error)' },
+  PENDING: { cls: 'v-pending',    label: '评测中', tip: '等待/正在评测' },
+  JUDGING: { cls: 'v-judging',    label: '评测中', tip: '正在评测' },
+};
+
+function normalizeSubVerdict(s) {
+  if (s.status === 'queued') return 'PENDING';
+  if (s.status === 'running') return 'JUDGING';
+  const raw = String(s.verdict || '').toUpperCase().trim();
+  if (!raw) return 'PENDING';
+  return raw;
 }
 
-function renderSubmissions() {
-  const box = $('#subList');
-  if (!box) return;
-  const f = state.subFilter;
-  const rows = state.submissions.filter((s) => f === 'all'
-    || (f === 'ac' ? s.verdict === 'AC' : s.verdict !== 'AC'));
-  const acN = rows.filter((s) => s.verdict === 'AC').length;
-  const hint = $('#subHint');
-  if (hint) {
-    hint.textContent = `最近 ${rows.length} 次提交 · 通过 ${acN} · 未通过 ${rows.length - acN} · 每 5 秒自动刷新`;
+function subTag(s) {
+  const code = normalizeSubVerdict(s);
+  const info = SUB_VERDICT_INFO[code] || { cls: 'bad', label: code, tip: code };
+  return '<span class="tag ' + info.cls + '" title="' + esc(info.tip) + '">' + esc(info.label) + '</span>';
+}
+
+function syncSubClassFilterOptions() {
+  const sel = $('#subClassFilter');
+  if (!sel) return;
+  const cur = state.subClassFilter || '';
+  const names = new Set();
+  (state.classes || []).forEach((c) => { if (c && c.name) names.add(String(c.name).trim()); });
+  (state.submissions || []).forEach((s) => { if (s && s.cohort) names.add(String(s.cohort).trim()); });
+  const sorted = Array.from(names).filter(Boolean).sort((a, b) => a.localeCompare(b, 'zh-CN'));
+  const html = '<option value="">全部班级</option>'
+    + sorted.map((n) => '<option value="' + esc(n) + '"' + (cur === n ? ' selected' : '') + '>' + esc(n) + '</option>').join('')
+    + '<option value="__none__"' + (cur === '__none__' ? ' selected' : '') + '>未分班</option>';
+  if (sel.dataset.sig !== html) {
+    sel.innerHTML = html;
+    sel.dataset.sig = html;
+    sel.value = cur;
   }
-  if (!rows.length) {
-    box.innerHTML = '<div class="empty">还没有提交记录。学生一交卷，这里会自动出现。</div>';
-    return;
+  if (!sel.dataset.bound) {
+    sel.dataset.bound = '1';
+    sel.addEventListener('change', () => {
+      state.subClassFilter = sel.value || '';
+      refreshSubmissions(true);
+    });
   }
-  box.innerHTML = rows.map((s) => '<article class="sub-card" data-sub-id="' + s.id + '">'
+  const grpBtn = $('#subGroupByClass');
+  if (grpBtn && !grpBtn.dataset.bound) {
+    grpBtn.dataset.bound = '1';
+    grpBtn.addEventListener('click', () => {
+      state.subGroupByClass = !state.subGroupByClass;
+      grpBtn.setAttribute('aria-pressed', state.subGroupByClass ? 'true' : 'false');
+      grpBtn.classList.toggle('active', !!state.subGroupByClass);
+      renderSubmissions();
+    });
+  }
+}
+
+function renderOneSubCard(s) {
+  const vCode = normalizeSubVerdict(s);
+  const cohortName = String(s.cohort || '').trim();
+  const cohortLabel = cohortName || '未分班';
+  return '<article class="sub-card" data-sub-id="' + s.id + '" data-verdict="' + esc(vCode) + '" data-cohort="' + esc(cohortName) + '">'
     + '<header class="sub-head">'
     + '<span class="mono sub-time">' + esc(fmtSubTime(s.createdAt)) + '</span>'
+    + '<span class="tag sub-cohort-tag">' + esc(cohortLabel) + '</span>'
     + '<b class="sub-who">' + esc(s.displayName || s.username) + '<i>' + esc(s.username) + '</i></b>'
     + '<span class="sub-level">#' + String(s.levelNo).padStart(2, '0') + ' · ' + esc(s.levelTitle) + '</span>'
     + subTag(s)
@@ -2428,7 +2475,55 @@ function renderSubmissions() {
     + '</header>'
     + '<pre class="sub-preview mono">' + esc(String(s.preview || '')) + '</pre>'
     + '<pre class="sub-code mono" hidden></pre>'
-    + '</article>').join('');
+    + '</article>';
+}
+
+function renderSubmissions() {
+  syncSubClassFilterOptions();
+  const box = $('#subList');
+  if (!box) return;
+  const f = state.subFilter;
+  const cf = state.subClassFilter || '';
+  const rows = state.submissions.filter((s) => {
+    const passOk = f === 'all' || (f === 'ac' ? s.verdict === 'AC' : s.verdict !== 'AC');
+    if (!passOk) return false;
+    if (!cf) return true;
+    const c = String(s.cohort || '').trim();
+    return cf === '__none__' ? !c : c === cf;
+  });
+  const acN = rows.filter((s) => s.verdict === 'AC').length;
+  const hint = $('#subHint');
+  if (hint) {
+    const clsTip = cf ? (' · ' + (cf === '__none__' ? '未分班' : cf)) : '';
+    hint.textContent = `最近 ${rows.length} 次提交${clsTip} · 通过 ${acN} · 未通过 ${rows.length - acN} · 每 5 秒自动刷新`;
+  }
+  if (!rows.length) {
+    box.innerHTML = '<div class="empty">当前筛选条件下没有提交记录。</div>';
+    return;
+  }
+  if (state.subGroupByClass) {
+    const groups = new Map();
+    rows.forEach((s) => {
+      const key = String(s.cohort || '').trim() || '未分班';
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(s);
+    });
+    const keys = Array.from(groups.keys()).sort((a, b) => {
+      if (a === '未分班') return 1;
+      if (b === '未分班') return -1;
+      return a.localeCompare(b, 'zh-CN');
+    });
+    box.innerHTML = keys.map((k) => {
+      const list = groups.get(k);
+      const gAc = list.filter((x) => x.verdict === 'AC').length;
+      return '<section class="sub-class-group" data-class-group="' + esc(k) + '">'
+        + '<div class="sub-class-group-head"><b>' + esc(k) + '</b><span>共 ' + list.length + ' 条 · AC ' + gAc + ' 条</span></div>'
+        + list.map(renderOneSubCard).join('')
+        + '</section>';
+    }).join('');
+  } else {
+    box.innerHTML = rows.map(renderOneSubCard).join('');
+  }
 
   // 重渲染后把老师展开过的代码原地放回去，避免每 5 秒被收起
   subExpanded.forEach((id) => {
@@ -2448,7 +2543,8 @@ function renderSubmissions() {
 async function refreshSubmissions(reset) {
   try {
     if (reset) { state.submissions = []; state.subSince = 0; }
-    const data = await api('/api/admin/submissions?since=' + state.subSince + '&limit=40');
+    const cfParam = state.subClassFilter ? ('&cohort=' + encodeURIComponent(state.subClassFilter)) : '';
+    const data = await api('/api/admin/submissions?since=' + state.subSince + '&limit=60' + cfParam);
     const rows = (data && data.submissions) || [];
     if (reset) {
       state.submissions = rows;
@@ -2893,7 +2989,7 @@ async function mountAdmin(container) {
   if (document.getElementById('app')) disposeAdmin();
 
   // ?v= 跟着主站版本走：模板改了老师端必须立刻拿到新的，不能吃浏览器缓存
-  const html = await fetch('/admin.html?v=20261220a', { credentials: 'same-origin' }).then((r) => {
+  const html = await fetch('/admin.html?v=20261224i', { credentials: 'same-origin' }).then((r) => {
     if (!r.ok) throw new Error('后台模板没取到（HTTP ' + r.status + '）');
     return r.text();
   });
@@ -2919,10 +3015,20 @@ function disposeAdmin() {
   if (statusTimer) { clearInterval(statusTimer); statusTimer = null; }
   if (subTimer) { clearInterval(subTimer); subTimer = null; }
   if (fbPollTimer) { clearInterval(fbPollTimer); fbPollTimer = null; }
+  if (buildWatch) { clearInterval(buildWatch); buildWatch = null; }
+  if (typeof toastTimer !== 'undefined' && toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
+  if (typeof undoTimer !== 'undefined' && undoTimer) { clearTimeout(undoTimer); undoTimer = null; }
+  if (typeof undoCountdown !== 'undefined' && undoCountdown) { clearInterval(undoCountdown); undoCountdown = null; }
+  if (typeof dockTimer !== 'undefined' && dockTimer) { clearTimeout(dockTimer); dockTimer = null; }
   if (typeof window.CQAdminV5Dispose === 'function') window.CQAdminV5Dispose();
   if (typeof window.CQAdminV6Dispose === 'function') window.CQAdminV6Dispose();
   if (typeof window.CQAdminClassroomDispose === 'function') window.CQAdminClassroomDispose();
   if (typeof window.CQAdminCastDispose === 'function') window.CQAdminCastDispose();
+  if (Array.isArray(window.__cqAdminDispose)) {
+    window.__cqAdminDispose.forEach((fn) => {
+      try { if (typeof fn === 'function') fn(); } catch { /* 忽略单个卸载异常 */ }
+    });
+  }
   disposeDock();   // 移除 Dock 的全局监听/观察器，dispose 后不留残余
   for (const id of ['login', 'app', 'modal', 'toast']) {
     const el = document.getElementById(id);

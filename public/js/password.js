@@ -8,26 +8,32 @@
  * 老师事后完全分不出作业是谁做的。这不是「建议」，是账号能不能用的问题。
  */
 
-import { changePassword } from './auth.js';
-import { esc, toast } from './ui.js';
+import { changePassword, currentUser } from './auth.js';
+import { esc, toast } from './ui.js?v=20261224i';
 
 export function renderPassword(view) {
   view.classList.remove('is-wide');
+  const forced = Boolean(currentUser()?.mustChangePassword);
+  const kicker = forced ? 'STEP 0 / 先改密码' : '账号安全 / 修改密码';
+  const title = forced ? '把初始密码换掉' : '更换登录密码';
+  const sub = forced
+    ? '老师发给你的是<strong>全班统一的密码</strong>。如果不改，谁都能用这个密码登进你的号，替你做题、看你的进度。改成只有你自己知道的一个。'
+    : '输入当前密码并设置新密码。改完后会自动返回关卡地图。';
+  const oldLabel = forced ? '当前密码（老师发你的那个）' : '当前密码';
+  const btnText = forced ? '保存，开始闯关' : '保存新密码';
+
   view.innerHTML = `
     <div class="auth-wrap rise" style="grid-template-columns:1fr">
       <section class="panel panel-notch auth-card" style="max-width:520px;margin:40px auto;width:100%">
-        <span class="auth-kicker">STEP 0 / 先改密码</span>
-        <h1 class="page-title" style="margin-top:8px">把初始密码换掉</h1>
-        <p class="page-sub">
-          老师发给你的是<strong>全班统一的密码</strong>。如果不改，谁都能用这个密码登进你的号，
-          替你做题、看你的进度。改成只有你自己知道的一个。
-        </p>
+        <span class="auth-kicker">${kicker}</span>
+        <h1 class="page-title" style="margin-top:8px">${title}</h1>
+        <p class="page-sub">${sub}</p>
 
         <form data-form="pw" novalidate style="margin-top:22px">
           <div class="auth-err" data-slot="error" role="alert" aria-live="assertive" hidden></div>
 
           <label class="field">
-            <span>当前密码（老师发你的那个）</span>
+            <span>${oldLabel}</span>
             <span class="pw-wrap">
               <input name="oldPassword" type="password" autocomplete="current-password" required>
               <button type="button" class="pw-toggle" data-pw-toggle aria-label="显示密码" aria-pressed="false">显示</button>
@@ -51,7 +57,7 @@ export function renderPassword(view) {
             </span>
           </label>
 
-          <button class="btn btn-submit btn-block" type="submit">保存，开始闯关</button>
+          <button class="btn btn-submit btn-block" type="submit">${btnText}</button>
 
           <p class="field-hint" style="margin-top:12px">
             改完密码后其他设备上的登录会失效 —— 如果你在机房登过别人的号，记得也让他改一下。
@@ -94,7 +100,7 @@ export function renderPassword(view) {
     slot.innerHTML = '';
     slot.hidden = true;
 
-    if (!oldPassword) return showError('先把老师给你的那个密码写上。');
+    if (!oldPassword) return showError(forced ? '先把老师给你的那个密码写上。' : '先把当前密码写上。');
     if (newPassword.length < 6) return showError('新密码写 6 位以上，自己记得住就好。');
     if (newPassword === oldPassword) return showError('新的跟旧的一模一样，那等于没改。');
     if (newPassword !== confirm) return showError('两次写得不一样，再对一遍。');
@@ -105,15 +111,18 @@ export function renderPassword(view) {
 
     try {
       await changePassword(oldPassword, newPassword);
-      btn.textContent = '密码已改好，正在进入…';
-      toast('密码已改好，正在进入闯关', 'ok');
-      // 后端换了一个新会话，必须整页重载才能拿到新的 csrfToken
-      setTimeout(() => window.location.reload(), 700);
+      btn.textContent = '密码已改好，正在返回地图…';
+      toast('密码已改好，正在返回关卡地图', 'ok');
+      // 先切到 #/map 再重载，避免原地 reload 死回 #/password；同时拿新的 csrfToken
+      setTimeout(() => {
+        window.location.replace('#/map');
+        window.location.reload();
+      }, 700);
     } catch (err) {
       showError(err && err.message ? err.message : '这次没改成，代码没丢，再点一次就行。');
       busy = false;
       btn.disabled = false;
-      btn.textContent = '保存，开始闯关';
+      btn.textContent = btnText;
     }
   };
 

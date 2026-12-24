@@ -53,8 +53,6 @@ export function radiusComp(order) {
 
 function supportsRefract() {
   try {
-    if (typeof document !== 'undefined' && document.documentElement.classList.contains('lg-ready')) return false;
-    if (typeof window !== 'undefined' && (window.__lq || (window.CQEnv && window.CQEnv.isLowEndLaptop))) return false;
     return typeof CSS !== 'undefined'
       && CSS.supports('backdrop-filter', 'url(#a)')
       && !matchMedia('(prefers-reduced-transparency: reduce)').matches;
@@ -170,6 +168,7 @@ function applyAdaptiveTint(entry) {
 
 /** 把一个元素升级成玻璃材质 */
 export function upgrade(el, opts = {}) {
+  pruneDetached();
   if (!el || el.dataset.gkReady === '1') return;
   el.dataset.gkReady = '1';
   el.classList.add('gk');
@@ -201,9 +200,6 @@ export function upgrade(el, opts = {}) {
 }
 
 function attachRefract(entry, radius) {
-  if (typeof document !== 'undefined' && (document.documentElement.classList.contains('lg-ready') || Boolean(window.__lq) || (window.CQEnv && window.CQEnv.isLowEndLaptop))) {
-    return;
-  }
   const { el, glass } = entry;
   const build = () => {
     const w = Math.round(el.offsetWidth);
@@ -233,41 +229,25 @@ function attachRefract(entry, radius) {
   }
 }
 
-/** 指针驱动的镜面高光：只在元素范围内响应，缓存矩形 + 整数化跳过脏写 */
+/** 指针驱动的镜面高光：只在元素范围内响应，rAF 节流，移出即淡出 */
 function attachSpecular(entry) {
   const { el } = entry;
   let raf = 0;
-  let cachedRect = null;
-  let lastMx = -1;
-  let lastMy = -1;
-  const clearRect = () => { cachedRect = null; };
   const apply = (e) => {
     raf = 0;
-    if (!cachedRect) cachedRect = el.getBoundingClientRect();
-    const r = cachedRect;
-    if (!r.width || !r.height) return;
-    const mx = Math.round(((e.clientX - r.left) / r.width) * 100);
-    const my = Math.round(((e.clientY - r.top) / r.height) * 100);
-    if (mx !== lastMx) { lastMx = mx; el.style.setProperty('--gk-mx', `${mx}%`); }
-    if (my !== lastMy) { lastMy = my; el.style.setProperty('--gk-my', `${my}%`); }
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--gk-mx', `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`);
+    el.style.setProperty('--gk-my', `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`);
   };
   entry.onMove = (e) => {
     if (paused) return;
     if (!raf) raf = requestAnimationFrame(() => apply(e));
   };
-  entry.onEnter = () => {
-    cachedRect = el.getBoundingClientRect();
-    if (!paused) el.style.setProperty('--gk-spec', '1');
-  };
-  entry.onLeave = () => {
-    cachedRect = null;
-    el.style.setProperty('--gk-spec', '0');
-  };
+  entry.onEnter = () => { if (!paused) el.style.setProperty('--gk-spec', '1'); };
+  entry.onLeave = () => el.style.setProperty('--gk-spec', '0');
   el.addEventListener('pointermove', entry.onMove, { passive: true });
   el.addEventListener('pointerenter', entry.onEnter, { passive: true });
   el.addEventListener('pointerleave', entry.onLeave, { passive: true });
-  window.addEventListener('scroll', clearRect, { passive: true, capture: true });
-  window.addEventListener('resize', clearRect, { passive: true });
 }
 
 /** 特效总闸：登录页 / 公告期间不跑高光和折射 */
@@ -289,25 +269,53 @@ export function setPaused(on) {
   });
 }
 
+function destroyEntry(entry) {
+  if (!entry) return;
+  if (entry.ro) {
+    try { entry.ro.disconnect(); } catch {}
+    entry.ro = null;
+  }
+  if (entry.filter) {
+    try { entry.filter.remove(); } catch {}
+    entry.filter = null;
+  }
+  if (entry.el) {
+    if (entry.onMove) entry.el.removeEventListener('pointermove', entry.onMove);
+    if (entry.onEnter) entry.el.removeEventListener('pointerenter', entry.onEnter);
+    if (entry.onLeave) entry.el.removeEventListener('pointerleave', entry.onLeave);
+  }
+  registry.delete(entry);
+}
+
+function pruneDetached() {
+  registry.forEach((entry) => {
+    if (!entry.el || !entry.el.isConnected) destroyEntry(entry);
+  });
+}
+
 /** 扫描页面里所有 [data-glass] */
 export function init(root = document) {
+  pruneDetached();
   root.querySelectorAll('[data-glass]').forEach((el) => upgrade(el));
   refreshTints();
 }
 
 /** 主题/皮肤变了，玻璃的取色也要跟着变 */
 export function refreshTints() {
+  pruneDetached();
   if (paused) return;
   registry.forEach(applyAdaptiveTint);
 }
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && !window.__cqGlassKitListenersBound) {
+  window.__cqGlassKitListenersBound = true;
   window.addEventListener('themechange', () => requestAnimationFrame(refreshTints));
   window.addEventListener('skinchanged', () => requestAnimationFrame(refreshTints));
   window.addEventListener('fx-tier-change', () => {
+    pruneDetached();
     setPaused(manualPaused);
     if (!paused) requestAnimationFrame(refreshTints);
   });
 }
 
-export const GlassKit = { init, upgrade, setPaused, refreshTints, radiusComp };
+export const GlassKit = { init, upgrade, setPaused, refreshTints, radiusComp, pruneDetached };

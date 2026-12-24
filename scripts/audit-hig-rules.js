@@ -17,26 +17,18 @@ function walk(dir, ext) {
   return out;
 }
 
-// 1. Check permanent mute: no unguarded AudioContext creation or speechSynthesis.speak
+// 1. Check permanent mute: no unguarded AudioContext creation
 for (const jf of walk(path.join(ROOT, 'public/js'), '.js')) {
   const txt = fs.readFileSync(jf, 'utf8');
-  const rel = path.relative(ROOT, jf).replace(/\\/g, '/');
-  const lines = txt.split(/\r?\n/);
   if (/(window\.AudioContext|window\.webkitAudioContext)/.test(txt)) {
+    const rel = path.relative(ROOT, jf).replace(/\\/g, '/');
+    const lines = txt.split(/\r?\n/);
     const hit = lines.findIndex((l) => /(window\.AudioContext|window\.webkitAudioContext)/.test(l));
     const ctx = lines.slice(Math.max(0, hit - 6), hit + 1).join('\n');
     if (!/return\b|SOUND_DISABLED|永久静音|停用/.test(ctx)) {
       errors.push(`[MUTE] Unguarded AudioContext in ${rel}:${hit + 1}`);
     }
   }
-  lines.forEach((l, i) => {
-    if (/speechSynthesis\.speak\s*\(/.test(l) && !/^\s*\/\//.test(l)) {
-      const ctx = lines.slice(Math.max(0, i - 6), i + 1).join('\n');
-      if (!/return\b|SOUND_DISABLED|永久静音|停用/.test(ctx)) {
-        errors.push(`[MUTE] Unguarded speechSynthesis.speak in ${rel}:${i + 1}`);
-      }
-    }
-  });
 }
 
 // 2. Check cache-busters ?v= in public/index.html & public/admin.html

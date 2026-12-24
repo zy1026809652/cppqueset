@@ -21,25 +21,30 @@ const DATABASE_URL = (process.env.DATABASE_URL || '').trim();
 const BACKUP_DIR = path.resolve(process.env.BACKUP_DIR || path.join(__dirname, '../.backups/db'));
 const KEEP_DAYS = Math.max(1, Number.parseInt(process.env.KEEP_DAYS || '7', 10) || 7);
 
-function buildPgEnv(dbUrl) {
-  const u = new URL(dbUrl);
-  const env = { ...process.env };
-  env.PGHOST = u.hostname;
-  if (u.port) env.PGPORT = u.port;
-  if (u.username) env.PGUSER = decodeURIComponent(u.username);
-  if (u.password) env.PGPASSWORD = decodeURIComponent(u.password);
-  const dbName = decodeURIComponent((u.pathname || '').replace(/^\//, ''));
-  if (dbName) env.PGDATABASE = dbName;
-  const sslmode = u.searchParams.get('sslmode');
-  if (sslmode) env.PGSSLMODE = sslmode;
-  return env;
-}
-
 function run(cmd, args, env) {
-  const r = spawnSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env });
+  const r = spawnSync(cmd, args, {
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'pipe'],
+    env: env ? { ...process.env, ...env } : process.env,
+  });
   if (r.error) throw r.error;
   if (r.status !== 0) throw new Error(r.stderr || `${cmd} 退出码 ${r.status}`);
   return r.stdout;
+}
+
+function parsePgUrl(rawUrl) {
+  const u = new URL(rawUrl);
+  const args = [];
+  const env = {};
+  if (u.hostname) args.push('--host', u.hostname);
+  if (u.port) args.push('--port', u.port);
+  if (u.username) args.push('--username', decodeURIComponent(u.username));
+  if (u.password) env.PGPASSWORD = decodeURIComponent(u.password);
+  const dbName = u.pathname ? decodeURIComponent(u.pathname.replace(/^\//, '')) : '';
+  if (dbName) args.push('--dbname', dbName);
+  const sslMode = u.searchParams.get('sslmode');
+  if (sslMode) env.PGSSLMODE = sslMode;
+  return { args, env };
 }
 
 async function main() {
@@ -48,8 +53,8 @@ async function main() {
 
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const file = path.join(BACKUP_DIR, `cpp-quest-${stamp}.dump`);
-  const pgEnv = buildPgEnv(DATABASE_URL);
-  run('pg_dump', ['--format=custom', '--no-owner', '--no-privileges', '--file', file], pgEnv);
+  const pg = parsePgUrl(DATABASE_URL);
+  run('pg_dump', ['--format=custom', '--no-owner', '--no-privileges', ...pg.args, '--file', file], pg.env);
   const st = await fs.stat(file);
   console.log(`[备份] ${file} ${(st.size / 1024).toFixed(1)}KB`);
 

@@ -30,7 +30,7 @@ const tutorLimit = rateLimit({
   name: 'tutor-chat',
   max: config.tutorRpm,
   windowMs: 60_000,
-  keyFn: (req) => (req.user && req.user.id ? `u:${req.user.id}` : req.ip),
+  keyFn: (req) => String((req.user && req.user.id) || req.ip),
 });
 
 const PERSONA = `你叫「零号」，是这个 C++ 闯关站里的一只小精灵，住在代码编辑器的角落里。

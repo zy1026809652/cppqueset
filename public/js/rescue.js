@@ -8,7 +8,7 @@
  */
 
 import { esc, toast } from './ui.js';
-import { RESCUE_DATA } from './rescue-data.js?v=20261218b';
+import { RESCUE_DATA } from './rescue-data.js?v=20261224i';
 
 const CN = ['零', '一', '二', '三', '四', '五', '六', '七', '八'];
 

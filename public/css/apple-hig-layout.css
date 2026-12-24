@@ -677,20 +677,108 @@ body:is(.admin, .admin-mode).admin-scope .ad-table-wrap {
     min-height: 54px !important;
     padding: 6px 10px !important;
     gap: 6px !important;
+    max-width: 100vw !important;
+    overflow: hidden !important;
+  }
+  html[data-theme] .topbar .brand {
+    flex: 0 1 auto !important;
+    min-width: 0 !important;
   }
   html[data-theme] .topbar .brand-text {
     font-size: 15px !important;
+    max-width: 128px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  /* 窄屏主导航交由底部 Dock 承担，避免 390px 顶栏横向溢出与右缘裁切 */
+  html[data-theme] .topbar .nav {
+    display: none !important;
+  }
+  html[data-theme] .topbar .font-ctl,
+  html[data-theme] .topbar .topbar-tools .tool-label,
+  html[data-theme] .topbar .shop-cta-text {
+    display: none !important;
+  }
+  html[data-theme] .topbar .topbar-tools {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    justify-content: flex-end !important;
+    gap: 4px !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+  }
+  html[data-theme] .topbar .topbar-tools::-webkit-scrollbar {
+    display: none !important;
   }
   html[data-theme] .topbar .topbar-tools .icon-btn,
-  html[data-theme] .topbar .shop-cta {
+  html[data-theme] .topbar .shop-cta,
+  html[data-theme] .topbar #btn-logout,
+  html[data-theme] .topbar .user-chip:not([hidden]) {
     min-width: 38px !important;
     min-height: 38px !important;
     height: 38px !important;
+    padding: 0 8px !important;
+    flex-shrink: 0 !important;
+  }
+  html[data-theme] .topbar .topbar-tools :is(#btn-fun-menu, #btn-toolbox, #btn-theme, .ib-top-btn, #btn-fx-tier),
+  html[data-theme] .topbar .shop-cta {
+    width: 38px !important;
+    padding: 0 !important;
+  }
+  html[data-theme] .topbar .user-chip b {
+    max-width: 56px;
+  }
+  /* 关卡题签栏与商城 5 标签栏限制宽度并允许横向平滑滚动 */
+  .part-tabs,
+  .cz-tabs {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    flex-wrap: nowrap !important;
+    scrollbar-width: none !important;
+    -webkit-overflow-scrolling: touch;
+  }
+  .cz-tabs {
+    display: flex !important;
+  }
+  .cz-tabs > button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+  .part-tabs::-webkit-scrollbar,
+  .cz-tabs::-webkit-scrollbar {
+    display: none !important;
   }
   .login-card,
   .auth-card,
   .pwd-card {
     padding: 22px 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  html[data-theme] .topbar {
+    padding: 6px 8px !important;
+    gap: 4px !important;
+  }
+  html[data-theme] .topbar .brand-text {
+    font-size: 14px !important;
+    max-width: 104px;
+  }
+  html[data-theme] .topbar .topbar-tools :is(#btn-fun-menu, #btn-fx-tier) {
+    display: none !important;
+  }
+  html[data-theme] .topbar .user-chip b {
+    display: none !important;
+  }
+  html[data-theme] .topbar #btn-logout:not([hidden]) {
+    padding: 0 8px !important;
+    font-size: 12px !important;
+  }
+  :is(.part-tabs, .map-toc, .gesp-filters, .rescue-tabs, .st-tabs, .ib-tabs, .fun-tabs, .pg-subnav, .cz-tabs) {
+    max-width: 100% !important;
+    min-width: 0 !important;
   }
 }
 
@@ -872,19 +960,60 @@ html[data-theme] .topbar .nav {
   mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 18px), transparent 100%);
 }
 
-/* 8.6 降低后台/低配/减弱动态偏好下的无限循环 GPU 动画开销 */
+/* 8.6 降低后台/低配/减弱动态偏好下的无限循环 GPU 动画开销，并补齐无障碍媒体查询 */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+  html {
     scroll-behavior: auto !important;
   }
+  *, *::before, *::after {
+    animation-duration: 120ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color !important;
+    transition-duration: 120ms !important;
+  }
 }
-html[data-perf="eco"] :is(.light-spots, .topbar, .dsk-menubar, .dsk-dock, .gdk, .ad-topbar) {
+@media (prefers-reduced-transparency: reduce) {
+  :is(
+    .topbar, .gdk, .gdk-more, .kb-pro-bar, .lv-pro-bar,
+    .cz-panel, .st-modal, .ib-modal, .fun-modal, .modal-card,
+    .ad-topbar, .cq-fxt-pop
+  ) {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  html[data-theme="dark"] :is(.topbar, .gdk, .gdk-more, .kb-pro-bar, .lv-pro-bar, .cz-panel, .ad-topbar) {
+    background: var(--panel-solid, #141923) !important;
+  }
+  html[data-theme="light"] :is(.topbar, .gdk, .gdk-more, .kb-pro-bar, .lv-pro-bar, .cz-panel, .ad-topbar) {
+    background: var(--panel-solid, #ffffff) !important;
+  }
+}
+@media (prefers-contrast: more) {
+  html[data-theme] .topbar,
+  :is(.card, .panel, .kb-card, .level-card, .lv-card, .gesp-card, .rescue-card, .btn, input, select, textarea) {
+    border-width: 1.5px !important;
+    border-color: color-mix(in srgb, var(--ink, #ffffff) 48%, transparent) !important;
+  }
+  :is(a[href], button, input, select, textarea, summary, [tabindex="0"], [role="button"], [role="tab"]):focus-visible {
+    outline: 3px solid var(--accent, #0a84ff) !important;
+    outline-offset: 2px !important;
+  }
+}
+@media (forced-colors: active) {
+  html[data-theme] .topbar,
+  :is(.card, .panel, .kb-card, .level-card, .lv-card, .btn, .part-tab, .cz-tabs > button) {
+    border: 1px solid CanvasText !important;
+    forced-color-adjust: auto;
+  }
+  :is(a[href], button, input, select, textarea, summary, [tabindex="0"], [role="button"], [role="tab"]):focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+html:is([data-perf="static"], [data-perf="lite"]) :is(.light-spots, .topbar, .dsk-menubar, .dsk-dock, .gdk, .ad-topbar) {
   animation: none !important;
 }
-html[data-perf="eco"] :is(.panel, .card, .kb-card, .level-card, .gesp-card, .ad-kpi) {
+html:is([data-perf="static"], [data-perf="lite"]) :is(.panel, .card, .kb-card, .level-card, .gesp-card, .ad-kpi) {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
@@ -1036,7 +1165,6 @@ html[data-theme] .topbar {
   max-width: 100% !important;
   margin: 0 !important;
   border-radius: 0 !important;
-  corner-shape: round !important;
   border-top: 0 !important;
   border-left: 0 !important;
   border-right: 0 !important;
@@ -1046,7 +1174,6 @@ html[data-theme] .topbar {
 html[data-skin][data-theme] .topbar::before,
 html[data-theme] .topbar::before {
   border-radius: 0 !important;
-  corner-shape: round !important;
 }
 html[data-skin][data-theme] .topbar .topbar-tools,
 html[data-theme] .topbar .topbar-tools {
@@ -1066,7 +1193,6 @@ html[data-skin][data-theme] .topbar :is(
   height: 36px !important;
   min-height: 36px !important;
   border-radius: 999px !important;
-  corner-shape: round !important;
   border-width: 1px !important;
   font-family: var(--font-ui) !important;
   box-sizing: border-box !important;

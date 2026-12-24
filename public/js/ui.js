@@ -129,8 +129,8 @@ export function banner({ title = '', sub = '', icon = '✦', ms = 4600 } = {}) {
   el.className = 'banner';
   el.innerHTML = `<span class="banner-ico" aria-hidden="true">${esc(icon)}</span>
     <span class="banner-main">
-      <span class="banner-title">${title}</span>
-      ${sub ? `<span class="banner-sub">${sub}</span>` : ''}
+      <span class="banner-title">${esc(title)}</span>
+      ${sub ? `<span class="banner-sub">${esc(sub)}</span>` : ''}
     </span>`;
 
   const kill = () => {

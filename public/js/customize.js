@@ -35,7 +35,7 @@ const CURSOR_SIZE = { min: 30, max: 80, def: 32 };
 
 const SKINS = [
   { id: 'sk-dunhuang', name: '洞窟飞天', note: '敦煌壁画 · 液态琉璃与矿物金彩（默认）', c: ['#e8b04b', '#2f8f7a', '#c65a3c'] },
-  { id: 'sk-desktop', name: '桌面 Desktop', note: 'macOS 风格 · 全像素液态玻璃与动效', c: ['#0a84ff', '#30d158', '#ff9f0a'] },
+  { id: 'sk-desktop', name: '桌面 Desktop', note: '桌面玻璃风格 · 全像素液态玻璃与动效', c: ['#0a84ff', '#30d158', '#ff9f0a'] },
   { id: 'sk-aurora-veil', name: '极光帷幕', note: '北境极光 · 大气光学棱镜', c: ['#4dffc3', '#9b6bff', '#7ee3ff'] },
   { id: 'neon', name: '霓虹青紫', note: '默认赛博', c: ['#0b6b73', '#a11d3f', '#8a5a0b'] },
   { id: 'matrix', name: '矩阵绿', note: '黑客终端', c: ['#00ff66', '#b6ff3b', '#e8ff00'] },
@@ -1565,14 +1565,32 @@ function resetAll() {
   toast('全部外观已恢复默认', 'ok');
 }
 
-async function open() {
+let shopLoading = false;
+let shopOpenSeq = 0;
+function open() {
   if (!panel) buildPanel();
   stopTrial();
   if (preview) { preview = null; apply(); }
-  await loadShop();
+  const seq = ++shopOpenSeq;
+  shopLoading = !shop.loaded;
   render();
+  if (shopLoading) {
+    const grid = panel.querySelector('[data-cz-grid]');
+    if (grid && !grid.querySelector('.cz-loading-hint')) {
+      const hint = document.createElement('div');
+      hint.className = 'cz-loading-hint';
+      hint.style.cssText = 'grid-column:1/-1;padding:10px 14px;border-radius:10px;opacity:.75;font-size:13px;';
+      hint.textContent = '正在同步积分与已解锁外观…';
+      grid.prepend(hint);
+    }
+  }
   panel.classList.add('is-open');
-  panel.querySelector('.cz-close').focus();
+  panel.querySelector('.cz-close')?.focus();
+  loadShop().finally(() => {
+    if (seq !== shopOpenSeq) return;
+    shopLoading = false;
+    if (panel && panel.classList.contains('is-open')) render();
+  });
 }
 
 function close() {
@@ -1595,6 +1613,10 @@ export function initCustomize() {
   apply();
   // 皮肤亮度跟主题绑定：切主题要重算一遍
   window.addEventListener('themechange', () => apply());
+  // 路由切换时自动关闭积分商城面板
+  window.addEventListener('hashchange', () => {
+    if (panel && panel.classList.contains('is-open')) close();
+  });
   // 监听属性变更（如外部或测试脚本切换 data-skin / data-theme）同步重算强调色与对比色
   try {
     let syncing = false;

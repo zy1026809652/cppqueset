@@ -103,9 +103,19 @@ function createApp() {
   app.use(express.json({ limit: '96kb' }));
   app.use(parseCookies);
 
-  // 屏蔽开发调试原型页，禁止公网访问
+  // 屏蔽开发调试原型页及 7 个历史孤立旧文件，禁止公网访问
+  const BLOCKED_LEGACY_FILES = new Set([
+    '/app.js',
+    '/app.css',
+    '/levels.js',
+    '/star-preview.js',
+    '/js/glass-dock.css',
+    '/js/premium.css',
+    '/css/kb-book.css',
+  ]);
   app.use((req, res, next) => {
-    if (/^\/dev(\/|$)|^\/js\/index\.html$/i.test(req.path)) {
+    const reqPath = (req.path || '').toLowerCase();
+    if (/^\/dev(\/|$)|^\/js\/index\.html$/i.test(req.path) || BLOCKED_LEGACY_FILES.has(reqPath)) {
       return res.status(404).end();
     }
     return next();

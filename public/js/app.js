@@ -12,23 +12,23 @@
  */
 
 import { api, setUnauthorizedHandler } from './api.js';
-import { boot as authBoot, logout, currentUser, syncUser } from './auth.js';
+import { boot as authBoot, logout, currentUser, syncUser, clearLocalSession } from './auth.js';
 import { checkMilestones } from './milestone.js';
-import { $, esc, applyTheme, initTheme, toggleTheme, currentTheme, toast, zeroCanSpeak } from './ui.js';
-import { beginPageTransition, initSheen, applyThemeReveal } from './desktop-motion.js?v=20261218a';
-import { initCustomize, setFxPaused } from './customize.js?v=20261218b';
+import { $, esc, applyTheme, initTheme, toggleTheme, currentTheme, toast, zeroCanSpeak } from './ui.js?v=20261224i';
+import { beginPageTransition, initSheen, applyThemeReveal } from './desktop-motion.js?v=20261224i';
+import { initCustomize, setFxPaused } from './customize.js?v=20261224i';
 import { maybeShowWhatsNew } from './whatsnew.js';
 import { GlassKit } from './glasskit.js';
 import { initLiveUpdate } from './live-update.js';
 import { sfx } from './sound.js';
-import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20261223z';
+import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20261224i';
 import { initTutor } from './tutor.js';
 import { renderLogin } from './login.js';
 import { renderPassword } from './password.js';
-import { renderMap, renderLevel } from './levels.js?v=20261219c';
+import { renderMap, renderLevel } from './levels.js?v=20261224i';
 import { renderProgress } from './progress.js';
 import { renderGesp } from './gesp.js';
-import { renderRescue } from './rescue.js?v=20261218b';
+import { renderRescue } from './rescue.js?v=20261224i';
 import { flushPending as flushSubmissionOutbox } from './code-outbox.js';
 
 const view = $('#view');
@@ -51,6 +51,16 @@ let renderSeq = 0;      // 防止快速切页时旧页面回写 DOM
 /* #22 记住每个页面离开时的滚动位置：地图 / 知识库 / 考级动辄几千像素，回来不该回到顶部 */
 const scrollMemo = new Map();
 let lastRenderedHash = '';
+let hadSession = false;
+let onlineFlushBound = false;
+
+function bindOnlineOutboxFlush() {
+  if (onlineFlushBound) return;
+  onlineFlushBound = true;
+  window.addEventListener('online', () => {
+    if (currentUser()) flushSubmissionOutbox().catch(() => {});
+  });
+}
 
 /* ------------------------------------------------------------ 路由表 */
 
@@ -228,6 +238,8 @@ async function render() {
   markNav(route.name === 'level' ? 'map' : route.name === 'knowledge-point' ? 'knowledge' : route.name);
   // 关卡页把浮动入口收进工具栏，避免压住编辑器与提交按钮
   document.body.classList.toggle('is-level', route.name === 'level');
+  // 内嵌教师后台自带顶栏，隐藏学生顶栏避免双顶栏叠加
+  topbar.hidden = route.name === 'admin';
   /* 切页动效（macOS 改版）：旧页缩到 97% 淡出 → 玻璃骨架屏 → 新页推拉 / 窗口生长。
      必须在清空 view 之前开始，骨架屏才知道旧页占多大一块。 */
   const pageFx = beginPageTransition(view, route.name);
@@ -244,9 +256,12 @@ async function render() {
       case 'login':
         result = renderLogin(view, {
           afterLogin: () => {
+            hadSession = true;
             refreshHeader();
+            flushSubmissionOutbox().catch(() => {});
+            bindOnlineOutboxFlush();
             checkMilestones();
-            maybeShowWhatsNew();
+            if (parseHash().name !== 'admin') maybeShowWhatsNew();
           },
         });
         break;
@@ -350,14 +365,14 @@ function loadAdminAssets() {
   });
   // 与 /admin.html 保持完全一致的层叠顺序：admin.css / ideas-admin.css 在 typography.css 之前
   const cssPromises = [
-    addCss('/css/admin.css?v=20261223j', true),
-    addCss('/css/ideas-admin.css?v=20261223j', true),
-    addCss('/css/admin-v4.css?v=20261223j'),
-    addCss('/css/admin-v6.css?v=20261223j'),
-    addCss('/css/hig-audit-fixes-20261223.css?v=20261224e',
-    '/css/admin-dock-home.css?v=20261223j'),
-    addCss('/css/admin-hig.css?v=20261223j',
-      '/css/apple-hig-layout.css?v=20261223j'),
+    addCss('/css/admin.css?v=20261224i', true),
+    addCss('/css/ideas-admin.css?v=20261224i', true),
+    addCss('/css/admin-v4.css?v=20261224i'),
+    addCss('/css/admin-v6.css?v=20261224i'),
+    addCss('/css/hig-audit-fixes-20261223.css?v=20261224i',
+    '/css/admin-dock-home.css?v=20261224i'),
+    addCss('/css/admin-hig.css?v=20261224i',
+      '/css/apple-hig-layout.css?v=20261224i'),
   ];
 
   const loadScript = (src) => new Promise((resolve, reject) => {
@@ -370,17 +385,22 @@ function loadAdminAssets() {
     document.body.appendChild(el);
   });
 
-  const scriptChain = loadScript('/js/admin.js?v=20261220a')
-    .then(() => loadScript('/js/admin-cast.js?v=20261220a'))
-    .then(() => loadScript('/js/admin-v5.js?v=20261220a'))
-    .then(() => loadScript('/js/admin-v6.js?v=20261220a'))
-    .then(() => loadScript('/js/hig-dialog.js?v=20261224e', '/js/admin-classroom.js?v=20261220a'))
+  const scriptChain = loadScript('/js/admin.js?v=20261224i')
+    .then(() => loadScript('/js/admin-cast.js?v=20261224i'))
+    .then(() => loadScript('/js/admin-v5.js?v=20261224i'))
+    .then(() => loadScript('/js/admin-v6.js?v=20261224i'))
+    .then(() => loadScript('/js/hig-dialog.js?v=20261224i', '/js/admin-classroom.js?v=20261224i'))
     .then(() => {
       if (!window.CQAdmin) throw new Error('后台没挂上（CQAdmin 未就绪）');
       return window.CQAdmin;
     });
 
-  adminAssetsPromise = Promise.all([Promise.all(cssPromises), scriptChain]).then(([, api]) => api);
+  adminAssetsPromise = Promise.all([Promise.all(cssPromises), scriptChain])
+    .then(([, api]) => api)
+    .catch((err) => {
+      adminAssetsPromise = null;
+      throw err;
+    });
   return adminAssetsPromise;
 }
 
@@ -601,12 +621,12 @@ async function start() {
   wireHeader();
   startWakeTip();
 
-  /* 会话过期（401）时统一处理：清 UI 登录态，回登录页。
+  /* 会话过期（401）时统一处理：清本地与 UI 登录态，回登录页。
      但「从来没登录过的人」第一次打开站点也是 401 —— 那不是过期，
      再弹一句「登录过期了」只会让人以为自己弄丢了什么。 */
-  let hadSession = false;
   setUnauthorizedHandler(() => {
     const onLogin = parseHash().name === 'login';
+    clearLocalSession();
     refreshHeader();
     if (onLogin) return;
     location.replace('#/login');
@@ -628,7 +648,7 @@ async function start() {
      学生在写代码时会被无预警刷一下。要恢复只需把下面这行取消注释。 */
   // initLiveUpdate();
 
-  topbar.hidden = false;
+  topbar.hidden = parseHash().name === 'admin';
   const bootEl = document.getElementById('boot');
   if (bootEl) bootEl.remove();
 
@@ -636,11 +656,9 @@ async function start() {
   if (currentUser()) {
     // 上次断网 / 带宽打满时留下的提交，登录后安静地补交；失败会继续留在本地
     flushSubmissionOutbox().catch(() => {});
-    window.addEventListener('online', () => {
-      if (currentUser()) flushSubmissionOutbox().catch(() => {});
-    });
+    bindOnlineOutboxFlush();
     checkMilestones();   // 有未读的里程碑就弹半屏通知（每满 4 关 +30）
-    maybeShowWhatsNew(); // 每个学生接下来三次打开站点会看到「本次更新」
+    if (parseHash().name !== 'admin') maybeShowWhatsNew(); // 教师后台不弹学生版「本次更新」
   }
 
   // 判题加分发生在页面停留期间：顶栏原来要刷新整页才变，这里主动重拉一次本人信息。

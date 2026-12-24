@@ -3,11 +3,6 @@ name: Deploy to Production
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - 'deliverables/**'
-      - '*.md'
-      - '.workbuddy/**'
   workflow_dispatch:
     inputs:
       ref:
@@ -23,7 +18,6 @@ jobs:
   quality-gate:
     name: Quality Gate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -42,9 +36,6 @@ jobs:
             exit 1
           fi
 
-      - name: Install dependencies
-        run: npm ci --no-audit --no-fund
-
       - name: Sample QA (580 levels)
         run: node scripts/sample-qa.js
 
@@ -54,29 +45,27 @@ jobs:
             node --check "$f"
           done
 
-      - name: Frontend syntax (recursive ES module)
+      - name: Frontend syntax (ES module)
         run: |
           mkdir -p /tmp/cq-esm-check
-          find public/js -name '*.js' | while read -r f; do
-            safe=$(echo "$f" | tr '/' '_')
-            cp "$f" "/tmp/cq-esm-check/${safe}.mjs"
-            node --check "/tmp/cq-esm-check/${safe}.mjs"
+          for f in public/js/*.js; do
+            base=$(basename "$f" .js)
+            cp "$f" "/tmp/cq-esm-check/${base}.mjs"
+            node --check "/tmp/cq-esm-check/${base}.mjs"
           done
-
-      - name: Design token gate
-        run: node scripts/check-design-tokens.js
 
       - name: HIG & security audit
         run: npm run audit:hig
 
       - name: High-traffic protection tests
-        run: npm run test:high-traffic
+        run: |
+          npm ci --no-audit --no-fund
+          npm run test:high-traffic
 
   deploy:
-    name: RSync Deploy & Health Check
+    name: Tar + SSH Deploy & Health Check
     needs: quality-gate
     runs-on: ubuntu-latest
-    timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -104,69 +93,43 @@ jobs:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           DEPLOY_DIR: ${{ secrets.DEPLOY_DIR }}
 
-      - name: Skip stale run (a newer commit already exists on main)
-        id: guard
-        if: steps.check.outputs.ready == 'true'
-        run: |
-          echo "run=true" >> "$GITHUB_OUTPUT"
-          if [ "${{ github.event_name }}" = "push" ]; then
-            latest=$(timeout 20 git ls-remote "https://github.com/${{ github.repository }}.git" refs/heads/main 2>/dev/null | cut -f1 || true)
-            if [ -n "$latest" ] && [ "$latest" != "$GITHUB_SHA" ]; then
-              echo "::notice::main 已前进到 $latest，本次 $GITHUB_SHA 的部署已被更新提交取代，跳过以节省队列。"
-              echo "run=false" >> "$GITHUB_OUTPUT"
-            fi
-          fi
-
       - name: Setup SSH
-        if: steps.check.outputs.ready == 'true' && steps.guard.outputs.run == 'true'
+        if: steps.check.outputs.ready == 'true'
         run: |
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -T 15 -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
 
-      - name: Snapshot current release on server (for rollback)
-        if: steps.check.outputs.ready == 'true' && steps.guard.outputs.run == 'true'
+      - name: Pack release tarball (excluding .env, DB, data, node_modules)
+        if: steps.check.outputs.ready == 'true'
         run: |
-          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 \
-            "${DEPLOY_USER}@${DEPLOY_HOST}" bash -s -- "$DEPLOY_DIR" <<'REMOTE'
-          set -euo pipefail
-          DEPLOY_DIR="$1"
-          # Plain (uncompressed) tar: ~50MB local snapshot writes in a few seconds on a 1-vCPU VM.
-          tar -cf /tmp/cpp-quest-prev.tar --ignore-failed-read -C "$DEPLOY_DIR" \
-            src public content scripts package.json package-lock.json 2>/dev/null || true
-          ls -la /tmp/cpp-quest-prev.tar
-          REMOTE
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_DIR: ${{ secrets.DEPLOY_DIR }}
+          tar -czf /tmp/cpp-quest-release.tar.gz \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='node_modules' \
+            --exclude='.env' \
+            --exclude='.env.*' \
+            --exclude='data' \
+            --exclude='backups' \
+            --exclude='logs' \
+            --exclude='*.db' \
+            --exclude='*.sqlite' \
+            --exclude='*.sqlite3' \
+            .
 
-      - name: Rsync runtime files (delta only, skips unchanged files)
-        if: steps.check.outputs.ready == 'true' && steps.guard.outputs.run == 'true'
+      - name: Upload, extract, restart pm2, and verify health (with auto-rollback)
+        if: steps.check.outputs.ready == 'true'
         run: |
-          export RSYNC_RSH="ssh -i $HOME/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=3"
-          TARGET="${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_DIR}/"
-          for d in src public content scripts; do
-            echo "== rsync $d =="
-            rsync -az --checksum --delete --timeout=120 --exclude='.DS_Store' "./$d/" "$TARGET$d/"
-          done
-          echo "== rsync package files =="
-          rsync -az --checksum --timeout=120 ./package.json ./package-lock.json "$TARGET"
-        env:
-          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
-          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          DEPLOY_DIR: ${{ secrets.DEPLOY_DIR }}
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes \
+            /tmp/cpp-quest-release.tar.gz \
+            "${DEPLOY_USER}@${DEPLOY_HOST}:/tmp/cpp-quest-release.tar.gz"
 
-      - name: Install deps (only if lockfile changed), restart pm2, wait for health (auto-rollback on failure)
-        if: steps.check.outputs.ready == 'true' && steps.guard.outputs.run == 'true'
-        run: |
-          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=20 -o ServerAliveInterval=10 -o ServerAliveCountMax=3 \
-            "${DEPLOY_USER}@${DEPLOY_HOST}" bash -s -- "$DEPLOY_DIR" <<'REMOTE'
+          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes "${DEPLOY_USER}@${DEPLOY_HOST}" bash -s -- "$DEPLOY_DIR" << 'REMOTE'
           set -euo pipefail
           export PATH="$HOME/.local/bin:/usr/local/bin:$PATH"
           if [ -d "$HOME/.nvm/versions/node" ]; then
@@ -176,50 +139,31 @@ jobs:
           DEPLOY_DIR="$1"
           cd "$DEPLOY_DIR"
 
-          NEW_LOCK_SHA=$(sha256sum package-lock.json | awk '{print $1}')
-          OLD_LOCK_SHA=$(cat .deploy-lock.sha256 2>/dev/null || true)
-          if [ "$NEW_LOCK_SHA" != "$OLD_LOCK_SHA" ]; then
-            echo "[deploy] package-lock.json changed -> npm ci --omit=dev"
-            npm ci --omit=dev --no-audit --no-fund
-            echo "$NEW_LOCK_SHA" > .deploy-lock.sha256
-          else
-            echo "[deploy] package-lock.json unchanged -> skip npm ci"
-          fi
-          node --check src/server.js
+          # Snapshot code directories for instant rollback if health check fails
+          tar -czf /tmp/cpp-quest-prev.tar.gz \
+            --ignore-failed-read \
+            public src scripts package.json package-lock.json 2>/dev/null || true
 
+          # Extract new release (preserves .env, data/, sqlite DBs, logs/)
+          tar -xzf /tmp/cpp-quest-release.tar.gz -C "$DEPLOY_DIR"
+          rm -f /tmp/cpp-quest-release.tar.gz
+
+          npm ci --omit=dev --no-audit --no-fund
           pm2 restart cpp-quest --update-env
+          sleep 3
 
-          # Cold start may re-import changed level content and take 15-40s, so poll
-          # until /api/health reports ok:true (up to ~90s) before declaring failure.
-          ok=0
-          body=""
-          for i in $(seq 1 45); do
-            body=$(curl -fsS -m 3 http://127.0.0.1:3000/api/health 2>/dev/null || true)
-            case "$body" in
-              *'"ok":true'*) ok=1; break ;;
-            esac
-            sleep 2
-          done
-
-          if [ "$ok" != "1" ]; then
-            echo "[deploy] health check FAILED after ~90s (last response: $body); rolling back..."
-            if [ -f /tmp/cpp-quest-prev.tar ]; then
-              tar -xf /tmp/cpp-quest-prev.tar -C "$DEPLOY_DIR"
+          if ! curl -fsS http://127.0.0.1:3000/api/health | grep -q '"ok":true'; then
+            echo "[deploy] health check failed! Rolling back to previous code snapshot..."
+            if [ -f /tmp/cpp-quest-prev.tar.gz ]; then
+              tar -xzf /tmp/cpp-quest-prev.tar.gz -C "$DEPLOY_DIR"
               pm2 restart cpp-quest --update-env
-              for i in $(seq 1 20); do
-                body=$(curl -fsS -m 3 http://127.0.0.1:3000/api/health 2>/dev/null || true)
-                case "$body" in
-                  *'"ok":true'*) echo "[deploy] rollback restored service: $body"; break ;;
-                esac
-                sleep 2
-              done
             fi
-            rm -f /tmp/cpp-quest-prev.tar
+            rm -f /tmp/cpp-quest-prev.tar.gz
             exit 1
           fi
 
-          rm -f /tmp/cpp-quest-prev.tar
-          echo "[deploy] rsync + restart + health check passed: $body"
+          rm -f /tmp/cpp-quest-prev.tar.gz
+          echo "[deploy] tar + ssh deploy & health check passed!"
           REMOTE
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}

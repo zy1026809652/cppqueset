@@ -9,8 +9,8 @@
  *   3. 文案写成「跟你说话」的口气，每条都回答「这跟我有什么关系」。
  */
 import { api } from './api.js';
-import { esc } from './ui.js';
-import { setFxPaused } from './customize.js?v=20261224f';
+import { esc } from './ui.js?v=20261224i';
+import { setFxPaused } from './customize.js?v=20261224i';
 import { GlassKit } from './glasskit.js';
 
 const ENTRIES = [
@@ -116,7 +116,7 @@ export async function maybeShowWhatsNew() {
   root.innerHTML = `
     <div class="wn-veil" data-wn-close></div>
     <section class="wn-card" role="dialog" aria-modal="true" aria-labelledby="wn-title"
-             data-glass data-gk-variant="panel" data-gk-radius="46" data-gk-order="3">
+             data-glass data-gk-variant="panel">
       <header class="wn-head">
         <div class="wn-head-main">
           <span class="wn-kicker mono">版本更新说明 · ${esc(info.version || '')}</span>
@@ -155,10 +155,7 @@ export async function maybeShowWhatsNew() {
   GlassKit.setPaused(true);
   GlassKit.init(root);
 
-  let closed = false;
   const close = () => {
-    if (closed) return;
-    closed = true;
     root.classList.add('is-out');
     document.documentElement.classList.remove('wn-open');
     setFxPaused('whatsnew', false);

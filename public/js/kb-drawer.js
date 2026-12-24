@@ -10,8 +10,8 @@
  */
 
 import { api } from './api.js';
-import { esc } from './ui.js';
-import { render as md } from './md.js?v=20261223l';
+import { esc } from './ui.js?v=20261224i';
+import { render as md } from './md.js?v=20261224i';
 import { sfx } from './sound.js';
 
 let openEl = null;

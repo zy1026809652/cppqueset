@@ -168,8 +168,9 @@ mark.kb-hl,
   color: #7c3f00 !important;
 }
 
-/* 6. P1 · 知识库列表目录胶囊、文章单行吸顶、公式与 C++ 语法高亮 */
-.kb-toc,
+/* 6. P1 · 知识库列表目录胶囊、文章单行吸顶、公式与 C++ 语法高亮
+ * 注意：.kb-toc 是侧边栏竖向目录（在窄屏 <=1060px 和桌面皮肤下需按原规则 display:none 隐藏），
+ * 且其子项 .kb-toc-item 是带时间轴圆点的 3 列 Grid，严禁用 flex!important / inline-flex!important 覆盖！ */
 .kb-mod-toc,
 .kb-index-nav {
   display: flex !important;
@@ -177,7 +178,6 @@ mark.kb-hl,
   gap: 8px !important;
   align-items: center !important;
 }
-.kb-toc a,
 .kb-mod-toc a,
 .kb-index-nav a {
   display: inline-flex !important;
@@ -190,6 +190,13 @@ mark.kb-hl,
   line-height: 1.3 !important;
   text-decoration: none !important;
   white-space: nowrap !important;
+}
+.kb-toc {
+  overflow-x: hidden;
+  min-width: 0;
+}
+.kb-toc-list {
+  overflow-x: hidden;
 }
 .kb-step-nav {
   display: flex !important;
@@ -671,9 +678,10 @@ body.admin .ad-sub-code {
     scroll-behavior: auto !important;
   }
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 120ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-property: opacity, color, background-color, border-color !important;
+    transition-duration: 120ms !important;
   }
 }
 
@@ -939,3 +947,259 @@ html[data-theme="dark"] .ed-sub-badge.is-judging { color: #22d3ee; }
   overflow-x: auto;
   max-height: 260px;
 }
+
+/* ============================================================
+   教师后台「提交」按班级筛选/分组 + 全量 ACM/OI 状态芯片（2026-12-24）
+   ============================================================ */
+.sub-class-select {
+  min-width: 128px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel-2, var(--panel));
+  color: var(--ink);
+  font-size: 13px;
+}
+.sub-cohort-tag {
+  background: rgba(59, 130, 246, 0.14);
+  color: #2563eb;
+  font-weight: 600;
+}
+html[data-theme="dark"] .sub-cohort-tag {
+  color: #93c5fd;
+}
+.sub-class-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.sub-class-group[hidden] {
+  display: none !important;
+}
+.sub-class-group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent, #3b82f6) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent, #3b82f6) 24%, transparent);
+}
+.sub-class-group-head b {
+  font-size: 14px;
+  color: var(--ink);
+}
+.sub-class-group-head span {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.ad-verdict-pill.is-tle     { border-color: rgba(245, 158, 11, 0.45); color: #d97706; }
+.ad-verdict-pill.is-mle     { border-color: rgba(139, 92, 246, 0.45); color: #7c3aed; }
+.ad-verdict-pill.is-re      { border-color: rgba(249, 115, 22, 0.45); color: #ea580c; }
+.ad-verdict-pill.is-ole     { border-color: rgba(217, 119, 6, 0.45);  color: #b45309; }
+.ad-verdict-pill.is-pe      { border-color: rgba(202, 138, 4, 0.45);  color: #a16207; }
+.ad-verdict-pill.is-se,
+.ad-verdict-pill.is-ie      { border-color: rgba(100, 116, 139, 0.45); color: #64748b; }
+.ad-verdict-pill.is-pending { border-color: rgba(6, 182, 212, 0.45);  color: #0891b2; }
+
+html[data-theme="dark"] .ad-verdict-pill.is-tle     { color: #fbbf24; }
+html[data-theme="dark"] .ad-verdict-pill.is-mle     { color: #c084fc; }
+html[data-theme="dark"] .ad-verdict-pill.is-re      { color: #fb923c; }
+html[data-theme="dark"] .ad-verdict-pill.is-ole     { color: #fbbf24; }
+html[data-theme="dark"] .ad-verdict-pill.is-pe      { color: #facc15; }
+html[data-theme="dark"] .ad-verdict-pill.is-se,
+html[data-theme="dark"] .ad-verdict-pill.is-ie      { color: #cbd5e1; }
+html[data-theme="dark"] .ad-verdict-pill.is-pending { color: #22d3ee; }
+
+.tag.v-tle { background: rgba(245, 158, 11, 0.18); color: #b45309; }
+.tag.v-mle { background: rgba(139, 92, 246, 0.18); color: #7c3aed; }
+.tag.v-re  { background: rgba(249, 115, 22, 0.18); color: #c2410c; }
+.tag.v-ole { background: rgba(217, 119, 6, 0.18);  color: #b45309; }
+.tag.v-pe  { background: rgba(202, 138, 4, 0.18);  color: #a16207; }
+.tag.v-se,
+.tag.v-ie  { background: rgba(100, 116, 139, 0.18); color: #475569; }
+
+html[data-theme="dark"] .tag.v-tle { color: #fbbf24; }
+html[data-theme="dark"] .tag.v-mle { color: #c084fc; }
+html[data-theme="dark"] .tag.v-re  { color: #fb923c; }
+html[data-theme="dark"] .tag.v-ole { color: #fbbf24; }
+html[data-theme="dark"] .tag.v-pe  { color: #facc15; }
+html[data-theme="dark"] .tag.v-se,
+html[data-theme="dark"] .tag.v-ie  { color: #cbd5e1; }
+
+/* ============================================================
+   教师端答题页：隐藏测试点展示面板（2026-12-24）
+   ============================================================ */
+.teacher-hidden-cases {
+  margin-top: 12px;
+  border-color: color-mix(in srgb, var(--accent, #3b82f6) 36%, transparent);
+  background: color-mix(in srgb, var(--accent, #3b82f6) 5%, transparent);
+}
+.teacher-hidden-cases > summary {
+  font-weight: 700;
+  color: var(--ink);
+}
+.thc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.thc-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.thc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.thc-head b {
+  font-size: 13px;
+  color: var(--ink);
+}
+.thc-tag {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.14);
+  color: #7c3aed;
+}
+html[data-theme="dark"] .thc-tag {
+  color: #c4b5fd;
+}
+.thc-actions {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.thc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 720px) {
+  .thc-grid { grid-template-columns: 1fr; }
+}
+.thc-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.thc-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.thc-pre {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.5;
+  max-height: 180px;
+  overflow: auto;
+  white-space: pre;
+}
+
+/* ============================================================
+   ROUND 5 AUDIT FIXES: P1-17 / P1-18 / P2-04 / P2-05 (2026-12-24)
+   ============================================================ */
+
+/* P1-17 · 暗色敦煌主题下五题切换栏 .part-tabs / .part-tab 高对比度与右侧渐隐提示 */
+html[data-theme="dark"] .part-tabs,
+html[data-skin="sk-dunhuang"][data-theme="dark"] .part-tabs {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-right: 28px;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+}
+html[data-theme="dark"] .part-tabs::-webkit-scrollbar {
+  display: none;
+}
+html[data-theme="dark"] .part-tab,
+html[data-skin="sk-dunhuang"][data-theme="dark"] .part-tab {
+  background: rgba(18, 22, 32, 0.84) !important;
+  border-color: rgba(248, 232, 198, 0.28) !important;
+  color: #f3ece0 !important;
+}
+html[data-theme="dark"] .part-tab.is-on,
+html[data-skin="sk-dunhuang"][data-theme="dark"] .part-tab.is-on {
+  background: rgba(34, 28, 20, 0.96) !important;
+  border-color: rgba(245, 195, 102, 0.72) !important;
+  color: #fff6e0 !important;
+  font-weight: 700 !important;
+}
+
+/* P1-18 · 统一通知层级：#banners 与 #toasts 置于全部模态框之上，并避开右下角 FAB */
+:root {
+  --z-banner: 10080;
+  --z-toast: 10080;
+}
+#banners,
+.banners {
+  z-index: 10080 !important;
+  max-width: min(520px, calc(100vw - 24px));
+}
+#toasts,
+.toasts {
+  z-index: 10080 !important;
+  bottom: 84px !important;
+}
+body:is(.admin, .admin-mode).admin-scope #banners,
+body:is(.admin, .admin-mode).admin-scope .banners {
+  top: auto !important;
+  bottom: 20px !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%) !important;
+  max-width: min(460px, calc(100vw - 32px)) !important;
+}
+
+/* P2-04 · 浅色模式主导航激活态、Dock 激活标签、知识库目录计数与页脚分隔点达到 WCAG AA >= 4.5:1 */
+html[data-theme="light"] .topbar .nav a.is-active,
+html[data-theme="light"] .topbar .nav a[aria-current="page"],
+html[data-theme="light"] .topbar .nav a.is-on {
+  color: #6b4608 !important;
+}
+html[data-theme="light"] .gdk-label {
+  color: #6b4608 !important;
+}
+html[data-theme="light"] .kb-toc-total {
+  color: #6b4608 !important;
+  opacity: 1 !important;
+}
+html[data-theme="light"] .dq-sep {
+  color: #4b5563 !important;
+  opacity: 0.9 !important;
+}
+html[data-theme="dark"] .dq-sep {
+  color: #cbd5e1 !important;
+  opacity: 0.85 !important;
+}
+
+/* P2-05 · 登录页桌面端 .light-spots 消除 12px 横向溢出 */
+.light-spots {
+  inset: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  overflow: hidden !important;
+}
+

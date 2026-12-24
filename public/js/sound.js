@@ -108,7 +108,7 @@ export const sfx = {
 
   setLight() {
     vol = 1;
-    try { localStorage.setItem(VOL_KEY, light ? 'light' : 'loud'); } catch { /* 忽略 */ }
+    try { localStorage.setItem(VOL_KEY, 'loud'); } catch { /* 忽略 */ }
   },
 
   /** 通用点击：极短、极轻，只提供触感反馈 */

@@ -13,7 +13,7 @@ import { api, normalizeSubmission, isFinished, ApiError } from './api.js';
 import { enqueue as enqueueOutOfBox } from './code-outbox.js';
 import { esc, clip, banner } from './ui.js';
 import { sfx } from './sound.js';
-import { celebrate } from './desktop-motion.js?v=20261224f';
+import { celebrate } from './desktop-motion.js';
 import { openKbDrawer } from './kb-drawer.js';
 
 /* ------------------------------------------------------------ 常量表 */
@@ -223,11 +223,11 @@ export async function createSubmission({ levelSlug, code, clientToken, signal })
       deduplicated: Boolean(res.deduplicated),
     };
   } catch (err) {
-    // 网络断了、401（登录过期）、429、服务器 5xx：先存本地待发箱，下次登录后自动补交。
+    // 网络断了、401（登录过期）、403（CSRF 过期）、429、服务器 5xx：先存本地待发箱，下次登录后自动补交。
     // 主动取消（CANCELLED）和其他 4xx 不入队，避免反复补交无效请求。
     const status = Number(err && err.status);
     const cancelled = Boolean(err && err.code === 'CANCELLED');
-    const retryable = !cancelled && (!status || status === 401 || status === 429 || status >= 500);
+    const retryable = !cancelled && (!status || status === 401 || status === 403 || status === 429 || status >= 500);
     if (retryable && clientToken && code) {
       try { await enqueueOutOfBox({ clientToken, levelSlug, code }); err.outboxQueued = true; }
       catch { /* localStorage / IndexedDB 都写不进去，编辑器草稿still在 */ }
@@ -390,8 +390,21 @@ function diffColumns(userText, wantText) {
  * 两个都没有（hidden 点）就只说明「未通过」，不给任何数据。
  */
 function renderTestDetail(result, samples) {
-  if (result.visibility === 'hidden') {
-    /* #40 隐藏点不泄露数据，但保留「第几组 + 大概率是什么类型」的信息 */
+  const hasTeacherHiddenData = result.visibility === 'hidden'
+    && ((result.stdin !== null && result.stdin !== undefined)
+      || (result.expectedStdout !== null && result.expectedStdout !== undefined));
+
+  if (result.visibility === 'hidden' && !hasTeacherHiddenData) {
+    /* 学生端：隐藏点不泄露数据，区分已通过 / 未通过 */
+    if (result.verdict === 'AC') {
+      return `
+        <div class="note note-ok">
+          <div>
+            <b>第 ${esc(result.seq)} 组隐藏测试点已通过</b><br>
+            这一组为隐藏评测点，你的程序输出与标准答案完全一致。
+          </div>
+        </div>`;
+    }
     return `
       <div class="note note-warn">
         <div>
@@ -402,6 +415,12 @@ function renderTestDetail(result, samples) {
         </div>
       </div>`;
   }
+
+  const hiddenTeacherBanner = hasTeacherHiddenData
+    ? `<div class="note ${result.verdict === 'AC' ? 'note-ok' : 'note-warn'}" style="margin-bottom:8px">
+         <div><b>第 ${esc(result.seq)} 组隐藏测试点（仅教师可见 · ${esc(result.verdict || '')}）</b></div>
+       </div>`
+    : '';
 
   const sample = samples.find((s) => Number(s.seq) === Number(result.seq));
   const stdin = result.stdin ?? (sample ? sample.stdin : null);
@@ -422,7 +441,7 @@ function renderTestDetail(result, samples) {
   }
 
   const cols = diffColumns(got, want);
-  return `
+  return `${hiddenTeacherBanner}
     <div class="cmp">
       <div class="cmp-col">
         <h5>输入</h5>

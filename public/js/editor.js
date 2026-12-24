@@ -559,7 +559,7 @@ function lintCode(code) {
   if (count(/\(/g) !== count(/\)/g)) issues.push({ level: 'error', text: '小括号不成对：( ' + count(/\(/g) + ' 个，) ' + count(/\)/g) + ' 个' });
   if (count(/\[/g) !== count(/\]/g)) issues.push({ level: 'error', text: '中括号不成对：[ ' + count(/\[/g) + ' 个，] ' + count(/\]/g) + ' 个' });
   if (!/int\s+main\s*\(/.test(code)) issues.push({ level: 'warn', text: '没找到 int main()，判题系统找不到程序入口' });
-  if (!/#include\s*<\w+>/.test(code)) issues.push({ level: 'warn', text: '没有 #include，cin/cout 可能用不了' });
+  if (!/#include\s*(?:<[^>]+>|"[^"]+")/.test(code)) issues.push({ level: 'warn', text: '没有 #include，cin/cout 可能用不了' });
   if (/using\s+namespace\s+std\s*[^\s;]/.test(code)) issues.push({ level: 'warn', text: 'using namespace std 后面可能少了分号' });
   if (/\t/.test(code)) issues.push({ level: 'warn', text: '代码里有 Tab，和空格混用容易缩进错乱（可点「整理缩进」）' });
   return issues;
@@ -969,10 +969,12 @@ export async function createEditor(host, { value = '', onChange = null, onSave =
       const out = src.map((line) => {
         const trimmed = line.trim();
         if (!trimmed) return '';
-        if (/^[}\])]/.test(trimmed)) depth = Math.max(0, depth - 1);
+        const leadingClose = (trimmed.match(/^[}\]]+/) || [''])[0].length;
+        if (leadingClose > 0) depth = Math.max(0, depth - leadingClose);
         const text = '    '.repeat(depth) + trimmed.replace(/\s+$/, '');
-        const open = (trimmed.match(/[{\[]/g) || []).length;
-        const close = (trimmed.match(/[}\]]/g) || []).length;
+        const rest = trimmed.slice(leadingClose);
+        const open = (rest.match(/[{\[]/g) || []).length;
+        const close = (rest.match(/[}\]]/g) || []).length;
         depth = Math.max(0, depth + open - close);
         return text;
       });

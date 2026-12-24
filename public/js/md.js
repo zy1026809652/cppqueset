@@ -32,66 +32,80 @@ function safeImgSrc(url) {
   return null;
 }
 
-/** 轻量无依赖 LaTeX 行内公式美化（输入已 HTML 转义，仅输出白名单标签） */
-function formatMathExpr(rawEscaped) {
+/** 轻量无依赖 LaTeX 行内/块级公式美化（输入已 HTML 转义，仅输出白名单标签） */
+function formatMathExpr(rawEscaped, isBlock = false) {
   let s = rawEscaped.trim();
-  // 常见 LaTeX 符号与函数
+  // 先保护 \{ 与 \} 字面量花括号，避免被末尾的分组花括号清理误删
+  const L_BRACE = '\u0002L\u0002';
+  const R_BRACE = '\u0002R\u0002';
+  s = s.replace(/\\\{/g, L_BRACE).replace(/\\\}/g, R_BRACE);
+
+  // 常见 LaTeX 符号与函数（用 (?![A-Za-z]) 替代 \b，防止 \sum_{i=1}^n 因 _ 属于 \w 匹配失败）
   s = s
     .replace(/\\text\{([^{}]*)\}/g, '$1')
     .replace(/\\mathrm\{([^{}]*)\}/g, '$1')
     .replace(/\\mathbf\{([^{}]*)\}/g, '<strong>$1</strong>')
-    .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)')
-    .replace(/\\sqrt\{([^{}]+)\}/g, '√($1)')
     .replace(/\\lfloor\s*/g, '⌊').replace(/\\rfloor/g, '⌋')
     .replace(/\\lceil\s*/g, '⌈').replace(/\\rceil/g, '⌉')
     .replace(/\\left\s*/g, '').replace(/\\right\s*/g, '')
-    .replace(/\\log\b/g, 'log')
-    .replace(/\\ln\b/g, 'ln')
-    .replace(/\\min\b/g, 'min')
-    .replace(/\\max\b/g, 'max')
-    .replace(/\\gcd\b/g, 'gcd')
-    .replace(/\\bmod\b/g, ' mod ')
-    .replace(/\\mod\b/g, ' mod ')
-    .replace(/\\le(?:q)?\b/g, '≤')
-    .replace(/\\ge(?:q)?\b/g, '≥')
-    .replace(/\\ne(?:q)?\b/g, '≠')
-    .replace(/\\approx\b/g, '≈')
-    .replace(/\\times\b/g, '×')
-    .replace(/\\cdot\b/g, '·')
-    .replace(/\\div\b/g, '÷')
-    .replace(/\\pm\b/g, '±')
-    .replace(/\\infty\b/g, '∞')
-    .replace(/\\sum\b/g, 'Σ')
-    .replace(/\\prod\b/g, 'Π')
-    .replace(/\\alpha\b/g, 'α')
-    .replace(/\\beta\b/g, 'β')
-    .replace(/\\theta\b/g, 'θ')
-    .replace(/\\pi\b/g, 'π')
-    .replace(/\\in\b/g, '∈')
-    .replace(/\\notin\b/g, '∉')
-    .replace(/\\subseteq\b/g, '⊆')
-    .replace(/\\subset\b/g, '⊂')
-    .replace(/\\cup\b/g, '∪')
-    .replace(/\\cap\b/g, '∩')
-    .replace(/\\to\b|\\rightarrow\b/g, '→')
-    .replace(/\\leftarrow\b/g, '←')
-    .replace(/\\leftrightarrow\b/g, '↔')
-    .replace(/\\Rightarrow\b/g, '⇒')
-    .replace(/\\dots\b|\\cdots\b|\\ldots\b/g, '…')
+    .replace(/\\log(?![A-Za-z])/g, 'log')
+    .replace(/\\ln(?![A-Za-z])/g, 'ln')
+    .replace(/\\min(?![A-Za-z])/g, 'min')
+    .replace(/\\max(?![A-Za-z])/g, 'max')
+    .replace(/\\gcd(?![A-Za-z])/g, 'gcd')
+    .replace(/\\bmod(?![A-Za-z])/g, ' mod ')
+    .replace(/\\mod(?![A-Za-z])/g, ' mod ')
+    .replace(/\\le(?:q)?(?![A-Za-z])/g, '≤')
+    .replace(/\\ge(?:q)?(?![A-Za-z])/g, '≥')
+    .replace(/\\ne(?:q)?(?![A-Za-z])/g, '≠')
+    .replace(/\\approx(?![A-Za-z])/g, '≈')
+    .replace(/\\times(?![A-Za-z])/g, '×')
+    .replace(/\\cdot(?![A-Za-z])/g, '·')
+    .replace(/\\div(?![A-Za-z])/g, '÷')
+    .replace(/\\pm(?![A-Za-z])/g, '±')
+    .replace(/\\infty(?![A-Za-z])/g, '∞')
+    .replace(/\\sum(?![A-Za-z])/g, 'Σ')
+    .replace(/\\prod(?![A-Za-z])/g, 'Π')
+    .replace(/\\alpha(?![A-Za-z])/g, 'α')
+    .replace(/\\beta(?![A-Za-z])/g, 'β')
+    .replace(/\\theta(?![A-Za-z])/g, 'θ')
+    .replace(/\\pi(?![A-Za-z])/g, 'π')
+    .replace(/\\in(?![A-Za-z])/g, '∈')
+    .replace(/\\notin(?![A-Za-z])/g, '∉')
+    .replace(/\\subseteq(?![A-Za-z])/g, '⊆')
+    .replace(/\\subset(?![A-Za-z])/g, '⊂')
+    .replace(/\\cup(?![A-Za-z])/g, '∪')
+    .replace(/\\cap(?![A-Za-z])/g, '∩')
+    .replace(/\\to(?![A-Za-z])|\\rightarrow(?![A-Za-z])/g, '→')
+    .replace(/\\leftarrow(?![A-Za-z])/g, '←')
+    .replace(/\\leftrightarrow(?![A-Za-z])/g, '↔')
+    .replace(/\\Rightarrow(?![A-Za-z])/g, '⇒')
+    .replace(/\\dots(?![A-Za-z])|\\cdots(?![A-Za-z])|\\ldots(?![A-Za-z])/g, '…')
     .replace(/\\,/g, ' ')
     .replace(/\\;/g, ' ')
     .replace(/\\!/g, '')
-    .replace(/\\_/g, '_')
-    .replace(/\\\{/g, '{').replace(/\\\}/g, '}');
+    .replace(/\\_/g, '_');
 
-  // 上标与下标：^{...} / _{...} / ^x / _x
-  s = s.replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>');
-  s = s.replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>');
+  // 循环由内向外处理上下标、\frac、\sqrt，支持嵌套如 \frac{a^{2}}{b_{1}} 与 \frac{\frac{a}{b}}{c}
+  for (let pass = 0; pass < 6; pass += 1) {
+    const prev = s;
+    s = s
+      .replace(/\^\{([^{}]+)\}/g, '<sup>$1</sup>')
+      .replace(/_\{([^{}]+)\}/g, '<sub>$1</sub>')
+      .replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1)/($2)')
+      .replace(/\\sqrt\{([^{}]+)\}/g, '√($1)');
+    if (s === prev) break;
+  }
+
+  // 单字符上标与下标：^x / _x
   s = s.replace(/\^([0-9A-Za-z+\-])/g, '<sup>$1</sup>');
   s = s.replace(/_([0-9A-Za-z])/g, '<sub>$1</sub>');
-  // 去掉剩余纯分组花括号
+  // 去掉剩余纯分组花括号，再还原转义字面量 \{ \}
   s = s.replace(/[{}]/g, '');
-  return `<span class="md-math">${s}</span>`;
+  s = s.replace(/\u0002L\u0002/g, '{').replace(/\u0002R\u0002/g, '}');
+  return isBlock
+    ? `<div class="md-math md-math-block">${s}</div>`
+    : `<span class="md-math">${s}</span>`;
 }
 
 /** 轻量无依赖 C++ 语法着色（输入已经过 escapeHtml 转义） */
@@ -108,41 +122,19 @@ const CPP_TY = new Set([
   'cin', 'cout', 'endl', 'ios',
 ]);
 
-function highlightCpp(escapedCode) {
-  const tokens = [];
-  let out = escapedCode;
+// 单遍词法扫描：按优先级一次性匹配注释/字符串/字符/预处理指令/数字/标识符，绝不对已生成 HTML 做二次替换
+const CPP_TOKEN_RE = /\/\*[\s\S]*?\*\/|\/\/[^\n]*|&quot;(?:\\.|(?!&quot;)[^\\\n])*&quot;|&#39;(?:\\.|(?!&#39;)[^\\\n])*&#39;|^[ \t]*#\s*[a-zA-Z_]\w*[^\n]*|\b(?:0x[0-9a-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?:LL|ll|ULL|ull|U|u|L|l)?)\b|\b[A-Za-z_]\w*\b/gm;
 
-  // 1. 块注释 /* ... */
-  out = out.replace(/\/\*[\s\S]*?\*\//g, (m) => {
-    tokens.push(`<span class="hl-cm">${m}</span>`);
-    return `\u0001${tokens.length - 1}\u0001`;
-  });
-  // 2. 单行注释 // ...
-  out = out.replace(/\/\/[^\n]*/g, (m) => {
-    tokens.push(`<span class="hl-cm">${m}</span>`);
-    return `\u0001${tokens.length - 1}\u0001`;
-  });
-  // 3. 字符串与字符字面量（已转义为 &quot; / &#39;）
-  out = out.replace(/&quot;(?:\\.|(?!&quot;)[^\\\n])*&quot;|&#39;(?:\\.|(?!&#39;)[^\\\n])*&#39;/g, (m) => {
-    tokens.push(`<span class="hl-str">${m}</span>`);
-    return `\u0001${tokens.length - 1}\u0001`;
-  });
-  // 4. 预处理指令 #include / #define
-  out = out.replace(/^([ \t]*#\s*[a-zA-Z_]\w*[^\n]*)/gm, (m) => {
-    tokens.push(`<span class="hl-pp">${m}</span>`);
-    return `\u0001${tokens.length - 1}\u0001`;
-  });
-  // 5. 数字字面量
-  out = out.replace(/\b(0x[0-9a-fA-F]+|\d+(?:\.\d+)?(?:[eE][+-]?\d+)?(?:LL|ll|ULL|ull|U|u|L|l)?)\b/g, '<span class="hl-num">$1</span>');
-  // 6. 关键字与常用类型
-  out = out.replace(/\b([A-Za-z_]\w*)\b/g, (m, w) => {
-    if (CPP_KW.has(w)) return `<span class="hl-kw">${w}</span>`;
-    if (CPP_TY.has(w)) return `<span class="hl-ty">${w}</span>`;
+function highlightCpp(escapedCode) {
+  return String(escapedCode || '').replace(CPP_TOKEN_RE, (m) => {
+    if (m.startsWith('/*') || m.startsWith('//')) return `<span class="hl-cm">${m}</span>`;
+    if (m.startsWith('&quot;') || m.startsWith('&#39;')) return `<span class="hl-str">${m}</span>`;
+    if (/^[ \t]*#/.test(m)) return `<span class="hl-pp">${m}</span>`;
+    if (/^\d/.test(m)) return `<span class="hl-num">${m}</span>`;
+    if (CPP_KW.has(m)) return `<span class="hl-kw">${m}</span>`;
+    if (CPP_TY.has(m)) return `<span class="hl-ty">${m}</span>`;
     return m;
   });
-  // 7. 还原注释/字符串/预处理
-  out = out.replace(/\u0001(\d+)\u0001/g, (_, idx) => tokens[Number(idx)]);
-  return out;
 }
 
 /** 行内元素。输入已经是转义过的文本，所以这里只管加标签。 */
@@ -173,11 +165,17 @@ function inline(escaped) {
     return `\u0000${stash.length - 1}\u0000`;
   });
 
-  // ④ 行内数学公式：$...$（避免把纯价格 $10 误判，且内部不含换行）
+  // ④ 块级/双美元符号数学公式：$$...$$ 先剥离首尾 $$，避免残留 $
+  out = out.replace(/\$\$([^$\n]+?)\$\$/g, (m, expr) => {
+    stash.push(formatMathExpr(expr, true));
+    return `\u0000${stash.length - 1}\u0000`;
+  });
+
+  // ⑤ 行内数学公式：$...$（避免把纯价格 $10 误判，且内部不含换行）
   out = out.replace(/\$([^$\n]+?)\$/g, (m, expr) => {
     if (/^\s|\s$/.test(expr)) return m;
     if (/^\d+(?:\.\d+)?$/.test(expr)) return m;
-    stash.push(formatMathExpr(expr));
+    stash.push(formatMathExpr(expr, false));
     return `\u0000${stash.length - 1}\u0000`;
   });
 

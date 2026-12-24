@@ -283,7 +283,7 @@ export function renderLogin(view, ctx) {
     submitForm(forms.login, () => login(username, password), btn);
   });
 
-  /* 注册身份切换（学生选班 / 老师邀请码） */
+  /* 注册身份切换（学生选班 / 老师权限码） */
   let regRole = 'student';
   const roleBtns = Array.from(forms.register.querySelectorAll('[data-reg-role]'));
   const cohortField = forms.register.querySelector('[data-reg-field="cohort"]');

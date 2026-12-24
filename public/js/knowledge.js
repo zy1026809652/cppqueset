@@ -14,8 +14,8 @@
  */
 
 import { api } from './api.js';
-import { render as md, renderInline as mdInline } from './md.js?v=20261223z';
-import { esc, toast, zeroCanSpeak } from './ui.js';
+import { render as md, renderInline as mdInline } from './md.js?v=20261224i';
+import { esc, toast, zeroCanSpeak } from './ui.js?v=20261224i';
 import { sfx } from './sound.js';
 
 /* ------------------------------------------------------------
@@ -424,9 +424,17 @@ export async function renderKnowledge(view) {
   const modules = data.modules || [];
   const stats = data.stats || { total: 0, read: 0 };
 
-  const BM_KEY = 'cq:read:bookmarks';
+  const BM_KEY = 'cq:kb:bookmarks:v1';
+  const LEGACY_BM_KEY = 'cq:read:bookmarks';
   let bmSet = new Set();
-  try { bmSet = new Set(JSON.parse(localStorage.getItem(BM_KEY) || '[]')); } catch {}
+  try {
+    const legacy = JSON.parse(localStorage.getItem(LEGACY_BM_KEY) || '[]');
+    if (Array.isArray(legacy)) legacy.forEach((s) => { if (s) bmSet.add(String(s)); });
+  } catch {}
+  try {
+    const cur = JSON.parse(localStorage.getItem(BM_KEY) || '[]');
+    if (Array.isArray(cur)) cur.forEach((s) => { if (s) bmSet.add(String(s)); });
+  } catch {}
   let savedOpenMods = null;
   try {
     const raw = sessionStorage.getItem('cq:kb:openmods');
@@ -737,7 +745,7 @@ export async function renderKnowledgePoint(view, slug) {
       <header class="kb-read-head">
         <span class="kb-read-module mono">${esc(mod.title || '')}</span>
         <h1 class="kb-read-title">${esc(p.title || '')}</h1>
-        <span class="kb-read-meta mono">预计 ${Math.max(Number(p.estimatedMinutes) || 4, Math.round((String(p.storyMd || "").length + JSON.stringify(p.examples || []).length) / 550))} 分钟自学 · 共 ${stepNavItems.length} 步</span>
+        <span class="kb-read-meta mono">预计 ${Math.max(Number(p.estimatedMinutes) || 4, Math.round((String(p.storyMd || "").length + JSON.stringify(p.examples || []).length) / 450))} 分钟自学 · 共 ${stepNavItems.length} 步</span>
         <div class="kb-skins" role="group" aria-label="阅读皮肤">
           <span class="tone-chip" data-kb-tone aria-hidden="true">学长陪读中</span>
           <span class="kb-skins-label">纸色</span>

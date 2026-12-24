@@ -499,12 +499,13 @@
 
   function applyQuickSkin(skinId) {
     document.documentElement.dataset.skin = skinId;
-    window.dispatchEvent(new CustomEvent('skinchanged', { detail: { skin: skinId } }));
     try {
-      const raw = JSON.parse(localStorage.getItem('cq_customize_v1') || '{}');
+      const raw = JSON.parse(localStorage.getItem('cq:custom') || '{}');
       raw.skin = skinId;
-      localStorage.setItem('cq_customize_v1', JSON.stringify(raw));
+      localStorage.setItem('cq:custom', JSON.stringify(raw));
     } catch { /* ignore */ }
+    window.dispatchEvent(new CustomEvent('skinchanged', { detail: { skin: skinId } }));
+    window.dispatchEvent(new CustomEvent('themechange', { detail: { skin: skinId } }));
     showToast(`已切换外观皮肤：${skinId}`);
     closeModal();
   }
@@ -517,10 +518,10 @@
       { title: '我的进度', desc: '查看个人通关统计、成就徽章与报告', tag: '页面', act: () => { location.hash = '#/progress'; closeModal(); } },
       { title: '老师留言箱', desc: '查看老师发来的留言与批改反馈', tag: '沟通', act: () => { closeModal(); window.CQStudentInbox?.open?.('messages'); } },
       { title: '班级作业', desc: '查看作业截止日期、选择题与阅读计时任务', tag: '作业', act: () => { closeModal(); window.CQStudentInbox?.open?.('homework'); } },
-      { title: '趣味娱乐菜单', desc: '礼花、专注背景音、小彩蛋等趣味功能', tag: '趣味', act: () => { closeModal(); document.getElementById('btn-fun-menu')?.click(); } },
+      { title: '趣味娱乐菜单', desc: '礼花、小彩蛋等趣味功能', tag: '趣味', act: () => { closeModal(); document.getElementById('btn-fun-menu')?.click(); } },
       { title: '积分商城', desc: '兑换皮肤外观、光标与拖尾特效', tag: '外观', act: () => { closeModal(); (document.getElementById('dskMbPoints') || document.getElementById('btn-customize'))?.click(); } },
       { title: '80 个 C++ 实战代码模板库', desc: '10 大算法与 STL 分类 · 搜索、收藏与一键插入编辑器', tag: '模板库', act: () => switchModalTab('templates') },
-      { title: '切换皮肤：桌面 Desktop (macOS)', desc: '全像素液态玻璃窗口 + 菜单栏 + 程序坞', tag: '皮肤', act: () => applyQuickSkin('sk-desktop') },
+      { title: '切换皮肤：桌面 Desktop (桌面玻璃)', desc: '全像素液态玻璃窗口 + 菜单栏 + 程序坞', tag: '皮肤', act: () => applyQuickSkin('sk-desktop') },
       { title: '切换皮肤：洞窟飞天 (敦煌壁画)', desc: '暖金洞窟天光束 + 飞天丝带琉璃', tag: '皮肤', act: () => applyQuickSkin('sk-dunhuang') },
       { title: '切换皮肤：极光帷幕 (北境极光)', desc: '翡翠极紫光幕 + 冰晶微星棱镜', tag: '皮肤', act: () => applyQuickSkin('sk-aurora-veil') },
       { title: '切换浅色 / 深色主题', desc: '立即翻转全局明亮与暗夜模式', tag: '主题', act: () => { document.getElementById('btn-theme')?.click(); closeModal(); } },
@@ -573,11 +574,82 @@
     </section>`;
   }
 
+  function refreshModalCounts() {
+    if (!modalVeil) return { totalTools: 0, tplCount: 0, ready: false };
+    const mc = getSectionTools('math').length;
+    const tc = getSectionTools('text').length;
+    const vc = getSectionTools('visual').length;
+    const sc = getSectionTools('study').length;
+    const totalTools = mc + tc + vc + sc;
+    const tplCount = getTemplates().length;
+    const loading = totalTools === 0 && tplCount === 0;
+    const sub = modalVeil.querySelector('[data-st-subtitle]');
+    if (sub) {
+      sub.textContent = loading
+        ? '正在加载学习工具…'
+        : `全皮肤通用 · ${totalTools} 个实用工具 · ${tplCount} 个 C++ 模板`;
+    }
+    const setTab = (k, label) => {
+      const btn = modalVeil.querySelector(`.st-tab[data-st-tab="${k}"]`);
+      if (btn) btn.textContent = label;
+    };
+    setTab('templates', loading ? 'C++ 模板 (加载中…)' : `${tplCount} 个 C++ 模板`);
+    setTab('math', loading ? '∑ 计算与数论 (…)' : `∑ 计算与数论 (${mc})`);
+    setTab('text', loading ? '⚙ 调试与文本 (…)' : `⚙ 调试与文本 (${tc})`);
+    setTab('visual', loading ? '◈ 算法可视化 (…)' : `◈ 算法可视化 (${vc})`);
+    setTab('study', loading ? '🍅 效率与考前 (…)' : `🍅 效率与考前 (${sc})`);
+    const searchInp = modalVeil.querySelector('#stSearchInp');
+    if (searchInp) {
+      searchInp.placeholder = loading
+        ? '正在加载工具与模板，已可先搜索页面与关卡…'
+        : `搜索 ${tplCount} 个模板、${totalTools} 个工具、关卡、考级真题、皮肤或错题…`;
+    }
+    const tplCountEl = modalVeil.querySelector('#stTplCount');
+    if (tplCountEl) tplCountEl.textContent = loading ? '正在加载模板…' : `共 ${tplCount} 个模板`;
+    const allReady = mc > 0 && tc > 0 && vc > 0 && sc > 0 && tplCount > 0;
+    return { totalTools, tplCount, ready: allReady };
+  }
+
+  let bundlesLoaded = false;
+  let bundlePollIv = 0;
+  function watchBundlesUntilReady() {
+    if (bundlesLoaded || bundlePollIv) return;
+    let lastCount = -1;
+    let ticks = 0;
+    const step = () => {
+      ticks += 1;
+      const st = refreshModalCounts();
+      const curCount = st.totalTools + st.tplCount;
+      if (curCount !== lastCount) {
+        lastCount = curCount;
+        if (modalVeil && !modalVeil.hidden) {
+          if (activeTab === 'search') renderSearchResults();
+          else if (activeTab === 'templates') renderTemplatesPane();
+          else if (SECTION_KEYS.includes(activeTab)) renderWorkbench(activeTab);
+        }
+      }
+      if (st.ready) {
+        bundlesLoaded = true;
+        clearInterval(bundlePollIv);
+        bundlePollIv = 0;
+      } else if (ticks >= 40) {
+        // 单包未就绪或加载失败时停止本轮轮询，但不永久锁死 bundlesLoaded，下次打开允许重试
+        clearInterval(bundlePollIv);
+        bundlePollIv = 0;
+        const sub = modalVeil && modalVeil.querySelector('[data-st-subtitle]');
+        if (sub && curCount === 0) sub.textContent = '部分工具仍在加载，关闭后重新打开可重试';
+      }
+    };
+    step();
+    if (!bundlesLoaded) bundlePollIv = setInterval(step, 250);
+  }
+
   function ensureModal() {
     if (modalVeil) return;
     const mc = getSectionTools('math').length, tc = getSectionTools('text').length, vc = getSectionTools('visual').length, sc = getSectionTools('study').length;
     const totalTools = mc + tc + vc + sc;
     const tplCount = getTemplates().length;
+    const loading = totalTools === 0 && tplCount === 0;
 
     modalVeil = document.createElement('div');
     modalVeil.id = 'stToolboxVeil';
@@ -588,35 +660,35 @@
         <div class="st-head">
           <div class="st-title-wrap">
             <h2>学生学习工具箱</h2>
-            <span>全皮肤通用 · ${totalTools} 个实用工具 · ${tplCount} 个 C++ 模板</span>
+            <span data-st-subtitle>${loading ? '正在加载学习工具…' : `全皮肤通用 · ${totalTools} 个实用工具 · ${tplCount} 个 C++ 模板`}</span>
           </div>
           <button type="button" class="btn btn-sm btn-ghost" data-st-close>关闭 (Esc)</button>
         </div>
         <div class="st-tabs" role="tablist">
           <button type="button" class="st-tab is-on" data-st-tab="search">⌘K 全站搜索</button>
-          <button type="button" class="st-tab" data-st-tab="templates">${tplCount} 个 C++ 模板</button>
-          <button type="button" class="st-tab" data-st-tab="math">∑ 计算与数论 (${mc})</button>
-          <button type="button" class="st-tab" data-st-tab="text">⚙ 调试与文本 (${tc})</button>
-          <button type="button" class="st-tab" data-st-tab="visual">◈ 算法可视化 (${vc})</button>
-          <button type="button" class="st-tab" data-st-tab="study">🍅 效率与考前 (${sc})</button>
+          <button type="button" class="st-tab" data-st-tab="templates">${loading ? 'C++ 模板 (加载中…)' : `${tplCount} 个 C++ 模板`}</button>
+          <button type="button" class="st-tab" data-st-tab="math">${loading ? '∑ 计算与数论 (…)' : `∑ 计算与数论 (${mc})`}</button>
+          <button type="button" class="st-tab" data-st-tab="text">${loading ? '⚙ 调试与文本 (…)' : `⚙ 调试与文本 (${tc})`}</button>
+          <button type="button" class="st-tab" data-st-tab="visual">${loading ? '◈ 算法可视化 (…)' : `◈ 算法可视化 (${vc})`}</button>
+          <button type="button" class="st-tab" data-st-tab="study">${loading ? '🍅 效率与考前 (…)' : `🍅 效率与考前 (${sc})`}</button>
         </div>
         <div class="st-body">
           <section class="st-pane" data-st-pane="search">
-            <input id="stSearchInp" class="st-search-box" type="search" placeholder="搜索 ${tplCount} 个模板、${totalTools} 个工具、关卡、考级真题、皮肤或错题…">
+            <input id="stSearchInp" class="st-search-box" type="search" placeholder="${loading ? '正在加载工具与模板，已可先搜索页面与关卡…' : `搜索 ${tplCount} 个模板、${totalTools} 个工具、关卡、考级真题、皮肤或错题…`}">
             <div class="st-results" id="stResults"></div>
           </section>
           <section class="st-pane" data-st-pane="templates" hidden>
             <div class="st-tpl-bar">
               <input id="stTplSearch" class="st-search-box" type="search" placeholder="搜索模板关键词，如 Dijkstra / 线段树 / 高精度 / 背包 / KMP…">
-              <span class="st-tpl-count" id="stTplCount">共 ${tplCount} 个模板</span>
+              <span class="st-tpl-count" id="stTplCount">${loading ? '正在加载模板…' : `共 ${tplCount} 个模板`}</span>
             </div>
             <div class="st-cs-cats" id="stTplCats"></div>
             <div class="st-cs-grid" id="stTplGrid"></div>
           </section>
-          ${workbenchPaneHtml('math', `筛选 ${mc} 个数论/计算工具…`)}
-          ${workbenchPaneHtml('text', `筛选 ${tc} 个调试/文本工具…`)}
-          ${workbenchPaneHtml('visual', `筛选 ${vc} 个算法可视化…`)}
-          ${workbenchPaneHtml('study', `筛选 ${sc} 个效率/考前工具…`)}
+          ${workbenchPaneHtml('math', `筛选 ${mc || '…'} 个数论/计算工具…`)}
+          ${workbenchPaneHtml('text', `筛选 ${tc || '…'} 个调试/文本工具…`)}
+          ${workbenchPaneHtml('visual', `筛选 ${vc || '…'} 个算法可视化…`)}
+          ${workbenchPaneHtml('study', `筛选 ${sc || '…'} 个效率/考前工具…`)}
         </div>
       </div>`;
     document.body.appendChild(modalVeil);
@@ -717,6 +789,7 @@
     if (isAdmin()) return;
     ensureModal();
     modalVeil.hidden = false;
+    watchBundlesUntilReady();
     switchModalTab(tab || activeTab || 'search');
   }
   function openTool(tab, toolId) {
@@ -724,6 +797,7 @@
     ensureModal();
     if (tab && toolId && SECTION_KEYS.includes(tab)) activeToolByTab[tab] = toolId;
     modalVeil.hidden = false;
+    watchBundlesUntilReady();
     switchModalTab(tab || 'math', toolId);
   }
   function closeModal() {

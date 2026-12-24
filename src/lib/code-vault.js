@@ -33,10 +33,14 @@ function newKey() {
 }
 
 function keyFor(clientToken, userId) {
-  // clientToken 本身就是学生端幂等令牌，拼入 userId 杜绝跨用户碰撞
-  const cleanTok = String(clientToken).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 36);
-  const uid = Number(userId);
-  return Number.isSafeInteger(uid) && uid > 0 ? `u${uid}-ct-${cleanTok}` : `ct-${cleanTok}`;
+  // clientToken 本身就是学生端幂等令牌：重试不会生成第二份文件
+  // 纳入 userId 防止不同用户恰好使用相同 clientToken 时互相覆盖；兼容单参数调用
+  const tok = String(clientToken).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 36);
+  if (userId !== undefined && userId !== null && userId !== '') {
+    const uid = String(userId).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 24);
+    if (uid) return `ct-u${uid}-${tok}`;
+  }
+  return `ct-${tok}`;
 }
 
 async function syncDir() {

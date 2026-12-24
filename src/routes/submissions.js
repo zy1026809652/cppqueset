@@ -61,20 +61,21 @@ function canView(user, submission) {
   return submission.userId === user.id || user.role === 'teacher';
 }
 
-function toResponse(sub, results) {
-  // 二次裁剪：即使数据库里因为历史原因存了 hidden 的输出，也绝不下发
-  const visibleResults = results.map((r) => ({
-    seq: r.seq,
-    visibility: r.visibility,
-    verdict: r.verdict,
-    timeMs: r.timeMs,
-    stdout: r.visibility === 'hidden' ? null : r.stdout,
-    stderr: r.visibility === 'hidden' ? null : r.stderr,
-    // 三栏对比（输入 / 你的输出 / 正确输出）需要这两项。
-    // 与上面同理：hidden 点即使数据库里有值也不下发。
-    stdin: r.visibility === 'hidden' ? null : r.stdin,
-    expectedStdout: r.visibility === 'hidden' ? null : r.expectedStdout,
-  }));
+function toResponse(sub, results, isTeacher = false) {
+  // 二次裁剪：学生端严格不回传 hidden 点的输入/期望/实际输出；教师端允许查看全部隐藏测试点
+  const visibleResults = results.map((r) => {
+    const mask = !isTeacher && r.visibility === 'hidden';
+    return {
+      seq: r.seq,
+      visibility: r.visibility,
+      verdict: r.verdict,
+      timeMs: r.timeMs,
+      stdout: mask ? null : r.stdout,
+      stderr: mask ? null : r.stderr,
+      stdin: mask ? null : r.stdin,
+      expectedStdout: mask ? null : r.expectedStdout,
+    };
+  });
 
   return {
     id: sub.id,
@@ -249,8 +250,9 @@ router.get('/submissions/:id', requireAuth, wrap(async (req, res) => {
     throw notFound('找不到这次提交');
   }
 
-  const results = sub.status === 'queued' ? [] : await queries.results(id);
-  res.status(200).json(toResponse(sub, results));
+  const isTeacher = Boolean(req.user && req.user.role === 'teacher');
+  const results = sub.status === 'queued' ? [] : await queries.results(id, { includeHidden: isTeacher });
+  res.status(200).json(toResponse(sub, results, isTeacher));
 }));
 
 router.post('/submissions/:id/retry', requireAuth, wrap(async (req, res) => {
@@ -271,16 +273,23 @@ router.post('/submissions/:id/retry', requireAuth, wrap(async (req, res) => {
     throw conflict('这次提交已经在重新评测了，请稍等');
   }
 
+  let enqueued = false;
   try {
-    const queued = enqueueRetry(id);
-    if (!queued) {
-      await queries.markFailed(id, '当前提交较多，排队已满，请稍后再点「重新评测」');
-      return res.status(503).json({ error: { code: 'JUDGE_BUSY', message: '判题队列已满，请稍后重试' } });
-    }
+    enqueued = enqueueRetry(id);
   } catch (err) {
     console.error(`[提交] 重测入队失败 #${id}：`, err.message);
     await queries.markFailed(id, '排队失败，请点「重新评测」再试一次');
     throw err;
+  }
+  if (!enqueued) {
+    console.warn(`[提交] 重测队列已满或重复，提交 #${id} 回退为失败等待重试`);
+    await queries.markFailed(id, '当前判题队列已满，请稍后重试');
+    return res.status(503).json({
+      error: {
+        code: 'QUEUE_FULL',
+        message: '当前判题队列已满，请稍后再试',
+      },
+    });
   }
 
   return res.status(202).json({ submissionId: id, status: 'queued' });

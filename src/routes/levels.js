@@ -74,12 +74,18 @@ router.get('/levels/:slug', requireAuth, wrap(async (req, res, next) => {
   const locked = !row.unlocked;
 
   // 未解锁时样例不给：样例就是「这一关要干什么」的一半答案
-  const [samples, hints, resources, parts] = await Promise.all([
+  // 隐藏测试点严格仅教师端可见，学生账号绝不下发
+  const isTeacher = req.user.role === 'teacher';
+  const [samples, allTests, hints, resources, parts] = await Promise.all([
     locked ? [] : levels.samplesForLevel(row.id),
+    isTeacher ? submissionsQueries.testsForLevel(row.id) : [],
     levels.hintsForLevel(row.id, row.hintOpened),
     levels.resourcesForLevel(row.id),
     levels.partsForLevel(row.id, req.user.id),
   ]);
+  const hiddenTestCases = isTeacher
+    ? (allTests || []).filter((t) => t && t.visibility !== 'sample').sort((a, b) => (Number(a.seq) || 0) - (Number(b.seq) || 0))
+    : [];
 
   res.set('Cache-Control', 'no-store');
   res.status(200).json({
@@ -113,6 +119,7 @@ router.get('/levels/:slug', requireAuth, wrap(async (req, res, next) => {
       grade: row.grade || null,
     },
     samples,
+    hiddenTestCases,
     hints,
     resources,
     // 知识库反向入口：与这一关相关联的知识篇（relatedLevelSlugs 在 content JSON 里维护）
@@ -173,25 +180,18 @@ function selfTestAllow(userId) {
 }
 
 async function executeJudgeCase(args, stdinFallback = '') {
-  const useLocal = configForJudge.judgeMode === 'local'
-    || configForJudge.judgeMode === 'mock'
-    || localJudge.capabilities().ok;
-  if (!useLocal) return judge0.execute(args);
-  try {
-    return await localJudge.execute(args);
-  } catch (err) {
-    if (err && err.code === 'JUDGE_UNAVAILABLE' && configForJudge.judgeMode !== 'mock') {
-      return judge0.execute(args);
-    }
-    if (err && err.code === 'JUDGE_UNAVAILABLE') {
-      return {
-        statusId: 3,
-        compile: { ok: true, output: '' },
-        run: { stdout: stdinFallback, stderr: '', exitCode: 0, timeSec: 0, timedOut: false, memoryExceeded: false },
-      };
-    }
-    throw err;
+  const mode = configForJudge.judgeMode;
+  if (mode === 'mock') {
+    return {
+      statusId: 3,
+      compile: { ok: true, output: '' },
+      run: { stdout: stdinFallback, stderr: '', exitCode: 0, timeSec: 0, timedOut: false, memoryExceeded: false },
+    };
   }
+  if (mode === 'local') {
+    return localJudge.execute(args);
+  }
+  return judge0.execute(args);
 }
 
 function validateSampleCode(code) {
@@ -434,8 +434,11 @@ function hintBucket(userId) {
  * 金线回廊：已过关的学生可以回看「第一次通过时写的代码」。
  * 只返回本人的提交，不下发别人；未通过时返回 attempts=0，前端不渲染。
  */
-router.get('/levels/:slug/history', requireAuth, wrap(async (req, res) => {
-  const data = await levels.historyFor(req.user.id, req.params.slug);
+router.get('/levels/:slug/history', requireAuth, wrap(async (req, res, next) => {
+  const slug = String(req.params.slug || '');
+  if (!SLUG_RE.test(slug)) return next(notFound('找不到这一关'));
+  const data = await levels.historyFor(req.user.id, slug);
+  res.set('Cache-Control', 'no-store');
   res.status(200).json(data);
 }));
 

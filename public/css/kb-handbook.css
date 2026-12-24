@@ -438,6 +438,21 @@ html:not([data-theme="light"])[data-kb="auto"] .kb-read :is(pre code, .kb-code-w
   background: var(--hb-accent);
   color: #ffffff;
 }
+html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read .kb-step-pill {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: color-mix(in srgb, var(--hb-ink) 22%, transparent);
+  color: var(--hb-ink);
+}
+html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read .kb-step-pill:hover,
+html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read .kb-step-pill.is-active {
+  background: var(--hb-pill-bg);
+  border-color: var(--hb-pill-bd);
+  color: var(--hb-pill-ink);
+}
+html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read .kb-step-pill i {
+  background: var(--hb-accent);
+  color: #091014;
+}
 html[data-kb="mono"] .kb-step-pill i {
   background: #ffe600;
   color: #000000;
@@ -470,6 +485,10 @@ html[data-kb="mono"] .kb-step-pill i {
   font-family: var(--font-mono);
   font-weight: 800;
   font-size: 14px;
+}
+html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read .kb-stage-no {
+  background: var(--hb-accent);
+  color: #091014;
 }
 html[data-kb="mono"] .kb-stage-no {
   background: #ffe600;
@@ -521,6 +540,10 @@ html[data-kb="mono"] .kb-stage-no {
   font-size: calc(12px * var(--font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.04em;
+}
+html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read .kb-persona-badge {
+  background: var(--hb-accent);
+  color: #091014;
 }
 html[data-kb="mono"] .kb-persona-badge {
   background: #ffe600;

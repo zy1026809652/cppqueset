@@ -16,7 +16,7 @@
 /* ---------------------------------------------------------------------------
  * 1) 色板与对比度：正文 15.6:1、辅助文字 5.1:1，全部达到 WCAG AA
  * ------------------------------------------------------------------------- */
-body.admin.admin-scope {
+body:is(.admin, .admin-mode).admin-scope {
   --ad-bg: #f5f6f8;
   --ad-panel: #ffffff;
   --ad-panel-2: #fafbfc;
@@ -50,15 +50,15 @@ body.admin.admin-scope {
 
   background: var(--ad-bg) !important;
   color: var(--ad-ink);
-  font: var(--ad-fs-3)/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font: var(--ad-fs-3)/1.55 var(--font-ui);
   letter-spacing: .005em;
 }
 
 /* 壁纸层、网格层、噪点：后台一律不要。这是「脏底色」的总根源 */
-body.admin::before,
-body.admin::after { display: none !important; }
+body:is(.admin, .admin-mode)::before,
+body:is(.admin, .admin-mode)::after { display: none !important; }
 
-html[data-theme="dark"] body.admin.admin-scope {
+html[data-theme="dark"] body:is(.admin, .admin-mode).admin-scope {
   --ad-bg: #101318;
   --ad-panel: #171b21;
   --ad-panel-2: #1c2128;
@@ -81,16 +81,16 @@ html[data-theme="dark"] body.admin.admin-scope {
 /* ---------------------------------------------------------------------------
  * 2) 版心与间距节奏：24px 外边距 + 8 的倍数，整页对齐到同一条竖线
  * ------------------------------------------------------------------------- */
-body.admin main {
+body:is(.admin, .admin-mode) main {
   max-width: 1180px;
   margin: 0 auto;
   padding: var(--desk-space-5) var(--desk-space-6) var(--desk-space-10);
 }
 
-body.admin section { display: block; }
+body:is(.admin, .admin-mode) section { display: block; }
 
 /* 3) 顶栏：白底发丝线，状态灯变成「小圆点 + 文字」，不再像调试工具条 */
-body.admin .topbar {
+body:is(.admin, .admin-mode) .topbar {
   position: sticky;
   top: 0;
   z-index: 30;
@@ -108,14 +108,14 @@ body.admin .topbar {
   color: var(--ad-ink);
 }
 
-body.admin .topbar .brand {
+body:is(.admin, .admin-mode) .topbar .brand {
   font-size: var(--ad-fs-4);
   font-weight: 650;
   letter-spacing: -.01em;
   white-space: nowrap;
 }
 
-body.admin .lamps {
+body:is(.admin, .admin-mode) .lamps {
   display: flex;
   align-items: center;
   gap: var(--desk-space-4);
@@ -124,7 +124,7 @@ body.admin .lamps {
   border-left: 1px solid var(--ad-line);
 }
 
-body.admin .lamp {
+body:is(.admin, .admin-mode) .lamp {
   display: inline-flex;
   align-items: center;
   gap: var(--desk-space-2);
@@ -133,7 +133,7 @@ body.admin .lamp {
   white-space: nowrap;
 }
 
-body.admin .lamp i {
+body:is(.admin, .admin-mode) .lamp i {
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -141,16 +141,16 @@ body.admin .lamp i {
   box-shadow: 0 0 0 3px rgba(0, 0, 0, .03);
 }
 
-body.admin .lamp.ok i,
-body.admin .lamp.is-ok i { background: #16a34a; }
-body.admin .lamp.bad i,
-body.admin .lamp.is-bad i { background: #dc2626; }
-body.admin .lamp.warn i,
-body.admin .lamp.is-warn i { background: #d97706; }
+body:is(.admin, .admin-mode) .lamp.ok i,
+body:is(.admin, .admin-mode) .lamp.is-ok i { background: #16a34a; }
+body:is(.admin, .admin-mode) .lamp.bad i,
+body:is(.admin, .admin-mode) .lamp.is-bad i { background: #dc2626; }
+body:is(.admin, .admin-mode) .lamp.warn i,
+body:is(.admin, .admin-mode) .lamp.is-warn i { background: #d97706; }
 
-body.admin .lamp.ok { color: var(--ad-ink-2); }
+body:is(.admin, .admin-mode) .lamp.ok { color: var(--ad-ink-2); }
 
-body.admin .who {
+body:is(.admin, .admin-mode) .who {
   display: flex;
   align-items: center;
   gap: var(--desk-space-4);
@@ -159,16 +159,16 @@ body.admin .who {
   color: var(--ad-muted);
 }
 
-body.admin .who .admin-back {
+body:is(.admin, .admin-mode) .who .admin-back {
   color: var(--ad-muted);
   text-decoration: none;
   padding: var(--desk-space-1) var(--desk-space-3);
   border-radius: var(--ad-r-sm);
 }
 
-body.admin .who .admin-back:hover { background: var(--ad-panel-2); color: var(--ad-ink); }
+body:is(.admin, .admin-mode) .who .admin-back:hover { background: var(--ad-panel-2); color: var(--ad-ink); }
 
-body.admin .font-ctl {
+body:is(.admin, .admin-mode) .font-ctl {
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -180,7 +180,7 @@ body.admin .font-ctl {
   backdrop-filter: blur(12px) saturate(165%);
 }
 
-body.admin .font-ctl button {
+body:is(.admin, .admin-mode) .font-ctl button {
   min-width: 26px;
   height: 24px;
   border: 0;
@@ -192,8 +192,8 @@ body.admin .font-ctl button {
   cursor: pointer;
 }
 
-body.admin .font-ctl button:hover { background: var(--ad-panel); box-shadow: var(--desk-shadow-control); }
-body.admin .font-ctl [data-font-val] {
+body:is(.admin, .admin-mode) .font-ctl button:hover { background: var(--ad-panel); box-shadow: var(--desk-shadow-control); }
+body:is(.admin, .admin-mode) .font-ctl [data-font-val] {
   min-width: 42px;
   text-align: center;
   font-size: var(--ad-fs-1);
@@ -202,7 +202,7 @@ body.admin .font-ctl [data-font-val] {
 }
 
 /* 4) 页签：去掉整块实底，只留一条 2px 指示线 */
-body.admin .tabs {
+body:is(.admin, .admin-mode) .tabs {
   position: sticky;
   top: 58px;
   z-index: 29;
@@ -215,9 +215,9 @@ body.admin .tabs {
   scrollbar-width: none;
 }
 
-body.admin .tabs::-webkit-scrollbar { display: none; }
+body:is(.admin, .admin-mode) .tabs::-webkit-scrollbar { display: none; }
 
-body.admin .tabs button {
+body:is(.admin, .admin-mode) .tabs button {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -235,16 +235,16 @@ body.admin .tabs button {
   white-space: nowrap;
 }
 
-body.admin .tabs button:hover { color: var(--ad-ink); background: var(--ad-panel-2); }
+body:is(.admin, .admin-mode) .tabs button:hover { color: var(--ad-ink); background: var(--ad-panel-2); }
 
-body.admin .tabs button.active {
+body:is(.admin, .admin-mode) .tabs button.active {
   color: var(--ad-ink);
   font-weight: 650;
   background: transparent;
   box-shadow: none;
 }
 
-body.admin .tabs button.active::after {
+body:is(.admin, .admin-mode) .tabs button.active::after {
   content: "";
   position: absolute;
   left: 12px;
@@ -256,7 +256,7 @@ body.admin .tabs button.active::after {
 }
 
 /* 5) 徽标：语义色 + 胶囊形，数字用等宽 */
-body.admin .tab-badge {
+body:is(.admin, .admin-mode) .tab-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -272,16 +272,16 @@ body.admin .tab-badge {
 }
 
 /* 6) 卡片：实色、1px 发丝线、统一圆角与阴影，关掉玻璃和噪点 */
-body.admin .card,
-body.admin .today-panel,
-body.admin .today-bars,
-body.admin .today-attn,
-body.admin .alert-card,
-body.admin .monthcheck,
-body.admin .fb-card,
-body.admin .fb-oldest,
-body.admin .sub-card,
-body.admin .status-strip {
+body:is(.admin, .admin-mode) .card,
+body:is(.admin, .admin-mode) .today-panel,
+body:is(.admin, .admin-mode) .today-bars,
+body:is(.admin, .admin-mode) .today-attn,
+body:is(.admin, .admin-mode) .alert-card,
+body:is(.admin, .admin-mode) .monthcheck,
+body:is(.admin, .admin-mode) .fb-card,
+body:is(.admin, .admin-mode) .fb-oldest,
+body:is(.admin, .admin-mode) .sub-card,
+body:is(.admin, .admin-mode) .status-strip {
   position: relative;
   background: var(--ad-panel) !important;
   background-image: none !important;
@@ -293,15 +293,15 @@ body.admin .status-strip {
   color: var(--ad-ink);
 }
 
-body.admin .card::before,
-body.admin .card::after,
-body.admin .today-panel::before,
-body.admin .today-panel::after { display: none !important; }
+body:is(.admin, .admin-mode) .card::before,
+body:is(.admin, .admin-mode) .card::after,
+body:is(.admin, .admin-mode) .today-panel::before,
+body:is(.admin, .admin-mode) .today-panel::after { display: none !important; }
 
-body.admin .card { padding: var(--desk-space-5) var(--desk-space-5); margin-bottom: var(--desk-space-4); }
-body.admin .card.pad0 { padding: 0; }
+body:is(.admin, .admin-mode) .card { padding: var(--desk-space-5) var(--desk-space-5); margin-bottom: var(--desk-space-4); }
+body:is(.admin, .admin-mode) .card.pad0 { padding: 0; }
 
-body.admin .card-head {
+body:is(.admin, .admin-mode) .card-head {
   display: flex;
   align-items: center;
   gap: var(--desk-space-3);
@@ -310,37 +310,37 @@ body.admin .card-head {
   border-bottom: 1px solid var(--ad-line);
 }
 
-body.admin .card-head h2 {
+body:is(.admin, .admin-mode) .card-head h2 {
   font-size: var(--ad-fs-4);
   font-weight: 650;
   letter-spacing: -.01em;
 }
 
-body.admin .card-head .muted { margin-left: 2px; }
+body:is(.admin, .admin-mode) .card-head .muted { margin-left: 2px; }
 
 /* 卡片头部的操作按钮统一靠右，别跟在标题后面像标签 */
-body.admin .card-head > .btn,
-body.admin .card-head > .link { margin-left: auto; }
+body:is(.admin, .admin-mode) .card-head > .btn,
+body:is(.admin, .admin-mode) .card-head > .link { margin-left: auto; }
 
 /* 标题前的霓虹光条是学生端的装饰，后台去掉，避免出现一条孤零零的蓝竖线 */
-body.admin .card-head h2::before,
-body.admin .card h2::before,
-body.admin .kb-module-title::before { display: none !important; }
-body.admin .card-head h2 { padding-left: 0 !important; }
+body:is(.admin, .admin-mode) .card-head h2::before,
+body:is(.admin, .admin-mode) .card h2::before,
+body:is(.admin, .admin-mode) .kb-module-title::before { display: none !important; }
+body:is(.admin, .admin-mode) .card-head h2 { padding-left: 0 !important; }
 
-body.admin .card h2 { font-size: var(--ad-fs-4); font-weight: 650; margin-bottom: var(--desk-space-1); }
-body.admin .card h3 { font-size: var(--ad-fs-4); font-weight: 650; }
+body:is(.admin, .admin-mode) .card h2 { font-size: var(--ad-fs-4); font-weight: 650; margin-bottom: var(--desk-space-1); }
+body:is(.admin, .admin-mode) .card h3 { font-size: var(--ad-fs-4); font-weight: 650; }
 
 /* 7) 正文与辅助文字：辅助文字不许再浅到看不见 */
-body.admin .muted,
-body.admin .hintline,
-body.admin .special-ok {
+body:is(.admin, .admin-mode) .muted,
+body:is(.admin, .admin-mode) .hintline,
+body:is(.admin, .admin-mode) .special-ok {
   color: var(--ad-muted) !important;
   font-size: var(--ad-fs-2);
 }
 
-body.admin .hintline { margin-top: var(--desk-space-3); line-height: 1.6; }
-body.admin code {
+body:is(.admin, .admin-mode) .hintline { margin-top: var(--desk-space-3); line-height: 1.6; }
+body:is(.admin, .admin-mode) code {
   background: color-mix(in srgb, var(--ad-panel-2) 88%, transparent);
   -webkit-backdrop-filter: blur(12px) saturate(165%);
   backdrop-filter: blur(12px) saturate(165%);
@@ -352,10 +352,10 @@ body.admin code {
 }
 
 /* 8) 按钮：三级（主/次/幽灵），统一 36px 高、10px 圆角，去掉硬投影 */
-body.admin .btn,
-body.admin .btn-mini,
-body.admin button.btn,
-body.admin a.btn {
+body:is(.admin, .admin-mode) .btn,
+body:is(.admin, .admin-mode) .btn-mini,
+body:is(.admin, .admin-mode) button.btn,
+body:is(.admin, .admin-mode) a.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -376,12 +376,12 @@ body.admin a.btn {
   transition: background .16s var(--e-out), border-color .16s var(--e-out), transform .12s var(--e-out);
 }
 
-body.admin .btn:hover { background: var(--ad-panel-2); border-color: var(--ad-line-strong); }
-body.admin .btn:active:not(:disabled) { transform: scale(0.968); transition: transform var(--apple-press-dur, 90ms) var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1)); }
+body:is(.admin, .admin-mode) .btn:hover { background: var(--ad-panel-2); border-color: var(--ad-line-strong); }
+body:is(.admin, .admin-mode) .btn:active:not(:disabled) { transform: scale(0.968); transition: transform var(--apple-press-dur, 90ms) var(--apple-ease-out, cubic-bezier(0.32, 0.72, 0, 1)); }
 
-body.admin .btn.primary,
-body.admin .btn.btn-primary,
-body.admin .btn-primary {
+body:is(.admin, .admin-mode) .btn.primary,
+body:is(.admin, .admin-mode) .btn.btn-primary,
+body:is(.admin, .admin-mode) .btn-primary {
   /* premium.css 里有一条 .btn-primary{background:var(--accent)!important}，
      后台要墨色主按钮，只能用同权重的 !important 压回去 */
   background: var(--ad-ink) !important;
@@ -391,42 +391,42 @@ body.admin .btn-primary {
   background-image: none !important;
 }
 
-body.admin .btn.primary:hover,
-body.admin .btn.btn-primary:hover,
-body.admin .btn-primary:hover {
+body:is(.admin, .admin-mode) .btn.primary:hover,
+body:is(.admin, .admin-mode) .btn.btn-primary:hover,
+body:is(.admin, .admin-mode) .btn-primary:hover {
   background: #2b313a !important;
   border-color: #2b313a !important;
   color: var(--desk-selected-text) !important;
 }
 
-html[data-theme="dark"] body.admin .btn.primary,
-html[data-theme="dark"] body.admin .btn.btn-primary,
-html[data-theme="dark"] body.admin .btn-primary {
+html[data-theme="dark"] body:is(.admin, .admin-mode) .btn.primary,
+html[data-theme="dark"] body:is(.admin, .admin-mode) .btn.btn-primary,
+html[data-theme="dark"] body:is(.admin, .admin-mode) .btn-primary {
   background: #e9ecf1 !important;
   border-color: #e9ecf1 !important;
   color: #14171c !important;
 }
 
-body.admin .btn.btn-ghost,
-body.admin .btn-ghost {
+body:is(.admin, .admin-mode) .btn.btn-ghost,
+body:is(.admin, .admin-mode) .btn-ghost {
   background: transparent;
   border-color: transparent;
   color: var(--ad-muted);
   box-shadow: none !important;
 }
 
-body.admin .btn.btn-ghost:hover { background: var(--ad-panel-2); color: var(--ad-ink); }
+body:is(.admin, .admin-mode) .btn.btn-ghost:hover { background: var(--ad-panel-2); color: var(--ad-ink); }
 
-body.admin .btn-sm,
-body.admin .btn.sm,
-body.admin .btn-mini {
+body:is(.admin, .admin-mode) .btn-sm,
+body:is(.admin, .admin-mode) .btn.sm,
+body:is(.admin, .admin-mode) .btn-mini {
   min-height: 30px;
   padding: 0 var(--desk-space-3);
   font-size: var(--ad-fs-1);
   border-radius: var(--ad-r-sm);
 }
 
-body.admin .link {
+body:is(.admin, .admin-mode) .link {
   border: 0;
   background: none;
   padding: var(--desk-space-1) var(--desk-space-2);
@@ -437,27 +437,27 @@ body.admin .link {
   border-radius: var(--r-md);
 }
 
-body.admin .link:hover { color: var(--ad-ink); background: var(--ad-panel-2); }
+body:is(.admin, .admin-mode) .link:hover { color: var(--ad-ink); background: var(--ad-panel-2); }
 
-body.admin .btn:focus-visible,
-body.admin .link:focus-visible,
-body.admin .tabs button:focus-visible,
-body.admin .seg button:focus-visible,
-body.admin input:focus-visible,
-body.admin select:focus-visible,
-body.admin textarea:focus-visible,
-body.admin .today-attn-row:focus-visible {
+body:is(.admin, .admin-mode) .btn:focus-visible,
+body:is(.admin, .admin-mode) .link:focus-visible,
+body:is(.admin, .admin-mode) .tabs button:focus-visible,
+body:is(.admin, .admin-mode) .seg button:focus-visible,
+body:is(.admin, .admin-mode) input:focus-visible,
+body:is(.admin, .admin-mode) select:focus-visible,
+body:is(.admin, .admin-mode) textarea:focus-visible,
+body:is(.admin, .admin-mode) .today-attn-row:focus-visible {
   outline: 2px solid var(--ad-accent);
   outline-offset: 2px;
 }
 
 /* 9) 表单控件：与按钮同高、同圆角、同边框，聚焦时一圈浅蓝 */
-body.admin input[type="text"],
-body.admin input[type="search"],
-body.admin input[type="number"],
-body.admin input[type="password"],
-body.admin select,
-body.admin textarea {
+body:is(.admin, .admin-mode) input[type="text"],
+body:is(.admin, .admin-mode) input[type="search"],
+body:is(.admin, .admin-mode) input[type="number"],
+body:is(.admin, .admin-mode) input[type="password"],
+body:is(.admin, .admin-mode) select,
+body:is(.admin, .admin-mode) textarea {
   height: var(--ad-h);
   padding: 0 var(--desk-space-3);
   border: 1px solid var(--ad-line-strong);
@@ -470,7 +470,7 @@ body.admin textarea {
   transition: border-color .16s var(--e-out), box-shadow .16s var(--e-out);
 }
 
-body.admin textarea {
+body:is(.admin, .admin-mode) textarea {
   height: auto;
   min-height: 120px;
   padding: var(--desk-space-3) var(--desk-space-3);
@@ -478,18 +478,18 @@ body.admin textarea {
   resize: vertical;
 }
 
-body.admin input::placeholder,
-body.admin textarea::placeholder { color: var(--ink-3, #667085); }
+body:is(.admin, .admin-mode) input::placeholder,
+body:is(.admin, .admin-mode) textarea::placeholder { color: var(--ink-3, #667085); }
 
-body.admin input:focus,
-body.admin select:focus,
-body.admin textarea:focus {
+body:is(.admin, .admin-mode) input:focus,
+body:is(.admin, .admin-mode) select:focus,
+body:is(.admin, .admin-mode) textarea:focus {
   border-color: var(--ad-accent);
   box-shadow: 0 0 0 3px var(--ad-accent-soft);
   outline: none;
 }
 
-body.admin label {
+body:is(.admin, .admin-mode) label {
   display: grid;
   gap: var(--desk-space-2);
   font-size: var(--ad-fs-2);
@@ -498,7 +498,7 @@ body.admin label {
 }
 
 /* 10) 分段控件：一体式轨道，选中项白底浮起 */
-body.admin .seg {
+body:is(.admin, .admin-mode) .seg {
   display: inline-flex;
   align-items: center;
   padding: 3px;
@@ -510,7 +510,7 @@ body.admin .seg {
   box-shadow: none !important;
 }
 
-body.admin .seg button {
+body:is(.admin, .admin-mode) .seg button {
   height: 28px;
   padding: 0 var(--desk-space-3);
   border: 0 !important;
@@ -524,7 +524,7 @@ body.admin .seg button {
   box-shadow: none !important;
 }
 
-body.admin .seg button.active {
+body:is(.admin, .admin-mode) .seg button.active {
   background: var(--ad-panel) !important;
   color: var(--ad-ink) !important;
   font-weight: 650;
@@ -532,7 +532,7 @@ body.admin .seg button.active {
 }
 
 /* 11) 工具条：输入 + 筛选 + 分段 + 右侧操作，一条横线收口 */
-body.admin .toolbar {
+body:is(.admin, .admin-mode) .toolbar {
   display: flex;
   align-items: center;
   gap: var(--desk-space-3);
@@ -545,15 +545,15 @@ body.admin .toolbar {
   box-shadow: var(--ad-shadow);
 }
 
-body.admin .toolbar input[type="search"] { min-width: 220px; flex: 0 1 300px; }
+body:is(.admin, .admin-mode) .toolbar input[type="search"] { min-width: 220px; flex: 0 1 300px; }
 
 /* 表单控件默认 width:100%，放进工具条会撑满整行、把按钮挤到第二排 */
-body.admin .toolbar input,
-body.admin .toolbar select { width: auto; }
-body.admin .toolbar select { min-width: 140px; }
+body:is(.admin, .admin-mode) .toolbar input,
+body:is(.admin, .admin-mode) .toolbar select { width: auto; }
+body:is(.admin, .admin-mode) .toolbar select { min-width: 140px; }
 
 /* 表格里每行的班级下拉：紧凑一点，别把整列撑开 */
-body.admin td select {
+body:is(.admin, .admin-mode) td select {
   width: auto;
   min-width: 116px;
   height: 30px;
@@ -565,15 +565,15 @@ body.admin td select {
   border-color: var(--ad-line) !important;
 }
 
-body.admin .form-grid input,
-body.admin .form-grid select,
-body.admin .form-grid textarea { width: 100%; }
+body:is(.admin, .admin-mode) .form-grid input,
+body:is(.admin, .admin-mode) .form-grid select,
+body:is(.admin, .admin-mode) .form-grid textarea { width: 100%; }
 
-body.admin .class-new { display: flex; gap: var(--desk-space-2); align-items: center; }
-body.admin .class-new input { flex: 0 1 260px; width: auto; }
+body:is(.admin, .admin-mode) .class-new { display: flex; gap: var(--desk-space-2); align-items: center; }
+body:is(.admin, .admin-mode) .class-new input { flex: 0 1 260px; width: auto; }
 
 /* 12) 表格：粘性表头、斑马纹、悬停高亮、数字右对齐 */
-body.admin table {
+body:is(.admin, .admin-mode) table {
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
@@ -581,7 +581,7 @@ body.admin table {
   background: transparent;
 }
 
-body.admin thead th {
+body:is(.admin, .admin-mode) thead th {
   position: sticky;
   top: 0;
   z-index: 2;
@@ -598,24 +598,24 @@ body.admin thead th {
   white-space: nowrap;
 }
 
-body.admin tbody td {
+body:is(.admin, .admin-mode) tbody td {
   padding: var(--desk-space-2) var(--desk-space-3);
   border-bottom: 1px solid var(--ad-line);
   color: var(--ad-ink-2);
   vertical-align: middle;
 }
 
-body.admin tbody tr:nth-child(even) td { background: #fbfcfd; }
-html[data-theme="dark"] body.admin tbody tr:nth-child(even) td { background: #191e25; }
+body:is(.admin, .admin-mode) tbody tr:nth-child(even) td { background: #fbfcfd; }
+html[data-theme="dark"] body:is(.admin, .admin-mode) tbody tr:nth-child(even) td { background: #191e25; }
 
-body.admin tbody tr:hover td { background: var(--ad-accent-soft); }
+body:is(.admin, .admin-mode) tbody tr:hover td { background: var(--ad-accent-soft); }
 
-body.admin tbody tr.at-risk td { background: #fff8f7; }
-body.admin tbody tr.at-risk:hover td { background: #ffefec; }
-html[data-theme="dark"] body.admin tbody tr.at-risk td { background: #221715; }
-html[data-theme="dark"] body.admin tbody tr.at-risk:hover td { background: #2b1c19; }
+body:is(.admin, .admin-mode) tbody tr.at-risk td { background: #fff8f7; }
+body:is(.admin, .admin-mode) tbody tr.at-risk:hover td { background: #ffefec; }
+html[data-theme="dark"] body:is(.admin, .admin-mode) tbody tr.at-risk td { background: #221715; }
+html[data-theme="dark"] body:is(.admin, .admin-mode) tbody tr.at-risk:hover td { background: #2b1c19; }
 
-body.admin tbody tr.group-row td {
+body:is(.admin, .admin-mode) tbody tr.group-row td {
   background: var(--ad-panel-2) !important;
   color: var(--ad-muted);
   font-size: var(--ad-fs-1);
@@ -624,15 +624,15 @@ body.admin tbody tr.group-row td {
   padding: var(--desk-space-2) var(--desk-space-3);
 }
 
-body.admin td.num,
-body.admin th.num {
+body:is(.admin, .admin-mode) td.num,
+body:is(.admin, .admin-mode) th.num {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-body.admin .mono { font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+body:is(.admin, .admin-mode) .mono { font-variant-numeric: tabular-nums; letter-spacing: .01em; }
 
-body.admin .tag {
+body:is(.admin, .admin-mode) .tag {
   display: inline-flex;
   align-items: center;
   height: 20px;
@@ -647,10 +647,10 @@ body.admin .tag {
   color: var(--ad-muted);
 }
 
-body.admin .tag.new { background: var(--ad-ok-soft); border-color: transparent; color: var(--ad-ok); }
+body:is(.admin, .admin-mode) .tag.new { background: var(--ad-ok-soft); border-color: transparent; color: var(--ad-ok); }
 
 /* 13) 今日卡点：四列栅格对齐（形状 / 名称 / 轨道 / 数字），提示文字缩进对齐 */
-body.admin .today-panel {
+body:is(.admin, .admin-mode) .today-panel {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(260px, .85fr);
   gap: var(--desk-space-4);
@@ -661,10 +661,10 @@ body.admin .today-panel {
   box-shadow: none !important;
 }
 
-body.admin .today-bars { padding: var(--desk-space-5) var(--desk-space-5); margin: 0; }
-body.admin .today-attn { padding: var(--desk-space-5) var(--desk-space-5); margin: 0; }
+body:is(.admin, .admin-mode) .today-bars { padding: var(--desk-space-5) var(--desk-space-5); margin: 0; }
+body:is(.admin, .admin-mode) .today-attn { padding: var(--desk-space-5) var(--desk-space-5); margin: 0; }
 
-body.admin .today-h {
+body:is(.admin, .admin-mode) .today-h {
   display: flex;
   align-items: baseline;
   gap: var(--desk-space-3);
@@ -674,9 +674,9 @@ body.admin .today-h {
   color: var(--ad-ink);
 }
 
-body.admin .today-h .muted { font-weight: 500; }
+body:is(.admin, .admin-mode) .today-h .muted { font-weight: 500; }
 
-body.admin .today-bar {
+body:is(.admin, .admin-mode) .today-bar {
   display: grid;
   grid-template-columns: 16px 132px minmax(0, 1fr) 44px;
   align-items: center;
@@ -684,49 +684,49 @@ body.admin .today-bar {
   margin-bottom: var(--desk-space-2);
 }
 
-body.admin .today-shape { font-size: calc(12px * var(--font-scale, 1)); line-height: 1; text-align: center; }
-body.admin .today-shape.ce { color: #b42318; }
-body.admin .today-shape.wa { color: #b45309; }
-html[data-theme="dark"] body.admin .today-shape.ce { color: #ff8585; }
-html[data-theme="dark"] body.admin .today-shape.wa { color: #ffd166; }
-body.admin .today-shape.tle { color: #475569; }
+body:is(.admin, .admin-mode) .today-shape { font-size: calc(12px * var(--font-scale, 1)); line-height: 1; text-align: center; }
+body:is(.admin, .admin-mode) .today-shape.ce { color: #b42318; }
+body:is(.admin, .admin-mode) .today-shape.wa { color: #b45309; }
+html[data-theme="dark"] body:is(.admin, .admin-mode) .today-shape.ce { color: #ff8585; }
+html[data-theme="dark"] body:is(.admin, .admin-mode) .today-shape.wa { color: #ffd166; }
+body:is(.admin, .admin-mode) .today-shape.tle { color: #475569; }
 
-body.admin .today-key {
+body:is(.admin, .admin-mode) .today-key {
   font-size: var(--ad-fs-2);
   color: var(--ad-ink-2);
   white-space: nowrap;
 }
 
-body.admin .today-track {
+body:is(.admin, .admin-mode) .today-track {
   height: 8px;
   border-radius: 999px;
   background: #eef0f3;
   overflow: hidden;
 }
 
-html[data-theme="dark"] body.admin .today-track { background: #232932; }
+html[data-theme="dark"] body:is(.admin, .admin-mode) .today-track { background: #232932; }
 
-body.admin .today-track i {
+body:is(.admin, .admin-mode) .today-track i {
   display: block;
   height: 100%;
   border-radius: 999px;
   transition: width .4s var(--e-out);
 }
 
-body.admin .today-track i.ce { background: #d9483c; }
-body.admin .today-track i.wa { background: #e0a02a; }
-body.admin .today-track i.tle { background: #64748b; }
+body:is(.admin, .admin-mode) .today-track i.ce { background: #d9483c; }
+body:is(.admin, .admin-mode) .today-track i.wa { background: #e0a02a; }
+body:is(.admin, .admin-mode) .today-track i.tle { background: #64748b; }
 
-body.admin .today-num {
+body:is(.admin, .admin-mode) .today-num {
   text-align: right;
   font-variant-numeric: tabular-nums;
   font-size: var(--ad-fs-3);
   color: var(--ad-ink);
 }
 
-body.admin .today-bar.is-zero .today-num { color: var(--ad-muted); font-weight: 500; }
+body:is(.admin, .admin-mode) .today-bar.is-zero .today-num { color: var(--ad-muted); font-weight: 500; }
 
-body.admin .today-tip {
+body:is(.admin, .admin-mode) .today-tip {
   margin: 2px 0 var(--desk-space-3);
   padding-left: var(--desk-space-7);
   font-size: var(--ad-fs-1);
@@ -735,16 +735,16 @@ body.admin .today-tip {
 }
 
 /* 对比度修复 2026-12-18 — #8b96a5 在浅底只有 3.0:1，改用主题 muted 令牌（浅 5.8:1 / 深 9.5:1） */
-body.admin .today-bar.is-zero + .today-tip { color: var(--ad-muted); }
+body:is(.admin, .admin-mode) .today-bar.is-zero + .today-tip { color: var(--ad-muted); }
 
-body.admin .today-attn-h {
+body:is(.admin, .admin-mode) .today-attn-h {
   font-size: var(--ad-fs-3);
   font-weight: 650;
   color: var(--ad-ink);
   margin-bottom: var(--desk-space-3);
 }
 
-body.admin .today-attn-row {
+body:is(.admin, .admin-mode) .today-attn-row {
   display: flex;
   align-items: baseline;
   gap: var(--desk-space-2);
@@ -761,15 +761,15 @@ body.admin .today-attn-row {
   cursor: pointer;
 }
 
-body.admin .today-attn-row:hover { background: var(--ad-panel-2); }
-body.admin .today-attn-row b { color: var(--ad-ink); font-weight: 600; }
-body.admin .today-attn-row span { color: var(--ad-bad); }
+body:is(.admin, .admin-mode) .today-attn-row:hover { background: var(--ad-panel-2); }
+body:is(.admin, .admin-mode) .today-attn-row b { color: var(--ad-ink); font-weight: 600; }
+body:is(.admin, .admin-mode) .today-attn-row span { color: var(--ad-bad); }
 
-body.admin .today-attn-ok { color: var(--ad-ok); font-size: var(--ad-fs-2); }
+body:is(.admin, .admin-mode) .today-attn-ok { color: var(--ad-ok); font-size: var(--ad-fs-2); }
 
 /* 14) 提示横幅：左侧色条 + 浅底，按钮收进右端 */
-body.admin .unlock-bar,
-body.admin .status-strip {
+body:is(.admin, .admin-mode) .unlock-bar,
+body:is(.admin, .admin-mode) .status-strip {
   display: flex;
   align-items: center;
   gap: var(--desk-space-4);
@@ -785,20 +785,20 @@ body.admin .status-strip {
   box-shadow: none !important;
 }
 
-html[data-theme="dark"] body.admin .unlock-bar,
-html[data-theme="dark"] body.admin .status-strip {
+html[data-theme="dark"] body:is(.admin, .admin-mode) .unlock-bar,
+html[data-theme="dark"] body:is(.admin, .admin-mode) .status-strip {
   border-color: #3a2f1c !important;
   border-left-color: #d99a2b !important;
 }
 
-body.admin .unlock-bar.is-on { background: var(--ad-ok-soft) !important; border-left-color: #1f9d5c !important; color: var(--ad-ok); }
-body.admin .unlock-text { flex: 1 1 320px; min-width: 0; line-height: 1.55; }
-body.admin .unlock-actions { display: flex; gap: var(--desk-space-2); margin-left: auto; }
+body:is(.admin, .admin-mode) .unlock-bar.is-on { background: var(--ad-ok-soft) !important; border-left-color: #1f9d5c !important; color: var(--ad-ok); }
+body:is(.admin, .admin-mode) .unlock-text { flex: 1 1 320px; min-width: 0; line-height: 1.55; }
+body:is(.admin, .admin-mode) .unlock-actions { display: flex; gap: var(--desk-space-2); margin-left: auto; }
 
 /* 15) 特殊奖励：白底行 + 发丝分隔，按钮靠右，兑现完的行降饱和而不是整体半透明 */
-body.admin .special-list { display: flex; flex-direction: column; gap: var(--desk-space-2); margin-top: var(--desk-space-3); }
+body:is(.admin, .admin-mode) .special-list { display: flex; flex-direction: column; gap: var(--desk-space-2); margin-top: var(--desk-space-3); }
 
-body.admin .special-row {
+body:is(.admin, .admin-mode) .special-row {
   display: flex;
   align-items: center;
   gap: var(--desk-space-3);
@@ -810,9 +810,9 @@ body.admin .special-row {
   box-shadow: none !important;
 }
 
-body.admin .special-row b { font-size: var(--ad-fs-3); color: var(--ad-ink); }
+body:is(.admin, .admin-mode) .special-row b { font-size: var(--ad-fs-3); color: var(--ad-ink); }
 
-body.admin .special-item {
+body:is(.admin, .admin-mode) .special-item {
   display: inline-flex;
   align-items: center;
   height: 22px;
@@ -825,32 +825,32 @@ body.admin .special-item {
   font-weight: 600;
 }
 
-body.admin .special-row .muted { font-size: var(--ad-fs-1); }
+body:is(.admin, .admin-mode) .special-row .muted { font-size: var(--ad-fs-1); }
 
-body.admin .special-row .btn,
-body.admin .special-row .btn-primary { margin-left: auto; }
+body:is(.admin, .admin-mode) .special-row .btn,
+body:is(.admin, .admin-mode) .special-row .btn-primary { margin-left: auto; }
 
-body.admin .special-row.is-done {
+body:is(.admin, .admin-mode) .special-row.is-done {
   opacity: 1;
   background: var(--ad-panel-2) !important;
   color: var(--ad-muted);
 }
 
-body.admin .special-row.is-done b { color: var(--ad-muted); font-weight: 500; }
-body.admin .special-row.is-done .special-item { background: transparent; border-color: var(--ad-line); color: var(--ad-muted); }
-body.admin .special-row.is-done .special-ok { margin-left: auto; }
+body:is(.admin, .admin-mode) .special-row.is-done b { color: var(--ad-muted); font-weight: 500; }
+body:is(.admin, .admin-mode) .special-row.is-done .special-item { background: transparent; border-color: var(--ad-line); color: var(--ad-muted); }
+body:is(.admin, .admin-mode) .special-row.is-done .special-ok { margin-left: auto; }
 
 /* 16) 空状态、加载态、提示行：统一留白与居中，不出现「一片空白」 */
-body.admin .fb-admin-list > .muted,
-body.admin .class-list > .muted,
-body.admin .special-list > .muted {
+body:is(.admin, .admin-mode) .fb-admin-list > .muted,
+body:is(.admin, .admin-mode) .class-list > .muted,
+body:is(.admin, .admin-mode) .special-list > .muted {
   display: block;
   padding: var(--desk-space-7) 0;
   text-align: center;
   color: var(--ad-muted);
 }
 
-body.admin .foot {
+body:is(.admin, .admin-mode) .foot {
   max-width: 1180px;
   margin: 0 auto;
   padding: var(--desk-space-1) var(--desk-space-6) var(--desk-space-8);
@@ -859,7 +859,7 @@ body.admin .foot {
   border: 0;
 }
 
-body.admin .foot code {
+body:is(.admin, .admin-mode) .foot code {
   font-size: var(--ad-fs-1);
   background: color-mix(in srgb, var(--ad-panel-2) 88%, transparent);
   -webkit-backdrop-filter: blur(12px) saturate(165%);
@@ -869,7 +869,7 @@ body.admin .foot code {
 }
 
 /* 17) 弹窗与吐司：与卡片同一套材质 */
-body.admin .modal-card {
+body:is(.admin, .admin-mode) .modal-card {
   background: var(--ad-panel) !important;
   border: 1px solid var(--ad-line);
   border-radius: var(--ad-r-lg);
@@ -877,10 +877,10 @@ body.admin .modal-card {
   padding: var(--desk-space-6);
 }
 
-body.admin .modal-card h3 { font-size: var(--ad-fs-5); margin-bottom: var(--desk-space-3); }
-body.admin .modal-actions { display: flex; justify-content: flex-end; gap: var(--desk-space-2); margin-top: var(--desk-space-5); }
+body:is(.admin, .admin-mode) .modal-card h3 { font-size: var(--ad-fs-5); margin-bottom: var(--desk-space-3); }
+body:is(.admin, .admin-mode) .modal-actions { display: flex; justify-content: flex-end; gap: var(--desk-space-2); margin-top: var(--desk-space-5); }
 
-body.admin .toast {
+body:is(.admin, .admin-mode) .toast {
   background: #1f2328;
   color: var(--desk-selected-text);
   border-radius: var(--r-lg);
@@ -891,30 +891,30 @@ body.admin .toast {
 
 /* 18) 响应式：窄屏把双栏堆起来，表格横向滚动，页签可滑 */
 @media (max-width: 980px) {
-  body.admin .today-panel { grid-template-columns: 1fr; }
-  body.admin main { padding: var(--desk-space-4) var(--desk-space-4) var(--desk-space-8); }
-  body.admin .topbar { padding: 0 var(--desk-space-4); gap: var(--desk-space-3); }
-  body.admin .lamps { display: none; }
-  body.admin .tabs { padding: 0 var(--desk-space-3); }
+  body:is(.admin, .admin-mode) .today-panel { grid-template-columns: 1fr; }
+  body:is(.admin, .admin-mode) main { padding: var(--desk-space-4) var(--desk-space-4) var(--desk-space-8); }
+  body:is(.admin, .admin-mode) .topbar { padding: 0 var(--desk-space-4); gap: var(--desk-space-3); }
+  body:is(.admin, .admin-mode) .lamps { display: none; }
+  body:is(.admin, .admin-mode) .tabs { padding: 0 var(--desk-space-3); }
 }
 
 @media (max-width: 720px) {
-  body.admin .toolbar { gap: var(--desk-space-2); }
-  body.admin .toolbar input[type="search"] { flex: 1 1 100%; min-width: 0; }
-  body.admin .card { padding: var(--desk-space-4) var(--desk-space-4); }
-  body.admin .today-bars,
-  body.admin .today-attn { padding: var(--desk-space-4); }
-  body.admin .today-bar { grid-template-columns: 14px 104px minmax(0, 1fr) 36px; }
-  body.admin #studentTableWrap,
-  body.admin #levelTableWrap { overflow-x: auto; }
-  body.admin table { min-width: 720px; }
+  body:is(.admin, .admin-mode) .toolbar { gap: var(--desk-space-2); }
+  body:is(.admin, .admin-mode) .toolbar input[type="search"] { flex: 1 1 100%; min-width: 0; }
+  body:is(.admin, .admin-mode) .card { padding: var(--desk-space-4) var(--desk-space-4); }
+  body:is(.admin, .admin-mode) .today-bars,
+  body:is(.admin, .admin-mode) .today-attn { padding: var(--desk-space-4); }
+  body:is(.admin, .admin-mode) .today-bar { grid-template-columns: 14px 104px minmax(0, 1fr) 36px; }
+  body:is(.admin, .admin-mode) #studentTableWrap,
+  body:is(.admin, .admin-mode) #levelTableWrap { overflow-x: auto; }
+  body:is(.admin, .admin-mode) table { min-width: 720px; }
 }
 
 /* 动效：尊重系统设置 */
 @media (prefers-reduced-motion: reduce) {
-  body.admin *,
-  body.admin *::before,
-  body.admin *::after {
+  body:is(.admin, .admin-mode) *,
+  body:is(.admin, .admin-mode) *::before,
+  body:is(.admin, .admin-mode) *::after {
     transition-duration: .001ms !important;
     animation-duration: .001ms !important;
   }
@@ -926,14 +926,14 @@ body.admin .toast {
  * ========================================================================== */
 
 /* 概览条：四块等宽指标，数字最大，标签最小 */
-body.admin .ad-overview {
+body:is(.admin, .admin-mode) .ad-overview {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--desk-space-3);
   margin-bottom: var(--desk-space-4);
 }
 
-body.admin .ad-kpi {
+body:is(.admin, .admin-mode) .ad-kpi {
   display: grid;
   gap: var(--desk-space-1);
   padding: var(--desk-space-4) var(--desk-space-4);
@@ -943,13 +943,13 @@ body.admin .ad-kpi {
   box-shadow: var(--ad-shadow);
 }
 
-body.admin .ad-kpi-k {
+body:is(.admin, .admin-mode) .ad-kpi-k {
   font-size: var(--ad-fs-1);
   color: var(--ad-muted);
   letter-spacing: .04em;
 }
 
-body.admin .ad-kpi-v {
+body:is(.admin, .admin-mode) .ad-kpi-v {
   font-size: calc(26px * var(--font-scale));
   font-weight: 650;
   line-height: 1.15;
@@ -957,7 +957,7 @@ body.admin .ad-kpi-v {
   font-variant-numeric: tabular-nums;
 }
 
-body.admin .ad-kpi-sub {
+body:is(.admin, .admin-mode) .ad-kpi-sub {
   display: flex;
   align-items: center;
   gap: var(--desk-space-2);
@@ -966,9 +966,9 @@ body.admin .ad-kpi-sub {
   color: var(--ad-muted);
 }
 
-body.admin .ad-kpi.is-todo { background: var(--ad-panel-2); }
+body:is(.admin, .admin-mode) .ad-kpi.is-todo { background: var(--ad-panel-2); }
 
-body.admin .ad-todo-link {
+body:is(.admin, .admin-mode) .ad-todo-link {
   border: 0;
   background: transparent;
   padding: 0;
@@ -979,18 +979,18 @@ body.admin .ad-todo-link {
   border-bottom: 1px dashed transparent;
 }
 
-body.admin .ad-todo-link:hover { border-bottom-color: currentColor; }
-body.admin .ad-todo-link i { font-style: normal; font-weight: 700; }
+body:is(.admin, .admin-mode) .ad-todo-link:hover { border-bottom-color: currentColor; }
+body:is(.admin, .admin-mode) .ad-todo-link i { font-style: normal; font-weight: 700; }
 
 /* 快捷筛选 */
-body.admin .ad-chips {
+body:is(.admin, .admin-mode) .ad-chips {
   display: flex;
   gap: var(--desk-space-2);
   flex-wrap: wrap;
   margin: 0 0 var(--desk-space-3);
 }
 
-body.admin .ad-chip {
+body:is(.admin, .admin-mode) .ad-chip {
   display: inline-flex;
   align-items: center;
   gap: var(--desk-space-2);
@@ -1005,32 +1005,32 @@ body.admin .ad-chip {
   cursor: pointer;
 }
 
-body.admin .ad-chip:hover { border-color: var(--ad-line-strong); color: var(--ad-ink); }
+body:is(.admin, .admin-mode) .ad-chip:hover { border-color: var(--ad-line-strong); color: var(--ad-ink); }
 
-body.admin .ad-chip.is-on {
+body:is(.admin, .admin-mode) .ad-chip.is-on {
   background: var(--ad-ink);
   border-color: var(--ad-ink);
   color: var(--desk-selected-text);
   font-weight: 600;
 }
 
-body.admin .ad-chip i { font-style: normal; opacity: .8; font-variant-numeric: tabular-nums; }
+body:is(.admin, .admin-mode) .ad-chip i { font-style: normal; opacity: .8; font-variant-numeric: tabular-nums; }
 
 /* 行操作：两个主按钮 + 更多 */
-body.admin .row-actions { display: flex; gap: var(--desk-space-2); flex-wrap: wrap; align-items: center; }
+body:is(.admin, .admin-mode) .row-actions { display: flex; gap: var(--desk-space-2); flex-wrap: wrap; align-items: center; }
 
-body.admin .ad-more { position: relative; }
+body:is(.admin, .admin-mode) .ad-more { position: relative; }
 
-body.admin .ad-more > summary {
+body:is(.admin, .admin-mode) .ad-more > summary {
   list-style: none;
   cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
 }
 
-body.admin .ad-more > summary::-webkit-details-marker { display: none; }
+body:is(.admin, .admin-mode) .ad-more > summary::-webkit-details-marker { display: none; }
 
-body.admin .ad-more-menu {
+body:is(.admin, .admin-mode) .ad-more-menu {
   position: absolute;
   right: 0;
   top: calc(100% + 6px);
@@ -1045,7 +1045,7 @@ body.admin .ad-more-menu {
   gap: 2px;
 }
 
-body.admin .ad-more-menu .btn {
+body:is(.admin, .admin-mode) .ad-more-menu .btn {
   justify-content: flex-start;
   width: 100%;
   border-color: transparent;
@@ -1054,11 +1054,11 @@ body.admin .ad-more-menu .btn {
   font-weight: 500;
 }
 
-body.admin .ad-more-menu .btn:hover { background: var(--ad-panel-2); }
-body.admin .ad-more-menu .btn.danger { color: var(--ad-bad); }
+body:is(.admin, .admin-mode) .ad-more-menu .btn:hover { background: var(--ad-panel-2); }
+body:is(.admin, .admin-mode) .ad-more-menu .btn.danger { color: var(--ad-bad); }
 
 /* 批量条：贴在底部中间 */
-body.admin .ad-batch {
+body:is(.admin, .admin-mode) .ad-batch {
   position: fixed;
   left: 50%;
   bottom: 22px;
@@ -1075,19 +1075,19 @@ body.admin .ad-batch {
   font-size: var(--ad-fs-2);
 }
 
-body.admin .ad-batch b { font-weight: 600; }
-body.admin .ad-batch i { font-style: normal; font-variant-numeric: tabular-nums; }
+body:is(.admin, .admin-mode) .ad-batch b { font-weight: 600; }
+body:is(.admin, .admin-mode) .ad-batch i { font-style: normal; font-variant-numeric: tabular-nums; }
 
 /* 勾选列 */
-body.admin .ad-col-check { width: 36px; padding-right: 0 !important; }
-body.admin .ad-col-check input { width: 16px; height: 16px; accent-color: var(--ad-ink); cursor: pointer; }
+body:is(.admin, .admin-mode) .ad-col-check { width: 36px; padding-right: 0 !important; }
+body:is(.admin, .admin-mode) .ad-col-check input { width: 16px; height: 16px; accent-color: var(--ad-ink); cursor: pointer; }
 
 /* 详情抽屉 */
-body.admin .ad-drawer { position: fixed; inset: 0; z-index: 80; }
-body.admin .ad-drawer[hidden] { display: none !important; }
-body.admin .ad-drawer-mask { position: absolute; inset: 0; background: rgba(16, 24, 40, .28); }
+body:is(.admin, .admin-mode) .ad-drawer { position: fixed; inset: 0; z-index: 80; }
+body:is(.admin, .admin-mode) .ad-drawer[hidden] { display: none !important; }
+body:is(.admin, .admin-mode) .ad-drawer-mask { position: absolute; inset: 0; background: rgba(16, 24, 40, .28); }
 
-body.admin .ad-drawer-body {
+body:is(.admin, .admin-mode) .ad-drawer-body {
   position: absolute;
   top: 0; right: 0; bottom: 0;
   width: min(420px, 92vw);
@@ -1098,19 +1098,19 @@ body.admin .ad-drawer-body {
   overflow-y: auto;
 }
 
-body.admin .ad-drawer-body header { display: flex; align-items: flex-start; gap: var(--desk-space-3); margin-bottom: var(--desk-space-4); }
-body.admin .ad-drawer-body header h3 { font-size: var(--ad-fs-5); font-weight: 650; }
-body.admin .ad-drawer-body header p { margin: 2px 0 0; font-size: var(--ad-fs-2); }
-body.admin .ad-drawer-body header .btn { margin-left: auto; }
+body:is(.admin, .admin-mode) .ad-drawer-body header { display: flex; align-items: flex-start; gap: var(--desk-space-3); margin-bottom: var(--desk-space-4); }
+body:is(.admin, .admin-mode) .ad-drawer-body header h3 { font-size: var(--ad-fs-5); font-weight: 650; }
+body:is(.admin, .admin-mode) .ad-drawer-body header p { margin: 2px 0 0; font-size: var(--ad-fs-2); }
+body:is(.admin, .admin-mode) .ad-drawer-body header .btn { margin-left: auto; }
 
-body.admin .ad-drawer-stats {
+body:is(.admin, .admin-mode) .ad-drawer-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--desk-space-3);
   margin-bottom: var(--desk-space-4);
 }
 
-body.admin .ad-drawer-stats div {
+body:is(.admin, .admin-mode) .ad-drawer-stats div {
   padding: var(--desk-space-3);
   border: 1px solid var(--ad-line);
   border-radius: var(--ad-r-sm);
@@ -1119,18 +1119,18 @@ body.admin .ad-drawer-stats div {
   backdrop-filter: blur(12px) saturate(165%);
 }
 
-body.admin .ad-drawer-stats b { display: block; font-size: var(--ad-fs-4); font-variant-numeric: tabular-nums; }
-body.admin .ad-drawer-stats span { font-size: var(--ad-fs-1); color: var(--ad-muted); }
+body:is(.admin, .admin-mode) .ad-drawer-stats b { display: block; font-size: var(--ad-fs-4); font-variant-numeric: tabular-nums; }
+body:is(.admin, .admin-mode) .ad-drawer-stats span { font-size: var(--ad-fs-1); color: var(--ad-muted); }
 
-body.admin .ad-progress { height: 8px; border-radius: 999px; background: #eef0f3; overflow: hidden; }
-html[data-theme="dark"] body.admin .ad-progress { background: #232932; }
-body.admin .ad-progress i { display: block; height: 100%; background: var(--ad-ink); border-radius: 999px; }
+body:is(.admin, .admin-mode) .ad-progress { height: 8px; border-radius: 999px; background: #eef0f3; overflow: hidden; }
+html[data-theme="dark"] body:is(.admin, .admin-mode) .ad-progress { background: #232932; }
+body:is(.admin, .admin-mode) .ad-progress i { display: block; height: 100%; background: var(--ad-ink); border-radius: 999px; }
 
-body.admin .ad-drawer-acts { display: flex; gap: var(--desk-space-2); flex-wrap: wrap; margin: var(--desk-space-4) 0 var(--desk-space-2); }
-body.admin .ad-drawer-note { font-size: var(--ad-fs-1); }
+body:is(.admin, .admin-mode) .ad-drawer-acts { display: flex; gap: var(--desk-space-2); flex-wrap: wrap; margin: var(--desk-space-4) 0 var(--desk-space-2); }
+body:is(.admin, .admin-mode) .ad-drawer-note { font-size: var(--ad-fs-1); }
 
 /* 命令面板 */
-body.admin .ad-palette {
+body:is(.admin, .admin-mode) .ad-palette {
   position: fixed;
   inset: 0;
   z-index: 90;
@@ -1139,9 +1139,9 @@ body.admin .ad-palette {
   padding-top: 12vh;
   background: rgba(16, 24, 40, .32);
 }
-body.admin .ad-palette[hidden] { display: none !important; }
+body:is(.admin, .admin-mode) .ad-palette[hidden] { display: none !important; }
 
-body.admin .ad-palette-card {
+body:is(.admin, .admin-mode) .ad-palette-card {
   width: min(560px, 92vw);
   background: var(--ad-panel);
   border: 1px solid var(--ad-line);
@@ -1150,7 +1150,7 @@ body.admin .ad-palette-card {
   overflow: hidden;
 }
 
-body.admin .ad-palette-card input {
+body:is(.admin, .admin-mode) .ad-palette-card input {
   width: 100%;
   height: 48px;
   padding: 0 var(--desk-space-4);
@@ -1160,11 +1160,11 @@ body.admin .ad-palette-card input {
   font-size: var(--ad-fs-3);
 }
 
-body.admin .ad-palette-card input:focus { box-shadow: none; }
+body:is(.admin, .admin-mode) .ad-palette-card input:focus { box-shadow: none; }
 
-body.admin .ad-palette-list { max-height: 320px; overflow-y: auto; padding: var(--desk-space-2); }
+body:is(.admin, .admin-mode) .ad-palette-list { max-height: 320px; overflow-y: auto; padding: var(--desk-space-2); }
 
-body.admin .ad-pal-item {
+body:is(.admin, .admin-mode) .ad-pal-item {
   display: flex;
   align-items: baseline;
   gap: var(--desk-space-3);
@@ -1178,17 +1178,17 @@ body.admin .ad-pal-item {
   cursor: pointer;
 }
 
-body.admin .ad-pal-item b { font-size: var(--ad-fs-2); font-weight: 600; color: var(--ad-ink); }
-body.admin .ad-pal-item span { margin-left: auto; font-size: var(--ad-fs-1); color: var(--ad-muted); }
-body.admin .ad-pal-item.is-on, body.admin .ad-pal-item:hover { background: var(--ad-accent-soft); }
-body.admin .ad-pal-empty { padding: var(--desk-space-5); text-align: center; color: var(--ad-muted); font-size: var(--ad-fs-2); }
+body:is(.admin, .admin-mode) .ad-pal-item b { font-size: var(--ad-fs-2); font-weight: 600; color: var(--ad-ink); }
+body:is(.admin, .admin-mode) .ad-pal-item span { margin-left: auto; font-size: var(--ad-fs-1); color: var(--ad-muted); }
+body:is(.admin, .admin-mode) .ad-pal-item.is-on, body:is(.admin, .admin-mode) .ad-pal-item:hover { background: var(--ad-accent-soft); }
+body:is(.admin, .admin-mode) .ad-pal-empty { padding: var(--desk-space-5); text-align: center; color: var(--ad-muted); font-size: var(--ad-fs-2); }
 
 /* 列显隐菜单 */
-body.admin .ad-menu { position: relative; }
-body.admin .ad-menu > summary { list-style: none; cursor: pointer; user-select: none; }
-body.admin .ad-menu > summary::-webkit-details-marker { display: none; }
+body:is(.admin, .admin-mode) .ad-menu { position: relative; }
+body:is(.admin, .admin-mode) .ad-menu > summary { list-style: none; cursor: pointer; user-select: none; }
+body:is(.admin, .admin-mode) .ad-menu > summary::-webkit-details-marker { display: none; }
 
-body.admin .ad-menu-body {
+body:is(.admin, .admin-mode) .ad-menu-body {
   position: absolute;
   right: 0;
   top: calc(100% + 6px);
@@ -1204,28 +1204,28 @@ body.admin .ad-menu-body {
   font-size: var(--ad-fs-2);
 }
 
-body.admin .ad-menu-body label { display: flex; align-items: center; gap: var(--desk-space-2); font-weight: 500; }
-body.admin .ad-menu-body input { accent-color: var(--ad-ink); }
+body:is(.admin, .admin-mode) .ad-menu-body label { display: flex; align-items: center; gap: var(--desk-space-2); font-weight: 500; }
+body:is(.admin, .admin-mode) .ad-menu-body input { accent-color: var(--ad-ink); }
 
 /* 自动刷新小圆点 */
-body.admin .ad-dot {
+body:is(.admin, .admin-mode) .ad-dot {
   width: 6px; height: 6px; border-radius: 50%;
   background: var(--ad-line-strong);
   display: inline-block;
   margin-right: var(--desk-space-2);
 }
-body.admin .btn.is-on .ad-dot { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, .16); }
+body:is(.admin, .admin-mode) .btn.is-on .ad-dot { background: #16a34a; box-shadow: 0 0 0 3px rgba(22, 163, 74, .16); }
 
 /* 紧凑密度 */
-body.admin.ad-dense tbody td { padding: var(--desk-space-1) var(--desk-space-3); }
-body.admin.ad-dense thead th { padding: var(--desk-space-2) var(--desk-space-3); }
-body.admin.ad-dense .card { padding: var(--desk-space-4) var(--desk-space-4); }
+body:is(.admin, .admin-mode).ad-dense tbody td { padding: var(--desk-space-1) var(--desk-space-3); }
+body:is(.admin, .admin-mode).ad-dense thead th { padding: var(--desk-space-2) var(--desk-space-3); }
+body:is(.admin, .admin-mode).ad-dense .card { padding: var(--desk-space-4) var(--desk-space-4); }
 
 /* 筛选隐藏 */
-body.admin tr.ad-hide { display: none !important; }
+body:is(.admin, .admin-mode) tr.ad-hide { display: none !important; }
 
 /* 轻提示 */
-body.admin .ad-toast {
+body:is(.admin, .admin-mode) .ad-toast {
   position: fixed;
   left: 50%;
   bottom: 84px;
@@ -1241,10 +1241,10 @@ body.admin .ad-toast {
   transition: opacity .18s var(--e-out), transform .18s var(--e-out);
 }
 
-body.admin .ad-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+body:is(.admin, .admin-mode) .ad-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
 
 /* 批量密码弹窗 */
-body.admin .ad-modal {
+body:is(.admin, .admin-mode) .ad-modal {
   position: fixed;
   inset: 0;
   z-index: 92;
@@ -1252,9 +1252,9 @@ body.admin .ad-modal {
   place-items: center;
   background: rgba(16, 24, 40, .34);
 }
-body.admin .ad-modal[hidden] { display: none !important; }
+body:is(.admin, .admin-mode) .ad-modal[hidden] { display: none !important; }
 
-body.admin .ad-modal-card {
+body:is(.admin, .admin-mode) .ad-modal-card {
   width: min(560px, 92vw);
   padding: var(--desk-space-5);
   background: var(--ad-panel);
@@ -1262,36 +1262,36 @@ body.admin .ad-modal-card {
   box-shadow: 0 32px 80px rgba(16, 24, 40, .28);
 }
 
-body.admin .ad-modal-card h3 { font-size: var(--ad-fs-4); font-weight: 650; margin-bottom: var(--desk-space-3); }
-body.admin .ad-modal-card textarea { width: 100%; min-height: 200px; font-family: var(--font-mono); font-size: var(--ad-fs-2); }
-body.admin .ad-modal-acts { display: flex; justify-content: flex-end; gap: var(--desk-space-2); margin-top: var(--desk-space-3); }
+body:is(.admin, .admin-mode) .ad-modal-card h3 { font-size: var(--ad-fs-4); font-weight: 650; margin-bottom: var(--desk-space-3); }
+body:is(.admin, .admin-mode) .ad-modal-card textarea { width: 100%; min-height: 200px; font-family: var(--font-mono); font-size: var(--ad-fs-2); }
+body:is(.admin, .admin-mode) .ad-modal-acts { display: flex; justify-content: flex-end; gap: var(--desk-space-2); margin-top: var(--desk-space-3); }
 
 @media (max-width: 980px) {
-  body.admin .ad-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body:is(.admin, .admin-mode) .ad-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* 视图菜单里的分组标题与分隔线 */
-body.admin .ad-menu-body .ad-menu-h {
+body:is(.admin, .admin-mode) .ad-menu-body .ad-menu-h {
   font-size: var(--ad-fs-1);
   color: var(--ad-muted);
   font-weight: 600;
   letter-spacing: .04em;
 }
-body.admin .ad-menu-body hr {
+body:is(.admin, .admin-mode) .ad-menu-body hr {
   border: 0;
   border-top: 1px solid var(--ad-line);
   margin: 2px 0;
 }
-body.admin .ad-menu-body .btn { justify-content: flex-start; }
+body:is(.admin, .admin-mode) .ad-menu-body .btn { justify-content: flex-start; }
 
 /* 名单里点任意一格（按钮/下拉/勾选除外）打开学生抽屉 */
-body.admin #studentTableWrap tbody tr:not(.group-row) { cursor: pointer; }
-body.admin #studentTableWrap tbody tr:not(.group-row) td:nth-child(3) b,
-body.admin #studentTableWrap tbody tr:not(.group-row) td:nth-child(3) { font-weight: 500; }
-body.admin #studentTableWrap tbody tr:not(.group-row):hover td:nth-child(3) { color: var(--ad-accent); }
+body:is(.admin, .admin-mode) #studentTableWrap tbody tr:not(.group-row) { cursor: pointer; }
+body:is(.admin, .admin-mode) #studentTableWrap tbody tr:not(.group-row) td:nth-child(3) b,
+body:is(.admin, .admin-mode) #studentTableWrap tbody tr:not(.group-row) td:nth-child(3) { font-weight: 500; }
+body:is(.admin, .admin-mode) #studentTableWrap tbody tr:not(.group-row):hover td:nth-child(3) { color: var(--ad-accent); }
 
 /* 行内「更多」菜单：去边框、紧凑行高，危险项只留红字 */
-body.admin .ad-more-menu .btn {
+body:is(.admin, .admin-mode) .ad-more-menu .btn {
   min-height: 30px;
   padding: 0 var(--desk-space-3);
   border: 0 !important;
@@ -1300,21 +1300,21 @@ body.admin .ad-more-menu .btn {
   font-size: var(--ad-fs-2);
 }
 
-body.admin .ad-more-menu .btn:hover { background: var(--ad-panel-2) !important; color: var(--ad-ink); }
-body.admin .ad-more-menu .btn.danger { color: var(--ad-bad) !important; box-shadow: none !important; }
-body.admin .ad-more-menu .btn.danger:hover { background: var(--ad-bad-soft) !important; }
+body:is(.admin, .admin-mode) .ad-more-menu .btn:hover { background: var(--ad-panel-2) !important; color: var(--ad-ink); }
+body:is(.admin, .admin-mode) .ad-more-menu .btn.danger { color: var(--ad-bad) !important; box-shadow: none !important; }
+body:is(.admin, .admin-mode) .ad-more-menu .btn.danger:hover { background: var(--ad-bad-soft) !important; }
 
 
 /* 今天没人提交时「卡点」整块是隐藏的：这时「谁没来」独占一行，别留半张空卡 */
-body.admin .today-panel:has(.today-bars[hidden]) { grid-template-columns: 1fr; }
-body.admin .today-panel:has(.today-attn[hidden]) { grid-template-columns: 1fr; }
+body:is(.admin, .admin-mode) .today-panel:has(.today-bars[hidden]) { grid-template-columns: 1fr; }
+body:is(.admin, .admin-mode) .today-panel:has(.today-attn[hidden]) { grid-template-columns: 1fr; }
 
 /* ============================================================================
  * 「今天」页：待办清单
  * ========================================================================== */
-body.admin .ad-todo-list { display: grid; gap: 6px; }
+body:is(.admin, .admin-mode) .ad-todo-list { display: grid; gap: 6px; }
 
-body.admin .ad-todo-row {
+body:is(.admin, .admin-mode) .ad-todo-row {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1322,22 +1322,22 @@ body.admin .ad-todo-row {
   border-bottom: 1px solid var(--ad-line);
 }
 
-body.admin .ad-todo-row:last-child { border-bottom: 0; }
-body.admin .ad-todo-row.is-empty { color: var(--ad-muted); }
+body:is(.admin, .admin-mode) .ad-todo-row:last-child { border-bottom: 0; }
+body:is(.admin, .admin-mode) .ad-todo-row.is-empty { color: var(--ad-muted); }
 
-body.admin .ad-todo-dot {
+body:is(.admin, .admin-mode) .ad-todo-dot {
   width: 8px; height: 8px; border-radius: 50%;
   background: var(--ad-warn);
   flex: 0 0 auto;
 }
 
-body.admin .ad-todo-row.is-empty .ad-todo-dot { background: var(--ad-line-strong); }
+body:is(.admin, .admin-mode) .ad-todo-row.is-empty .ad-todo-dot { background: var(--ad-line-strong); }
 
-body.admin .ad-todo-main { display: grid; gap: 2px; min-width: 0; }
-body.admin .ad-todo-main b { font-size: var(--ad-fs-3); color: var(--ad-ink); font-weight: 600; }
-body.admin .ad-todo-main span { font-size: var(--ad-fs-1); color: var(--ad-muted); }
+body:is(.admin, .admin-mode) .ad-todo-main { display: grid; gap: 2px; min-width: 0; }
+body:is(.admin, .admin-mode) .ad-todo-main b { font-size: var(--ad-fs-3); color: var(--ad-ink); font-weight: 600; }
+body:is(.admin, .admin-mode) .ad-todo-main span { font-size: var(--ad-fs-1); color: var(--ad-muted); }
 
-body.admin .ad-todo-n {
+body:is(.admin, .admin-mode) .ad-todo-n {
   margin-left: auto;
   font-size: var(--ad-fs-5);
   font-weight: 650;
@@ -1345,20 +1345,20 @@ body.admin .ad-todo-n {
   color: var(--ad-ink);
 }
 
-body.admin .ad-todo-row.is-empty .ad-todo-n { color: var(--ad-muted); font-weight: 500; }
+body:is(.admin, .admin-mode) .ad-todo-row.is-empty .ad-todo-n { color: var(--ad-muted); font-weight: 500; }
 
 /* ============================================================================
  * 关卡页：主关一行 + 展开四道题
  * ========================================================================== */
-body.admin .ad-level-table tbody tr.ad-main-row { cursor: pointer; }
-body.admin .ad-level-table tbody tr.ad-main-row:hover td { background: var(--ad-accent-soft); }
+body:is(.admin, .admin-mode) .ad-level-table tbody tr.ad-main-row { cursor: pointer; }
+body:is(.admin, .admin-mode) .ad-level-table tbody tr.ad-main-row:hover td { background: var(--ad-accent-soft); }
 
-body.admin .ad-level-table tbody tr.ad-main-row.is-open td {
+body:is(.admin, .admin-mode) .ad-level-table tbody tr.ad-main-row.is-open td {
   background: var(--ad-accent-soft);
   border-bottom-color: transparent;
 }
 
-body.admin .ad-qcount {
+body:is(.admin, .admin-mode) .ad-qcount {
   display: inline-flex;
   align-items: center;
   height: 18px;
@@ -1375,15 +1375,15 @@ body.admin .ad-qcount {
   vertical-align: 1px;
 }
 
-body.admin .ad-parts-row > td { padding: 0 12px 14px 12px !important; background: var(--ad-panel-2) !important; }
+body:is(.admin, .admin-mode) .ad-parts-row > td { padding: 0 12px 14px 12px !important; background: var(--ad-panel-2) !important; }
 
-body.admin .ad-parts-table {
+body:is(.admin, .admin-mode) .ad-parts-table {
   width: 100%;
   border-collapse: collapse;
   font-size: var(--ad-fs-2);
 }
 
-body.admin .ad-parts-table th {
+body:is(.admin, .admin-mode) .ad-parts-table th {
   position: static;
   padding: 7px 10px;
   background: transparent;
@@ -1393,20 +1393,20 @@ body.admin .ad-parts-table th {
   text-align: left;
 }
 
-body.admin .ad-parts-table td {
+body:is(.admin, .admin-mode) .ad-parts-table td {
   padding: 7px 10px;
   border-bottom: 1px solid var(--ad-line);
   background: transparent !important;
 }
 
-body.admin .ad-parts-table tr:last-child td { border-bottom: 0; }
-body.admin .ad-parts-table tr:hover td { background: rgba(0, 0, 0, .02) !important; }
+body:is(.admin, .admin-mode) .ad-parts-table tr:last-child td { border-bottom: 0; }
+body:is(.admin, .admin-mode) .ad-parts-table tr:hover td { background: rgba(0, 0, 0, .02) !important; }
 
 /* 展开行左侧的连接线，避免第一格空着像漏了一列 */
-body.admin .ad-parts-row > td:first-child {
+body:is(.admin, .admin-mode) .ad-parts-row > td:first-child {
   position: relative;
 }
-body.admin .ad-parts-row > td:first-child::before {
+body:is(.admin, .admin-mode) .ad-parts-row > td:first-child::before {
   content: "└";
   position: absolute;
   right: 10px;
@@ -1416,13 +1416,13 @@ body.admin .ad-parts-row > td:first-child::before {
 }
 
 /* 班级行：看名单（主）+ 删除（幽灵红），两个按钮靠右并排 */
-body.admin .class-row { gap: 10px; }
-body.admin .class-row .btn + .btn { margin-left: 0; }
-body.admin .class-row .btn.danger.btn-ghost { color: var(--ad-bad); }
-body.admin .class-row .btn.danger.btn-ghost:hover { background: var(--ad-bad-soft); }
+body:is(.admin, .admin-mode) .class-row { gap: 10px; }
+body:is(.admin, .admin-mode) .class-row .btn + .btn { margin-left: 0; }
+body:is(.admin, .admin-mode) .class-row .btn.danger.btn-ghost { color: var(--ad-bad); }
+body:is(.admin, .admin-mode) .class-row .btn.danger.btn-ghost:hover { background: var(--ad-bad-soft); }
 
 /* 提交卡片：代码预览只露两行，40 条记录也不会拉成一条长河 */
-body.admin .sub-preview {
+body:is(.admin, .admin-mode) .sub-preview {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -1437,20 +1437,20 @@ body.admin .sub-preview {
  * ========================================================================== */
 
 /* §15 光学排版与等宽数字 */
-body.admin :is(h1, .topbar .brand, .ad-kpi-v, .ad-kpi-val, .ad-todo-n) {
+body:is(.admin, .admin-mode) :is(h1, .topbar .brand, .ad-kpi-v, .ad-kpi-val, .ad-todo-n) {
   font-optical-sizing: auto;
   letter-spacing: -0.022em;
 }
-body.admin :is(h2, h3, .card-head h2, .today-h, .modal-card h3, .ad-modal-card h3, .ad-drawer-body header h3) {
+body:is(.admin, .admin-mode) :is(h2, h3, .card-head h2, .today-h, .modal-card h3, .ad-modal-card h3, .ad-drawer-body header h3) {
   font-optical-sizing: auto;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
-body.admin :is(thead th, .ad-kpi-k, .tag, .tab-badge, .ad-qcount, .special-item, .lamp, .ad-menu-h) {
+body:is(.admin, .admin-mode) :is(thead th, .ad-kpi-k, .tag, .tab-badge, .ad-qcount, .special-item, .lamp, .ad-menu-h) {
   letter-spacing: 0.014em;
   font-optical-sizing: auto;
 }
-body.admin :is(
+body:is(.admin, .admin-mode) :is(
   .ad-kpi-v, .ad-kpi-val, .ad-todo-n, .today-num, .tab-badge,
   td.num, th.num, .mono, .sub-time, .sub-len, .ad-drawer-stats b,
   .ad-batch i, .ad-chip i, #studentSummary, #levelSummary, #footTime,
@@ -1460,13 +1460,13 @@ body.admin :is(
 }
 
 /* §1 Kill Latency：90ms pointer-down 即时缩放反馈 */
-body.admin :is(
+body:is(.admin, .admin-mode) :is(
   .btn, .btn-mini, .tabs button, .seg button, .link, .ad-chip,
   .today-attn-row, .ad-pal-item, .font-ctl button, .ad-todo-link, .cohort-link
 ) {
   touch-action: manipulation;
 }
-body.admin :is(
+body:is(.admin, .admin-mode) :is(
   .tabs button, .seg button, .link, .ad-chip, .today-attn-row,
   .ad-pal-item, .font-ctl button, .ad-todo-link, .cohort-link, .modal-actions .btn, .ad-modal-acts .btn
 ):active:not(:disabled) {
@@ -1475,29 +1475,29 @@ body.admin :is(
 }
 
 /* §12 材质与层次：粘性半透明顶栏、粘性磨砂表头、柔光遮罩与 1px 顶部高光 */
-body.admin .topbar {
+body:is(.admin, .admin-mode) .topbar {
   background: color-mix(in srgb, var(--ad-panel) 84%, transparent) !important;
   -webkit-backdrop-filter: blur(18px) saturate(180%);
   backdrop-filter: blur(18px) saturate(180%);
   box-shadow: inset 0 -1px 0 var(--ad-line), 0 1px 2px rgba(15, 23, 42, 0.04);
 }
-body.admin thead th {
+body:is(.admin, .admin-mode) thead th {
   background: color-mix(in srgb, var(--ad-panel-2) 88%, transparent);
   -webkit-backdrop-filter: blur(12px) saturate(165%);
   backdrop-filter: blur(12px) saturate(165%);
 }
-body.admin :is(.modal, .ad-modal, .ad-palette, .ad-drawer-mask) {
+body:is(.admin, .admin-mode) :is(.modal, .ad-modal, .ad-palette, .ad-drawer-mask) {
   -webkit-backdrop-filter: blur(6px) saturate(125%);
   backdrop-filter: blur(6px) saturate(125%);
 }
-body.admin :is(.modal-card, .ad-modal-card, .ad-palette-card, .ad-drawer-body, .ad-more-menu, .ad-menu-body) {
+body:is(.admin, .admin-mode) :is(.modal-card, .ad-modal-card, .ad-palette-card, .ad-drawer-body, .ad-more-menu, .ad-menu-body) {
   box-shadow: var(--apple-shadow-float, 0 20px 50px -16px rgba(8, 14, 26, 0.34)),
     inset 0 1px 0 var(--apple-spec-hi, rgba(255, 255, 255, 0.44));
 }
 
 /* §14 无障碍三件套 + 触控命中区 */
 @media (prefers-reduced-motion: reduce) {
-  body.admin :is(
+  body:is(.admin, .admin-mode) :is(
     .btn, .btn-mini, .tabs button, .seg button, .link, .ad-chip,
     .today-attn-row, .ad-pal-item, .font-ctl button, .ad-todo-link, .cohort-link
   ):active {
@@ -1506,44 +1506,108 @@ body.admin :is(.modal-card, .ad-modal-card, .ad-palette-card, .ad-drawer-body, .
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  body.admin :is(
+  body:is(.admin, .admin-mode) :is(
     .topbar, thead th, .card, .modal, .ad-modal, .ad-palette, .ad-drawer-mask,
     .modal-card, .ad-modal-card, .ad-palette-card, .ad-drawer-body, .ad-batch
   ) {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
-  body.admin .topbar,
-  body.admin thead th {
+  body:is(.admin, .admin-mode) .topbar,
+  body:is(.admin, .admin-mode) thead th {
     background: var(--ad-panel) !important;
   }
-  html[data-theme="dark"] body.admin .topbar,
-  html[data-theme="dark"] body.admin thead th {
+  html[data-theme="dark"] body:is(.admin, .admin-mode) .topbar,
+  html[data-theme="dark"] body:is(.admin, .admin-mode) thead th {
     background: #171b21 !important;
   }
 }
 
 @media (prefers-contrast: more) {
-  body.admin.admin-scope {
+  body:is(.admin, .admin-mode).admin-scope {
     --ad-line: #8c96a6;
     --ad-line-strong: #525d6e;
     --ad-muted: #2d3643;
   }
-  html[data-theme="dark"] body.admin.admin-scope {
+  html[data-theme="dark"] body:is(.admin, .admin-mode).admin-scope {
     --ad-line: #6b7b94;
     --ad-line-strong: #9ab0d1;
     --ad-muted: #d8e2f3;
   }
-  body.admin :is(.card, .btn, .seg, .toolbar, .ad-kpi, .ad-chip, .modal-card, .ad-modal-card, .ad-palette-card, .ad-drawer-body, input, select, textarea) {
+  body:is(.admin, .admin-mode) :is(.card, .btn, .seg, .toolbar, .ad-kpi, .ad-chip, .modal-card, .ad-modal-card, .ad-palette-card, .ad-drawer-body, input, select, textarea) {
     border-width: 1.5px !important;
   }
 }
 
 @media (pointer: coarse) {
-  body.admin :is(.btn, .btn.sm, .btn-sm, .btn-mini, .tabs button, .seg button, .ad-chip, .link, .font-ctl button, .today-attn-row, .ad-pal-item, input:not([type="checkbox"]):not([type="radio"]), select) {
+  body:is(.admin, .admin-mode) :is(.btn, .btn.sm, .btn-sm, .btn-mini, .tabs button, .seg button, .ad-chip, .link, .font-ctl button, .today-attn-row, .ad-pal-item, input:not([type="checkbox"]):not([type="radio"]), select) {
     min-height: 44px;
   }
-  body.admin .font-ctl button {
+  body:is(.admin, .admin-mode) .font-ctl button {
     min-width: 44px;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * P1-18 投屏隐私打码：覆盖批改、留言、反馈、账号条弹窗与命令面板
+ * 严禁 :hover 自动解模糊，防止投屏时鼠标经过意外泄露学号/初始密码
+ * ------------------------------------------------------------------------- */
+body:is(.admin, .admin-mode).ad-privacy :is(
+  #studentTableWrap tbody tr:not(.group-row) td:nth-child(2),
+  .student-card .name .muted,
+  .sub-who i,
+  .ad-drawer-uid,
+  .ad-v7-uname,
+  .reset-list,
+  .slip-row b,
+  #adTextModal textarea,
+  .ad-grade-stu,
+  .ad-grade-sub-box .ad-grade-stu-meta,
+  .ad-msg-head strong,
+  .ad-msg-head .muted,
+  .fb-card-top b,
+  .fb-card-top .muted,
+  .ad-pal-item b,
+  .ad-pal-item span
+),
+body:is(.admin, .admin-mode).ad-privacy :is(
+  #studentTableWrap tbody tr:not(.group-row) td:nth-child(2),
+  .student-card .name .muted,
+  .sub-who i,
+  .ad-drawer-uid,
+  .ad-v7-uname,
+  .reset-list,
+  .slip-row b,
+  #adTextModal textarea,
+  .ad-grade-stu,
+  .ad-grade-sub-box .ad-grade-stu-meta,
+  .ad-msg-head strong,
+  .ad-msg-head .muted,
+  .fb-card-top b,
+  .fb-card-top .muted,
+  .ad-pal-item b,
+  .ad-pal-item span
+):hover {
+  filter: blur(6px) !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+/* ---------------------------------------------------------------------------
+ * P2-13 移动端 390px 触控热区 (>= 40px) 与提示横幅防遮挡
+ * ------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  body:is(.admin, .admin-mode) .topbar :is(button, a.link, .ad-icon-pill, .ad-btn),
+  body:is(.admin, .admin-mode) :is(.ad-chip, .ad-v7-chip, .sub-filter button, .sub-filter select, .toolbar select, .toolbar button) {
+    min-height: 40px !important;
+  }
+  body:is(.admin, .admin-mode) .cq-fxt-banner,
+  body:is(.admin, .admin-mode) #banners {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    margin: 8px 12px 0 !important;
+    max-width: none !important;
   }
 }

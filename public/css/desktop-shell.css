@@ -200,7 +200,6 @@ html[data-skin="sk-desktop"].dsk-shell-on .dsk-window {
   z-index: 0;
   pointer-events: none;
   border-radius: var(--r-xl);
-  corner-shape: superellipse(var(--curve-k, 1.77));
   background: var(--desk-material-window);
   -webkit-backdrop-filter: blur(var(--desk-blur-window)) saturate(var(--desk-saturation));
   backdrop-filter: blur(var(--desk-blur-window)) saturate(var(--desk-saturation));
@@ -518,7 +517,6 @@ html[data-skin="sk-desktop"].dsk-shell-on .dsk-menu {
   padding: var(--desk-space-1);
   box-sizing: border-box;
   border-radius: var(--r-md);
-  corner-shape: superellipse(var(--curve-k, 1.77));
   background: var(--desk-material-menu);
   -webkit-backdrop-filter: blur(var(--desk-blur-menu)) saturate(var(--desk-saturation));
   backdrop-filter: blur(var(--desk-blur-menu)) saturate(var(--desk-saturation));
@@ -630,7 +628,6 @@ html[data-skin="sk-desktop"].dsk-shell-on .dsk-dock {
   padding: var(--desk-space-2);
   box-sizing: border-box;
   border-radius: var(--r-2xl);
-  corner-shape: superellipse(var(--curve-k, 1.77));
   background: var(--desk-material-popover);
   -webkit-backdrop-filter: blur(var(--desk-blur-popover)) saturate(var(--desk-saturation));
   backdrop-filter: blur(var(--desk-blur-popover)) saturate(var(--desk-saturation));
@@ -796,7 +793,6 @@ html[data-skin="sk-desktop"].dsk-shell-on .dsk-sheet {
   padding: var(--desk-space-6);
   box-sizing: border-box;
   border-radius: var(--r-2xl);
-  corner-shape: superellipse(var(--curve-k, 1.77));
   background: var(--desk-material-sheet);
   -webkit-backdrop-filter: blur(var(--desk-blur-sheet)) saturate(var(--desk-saturation));
   backdrop-filter: blur(var(--desk-blur-sheet)) saturate(var(--desk-saturation));

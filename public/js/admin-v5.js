@@ -625,19 +625,23 @@
 
   // ── 12. 快捷键 ────────────────────────────────────────────────────────
   let keysBound = false;
+  let onV5KeyDown = null;
+  let gTimer = null;
   function bindKeys() {
     if (keysBound) return;
     keysBound = true;
     let g = false;
-    document.addEventListener('keydown', (e) => {
+    onV5KeyDown = (e) => {
+      if (!document.body.classList.contains('admin') && !document.body.classList.contains('admin-mode')) return;
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '');
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); return; }
       if (e.key === 'Escape') { closePalette(); const d = $('#adDrawer'); if (d) d.hidden = true; return; }
       if (typing) return;
       if (e.key === '/') { e.preventDefault(); $('#studentSearch')?.focus(); return; }
-      if (e.key === 'g') { g = true; setTimeout(() => { g = false; }, 800); return; }
+      if (e.key === 'g') { g = true; if (gTimer) clearTimeout(gTimer); gTimer = setTimeout(() => { g = false; gTimer = null; }, 800); return; }
       if (g && e.key === 'l') { switchTab('levels'); g = false; }
-    });
+    };
+    document.addEventListener('keydown', onV5KeyDown);
   }
 
   function switchTab(name) {
@@ -708,8 +712,11 @@
   }
 
   let v5Interval = null;
+  let bootTimer = null;
+  let enhanceTimer = null;
   function boot() {
-    if (!$('#app') || $('#app').hidden) { setTimeout(boot, 400); return; }
+    if (!$('#app') || $('#app').hidden) { bootTimer = setTimeout(boot, 400); return; }
+    bootTimer = null;
     buildOverview();
     buildChips();
     buildTools();
@@ -723,13 +730,20 @@
     lastUpdated = new Date();
     paintStamp();
     // 数据到位后再刷一遍（overview 是异步拉的）
-    setTimeout(() => { enhanceTable(); refreshOverview(); }, 1200);
+    if (enhanceTimer) clearTimeout(enhanceTimer);
+    enhanceTimer = setTimeout(() => { enhanceTimer = null; enhanceTable(); refreshOverview(); }, 1200);
     if (v5Interval) clearInterval(v5Interval);
     v5Interval = setInterval(refreshOverview, 5000);
   }
 
   function dispose() {
     if (v5Interval) { clearInterval(v5Interval); v5Interval = null; }
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    if (bootTimer) { clearTimeout(bootTimer); bootTimer = null; }
+    if (enhanceTimer) { clearTimeout(enhanceTimer); enhanceTimer = null; }
+    if (gTimer) { clearTimeout(gTimer); gTimer = null; }
+    if (onV5KeyDown) { document.removeEventListener('keydown', onV5KeyDown); onV5KeyDown = null; }
+    keysBound = false;
     sel.clear();
     ['adDrawer', 'adPalette', 'adBatch', 'adTextModal', 'adToast'].forEach((id) => {
       const el = document.getElementById(id);
@@ -739,6 +753,7 @@
 
   window.CQAdminV5Init = boot;
   window.CQAdminV5Dispose = dispose;
+  (window.__cqAdminDispose = window.__cqAdminDispose || []).push(dispose);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();

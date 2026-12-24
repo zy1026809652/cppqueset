@@ -47,7 +47,7 @@ const MAX_PASSWORD_LEN = 200;
 const MAX_DISPLAY_NAME_LEN = 16;
 // 班级标签只用于老师端分组/报表，不参与登录，也不唯一。留空就是没班级。
 const MAX_COHORT_LEN = 32;
-const TEACHER_INVITE_CODE = String(process.env.TEACHER_INVITE_CODE || '').trim();
+const TEACHER_INVITE_CODE = (process.env.TEACHER_INVITE_CODE || '').trim();
 
 function matchInviteCode(input, expected) {
   const a = Buffer.from(String(input || ''), 'utf8');
@@ -127,11 +127,11 @@ router.post('/register', registerIpLimit, async (req, res, next) => {
 
     if (reqRole === 'teacher') {
       if (!TEACHER_INVITE_CODE) {
-        return next(forbidden('当前未开启老师自助注册，请联系管理员配置教师邀请码'));
+        return next(forbidden('系统未配置教师权限码，暂不支持自助注册老师'));
       }
-      if (!inviteCode) return next(badRequest('请输入教师邀请码'));
+      if (!inviteCode) return next(badRequest('请输入教师权限码'));
       if (!matchInviteCode(inviteCode, TEACHER_INVITE_CODE)) {
-        return next(forbidden('教师邀请码不正确，请检查后再试'));
+        return next(forbidden('教师权限码不正确，请检查后再试'));
       }
       cohort = '';
       teacherId = null;

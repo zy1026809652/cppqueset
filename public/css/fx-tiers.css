@@ -256,8 +256,8 @@ html[data-fx-tier="full"] :is(.topbar, .dsk-menubar, .dsk-dock, .gdk) {
 }
 
 @keyframes cqUltSpotDrift {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.90; }
-  50% { transform: translate3d(0, -10px, 0) scale(1.04); opacity: 1; }
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); filter: saturate(1.28); }
+  50% { transform: translate3d(0, -10px, 0) scale(1.04); filter: saturate(1.42); }
 }
 
 @keyframes cqUltBtnStar {
@@ -299,7 +299,6 @@ html[data-fx-tier="full"] :is(.topbar, .dsk-menubar, .dsk-dock, .gdk) {
 
 html:is([data-fx-tier="ultimate"], [data-fx-tier="uhd4k"]) .light-spots {
   opacity: 1 !important;
-  filter: saturate(1.34);
   animation: cqUltSpotDrift 11s ease-in-out infinite;
 }
 
@@ -415,6 +414,15 @@ html[data-fx-tier="uhd4k"] :is(.kb-card, .level-card, .gesp-node a, .cz-card, .a
   border-color: rgba(244, 63, 94, 0.85) !important;
   animation: cqUhd4kPulse 2.4s ease-in-out infinite;
 }
+/* 独立/内嵌教师后台保持桌面克制风格，移除炫彩光环与脉冲 */
+body.admin .cq-fxt-btn[data-tier="ultimate"],
+body.admin .cq-fxt-btn[data-tier="uhd4k"],
+body.is-admin-route .cq-fxt-btn[data-tier="ultimate"],
+body.is-admin-route .cq-fxt-btn[data-tier="uhd4k"] {
+  animation: none !important;
+  box-shadow: none !important;
+  border-color: var(--line-2, var(--line)) !important;
+}
 
 /* 硬红线：编辑区与阅读正文严禁任何档位注入模糊或卡片晃动 */
 .pane-work,
@@ -475,11 +483,10 @@ html[data-fx-tier="uhd4k"] :is(.kb-card, .level-card, .gesp-node a, .cz-card, .a
   overscroll-behavior: contain;
   padding: 10px 12px;
   border-radius: 18px;
-  corner-shape: superellipse(var(--curve-k, 1.77));
   border: 1px solid rgba(255, 255, 255, 0.22);
   background: rgba(16, 22, 35, 0.94);
-  -webkit-backdrop-filter: blur(var(--lg-blur-sheet, 20px)) saturate(1.65);
-  backdrop-filter: blur(var(--lg-blur-sheet, 20px)) saturate(1.65);
+  -webkit-backdrop-filter: blur(var(--lg-blur-sheet, 18px)) saturate(1.65);
+  backdrop-filter: blur(var(--lg-blur-sheet, 18px)) saturate(1.65);
   color: #eef2fa;
   box-shadow: 0 22px 60px -14px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.26);
   display: grid;
@@ -680,7 +687,6 @@ html[data-theme="light"] .cq-fxt-check {
   width: min(356px, calc(100vw - 24px));
   padding: 11px 13px;
   border-radius: 16px;
-  corner-shape: superellipse(var(--curve-k, 1.77));
   border: 1px solid rgba(255, 255, 255, 0.26);
   background: rgba(18, 25, 40, 0.92);
   -webkit-backdrop-filter: blur(var(--lg-blur-sheet, 18px)) saturate(1.7);

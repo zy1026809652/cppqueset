@@ -1808,8 +1808,10 @@
     }
   }
 
+  let initTimer = null;
   function init() {
-    if (!$('#app') || $('#app').hidden) { setTimeout(init, 350); return; }
+    if (!$('#app') || $('#app').hidden) { initTimer = setTimeout(init, 350); return; }
+    initTimer = null;
     bindHomeworkEvents();
     bindMessagesEvents();
     syncTrashButton();
@@ -1829,6 +1831,7 @@
   }
 
   function dispose() {
+    if (initTimer) { clearTimeout(initTimer); initTimer = null; }
     if (local.pollTimer) { clearInterval(local.pollTimer); local.pollTimer = null; }
     ['adClassReportModal', 'adTrashModal', 'adPdfModal', 'adQuickMsgModal'].forEach((id) => {
       const el = document.getElementById(id);
@@ -1839,6 +1842,7 @@
   window.CQAdminClassroom = { onTab, openCompose, openQuickMessage, openBatchMessage, syncBadges, openTrashModal };
   window.CQAdminClassroomInit = init;
   window.CQAdminClassroomDispose = dispose;
+  (window.__cqAdminDispose = window.__cqAdminDispose || []).push(dispose);
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

@@ -16,7 +16,7 @@
 import { api } from './api.js';
 import { esc, ICON, toast } from './ui.js';
 import { sfx } from './sound.js';
-import { loadLevels, difficultyDots } from './levels.js?v=20261219c';
+import { loadLevels, difficultyDots } from './levels.js?v=20261224i';
 
 const CIRC = 2 * Math.PI * 62;   // 圆环周长，和下方 SVG 里的 r 必须一致
 const PREF_KEY = 'cq:progress:prefs';
@@ -1207,10 +1207,27 @@ export async function renderProgress(view) {
     }
   }
 
+  const closeMoreActions = () => {
+    const det = view.querySelector('details.pg-more-actions[open]');
+    if (det) det.open = false;
+  };
+  const onDocClickCloseMore = (e) => {
+    const det = view.querySelector('details.pg-more-actions[open]');
+    if (!det) return;
+    if (!det.contains(e.target) || e.target.closest('[data-act="print"]')) {
+      det.open = false;
+    }
+  };
+  const onEscCloseMore = (e) => {
+    if (e.key === 'Escape') closeMoreActions();
+  };
   view.addEventListener('click', onClick);
   view.addEventListener('input', onInput);
   view.addEventListener('change', onChange);
   window.addEventListener('keydown', onKey);
+  document.addEventListener('click', onDocClickCloseMore);
+  window.addEventListener('keydown', onEscCloseMore);
+  window.addEventListener('beforeprint', closeMoreActions);
 
   paintOverview();
   paintNext();
@@ -1243,6 +1260,9 @@ export async function renderProgress(view) {
 
   activeCleanup = () => {
     window.removeEventListener('keydown', onKey);
+    document.removeEventListener('click', onDocClickCloseMore);
+    window.removeEventListener('keydown', onEscCloseMore);
+    window.removeEventListener('beforeprint', closeMoreActions);
     view.removeEventListener('click', onClick);
     view.removeEventListener('input', onInput);
     view.removeEventListener('change', onChange);

@@ -11,18 +11,13 @@
  * ============================================================================ */
 
 /* 纹理层的漂移：极慢，肉眼几乎察觉不到，但页面"活着" */
-html[data-skin][data-theme] body::before {
-  inset: -56px;
-  contain: strict;
-  will-change: transform;
-}
 @keyframes skin-drift-d {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(42px, 26px, 0); }
+  from { background-position: 0% 0%; }
+  to { background-position: 7% 4%; }
 }
 @keyframes skin-drift-l {
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(-40px, 22px, 0); }
+  from { background-position: 0% 0%; }
+  to { background-position: -6% 3%; }
 }
 @media (prefers-reduced-motion: reduce) {
   html[data-skin][data-theme] body::before,
@@ -153,7 +148,7 @@ html[data-skin="sk-desktop"][data-theme] ::-webkit-scrollbar-track { background:
 /* 氛围元素：桌面 —— 关键词必须看得见 */
 html[data-skin="sk-desktop"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .80;
@@ -161,11 +156,11 @@ html[data-skin="sk-desktop"][data-theme] body::after{
   background-size: 48px 48px;
   background-position: 0 0;
   background-repeat: repeat;
-  animation: sk-amb-desktop 14.4s linear infinite;
+  animation: sk-amb-desktop 60s linear infinite;
 }
 @keyframes sk-amb-desktop{
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(0, -48px, 0); }
+  from { background-position: 0 0; }
+  to { background-position: 0 -200px; }
 }
 
 /* 龙宫回响 · 深海龙宫 · dark —— 旧 abyss 只换蓝紫霓虹；这套把投影从硬位移改成水下内发光、描边改双层鳞片、按钮 hover 是鳞片依次点亮。 */
@@ -244,7 +239,7 @@ html[data-skin="sk-abyss-palace"][data-theme] ::-webkit-scrollbar-track { backgr
 /* 氛围元素：深海龙宫 —— 关键词必须看得见 */
 html[data-skin="sk-abyss-palace"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .95;
@@ -254,11 +249,11 @@ html[data-skin="sk-abyss-palace"][data-theme] body::after{
   background-size: 320px 240px, 28px 52px, auto;
   background-position: 0 0, 0 0, 50% 100%;
   background-repeat: repeat;
-  animation: sk-amb-abyss-palace 22s ease-in-out infinite alternate;
+  animation: sk-amb-abyss-palace 46s linear infinite;
 }
 @keyframes sk-amb-abyss-palace{
-  from { transform: translate3d(0, 26px, 0); }
-  to { transform: translate3d(56px, -52px, 0); }
+  from { background-position: 0 0, 0 0, 50% 100%; }
+  to { background-position: 90px -60px, 0 -520px, 50% 100%; }
 }
 html[data-skin="sk-abyss-palace"][data-theme] body::before{
   background-image: radial-gradient(120% 80% at 18% -8%, rgba(62,242,208,.14), transparent 58%), radial-gradient(90% 60% at 82% 108%, rgba(184,166,255,.12), transparent 62%), repeating-radial-gradient(circle at 26% 14%, rgba(140,255,235,.05) 0 2px, transparent 2px 9px), repeating-linear-gradient(96deg, transparent 0 38px, rgba(62,242,208,.045) 38px 40px);
@@ -341,7 +336,7 @@ html[data-skin="sk-dunhuang"][data-theme] ::-webkit-scrollbar-thumb { background
 /* 氛围元素：敦煌洞窟 —— 关键词必须看得见 */
 html[data-skin="sk-dunhuang"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .95;
@@ -351,11 +346,11 @@ html[data-skin="sk-dunhuang"][data-theme] body::after{
   background-size: 260px 260px, 34px 46px, auto;
   background-position: 0 0, 0 0, 50% 0;
   background-repeat: repeat;
-  animation: sk-amb-dunhuang 20s ease-in-out infinite alternate;
+  animation: sk-amb-dunhuang 52s linear infinite;
 }
 @keyframes sk-amb-dunhuang{
-  from { transform: translate3d(0, 22px, 0); }
-  to { transform: translate3d(14px, -46px, 0); }
+  from { background-position: 0 0, 0 0, 50% 0; }
+  to { background-position: 0 0, 12px -420px, 50% 0; }
 }
 html[data-skin="sk-dunhuang"][data-theme] body::before{
   background-image: repeating-conic-gradient(from 0deg at 50% -6%, rgba(232,176,75,.10) 0 5deg, transparent 5deg 11deg), radial-gradient(rgba(255,230,190,.05) .8px, transparent 1px), linear-gradient(180deg, rgba(198,90,60,.12), transparent 46%);
@@ -442,7 +437,7 @@ html[data-skin="sk-aurora-veil"][data-theme] ::-webkit-scrollbar-track { backgro
 /* 氛围元素：北境极光 —— 关键词必须看得见 */
 html[data-skin="sk-aurora-veil"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .95;
@@ -452,11 +447,11 @@ html[data-skin="sk-aurora-veil"][data-theme] body::after{
   background-size: 140% 60%, 160% 50%, 60px 60px;
   background-position: 0 -10%, 0 6%, 0 0;
   background-repeat: repeat;
-  animation: sk-amb-aurora-veil 26s ease-in-out infinite alternate;
+  animation: sk-amb-aurora-veil 58s linear infinite;
 }
 @keyframes sk-amb-aurora-veil{
-  from { transform: translate3d(-28px, -18px, 0); }
-  to { transform: translate3d(32px, 22px, 0); }
+  from { background-position: 0 -10%, 0 6%, 0 0; }
+  to { background-position: -6% -12%, 5% 10%, 0 -300px; }
 }
 html[data-skin="sk-aurora-veil"][data-theme] body::before{
   background-image: repeating-linear-gradient(94deg, transparent 0 20px, rgba(77,255,195,.10) 20px 23px), repeating-linear-gradient(88deg, transparent 0 46px, rgba(155,107,255,.07) 46px 50px), linear-gradient(180deg, transparent 0 30%, rgba(155,107,255,.13) 44%, rgba(77,255,195,.10) 58%, transparent 74%);
@@ -552,7 +547,7 @@ html[data-skin="sk-core-magma"][data-theme] ::-webkit-scrollbar-thumb { backgrou
 /* 氛围元素：地心熔岩 —— 关键词必须看得见 */
 html[data-skin="sk-core-magma"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .95;
@@ -562,11 +557,11 @@ html[data-skin="sk-core-magma"][data-theme] body::after{
   background-size: auto, 26px 44px, 220px 100%;
   background-position: 50% 100%, 0 0, 0 0;
   background-repeat: repeat;
-  animation: sk-amb-core-magma 14s ease-in-out infinite alternate;
+  animation: sk-amb-core-magma 30s linear infinite;
 }
 @keyframes sk-amb-core-magma{
-  from { transform: translate3d(0, 24px, 0); }
-  to { transform: translate3d(12px, -44px, 0); }
+  from { background-position: 50% 100%, 0 0, 0 0; }
+  to { background-position: 50% 96%, 8px -380px, 160px 0; }
 }
 html[data-skin="sk-core-magma"][data-theme] body::before{
   background-image: radial-gradient(70% 40% at 50% 108%, rgba(255,90,0,.22), transparent 70%), repeating-linear-gradient(112deg, transparent 0 54px, rgba(255,107,31,.16) 54px 56px, transparent 56px 96px), repeating-linear-gradient(64deg, transparent 0 78px, rgba(255,61,0,.11) 78px 80px), radial-gradient(rgba(255,120,40,.06) 1px, transparent 1.4px);
@@ -634,7 +629,7 @@ html[data-skin="sk-bamboo-zen"][data-theme] ::-webkit-scrollbar-thumb { backgrou
 /* 氛围元素：竹林禅意 —— 关键词必须看得见 */
 html[data-skin="sk-bamboo-zen"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .80;
@@ -644,11 +639,11 @@ html[data-skin="sk-bamboo-zen"][data-theme] body::after{
   background-size: auto, 46px 70px, auto;
   background-position: 0 0, 0 0, 50% 0;
   background-repeat: repeat;
-  animation: sk-amb-bamboo-zen 28s ease-in-out infinite alternate;
+  animation: sk-amb-bamboo-zen 64s linear infinite;
 }
 @keyframes sk-amb-bamboo-zen{
-  from { transform: translate3d(-18px, 22px, 0); }
-  to { transform: translate3d(14px, -34px, 0); }
+  from { background-position: 0 0, 0 0, 50% 0; }
+  to { background-position: -18px 30px, 10px -300px, 50% 0; }
 }
 html[data-skin="sk-bamboo-zen"][data-theme] body::before{
   background-image: repeating-linear-gradient(90deg, transparent 0 116px, rgba(63,107,58,.10) 116px 119px), repeating-linear-gradient(0deg, rgba(180,160,120,.05) 0 1px, transparent 1px 4px), radial-gradient(60% 50% at 8% 30%, rgba(63,107,58,.08), transparent 70%);
@@ -744,7 +739,7 @@ html[data-skin="sk-orbital"][data-theme] ::-webkit-scrollbar-thumb { background:
 /* 氛围元素：太空站 —— 关键词必须看得见 */
 html[data-skin="sk-orbital"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .95;
@@ -754,11 +749,11 @@ html[data-skin="sk-orbital"][data-theme] body::after{
   background-size: 52px 52px, auto, auto;
   background-position: 0 0, 0 0, 50% 0;
   background-repeat: repeat;
-  animation: sk-amb-orbital 28s ease-in-out infinite alternate;
+  animation: sk-amb-orbital 72s linear infinite;
 }
 @keyframes sk-amb-orbital{
-  from { transform: translate3d(0, 24px, 0); }
-  to { transform: translate3d(0, -52px, 0); }
+  from { background-position: 0 0, 0 0, 50% 0; }
+  to { background-position: 0 -220px, 0 24px, 50% 0; }
 }
 html[data-skin="sk-orbital"][data-theme] body::before{
   background-image: repeating-linear-gradient(0deg, rgba(127,214,255,.05) 0 1px, transparent 1px 46px), radial-gradient(circle at 88% 14%, rgba(127,214,255,.14), transparent 34%), radial-gradient(circle at 88% 14%, transparent 62px, rgba(127,214,255,.16) 63px, transparent 66px), radial-gradient(rgba(160,200,255,.18) .9px, transparent 1.1px);
@@ -785,7 +780,7 @@ html[data-skin="sk-steamworks"][data-theme]{
   --sk-a2: #2f6f6a;
   --sk-a3: #8c1d18;
   --sh: 0 4px 0 #6b4a28, 0 10px 18px -8px rgba(60,40,20,.5);
-  --sh-sm: 0 2px 0 #6b4a28（铸铁硬阴影）;
+  --sh-sm: 0 2px 0 #6b4a28; /* 铸铁硬阴影 */
   --fx-grid: 0.06;
   --fx-scan: 0.02;
   --fx-vignette: 0.10;
@@ -839,7 +834,7 @@ html[data-skin="sk-steamworks"][data-theme] ::-webkit-scrollbar-thumb { backgrou
 /* 氛围元素：蒸汽工坊 —— 关键词必须看得见 */
 html[data-skin="sk-steamworks"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .80;
@@ -849,11 +844,11 @@ html[data-skin="sk-steamworks"][data-theme] body::after{
   background-size: 220px 220px, 40px 62px, auto;
   background-position: 0 0, 0 0, 50% 100%;
   background-repeat: repeat;
-  animation: sk-amb-steamworks 18s ease-in-out infinite alternate;
+  animation: sk-amb-steamworks 40s linear infinite;
 }
 @keyframes sk-amb-steamworks{
-  from { transform: translate3d(8px, 24px, 0); }
-  to { transform: translate3d(-16px, -52px, 0); }
+  from { background-position: 0 0, 0 0, 50% 100%; }
+  to { background-position: 0 0, -14px -360px, 50% 100%; }
 }
 html[data-skin="sk-steamworks"][data-theme] body::before{
   background-image: radial-gradient(rgba(120,86,40,.30) 1.5px, transparent 1.8px), repeating-linear-gradient(0deg, transparent 0 58px, rgba(168,100,31,.16) 58px 60px), linear-gradient(170deg, rgba(255,250,235,.5), transparent 40%);
@@ -940,7 +935,7 @@ html[data-skin="sk-neo-tokyo"][data-theme] ::-webkit-scrollbar-track { backgroun
 /* 氛围元素：赛博东京 —— 关键词必须看得见 */
 html[data-skin="sk-neo-tokyo"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .95;
@@ -950,11 +945,11 @@ html[data-skin="sk-neo-tokyo"][data-theme] body::after{
   background-size: auto, auto, auto;
   background-position: 0 0, 0 -30%, 84% 10%;
   background-repeat: repeat;
-  animation: sk-amb-neo-tokyo 16s ease-in-out infinite alternate;
+  animation: sk-amb-neo-tokyo 24s linear infinite;
 }
 @keyframes sk-amb-neo-tokyo{
-  from { transform: translate3d(0, -18px, 0); }
-  to { transform: translate3d(54px, 26px, 0); }
+  from { background-position: 0 0, 0 -30%, 84% 10%; }
+  to { background-position: 54px 0, 90px 120%, 84% 10%; }
 }
 html[data-skin="sk-neo-tokyo"][data-theme] body::before{
   background-image: repeating-linear-gradient(77deg, transparent 0 11px, rgba(34,230,255,.07) 11px 12px), repeating-linear-gradient(90deg, transparent 0 52px, rgba(255,62,165,.09) 52px 53px), repeating-linear-gradient(0deg, transparent 0 52px, rgba(255,62,165,.07) 52px 53px), linear-gradient(200deg, rgba(255,62,165,.14), transparent 38%);
@@ -1035,7 +1030,7 @@ html[data-skin="sk-wasteland"][data-theme] ::-webkit-scrollbar-thumb { backgroun
 /* 氛围元素：废土 —— 关键词必须看得见 */
 html[data-skin="sk-wasteland"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .80;
@@ -1045,11 +1040,11 @@ html[data-skin="sk-wasteland"][data-theme] body::after{
   background-size: 30px 38px, auto, auto;
   background-position: 0 0, 0 0, 50% 100%;
   background-repeat: repeat;
-  animation: sk-amb-wasteland 15s ease-in-out infinite alternate;
+  animation: sk-amb-wasteland 26s linear infinite;
 }
 @keyframes sk-amb-wasteland{
-  from { transform: translate3d(-36px, 0, 0); }
-  to { transform: translate3d(48px, 8px, 0); }
+  from { background-position: 0 0, 0 0, 50% 100%; }
+  to { background-position: 120px 6px, -40px 10%, 50% 100%; }
 }
 html[data-skin="sk-wasteland"][data-theme] body::before{
   background-image: repeating-linear-gradient(45deg, rgba(156,74,18,.09) 0 7px, transparent 7px 14px), radial-gradient(rgba(80,70,50,.10) .7px, transparent 1px), linear-gradient(180deg, rgba(120,105,80,.12), transparent 30%);
@@ -1124,7 +1119,7 @@ html[data-skin="sk-glacier-facet"][data-theme] ::-webkit-scrollbar-thumb { backg
 /* 氛围元素：冰川 —— 关键词必须看得见 */
 html[data-skin="sk-glacier-facet"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .80;
@@ -1134,11 +1129,11 @@ html[data-skin="sk-glacier-facet"][data-theme] body::after{
   background-size: auto, auto, auto;
   background-position: 0 0, 0 0, 50% 0;
   background-repeat: repeat;
-  animation: sk-amb-glacier-facet 26s ease-in-out infinite alternate;
+  animation: sk-amb-glacier-facet 60s linear infinite;
 }
 @keyframes sk-amb-glacier-facet{
-  from { transform: translate3d(-16px, 20px, 0); }
-  to { transform: translate3d(28px, -28px, 0); }
+  from { background-position: 0 0, 0 0, 50% 0; }
+  to { background-position: 30px -40px, -24px 40px, 50% 0; }
 }
 html[data-skin="sk-glacier-facet"][data-theme] body::before{
   background-image: repeating-linear-gradient(58deg, transparent 0 40px, rgba(11,108,146,.10) 40px 41px), repeating-linear-gradient(-32deg, transparent 0 66px, rgba(31,138,138,.09) 66px 67px), linear-gradient(115deg, rgba(255,255,255,0) 40%, rgba(255,255,255,.75) 46%, rgba(255,255,255,0) 52%);
@@ -1206,7 +1201,7 @@ html[data-skin="sk-caravan"][data-theme] ::-webkit-scrollbar-thumb { background:
 /* 氛围元素：沙漠商队 —— 关键词必须看得见 */
 html[data-skin="sk-caravan"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .80;
@@ -1216,11 +1211,11 @@ html[data-skin="sk-caravan"][data-theme] body::after{
   background-size: 340px 180px, 36px 42px, auto;
   background-position: 0 0, 0 0, 50% 100%;
   background-repeat: repeat;
-  animation: sk-amb-caravan 18s ease-in-out infinite alternate;
+  animation: sk-amb-caravan 34s linear infinite;
 }
 @keyframes sk-amb-caravan{
-  from { transform: translate3d(-42px, 0, 0); }
-  to { transform: translate3d(48px, 0, 0); }
+  from { background-position: 0 0, 0 0, 50% 100%; }
+  to { background-position: 120px 0, 80px 0, 50% 100%; }
 }
 html[data-skin="sk-caravan"][data-theme] body::before{
   background-image: repeating-conic-gradient(from 45deg at 50% 50%, rgba(163,74,30,.10) 0 25%, transparent 0 50%), radial-gradient(120% 40% at 50% 104%, rgba(184,134,43,.20), transparent 62%), linear-gradient(180deg, rgba(255,250,235,.6), transparent 34%);
@@ -1247,7 +1242,7 @@ html[data-skin="sk-engraving"][data-theme]{
   --sk-a2: #2b3a52;
   --sk-a3: #8a6b32;
   --sh: 2px 2px 0 rgba(30,26,19,.25), 0 1px 0 rgba(30,26,19,.2);
-  --sh-sm: 1px 1px 0 rgba(30,26,19,.25)（几乎不投影，纸上是墨不是影）;
+  --sh-sm: 1px 1px 0 rgba(30,26,19,.25); /* 几乎不投影，纸上是墨不是影 */
   --fx-grid: 0.03;
   --fx-scan: 0.02;
   --fx-vignette: 0.10;
@@ -1288,7 +1283,7 @@ html[data-skin="sk-engraving"][data-theme] ::-webkit-scrollbar-thumb { backgroun
 /* 氛围元素：文艺复兴版画 —— 关键词必须看得见 */
 html[data-skin="sk-engraving"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .80;
@@ -1298,11 +1293,11 @@ html[data-skin="sk-engraving"][data-theme] body::after{
   background-size: auto, auto, auto;
   background-position: 0 0, 0 0, 50% 50%;
   background-repeat: repeat;
-  animation: sk-amb-engraving 24s ease-in-out infinite alternate;
+  animation: sk-amb-engraving 48s linear infinite;
 }
 @keyframes sk-amb-engraving{
-  from { transform: translate3d(-6px, -6px, 0); }
-  to { transform: translate3d(6px, 6px, 0); }
+  from { background-position: 0 0, 0 0, 50% 50%; }
+  to { background-position: 6px 6px, -5px 5px, 50% 50%; }
 }
 html[data-skin="sk-engraving"][data-theme] body::before{
   background-image: repeating-linear-gradient(45deg, rgba(30,26,19,.10) 0 1px, transparent 1px 4px), repeating-linear-gradient(135deg, rgba(30,26,19,.06) 0 1px, transparent 1px 7px), radial-gradient(70% 50% at 50% 100%, rgba(30,26,19,.06), transparent 70%);
@@ -1329,7 +1324,7 @@ html[data-skin="sk-construct"][data-theme]{
   --sk-a2: #111111;
   --sk-a3: #0d4fd6;
   --sh: 6px 6px 0 0 #111111;
-  --sh-sm: 4px 4px 0 0 #111111（回归硬阴影，最响的一套）;
+  --sh-sm: 4px 4px 0 0 #111111; /* 回归硬阴影，最响的一套 */
   --fx-grid: 0;
   --fx-scan: 0;
   --fx-vignette: 0;
@@ -1383,7 +1378,7 @@ html[data-skin="sk-construct"][data-theme] ::-webkit-scrollbar-thumb { backgroun
 /* 氛围元素：结构主义海报 —— 关键词必须看得见 */
 html[data-skin="sk-construct"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .80;
@@ -1393,11 +1388,11 @@ html[data-skin="sk-construct"][data-theme] body::after{
   background-size: auto, auto, auto;
   background-position: 0 0, 0 0, 0 100%;
   background-repeat: repeat;
-  animation: sk-amb-construct 14s ease-in-out infinite alternate;
+  animation: sk-amb-construct 22s linear infinite;
 }
 @keyframes sk-amb-construct{
-  from { transform: translate3d(-28px, 0, 0); }
-  to { transform: translate3d(40px, 0, 0); }
+  from { background-position: 0 0, 0 0, 0 100%; }
+  to { background-position: 80px 0, 0 0, 0 100%; }
 }
 html[data-skin="sk-construct"][data-theme] body::before{
   background-image: repeating-linear-gradient(45deg, rgba(211,32,17,.16) 0 10px, transparent 10px 22px), linear-gradient(200deg, rgba(211,32,17,.14) 0 22%, transparent 22.2%), linear-gradient(0deg, rgba(17,17,17,.06), transparent 18%);
@@ -1484,7 +1479,7 @@ html[data-skin="sk-stained-glass"][data-theme] ::-webkit-scrollbar-track { backg
 /* 氛围元素：教堂花窗 —— 关键词必须看得见 */
 html[data-skin="sk-stained-glass"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .95;
@@ -1495,11 +1490,11 @@ html[data-skin="sk-stained-glass"][data-theme] body::after{
   background-size: auto, auto, auto, auto;
   background-position: 22% 18%, 72% 26%, 44% 72%, 86% 78%;
   background-repeat: repeat;
-  animation: sk-amb-stained-glass 26s ease-in-out infinite alternate;
+  animation: sk-amb-stained-glass 54s linear infinite;
 }
 @keyframes sk-amb-stained-glass{
-  from { transform: translate3d(-18px, -14px, 0); }
-  to { transform: translate3d(18px, 14px, 0); }
+  from { background-position: 22% 18%, 72% 26%, 44% 72%, 86% 78%; }
+  to { background-position: 24% 20%, 70% 28%, 46% 70%, 84% 76%; }
 }
 html[data-skin="sk-stained-glass"][data-theme] body::before{
   background-image: conic-gradient(from 32deg at 14% 16%, rgba(255,204,51,.16), rgba(226,59,90,.16), rgba(63,169,216,.16), rgba(255,204,51,.16)), repeating-linear-gradient(72deg, transparent 0 52px, rgba(0,0,0,.55) 52px 55px), repeating-linear-gradient(-18deg, transparent 0 78px, rgba(0,0,0,.45) 78px 80px);
@@ -1574,7 +1569,7 @@ html[data-skin="sk-slide"][data-theme] ::-webkit-scrollbar-thumb { background: r
 /* 氛围元素：显微镜玻片 —— 关键词必须看得见 */
 html[data-skin="sk-slide"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .80;
@@ -1584,11 +1579,11 @@ html[data-skin="sk-slide"][data-theme] body::after{
   background-size: auto, auto, auto;
   background-position: 0 0, 0 0, 50% 50%;
   background-repeat: repeat;
-  animation: sk-amb-slide 20s ease-in-out infinite alternate;
+  animation: sk-amb-slide 36s linear infinite;
 }
 @keyframes sk-amb-slide{
-  from { transform: translate3d(-12px, -12px, 0); }
-  to { transform: translate3d(12px, 12px, 0); }
+  from { background-position: 0 0, 0 0, 50% 50%; }
+  to { background-position: 20px 0, 0 20px, 50% 50%; }
 }
 html[data-skin="sk-slide"][data-theme] body::before{
   background-image: repeating-linear-gradient(90deg, rgba(13,122,68,.16) 0 1px, transparent 1px 10px), linear-gradient(90deg, transparent 0 96%, rgba(107,47,191,.10) 96%), radial-gradient(circle at 84% 22%, transparent 78px, rgba(107,47,191,.10) 79px, transparent 82px);
@@ -1675,7 +1670,7 @@ html[data-skin="sk-star-chart"][data-theme] ::-webkit-scrollbar-track { backgrou
 /* 氛围元素：天文台星图 —— 关键词必须看得见 */
 html[data-skin="sk-star-chart"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .95;
@@ -1686,11 +1681,11 @@ html[data-skin="sk-star-chart"][data-theme] body::after{
   background-size: 44px 44px, auto, auto, auto;
   background-position: 0 0, 0 0, 0 0, 50% 0;
   background-repeat: repeat;
-  animation: sk-amb-star-chart 32s ease-in-out infinite alternate;
+  animation: sk-amb-star-chart 80s linear infinite;
 }
 @keyframes sk-amb-star-chart{
-  from { transform: translate3d(0, 22px, 0); }
-  to { transform: translate3d(14px, -44px, 0); }
+  from { background-position: 0 0, 0 0, 0 0, 50% 0; }
+  to { background-position: 0 -260px, 14px 0, 0 14px, 50% 0; }
 }
 html[data-skin="sk-star-chart"][data-theme] body::before{
   background-image: radial-gradient(circle at 78% 18%, transparent 118px, rgba(232,201,138,.16) 119px, transparent 121px), radial-gradient(circle at 78% 18%, transparent 176px, rgba(122,162,255,.10) 177px, transparent 179px), radial-gradient(1.6px 1.6px at 22% 34%, rgba(255,255,255,.55), transparent), radial-gradient(1.2px 1.2px at 64% 62%, rgba(255,255,255,.4), transparent), radial-gradient(1px 1px at 38% 76%, rgba(255,255,255,.35), transparent);
@@ -1717,7 +1712,7 @@ html[data-skin="sk-dougong"][data-theme]{
   --sk-a2: #2e6b52;
   --sk-a3: #b58a3c;
   --sh: 0 4px 0 var(--line), 0 8px 0 rgba(184,155,109,.55), 0 12px 0 rgba(184,155,109,.28);
-  --sh-sm: 0 3px 0 var(--line)（层叠三级台阶阴影 = 斗拱）;
+  --sh-sm: 0 3px 0 var(--line); /* 层叠三级台阶阴影 = 斗拱 */
   --fx-grid: 0.05;
   --fx-scan: 0.035;
   --fx-vignette: 0.12;
@@ -1771,7 +1766,7 @@ html[data-skin="sk-dougong"][data-theme] ::-webkit-scrollbar-thumb { background:
 /* 氛围元素：中式营造 —— 关键词必须看得见 */
 html[data-skin="sk-dougong"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .80;
@@ -1781,11 +1776,11 @@ html[data-skin="sk-dougong"][data-theme] body::after{
   background-size: auto, auto, auto;
   background-position: 0 0, 0 0, 50% 100%;
   background-repeat: repeat;
-  animation: sk-amb-dougong 28s ease-in-out infinite alternate;
+  animation: sk-amb-dougong 66s linear infinite;
 }
 @keyframes sk-amb-dougong{
-  from { transform: translate3d(0, -16px, 0); }
-  to { transform: translate3d(0, 24px, 0); }
+  from { background-position: 0 0, 0 0, 50% 100%; }
+  to { background-position: 0 0, 0 40px, 50% 100%; }
 }
 html[data-skin="sk-dougong"][data-theme] body::before{
   background-image: repeating-linear-gradient(0deg, rgba(156,59,28,.13) 0 2px, transparent 2px 26px), repeating-linear-gradient(90deg, rgba(46,107,82,.10) 0 2px, transparent 2px 34px), repeating-linear-gradient(7deg, rgba(120,95,60,.05) 0 1px, transparent 1px 5px);
@@ -1866,7 +1861,7 @@ html[data-skin="sk-letterpress"][data-theme] ::-webkit-scrollbar-thumb { backgro
 /* 氛围元素：印刷铅字 —— 关键词必须看得见 */
 html[data-skin="sk-letterpress"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .80;
@@ -1879,8 +1874,8 @@ html[data-skin="sk-letterpress"][data-theme] body::after{
   animation: sk-amb-letterpress 18s linear infinite;
 }
 @keyframes sk-amb-letterpress{
-  from { transform: translate3d(0, 0, 0); }
-  to { transform: translate3d(4px, 4px, 0); }
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 2px 2px, 0 6px, 0 0; }
 }
 html[data-skin="sk-letterpress"][data-theme] body::before{
   background-image: radial-gradient(rgba(20,18,13,.20) .9px, transparent 1.1px), repeating-linear-gradient(0deg, transparent 0 25px, rgba(20,18,13,.05) 25px 26px), linear-gradient(90deg, rgba(184,52,42,.10) 0 2px, transparent 2px 100%);
@@ -1948,7 +1943,7 @@ html[data-skin="sk-su-embroidery"][data-theme] ::-webkit-scrollbar-thumb { backg
 /* 氛围元素：苏绣 —— 关键词必须看得见 */
 html[data-skin="sk-su-embroidery"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .80;
@@ -1958,11 +1953,11 @@ html[data-skin="sk-su-embroidery"][data-theme] body::after{
   background-size: 160% 100%, 44px 44px, auto;
   background-position: 0 0, 0 0, 0 0;
   background-repeat: repeat;
-  animation: sk-amb-su-embroidery 18s ease-in-out infinite alternate;
+  animation: sk-amb-su-embroidery 28s linear infinite;
 }
 @keyframes sk-amb-su-embroidery{
-  from { transform: translate3d(-26px, 22px, 0); }
-  to { transform: translate3d(32px, -36px, 0); }
+  from { background-position: 0 0, 0 0, 0 0; }
+  to { background-position: 120% 0, 0 -180px, 0 8px; }
 }
 html[data-skin="sk-su-embroidery"][data-theme] body::before{
   background-image: repeating-linear-gradient(45deg, rgba(163,46,82,.10) 0 1px, transparent 1px 5px), repeating-linear-gradient(-45deg, rgba(47,111,94,.07) 0 1px, transparent 1px 6px), linear-gradient(115deg, transparent 34%, rgba(255,255,255,.6) 46%, transparent 58%);
@@ -2049,7 +2044,7 @@ html[data-skin="sk-quantum-lab"][data-theme] ::-webkit-scrollbar-track { backgro
 /* 氛围元素：量子实验室 —— 关键词必须看得见 */
 html[data-skin="sk-quantum-lab"][data-theme] body::after{
   content: "";
-  position: fixed; inset: -96px; contain: strict; will-change: transform;
+  position: fixed; inset: 0;
   z-index: var(--z-behind);
   pointer-events: none;
   opacity: .95;
@@ -2060,11 +2055,11 @@ html[data-skin="sk-quantum-lab"][data-theme] body::after{
   background-size: auto, auto, 32px 32px, auto;
   background-position: 30% 40%, 70% 62%, 0 0, 50% 50%;
   background-repeat: repeat;
-  animation: sk-amb-quantum-lab 12s ease-in-out infinite alternate;
+  animation: sk-amb-quantum-lab 12s linear infinite;
 }
 @keyframes sk-amb-quantum-lab{
-  from { transform: translate3d(-16px, 16px, 0); }
-  to { transform: translate3d(24px, -24px, 0); }
+  from { background-position: 30% 40%, 70% 62%, 0 0, 50% 50%; }
+  to { background-position: 34% 36%, 66% 66%, 40px -60px, 50% 50%; }
 }
 html[data-skin="sk-quantum-lab"][data-theme] body::before{
   background-image: repeating-radial-gradient(circle at 50% 50%, rgba(95,227,255,.09) 0 1.5px, transparent 1.5px 13px), radial-gradient(55% 40% at 26% 72%, rgba(176,107,255,.16), transparent 62%), radial-gradient(45% 34% at 74% 26%, rgba(95,227,255,.12), transparent 60%);
@@ -2073,4 +2068,33 @@ html[data-skin="sk-quantum-lab"][data-theme] body::before{
   -webkit-mask-image: linear-gradient(90deg,#000 0 6vw, transparent 15vw 85vw, #000 94vw), linear-gradient(180deg,#000 0 26%, transparent 44%);
   mask-image: linear-gradient(90deg,#000 0 6vw, transparent 15vw 85vw, #000 94vw), linear-gradient(180deg,#000 0 26%, transparent 44%);
   animation: skin-drift-d 96s ease-in-out infinite alternate;
+}
+
+/* ============================================================================
+ * 仅亮色皮肤在暗色主题（html[data-theme="dark"]）下的高对比度保护
+ * 防止深棕/纯黑文字直接注入暗色毛玻璃导致对比度跌破 1.4:1
+ * ========================================================================= */
+:is(
+  html[data-skin="sk-paper"],
+  html[data-skin="sk-steamworks"],
+  html[data-skin="sk-neobrutal"],
+  html[data-skin="sk-bamboo-zen"],
+  html[data-skin="sk-wasteland"],
+  html[data-skin="sk-glacier-facet"],
+  html[data-skin="sk-caravan"],
+  html[data-skin="sk-engraving"],
+  html[data-skin="sk-construct"],
+  html[data-skin="sk-slide"],
+  html[data-skin="sk-dougong"],
+  html[data-skin="sk-letterpress"],
+  html[data-skin="sk-su-embroidery"]
+)[data-theme="dark"] {
+  --bg: #141210;
+  --panel: #1f1b18;
+  --panel-2: #28231f;
+  --line: #3d352e;
+  --line-2: #52473d;
+  --ink: #f3ece1;
+  --ink-2: #d6cab8;
+  --ink-3: #b0a28f;
 }

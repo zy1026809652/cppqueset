@@ -8,11 +8,11 @@
  */
 
 import { api, normalizeSubmission } from './api.js';
-import { esc, ICON, toast, zeroCanSpeak } from './ui.js';
+import { esc, ICON, toast, zeroCanSpeak } from './ui.js?v=20261224i';
 import { checkMilestones } from './milestone.js';
 import { sfx } from './sound.js';
-import { render as mdRender } from './md.js';
-import { createEditor, createDraftSaver, loadDraft, clearDraft } from './editor.js?v=20261216m';
+import { render as mdRender } from './md.js?v=20261224i';
+import { createEditor, createDraftSaver, loadDraft, clearDraft } from './editor.js?v=20261224i';
 import { buildMapSVG } from './map-render.js';
 import { MAP_SECTIONS, sectionProgress } from './map-sections.js';
 import { mountMapStage } from './map-stage.js';
@@ -20,7 +20,7 @@ import { openKbDrawer } from './kb-drawer.js';
 import {
   createSubmission, pollSubmission, retrySubmission,
   renderResult, renderJudging, validateCode, newClientToken, topicStory,
-} from './submit.js?v=20261219a';
+} from './submit.js?v=20261224i';
 
 const MAX_CODE_CHARS = 20000;        // 与 src/config.js 的 maxCodeChars 一致
 const LAYOUT_KEY = 'cq:layout';
@@ -829,6 +829,7 @@ function problemPane(detail) {
      直接用会在详情页抛 ReferenceError（整页变成「页面出问题了」）。 */
   const isTeacher = document.body.dataset.role === 'teacher';
   const samples = Array.isArray(detail.samples) ? detail.samples : [];
+  const hiddenTestCases = isTeacher && Array.isArray(detail.hiddenTestCases) ? detail.hiddenTestCases : [];
   const hints = Array.isArray(detail.hints) ? detail.hints : [];
   const resources = Array.isArray(detail.resources) ? detail.resources : [];
   const hintMax = Number(detail.hintMax || hints.length || 0);
@@ -945,6 +946,35 @@ function problemPane(detail) {
           <details class="acc teacher-sol" open>
             <summary>答案与解析（老师可见）</summary>
             <div class="acc-body prose">${mdRender(level.solutionMd)}</div>
+          </details>` : ''}
+
+        ${isTeacher && hiddenTestCases.length ? `
+          <details class="acc teacher-hidden-cases">
+            <summary>隐藏测试点（共 ${hiddenTestCases.length} 组 · 仅老师可见）</summary>
+            <div class="acc-body thc-list">
+              ${hiddenTestCases.map((tc, ti) => `
+                <article class="thc-card" data-thc-idx="${ti}">
+                  <header class="thc-head">
+                    <b>#${esc(String(tc.seq || (ti + 1)))} ${esc(tc.name || ('隐藏 ' + (ti + 1)))}</b>
+                    <span class="thc-tag mono">${esc(tc.visibility || 'hidden')}</span>
+                    <span class="thc-actions">
+                      <button type="button" class="btn btn-ghost btn-sm" data-thc-copy-in="${ti}">复制输入</button>
+                      <button type="button" class="btn btn-ghost btn-sm" data-thc-copy-out="${ti}">复制输出</button>
+                      <button type="button" class="btn btn-ghost btn-sm" data-thc-fill="${ti}">填入自测</button>
+                    </span>
+                  </header>
+                  <div class="thc-grid">
+                    <div class="thc-col">
+                      <div class="thc-label">输入 (stdin)</div>
+                      <pre class="thc-pre mono">${esc(String(tc.stdin ?? ''))}</pre>
+                    </div>
+                    <div class="thc-col">
+                      <div class="thc-label">期望输出 (expectedStdout)</div>
+                      <pre class="thc-pre mono">${esc(String(tc.expectedStdout ?? ''))}</pre>
+                    </div>
+                  </div>
+                </article>`).join('')}
+            </div>
           </details>` : ''}
 
         ${hintMax > 0 || hints.length ? '<p class="read-tag">想看再点，不扣分</p>' : ''}
@@ -1498,12 +1528,13 @@ export async function renderLevel(view, slug, ctx) {
   view.addEventListener('click', onViewExtra);
 
   /* 创意 22：题面里的「卡住了？先听这一段」——当前页开抽屉，不切路由、不动草稿 */
-  view.addEventListener('click', (e) => {
+  const onViewKbStory = (e) => {
     const link = e.target.closest('[data-kb-story]');
     if (!link) return;
     e.preventDefault();
     openKbDrawer(link.dataset.kbStory, { title: link.dataset.kbTitle || '' });
-  });
+  };
+  view.addEventListener('click', onViewKbStory);
 
   /* --- 布局切换：写 localStorage，下次进来还是他习惯的样子 --- */
   view.querySelectorAll('[data-layout]').forEach((btn) => {
@@ -1660,7 +1691,7 @@ export async function renderLevel(view, slug, ctx) {
   }
 
   /* 样例输入一键复制：含 execCommand 降级，HTTP 局域网机房也稳 */
-  view.addEventListener('click', (e) => {
+  const onViewSampleCopy = (e) => {
     const b = e.target.closest('.sample-copy');
     if (!b) return;
     const tc = samples[Number(b.dataset.sampleI)];
@@ -1688,7 +1719,8 @@ export async function renderLevel(view, slug, ctx) {
         document.execCommand('copy'); ta.remove(); ok();
       } catch { toast('复制失败，请手动选中复制', 'warn'); }
     }
-  });
+  };
+  view.addEventListener('click', onViewSampleCopy);
 
   const submitBtn = view.querySelector('[data-act="submit"]');
   const workbench = view.querySelector('[data-workbench]');
@@ -2076,7 +2108,7 @@ export async function renderLevel(view, slug, ctx) {
         if (!stRoot.isConnected) return;
         stRenderOut(data || {});
       } catch (err) {
-        if (err && err.name === 'AbortError') return;
+        if (err && (err.name === 'AbortError' || err.code === 'CANCELLED')) return;
         if (!stRoot.isConnected) return;
         stOut.hidden = false;
         stOut.innerHTML = `<div class="st-verdict is-bad">自测没跑成</div><div class="st-note">${esc((err && err.message) || '网络或判题服务暂时不可用，稍后再试')}</div>`;
@@ -2189,6 +2221,7 @@ const draft = null;
   try {
     editor = await createEditor(host, {
       value: initial,
+      placeholder: '// 在这里编写你的 C++ 代码（提交前可先点「运行自测」）',
       onChange: onEditorChange,
       onSave: () => { if (toolRef.save) toolRef.save(); },
       onGoto: () => { if (toolRef.jump) toolRef.jump(); },
@@ -2305,6 +2338,7 @@ const draft = null;
     toolsMenu.hidden = true;
     if (toolsBtn) toolsBtn.setAttribute('aria-expanded', 'false');
   };
+  let onViewToolsClose = null;
   if (toolsBtn && toolsMenu) {
     toolsBtn.addEventListener('click', () => {
       const open = toolsMenu.hidden;
@@ -2313,11 +2347,12 @@ const draft = null;
       sfx.tick();
     });
     // 挂在 view 上而不是 document：路由切走时随容器一起销毁，不累积监听
-    view.addEventListener('click', (e) => {
+    onViewToolsClose = (e) => {
       if (toolsMenu.hidden) return;
       if (e.target.closest('#edTools') || e.target.closest('[data-act="tools"]')) return;
       closeTools();
-    });
+    };
+    view.addEventListener('click', onViewToolsClose);
   }
 
   /* 3. 跳到指定行 */
@@ -3481,9 +3516,12 @@ const draft = null;
       setBusy(false);
       if (err.code === 'CANCELLED') return;
       sfx.error();
-      const savedNote = err.outboxQueued
-        ? `<br><b>代码已存进本机待发箱</b>，下次打开会自动补交；${err.recoveryKey ? `服务端恢复码：<code>${esc(err.recoveryKey)}</code>` : '恢复码会在服务器返回时显示'}。`
+      const recoveryNote = err.recoveryKey
+        ? `<br>服务端恢复码：<code>${esc(err.recoveryKey)}</code>`
         : '';
+      const savedNote = err.outboxQueued
+        ? `<br><b>代码已存进本机待发箱</b>，下次打开会自动补交${err.recoveryKey ? `；服务端恢复码：<code>${esc(err.recoveryKey)}</code>` : '；恢复码会在服务器返回时显示'}。`
+        : recoveryNote;
       resultRoot.innerHTML = `
         <div class="result"><div class="judging">
           <div class="note note-bad"><div>
@@ -3535,6 +3573,9 @@ const draft = null;
     if (yawnEl) yawnEl.remove();
     view.removeEventListener('keydown', onKeydown);
     view.removeEventListener('click', onViewExtra);
+    view.removeEventListener('click', onViewKbStory);
+    view.removeEventListener('click', onViewSampleCopy);
+    if (onViewToolsClose) view.removeEventListener('click', onViewToolsClose);
     clearInterval(histTimer);
     if (pollHandle) pollHandle.stop();
     if (controller) controller.abort();

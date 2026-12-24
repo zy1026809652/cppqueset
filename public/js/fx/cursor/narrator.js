@@ -173,43 +173,14 @@
     states(idx);
     var text = b.text.slice(0, MAX_CHARS);
 
-    if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
-      silentDemo(b, text, my);
-      return;
-    }
-
-    try {
-      utter = new window.SpeechSynthesisUtterance(text);
-      utter.lang = 'zh-CN';
-      utter.rate = 0.98;
-      utter.pitch = 1.02;
-      utter.onboundary = function (ev) {
-        if (my !== token) return;
-        if (typeof ev.charIndex === 'number') markChar(b.el, ev.charIndex);
-        amp = Math.min(18, amp + 5);
-      };
-      utter.onend = function () {
-        if (my !== token) return;
-        idx += 1;
-        speakNext(my);
-      };
-      utter.onerror = function () {
-        if (my !== token) return;
-        /* 引擎报错：降级成静默演示，不残留声音 */
-        speaking = true;
-        silentDemo(b, text, my);
-      };
-      window.speechSynthesis.speak(utter);
-      if (!meterRaf) meterRaf = requestAnimationFrame(meterLoop);
-    } catch (e) {
-      silentDemo(b, text, my);
-    }
+    /* 2026-12-18 全站永久静音红线：禁止调用 speechSynthesis.speak，一律走静默视觉字幕演示 */
+    silentDemo(b, text, my);
   }
 
   function silentDemo(b, text, my) {
     var chars = Math.max(1, text.length);
     var at = 0;
-    showHint('静默演示（无语音引擎）· 第 ' + (idx + 1) + '/' + blocks.length + ' 段', b.el);
+    showHint('静默字幕演示 · 第 ' + (idx + 1) + '/' + blocks.length + ' 段', b.el);
     if (meter) meter.style.display = 'flex';
     if (!meterRaf) meterRaf = requestAnimationFrame(meterLoop);
     function step() {

@@ -1,7 +1,6 @@
 # CppQuest -> GitHub auto sync (Windows Task Scheduler friendly)
 # Detects local changes, creates a commit, and pushes to origin/<branch>.
 # Silent when no origin remote is configured or nothing changed.
-# Also retries pushing commits left behind by an interrupted previous run.
 # All messages are ASCII to avoid PowerShell 5.1 encoding issues.
 
 param(
@@ -52,60 +51,35 @@ function Invoke-Sync([string]$gitBin) {
   if ($remotes -notcontains 'origin') {
     return 0
   }
-
-  # 1) Commit any working-tree changes (if there are any).
   $status = @(& $gitBin -C $RepoDir status --porcelain 2>$null)
-  $stagedCount = 0
-  $stamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
-  if ($status.Count -gt 0) {
-    & $gitBin -C $RepoDir add -A 2>$null
-    $staged = @(& $gitBin -C $RepoDir diff --cached --name-only 2>$null)
-    if ($staged.Count -gt 0) {
-      $stagedCount = $staged.Count
-      $msg = ('auto: sync {0} ({1} files)' -f $stamp, $staged.Count)
-      & $gitBin -C $RepoDir commit -q -m $msg 2>$null
-      if ($LASTEXITCODE -ne 0) {
-        Write-Log 'warn: commit failed (check git user.name / user.email)'
-        return 1
-      }
-    }
-  }
+  if ($status.Count -eq 0) { return 0 }
 
-  # 2) Is there anything to push? (works even when the tree is clean but a
-  #    previous run committed and then died before pushing)
-  $headSha = (& $gitBin -C $RepoDir rev-parse HEAD 2>$null | Select-Object -First 1)
-  $trackedRemote = (& $gitBin -C $RepoDir rev-parse "refs/remotes/origin/$Branch" 2>$null | Select-Object -First 1)
-  $ahead = 0
-  if ($headSha -and $trackedRemote) {
-    $cnt = & $gitBin -C $RepoDir rev-list --count "refs/remotes/origin/$Branch..HEAD" 2>$null
-    if ($cnt) { $ahead = [int]($cnt | Select-Object -First 1) }
-  } elseif ($headSha) {
-    $ahead = 1
+  & $gitBin -C $RepoDir add -A 2>$null
+  $staged = @(& $gitBin -C $RepoDir diff --cached --name-only 2>$null)
+  if ($staged.Count -eq 0) { return 0 }
+
+  $stamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'
+  $msg = ('auto: sync {0} ({1} files)' -f $stamp, $staged.Count)
+  & $gitBin -C $RepoDir commit -q -m $msg 2>$null
+  if ($LASTEXITCODE -ne 0) {
+    Write-Log 'warn: commit failed (check git user.name / user.email)'
+    return 1
   }
-  if ($stagedCount -eq 0 -and $ahead -eq 0) { return 0 }
 
   for ($i = 1; $i -le $Retries; $i++) {
+    $pullOut = (& $gitBin -C $RepoDir pull --rebase --autostash origin $Branch 2>&1 | Out-String).Trim()
+    if ($LASTEXITCODE -ne 0) {
+      & $gitBin -C $RepoDir rebase --abort 2>$null
+      Write-Log ('warn: pull --rebase failed: ' + (($pullOut -split "`n" | Select-Object -Last 1).Trim()))
+    }
     $pushOut = (& $gitBin -C $RepoDir push origin $Branch 2>&1 | Out-String).Trim()
     if ($LASTEXITCODE -eq 0) {
-      $label = if ($stagedCount -gt 0) { "$stagedCount files" } else { "$ahead unpushed commit(s)" }
-      Write-Log ('pushed: {0} ({1})' -f $stamp, $label)
+      Write-Log ('pushed: {0} ({1} files)' -f $stamp, $staged.Count)
       return 0
     }
-    $reason = ($pushOut -split "`n" | Where-Object { $_.Trim() } | Select-Object -Last 1)
+    $reason = ($pushOut -split "`n" | Select-Object -Last 1).Trim()
     Write-Log ('warn: push attempt {0}/{1} failed: {2}' -f $i, $Retries, $reason)
-
-    # Remote may have moved ahead: fetch + rebase, then retry.
-    $fetchOut = (& $gitBin -C $RepoDir fetch origin $Branch 2>&1 | Out-String).Trim()
-    if ($LASTEXITCODE -eq 0) {
-      $rebaseOut = (& $gitBin -C $RepoDir rebase "origin/$Branch" 2>&1 | Out-String).Trim()
-      if ($LASTEXITCODE -ne 0) {
-        & $gitBin -C $RepoDir rebase --abort 2>$null
-        Write-Log ('warn: rebase onto origin/{0} failed: {1}' -f $Branch, (($rebaseOut -split "`n" | Select-Object -Last 1).Trim()))
-      }
-    } else {
-      Write-Log ('warn: fetch failed: ' + (($fetchOut -split "`n" | Select-Object -Last 1).Trim()))
-    }
-    if ($i -lt $Retries) { Start-Sleep -Seconds (4 * $i) }
+    if ($i -lt $Retries) { Start-Sleep -Seconds (3 * $i) }
   }
   Write-Log 'error: push failed; local commit kept for next run'
   return 1
@@ -113,26 +87,12 @@ function Invoke-Sync([string]$gitBin) {
 
 $code = 0
 try {
-  if (Test-Path $lockFile) {
-    # Stale lock from a killed run (older than 10 minutes): clear it.
-    $age = (Get-Date) - (Get-Item $lockFile).LastWriteTime
-    if ($age.TotalMinutes -gt 10) {
-      Remove-Item $lockFile -Force -ErrorAction SilentlyContinue
-    } else {
-      exit 0
-    }
-  }
+  if (Test-Path $lockFile) { exit 0 }
   Set-Content -Path $lockFile -Value $PID -Encoding ASCII
   $keyFile = Join-Path $env:USERPROFILE '.ssh\cppquest_github'
-  $sshOpts = '-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 -o ServerAliveInterval=10 -o ServerAliveCountMax=2'
   if (Test-Path $keyFile) {
-    $env:GIT_SSH_COMMAND = ('ssh -i "' + $keyFile + '" ' + $sshOpts)
-  } else {
-    $env:GIT_SSH_COMMAND = ('ssh ' + $sshOpts)
+    $env:GIT_SSH_COMMAND = ('ssh -i "' + $keyFile + '" -o StrictHostKeyChecking=accept-new -o BatchMode=yes')
   }
-  # Bound git's own network waits so a flaky proxy cannot hang the task forever.
-  $env:GIT_HTTP_LOW_SPEED_LIMIT = '1000'
-  $env:GIT_HTTP_LOW_SPEED_TIME = '20'
   $gitBin = Resolve-Git
   $code = Invoke-Sync $gitBin
 } catch {

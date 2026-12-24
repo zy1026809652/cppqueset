@@ -51,7 +51,7 @@
     // ── 分组 A：专注计时与学习习惯 (8) ─────────────────────────────────────
     {
       id: 'pomo', tab: 'study', group: '专注与习惯', label: '🍅 番茄专注学习钟',
-      desc: '25/15/5 分钟沉浸刷题计时器，后台持续走字 + 左下角迷你胶囊 + 完成提示音',
+      desc: '25/15/5 分钟沉浸刷题计时器，后台持续走字 + 左下角迷你胶囊 + 完成视觉提醒',
       render(box, kit) {
         box.innerHTML = `<div class="st-pomo-stage">
           <div class="st-pomo-clock" data-clock>25:00</div>

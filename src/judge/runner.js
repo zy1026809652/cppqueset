@@ -223,8 +223,7 @@ async function run(submissionId) {
         compileOutput = result.compile.output;
       }
 
-      // 防泄题：hidden 的 stdout / stderr 绝不落库
-      const isHidden = testCase.visibility === 'hidden';
+      // 保留裁剪后的输出供教师端排错；学生端在 SQL 查询层与路由层严格裁剪 hidden 点数据
       try {
         await queries.addResult({
           submissionId,
@@ -233,8 +232,8 @@ async function run(submissionId) {
           visibility: testCase.visibility,
           verdict: judged.verdict,
           timeMs: judged.timeMs,
-          stdout: isHidden ? null : clip(judged.stdout),
-          stderr: isHidden ? null : clip(judged.stderr),
+          stdout: clip(judged.stdout),
+          stderr: clip(judged.stderr),
         });
       } catch (err) {
         // 明细写不进去就别继续烧请求了

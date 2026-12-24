@@ -35,7 +35,7 @@
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: calc(16px * var(--font-scale))/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font: calc(16px * var(--font-scale))/1.6 var(--font-ui);
   -webkit-font-smoothing: antialiased;
 }
 
@@ -91,7 +91,7 @@
   color: var(--text);
   background: #fff;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  border-radius: var(--r-md, 12px);
   outline: none;
 }
 
@@ -219,7 +219,7 @@
   color: var(--text);
   background: #fff;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  border-radius: var(--r-md, 12px);
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
@@ -252,7 +252,7 @@
 .admin-scope .seg {
   display: inline-flex;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
+  border-radius: var(--r-md, 12px);
   overflow: hidden;
   background: #fff;
 }
@@ -303,7 +303,7 @@ html[data-theme="dark"] .admin-scope .card {
   padding: var(--desk-space-2) var(--desk-space-3);
   background: #fafbfc;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: var(--r-md, 12px);
 }
 
 .admin-scope .fmt summary { cursor: pointer; color: var(--accent); font-size: calc(15px * var(--font-scale)); }
@@ -453,7 +453,7 @@ html[data-theme="dark"] .admin-scope .card {
   gap: var(--desk-space-3);
   background: #fff;
   border: 1px solid #f0dcbc;
-  border-radius: var(--radius);
+  border-radius: var(--r-md, 12px);
   padding: var(--desk-space-2) var(--desk-space-3);
 }
 
@@ -757,4 +757,46 @@ html[data-theme="dark"] .admin-scope .card {
   .admin-scope .font-ctl [data-font-val] { display: none; }
   .admin-scope .font-ctl { height: 30px; }
   .admin-scope .font-ctl button { min-width: 26px; height: 24px; }
+}
+
+/* ---------- 投屏隐私打码：覆盖全后台敏感区域，严禁 :hover 自动解模糊 ---------- */
+body.ad-privacy :is(
+  #studentTableWrap tbody tr:not(.group-row) td:nth-child(2),
+  .student-card .name .muted,
+  .sub-who i,
+  .ad-drawer-uid,
+  .ad-v7-uname,
+  .reset-list,
+  .slip-row b,
+  #adTextModal textarea,
+  .ad-grade-stu,
+  .ad-grade-sub-box .ad-grade-stu-meta,
+  .ad-msg-head strong,
+  .ad-msg-head .muted,
+  .fb-card-top b,
+  .fb-card-top .muted,
+  .ad-pal-item b,
+  .ad-pal-item span
+),
+body.ad-privacy :is(
+  #studentTableWrap tbody tr:not(.group-row) td:nth-child(2),
+  .student-card .name .muted,
+  .sub-who i,
+  .ad-drawer-uid,
+  .ad-v7-uname,
+  .reset-list,
+  .slip-row b,
+  #adTextModal textarea,
+  .ad-grade-stu,
+  .ad-grade-sub-box .ad-grade-stu-meta,
+  .ad-msg-head strong,
+  .ad-msg-head .muted,
+  .fb-card-top b,
+  .fb-card-top .muted,
+  .ad-pal-item b,
+  .ad-pal-item span
+):hover {
+  filter: blur(6px) !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
 }

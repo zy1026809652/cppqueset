@@ -34,8 +34,7 @@
 
   function haptic(ms = 6) {
     try {
-      const active = !navigator.userActivation || navigator.userActivation.hasBeenActive;
-      if (active && navigator && typeof navigator.vibrate === 'function') {
+      if (navigator && typeof navigator.vibrate === 'function') {
         navigator.vibrate(ms);
       }
     } catch {}
@@ -254,7 +253,7 @@
     if (!target || target.offsetParent === null || !allowMotion()) {
       const sp = pillSpringMap.get(pill);
       if (sp) sp.stop();
-      if (pill.classList.contains('is-ready')) pill.classList.remove('is-ready');
+      pill.classList.remove('is-ready');
       return;
     }
 
@@ -291,6 +290,7 @@
       Math.abs(cur.w.target - nextW) < 0.5 &&
       Math.abs(cur.h.target - nextH) < 0.5
     ) {
+      pill.classList.add('is-ready');
       return;
     }
 
@@ -325,20 +325,12 @@
   function syncSheetDepth() {
     if (!document.body) return;
     const hasOpenSheet = Boolean(
-      document.querySelector('.cz.is-open, .wn.is-open, .ib-modal:not([hidden]), .st-veil:not([hidden]), #modal:not([hidden]), .fun-veil:not([hidden])')
+      document.querySelector('.cz.is-open, .wn.is-open, .ib-modal:not([hidden]), .st-veil:not([hidden]), #modal:not([hidden]), .fun-modal:not([hidden])')
     );
     document.body.classList.toggle('apple-sheet-depth', hasOpenSheet && allowMotion());
   }
 
-  function updateNavOverflow() {
-    document.querySelectorAll('.topbar .nav').forEach((nav) => {
-      const overflowing = nav.scrollWidth > nav.clientWidth + 2;
-      nav.classList.toggle('is-overflowing', overflowing);
-    });
-  }
-
   function enhanceChrome() {
-    updateNavOverflow();
     document.querySelectorAll('.wn-head, .ib-head, .st-head, .fun-head').forEach((head) => {
       if (head.querySelector('.apple-grabber')) return;
       const g = document.createElement('i');
@@ -668,16 +660,11 @@
    * ========================================================================= */
   function wireScrollEdge() {
     let raf = 0;
-    let lastScrolled = null;
     const update = () => {
       raf = 0;
       const v = document.getElementById('view');
       const y = (window.scrollY || 0) + (v ? (v.scrollTop || 0) : 0);
-      const next = y > 8;
-      if (document.body && next !== lastScrolled) {
-        lastScrolled = next;
-        document.body.classList.toggle('is-scrolled', next);
-      }
+      if (document.body) document.body.classList.toggle('is-scrolled', y > 8);
     };
     const onScroll = () => {
       if (raf) return;
@@ -691,20 +678,8 @@
 
   function wireSplitterDetent() {
     let inDetent = false;
-    let isDraggingSplitter = false;
-    let activeSplitter = null;
-    document.addEventListener('pointerdown', (e) => {
-      const sp = e.target && e.target.closest ? e.target.closest('.pane-splitter') : null;
-      if (sp) {
-        isDraggingSplitter = true;
-        activeSplitter = sp;
-      }
-    }, { passive: true });
     document.addEventListener('pointermove', () => {
-      if (!isDraggingSplitter) return;
-      const splitter = activeSplitter && activeSplitter.classList.contains('is-dragging')
-        ? activeSplitter
-        : document.querySelector('.pane-splitter.is-dragging');
+      const splitter = document.querySelector('.pane-splitter.is-dragging');
       if (!splitter) { inDetent = false; return; }
       const lp = splitter.closest('.level-page');
       if (!lp) return;
@@ -728,18 +703,13 @@
       }
     }, { passive: true });
 
-    const endDrag = () => {
-      if (!isDraggingSplitter) return;
-      isDraggingSplitter = false;
-      const tip = activeSplitter ? activeSplitter.querySelector('.pane-splitter-tip') : null;
-      activeSplitter = null;
+    document.addEventListener('pointerup', () => {
       inDetent = false;
+      const tip = document.querySelector('.pane-splitter .pane-splitter-tip');
       if (tip && tip.textContent.includes('%')) {
         tip.textContent = '拖动调宽 · 双击复原';
       }
-    };
-    document.addEventListener('pointerup', endDrag, { passive: true });
-    document.addEventListener('pointercancel', endDrag, { passive: true });
+    }, { passive: true });
   }
 
   function wireCopyMicroFeedback() {
@@ -787,66 +757,26 @@
       });
     };
 
-    const pillContainerSel = PILL_CONFIGS.map((c) => c.container).join(', ');
-    const isDecorativeChildList = (m) => {
-      if (window.CQEnv && window.CQEnv.isDecorativeMutations([m])) return true;
-      const t = m.target;
-      if (t && t.nodeType === 1 && (
-        t.matches('.cz-trail-layer, .fxc-layer, .fxu-stage, .tutor, .tutor-fab, #cyberParticles, #toasts')
-        || t.closest('.cz-trail-layer, .fxc-layer, .fxu-stage, .tutor, #cyberParticles')
-        || (typeof t.className === 'string' && /(?:^|\s)(?:ux-|fxc-|fxu-)/.test(t.className))
-      )) {
-        return true;
-      }
-      const total = m.addedNodes.length + m.removedNodes.length;
-      if (!total) return true;
-      for (let i = 0; i < m.addedNodes.length; i += 1) {
-        const n = m.addedNodes[i];
-        if (n && n.nodeType === 3) continue;
-        const cn = n && typeof n.className === 'string' ? n.className : '';
-        if (!n || n.nodeType !== 1 || (!n.matches('.cz-tr, .cz-trail-canvas, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fx-trail-canvas, .fxc-layer, .fxu-stage, .apple-seg-pill') && !/(?:^|\s)(?:ux-|fxc-|fxu-)/.test(cn))) return false;
-      }
-      for (let i = 0; i < m.removedNodes.length; i += 1) {
-        const n = m.removedNodes[i];
-        if (n && n.nodeType === 3) continue;
-        const cn = n && typeof n.className === 'string' ? n.className : '';
-        if (!n || n.nodeType !== 1 || (!n.matches('.cz-tr, .cz-trail-canvas, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fx-trail-canvas, .fxc-layer, .fxu-stage, .apple-seg-pill') && !/(?:^|\s)(?:ux-|fxc-|fxu-)/.test(cn))) return false;
-      }
-      return true;
-    };
-
     const obs = new MutationObserver((mutations) => {
       let needPill = false;
       let needChrome = false;
       for (const m of mutations) {
         if (m.type === 'attributes') {
-          const el = m.target;
-          if (el && el.nodeType === 1 && (
-            el.classList.contains('apple-seg-pill') || el.classList.contains('apple-grabber')
-            || el.matches('.cz-tr, .cz-trail-canvas, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fxc-layer, .fxu-stage, .tutor-fab')
-            || el.closest('.fxc-layer, .fxu-stage, .cz-trail-layer, .tutor-fab')
-            || (typeof el.className === 'string' && /(?:^|\s)(?:ux-|fxc-|fxu-)/.test(el.className))
-          )) {
-            continue;
-          }
           if (m.attributeName === 'class' || m.attributeName === 'aria-pressed' || m.attributeName === 'aria-current' || m.attributeName === 'aria-selected') {
-            if (el && el.nodeType === 1 && (el.matches(pillContainerSel) || (el.parentElement && el.parentElement.closest(pillContainerSel)))) {
-              needPill = true;
-            }
+            needPill = true;
           }
           if (m.attributeName === 'hidden' || m.attributeName === 'class') {
+            const el = m.target;
             if (el && el.nodeType === 1) {
               if (el.matches('#loginErr, .auth-err') && !el.hidden) {
                 triggerAuthShake(el);
               }
-              if (el.matches('.cz, .wn, .ib-modal, .st-veil, #modal, .fun-veil')) {
+              if (el.matches('.cz, .wn, .ib-modal, .st-veil, #modal, .fun-modal')) {
                 needChrome = true;
               }
               const dialog = el.matches('.ib-dialog, .st-modal, .wn-card, .modal-card, .cq-fxt-pop, .tutor-panel, .fb-panel, .fun-modal')
                 ? el
-                : (m.attributeName === 'hidden' || el.matches('.cz, .wn, .ib-modal, .st-veil, #modal, .fun-veil')
-                  ? el.querySelector('.ib-dialog, .st-modal, .wn-card, .modal-card, .fun-modal')
-                  : null);
+                : el.querySelector('.ib-dialog, .st-modal, .wn-card, .modal-card, .fun-modal');
               if (dialog && !el.hidden) {
                 anchorToTrigger(dialog);
                 needPill = true;
@@ -855,7 +785,6 @@
             }
           }
         } else if (m.type === 'childList') {
-          if (isDecorativeChildList(m)) continue;
           needPill = true;
           needChrome = true;
         }
@@ -872,10 +801,10 @@
     });
 
     window.addEventListener('hashchange', () => { scheduleChrome(); schedulePillSync(); }, { passive: true });
-    window.addEventListener('resize', () => { updateNavOverflow(); schedulePillSync(); }, { passive: true });
+    window.addEventListener('resize', schedulePillSync, { passive: true });
     window.addEventListener('themechange', schedulePillSync, { passive: true });
     window.addEventListener('skinchanged', schedulePillSync, { passive: true });
-    window.addEventListener('fontscalechange', () => { updateNavOverflow(); schedulePillSync(); }, { passive: true });
+    window.addEventListener('fontscalechange', schedulePillSync, { passive: true });
 
     wireSwipeDismiss({
       panelSel: '.cz.is-open .cz-panel',
@@ -913,7 +842,7 @@
       veilSel: null,
     });
     wireSwipeDismiss({
-      panelSel: '.fun-veil:not([hidden]) .fun-modal',
+      panelSel: '.fun-modal:not([hidden])',
       handleSel: '.fun-head',
       axis: 'y',
       closeSel: '[data-fun-close], .fun-close',
@@ -927,11 +856,7 @@
       el.className = 'toast' + (kind ? ' ' + kind : '');
       el.textContent = msg;
       host.appendChild(el);
-      setTimeout(() => {
-        if (!allowMotion()) { el.remove(); return; }
-        el.classList.add('is-out');
-        setTimeout(() => el.remove(), 200);
-      }, 3300);
+      setTimeout(() => el.remove(), 3500);
     };
     window.addEventListener('offline', () => pushNetToast('网络已断开，本地草稿仍会保存在当前浏览器，恢复后可继续提交', 'warn'));
     window.addEventListener('online', () => pushNetToast('网络已恢复连接', 'ok'));
@@ -949,16 +874,16 @@
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       const topLayers = [
+        { open: () => document.querySelector('.hig-dialog-backdrop:not([hidden])'), close: (el) => el.querySelector('[data-hig-cancel], .hig-dialog-cancel, button')?.click() },
         { open: () => document.getElementById('emp-photo'), close: (el) => el.querySelector('.emp-close')?.click() },
-        { open: () => document.querySelector('#modal:not([hidden])'), close: (el) => el.querySelector('#modalCancel')?.click() },
         { open: () => document.querySelector('.cq-fxt-pop:not([hidden])'), close: () => document.getElementById('btn-fx-tier')?.click() },
         { open: () => document.querySelector('#gdkMore:not([hidden])'), close: (el) => { el.hidden = true; } },
         { open: () => document.querySelector('.st-veil:not([hidden])'), close: (el) => el.querySelector('[data-st-close]')?.click() },
         { open: () => document.querySelector('#cqInboxModal:not([hidden])'), close: (el) => el.querySelector('[data-ib-close]')?.click() },
-        { open: () => document.querySelector('.fun-veil:not([hidden])'), close: (el) => el.querySelector('[data-fun-close], .fun-close')?.click() },
+        { open: () => document.querySelector('.fun-modal:not([hidden])'), close: (el) => el.querySelector('[data-fun-close], .fun-close')?.click() },
         { open: () => document.querySelector('.cz.is-open'), close: (el) => el.querySelector('[data-cz-close]')?.click() },
         { open: () => document.querySelector('.wn.is-open'), close: (el) => el.querySelector('.wn-x, .wn-close')?.click() },
-        { open: () => document.querySelector('.tutor-panel.is-open, .tutor-panel:not([hidden])'), close: (el) => el.querySelector('.tutor-x, [data-tutor-close]')?.click() },
+        { open: () => document.querySelector('.tutor.is-open .tutor-panel'), close: (el) => el.querySelector('.tutor-x, [data-tutor-close]')?.click() },
         { open: () => document.querySelector('.fb-panel.is-open, .fb-modal:not([hidden])'), close: (el) => el.querySelector('.fb-close, [data-fb-close]')?.click() },
       ];
       let openCount = 0;

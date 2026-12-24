@@ -1012,15 +1012,32 @@
     enhanceSubmissions();
     const q = String($('#subSearch')?.value || '').trim().toLowerCase();
     const cards = $$('#subList .sub-card');
-    const counts = { total: 0, AC: 0, WA: 0, CE: 0, OTHER: 0 };
+    const VERDICTS = ['AC', 'WA', 'CE', 'TLE', 'MLE', 'RE', 'OLE', 'PE', 'SE', 'IE', 'PENDING'];
+    const counts = { total: 0 };
+    VERDICTS.forEach((k) => { counts[k] = 0; });
+    counts.OTHER = 0;
+
     cards.forEach((c) => {
       const txt = (c.textContent || '').toLowerCase();
       const textOk = !q || txt.includes(q);
-      const badgeTxt = (c.querySelector('.tag, .sub-tag')?.textContent || c.textContent || '');
-      let v = 'OTHER';
-      if (/\bAC\b|通过/.test(badgeTxt) && !/未通过/.test(badgeTxt)) v = 'AC';
-      else if (/\bWA\b|答案/.test(badgeTxt)) v = 'WA';
-      else if (/\bCE\b|编译/.test(badgeTxt)) v = 'CE';
+      let v = String(c.dataset.verdict || '').toUpperCase().trim();
+      if (!v) {
+        const badgeTxt = (c.querySelector('.tag:not(.sub-cohort-tag), .sub-tag')?.textContent || '').toUpperCase();
+        if (/\bAC\b|通过/.test(badgeTxt) && !/未通过/.test(badgeTxt)) v = 'AC';
+        else if (/\bWA\b/.test(badgeTxt)) v = 'WA';
+        else if (/\bCE\b/.test(badgeTxt)) v = 'CE';
+        else if (/\bTLE\b/.test(badgeTxt)) v = 'TLE';
+        else if (/\bMLE\b/.test(badgeTxt)) v = 'MLE';
+        else if (/\bRE\b/.test(badgeTxt)) v = 'RE';
+        else if (/\bOLE\b/.test(badgeTxt)) v = 'OLE';
+        else if (/\bPE\b/.test(badgeTxt)) v = 'PE';
+        else if (/\bSE\b/.test(badgeTxt)) v = 'SE';
+        else if (/\bIE\b/.test(badgeTxt)) v = 'IE';
+        else if (/评测中|PENDING|JUDGING/.test(badgeTxt)) v = 'PENDING';
+        else v = 'OTHER';
+      }
+      if (v === 'JUDGING' || v === 'QUEUED' || v === 'RUNNING') v = 'PENDING';
+      if (!(v in counts)) v = 'OTHER';
       if (textOk) {
         counts.total += 1;
         counts[v] += 1;
@@ -1029,15 +1046,32 @@
       c.hidden = !(textOk && verdictOk);
     });
 
+    // 若处于按班级分组模式，隐藏没有可见提交卡片的空班级分组
+    $$('#subList .sub-class-group').forEach((grp) => {
+      const visible = grp.querySelectorAll('.sub-card:not([hidden])').length;
+      grp.hidden = visible === 0;
+    });
+
     const stats = $('#subVerdictStats');
     if (stats) {
-      const mkPill = (key, cls, label) => `<button type="button" class="ad-verdict-pill ${cls}${subVerdictFilter === key ? ' is-on' : ''}" data-vfilter="${key}">${label}</button>`;
+      const mkPill = (key, cls, label, tip) => `<button type="button" class="ad-verdict-pill ${cls}${subVerdictFilter === key ? ' is-on' : ''}" data-vfilter="${key}" title="${tip || label}">${label}</button>`;
+      const PILL_SPECS = [
+        ['AC',      'is-ac',      'AC',      '答案正确 (Accepted)'],
+        ['WA',      'is-wa',      'WA',      '答案错误 (Wrong Answer)'],
+        ['CE',      'is-ce',      'CE',      '编译错误 (Compile Error)'],
+        ['TLE',     'is-tle',     'TLE',     '运行超时 (Time Limit Exceeded)'],
+        ['MLE',     'is-mle',     'MLE',     '内存超限 (Memory Limit Exceeded)'],
+        ['RE',      'is-re',      'RE',      '运行时错误 (Runtime Error)'],
+        ['OLE',     'is-ole',     'OLE',     '输出超限 (Output Limit Exceeded)'],
+        ['PE',      'is-pe',      'PE',      '格式错误 (Presentation Error)'],
+        ['SE',      'is-se',      'SE',      '系统错误 (System Error)'],
+        ['IE',      'is-ie',      'IE',      '评测异常 (Internal Error)'],
+        ['PENDING', 'is-pending', '评测中',  '等待/正在评测 (Pending / Judging)'],
+      ];
       stats.innerHTML = cards.length
-        ? mkPill('ALL', '', `全部匹配 ${counts.total} 条`)
-          + mkPill('AC', 'is-ac', `AC ${counts.AC}`)
-          + mkPill('WA', 'is-wa', `WA ${counts.WA}`)
-          + mkPill('CE', 'is-ce', `CE ${counts.CE}`)
-          + (counts.OTHER ? mkPill('OTHER', '', `其他 ${counts.OTHER}`) : '')
+        ? mkPill('ALL', '', `全部匹配 ${counts.total} 条`, '显示全部评测状态')
+          + PILL_SPECS.map(([k, cls, lbl, tip]) => mkPill(k, cls, `${lbl} ${counts[k]}`, tip)).join('')
+          + (counts.OTHER ? mkPill('OTHER', '', `其他 ${counts.OTHER}`, '其他状态') : '')
         : '';
       if (!stats.dataset.v6Click) {
         stats.dataset.v6Click = '1';
@@ -1496,11 +1530,12 @@
     m.style.zIndex = '10020';
   }
 
+  let onV6KeyDown = null;
   function wireShortcuts() {
     if (window.__cqAdminV6KeysBound) return;
     window.__cqAdminV6KeysBound = true;
     const TABS = ['today', 'students', 'homework', 'messages', 'levels', 'submissions', 'classes', 'feedback'];
-    document.addEventListener('keydown', (e) => {
+    onV6KeyDown = (e) => {
       if (!document.body.classList.contains('admin') && !document.body.classList.contains('admin-mode')) return;
       const ae = document.activeElement;
       const typing = ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA' || ae.tagName === 'SELECT' || ae.isContentEditable);
@@ -1518,7 +1553,8 @@
       if (e.key === 'c' || e.key === 'C') { e.preventDefault(); openClassToolModal(); return; }
       const n = Number(e.key);
       if (n >= 1 && n <= TABS.length) { e.preventDefault(); switchTab(TABS[n - 1]); }
-    });
+    };
+    document.addEventListener('keydown', onV6KeyDown);
   }
 
   // ── 12. 关卡卡点快速筛选 / 导出 CSV & 班级汇总 A4 报表打印 ─────────────────
@@ -1686,8 +1722,11 @@
   }
 
   let v6Timer = null;
+  let initTimer = null;
+  let insightsTimer = null;
   function init() {
-    if (!$('#app') || $('#app').hidden) { setTimeout(init, 350); return; }
+    if (!$('#app') || $('#app').hidden) { initTimer = setTimeout(init, 350); return; }
+    initTimer = null;
     wireTopbarControls();
     buildTodayBar();
     enhanceStudentToolbar();
@@ -1699,13 +1738,19 @@
     filterSubmissions();
     wireObservers();
     if (window.CQDevQuotes && typeof window.CQDevQuotes.mount === 'function') window.CQDevQuotes.mount();
-    setTimeout(() => renderInsights(true), 1000);
+    if (insightsTimer) clearTimeout(insightsTimer);
+    insightsTimer = setTimeout(() => { insightsTimer = null; renderInsights(true); }, 1000);
     if (v6Timer) clearInterval(v6Timer);
     v6Timer = setInterval(renderInsights, 5000);
   }
 
   function dispose() {
     if (v6Timer) { clearInterval(v6Timer); v6Timer = null; }
+    if (initTimer) { clearTimeout(initTimer); initTimer = null; }
+    if (insightsTimer) { clearTimeout(insightsTimer); insightsTimer = null; }
+    if (typeof timerIv !== 'undefined' && timerIv) { clearInterval(timerIv); timerIv = null; }
+    if (onV6KeyDown) { document.removeEventListener('keydown', onV6KeyDown); onV6KeyDown = null; }
+    window.__cqAdminV6KeysBound = false;
     ['adV6Modal', 'adClassToolModal', 'adCodeInspectModal', 'adShortcutModal'].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.remove();
@@ -1714,6 +1759,7 @@
 
   window.CQAdminV6Init = init;
   window.CQAdminV6Dispose = dispose;
+  (window.__cqAdminDispose = window.__cqAdminDispose || []).push(dispose);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

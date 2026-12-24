@@ -38,8 +38,6 @@
   var master = null;
   var noteSeq = 0;
   var t0 = 0;
-  var activeRipples = 0;
-  var BLOCK_TAGS = { DIV: 1, LI: 1, ARTICLE: 1, SECTION: 1, BUTTON: 1, H2: 1, H3: 1, P: 1, TR: 1 };
 
   function noteFor(el) {
     // 用「元素在兄弟里的序号 + 深度」定音，稳定且不用缓存
@@ -113,36 +111,36 @@
   /* ------------------------------------------------------------ 按下 */
 
   function ripple(el, rect, note) {
-    if (activeRipples >= 8) return;
-    activeRipples += 1;
     var ring = document.createElement('div');
     ring.className = 'fxc-pn-key';
-    ring.style.transform = 'translate3d(' + rect.left + 'px,' + rect.top + 'px,0)';
+    ring.style.left = rect.left + 'px';
+    ring.style.top = rect.top + 'px';
     ring.style.width = rect.width + 'px';
     ring.style.height = rect.height + 'px';
     ring.style.color = 'hsl(' + note.hue + ',92%,68%)';
-    ring.style.background = 'hsla(' + note.hue + ',92%,60%,.14)';
+    ring.style.background = 'hsla(' + note.hue + ',92%,60%,.10)';
+    ring.style.boxShadow = '0 0 22px hsla(' + note.hue + ',92%,62%,.35)';
     layer.appendChild(ring);
-    var tx = 'translate3d(' + rect.left + 'px,' + rect.top + 'px,0)';
     var anim = ring.animate([
-      { transform: tx + ' scale(1)', opacity: 0.9 },
-      { transform: tx + ' scale(1.05)', opacity: 0.35, offset: 0.5 },
-      { transform: tx + ' scale(1.10)', opacity: 0 },
-    ], { duration: 380, easing: 'cubic-bezier(.2,.7,.3,1)' });
-    anim.onfinish = function () { activeRipples = Math.max(0, activeRipples - 1); U.kill(ring); };
+      { transform: 'scale(1)', opacity: 0.9 },
+      { transform: 'scale(1.06)', opacity: 0.35, offset: 0.5 },
+      { transform: 'scale(1.12)', opacity: 0 },
+    ], { duration: 420, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    anim.onfinish = function () { U.kill(ring); };
 
     var tag = document.createElement('div');
     tag.className = 'fxc-pn-note';
     tag.textContent = note.name;
-    var cx = rect.left + rect.width / 2;
-    var cy = rect.top + rect.height / 2;
+    tag.style.left = (rect.left + rect.width / 2) + 'px';
+    tag.style.top = (rect.top + rect.height / 2) + 'px';
     tag.style.color = 'hsl(' + note.hue + ',95%,72%)';
+    tag.style.textShadow = '0 0 12px hsla(' + note.hue + ',95%,60%,.9)';
     layer.appendChild(tag);
     var a2 = tag.animate([
-      { transform: 'translate3d(' + cx + 'px,' + (cy + 6) + 'px,0) translate(-50%,-50%)', opacity: 0 },
-      { transform: 'translate3d(' + cx + 'px,' + (cy - 2) + 'px,0) translate(-50%,-50%)', opacity: 1, offset: 0.25 },
-      { transform: 'translate3d(' + cx + 'px,' + (cy - 22) + 'px,0) translate(-50%,-50%)', opacity: 0 },
-    ], { duration: 540, easing: 'cubic-bezier(.2,.6,.3,1)' });
+      { transform: 'translate(-50%,-50%) translateY(6px)', opacity: 0 },
+      { transform: 'translate(-50%,-50%) translateY(-2px)', opacity: 1, offset: 0.25 },
+      { transform: 'translate(-50%,-50%) translateY(-22px)', opacity: 0 },
+    ], { duration: 620, easing: 'cubic-bezier(.2,.6,.3,1)' });
     a2.onfinish = function () { U.kill(tag); };
   }
 
@@ -151,15 +149,15 @@
     if (rect.width < 24 || rect.height < 14) return;
     noteSeq += 1;
     var note = noteFor(el);
+    var hue = note.hue;
 
-    // 仅 GPU 合成 transform（去掉动画化 boxShadow/filter 引发的主线程逐帧重绘与样式风暴）
     try {
       el.animate([
-        { transform: 'translate3d(0,0,0) scale(1)' },
-        { transform: 'translate3d(0,4px,0) scale(.982)', offset: 0.26 },
-        { transform: 'translate3d(0,-2px,0) scale(1.008)', offset: 0.62 },
-        { transform: 'translate3d(0,0,0) scale(1)' },
-      ], { duration: 340, easing: 'cubic-bezier(.3,1.5,.45,1)' });
+        { transform: 'translate3d(0,0,0) scale(1)', boxShadow: '0 0 0 0 hsla(' + hue + ',90%,60%,0)', filter: 'brightness(1)' },
+        { transform: 'translate3d(0,4px,0) scale(.982)', boxShadow: '0 0 0 2px hsla(' + hue + ',90%,62%,.55)', filter: 'brightness(1.22)', offset: 0.26 },
+        { transform: 'translate3d(0,-2px,0) scale(1.008)', boxShadow: '0 0 0 1px hsla(' + hue + ',90%,62%,.25)', filter: 'brightness(1.06)', offset: 0.62 },
+        { transform: 'translate3d(0,0,0) scale(1)', boxShadow: '0 0 0 0 hsla(' + hue + ',90%,60%,0)', filter: 'brightness(1)' },
+      ], { duration: 380, easing: 'cubic-bezier(.3,1.5,.45,1)' });
     } catch (err) { /* 忽略 */ }
 
     ripple(el, rect, note);
@@ -175,7 +173,7 @@
         var r = node.getBoundingClientRect();
         if (r.width < 30 || r.height < 16) return null;
         if (r.width > window.innerWidth * 0.96) return null;
-        if (!BLOCK_TAGS[node.tagName] && getComputedStyle(node).display === 'inline') return null;
+        if (getComputedStyle(node).display === 'inline') return null;
         return node;
       }
       node = node.parentElement;
@@ -185,7 +183,8 @@
   }
 
   function hit() {
-    var list = U.elementsAt ? U.elementsAt(px, py) : (document.elementsFromPoint ? document.elementsFromPoint(px, py) : []);
+    if (!document.elementsFromPoint) return null;
+    var list = document.elementsFromPoint(px, py);
     for (var i = 0; i < list.length; i += 1) {
       var el = list[i];
       if (U.skip(el)) continue;
@@ -201,7 +200,7 @@
     py = e.clientY;
     if (!alive) return;
     var now = performance.now();
-    if (now - lastHit < 58) return;
+    if (now - lastHit < 26) return;
     lastHit = now;
     var el = hit();
     if (!el) {
@@ -274,7 +273,7 @@
 
   window.FX.register('cursor', 'piano', {
     name: '琴键',
-    note: '划过列表就像弹琴：琴键下沉回弹、亮起音阶并真的发声',
+    note: '划过列表就像弹琴：琴键下沉回弹、亮起音阶（全站静默模式）',
     free: false,
     icon: '♬',
   }, { mount: mount, unmount: unmount });

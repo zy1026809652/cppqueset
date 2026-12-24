@@ -90,9 +90,23 @@ html[data-kb] .kb-read .kb-pro-btn.is-on {
   color: #FFFFFF !important;
   border-color: var(--paper-accent) !important;
 }
+html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read .kb-pro-btn {
+  background: var(--lg-ctl-bg, #1f2937) !important;
+  background-color: var(--lg-ctl-bg, #1f2937) !important;
+  color: var(--paper-ink, #f1f5f9) !important;
+  border-color: color-mix(in srgb, var(--paper-ink, #f1f5f9) 28%, transparent) !important;
+}
 html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read :is(.kb-pro-btn.is-on, .kb-skins button[aria-pressed="true"]) {
+  background: var(--paper-accent, #60a5fa) !important;
+  background-color: var(--paper-accent, #60a5fa) !important;
+  border-color: var(--paper-accent, #60a5fa) !important;
   color: #091014 !important;
   font-weight: 700;
+}
+html:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"], [data-kb="mono"]) .kb-read .kb-skins button {
+  background: var(--lg-ctl-bg, #1f2937) !important;
+  color: var(--paper-ink, #f1f5f9) !important;
+  border-color: color-mix(in srgb, var(--paper-ink, #f1f5f9) 28%, transparent) !important;
 }
 html[data-kb] .kb-read :is(.kb-pro-eta, .kb-pro-toc a, .kb-pro-toc-lbl) {
   color: var(--paper-ink-2) !important;
@@ -415,12 +429,12 @@ mark.lv-num-hl {
   border-color: var(--sk-a1, var(--accent, #007aff));
 }
 
-/* 分栏比例预设 & 专注写码最大化（保留 3 列结构，避免 18px 分隔条把代码框挤到下一行） */
+/* 分栏比例预设 & 专注写码最大化（保留 3 列结构，避免 18px 分隔条把代码框挤到下一行；不加 !important 以免锁死拖动分割条） */
 .level-page[data-layout="split"][data-split-preset="read"] {
-  grid-template-columns: minmax(340px, 56%) 18px minmax(340px, 1fr) !important;
+  grid-template-columns: minmax(340px, 56%) 18px minmax(340px, 1fr);
 }
 .level-page[data-layout="split"][data-split-preset="code"] {
-  grid-template-columns: minmax(280px, 36%) 18px minmax(420px, 1fr) !important;
+  grid-template-columns: minmax(280px, 36%) 18px minmax(420px, 1fr);
 }
 .level-page[data-zen-code="1"] .pane-problem,
 .level-page[data-zen-code="1"] .pane-splitter,

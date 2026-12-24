@@ -283,24 +283,24 @@ module.exports = {
     );
   },
 
-  async results(id) {
+  async results(id, { includeHidden = false } = {}) {
+    const showHidden = includeHidden === true;
     const { rows } = await query(
       `SELECT sr.seq,
               sr.test_case_id AS "testCaseId",
               sr.visibility,
               sr.verdict,
               sr.time_ms      AS "timeMs",
-              sr.stdout_excerpt AS "stdout",
-              sr.stderr_excerpt AS "stderr",
-              -- 学生要能自己调错，就必须看到「输入长什么样」和「正确答案是什么」。
-              -- hidden 点例外：那是防背答案的最后一道门，数据一律不下发。
-              CASE WHEN sr.visibility = 'hidden' THEN NULL ELSE tc.stdin END AS "stdin",
-              CASE WHEN sr.visibility = 'hidden' THEN NULL ELSE tc.expected_stdout END AS "expectedStdout"
+              CASE WHEN $2::boolean OR sr.visibility <> 'hidden' THEN sr.stdout_excerpt ELSE NULL END AS "stdout",
+              CASE WHEN $2::boolean OR sr.visibility <> 'hidden' THEN sr.stderr_excerpt ELSE NULL END AS "stderr",
+              -- 学生端严格屏蔽 hidden 点数据；教师端允许查看全部隐藏测试点输入输出与实际运行结果。
+              CASE WHEN $2::boolean OR sr.visibility <> 'hidden' THEN tc.stdin ELSE NULL END AS "stdin",
+              CASE WHEN $2::boolean OR sr.visibility <> 'hidden' THEN tc.expected_stdout ELSE NULL END AS "expectedStdout"
          FROM submission_results sr
     LEFT JOIN test_cases tc ON tc.id = sr.test_case_id
         WHERE sr.submission_id = $1
         ORDER BY sr.seq`,
-      [id],
+      [id, showHidden],
     );
     return rows;
   },

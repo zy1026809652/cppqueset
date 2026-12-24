@@ -188,7 +188,10 @@ router.post('/admin/students/batch-cohort', requireTeacher, wrap(async (req, res
     [cohort || null, ids, req.user.id],
   );
 
-  for (const r of rows) invalidateUserCache(r.id);
+  for (const r of rows) {
+    invalidateUserCache(r.id);
+  }
+
   res.json({ ok: true, updated: rows.length, cohort: cohort || null });
 }));
 
@@ -778,7 +781,6 @@ router.post('/admin/assignments/:id/grade', requireTeacher, wrap(async (req, res
   const deltaBonus = totalBonus - prevBonus;
   if (deltaBonus > 0) {
     await points.adjust(studentId, deltaBonus, `作业批改奖励：${assignment.title}`.slice(0, 90));
-    invalidateUserCache(studentId);
   }
 
   if (body.notifyStudent !== false) {
@@ -876,7 +878,6 @@ router.post('/admin/assignments/:id/batch-grade-passed', requireTeacher, wrap(as
     );
     if (deltaBonus > 0) {
       await points.adjust(t.studentId, deltaBonus, `作业全AC奖励：${assignment.title}`.slice(0, 80));
-      invalidateUserCache(t.studentId);
       totalBonusAwarded += deltaBonus;
     }
     if (notifyStudent) {
@@ -1357,7 +1358,10 @@ router.post('/classroom/assignments/:id/reading-ping', requireAuth, wrap(async (
   const deltaSec = Math.min(45, Math.max(1, Math.round(Number(body.deltaSec) || 15)));
   if (!targetKey) throw badRequest('缺少阅读目标标识');
 
-  const meRes = await query('SELECT teacher_id AS "teacherId", cohort FROM users WHERE id = $1', [req.user.id]);
+  const meRes = await query(
+    'SELECT id, cohort, teacher_id AS "teacherId" FROM users WHERE id = $1',
+    [req.user.id],
+  );
   if (!meRes.rows.length) throw notFound('用户不存在');
   const me = meRes.rows[0];
 

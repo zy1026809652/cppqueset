@@ -78,45 +78,16 @@
     }
   }
 
-  var loadedFiles = {};
-  function loadSeq(list, cb) {
-    var todo = list.filter(function (n) { return !loadedFiles[n]; });
-    var idx = 0;
-    function step() {
-      if (idx >= todo.length) { boot(); if (cb) cb(); return; }
-      var name = todo[idx++];
-      loadedFiles[name] = true;
-      var s = document.createElement('script');
-      s.src = base + '/' + name + '?v=20261224f';
-      s.async = false;
-      s.setAttribute('data-fx-trail', '1');
-      s.onload = step;
-      s.onerror = step;
-      (document.head || document.documentElement).appendChild(s);
-    }
-    step();
+  function load(i) {
+    if (i >= FILES.length) { boot(); return; }
+    var s = document.createElement('script');
+    s.src = base + '/' + FILES[i] + '?v=20261224i';
+    s.async = false;
+    s.setAttribute('data-fx-trail', '1');
+    s.onload = function () { load(i + 1); };
+    s.onerror = function () { load(i + 1); };   // 坏一个也别卡住后面的
+    (document.head || document.documentElement).appendChild(s);
   }
 
-  var startedLoad = false;
-  var loadPromise = null;
-  function startLoad() {
-    if (startedLoad) return loadPromise || Promise.resolve();
-    startedLoad = true;
-    loadPromise = new Promise(function (resolve) { loadSeq(FILES, resolve); });
-    return loadPromise;
-  }
-
-  function registerLazy() {
-    if (window.FX && typeof window.FX.registerLoader === 'function') {
-      window.FX.registerLoader('trail', startLoad);
-      var sel = window.FX.getSelectedPlugin ? window.FX.getSelectedPlugin('trail') : '';
-      var match = sel && window.FX.matchPluginFile ? window.FX.matchPluginFile(sel, FILES) : '';
-      if (match) { window.FX.beginTargeted('trail'); loadSeq(['core.js', match], function () { window.FX.endTargeted('trail'); }); }
-      return;
-    }
-    startLoad();
-  }
-
-  if (document.body) registerLazy();
-  else document.addEventListener('DOMContentLoaded', registerLazy, { once: true });
+  load(0);
 })();
