@@ -33,17 +33,29 @@
     more: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="10" r="1.5" fill="currentColor"/><circle cx="10" cy="10" r="1.5" fill="currentColor"/><circle cx="15" cy="10" r="1.5" fill="currentColor"/></svg>',
   };
 
+  /* HIG：主项「图标 + 2~4 字短标签」垂直排列，系统项（主题/更多）保持纯图标 + Tooltip；
+     标签统一名词化、长度一致，避免中英文混排与省略号，窄屏由 CSS 自动收起文字。 */
   const ITEMS = [
     { key: 'knowledge', label: '知识库', href: '#/knowledge' },
     { key: 'map', label: '关卡地图', href: '#/map' },
     { key: 'gesp', label: '考级刷题', href: '#/gesp' },
     { key: 'progress', label: '我的进度', href: '#/progress' },
     { key: 'shop', label: '积分商城' },
-    { key: 'tools', label: '学习工具箱' },
+    { key: 'tools', label: '学习工具' },
     { key: 'zero', label: '问问零号' },
-    { key: 'theme', label: '切换主题' },
-    { key: 'more', label: '更多功能' },
+    { key: 'theme', label: '切换主题', iconOnly: true },
+    { key: 'more', label: '更多功能', iconOnly: true },
   ];
+
+  const itemHtml = (it) => {
+    const cls = `gdk-item${it.iconOnly ? ' is-icon-only' : ''}`;
+    const tip = it.iconOnly ? ` data-tip="${it.label}"` : '';
+    const inner = `<span class="gdk-ico">${ICONS[it.key]}</span>`
+      + (it.iconOnly ? '' : `<span class="gdk-label">${it.label}</span>`);
+    return it.href
+      ? `<a class="${cls}" data-dock="${it.key}" data-label="${it.label}"${tip} href="${it.href}" aria-label="${it.label}">${inner}</a>`
+      : `<button type="button" class="${cls}" data-dock="${it.key}" data-label="${it.label}"${tip} aria-label="${it.label}">${inner}</button>`;
+  };
 
   const nav = document.createElement('nav');
   nav.className = 'gdk';
@@ -52,9 +64,9 @@
   nav.innerHTML = `
     <canvas class="gdk-canvas" aria-hidden="true"></canvas>
     <div class="gdk-items">
-      ${ITEMS.map((it) => (it.href
-        ? `<a class="gdk-item" data-dock="${it.key}" data-label="${it.label}" href="${it.href}" aria-label="${it.label}">${ICONS[it.key]}</a>`
-        : `<button type="button" class="gdk-item" data-dock="${it.key}" data-label="${it.label}" aria-label="${it.label}">${ICONS[it.key]}</button>`)).join('')}
+      ${ITEMS.slice(0, 7).map(itemHtml).join('')}
+      <div class="gdk-sep gdk-sep-sys" aria-hidden="true"></div>
+      ${ITEMS.slice(7).map(itemHtml).join('')}
     </div>
     <div class="gdk-more" id="gdkMore" hidden>
       <div class="gdk-more-head">更多功能</div>
@@ -408,6 +420,8 @@ void main() {
       const on = logged && (/^#\/(knowledge|map|progress|gesp)(\/|$)/.test(h) || h === '' || h === '#/' || h === '#/knowledge');
       visible = Boolean(on);
       nav.classList.toggle('is-on', visible);
+      /* 同步 body 状态：新版 HIG 样式据此渲染底部渐隐与内容让位，并限定可见页面 */
+      document.body.classList.toggle('gdk-on', visible);
       /* 路由切换时把「更多」面板一并收起，别让菜单孤零零悬在新页面上 */
       const panel = document.getElementById('gdkMore');
       if (panel && !on) panel.hidden = true;
@@ -503,9 +517,10 @@ void main() {
       const el = nav.querySelector('[data-dock="theme"]');
       if (!el) return;
       const dark = document.documentElement.dataset.theme === 'dark';
-      el.innerHTML = dark ? ICONS.sun : ICONS.theme;
+      el.innerHTML = `<span class="gdk-ico">${dark ? ICONS.sun : ICONS.theme}</span>`;
       const label = dark ? '切回浅色主题' : '切换深色主题';
       el.dataset.label = label;
+      el.dataset.tip = label;
       el.setAttribute('aria-label', label);
     }
     function syncFontVal() {
@@ -642,6 +657,7 @@ void main() {
       const panel = document.getElementById('gdkMore');
       if (panel && !panel.hidden) sleep = false;
       nav.classList.toggle('is-sleep', !!sleep);
+      document.body.classList.toggle('gdk-sleep', !!sleep);
       document.body.classList.toggle('is-reading-dock-hidden', !!sleep);
     };
     const scheduleDetailAutoHide = () => {
@@ -686,9 +702,10 @@ void main() {
       }
     } catch (e) {}
 
+    document.body.classList.add('gdk-mounted');
     syncVisibility();
     syncActive();
-    /* 音效/主题图标按当前真实状态摆好（静音斜线、深色太阳） */
+    /* 主题图标按当前真实状态摆好（深色太阳） */
     syncThemeIcon();
     syncFontVal();
     const glEnabled = () => !window.CQFxTier || window.CQFxTier.getConfig().allowWebGL;
