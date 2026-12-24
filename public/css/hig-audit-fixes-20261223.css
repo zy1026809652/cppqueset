@@ -1203,3 +1203,141 @@ html[data-theme="dark"] .dq-sep {
   overflow: hidden !important;
 }
 
+/* ============================================================
+ * 知识库左侧竖脊目录 · 跨皮肤骨架锁定（2026-12-24）
+ * 皮肤只换配色，绝不改目录骨架：任何胶囊/横排补丁层都不得命中 .kb-toc。
+ * 高权重 + 后置，压过旧版 .kb-toc / .kb-toc a 的 flex-wrap 规则。
+ * ============================================================ */
+html[data-skin] .kb-toc,
+html[data-theme] .kb-toc {
+  display: flex !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+  border: 1px solid var(--line) !important;
+  border-radius: var(--r-lg) !important;
+  background: color-mix(in srgb, var(--panel) 86%, transparent) !important;
+}
+html[data-skin] .kb-toc-list,
+html[data-theme] .kb-toc-list {
+  display: block !important;
+  flex: 1 1 auto !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  padding: var(--desk-space-2) 2px !important;
+}
+html[data-skin] .kb-toc-item,
+html[data-theme] .kb-toc-item {
+  display: grid !important;
+  grid-template-columns: auto minmax(0, 1fr) auto !important;
+  column-gap: var(--desk-space-2) !important;
+  row-gap: var(--desk-space-1) !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  padding: var(--desk-space-2) var(--desk-space-2) var(--desk-space-2) 26px !important;
+  border: 0 !important;
+  border-radius: var(--r-sm) !important;
+  background: transparent !important;
+  color: var(--ink-2) !important;
+  text-decoration: none !important;
+  white-space: normal !important;
+  line-height: 1.45 !important;
+}
+html[data-skin] .kb-toc-item.is-current,
+html[data-theme] .kb-toc-item.is-current {
+  background: color-mix(in srgb, var(--cyan) 12%, transparent) !important;
+  color: var(--ink) !important;
+}
+html[data-skin] .kb-toc-item:hover,
+html[data-theme] .kb-toc-item:hover {
+  background: color-mix(in srgb, var(--ink) 5%, transparent) !important;
+  color: var(--ink) !important;
+}
+html[data-skin] .kb-toc-dot,
+html[data-theme] .kb-toc-dot {
+  position: absolute !important;
+  left: 6px !important;
+  top: 11px !important;
+  width: 9px !important;
+  height: 9px !important;
+  border-radius: 50% !important;
+}
+html[data-skin] .kb-toc-no,
+html[data-skin] .kb-toc-name,
+html[data-skin] .kb-toc-count,
+html[data-theme] .kb-toc-no,
+html[data-theme] .kb-toc-name,
+html[data-theme] .kb-toc-count {
+  border: 0 !important;
+  background: none !important;
+  padding: 0 !important;
+}
+html[data-skin] .kb-toc-no,
+html[data-theme] .kb-toc-no,
+html[data-skin] .kb-toc-count,
+html[data-theme] .kb-toc-count {
+  grid-row: 1 !important;
+  font-size: calc(12px * var(--font-scale)) !important;
+  color: var(--ink-3) !important;
+}
+html[data-skin] .kb-toc-no,
+html[data-theme] .kb-toc-no { grid-column: 1 !important; }
+html[data-skin] .kb-toc-name,
+html[data-theme] .kb-toc-name {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  color: inherit !important;
+  font-size: calc(12.5px * var(--font-scale)) !important;
+  line-height: 1.5 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html[data-skin] .kb-toc-count,
+html[data-theme] .kb-toc-count { grid-column: 3 !important; }
+html[data-skin] .kb-toc-bar,
+html[data-theme] .kb-toc-bar {
+  grid-column: 2 / span 2 !important;
+  grid-row: 2 !important;
+  display: block !important;
+  height: 2px !important;
+  margin-top: 1px !important;
+  border: 0 !important;
+  background: color-mix(in srgb, var(--ink) 10%, transparent) !important;
+}
+html[data-skin] .kb-toc-top,
+html[data-theme] .kb-toc-top {
+  display: block !important;
+  flex: 0 0 auto !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: var(--desk-space-2) var(--desk-space-3) !important;
+  border: 0 !important;
+  border-top: 1px dashed color-mix(in srgb, var(--ink) 14%, transparent) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  color: var(--ink-3) !important;
+  text-align: left !important;
+  white-space: normal !important;
+  font-size: calc(12px * var(--font-scale)) !important;
+}
+@media (max-width: 1060px) {
+  html[data-skin] .kb-toc,
+  html[data-theme] .kb-toc { display: none !important; }
+}
+
