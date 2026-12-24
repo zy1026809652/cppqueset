@@ -33,6 +33,35 @@
     var started = C.now();
     var light = C.pageIsLight();
     var gain = light ? 1.32 : 1;   // 亮底上加一点浓度
+    var pxBuf = new Float32Array(MAX_PTS);
+    var pyBuf = new Float32Array(MAX_PTS);
+
+    // 预烘焙 4 档极光尘精灵与 1 枚头端亮核精灵，消除每帧 110+ 次 createRadialGradient 分配
+    function makeGlowSprite(hue, sz, isHead) {
+      var c = document.createElement('canvas');
+      c.width = sz; c.height = sz;
+      var gctx = c.getContext('2d');
+      var half = sz * 0.5;
+      var gg = gctx.createRadialGradient(half, half, 0, half, half, half);
+      if (isHead) {
+        gg.addColorStop(0, 'rgba(235,255,245,0.85)');
+        gg.addColorStop(0.35, 'rgba(120,255,215,0.32)');
+        gg.addColorStop(1, 'rgba(120,255,215,0)');
+      } else {
+        gg.addColorStop(0, C.hsla(hue, 100, 78, 0.55));
+        gg.addColorStop(1, C.hsla(hue, 100, 62, 0));
+      }
+      gctx.fillStyle = gg;
+      gctx.fillRect(0, 0, sz, sz);
+      return c;
+    }
+    var dustSprites = [
+      makeGlowSprite(146, 32, false),
+      makeGlowSprite(164, 32, false),
+      makeGlowSprite(182, 32, false),
+      makeGlowSprite(200, 32, false),
+    ];
+    var headSprite = makeGlowSprite(165, 64, true);
 
     /** 采一个点 */
     function addPoint(x, y, now) {
@@ -73,8 +102,8 @@
       if (n < 2) return;
       var t = now * 0.0016;
 
-      var px = new Array(n);
-      var py = new Array(n);
+      var px = pxBuf;
+      var py = pyBuf;
       var i;
       for (i = 0; i < n; i++) {
         var p = pts[i];
@@ -130,11 +159,12 @@
       ctx.stroke();
     }
 
-    /** 极光幕帘：沿轨迹竖着拉一排渐变竖线 */
+    /** 极光幕帘：沿轨迹竖着拉一排双层柔边光帘（零循环 createLinearGradient 分配） */
     function curtains(now) {
       var n = pts.length;
       if (n < 4) return;
       var t = now * 0.0013;
+      ctx.lineCap = 'round';
       for (var i = 0; i < n; i += 7) {
         var p = pts[i];
         var age = now - p.t;
@@ -142,21 +172,24 @@
         var fade = C.clamp(1 - age / LIFE, 0, 1);
         var k = i / (n - 1);
         var h = 26 + Math.sin(t + i * 0.5) * 18 + k * 34;
-        var hue = C.lerp(140, 288, (Math.sin(t * 0.7 + i * 0.35) + 1) / 2);
-        var g = ctx.createLinearGradient(0, p.y - h, 0, p.y + 12);
-        g.addColorStop(0, 'hsla(' + hue + ',95%,72%,0)');
-        g.addColorStop(0.55, C.hsla(hue, 95, 66, 0.11 * fade));
-        g.addColorStop(1, 'hsla(' + hue + ',95%,70%,0)');
-        ctx.strokeStyle = g;
-        ctx.lineWidth = 3.5;
+        var hue = Math.round(C.lerp(140, 288, (Math.sin(t * 0.7 + i * 0.35) + 1) / 2));
+        var sx = Math.sin(t + p.y * 0.02) * 5;
+        ctx.strokeStyle = C.hsla(hue, 95, 66, 0.055 * fade);
+        ctx.lineWidth = 4.5;
         ctx.beginPath();
         ctx.moveTo(p.x, p.y - h);
-        ctx.lineTo(p.x + Math.sin(t + p.y * 0.02) * 5, p.y + 12);
+        ctx.lineTo(p.x + sx, p.y + 12);
+        ctx.stroke();
+        ctx.strokeStyle = C.hsla(hue, 95, 70, 0.085 * fade);
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(p.x + sx * 0.25, p.y - h * 0.72);
+        ctx.lineTo(p.x + sx * 0.82, p.y + 4);
         ctx.stroke();
       }
     }
 
-    /** 极光尘 */
+    /** 极光尘（预烘焙精灵零分配绘制） */
     function dustLayer(dt, now) {
       var sec = dt / 1000;
       for (var i = dust.length - 1; i >= 0; i--) {
@@ -167,15 +200,12 @@
         d.y += d.vy * sec;
         d.vx += Math.sin(now * 0.004 + d.y * 0.03) * 12 * sec;
         var k = 1 - age / d.life;
-        var r = d.r * (0.6 + k * 0.8);
-        var gg = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, r * 5);
-        gg.addColorStop(0, C.hsla(d.hue, 100, 78, 0.55 * k));
-        gg.addColorStop(1, C.hsla(d.hue, 100, 62, 0));
-        ctx.fillStyle = gg;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, r * 5, 0, Math.PI * 2);
-        ctx.fill();
+        var rad = d.r * (0.6 + k * 0.8) * 5;
+        var si = Math.min(3, Math.max(0, Math.floor((d.hue - 138) / 18)));
+        ctx.globalAlpha = k;
+        ctx.drawImage(dustSprites[si], d.x - rad, d.y - rad, rad * 2, rad * 2);
       }
+      ctx.globalAlpha = 1;
     }
 
     function onMove(x, y, e, d, now) {
@@ -200,41 +230,41 @@
       spawnDust(x, y, now, 14);
     }
 
+    var hadAura = false;
     function frame(dt, now) {
-      L.clear();
-
       // 丢掉过期点（整体保留，避免中间空洞）
       while (pts.length && now - pts[0].t > LIFE) pts.shift();
 
-      if (!pts.length && !dust.length) return;
+      if (!pts.length && !dust.length && !last) {
+        if (hadAura) { L.clear(); hadAura = false; }
+        return;
+      }
+      hadAura = true;
+      L.clear();
 
       ctx.save();
       ctx.globalCompositeOperation = 'lighter';
 
-      curtains(now);
+      if (pts.length) {
+        curtains(now);
 
-      band(now, 38, 28, 148, 176, 0.08 * gain, 0);
-      band(now, 26, 18, 148, 176, 0.16 * gain, 0);
-      band(now, 22, 13, 165, 200, 0.15 * gain, 1.9);
-      band(now, 15, 9, 165, 200, 0.3 * gain, 1.9);
-      band(now, 14, 6.2, 275, 300, 0.24 * gain, 3.6);
-      band(now, 8, 3.2, 275, 300, 0.62 * gain, 3.6);
+        band(now, 38, 28, 148, 176, 0.08 * gain, 0);
+        band(now, 26, 18, 148, 176, 0.16 * gain, 0);
+        band(now, 22, 13, 165, 200, 0.15 * gain, 1.9);
+        band(now, 15, 9, 165, 200, 0.3 * gain, 1.9);
+        band(now, 14, 6.2, 275, 300, 0.24 * gain, 3.6);
+        band(now, 8, 3.2, 275, 300, 0.62 * gain, 3.6);
+      }
 
-      dustLayer(dt, now);
+      if (dust.length) dustLayer(dt, now);
 
       ctx.restore();
 
-      // 头端一颗亮核，跟指针走
+      // 头端一颗亮核，跟指针走（预烘焙精灵零分配）
       if (last) {
         var pulse = 0.75 + Math.sin(now * 0.006) * 0.25;
-        var hg = ctx.createRadialGradient(last[0], last[1], 0, last[0], last[1], 24 * pulse);
-        hg.addColorStop(0, 'rgba(235,255,245,0.85)');
-        hg.addColorStop(0.35, 'rgba(120,255,215,0.32)');
-        hg.addColorStop(1, 'rgba(120,255,215,0)');
-        ctx.fillStyle = hg;
-        ctx.beginPath();
-        ctx.arc(last[0], last[1], 24 * pulse, 0, Math.PI * 2);
-        ctx.fill();
+        var hr = 24 * pulse;
+        ctx.drawImage(headSprite, last[0] - hr, last[1] - hr, hr * 2, hr * 2);
       }
 
       // 停手太久就让带子自己飘散干净，不占性能

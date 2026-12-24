@@ -771,9 +771,9 @@
   // =========================================================================
   var FPS_THRESHOLD = 30;
   var BURST_MS = 1000;
-  var SLEEP_MS = 2500;
+  var SLEEP_MS = 2800;
   var DT_SPIKE_MS = 500;
-  var CONSECUTIVE_NEEDED = 2;
+  var CONSECUTIVE_NEEDED = 3;
 
   var lastFps = 0;
   var lowStreak = 0;
