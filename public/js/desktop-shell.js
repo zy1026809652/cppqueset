@@ -19,8 +19,8 @@
 
 import { sfx } from './sound.js';
 import { currentUser } from './auth.js';
-import { toast, applyTheme, currentTheme } from './ui.js?v=20261224i';
-import { applyThemeReveal } from './desktop-motion.js?v=20261224i';
+import { toast, applyTheme, currentTheme } from './ui.js?v=20261224k';
+import { applyThemeReveal } from './desktop-motion.js?v=20261224k';
 
 const SKIN = 'sk-desktop';
 const WIDE = '(min-width: 900px)';

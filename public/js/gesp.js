@@ -11,7 +11,7 @@
  */
 
 import { api } from './api.js';
-import { esc, toast } from './ui.js?v=20261224i';
+import { esc, toast } from './ui.js?v=20261224k';
 
 const GRADE_HINT = [
   '',

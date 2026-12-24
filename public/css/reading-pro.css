@@ -129,14 +129,20 @@ html[data-kb] .kb-read .kb-story code:not(pre code) {
   color: var(--paper-code-ink) !important;
 }
 
+/* 自适应阅读宽度（2026-12-24）：默认纸页 912px = 原 760px × 1.2，
+   各档位同步放宽纸页与正文栏宽，并用 min() 随视口自适应收缩，窄屏不横向溢出。 */
 .kb-read {
   --kb-read-fs: 1;
   --kb-read-lh: 1.84;
-  --kb-read-measure: 70ch;
+  --kb-read-measure: 84ch;
+  --kb-page-width: 912px;
+  max-width: min(var(--kb-page-width), calc(100vw - 2 * var(--desk-space-5, 24px)));
+  margin: 0 auto;
   padding-bottom: 118px !important;
 }
-.kb-read[data-measure="compact"] { --kb-read-measure: 62ch; }
-.kb-read[data-measure="wide"] { --kb-read-measure: 82ch; }
+.kb-read[data-measure="compact"] { --kb-read-measure: 74ch; --kb-page-width: 760px; }
+.kb-read[data-measure="std"]     { --kb-read-measure: 84ch; --kb-page-width: 912px; }
+.kb-read[data-measure="wide"]    { --kb-read-measure: 100ch; --kb-page-width: 1080px; }
 .kb-read[data-lh="airy"] { --kb-read-lh: 2.02; }
 
 .kb-read .kb-story,
@@ -144,7 +150,7 @@ html[data-kb] .kb-read .kb-story code:not(pre code) {
 .kb-read .kb-pitfalls,
 .kb-read .kb-examples,
 .kb-read .kb-notes {
-  max-width: var(--kb-read-measure);
+  max-width: min(var(--kb-read-measure), 100%);
   margin-inline: auto;
 }
 .kb-read .kb-story p,

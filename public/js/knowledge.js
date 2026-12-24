@@ -14,8 +14,8 @@
  */
 
 import { api } from './api.js';
-import { render as md, renderInline as mdInline } from './md.js?v=20261224i';
-import { esc, toast, zeroCanSpeak } from './ui.js?v=20261224i';
+import { render as md, renderInline as mdInline } from './md.js?v=20261224k';
+import { esc, toast, zeroCanSpeak } from './ui.js?v=20261224k';
 import { sfx } from './sound.js';
 
 /* ------------------------------------------------------------

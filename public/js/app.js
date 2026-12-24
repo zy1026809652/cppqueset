@@ -14,21 +14,21 @@
 import { api, setUnauthorizedHandler } from './api.js';
 import { boot as authBoot, logout, currentUser, syncUser, clearLocalSession } from './auth.js';
 import { checkMilestones } from './milestone.js';
-import { $, esc, applyTheme, initTheme, toggleTheme, currentTheme, toast, zeroCanSpeak } from './ui.js?v=20261224i';
-import { beginPageTransition, initSheen, applyThemeReveal } from './desktop-motion.js?v=20261224i';
-import { initCustomize, setFxPaused } from './customize.js?v=20261224i';
+import { $, esc, applyTheme, initTheme, toggleTheme, currentTheme, toast, zeroCanSpeak } from './ui.js?v=20261224k';
+import { beginPageTransition, initSheen, applyThemeReveal } from './desktop-motion.js?v=20261224k';
+import { initCustomize, setFxPaused } from './customize.js?v=20261224k';
 import { maybeShowWhatsNew } from './whatsnew.js';
 import { GlassKit } from './glasskit.js';
 import { initLiveUpdate } from './live-update.js';
 import { sfx } from './sound.js';
-import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20261224i';
+import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20261224k';
 import { initTutor } from './tutor.js';
 import { renderLogin } from './login.js';
 import { renderPassword } from './password.js';
-import { renderMap, renderLevel } from './levels.js?v=20261224i';
+import { renderMap, renderLevel } from './levels.js?v=20261224k';
 import { renderProgress } from './progress.js';
 import { renderGesp } from './gesp.js';
-import { renderRescue } from './rescue.js?v=20261224i';
+import { renderRescue } from './rescue.js?v=20261224k';
 import { flushPending as flushSubmissionOutbox } from './code-outbox.js';
 
 const view = $('#view');
@@ -365,14 +365,14 @@ function loadAdminAssets() {
   });
   // 与 /admin.html 保持完全一致的层叠顺序：admin.css / ideas-admin.css 在 typography.css 之前
   const cssPromises = [
-    addCss('/css/admin.css?v=20261224i', true),
-    addCss('/css/ideas-admin.css?v=20261224i', true),
-    addCss('/css/admin-v4.css?v=20261224i'),
-    addCss('/css/admin-v6.css?v=20261224i'),
-    addCss('/css/hig-audit-fixes-20261223.css?v=20261224i',
-    '/css/admin-dock-home.css?v=20261224i'),
-    addCss('/css/admin-hig.css?v=20261224i',
-      '/css/apple-hig-layout.css?v=20261224i'),
+    addCss('/css/admin.css?v=20261224k', true),
+    addCss('/css/ideas-admin.css?v=20261224k', true),
+    addCss('/css/admin-v4.css?v=20261224k'),
+    addCss('/css/admin-v6.css?v=20261224k'),
+    addCss('/css/hig-audit-fixes-20261223.css?v=20261224k',
+    '/css/admin-dock-home.css?v=20261224k'),
+    addCss('/css/admin-hig.css?v=20261224k',
+      '/css/apple-hig-layout.css?v=20261224k'),
   ];
 
   const loadScript = (src) => new Promise((resolve, reject) => {
@@ -385,11 +385,11 @@ function loadAdminAssets() {
     document.body.appendChild(el);
   });
 
-  const scriptChain = loadScript('/js/admin.js?v=20261224i')
-    .then(() => loadScript('/js/admin-cast.js?v=20261224i'))
-    .then(() => loadScript('/js/admin-v5.js?v=20261224i'))
-    .then(() => loadScript('/js/admin-v6.js?v=20261224i'))
-    .then(() => loadScript('/js/hig-dialog.js?v=20261224i', '/js/admin-classroom.js?v=20261224i'))
+  const scriptChain = loadScript('/js/admin.js?v=20261224k')
+    .then(() => loadScript('/js/admin-cast.js?v=20261224k'))
+    .then(() => loadScript('/js/admin-v5.js?v=20261224k'))
+    .then(() => loadScript('/js/admin-v6.js?v=20261224k'))
+    .then(() => loadScript('/js/hig-dialog.js?v=20261224k', '/js/admin-classroom.js?v=20261224k'))
     .then(() => {
       if (!window.CQAdmin) throw new Error('后台没挂上（CQAdmin 未就绪）');
       return window.CQAdmin;

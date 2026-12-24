@@ -9,7 +9,7 @@
  */
 
 import { changePassword, currentUser } from './auth.js';
-import { esc, toast } from './ui.js?v=20261224i';
+import { esc, toast } from './ui.js?v=20261224k';
 
 export function renderPassword(view) {
   view.classList.remove('is-wide');

@@ -8,11 +8,11 @@
  */
 
 import { api, normalizeSubmission } from './api.js';
-import { esc, ICON, toast, zeroCanSpeak } from './ui.js?v=20261224i';
+import { esc, ICON, toast, zeroCanSpeak } from './ui.js?v=20261224k';
 import { checkMilestones } from './milestone.js';
 import { sfx } from './sound.js';
-import { render as mdRender } from './md.js?v=20261224i';
-import { createEditor, createDraftSaver, loadDraft, clearDraft } from './editor.js?v=20261224i';
+import { render as mdRender } from './md.js?v=20261224k';
+import { createEditor, createDraftSaver, loadDraft, clearDraft } from './editor.js?v=20261224k';
 import { buildMapSVG } from './map-render.js';
 import { MAP_SECTIONS, sectionProgress } from './map-sections.js';
 import { mountMapStage } from './map-stage.js';
@@ -20,7 +20,7 @@ import { openKbDrawer } from './kb-drawer.js';
 import {
   createSubmission, pollSubmission, retrySubmission,
   renderResult, renderJudging, validateCode, newClientToken, topicStory,
-} from './submit.js?v=20261224i';
+} from './submit.js?v=20261224k';
 
 const MAX_CODE_CHARS = 20000;        // 与 src/config.js 的 maxCodeChars 一致
 const LAYOUT_KEY = 'cq:layout';

@@ -81,7 +81,7 @@
   function load(i) {
     if (i >= FILES.length) { boot(); return; }
     var s = document.createElement('script');
-    s.src = base + '/' + FILES[i] + '?v=20261224i';
+    s.src = base + '/' + FILES[i] + '?v=20261224k';
     s.async = false;
     s.setAttribute('data-fx-trail', '1');
     s.onload = function () { load(i + 1); };

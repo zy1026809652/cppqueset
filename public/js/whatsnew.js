@@ -9,8 +9,8 @@
  *   3. 文案写成「跟你说话」的口气，每条都回答「这跟我有什么关系」。
  */
 import { api } from './api.js';
-import { esc } from './ui.js?v=20261224i';
-import { setFxPaused } from './customize.js?v=20261224i';
+import { esc } from './ui.js?v=20261224k';
+import { setFxPaused } from './customize.js?v=20261224k';
 import { GlassKit } from './glasskit.js';
 
 const ENTRIES = [
