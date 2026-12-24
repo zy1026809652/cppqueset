@@ -765,10 +765,10 @@ html[data-theme='dark'] .ac-stat.is-combo {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
   color: var(--accent);
 }
-/* 状态不只靠颜色：色弱学生也能区分 */
-.gesp-node.is-passed .gn-state::before { content: '✓ '; }
-.gesp-node.is-open .gn-state::before { content: '• '; }
-.gesp-node.is-locked .gn-state::before { content: '🔒 '; }
+/* 还原 2026-12-16 经典考级站牌状态文字（无多余圆点/符号前缀） */
+.gesp-node.is-passed .gn-state::before,
+.gesp-node.is-open .gn-state::before,
+.gesp-node.is-locked .gn-state::before { content: none; }
 
 /* --------------------------------------------------------------- 4. 进度页 */
 

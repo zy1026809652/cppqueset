@@ -27,7 +27,7 @@ import { renderLogin } from './login.js';
 import { renderPassword } from './password.js';
 import { renderMap, renderLevel } from './levels.js?v=20261224e';
 import { renderProgress } from './progress.js?v=20261224e';
-import { renderGesp } from './gesp.js';
+import { renderGesp } from './gesp.js?v=20261224f';
 import { renderRescue } from './rescue.js?v=20261218b';
 import { flushPending as flushSubmissionOutbox } from './code-outbox.js';
 
