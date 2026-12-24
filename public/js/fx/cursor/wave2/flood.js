@@ -260,13 +260,16 @@
         var rot = Math.sin(now / 980 * rec.speed + rec.phase) * 1.1 * k;
         rec.ty = ty;
         rec.rot = rot;
-        el.style.transition = 'none';
-        el.style.transform = 'translate3d(0,' + ty.toFixed(1) + 'px,0) rotate(' + rot.toFixed(1) + 'deg)';
-      } else if (rec.ty !== 0 || rec.rot !== 0) {
+        var nextTr = 'translate3d(0,' + ty.toFixed(1) + 'px,0) rotate(' + rot.toFixed(1) + 'deg)';
+        if (nextTr !== rec.lastTr) {
+          rec.lastTr = nextTr;
+          U.setTransform(el, nextTr);
+        }
+      } else if (rec.ty !== 0 || rec.rot !== 0 || rec.lastTr) {
         rec.ty = 0;
         rec.rot = 0;
-        el.style.transition = 'transform .4s ease';
-        el.style.transform = 'translate3d(0,0,0) rotate(0deg)';
+        rec.lastTr = '';
+        U.clearTransform(el);
       }
     }
 

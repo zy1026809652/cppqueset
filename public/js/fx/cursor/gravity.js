@@ -40,26 +40,32 @@
     'background:#9be7ff;box-shadow:0 0 6px #00f0ff;}',
   ].join('');
 
+  var BLOCK_TAGS = { DIV: 1, ARTICLE: 1, SECTION: 1, BUTTON: 1, LI: 1, H1: 1, H2: 1, H3: 1, P: 1, MAIN: 1, ASIDE: 1, HEADER: 1, FOOTER: 1 };
+
   function collect() {
     var nodes = document.querySelectorAll(SEL);
-    items = [];
-    for (var i = 0; i < nodes.length && items.length < MAX_ITEMS; i += 1) {
+    var found = [];
+    // 相位 1：纯读取几何（消除 220× 交错读写强制同步布局）
+    for (var i = 0; i < nodes.length && found.length < MAX_ITEMS; i += 1) {
       var el = nodes[i];
       if (U.skip(el)) continue;
       if (el.getAttribute('data-fxc-g') === '1') continue;
       var r = el.getBoundingClientRect();
       if (r.width < 26 || r.height < 16) continue;
       if (r.width * r.height > 420000) continue;
-      if (getComputedStyle(el).display === 'inline') continue;   // inline 盒子不认 transform
-      el.setAttribute('data-fxc-g', '1');
-      var saved = U.grab(el, ['transform', 'willChange', 'transformOrigin']);
-      el.style.willChange = 'transform';
-      el.style.transformOrigin = '50% 50%';
+      if (!BLOCK_TAGS[el.tagName] && getComputedStyle(el).display === 'inline') continue;
+      found.push({ el: el, cx: r.left + r.width / 2, cy: r.top + r.height / 2 });
+    }
+    // 相位 2：集中记录（WAAPI 按需提升合成层，不预占核显显存）
+    items = [];
+    for (var j = 0; j < found.length; j += 1) {
+      var f = found[j];
+      f.el.setAttribute('data-fxc-g', '1');
       items.push({
-        el: el,
-        saved: saved,
-        cx: r.left + r.width / 2,
-        cy: r.top + r.height / 2,
+        el: f.el,
+        saved: U.grab(f.el, ['transform', 'willChange', 'transformOrigin']),
+        cx: f.cx,
+        cy: f.cy,
         x: 0,
         y: 0,
         sx: 1,
@@ -69,6 +75,7 @@
         tsx: 1,
         tsy: 1,
         warm: false,
+        lastTr: '',
       });
     }
   }
@@ -128,14 +135,14 @@
       if (rest && it.tx === 0 && it.ty === 0) {
         it.x = 0; it.y = 0; it.sx = 1; it.sy = 1;
         it.warm = false;
-        if (it.lastTr) { it.el.style.transform = ''; it.lastTr = ''; }
+        if (it.lastTr) { U.clearTransform(it.el); it.lastTr = ''; }
       } else {
         anyMoving = true;
         var nextTr = 'translate3d(' + it.x.toFixed(1) + 'px,'
           + it.y.toFixed(1) + 'px,0) scale(' + it.sx.toFixed(3) + ',' + it.sy.toFixed(3) + ')';
         if (nextTr !== it.lastTr) {
           it.lastTr = nextTr;
-          it.el.style.transform = nextTr;
+          U.setTransform(it.el, nextTr);
         }
       }
     }
@@ -223,10 +230,10 @@
     py = window.innerHeight / 2;
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerleave', onLeave, { passive: true });
+    document.addEventListener('visibilitychange', onVis);
     window.addEventListener('blur', onLeave);
     window.addEventListener('scroll', scheduleCollect, { passive: true });
     window.addEventListener('resize', scheduleCollect);
-    raf = requestAnimationFrame(frame);
   }
 
   function unmount() {
@@ -236,6 +243,7 @@
     clearTimeout(rebuildTimer);
     document.removeEventListener('pointermove', onMove);
     document.removeEventListener('pointerleave', onLeave);
+    document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('blur', onLeave);
     window.removeEventListener('scroll', scheduleCollect);
     window.removeEventListener('resize', scheduleCollect);

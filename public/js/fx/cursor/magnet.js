@@ -29,24 +29,34 @@
   var t0 = 0;
   var rebuildTimer = 0;
 
+  var BLOCK_TAGS = { DIV: 1, ARTICLE: 1, SECTION: 1, BUTTON: 1, LI: 1, H1: 1, H2: 1, H3: 1, P: 1, MAIN: 1, ASIDE: 1, HEADER: 1, FOOTER: 1 };
+
   function collect() {
     var nodes = document.querySelectorAll(SEL);
-    items = [];
-    for (var i = 0; i < nodes.length && items.length < MAX_ITEMS; i += 1) {
+    var vw = window.innerWidth;
+    var found = [];
+    // 相位 1：纯读取几何（杜绝 140× 交错读写强制同步布局）
+    for (var i = 0; i < nodes.length && found.length < MAX_ITEMS; i += 1) {
       var el = nodes[i];
       if (U.skip(el)) continue;
       if (el.getAttribute('data-fxc-m') === '1') continue;
       var r = el.getBoundingClientRect();
       if (r.width < 20 || r.height < 14) continue;
       if (r.width * r.height > 300000) continue;
-      if (r.width > window.innerWidth * 0.9) continue;
-      if (getComputedStyle(el).display === 'inline') continue;   // inline 盒子不认 transform
-      el.setAttribute('data-fxc-m', '1');
+      if (r.width > vw * 0.9) continue;
+      if (!BLOCK_TAGS[el.tagName] && getComputedStyle(el).display === 'inline') continue;
+      found.push({ el: el, cx: r.left + r.width / 2, cy: r.top + r.height / 2 });
+    }
+    // 相位 2：集中写入标记（不提前给 140 个静止卡片挂 will-change，节省核显显存）
+    items = [];
+    for (var j = 0; j < found.length; j += 1) {
+      var f = found[j];
+      f.el.setAttribute('data-fxc-m', '1');
       items.push({
-        el: el,
-        saved: U.grab(el, ['transform', 'willChange', 'transformOrigin']),
-        cx: r.left + r.width / 2,
-        cy: r.top + r.height / 2,
+        el: f.el,
+        saved: U.grab(f.el, ['transform', 'willChange', 'transformOrigin']),
+        cx: f.cx,
+        cy: f.cy,
         x: 0,
         y: 0,
         s: 1,
@@ -56,9 +66,8 @@
         ts: 1,
         tr: 0,
         live: false,
+        lastTr: '',
       });
-      el.style.willChange = 'transform';
-      el.style.transformOrigin = '50% 50%';
     }
   }
 
@@ -182,14 +191,14 @@
       if (rest && it.tx === 0 && it.ty === 0) {
         it.x = 0; it.y = 0; it.s = 1; it.r = 0;
         it.live = false;
-        if (it.lastTr) { it.el.style.transform = ''; it.lastTr = ''; }
+        if (it.lastTr) { U.clearTransform(it.el); it.lastTr = ''; }
       } else {
         anyMoving = true;
         var nextTr = 'translate3d(' + it.x.toFixed(1) + 'px,' + it.y.toFixed(1) + 'px,0) '
           + 'scale(' + it.s.toFixed(3) + ') rotate(' + it.r.toFixed(1) + 'deg)';
         if (nextTr !== it.lastTr) {
           it.lastTr = nextTr;
-          it.el.style.transform = nextTr;
+          U.setTransform(it.el, nextTr);
         }
       }
     }

@@ -119,12 +119,25 @@
     }
   }
 
+  var hadGlow = false;
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    lastT = performance.now();
+    raf = requestAnimationFrame(tick);
+  }
+
   function tick(now) {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
     var dt = Math.min(44, now - (lastT || now)) / 1000;
     lastT = now;
     var w = window.innerWidth;
     var h = window.innerHeight;
+    if (!on && !dust.length) {
+      if (hadGlow) { ctx.clearRect(0, 0, w, h); hadGlow = false; }
+      return;
+    }
+    hadGlow = true;
     ctx.clearRect(0, 0, w, h);
 
     if (on && dust.length < 90 && Math.random() < 0.6) {
@@ -161,14 +174,18 @@
       ctx.fillRect(0, 0, w, 140);
     }
 
-    raf = requestAnimationFrame(tick);
+    if (on || dust.length) raf = requestAnimationFrame(tick);
+  }
+
+  function onVis() {
+    if (!document.hidden && (on || dust.length)) kick();
   }
 
   function toggle() {
     on = !on;
     hud.classList.toggle('on', on);
     label.textContent = on ? '反重力  ON' : '反重力  OFF';
-    if (on) up(); else down();
+    if (on) { up(); kick(); } else { down(); kick(); }
   }
 
   function onClick(e) {
@@ -207,8 +224,8 @@
     t0 = performance.now();
     lastT = 0;
     document.addEventListener('click', onClick);
+    document.addEventListener('visibilitychange', onVis);
     window.addEventListener('resize', resize);
-    raf = requestAnimationFrame(tick);
   }
 
   function unmount() {
@@ -222,6 +239,7 @@
     dust = [];
     on = false;
     document.removeEventListener('click', onClick);
+    document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('resize', resize);
     U.dropStyle('fxc-gf-css');
     ctx = null;

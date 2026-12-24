@@ -105,15 +105,9 @@
     }
   }
 
-  function loop() {
-    if (!alive) return;
-    var now = performance.now();
-    if (now - collectAt > 900) collect();
-    raf = requestAnimationFrame(loop);
-  }
-
   function onMove(e) {
     var now = performance.now();
+    if (now - collectAt > 2400) collect();
     var dx = e.clientX - px;
     px = e.clientX;
     py = e.clientY;
@@ -123,7 +117,11 @@
     wave(px, py, waveDir);
   }
 
-  function onScroll() { collect(); }
+  var scrollTimer = 0;
+  function onScroll() {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function () { if (alive) collect(); }, 220);
+  }
 
   function mount() {
     if (!U.canRun()) return;
@@ -134,13 +132,13 @@
     document.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
-    raf = requestAnimationFrame(loop);
   }
 
   function unmount() {
     alive = false;
     if (raf) cancelAnimationFrame(raf);
     raf = 0;
+    clearTimeout(scrollTimer);
     document.removeEventListener('pointermove', onMove);
     window.removeEventListener('scroll', onScroll);
     window.removeEventListener('resize', onScroll);

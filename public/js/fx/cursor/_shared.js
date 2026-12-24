@@ -193,8 +193,37 @@
     return out;
   }
 
+  function setTransform(el, tr) {
+    if (!el) return;
+    if (!tr) { clearTransform(el); return; }
+    if (typeof el.animate === 'function') {
+      try {
+        var anim = el.__fxcAnim;
+        if (anim && anim.effect && typeof anim.effect.setKeyframes === 'function') {
+          anim.effect.setKeyframes([{ transform: tr }]);
+          return;
+        }
+        el.__fxcAnim = el.animate([{ transform: tr }], { duration: 1, fill: 'forwards' });
+        return;
+      } catch (e) { /* 回退 */ }
+    }
+    el.style.transform = tr;
+  }
+
+  function clearTransform(el) {
+    if (!el) return;
+    var anim = el.__fxcAnim;
+    if (anim) {
+      try { anim.cancel(); } catch (e) {}
+      el.__fxcAnim = null;
+    }
+    if (el.style.transform) el.style.transform = '';
+  }
+
   function put(el, saved) {
-    if (!el || !saved) return;
+    if (!el) return;
+    clearTransform(el);
+    if (!saved) return;
     Object.keys(saved).forEach((k) => { el.style[k] = saved[k]; });
   }
 
@@ -232,6 +261,8 @@
     pick: pick,
     grab: grab,
     put: put,
+    setTransform: setTransform,
+    clearTransform: clearTransform,
     clamp: clamp,
     rand: rand,
     dpr: dpr,
