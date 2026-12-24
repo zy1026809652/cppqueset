@@ -68,7 +68,7 @@
         }
         var name = queue.shift();
         var s = document.createElement('script');
-        s.src = base + name;
+        s.src = base + name + '?v=20261224d';
         s.async = false;
         s.onload = function () {
           syncNow();          // 这个特效注册完立刻尝试挂载
@@ -105,7 +105,7 @@
     if (loadedFiles[name]) { if (cb) cb(); return; }
     loadedFiles[name] = true;
     var s = document.createElement('script');
-    s.src = basePath() + name;
+    s.src = basePath() + name + '?v=20261224d';
     s.async = false;
     s.onload = function () { syncNow(); if (cb) cb(); };
     s.onerror = function () { if (cb) cb(); };

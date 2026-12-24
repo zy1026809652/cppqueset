@@ -87,7 +87,7 @@
       var name = todo[idx++];
       loadedFiles[name] = true;
       var s = document.createElement('script');
-      s.src = base + '/' + name + '?v=20261223f';
+      s.src = base + '/' + name + '?v=20261224d';
       s.async = false;
       s.setAttribute('data-fx-trail', '1');
       s.onload = step;

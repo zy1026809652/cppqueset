@@ -17,13 +17,13 @@
   var SEL = '.card,.lv-card,.lv-node,.tile,.panel,.shop-item,.stat,.badge,.kb-card';
 
   var CSS = [
-    '.fxc-fl-gauge{position:absolute;right:18px;bottom:18px;width:26px;height:150px;border-radius:13px;',
+    '.fxc-fl-gauge{position:absolute;right:18px;bottom:18px;width:26px;height:150px;border-radius:13px;contain:layout style;',
     'border:1px solid rgba(120,220,255,.35);background:rgba(4,18,32,.45);overflow:hidden;',
     'box-shadow:0 0 20px rgba(0,180,255,.16);}',
-    '.fxc-fl-fill{position:absolute;left:0;right:0;bottom:0;height:0%;',
+    '.fxc-fl-fill{position:absolute;left:0;right:0;bottom:0;height:100%;transform-origin:50% 100%;transform:scaleY(0);will-change:transform;',
     'background:linear-gradient(180deg,rgba(140,240,255,.85),rgba(30,140,255,.75));',
-    'box-shadow:0 0 14px rgba(90,220,255,.7);transition:height .12s linear;}',
-    '.fxc-fl-txt{position:absolute;left:0;right:0;bottom:-20px;text-align:center;',
+    'box-shadow:0 0 14px rgba(90,220,255,.7);}',
+    '.fxc-fl-txt{position:absolute;left:0;right:0;bottom:-20px;text-align:center;contain:layout style;',
     'font:600 9px/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;color:rgba(160,228,255,.8);}',
     '.fxc-fl-float{will-change:transform;}',
   ].join('');
@@ -55,12 +55,14 @@
     var next = [];
     var known = {};
     for (var k = 0; k < floats.length; k += 1) known[floats[k].key] = floats[k];
+    var vw = window.innerWidth;
     for (var i = 0; i < nodes.length && next.length < 90; i += 1) {
       var el = nodes[i];
       if (U.skip(el)) continue;
+      if (el.classList && el.classList.contains('kb-module')) continue;
       var r = el.getBoundingClientRect();
       if (r.width < 40 || r.height < 30) continue;
-      if (r.width > window.innerWidth * 0.92) continue;
+      if (r.width > vw * 0.92) continue;
       var key = (el.className || '') + '|' + Math.round(r.left) + '|' + Math.round(r.top);
       var rec = known[key];
       if (!rec) {
@@ -72,11 +74,11 @@
           baseBottom: r.bottom,
           ty: 0,
           rot: 0,
+          lastTr: '',
           phase: Math.random() * 6.28,
           speed: U.rand(0.8, 1.5),
           amp: U.rand(2.5, 6.5),
         };
-        el.style.willChange = 'transform';
       } else {
         rec.baseTop = r.top - rec.ty;
         rec.baseBottom = r.bottom - rec.ty;

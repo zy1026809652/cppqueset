@@ -196,16 +196,19 @@
       it.s += (it.ts - it.s) * 0.24;
       it.r += (it.tr - it.r) * 0.24;
 
-      var rest = Math.abs(it.x) < 0.05 && Math.abs(it.y) < 0.05
-        && Math.abs(it.s - 1) < 0.002 && Math.abs(it.r) < 0.01;
+      var rest = Math.abs(it.x) < 0.15 && Math.abs(it.y) < 0.15
+        && Math.abs(it.s - 1) < 0.004 && Math.abs(it.r) < 0.08;
       if (rest && it.tx === 0 && it.ty === 0) {
         it.x = 0; it.y = 0; it.s = 1; it.r = 0;
         it.live = false;
         if (it.lastTr) { U.clearTransform(it.el); it.lastTr = ''; }
       } else {
         anyMoving = true;
-        var nextTr = 'translate3d(' + it.x.toFixed(1) + 'px,' + it.y.toFixed(1) + 'px,0) '
-          + 'scale(' + it.s.toFixed(3) + ') rotate(' + it.r.toFixed(1) + 'deg)';
+        var qx = Math.round(it.x * 2) * 0.5;
+        var qy = Math.round(it.y * 2) * 0.5;
+        var qs = Math.round(it.s * 200) / 200;
+        var qr = Math.round(it.r * 5) * 0.2;
+        var nextTr = 'translate3d(' + qx + 'px,' + qy + 'px,0) scale(' + qs + ') rotate(' + qr + 'deg)';
         if (nextTr !== it.lastTr) {
           it.lastTr = nextTr;
           U.setTransform(it.el, nextTr);
