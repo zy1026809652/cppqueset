@@ -166,9 +166,32 @@ function resizeSheenCanvas() {
   sheenCtx.setTransform(sheenDpr, 0, 0, sheenDpr, 0, 0);
 }
 
+const pendingSheens = [];
+let sheenMeasureGen = 0;
+window.addEventListener('scroll', () => { sheenMeasureGen += 1; }, { passive: true, capture: true });
+window.addEventListener('resize', () => { sheenMeasureGen += 1; }, { passive: true });
+
 function drawSheenFrame(now) {
   sheenRaf = 0;
-  if (!sheenCtx || document.hidden) { activeSheens.length = 0; return; }
+  if (!sheenCtx || document.hidden) { activeSheens.length = 0; pendingSheens.length = 0; return; }
+  // 集中读相：在 rAF 帧首批量读取待扫光卡片几何（零 pointerover 同步强制回流）
+  if (pendingSheens.length) {
+    for (let k = 0; k < pendingSheens.length; k += 1) {
+      const card = pendingSheens[k];
+      if (!card || !card.isConnected) continue;
+      let r = (card.__lgRectGen === sheenMeasureGen && card.__lgRectCache) ? card.__lgRectCache : null;
+      if (!r) {
+        r = card.getBoundingClientRect();
+        card.__lgRectCache = r;
+        card.__lgRectGen = sheenMeasureGen;
+        card.__lgRectAt = now;
+      }
+      if (r.width < 12 || r.height < 12) continue;
+      if (activeSheens.length >= 6) activeSheens.shift();
+      activeSheens.push({ x: r.left, y: r.top, w: r.width, h: r.height, t0: now });
+    }
+    pendingSheens.length = 0;
+  }
   sheenCtx.clearRect(0, 0, sheenW, sheenH);
   const dark = document.documentElement.dataset.theme !== 'light';
   const peakA = dark ? 0.22 : 0.30;
@@ -201,7 +224,7 @@ function drawSheenFrame(now) {
     sheenCtx.fillRect(0, -s.h * 0.2, bw, s.h * 1.4);
     sheenCtx.restore();
   }
-  if (activeSheens.length) sheenRaf = requestAnimationFrame(drawSheenFrame);
+  if (activeSheens.length || pendingSheens.length) sheenRaf = requestAnimationFrame(drawSheenFrame);
 }
 
 export function initSheen() {
@@ -220,14 +243,8 @@ export function initSheen() {
     if (now - (card.__matSheenAt || 0) < 900) return;
     card.__matSheenAt = now;
 
-    // 复用 initGlassLight 缓存矩形，零 DOM 插入/删除，零卡片重排！
     if (!ensureSheenCanvas()) return;
-    const r = card.getBoundingClientRect();
-    if (r.width < 12 || r.height < 12) return;
-    card.__lgRectCache = r;
-    card.__lgRectAt = now;
-    if (activeSheens.length >= 6) activeSheens.shift();
-    activeSheens.push({ x: r.left, y: r.top, w: r.width, h: r.height, t0: now });
+    if (pendingSheens.length < 6) pendingSheens.push(card);
     if (!sheenRaf) sheenRaf = requestAnimationFrame(drawSheenFrame);
   });
   initGlassLight();
