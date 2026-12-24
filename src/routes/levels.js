@@ -109,6 +109,8 @@ router.get('/levels/:slug', requireAuth, wrap(async (req, res, next) => {
       displayTimeLimitMs: row.displayTimeLimitMs,
       memoryLimitMb: row.memoryLimitMb,
       testCount: row.testCount,
+      // 地图按 GESP 一级→八级排列：关卡页也带上级别，学生一眼知道这关属于哪一级考纲
+      grade: row.grade || null,
     },
     samples,
     hints,
@@ -152,7 +154,6 @@ const judge0 = require('../judge/judge0');
 const { explain } = require('../lib/gcc-zh');
 const { judgeOne } = require('../lib/verdict');
 
-const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,47}$/;
 const SELF_TEST_MAX_PER_MIN = 30;
 const SELF_TEST_STDIN_MAX = 64 * 1024;
 const selfTestHits = new Map();
@@ -172,26 +173,14 @@ function selfTestAllow(userId) {
 }
 
 async function executeJudgeCase(args, stdinFallback = '') {
-  const mode = configForJudge.judgeMode;
-  const useLocal = mode === 'local' && localJudge.capabilities().ok;
-  if (!useLocal) {
-    if (mode === 'mock') {
-      return {
-        backend: 'mock',
-        token: null,
-        statusId: 3,
-        statusText: 'Accepted',
-        compile: { ok: true, output: '' },
-        run: { stdout: String(stdinFallback || ''), stderr: '', exitCode: 0, timeSec: 0.01, memoryKb: 1024, timedOut: false, memoryExceeded: false },
-        message: '本地模拟自测',
-      };
-    }
-    return judge0.execute(args);
-  }
+  const useLocal = configForJudge.judgeMode === 'local'
+    || configForJudge.judgeMode === 'mock'
+    || localJudge.capabilities().ok;
+  if (!useLocal) return judge0.execute(args);
   try {
     return await localJudge.execute(args);
   } catch (err) {
-    if (err && err.code === 'JUDGE_UNAVAILABLE') {
+    if (err && err.code === 'JUDGE_UNAVAILABLE' && configForJudge.judgeMode !== 'mock') {
       return judge0.execute(args);
     }
     if (err && err.code === 'JUDGE_UNAVAILABLE') {
@@ -445,11 +434,8 @@ function hintBucket(userId) {
  * 金线回廊：已过关的学生可以回看「第一次通过时写的代码」。
  * 只返回本人的提交，不下发别人；未通过时返回 attempts=0，前端不渲染。
  */
-router.get('/levels/:slug/history', requireAuth, wrap(async (req, res, next) => {
-  const slug = String(req.params.slug || '');
-  if (!SLUG_RE.test(slug)) return next(notFound('找不到这一关'));
-  const data = await levels.historyFor(req.user.id, slug);
-  res.set('Cache-Control', 'no-store');
+router.get('/levels/:slug/history', requireAuth, wrap(async (req, res) => {
+  const data = await levels.historyFor(req.user.id, req.params.slug);
   res.status(200).json(data);
 }));
 
