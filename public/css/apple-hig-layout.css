@@ -1539,6 +1539,15 @@ html[data-theme="light"] .kb-read-meter {
   border-bottom: 1px solid color-mix(in srgb, var(--ink, #888) 14%, transparent) !important;
   padding-bottom: 14px !important;
 }
+/* 漫画讲义五步大标题已有编号徽标，不再叠加旧版手绘纸页的 "§ " 与虚线底边 */
+.kb-story .kb-stage-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  border-bottom: none !important;
+}
+.kb-story .kb-stage-title::before {
+  content: none !important;
+}
 .kb-skins {
   display: flex !important;
   align-items: center !important;
