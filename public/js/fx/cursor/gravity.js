@@ -82,11 +82,18 @@
     }, 260);
   }
 
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    raf = requestAnimationFrame(frame);
+  }
+
   function frame() {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
 
     var i;
     var it;
+    var anyMoving = has;
     for (i = 0; i < items.length; i += 1) {
       it = items[i];
       var dx = px - it.cx;
@@ -109,6 +116,8 @@
         it.tsy = 1;
       }
 
+      if (!it.warm && it.tx === 0 && it.ty === 0) continue;
+
       it.x += (it.tx - it.x) * 0.18;
       it.y += (it.ty - it.y) * 0.18;
       it.sx += (it.tsx - it.sx) * 0.18;
@@ -116,14 +125,18 @@
 
       var rest = Math.abs(it.x) < 0.04 && Math.abs(it.y) < 0.04
         && Math.abs(it.sx - 1) < 0.0015 && Math.abs(it.sy - 1) < 0.0015;
-      if (rest && !it.warm) {
-        if (it.el.style.transform) it.el.style.transform = '';
+      if (rest && it.tx === 0 && it.ty === 0) {
+        it.x = 0; it.y = 0; it.sx = 1; it.sy = 1;
+        it.warm = false;
+        if (it.lastTr) { it.el.style.transform = ''; it.lastTr = ''; }
       } else {
-        if (rest && it.warm) {
-          it.warm = false;
+        anyMoving = true;
+        var nextTr = 'translate3d(' + it.x.toFixed(1) + 'px,'
+          + it.y.toFixed(1) + 'px,0) scale(' + it.sx.toFixed(3) + ',' + it.sy.toFixed(3) + ')';
+        if (nextTr !== it.lastTr) {
+          it.lastTr = nextTr;
+          it.el.style.transform = nextTr;
         }
-        it.el.style.transform = 'translate3d(' + it.x.toFixed(2) + 'px,'
-          + it.y.toFixed(2) + 'px,0) scale(' + it.sx.toFixed(4) + ',' + it.sy.toFixed(4) + ')';
       }
     }
 
@@ -151,17 +164,23 @@
       for (i = 0; i < dots.length; i += 1) dots[i].el.style.opacity = '0';
     }
 
-    raf = requestAnimationFrame(frame);
+    if (anyMoving) raf = requestAnimationFrame(frame);
   }
 
   function onMove(e) {
     px = e.clientX;
     py = e.clientY;
     has = true;
+    kick();
   }
 
   function onLeave() {
     has = false;
+    kick();
+  }
+
+  function onVis() {
+    if (!document.hidden && has) kick();
   }
 
   function releaseAll(silent) {
