@@ -11,7 +11,7 @@ const { badRequest, notFound } = require('../middleware/errors');
 const { query, tx } = require('../db/pool');
 const points = require('../db/queries/points');
 const sessions = require('../db/queries/sessions');
-const { clearUserSessions } = require('../middleware/session');
+const { clearUserSessions, invalidateUserCache } = require('../middleware/session');
 const kbQuizzes = require('../lib/kb-quizzes');
 
 const router = express.Router();
@@ -188,6 +188,7 @@ router.post('/admin/students/batch-cohort', requireTeacher, wrap(async (req, res
     [cohort || null, ids, req.user.id],
   );
 
+  for (const r of rows) invalidateUserCache(r.id);
   res.json({ ok: true, updated: rows.length, cohort: cohort || null });
 }));
 
@@ -777,6 +778,7 @@ router.post('/admin/assignments/:id/grade', requireTeacher, wrap(async (req, res
   const deltaBonus = totalBonus - prevBonus;
   if (deltaBonus > 0) {
     await points.adjust(studentId, deltaBonus, `作业批改奖励：${assignment.title}`.slice(0, 90));
+    invalidateUserCache(studentId);
   }
 
   if (body.notifyStudent !== false) {
@@ -874,6 +876,7 @@ router.post('/admin/assignments/:id/batch-grade-passed', requireTeacher, wrap(as
     );
     if (deltaBonus > 0) {
       await points.adjust(t.studentId, deltaBonus, `作业全AC奖励：${assignment.title}`.slice(0, 80));
+      invalidateUserCache(t.studentId);
       totalBonusAwarded += deltaBonus;
     }
     if (notifyStudent) {
@@ -1277,7 +1280,7 @@ router.post('/classroom/assignments/:id/submit', requireAuth, wrap(async (req, r
   if (!hwRes.rows.length) throw notFound('找不到这份作业');
   const hw = hwRes.rows[0];
 
-  if (me.teacherId && Number(hw.teacherId) !== Number(me.teacherId)) {
+  if (!me.teacherId || Number(hw.teacherId) !== Number(me.teacherId)) {
     throw notFound('找不到这份作业');
   }
   if (hw.cohort && String(hw.cohort).trim() !== String(me.cohort || '').trim()) {
@@ -1354,12 +1357,22 @@ router.post('/classroom/assignments/:id/reading-ping', requireAuth, wrap(async (
   const deltaSec = Math.min(45, Math.max(1, Math.round(Number(body.deltaSec) || 15)));
   if (!targetKey) throw badRequest('缺少阅读目标标识');
 
+  const meRes = await query('SELECT teacher_id AS "teacherId", cohort FROM users WHERE id = $1', [req.user.id]);
+  if (!meRes.rows.length) throw notFound('用户不存在');
+  const me = meRes.rows[0];
+
   const hwRes = await query(
     'SELECT id, teacher_id AS "teacherId", cohort, reading_tasks AS "readingTasks" FROM assignments WHERE id = $1',
     [assignmentId],
   );
   if (!hwRes.rows.length) throw notFound('找不到这份作业');
   const hw = hwRes.rows[0];
+  if (!me.teacherId || Number(hw.teacherId) !== Number(me.teacherId)) {
+    throw notFound('找不到这份作业');
+  }
+  if (hw.cohort && String(hw.cohort).trim() !== String(me.cohort || '').trim()) {
+    throw badRequest('这份作业不属于你当前所在的班级');
+  }
   const tasks = Array.isArray(hw.readingTasks) ? hw.readingTasks : [];
   const task = tasks.find((t) => t.targetKey === targetKey);
   if (!task) throw notFound('这份作业里没有这项阅读任务');

@@ -32,9 +32,11 @@ function newKey() {
   return `${Date.now().toString(36)}-${crypto.randomBytes(8).toString('hex')}`;
 }
 
-function keyFor(clientToken) {
-  // clientToken 本身就是学生端幂等令牌：重试不会生成第二份文件
-  return `ct-${String(clientToken).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 36)}`;
+function keyFor(clientToken, userId) {
+  // clientToken 本身就是学生端幂等令牌，拼入 userId 杜绝跨用户碰撞
+  const cleanTok = String(clientToken).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 36);
+  const uid = Number(userId);
+  return Number.isSafeInteger(uid) && uid > 0 ? `u${uid}-ct-${cleanTok}` : `ct-${cleanTok}`;
 }
 
 async function syncDir() {
@@ -89,11 +91,13 @@ async function read(key) {
 }
 
 async function markLinked(key, submissionId) {
-  const obj = await read(key);
+  const safe = String(key || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
+  if (!safe) return false;
+  const obj = await read(safe);
   if (!obj) return false;
   obj.submissionId = Number(submissionId) || null;
   obj.linkedAt = new Date().toISOString();
-  await atomicWrite(path.join(VAULT_DIR, `${String(key).replace(/[^A-Za-z0-9_-]/g, '')}.json`), obj);
+  await atomicWrite(path.join(VAULT_DIR, `${safe}.json`), obj);
   return true;
 }
 

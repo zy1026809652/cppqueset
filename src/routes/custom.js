@@ -94,6 +94,7 @@ function discounted(prices, discount) {
 }
 
 router.get('/custom/state', requireAuth, wrap(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
   if (req.user.role === 'teacher') {
     return res.status(200).json({
       role: 'teacher', points: null, allUnlocked: true,

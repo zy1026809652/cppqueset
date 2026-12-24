@@ -47,7 +47,7 @@ const MAX_PASSWORD_LEN = 200;
 const MAX_DISPLAY_NAME_LEN = 16;
 // 班级标签只用于老师端分组/报表，不参与登录，也不唯一。留空就是没班级。
 const MAX_COHORT_LEN = 32;
-const TEACHER_INVITE_CODE = process.env.TEACHER_INVITE_CODE || 'xtjcpp';
+const TEACHER_INVITE_CODE = String(process.env.TEACHER_INVITE_CODE || '').trim();
 
 function matchInviteCode(input, expected) {
   const a = Buffer.from(String(input || ''), 'utf8');
@@ -63,18 +63,12 @@ function envInt(name, fallback) {
   return Number.isFinite(n) && n > 0 ? n : fallback;
 }
 
-const UNLIMITED_LOGIN_USERS = new Set(['hongyuan']);
-function isUnlimitedLoginUser(usernameLc, row) {
-  return UNLIMITED_LOGIN_USERS.has(usernameLc) || Boolean(row && UNLIMITED_LOGIN_USERS.has(row.username_lc));
-}
-
 const RATE_WINDOW_MS = 15 * 60 * 1000;
-// 同 IP 15 分钟最多 20 次尝试（含成功），挡扫描器；白名单账号跳过
+// 同 IP 15 分钟最多 20 次尝试（含成功），挡扫描器
 const loginIpLimit = rateLimit({
   name: 'login-ip',
   max: envInt('LOGIN_MAX_PER_IP', 20),
   windowMs: RATE_WINDOW_MS,
-  skip: (req) => UNLIMITED_LOGIN_USERS.has(String((req.body && req.body.username) || '').trim().toLowerCase()),
 });
 // 同用户名 15 分钟最多 5 次失败，换 IP 也绕不过
 const FAIL_BUCKET = 'login-user-fail';
@@ -132,9 +126,12 @@ router.post('/register', registerIpLimit, async (req, res, next) => {
     let teacherId = null;
 
     if (reqRole === 'teacher') {
-      if (!inviteCode) return next(badRequest('请输入教师权限码'));
+      if (!TEACHER_INVITE_CODE) {
+        return next(forbidden('当前未开启老师自助注册，请联系管理员配置教师邀请码'));
+      }
+      if (!inviteCode) return next(badRequest('请输入教师邀请码'));
       if (!matchInviteCode(inviteCode, TEACHER_INVITE_CODE)) {
-        return next(forbidden('教师权限码不正确，请检查后再试'));
+        return next(forbidden('教师邀请码不正确，请检查后再试'));
       }
       cohort = '';
       teacherId = null;
@@ -214,13 +211,10 @@ router.post('/login', loginIpLimit, async (req, res, next) => {
     }
 
     const usernameLc = username.toLowerCase();
-    const unlimited = isUnlimitedLoginUser(usernameLc);
 
-    if (!unlimited) {
-      const gate = peek(FAIL_BUCKET, usernameLc);
-      if (gate.count >= MAX_FAILS_PER_USER) {
-        return next(failLocked(res, gate.retryAfter));
-      }
+    const gate = peek(FAIL_BUCKET, usernameLc);
+    if (gate.count >= MAX_FAILS_PER_USER) {
+      return next(failLocked(res, gate.retryAfter));
     }
 
     // 学号或昵称都可登录：昵称不唯一，取候选后由这里裁决
@@ -246,10 +240,8 @@ router.post('/login', loginIpLimit, async (req, res, next) => {
     }
 
     if (!row || !ok) {
-      if (!isUnlimitedLoginUser(usernameLc, row)) {
-        const fail = recordFailure(FAIL_BUCKET, usernameLc, { windowMs: RATE_WINDOW_MS });
-        if (fail.count >= MAX_FAILS_PER_USER) return next(failLocked(res, fail.retryAfter));
-      }
+      const fail = recordFailure(FAIL_BUCKET, usernameLc, { windowMs: RATE_WINDOW_MS });
+      if (fail.count >= MAX_FAILS_PER_USER) return next(failLocked(res, fail.retryAfter));
       return next(unauthorized('账号或密码错误'));
     }
 
@@ -315,7 +307,7 @@ router.post(
     try {
       const body = req.body || {};
       const oldPassword = typeof body.oldPassword === 'string' ? body.oldPassword : '';
-      const newPassword = typeof body.newPassword === 'string' ? body.newPassword.trim() : '';
+      const newPassword = typeof body.newPassword === 'string' ? body.newPassword : '';
 
       if (!oldPassword) return next(badRequest('请输入当前密码'));
       if (newPassword.length < MIN_PASSWORD_LEN) {

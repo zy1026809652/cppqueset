@@ -27,7 +27,7 @@ const { badRequest, forbidden, notFound, conflict } = require('../middleware/err
 const { query } = require('../db/pool');
 const users = require('../db/queries/users');
 const sessions = require('../db/queries/sessions');
-const { clearUserSessions } = require('../middleware/session');
+const { clearUserSessions, invalidateUserCache } = require('../middleware/session');
 const { reset } = require('../middleware/rateLimit');
 const progress = require('../db/queries/progress');
 const submissions = require('../db/queries/submissions');
@@ -183,7 +183,7 @@ router.post('/admin/special-redemptions/:id/redeem', wrap(async (req, res) => {
 // 到点自动失效；不逐人写 teacher_unlocked，免得一周后还要一条条清。
 
 router.get('/admin/unlock-all', wrap(async (req, res) => {
-  const iso = await globalUnlock.until();
+  const iso = await globalUnlock.until(req.user.id);
   res.set('Cache-Control', 'no-store');
   return res.status(200).json({ until: iso, active: Boolean(iso && new Date(iso) > new Date()) });
 }));
@@ -191,11 +191,11 @@ router.get('/admin/unlock-all', wrap(async (req, res) => {
 router.post('/admin/unlock-all', wrap(async (req, res) => {
   const body = req.body || {};
   if (body.off) {
-    await globalUnlock.clear();
+    await globalUnlock.clear(req.user.id);
     return res.status(200).json({ ok: true, until: null, active: false });
   }
   const days = Math.min(60, Math.max(1, Math.round(Number(body.days) || 7)));
-  const iso = await globalUnlock.setDays(days);
+  const iso = await globalUnlock.setDays(days, req.user.id);
   return res.status(200).json({ ok: true, until: iso, active: true, days });
 }));
 
@@ -226,14 +226,14 @@ router.get('/admin/overview', wrap(async (req, res) => {
     atRisk: s.lastActiveAt ? now - new Date(s.lastActiveAt).getTime() > AT_RISK_MS : false,
   }));
 
-  // 三色条只关心 CE / WA / TLE / AC，其余 verdict（RE、MLE…）不挤进这三根条
-  const today = { CE: 0, WA: 0, TLE: 0, AC: 0, total: 0 };
-  const counted = new Set(['CE', 'WA', 'TLE', 'AC']);
+  // 今日提交：统计全部评测结果（含 RE / MLE / OLE / IE），同时保留三色条键位
+  const today = { CE: 0, WA: 0, TLE: 0, AC: 0, RE: 0, MLE: 0, OLE: 0, IE: 0, other: 0, total: 0 };
   for (const row of todayRows.rows) {
-    if (counted.has(row.verdict)) {
-      today[row.verdict] = row.n;
-      today.total += row.n;
-    }
+    const v = String(row.verdict || 'other');
+    const n = Number(row.n) || 0;
+    if (Object.prototype.hasOwnProperty.call(today, v)) today[v] += n;
+    else today.other += n;
+    today.total += n;
   }
 
   // 「先看看谁没来」：未归档学生按最近活跃时间从旧到新取前 3。
@@ -657,6 +657,9 @@ router.post('/admin/users/:id/archive', wrap(async (req, res) => {
   const user = await findOwnStudent(req, id);
 
   await users.archiveMany([id]);
+  await sessions.removeAllForUser(id);
+  clearUserSessions(id);
+  invalidateUserCache(id);
   res.status(204).end();
 }));
 
@@ -727,6 +730,7 @@ router.post('/admin/users/:id/points/adjust', wrap(async (req, res) => {
 
   const out = await points.adjust(id, delta, reason);
   if (!out) throw notFound('这个学生已经不在了');
+  invalidateUserCache(id);
   res.status(200).json({ ok: true, username: user.username, points: out.points, reason: out.reason });
 }));
 
@@ -747,6 +751,7 @@ router.post('/admin/users/:id/cohort', wrap(async (req, res) => {
   }
 
   await query('UPDATE users SET cohort = $1 WHERE id = $2', [name || null, id]);
+  invalidateUserCache(id);
   res.status(200).json({ ok: true, cohort: name || null });
 }));
 
@@ -1065,6 +1070,11 @@ router.post('/admin/archive-semester', wrap(async (req, res) => {
     [cohort, req.user.id],
   );
 
+  for (const r of rows) {
+    await sessions.removeAllForUser(r.id);
+    clearUserSessions(r.id);
+    invalidateUserCache(r.id);
+  }
   res.status(200).json({ archived: rows.length, cohort });
 }));
 

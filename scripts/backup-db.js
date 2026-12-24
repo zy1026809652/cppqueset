@@ -21,8 +21,22 @@ const DATABASE_URL = (process.env.DATABASE_URL || '').trim();
 const BACKUP_DIR = path.resolve(process.env.BACKUP_DIR || path.join(__dirname, '../.backups/db'));
 const KEEP_DAYS = Math.max(1, Number.parseInt(process.env.KEEP_DAYS || '7', 10) || 7);
 
-function run(cmd, args) {
-  const r = spawnSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+function buildPgEnv(dbUrl) {
+  const u = new URL(dbUrl);
+  const env = { ...process.env };
+  env.PGHOST = u.hostname;
+  if (u.port) env.PGPORT = u.port;
+  if (u.username) env.PGUSER = decodeURIComponent(u.username);
+  if (u.password) env.PGPASSWORD = decodeURIComponent(u.password);
+  const dbName = decodeURIComponent((u.pathname || '').replace(/^\//, ''));
+  if (dbName) env.PGDATABASE = dbName;
+  const sslmode = u.searchParams.get('sslmode');
+  if (sslmode) env.PGSSLMODE = sslmode;
+  return env;
+}
+
+function run(cmd, args, env) {
+  const r = spawnSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env });
   if (r.error) throw r.error;
   if (r.status !== 0) throw new Error(r.stderr || `${cmd} 退出码 ${r.status}`);
   return r.stdout;
@@ -34,7 +48,8 @@ async function main() {
 
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const file = path.join(BACKUP_DIR, `cpp-quest-${stamp}.dump`);
-  run('pg_dump', ['--format=custom', '--no-owner', '--no-privileges', '--dbname', DATABASE_URL, '--file', file]);
+  const pgEnv = buildPgEnv(DATABASE_URL);
+  run('pg_dump', ['--format=custom', '--no-owner', '--no-privileges', '--file', file], pgEnv);
   const st = await fs.stat(file);
   console.log(`[备份] ${file} ${(st.size / 1024).toFixed(1)}KB`);
 

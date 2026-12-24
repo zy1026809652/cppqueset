@@ -26,7 +26,12 @@ const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
-const tutorLimit = rateLimit({ name: 'tutor-chat', max: config.tutorRpm, windowMs: 60_000 });
+const tutorLimit = rateLimit({
+  name: 'tutor-chat',
+  max: config.tutorRpm,
+  windowMs: 60_000,
+  keyFn: (req) => (req.user && req.user.id ? `u:${req.user.id}` : req.ip),
+});
 
 const PERSONA = `你叫「零号」，是这个 C++ 闯关站里的一只小精灵，住在代码编辑器的角落里。
 学生是初中生，刚开始学编程，容易把「看不懂」和「我笨」混在一起。

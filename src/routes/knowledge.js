@@ -110,7 +110,7 @@ router.get('/knowledge/:slug', requireAuth, async (req, res, next) => {
                      SELECT up2.teacher_unlocked FROM user_progress up2
                       WHERE up2.user_id = $1 AND up2.level_id = l.id
                    ), FALSE)
-                OR ${globalUnlock.SQL}
+                OR ${globalUnlock.forTeacherSql('$1')}
               ) AS unlocked,
               EXISTS (
                 SELECT 1 FROM user_progress up3
@@ -148,6 +148,7 @@ router.get('/knowledge/:slug', requireAuth, async (req, res, next) => {
       next: curGlobalIdx >= 0 && curGlobalIdx < allPts.rows.length - 1 ? allPts.rows[curGlobalIdx + 1] : null,
     };
 
+    res.set('Cache-Control', 'no-store');
     res.json({
       point: {
         slug: p.slug,

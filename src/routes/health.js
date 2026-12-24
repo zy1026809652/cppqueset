@@ -17,6 +17,7 @@ const pool = require('../db/pool');
 const judge0 = require('../judge/judge0');
 const { getContentError } = require('../db/bootstrap');
 
+const localJudge = require('../judge/local');
 const router = express.Router();
 
 const startedAt = Date.now();
@@ -72,6 +73,14 @@ router.get('/health', async (req, res) => {
 
   if (config.judgeMode === 'mock') {
     checks.judge = { ok: true, mode: 'mock', message: '本地模拟判题，不调用外部服务' };
+  } else if (config.judgeMode === 'local') {
+    const caps = localJudge.capabilities();
+    checks.judge = {
+      ok: Boolean(caps.ok),
+      mode: 'local',
+      message: caps.ok ? `本机 ${caps.gpp} (${caps.std || 'c++17'}) 沙箱判题正常` : '本机 g++ 或沙箱不可用',
+      detail: caps,
+    };
   } else if (config.judgeMode === 'judge0') {
     // 必须探真正干活的端点。之前探 Piston 的 /runtimes 能通、/execute 却被白名单拦，
     // 于是健康检查报了「可达」，实际一交题就废——这种假绿灯比红灯更害人。

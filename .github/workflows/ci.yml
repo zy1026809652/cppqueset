@@ -17,7 +17,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Guard secrets
         run: |
@@ -35,11 +35,20 @@ jobs:
             node --check "$f"
           done
 
-      - name: Frontend syntax (ES module)
+      - name: Frontend syntax (recursive ES module)
         run: |
           mkdir -p /tmp/cq-esm-check
-          for f in public/js/*.js; do
-            base=$(basename "$f" .js)
-            cp "$f" "/tmp/cq-esm-check/${base}.mjs"
-            node --check "/tmp/cq-esm-check/${base}.mjs"
+          find public/js -name '*.js' | while read -r f; do
+            safe=$(echo "$f" | tr '/' '_')
+            cp "$f" "/tmp/cq-esm-check/${safe}.mjs"
+            node --check "/tmp/cq-esm-check/${safe}.mjs"
           done
+
+      - name: HIG & security audit
+        run: npm run audit:hig
+
+      - name: Design token gate
+        run: node scripts/check-design-tokens.js
+
+      - name: High-traffic protection tests
+        run: node scripts/test-high-traffic.js
