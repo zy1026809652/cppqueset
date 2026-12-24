@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0d1117" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#f5f7fa" media="(prefers-color-scheme: light)">
   <meta name="description" content="C++ 闯关练习 —— 一课一关，逐关点亮">
   <title>小铁匠少儿编程 · C++ 闯关</title>
   <!-- 首屏只有这一个样式表；CodeMirror 的 CSS 等进到关卡页才由 editor.js 动态插入 -->
@@ -75,7 +77,7 @@
   <!-- 知识库五步漫画自学讲义与全皮肤提亮层 -->
   <link rel="stylesheet" href="/css/kb-handbook.css?v=20261223m">
   <!-- 全站 Apple HIG 排版与元素几何终极收口层：覆盖全站 976 页与 21 套皮肤，必须排在 kb-handbook 之后 -->
-  <link rel="stylesheet" href="/css/apple-hig-layout.css?v=20261224c">
+  <link rel="stylesheet" href="/css/apple-hig-layout.css?v=20261224e">
   <!-- Edge / Chrome / 低配 Intel CPU 专属零损耗硬件图层与隔离优化（必须最后加载） -->
   <link rel="stylesheet" href="/css/browser-opt.css?v=20261224d">
 </head>
@@ -184,7 +186,8 @@
   <script defer src="/js/fx/cursor/wave2/index.js?v=20261224d"></script>
   <script defer src="/js/fx/trail/wave2/index.js?v=20261224d"></script>
   <script defer src="/js/fx/tutor/wave2/index.js?v=20261224d"></script>
-  <script type="module" src="/js/app.js?v=20261224d"></script>
+  <script defer src="/js/hig-dialog.js?v=20261224e"></script>
+  <script type="module" src="/js/app.js?v=20261224e"></script>
   <!-- 列表动效（开源 @formkit/auto-animate） -->
   <script type="module" src="/js/ui-motion.js?v=20261224d"></script>
   <!-- 桌面控件行为层 -->
