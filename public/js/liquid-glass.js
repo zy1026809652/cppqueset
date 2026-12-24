@@ -824,10 +824,22 @@ void main() {
 
   let scrollWakeOnly = false;
   const onScrollKick = () => { scrollWakeOnly = true; kick(); };
-  const markDynamic = () => { rectsDynamicUntil = performance.now() + 450; kick(); };
+  const markDynamic = () => { rectsDynamicUntil = performance.now() + 420; kick(); };
+  const onTransitionStart = (e) => {
+    const prop = e && e.propertyName;
+    if (prop !== 'transform' && prop !== 'width' && prop !== 'height' && prop !== 'top' && prop !== 'left' && prop !== 'right' && prop !== 'bottom') return;
+    const t = e && e.target;
+    if (!t || t.nodeType !== 1) return;
+    if (t.matches('[data-glass], .cz-panel, .modal-card, .wn-card, .view, .panel, .kb-module') || t.closest('.cz-panel, .modal-card, .wn-card')) {
+      markDynamic();
+    }
+  };
   window.addEventListener('scroll', onScrollKick, { passive: true, capture: true });
-  document.addEventListener('pointerdown', markDynamic, { passive: true });
-  document.addEventListener('transitionstart', markDynamic, { passive: true });
+  document.addEventListener('pointerdown', (e) => {
+    const t = e && e.target;
+    if (t && t.closest && t.closest('.topbar, .cz-panel, .modal-card, .wn-card, .gdk')) markDynamic();
+  }, { passive: true });
+  document.addEventListener('transitionstart', onTransitionStart, { passive: true });
 
   // 主题 / 皮肤：只换 uniform，不重建纹理
   const themeObserver = new MutationObserver(() => {

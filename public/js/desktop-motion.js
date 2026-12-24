@@ -149,10 +149,7 @@ export function initSheen() {
     if (now - (card.__matSheenAt || 0) < 900) return;
     card.__matSheenAt = now;
 
-    if (!card.__matPosChecked) {
-      card.__matPosChecked = true;
-      if (getComputedStyle(card).position === 'static') card.style.position = 'relative';
-    }
+    // browser-opt.css 已为全部 SHEEN_SEL 卡片声明 position:relative，免去首次 hover 触发 getComputedStyle 强制回流
     const sheen = document.createElement('i');
     sheen.className = 'mat-sheen';
     sheen.setAttribute('aria-hidden', 'true');

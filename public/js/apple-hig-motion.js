@@ -254,7 +254,7 @@
     if (!target || target.offsetParent === null || !allowMotion()) {
       const sp = pillSpringMap.get(pill);
       if (sp) sp.stop();
-      pill.classList.remove('is-ready');
+      if (pill.classList.contains('is-ready')) pill.classList.remove('is-ready');
       return;
     }
 
@@ -291,7 +291,6 @@
       Math.abs(cur.w.target - nextW) < 0.5 &&
       Math.abs(cur.h.target - nextH) < 0.5
     ) {
-      pill.classList.add('is-ready');
       return;
     }
 
@@ -815,7 +814,8 @@
         if (m.type === 'attributes') {
           const el = m.target;
           if (el && el.nodeType === 1 && (
-            el.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fxc-layer, .fxu-stage')
+            el.classList.contains('apple-seg-pill') || el.classList.contains('apple-grabber')
+            || el.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fxc-layer, .fxu-stage')
             || el.closest('.fxc-layer, .fxu-stage, .cz-trail-layer')
           )) {
             continue;

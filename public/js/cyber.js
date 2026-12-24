@@ -114,7 +114,8 @@ function mount() {
   // 只观察 #view（SPA 渲染容器），rAF 去抖；不观察 body，避免编辑器按键风暴
   const view = document.getElementById('view') || document.body;
   let queued = false;
-  const observer = new MutationObserver(() => {
+  const observer = new MutationObserver((mutations) => {
+    if (window.CQEnv && window.CQEnv.isDecorativeMutations(mutations)) return;
     if (queued) return;
     queued = true;
     requestAnimationFrame(() => {
