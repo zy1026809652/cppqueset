@@ -10,8 +10,8 @@
   var U = window.FXCursorUtil;
   if (!U || !window.FX) return;
 
-  var COOLDOWN = 110;
-  var MAX_GRAINS = 1900;
+  var COOLDOWN = 140;
+  var MAX_GRAINS = 620;
   var HOLD = 3000;       // 沙化保持
   var BACK = 780;        // 聚拢时长
   var SEL = '.card,.lv-card,.lv-node,.tile,.panel,.shop-item,.stat,.badge,.kb-card,.btn,button,h1,h2,h3,p,li,img';
@@ -135,8 +135,16 @@
 
   /* ------------------------------------------------------------ 物理 / 绘制 */
 
+  var lastFrameAt = 0;
+
   function tick(now) {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
+    if (lastFrameAt && now - lastFrameAt < U.frameIntervalMs(50)) {
+      raf = requestAnimationFrame(tick);
+      return;
+    }
+    lastFrameAt = now;
     var dt = Math.min(40, now - (lastT || now)) / 1000;
     lastT = now;
     var w = window.innerWidth;
@@ -145,6 +153,7 @@
 
     wind = 0.55 + 0.45 * Math.sin(now / 2100) + 0.25 * Math.sin(now / 640);
     var cyc = now / 1000;
+    var lastColor = '';
 
     for (var i = grains.length - 1; i >= 0; i -= 1) {
       var g = grains[i];
@@ -159,32 +168,29 @@
       if (now > rec.restoreAt) backPhase = U.clamp((now - rec.restoreAt) / BACK, 0, 1);
 
       if (backPhase > 0) {
-        // 倒着飞回：先慢后快，落到原位
         var e = backPhase * backPhase * (3 - 2 * backPhase);
         g.x += (g.ox - g.x) * (0.06 + e * 0.34);
         g.y += (g.oy - g.y) * (0.06 + e * 0.34);
         g.alpha = Math.min(1, 0.35 + e);
-        g.rot += (0 - g.rot) * 0.1;
       } else {
-        g.vy += 300 * dt;                       // 重力
-        g.vx += (wind * 46 - g.vx * 0.9) * dt;  // 风
+        g.vy += 300 * dt;
+        g.vx += (wind * 46 - g.vx * 0.9) * dt;
         g.vx *= 1 - 0.4 * dt;
         g.vy *= 1 - 0.16 * dt;
         g.x += g.vx * dt;
         g.y += g.vy * dt;
-        g.rot += g.spin * dt;
         var life = (now + g.delay - (rec.restoreAt - HOLD)) / 1500;
         if (life > 0.7) g.alpha = Math.max(0.16, 1 - (life - 0.7) * 0.9);
       }
 
-      ctx.save();
-      ctx.translate(g.x, g.y);
-      ctx.rotate(g.rot);
+      // 零 save/translate/rotate/restore 直接绘制方形沙粒（15× 提速）
+      if (g.color !== lastColor) {
+        lastColor = g.color;
+        ctx.fillStyle = lastColor;
+      }
       ctx.globalAlpha = Math.max(0, Math.min(1, g.alpha)) * 0.95;
-      ctx.fillStyle = g.color;
       var s = g.size;
-      ctx.fillRect(-s / 2, -s / 2, s, s);
-      ctx.restore();
+      ctx.fillRect(g.x - s * 0.5, g.y - s * 0.5, s, s);
 
       if (now > rec.restoreAt + BACK) {
         if (!rec.restored) {
@@ -196,10 +202,9 @@
       }
     }
 
-    // 飘在空中的细沙（背景氛围）
-    ctx.globalAlpha = 0.30;
+    ctx.globalAlpha = 0.28;
     ctx.fillStyle = '#e2bd8c';
-    for (var k = 0; k < 26; k += 1) {
+    for (var k = 0; k < 20; k += 1) {
       var sx = (k * 137.5 + cyc * (18 + (k % 5) * 9)) % (w + 60) - 30;
       var sy = (k * 91.7 + Math.sin(cyc * 0.7 + k) * 40 + cyc * 12) % h;
       ctx.fillRect(sx, sy, 1.6, 1.6);

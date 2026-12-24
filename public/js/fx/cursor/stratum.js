@@ -10,10 +10,10 @@
   var U = window.FXCursorUtil;
   if (!U || !window.FX) return;
 
-  var MAX_LAYER = 8;
-  var MAX_KIDS = 4;        // 每层最多带 4 个直接子元素
+  var MAX_LAYER = 5;
+  var MAX_KIDS = 0;
   var STEP = 14;
-  var HOVER_DELAY = 90;    // pointermove 节流
+  var HOVER_DELAY = 150;    // pointermove 节流
 
   var layer = null;
   var alive = false;
@@ -137,7 +137,7 @@
 
   function build(x, y) {
     if (!document.elementsFromPoint) return;
-    var stack = document.elementsFromPoint(x, y);
+    var stack = U.elementsAt ? U.elementsAt(x, y) : document.elementsFromPoint(x, y);
     var chosen = [];
     for (var i = 0; i < stack.length && chosen.length < MAX_LAYER; i += 1) {
       var el = stack[i];
@@ -146,54 +146,33 @@
       var r;
       try { r = el.getBoundingClientRect(); } catch (e) { continue; }
       if (r.width < 30 || r.height < 14) continue;
-      var cs;
-      try { cs = getComputedStyle(el); } catch (e2) { continue; }
-      if (cs.display === 'inline') continue;
       chosen.push({ el: el, r: r });
     }
     if (!chosen.length) return;
 
+    var sig = chosen.map(function (o) { return labelOf(o.el); }).join('>');
+    if (sig === curSig) { paintPanel(x, y); return; }
+
     release(true);
     ensure();
-
-    var sig = chosen.map(function (o) { return labelOf(o.el); }).join('>') + '@' + Math.round(x / 40);
-    if (sig === curSig) { paintPanel(x, y); return; }
     curSig = sig;
 
     var depth = 0;
-    for (var k = chosen.length - 1; k >= 0; k -= 1) {   // 从最外层往下编号
+    for (var k = chosen.length - 1; k >= 0; k -= 1) {
       var item = chosen[k];
       var el = item.el;
-      var saved = U.grab(el, ['transform', 'boxShadow', 'transition', 'willChange']);
+      var saved = U.grab(el, ['transform', 'transition']);
       depth += 1;
-      var d = depth;                 // 1 = 最外层
+      var d = depth;
       var off = -STEP * (d - 1);
       var sc = 1 - 0.012 * (d - 1);
       rows.push({ el: el, saved: saved, depth: d });
       layers.push({ el: el, depth: d });
       queue.set(el, {
-        tr: 'transform .22s cubic-bezier(.2,.8,.3,1), box-shadow .22s',
+        tr: 'transform .22s cubic-bezier(.2,.8,.3,1)',
         t: 'translate3d(' + off + 'px,' + off + 'px,0) scale(' + sc.toFixed(3) + ')',
-        s: '0 ' + (2 + d * 2) + 'px ' + (6 + d * 3) + 'px rgba(0,0,0,.22), 0 1px 0 rgba(255,255,255,.06) inset',
+        s: '',
       });
-      /* 直接子元素再摊开一点，做出「一层里还有碎石」的厚度 */
-      var kids = el.children;
-      var taken = 0;
-      for (var c = 0; c < kids.length && taken < MAX_KIDS; c += 1) {
-        var kid = kids[c];
-        if (U.skip(kid)) continue;
-        var kr;
-        try { kr = kid.getBoundingClientRect(); } catch (e3) { continue; }
-        if (kr.width < 16 || kr.height < 8) continue;
-        var kidSaved = U.grab(kid, ['transform', 'transition', 'willChange']);
-        rows.push({ el: kid, saved: kidSaved, depth: d });
-        queue.set(kid, {
-          tr: 'transform .24s cubic-bezier(.2,.8,.3,1) ' + (taken * 12) + 'ms',
-          t: 'translate3d(' + (-STEP * 0.5) + 'px,' + (-STEP * 0.5) + 'px,0)',
-          s: '',
-        });
-        taken += 1;
-      }
     }
     scheduleFlush();
     paintPanel(x, y);
