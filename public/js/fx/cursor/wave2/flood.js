@@ -68,6 +68,8 @@
           el: el,
           key: key,
           saved: U.grab(el, ['transform', 'willChange', 'transition']),
+          baseTop: r.top,
+          baseBottom: r.bottom,
           ty: 0,
           rot: 0,
           phase: Math.random() * 6.28,
@@ -75,6 +77,9 @@
           amp: U.rand(2.5, 6.5),
         };
         el.style.willChange = 'transform';
+      } else {
+        rec.baseTop = r.top - rec.ty;
+        rec.baseBottom = r.bottom - rec.ty;
       }
       next.push(rec);
     }
@@ -140,18 +145,18 @@
     ctx.lineWidth = 1.2;
     ctx.stroke();
 
-    // 泡沫线
+    // 泡沫线（双层柔光描边替代 shadowBlur=10，零模糊开销）
     ctx.beginPath();
     for (var x3 = 0; x3 <= w; x3 += 6) {
       var y3 = waveY(x3, surface, now, 0, 5, 1400) - 1.5;
       if (x3 === 0) ctx.moveTo(x3, y3); else ctx.lineTo(x3, y3);
     }
-    ctx.strokeStyle = 'rgba(226,252,255,.55)';
-    ctx.lineWidth = 2;
-    ctx.shadowColor = 'rgba(140,230,255,.75)';
-    ctx.shadowBlur = 10;
+    ctx.strokeStyle = 'rgba(140,230,255,.24)';
+    ctx.lineWidth = 7;
     ctx.stroke();
-    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(226,252,255,.60)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
 
     // 焦散：几条缓慢移动的亮带
     ctx.save();
@@ -217,8 +222,17 @@
 
   /* ------------------------------------------------------------ 主循环 */
 
+  var lastPct = -1;
+  var hadWater = false;
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    lastT = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+
   function frame(ts) {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
     var now = typeof ts === 'number' ? ts : performance.now();
     var dt = Math.min(48, now - (lastT || now));
     lastT = now;
@@ -229,23 +243,25 @@
     else level = Math.max(0, level - (FALL * dt) / 1000);
 
     var surface = h - level;
+    var anyWet = false;
     var i;
+    // 读取已缓存的 baseTop/baseBottom，彻底消除每帧 90× 交错读写强制同步布局
     for (i = 0; i < floats.length; i += 1) {
       var rec = floats[i];
       var el = rec.el;
       if (!el.isConnected) continue;
-      var rect = el.getBoundingClientRect();
-      var baseTop = rect.top - rec.ty;
-      var baseBottom = rect.bottom - rec.ty;
+      var baseTop = rec.baseTop;
+      var baseBottom = rec.baseBottom;
       var wet = level > 4 && baseBottom > surface - 8 && baseTop < h;
       var k = U.clamp((baseBottom - (surface - 8)) / 90, 0, 1);
       if (wet) {
+        anyWet = true;
         var ty = Math.sin(now / 720 * rec.speed + rec.phase) * rec.amp * k - 3 * k;
         var rot = Math.sin(now / 980 * rec.speed + rec.phase) * 1.1 * k;
         rec.ty = ty;
         rec.rot = rot;
         el.style.transition = 'none';
-        el.style.transform = 'translate3d(0,' + ty.toFixed(2) + 'px,0) rotate(' + rot.toFixed(2) + 'deg)';
+        el.style.transform = 'translate3d(0,' + ty.toFixed(1) + 'px,0) rotate(' + rot.toFixed(1) + 'deg)';
       } else if (rec.ty !== 0 || rec.rot !== 0) {
         rec.ty = 0;
         rec.rot = 0;
@@ -255,21 +271,32 @@
     }
 
     if (level > 0.6) {
+      hadWater = true;
       if (has && Math.random() < 0.06) ripples.push({ x: px, born: now });
       if (ripples.length > 14) ripples.splice(0, ripples.length - 14);
+      drawWater(now);
     } else {
       ripples = [];
       bubbles = [];
+      if (hadWater) {
+        hadWater = false;
+        ctx.clearRect(0, 0, window.innerWidth, h);
+      }
     }
-    drawWater(now);
 
     if (gauge) {
       var pct = Math.round((level / (h * MAX_RATIO)) * 100);
-      fill.style.height = Math.max(0, pct) + '%';
-      txt.textContent = pct + '%';
+      if (pct !== lastPct) {
+        lastPct = pct;
+        fill.style.height = Math.max(0, pct) + '%';
+        txt.textContent = pct + '%';
+      }
     }
 
-    raf = requestAnimationFrame(frame);
+    // 水位完全退去且静止时自动休眠（0.00ms 开销）
+    if (level > 0 || anyWet || (!idle && has)) {
+      raf = requestAnimationFrame(frame);
+    }
   }
 
   /* ------------------------------------------------------------ 事件 */
@@ -279,10 +306,15 @@
     py = e.clientY;
     has = true;
     lastAct = performance.now();
+    kick();
   }
 
   function onLeave() {
     has = false;
+  }
+
+  function onVis() {
+    if (!document.hidden && (level > 0 || has)) kick();
   }
 
   function mount() {
@@ -293,7 +325,8 @@
     canvas = document.createElement('canvas');
     canvas.style.cssText = 'position:absolute;left:0;top:0;';
     layer.appendChild(canvas);
-    ctx = canvas.getContext('2d');
+    try { ctx = canvas.getContext('2d', { alpha: true, desynchronized: true }); } catch (e) { ctx = null; }
+    if (!ctx) ctx = canvas.getContext('2d');
     resize();
     collect();
 
@@ -310,15 +343,17 @@
 
     alive = true;
     level = 0;
+    lastPct = 0;
+    hadWater = false;
     lastAct = 0;
     t0 = performance.now();
     lastT = 0;
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerleave', onLeave);
+    document.addEventListener('visibilitychange', onVis);
     window.addEventListener('blur', onLeave);
     window.addEventListener('scroll', scheduleCollect, { passive: true });
     window.addEventListener('resize', onResize);
-    raf = requestAnimationFrame(frame);
   }
 
   function onResize() {
@@ -333,6 +368,7 @@
     clearTimeout(collectTimer);
     document.removeEventListener('pointermove', onMove);
     document.removeEventListener('pointerleave', onLeave);
+    document.removeEventListener('visibilitychange', onVis);
     window.removeEventListener('blur', onLeave);
     window.removeEventListener('scroll', scheduleCollect);
     window.removeEventListener('resize', onResize);

@@ -179,18 +179,25 @@ float smin(float a, float b, float k) {
   float h = clamp(0.5 + 0.5 * (b - a) / max(k, 1e-4), 0.0, 1.0);
   return mix(b, a, h) - k * h * (1.0 - h);
 }
+const vec2 HEX[6] = vec2[6](
+  vec2(1.0, 0.0),
+  vec2(0.5, 0.8660254),
+  vec2(-0.5, 0.8660254),
+  vec2(-1.0, 0.0),
+  vec2(-0.5, -0.8660254),
+  vec2(0.5, -0.8660254)
+);
 vec3 tap(vec2 uv, float lod) {
   return textureLod(uBg, clamp(uv, 0.002, 0.998), lod).rgb;
 }
-vec3 frosted(vec2 uv, float lod, float rad) {
-  vec3 c = tap(uv, lod) * 0.22;
+/* 7 抽样六边形 + 三线性 mipmap：与 13 抽样等效模糊足迹，纹理查询从 39 次降至 9 次（省 77% 显存带宽） */
+vec3 frosted7(vec2 uv, float lod, float rad) {
+  vec3 c = tap(uv, lod) * 0.28;
+  float l2 = lod + 0.45;
   for (int i = 0; i < 6; i++) {
-    float a = float(i) * 1.04719755;
-    vec2 dir = vec2(cos(a), sin(a));
-    c += tap(uv + dir * rad, lod) * 0.11;
-    c += tap(uv + dir * rad * 2.1, lod) * 0.035;
+    c += tap(uv + HEX[i] * rad * 1.45, l2) * 0.12;
   }
-  return c / (0.22 + 6.0 * (0.11 + 0.035));
+  return c;
 }
 
 void main() {
@@ -220,12 +227,12 @@ void main() {
   vec2 off = n * bend * 9.0 / uCanvas;
   float lod = 2.2;
   float rad = 5.0 / uCanvas.y;
-  vec3 base = frosted(uv + off, lod, rad);
+  vec3 base = frosted7(uv + off, lod, rad);
   float disp = 0.048 * bend;
   vec3 col;
-  col.r = frosted(uv + off * (1.0 + disp), lod, rad).r;
+  col.r = mix(base.r, tap(uv + off * (1.0 + disp), lod + 0.65).r, 0.82);
   col.g = base.g;
-  col.b = frosted(uv + off * (1.0 - disp), lod, rad).b;
+  col.b = mix(base.b, tap(uv + off * (1.0 - disp), lod + 0.65).b, 0.82);
 
   float lum = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = mix(vec3(lum), col, 1.38);
@@ -321,13 +328,24 @@ void main() {
       return !window.CQFxTier || window.CQFxTier.getConfig().allowWebGL;
     }
 
+    let navRect = null;
+    let sizeDirty = true;
+    const dockDpr = () => Math.min(window.devicePixelRatio || 1, (window.CQEnv && window.CQEnv.isLowEndLaptop) ? 1.5 : 2);
+    if (typeof ResizeObserver === 'function') {
+      try {
+        new ResizeObserver(() => { sizeDirty = true; navRect = null; if (visible) wake(); }).observe(nav);
+      } catch { /* ignore */ }
+    }
+
     function resize() {
       if (!gl || !bgProg) return;
       const r = nav.getBoundingClientRect();
+      navRect = r;
+      sizeDirty = false;
       dockW = Math.round(r.width);
       dockH = Math.round(r.height);
       if (!dockW || !dockH) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = dockDpr();
       const nw = Math.max(2, Math.round((dockW + PAD * 2) * dpr));
       const nh = Math.max(2, Math.round((dockH + PAD * 2) * dpr));
       if (nw === W && nh === H) return;
@@ -378,7 +396,7 @@ void main() {
 
     function render() {
       if (!gl || !bgProg || !visible) return;
-      resize();
+      if (sizeDirty || !dockW || !dockH) resize();
       if (!dockW || !dockH) return;
       if (!pal) { pal = palette(); bgDirty = true; }
       const dpr = W / (dockW + PAD * 2);
@@ -437,24 +455,22 @@ void main() {
       drop.r += dr * 0.09;
       lightX += dlx * 0.22;
       lightY += dly * 0.22;
-      render();
       // 弹簧收敛后自动休眠（0% CPU/GPU 占用），任意交互瞬间唤醒
       const settled = Math.abs(dx) < 0.15 && Math.abs(dy) < 0.15 && Math.abs(dr) < 0.15
         && Math.abs(dlx) < 0.005 && Math.abs(dly) < 0.005;
-      if (!settled) {
-        raf = requestAnimationFrame(loop);
-      } else {
+      if (settled) {
         drop.x = drop.tx; drop.y = drop.ty; drop.r = drop.tr;
         lightX = tLightX; lightY = tLightY;
-        render();
       }
+      render();
+      if (!settled) raf = requestAnimationFrame(loop);
     }
 
     function setDropTo(el, strength) {
-      const nr = nav.getBoundingClientRect();
+      const nr = (navRect && navRect.width) ? navRect : (navRect = nav.getBoundingClientRect());
       const r = el.getBoundingClientRect();
       if (!nr.width || !r.width) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = dockDpr();
       drop.tx = (r.left - nr.left + r.width / 2 + PAD) * dpr;
       drop.ty = (PAD + nr.height * 0.5) * dpr;
       drop.tr = Math.min(r.width, r.height) * 0.50 * dpr * (strength == null ? 1 : strength);
