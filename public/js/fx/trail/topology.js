@@ -21,8 +21,11 @@
   var py = -400;
   var recs = [];
   var rings = [];
-  var MAX = 10;
-  var MAXRING = 6;
+  var MAX = 6;
+  var MAXRING = 5;
+  var lastDraw = 0;
+  var lastHudDepth = -1;
+  var lastHudOn = false;
   var COLORS = [
     'rgba(126,214,255,.8)',
     'rgba(150,246,206,.8)',
@@ -131,8 +134,7 @@
 
   function corridor(x, y) {
     var out = [];
-    var stack = [];
-    try { stack = document.elementsFromPoint(x, y) || []; } catch (err) { stack = []; }
+    var stack = U.elementsAt ? U.elementsAt(x, y) : [];
     var host = null;
     for (var i = 0; i < stack.length; i += 1) {
       var el = stack[i];
@@ -178,8 +180,20 @@
     return out;
   }
 
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    raf = requestAnimationFrame(loop);
+  }
+
   function loop(now) {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(36) : 28;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (recs.length || rings.length) raf = requestAnimationFrame(loop);
+      return;
+    }
+    lastDraw = now;
     for (var i = recs.length - 1; i >= 0; i -= 1) {
       var rec = recs[i];
       if (!rec.el.isConnected) {
@@ -208,32 +222,38 @@
         rings.splice(j, 1);
         continue;
       }
-      rg.node.style.opacity = String(Math.max(0, (1 - ka) * 0.9));
+      rg.node.style.opacity = ((1 - ka) * 0.9).toFixed(2);
     }
     if (hud) {
-      hud.classList.toggle('on', recs.length > 0);
-      hud.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)';
-      if (label) {
-        var d = 0;
-        if (recs.length) d = depthOf(recs[recs.length - 1].el);
-        label.innerHTML = '同胚 · ⊂ ' + d + ' 层<i>τ=0.4</i>';
+      var on = recs.length > 0;
+      if (on !== lastHudOn) { hud.classList.toggle('on', on); lastHudOn = on; }
+      if (on) {
+        hud.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)';
+        if (label) {
+          var d = depthOf(recs[recs.length - 1].el);
+          if (d !== lastHudDepth) {
+            lastHudDepth = d;
+            label.innerHTML = '同胚 · ⊂ ' + d + ' 层<i>τ=0.4</i>';
+          }
+        }
       }
     }
-    raf = requestAnimationFrame(loop);
+    if (recs.length || rings.length) raf = requestAnimationFrame(loop);
   }
 
   function onMove(e) {
     var now = performance.now();
-    if (now - last < 110) return;
+    if (now - last < 150) return;
     last = now;
     px = e.clientX;
     py = e.clientY;
     var list = corridor(e.clientX, e.clientY);
-    for (var i = 0; i < list.length; i += 1) deform(list[i]);
+    for (var i = 0; i < list.length && i < 4; i += 1) deform(list[i]);
     while (recs.length > MAX) {
       var old = recs.shift();
       U.put(old.el, old.snap);
     }
+    if (recs.length || rings.length) kick();
   }
 
   function flushAll() {
@@ -246,6 +266,8 @@
       if (rings[j].node.parentNode) rings[j].node.parentNode.removeChild(rings[j].node);
     }
     rings = [];
+    lastHudOn = false;
+    lastHudDepth = -1;
     if (hud) hud.classList.remove('on');
   }
 
@@ -253,11 +275,13 @@
     if (!U.canRun()) return;
     ensure();
     alive = true;
+    lastDraw = 0;
+    lastHudOn = false;
+    lastHudDepth = -1;
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerup', flushAll, true);
     window.addEventListener('blur', flushAll);
     document.addEventListener('visibilitychange', flushAll);
-    raf = requestAnimationFrame(loop);
   }
 
   function unmount() {

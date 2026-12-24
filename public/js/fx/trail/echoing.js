@@ -23,9 +23,11 @@
   var last = 0;
   var recs = [];
   var labels = [];
+  var hudEl = null;
   var path = [];
   var ping = { t0: 0, x: 0, y: 0, layers: [] };
   var pings = 0;
+  var lastDraw = 0;
 
   var SHEET = [
     '.fxc-sn-tick{position:absolute;left:0;top:0;font:700 9px/1.2 var(--font-mono,monospace);',
@@ -61,7 +63,7 @@
     for (var i = 0; i < recs.length; i += 1) if (recs[i].el === el) return recs[i];
     var r = {
       el: el, done: false,
-      snap: U.grab(el, ['outline', 'outlineOffset', 'filter', 'transition']),
+      snap: U.grab(el, ['outline', 'outlineOffset', 'transition']),
     };
     recs.push(r);
     r.timer = window.setTimeout(function () { restore(r); }, life);
@@ -89,9 +91,8 @@
 
   /* ------------------------------------------------ 探测 */
   function probe(px, py, out, seenEls) {
-    var stack;
-    try { stack = document.elementsFromPoint(px, py); } catch (e) { return; }
-    if (!stack) return;
+    var stack = U.elementsAt ? U.elementsAt(px, py) : [];
+    if (!stack || !stack.length) return;
     var depth = 0;
     for (var i = 0; i < stack.length && depth < 3; i += 1) {
       var el = stack[i];
@@ -114,16 +115,20 @@
     }
   }
 
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    raf = window.requestAnimationFrame(loop);
+  }
+
   function pingAt(x, y) {
     restoreAll();
-    clearLabels();
 
     var targets = [];
     var seenEls = [];
     var n = Math.min(path.length, 60);
-    var step = Math.max(1, Math.floor(n / 4));
+    var step = Math.max(1, Math.floor(n / 3));
     var probes = [{ x: x, y: y }];
-    for (var k = 1; k < 4; k += 1) {
+    for (var k = 1; k < 3; k += 1) {
       var p = path[path.length - 1 - k * step];
       if (p) probes.push(p);
     }
@@ -131,39 +136,46 @@
 
     pings += 1;
     var applied = 0;
-    for (var j = 0; j < targets.length && applied < 16; j += 1) {
+    for (var j = 0; j < targets.length && applied < 8; j += 1) {
       var t = targets[j];
       var rec = keep(t.el, 400);
       if (!rec) continue;
       try {
-        t.el.style.transition = 'outline-color .18s linear,filter .18s linear';
+        t.el.style.transition = 'outline-color .18s linear';
         t.el.style.outline = '1px dashed ' + DEPTH_COL[Math.min(t.depth, 3)];
         t.el.style.outlineOffset = '1px';
-        t.el.style.filter = 'brightness(1.12)';
       } catch (e) { continue; }
       applied += 1;
-      if (j < 6) {
-        var lab = document.createElement('div');
-        lab.className = 'fxc-sn-tick';
+      if (j < 4) {
+        var lab = labels[j];
+        if (!lab) {
+          lab = document.createElement('div');
+          lab.className = 'fxc-sn-tick';
+          layer.appendChild(lab);
+          labels[j] = lab;
+        }
+        lab.style.display = 'block';
         lab.style.borderLeftColor = DEPTH_TXT[Math.min(t.depth, 3)];
         lab.style.color = DEPTH_TXT[Math.min(t.depth, 3)];
         lab.textContent = 'D' + t.depth + ' ' + t.tag.slice(0, 22) + ' ' + t.area + 'px²';
         lab.style.transform = 'translate3d(' + (Math.min(t.r.left + 4, window.innerWidth - 190)).toFixed(1) + 'px,'
           + (t.r.top + 1).toFixed(1) + 'px,0)';
-        layer.appendChild(lab);
-        labels.push(lab);
       }
+    }
+    for (var h = Math.min(applied, 4); h < labels.length; h += 1) {
+      labels[h].style.display = 'none';
     }
 
     ping = { t0: performance.now(), x: x, y: y, layers: targets };
-    var hud = layer.querySelector('.fxc-sn-hud');
-    if (!hud) {
-      hud = document.createElement('div');
-      hud.className = 'fxc-sn-hud';
-      layer.appendChild(hud);
+    if (!hudEl) {
+      hudEl = document.createElement('div');
+      hudEl.className = 'fxc-sn-hud';
+      layer.appendChild(hudEl);
     }
-    hud.textContent = 'PING #' + pings + ' · 探针 ' + probes.length + ' · 地层 ' + targets.length + ' · 最深 D' + (targets.length ? Math.min(3, targets[targets.length - 1].depth) : 0);
-    hud.style.transform = 'translate3d(' + (x + 16).toFixed(1) + 'px,' + (y - 30).toFixed(1) + 'px,0)';
+    hudEl.style.display = 'block';
+    hudEl.textContent = 'PING #' + pings + ' · 探针 ' + probes.length + ' · 地层 ' + targets.length + ' · 最深 D' + (targets.length ? Math.min(3, targets[targets.length - 1].depth) : 0);
+    hudEl.style.transform = 'translate3d(' + (x + 16).toFixed(1) + 'px,' + (y - 30).toFixed(1) + 'px,0)';
+    kick();
   }
 
   /* ------------------------------------------------ 扇扫 */
@@ -206,21 +218,30 @@
   }
 
   function loop(now) {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(42) : 24;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (ping.t0) raf = window.requestAnimationFrame(loop);
+      return;
+    }
+    lastDraw = now;
     draw(now);
     if (ping.t0 && now - ping.t0 > 700) {
-      clearLabels();
+      for (var i = 0; i < labels.length; i += 1) labels[i].style.display = 'none';
+      if (hudEl) hudEl.style.display = 'none';
       if (ctx) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       ping.t0 = 0;
+      return;
     }
-    raf = window.requestAnimationFrame(loop);
+    if (ping.t0) raf = window.requestAnimationFrame(loop);
   }
 
   function onMove(e) {
     path.push({ x: e.clientX, y: e.clientY });
-    if (path.length > 80) path.shift();
+    if (path.length > 60) path.shift();
     var now = performance.now();
-    if (now - last < 70) return;
+    if (now - last < 160) return;
     last = now;
     try { pingAt(e.clientX, e.clientY); } catch (err) { /* 忽略 */ }
   }
@@ -230,6 +251,7 @@
   function flush() {
     restoreAll();
     clearLabels();
+    if (hudEl) hudEl.style.display = 'none';
     path = [];
     ping.t0 = 0;
     if (ctx) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
@@ -240,13 +262,13 @@
     ensure();
     alive = true;
     last = 0;
+    lastDraw = 0;
     pings = 0;
     path = [];
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerup', flush, true);
     window.addEventListener('blur', flush);
     window.addEventListener('resize', onResize);
-    raf = window.requestAnimationFrame(loop);
   }
 
   function unmount() {
@@ -260,6 +282,7 @@
     flush();
     ctx = null;
     cv = null;
+    hudEl = null;
     U.dropStyle('fxc-sn-css');
     if (layer) { U.kill(layer); layer = null; }
   }

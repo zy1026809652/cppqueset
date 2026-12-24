@@ -23,7 +23,12 @@
   var px = -400;
   var py = -400;
   var recs = [];
-  var MAX = 12;
+  var MAX = 6;
+  var lastDraw = 0;
+  var lastTagKey = '';
+  var lastHudOn = false;
+  var sunCache = null;
+  var sunCacheAt = 0;
 
   var CSS = [
     '.fxc-sd-hud{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;',
@@ -100,49 +105,64 @@
     out.push(el);
   }
 
-  /** 走廊：指针下整摞块 + 命中块的兄弟（一排卡片）+ 左右 34px 探针 */
   function corridor(x, y) {
     var out = [];
-    var stack = [];
-    try { stack = document.elementsFromPoint(x, y) || []; } catch (err) { stack = []; }
+    var stack = U.elementsAt ? U.elementsAt(x, y) : [];
     var host = null;
-    for (var i = 0; i < stack.length && out.length < 6; i += 1) {
+    for (var i = 0; i < stack.length && out.length < 4; i += 1) {
       if (U.skip(stack[i])) continue;
       take(out, stack[i]);
       if (!host && stack[i].getBoundingClientRect) host = stack[i];
     }
     if (host && host.parentElement) {
       var kids = host.parentElement.children;
-      for (var k = 0; k < kids.length && out.length < 12; k += 1) take(out, kids[k]);
+      for (var k = 0; k < kids.length && out.length < 6; k += 1) take(out, kids[k]);
     }
-    try {
-      take(out, U.pick(x - 36, y));
-      take(out, U.pick(x + 36, y));
-    } catch (err) { /* 忽略 */ }
     return out;
   }
 
+  function getSun(now) {
+    if (sunCache && now - sunCacheAt < 2000) return sunCache;
+    sunCache = sunNow();
+    sunCacheAt = now;
+    return sunCache;
+  }
+
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    raf = requestAnimationFrame(loop);
+  }
+
   function stamp(list) {
-    var sun = sunNow();
+    var now = performance.now();
+    var sun = getSun(now);
     var born = 0;
     for (var i = 0; i < list.length; i += 1) {
       var el = list[i];
       var hit = null;
       for (var j = 0; j < recs.length; j += 1) if (recs[j].el === el) hit = recs[j];
-      if (hit) { hit.t0 = performance.now(); hit.sun = sun; continue; }
-      recs.push({ el: el, snap: U.grab(el, ['filter', 'transform']), t0: performance.now(), sun: sun, f: '', tf: '' });
+      if (hit) { hit.t0 = now; hit.sun = sun; continue; }
+      recs.push({ el: el, snap: U.grab(el, ['boxShadow', 'transform']), t0: now, sun: sun, f: '', tf: '' });
       born += 1;
-      if (born >= 8) break;
+      if (born >= 4) break;
     }
     while (recs.length > MAX) {
       var old = recs.shift();
       U.put(old.el, old.snap);
     }
+    if (recs.length) kick();
   }
 
   function loop(now) {
-    if (!alive) return;
-    var sun = sunNow();
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(24) : 42;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (recs.length) raf = requestAnimationFrame(loop);
+      return;
+    }
+    lastDraw = now;
+    var sun = getSun(now);
     var live = 0;
     for (var i = recs.length - 1; i >= 0; i -= 1) {
       var rec = recs[i];
@@ -154,33 +174,40 @@
         continue;
       }
       live += 1;
-      var s = age < 620 ? 1 : (1 - (age - 620) / 1080);
-      var dx = (sun.dx * s).toFixed(1);
-      var dy = (sun.dy * s).toFixed(1);
-      var blur = (4 + sun.len * 1.8).toFixed(1);
-      var f = 'drop-shadow(' + dx + 'px ' + dy + 'px ' + blur + 'px rgba(0,0,0,.46))';
-      if (f !== rec.f) { rec.el.style.filter = f; rec.f = f; }
-      var tf = 'translate(' + (dx * 0.26).toFixed(2) + 'px,' + (dy * 0.26).toFixed(2) + 'px)';
+      var s = age < 620 ? 1 : Math.round((1 - (age - 620) / 1080) * 10) / 10;
+      var dx = Math.round(sun.dx * s * 2) / 2;
+      var dy = Math.round(sun.dy * s * 2) / 2;
+      var blur = Math.round(4 + sun.len * 1.8);
+      var f = dx + 'px ' + dy + 'px ' + blur + 'px rgba(0,0,0,.38)';
+      if (f !== rec.f) { rec.el.style.boxShadow = f; rec.f = f; }
+      var tf = 'translate3d(' + (dx * 0.26).toFixed(1) + 'px,' + (dy * 0.26).toFixed(1) + 'px,0)';
       if (tf !== rec.tf) { rec.el.style.transform = tf; rec.tf = tf; }
     }
     if (hud) {
-      hud.classList.toggle('on', live > 0);
-      hud.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)';
-      if (needle) needle.style.transform = 'rotate(' + (sun.deg - 90) + 'deg)';
-      if (cast) {
-        cast.style.width = (sun.len * 11).toFixed(1) + 'px';
-        cast.style.transform = 'rotate(' + sun.deg + 'deg)';
+      var on = live > 0;
+      if (on !== lastHudOn) { hud.classList.toggle('on', on); lastHudOn = on; }
+      if (on) {
+        hud.style.transform = 'translate3d(' + px + 'px,' + py + 'px,0)';
+        var tKey = sun.name + ':' + sun.len + ':' + sun.deg;
+        if (tKey !== lastTagKey) {
+          lastTagKey = tKey;
+          if (needle) needle.style.transform = 'rotate(' + (sun.deg - 90) + 'deg)';
+          if (cast) {
+            cast.style.width = (sun.len * 11).toFixed(1) + 'px';
+            cast.style.transform = 'rotate(' + sun.deg + 'deg)';
+          }
+          if (dial) dial.style.transform = 'rotate(' + (-sun.deg) + 'deg)';
+          if (tag) tag.innerHTML = sun.name + ' · 影长 ' + (sun.len * 1.8).toFixed(1)
+            + '<i>方位 ' + ((sun.deg + 360) % 360) + '°</i>';
+        }
       }
-      if (dial) dial.style.transform = 'rotate(' + (-sun.deg) + 'deg)';
-      if (tag) tag.innerHTML = sun.name + ' · 影长 ' + (sun.len * 1.8).toFixed(1)
-        + '<i>方位 ' + ((sun.deg + 360) % 360) + '°</i>';
     }
-    raf = requestAnimationFrame(loop);
+    if (recs.length) raf = requestAnimationFrame(loop);
   }
 
   function onMove(e) {
     var now = performance.now();
-    if (now - last < 120) return;
+    if (now - last < 160) return;
     last = now;
     px = e.clientX;
     py = e.clientY;
@@ -191,6 +218,7 @@
   function flushAll() {
     for (var i = 0; i < recs.length; i += 1) U.put(recs[i].el, recs[i].snap);
     recs = [];
+    lastHudOn = false;
     if (hud) hud.classList.remove('on');
   }
 
@@ -198,11 +226,13 @@
     if (!U.canRun()) return;
     ensure();
     alive = true;
+    lastDraw = 0;
+    lastTagKey = '';
+    lastHudOn = false;
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerup', flushAll, true);
     window.addEventListener('blur', flushAll);
     document.addEventListener('visibilitychange', flushAll);
-    raf = requestAnimationFrame(loop);
   }
 
   function unmount() {

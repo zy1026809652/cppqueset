@@ -19,9 +19,11 @@
   var px = -400;
   var py = -400;
   var recs = [];
-  var MAX = 12;
+  var MAX = 6;
   var SP = 8;          /* 谱线间距 8px，5 线共 32px */
   var UNIT = 40;       /* 一组谱面 40px（32px 谱 + 8px 间隔） */
+  var lastDraw = 0;
+  var lastHudKey = '';
 
   var CSS = [
     '.fxc-sc-note{position:absolute;left:0;top:0;width:7px;height:5px;border-radius:50%;',
@@ -195,8 +197,7 @@
     if (h) add(h.el, h.node);
     var base = h ? h.el : null;
     if (!base) {
-      var stack0 = [];
-      try { stack0 = document.elementsFromPoint(x, y) || []; } catch (err) { stack0 = []; }
+      var stack0 = U.elementsAt ? U.elementsAt(x, y) : [];
       for (var s = 0; s < stack0.length; s += 1) {
         if (U.skip(stack0[s])) continue;
         var sr = stack0[s].getBoundingClientRect();
@@ -231,8 +232,20 @@
     return list;
   }
 
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    raf = requestAnimationFrame(loop);
+  }
+
   function loop(now) {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(30) : 33;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (recs.length) raf = requestAnimationFrame(loop);
+      return;
+    }
+    lastDraw = now;
     for (var i = recs.length - 1; i >= 0; i -= 1) {
       var rec = recs[i];
       var age = now - rec.t0;
@@ -244,17 +257,23 @@
         recs.splice(i, 1);
         continue;
       }
-      var fade = age > 950 ? Math.max(0, 1 - (age - 950) / 300) : 1;
-      for (var k = 0; k < rec.notes.length; k += 1) rec.notes[k].style.opacity = String(fade);
+      if (age > 950) {
+        var fade = Math.max(0, 1 - (age - 950) / 300).toFixed(2);
+        for (var k = 0; k < rec.notes.length; k += 1) rec.notes[k].style.opacity = fade;
+      }
     }
     if (hud) {
-      hud.classList.toggle('on', recs.length > 0);
-      hud.style.transform = 'translate3d(' + (px + 16) + 'px,' + (py + 16) + 'px,0)';
       var total = 0;
       for (var m = 0; m < recs.length; m += 1) total += recs[m].notes.length;
-      hud.textContent = '五线谱 · ' + total + ' 音符 · ' + recs.length + ' 段';
+      var key = recs.length + ':' + total;
+      if (key !== lastHudKey) {
+        lastHudKey = key;
+        hud.classList.toggle('on', recs.length > 0);
+        if (recs.length > 0) hud.textContent = '五线谱 · ' + total + ' 音符 · ' + recs.length + ' 段';
+      }
+      if (recs.length > 0) hud.style.transform = 'translate3d(' + (px + 16) + 'px,' + (py + 16) + 'px,0)';
     }
-    raf = requestAnimationFrame(loop);
+    if (recs.length) raf = requestAnimationFrame(loop);
   }
 
   /* 走廊没扫够时，就近补几段真实文本块（谱仍铺在页面上） */
@@ -287,17 +306,17 @@
 
   function onMove(e) {
     var now = performance.now();
-    if (now - last < 80) return;
+    if (now - last < 150) return;
     last = now;
     px = e.clientX;
     py = e.clientY;
     var list = corridor(e.clientX, e.clientY);
-    for (var i = 0; i < list.length; i += 1) {
+    for (var i = 0; i < list.length && i < 3; i += 1) {
       var dup = false;
       for (var j = 0; j < recs.length; j += 1) if (recs[j].el === list[i].el) dup = true;
       if (!dup) draw(list[i]);
     }
-    fill();
+    if (recs.length < 2) fill();
     while (recs.length > MAX) {
       var old = recs.shift();
       U.put(old.el, old.snap);
@@ -305,6 +324,7 @@
         if (old.notes[k].parentNode) old.notes[k].parentNode.removeChild(old.notes[k]);
       }
     }
+    if (recs.length) kick();
   }
 
   function flushAll() {
@@ -315,6 +335,7 @@
       }
     }
     recs = [];
+    lastHudKey = '';
     if (hud) hud.classList.remove('on');
   }
 
@@ -322,11 +343,12 @@
     if (!U.canRun()) return;
     ensure();
     alive = true;
+    lastDraw = 0;
+    lastHudKey = '';
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerup', flushAll, true);
     window.addEventListener('blur', flushAll);
     document.addEventListener('visibilitychange', flushAll);
-    raf = requestAnimationFrame(loop);
   }
 
   function unmount() {

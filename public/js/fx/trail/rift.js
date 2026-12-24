@@ -22,6 +22,7 @@
   var ptime = 0;
   var pvx = 0;
   var pvy = 0;
+  var lastDraw = 0;
 
   var SHEET = [
     '.fxc-fl-cut{transition:transform .32s cubic-bezier(.34,1.4,.64,1),outline-color .3s linear;will-change:transform;}',
@@ -112,6 +113,7 @@
 
     seams.push({ a: line, b: lab, c: tick, t0: performance.now(), out: false });
     if (seams.length > 4) dropSeam(seams.shift());
+    kick();
   }
 
   function dropSeam(s) {
@@ -124,9 +126,8 @@
   /* ---------------------------------------------------- 主逻辑 */
   /** 找一个「有兄弟、父级不是整页大盘」的宿主：优先栈里最内层的合格元素 */
   function target(x, y) {
-    var list;
-    try { list = document.elementsFromPoint(x, y); } catch (e) { return null; }
-    if (!list) return null;
+    var list = U.elementsAt ? U.elementsAt(x, y) : [];
+    if (!list || !list.length) return null;
     var vw = window.innerWidth || 1;
     var vh = window.innerHeight || 1;
     for (var i = 0; i < list.length && i < 9; i += 1) {
@@ -160,12 +161,11 @@
     var nt = performance.now();
     var n = 0;
 
-    /* 先把指针所在元素的兄弟切开；不够 6 个就逐层往上，把「它所在的那一排」也切了 */
-    n += cutGroup(parent, x, y, amt, nt, 12);
+    n += cutGroup(parent, x, y, amt, nt, 6);
     var gp = parent.parentElement;
-    for (var lvl = 0; lvl < 3 && n < 6 && gp && gp !== document.body && gp !== document.documentElement; lvl += 1) {
-      if (gp.children.length > 1 && gp.children.length <= 80) {
-        n += cutGroup(gp, x, y, amt, nt, 12 - n);
+    for (var lvl = 0; lvl < 2 && n < 4 && gp && gp !== document.body && gp !== document.documentElement; lvl += 1) {
+      if (gp.children.length > 1 && gp.children.length <= 40) {
+        n += cutGroup(gp, x, y, amt, nt, 6 - n);
       }
       gp = gp.parentElement;
     }
@@ -209,8 +209,20 @@
     return n;
   }
 
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    raf = window.requestAnimationFrame(loop);
+  }
+
   function loop(now) {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(36) : 28;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (seams.length) raf = window.requestAnimationFrame(loop);
+      return;
+    }
+    lastDraw = now;
     for (var i = seams.length - 1; i >= 0; i -= 1) {
       var s = seams[i];
       var k = (now - s.t0) / 900;
@@ -220,7 +232,7 @@
       if (s.b) s.b.style.opacity = o.toFixed(2);
       if (s.c) s.c.style.opacity = o.toFixed(2);
     }
-    raf = window.requestAnimationFrame(loop);
+    if (seams.length) raf = window.requestAnimationFrame(loop);
   }
 
   function onMove(e) {
@@ -239,7 +251,7 @@
     onMove.ly = e.clientY;
     ptime = now;
 
-    if (now - last < 90) return;
+    if (now - last < 150) return;
     last = now;
     try { quake(e.clientX, e.clientY, Math.hypot(pvx, pvy)); } catch (err) { /* 单次失败不影响 */ }
   }
@@ -255,12 +267,12 @@
     ensure();
     alive = true;
     ptime = 0;
+    lastDraw = 0;
     pvx = 0;
     pvy = 0;
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerup', flush, true);
     window.addEventListener('blur', flush);
-    raf = window.requestAnimationFrame(loop);
   }
 
   function unmount() {

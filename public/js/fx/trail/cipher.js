@@ -12,8 +12,12 @@
 
   var layer = null;
   var hud = null;
+  var hudB = null;
+  var hudDial = null;
   var alive = false;
   var last = 0;
+  var lastDraw = 0;
+  var lastHudK = -1;
   var raf = 0;
   var jobs = [];
   var MAXJOBS = 4;
@@ -63,6 +67,8 @@
     hud.className = 'fxc-cp-hud';
     hud.innerHTML = '<span class="fxc-cp-dial"></span><span>偏移 <b>+0</b></span>';
     layer.appendChild(hud);
+    hudB = hud.querySelector('b');
+    hudDial = hud.querySelector('.fxc-cp-dial');
   }
 
   function nodeAt(x, y) {
@@ -86,6 +92,11 @@
     return { node: node, host: host, original: data };
   }
 
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    raf = requestAnimationFrame(loop);
+  }
+
   function run(hit, cx, cy) {
     var job = {
       node: hit.node,
@@ -93,6 +104,7 @@
       original: hit.original,
       t0: performance.now(),
       k: 0,
+      curK: 0,
       phase: 'lock',
       x: cx,
       y: cy,
@@ -102,17 +114,25 @@
       var old = jobs.shift();
       restoreJob(old);
     }
+    kick();
   }
 
   function restoreJob(j) {
     try {
-      if (j.node && j.original != null) j.node.data = j.original;
+      if (j.node && j.original != null && j.node.data !== j.original) j.node.data = j.original;
     } catch (err) { /* 节点已重渲染，放弃 */ }
     j.done = true;
   }
 
   function loop(now) {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(25) : 40;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (jobs.length) raf = requestAnimationFrame(loop);
+      return;
+    }
+    lastDraw = now;
     var any = false;
     for (var i = 0; i < jobs.length; i += 1) {
       var j = jobs[i];
@@ -125,21 +145,24 @@
         var k = Math.floor(dt / 80);
         if (k !== j.k) {
           j.k = k;
+          j.curK = k;
           try { j.node.data = encrypt(j.original, k); } catch (err) { j.done = true; continue; }
         }
-        if (hud) {
+        if (hud && k !== lastHudK) {
+          lastHudK = k;
           hud.classList.add('on');
           hud.style.transform = 'translate3d(' + (j.x + 14) + 'px,' + (j.y - 30) + 'px,0)';
-          var b = hud.querySelector('b');
-          var dial = hud.querySelector('.fxc-cp-dial');
-          if (b) b.textContent = '+' + Math.min(26, k);
-          if (dial) dial.style.transform = 'rotate(' + (k * 13.8) + 'deg)';
+          if (hudB) hudB.textContent = '+' + Math.min(26, k);
+          if (hudDial) hudDial.style.transform = 'rotate(' + (k * 13.8) + 'deg)';
         }
       } else if (dt < 1480) {
-        /* 解密阶段：逐步回退 */
+        /* 解密阶段：仅在位移格变化时写 TextNode，消除 165Hz 重复触发文本布局 */
         var back = Math.floor((dt - 720) / 76);
         var kk = Math.max(0, j.k - back);
-        try { j.node.data = encrypt(j.original, kk); } catch (err) { j.done = true; continue; }
+        if (kk !== j.curK) {
+          j.curK = kk;
+          try { j.node.data = kk === 0 ? j.original : encrypt(j.original, kk); } catch (err) { j.done = true; continue; }
+        }
         if (back >= j.k) { restoreJob(j); }
       } else {
         restoreJob(j);
@@ -147,8 +170,12 @@
     }
     /* 清掉已完成的 */
     for (var m = jobs.length - 1; m >= 0; m -= 1) if (jobs[m].done) jobs.splice(m, 1);
-    if (!any || !jobs.length) { if (hud) hud.classList.remove('on'); }
-    raf = requestAnimationFrame(loop);
+    if (!any || !jobs.length) {
+      lastHudK = -1;
+      if (hud) hud.classList.remove('on');
+    } else {
+      raf = requestAnimationFrame(loop);
+    }
   }
 
   function onMove(e) {
@@ -172,11 +199,12 @@
     if (!U.canRun()) return;
     ensure();
     alive = true;
+    lastDraw = 0;
+    lastHudK = -1;
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerup', flushAll, true);
     window.addEventListener('blur', flushAll);
     document.addEventListener('visibilitychange', flushAll);
-    raf = requestAnimationFrame(loop);
   }
 
   function unmount() {
@@ -190,7 +218,7 @@
     flushAll();
     U.dropStyle('fxc-cp-css');
     if (layer) { U.kill(layer); layer = null; }
-    hud = null;
+    hud = hudB = hudDial = null;
   }
 
   window.FX.register('trail', 'ux-cipher', {

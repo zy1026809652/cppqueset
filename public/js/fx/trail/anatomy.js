@@ -19,7 +19,10 @@
   var px = -400;
   var py = -400;
   var recs = [];
-  var MAX = 16;
+  var MAX = 8;
+  var lastDraw = 0;
+  var lastLeadEl = null;
+  var lastHudOn = false;
 
   var CSS = [
     '.fxc-an-tag{position:absolute;left:0;top:0;width:max-content;max-width:320px;white-space:nowrap;',
@@ -97,8 +100,7 @@
 
   function corridor(x, y) {
     var out = [];
-    var stack = [];
-    try { stack = document.elementsFromPoint(x, y) || []; } catch (err) { stack = []; }
+    var stack = U.elementsAt ? U.elementsAt(x, y) : [];
     var host = null;
     for (var i = 0; i < stack.length && out.length < 4; i += 1) {
       if (!usable(stack[i])) continue;
@@ -151,8 +153,20 @@
       + i.w + '×' + i.h + ' · ' + i.kids + ' 子';
   }
 
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    raf = requestAnimationFrame(loop);
+  }
+
   function loop(now) {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(30) : 33;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (recs.length) raf = requestAnimationFrame(loop);
+      return;
+    }
+    lastDraw = now;
     var lead = null;
     for (var i = recs.length - 1; i >= 0; i -= 1) {
       var rec = recs[i];
@@ -165,32 +179,46 @@
       lead = rec;
     }
     if (hud) {
-      hud.classList.toggle('on', !!lead);
-      hud.style.transform = 'translate3d(' + U.clamp(px + 18, 4, (window.innerWidth || 800) - 300) + 'px,'
-        + U.clamp(py + 16, 4, (window.innerHeight || 600) - 40) + 'px,0)';
-      if (lead) label(lead);
+      var on = !!lead;
+      if (on !== lastHudOn) { hud.classList.toggle('on', on); lastHudOn = on; }
+      if (on) {
+        hud.style.transform = 'translate3d(' + U.clamp(px + 18, 4, (window.innerWidth || 800) - 300) + 'px,'
+          + U.clamp(py + 16, 4, (window.innerHeight || 600) - 40) + 'px,0)';
+        if (lead.el !== lastLeadEl) {
+          lastLeadEl = lead.el;
+          label(lead);
+        }
+      } else {
+        lastLeadEl = null;
+      }
     }
-    raf = requestAnimationFrame(loop);
+    if (recs.length) raf = requestAnimationFrame(loop);
   }
 
   function onMove(e) {
     var now = performance.now();
-    if (now - last < 100) return;
+    if (now - last < 140) return;
     last = now;
     px = e.clientX;
     py = e.clientY;
     var list = corridor(e.clientX, e.clientY);
     var lead = null;
-    for (var i = 0; i < list.length; i += 1) {
+    for (var i = 0; i < list.length && i < 5; i += 1) {
       var r = dissect(list[i]);
       if (!lead && r) lead = r;
     }
-    if (lead) label(lead);
+    if (lead && lead.el !== lastLeadEl) {
+      lastLeadEl = lead.el;
+      label(lead);
+    }
+    if (recs.length) kick();
   }
 
   function flushAll() {
     for (var i = 0; i < recs.length; i += 1) U.put(recs[i].el, recs[i].snap);
     recs = [];
+    lastLeadEl = null;
+    lastHudOn = false;
     if (hud) hud.classList.remove('on');
   }
 
@@ -198,11 +226,13 @@
     if (!U.canRun()) return;
     ensure();
     alive = true;
+    lastDraw = 0;
+    lastLeadEl = null;
+    lastHudOn = false;
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerup', flushAll, true);
     window.addEventListener('blur', flushAll);
     document.addEventListener('visibilitychange', flushAll);
-    raf = requestAnimationFrame(loop);
   }
 
   function unmount() {

@@ -19,9 +19,11 @@
   var px = -400;
   var py = -400;
   var recs = [];
-  var MAX = 18;
+  var MAX = 10;
   var RED = '#b7281f';
   var PAPER = '#f7efe1';
+  var lastDraw = 0;
+  var lastHudCount = -1;
 
   var CSS = [
     '.fxc-se-canvas{position:absolute;left:0;top:0;pointer-events:none;will-change:transform,opacity;}',
@@ -173,7 +175,6 @@
     var size = U.clamp(fs * 2.2 + text.length * 3, 26, 84);
     var yin = Math.random() < 0.5;
 
-    var snap = U.grab(el, ['filter']);
     var cv = carve(text, size, yin);
     var cx = U.clamp(r.right - size * 0.5, 4, (window.innerWidth || 800) - size - 4);
     var cy = U.clamp(r.top - size * 0.22, 4, (window.innerHeight || 600) - size - 4);
@@ -181,8 +182,6 @@
     cv.style.opacity = '0.85';
     layer.appendChild(cv);
 
-    /* 印面画好之后才动宿主，刻印失败就一个像素都不留 */
-    el.style.filter = 'contrast(1.04)';
     if (el.classList) el.classList.add('fxc-se-held');
 
     var stain = document.createElement('div');
@@ -194,7 +193,7 @@
     layer.appendChild(stain);
 
     recs.push({
-      el: el, snap: snap, node: cv, stain: stain,
+      el: el, node: cv, stain: stain,
       t0: now, cx: cx, cy: cy, size: size, held: true, gone: false,
     });
 
@@ -202,6 +201,7 @@
       var old = recs.shift();
       finish(old);
     }
+    kick();
   }
 
   function finish(rec) {
@@ -209,14 +209,25 @@
     rec.gone = true;
     if (rec.node && rec.node.parentNode) rec.node.parentNode.removeChild(rec.node);
     if (rec.stain && rec.stain.parentNode) rec.stain.parentNode.removeChild(rec.stain);
-    if (rec.el && rec.el.isConnected) {
-      U.put(rec.el, rec.snap);
-      if (rec.el.classList) rec.el.classList.remove('fxc-se-held');
+    if (rec.el && rec.el.isConnected && rec.el.classList) {
+      rec.el.classList.remove('fxc-se-held');
     }
   }
 
+  function kick() {
+    if (!alive || raf || document.hidden) return;
+    raf = requestAnimationFrame(loop);
+  }
+
   function loop(now) {
-    if (!alive) return;
+    raf = 0;
+    if (!alive || document.hidden) return;
+    var minGap = U.frameIntervalMs ? U.frameIntervalMs(40) : 25;
+    if (lastDraw && now - lastDraw < minGap) {
+      if (recs.length) raf = requestAnimationFrame(loop);
+      return;
+    }
+    lastDraw = now;
     for (var i = recs.length - 1; i >= 0; i -= 1) {
       var rec = recs[i];
       var age = now - rec.t0;
@@ -227,41 +238,39 @@
       }
       var k = age < 150 ? age / 150 : 1;
       var sc = 1 + (1 - k) * 0.55;
-      rec.node.style.transform = 'translate3d(' + rec.cx + 'px,' + (rec.cy - (1 - k) * 7) + 'px,0) scale(' + sc.toFixed(3) + ')';
-      rec.node.style.opacity = String(age > 1050 ? Math.max(0, 1 - (age - 1050) / 450) : (0.85 + k * 0.15));
+      rec.node.style.transform = 'translate3d(' + rec.cx + 'px,' + (rec.cy - (1 - k) * 7).toFixed(1) + 'px,0) scale(' + sc.toFixed(3) + ')';
+      rec.node.style.opacity = (age > 1050 ? Math.max(0, 1 - (age - 1050) / 450) : (0.85 + k * 0.15)).toFixed(2);
       if (rec.stain) {
         var sk = U.clamp((age - 120) / 1200, 0, 1);
-        rec.stain.style.opacity = String(sk < 0.3 ? sk / 0.3 * 0.9 : (1 - (sk - 0.3) / 0.7) * 0.9);
-        rec.stain.style.transform = 'translate3d(' + (rec.cx - rec.size * (0.35 + sk * 0.1)) + 'px,'
-          + (rec.cy + rec.size * (0.5 + sk * 0.12)) + 'px,0) scale(' + (1 + sk * 0.18).toFixed(3) + ')';
+        rec.stain.style.opacity = (sk < 0.3 ? sk / 0.3 * 0.9 : (1 - (sk - 0.3) / 0.7) * 0.9).toFixed(2);
+        rec.stain.style.transform = 'translate3d(' + (rec.cx - rec.size * (0.35 + sk * 0.1)).toFixed(1) + 'px,'
+          + (rec.cy + rec.size * (0.5 + sk * 0.12)).toFixed(1) + 'px,0) scale(' + (1 + sk * 0.18).toFixed(3) + ')';
       }
     }
     if (hud) {
-      hud.classList.toggle('on', recs.length > 0);
-      hud.style.transform = 'translate3d(' + (px + 16) + 'px,' + (py + 18) + 'px,0)';
-      hud.textContent = '已落印 ' + recs.length + ' 枚';
+      var cnt = recs.length;
+      if (cnt !== lastHudCount) {
+        lastHudCount = cnt;
+        hud.classList.toggle('on', cnt > 0);
+        if (cnt > 0) hud.textContent = '已落印 ' + cnt + ' 枚';
+      }
+      if (cnt > 0) hud.style.transform = 'translate3d(' + (px + 16) + 'px,' + (py + 18) + 'px,0)';
     }
-    raf = requestAnimationFrame(loop);
+    if (recs.length) raf = requestAnimationFrame(loop);
   }
 
   function onMove(e) {
     var now = performance.now();
-    if (now - last < 90) return;
+    if (now - last < 150) return;
     last = now;
     px = e.clientX;
     py = e.clientY;
-    var stack = [];
-    try { stack = document.elementsFromPoint(e.clientX, e.clientY) || []; } catch (err) { stack = []; }
+    var stack = U.elementsAt ? U.elementsAt(e.clientX, e.clientY) : [];
     var pickEl = null;
     for (var i = 0; i < stack.length; i += 1) {
       if (hit(stack[i])) { pickEl = stack[i]; break; }
     }
-    if (!pickEl) {
-      try { pickEl = U.pick(e.clientX, e.clientY); } catch (err) { pickEl = null; }
-      if (pickEl && !hit(pickEl)) pickEl = null;
-    }
     if (!pickEl) return;
-    /* 命中常落在卡片里的 span：上溯到整块，印章才盖在卡片角上 */
     var hs = pickEl;
     var hop = 0;
     while (hs && hs !== document.body && hop < 5) {
@@ -275,7 +284,7 @@
     if (pickEl.parentElement) {
       var kids = pickEl.parentElement.children;
       var got = 0;
-      for (var k = 0; k < kids.length && got < 3; k += 1) {
+      for (var k = 0; k < kids.length && got < 1; k += 1) {
         if (kids[k] === pickEl || !hit(kids[k])) continue;
         stamp(kids[k]);
         got += 1;
@@ -286,6 +295,7 @@
   function flushAll() {
     for (var i = 0; i < recs.length; i += 1) finish(recs[i]);
     recs = [];
+    lastHudCount = -1;
     if (hud) hud.classList.remove('on');
   }
 
@@ -293,11 +303,12 @@
     if (!U.canRun()) return;
     ensure();
     alive = true;
+    lastDraw = 0;
+    lastHudCount = -1;
     document.addEventListener('pointermove', onMove, { passive: true });
     document.addEventListener('pointerup', flushAll, true);
     window.addEventListener('blur', flushAll);
     document.addEventListener('visibilitychange', flushAll);
-    raf = requestAnimationFrame(loop);
   }
 
   function unmount() {
