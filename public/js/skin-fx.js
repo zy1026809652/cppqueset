@@ -529,9 +529,13 @@
   function loop(now) {
     raf = 0;
     if (usingWorker || document.hidden || isDisabled()) return;
+    const fxCnt = (window.FX && typeof window.FX.activeCount === 'function') ? window.FX.activeCount() : 0;
     const interactive = pulses.length > 0 || sparks.length > 0 || (now - lastPointerMove < 400);
     const cfgFps = Math.max(12, getCfg().fps || 30);
-    const targetFps = interactive ? Math.min(60, cfgFps) : Math.min(30, cfgFps);
+    let targetFps = interactive ? Math.min(60, cfgFps) : Math.min(30, cfgFps);
+    // 多类商城特效叠加时，把缓慢漂浮的背景氛围粒子让路给光标/拖尾/零号主渲染
+    if (fxCnt >= 3) targetFps = Math.min(targetFps, 15);
+    else if (fxCnt >= 2) targetFps = Math.min(targetFps, 20);
     const gap = Math.max(16, Math.round(1000 / targetFps));
     if (now - last >= gap) {
       last = now;

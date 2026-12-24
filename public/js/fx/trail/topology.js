@@ -106,11 +106,10 @@
       var snap = U.grab(el, ['borderRadius', 'transform', 'outline', 'outlineOffset', 'transition']);
       rec = { el: el, snap: snap, t0: performance.now(), reverted: false, clearAt: 0 };
       recs.push(rec);
-      /* 先铺过渡，再写形变值，形状是「连续」扭过去的，不是跳变 */
-      el.style.transition = 'border-radius .32s cubic-bezier(.34,1.56,.64,1),'
-        + 'transform .32s cubic-bezier(.34,1.56,.64,1),outline-color .18s linear';
-      el.style.borderRadius = depth % 2 === 0 ? '50% / 34%' : '22px 6px 22px 6px';
-      el.style.transform = ratio > 1.15 ? 'scale(1.045,.955)' : (ratio < 0.87 ? 'scale(.955,1.045)' : 'scale(1.02,.985)');
+      /* 仅对 GPU 合成属性 transform 做弹性过渡（去掉 border-radius 逐帧软件重光栅化，消除 4× CPU 掉到 9fps 卡顿） */
+      el.style.transition = 'transform .28s cubic-bezier(.34,1.56,.64,1)';
+      el.style.borderRadius = depth % 2 === 0 ? '26px' : '22px 6px 22px 6px';
+      el.style.transform = ratio > 1.15 ? 'scale(1.038,.962)' : (ratio < 0.87 ? 'scale(.962,1.038)' : 'scale(1.02,.985)');
       el.style.outline = '1px dashed ' + color;
       el.style.outlineOffset = '2px';
       ringFor(el, color, 0.9);

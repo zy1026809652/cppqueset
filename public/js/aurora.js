@@ -355,7 +355,9 @@ void main(){
     const frame = (now) => {
       raf = 0;
       if (hidden || weak()) return;
-      const gap = Math.round(1000 / Math.min(30, Math.max(10, getCfg().fps || 24)));
+      const fxCnt = (window.FX && typeof window.FX.activeCount === 'function') ? window.FX.activeCount() : 0;
+      const maxFps = fxCnt >= 3 ? 14 : (fxCnt >= 2 ? 18 : 30);
+      const gap = Math.round(1000 / Math.min(maxFps, Math.max(10, getCfg().fps || 24)));
       if (now - last < gap) { raf = requestAnimationFrame(frame); return; }
       if (window.CQFrameBus && window.CQFrameBus.shouldStagger() && window.CQFrameBus.next() === 1) { raf = requestAnimationFrame(frame); return; }
       last = now;

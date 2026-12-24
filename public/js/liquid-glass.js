@@ -750,9 +750,12 @@ void main() {
     if (stopped || tierPaused || document.hidden) { last = now; return; }
     const cfg = getCfg();
     const isUltimate = Boolean(cfg.ultimateFx);
+    const fxCnt = (window.FX && typeof window.FX.activeCount === 'function') ? window.FX.activeCount() : 0;
     const pointerMoving = Math.abs(targetLX - lightX) >= 0.002 || Math.abs(targetLY - lightY) >= 0.002;
     const active = scrollWakeOnly || liveT < 1 || rectsDirty || bgDirty || now < rectsDynamicUntil || pointerMoving || (now - lastPointerAt < 400);
-    const gap = scrollWakeOnly ? Math.max(16, Math.round(frameGap * 0.5)) : (active ? Math.max(16, frameGap) : Math.max(50, frameGap));
+    let gap = scrollWakeOnly ? Math.max(16, Math.round(frameGap * 0.5)) : (active ? Math.max(16, frameGap) : Math.max(50, frameGap));
+    if (!scrollWakeOnly && fxCnt >= 3) gap = Math.max(gap, 58);
+    else if (!scrollWakeOnly && fxCnt >= 2) gap = Math.max(gap, 42);
     if (now - last < gap) {
       raf = requestAnimationFrame(loop);
       return;

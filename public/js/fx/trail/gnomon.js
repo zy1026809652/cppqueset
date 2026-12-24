@@ -174,13 +174,17 @@
         continue;
       }
       live += 1;
-      var s = age < 620 ? 1 : Math.round((1 - (age - 620) / 1080) * 10) / 10;
-      var dx = Math.round(sun.dx * s * 2) / 2;
-      var dy = Math.round(sun.dy * s * 2) / 2;
+      var dx = Math.round(sun.dx * 2) / 2;
+      var dy = Math.round(sun.dy * 2) / 2;
       var blur = Math.round(4 + sun.len * 1.8);
-      var f = dx + 'px ' + dy + 'px ' + blur + 'px rgba(0,0,0,.38)';
-      if (f !== rec.f) { rec.el.style.boxShadow = f; rec.f = f; }
-      var tf = 'translate3d(' + (dx * 0.26).toFixed(1) + 'px,' + (dy * 0.26).toFixed(1) + 'px,0)';
+      // 仅在入场时写入一次静态阴影（避免 24Hz 重算 6 张卡片的 box-shadow），仅用 GPU transform 表达收影动画
+      if (!rec.f) {
+        var f = dx + 'px ' + dy + 'px ' + blur + 'px rgba(0,0,0,.38)';
+        rec.el.style.boxShadow = f;
+        rec.f = f;
+      }
+      var s = age < 620 ? 1 : Math.round((1 - (age - 620) / 1080) * 6) / 6;
+      var tf = 'translate3d(' + (dx * s * 0.28).toFixed(1) + 'px,' + (dy * s * 0.28).toFixed(1) + 'px,0)';
       if (tf !== rec.tf) { rec.el.style.transform = tf; rec.tf = tf; }
     }
     if (hud) {
