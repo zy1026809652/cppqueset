@@ -203,9 +203,8 @@ html[data-theme="dark"] body::after {
   opacity: .9;
 }
 
-/* 极淡噪点：真实玻璃有颗粒，纯色面会显得像塑料 */
+/* 极淡噪点：真实玻璃有颗粒，纯色面会显得像塑料（.card::after 已由 premium.css 置空，避免无效 SVG 级联） */
 .panel::after,
-.card::after,
 .cz-panel::after {
   content: "";
   position: absolute;

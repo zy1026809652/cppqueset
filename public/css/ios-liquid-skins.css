@@ -344,9 +344,9 @@ html[data-skin="sk-aurora-veil"][data-theme="light"] body::after {
     var(--lg-shadow);
   color: var(--ink);
   transition:
-    border-color var(--sp-control-dur, 308ms) var(--sp-control, cubic-bezier(.3, 1.3, .5, 1)),
-    box-shadow var(--sp-control-dur, 308ms) var(--sp-control, cubic-bezier(.3, 1.3, .5, 1)),
-    background-color var(--sp-control-dur, 308ms) ease;
+    border-color 308ms cubic-bezier(.3, 1.3, .5, 1),
+    box-shadow 308ms cubic-bezier(.3, 1.3, .5, 1),
+    background-color 308ms ease;
 }
 
 :is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme] :is(.kb-card, .lv-card, .level-card, .card, .stat-cell):hover {

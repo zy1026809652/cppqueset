@@ -280,8 +280,7 @@ code, kbd, pre, samp { font-family: var(--font-mono); font-size: 0.92em; }
   white-space: nowrap;
 }
 
-/* 自定义滚动条：默认滚动条在深色底上太亮，会破坏沉浸感 */
-* { scrollbar-width: thin; }
+/* 自定义滚动条：默认滚动条在深色底上太亮，会破坏沉浸感（scrollbar-width 统一收敛至 apple-hig-system.css，避免通配 * 规则） */
 *::-webkit-scrollbar { width: 10px; height: 10px; }
 *::-webkit-scrollbar-track { background: transparent; }
 *::-webkit-scrollbar-thumb {
@@ -3282,26 +3281,7 @@ html[data-theme="dark"][data-skin="blood"] { --bg:#100305; --bg-2:#18060a; --pan
 html[data-theme="dark"][data-skin="ocean"] { --bg:#030814; --bg-2:#050d1c; --panel:#071126; --panel-2:#0a172f; }
 html[data-theme="dark"][data-skin="violet"] { --bg:#0a0514; --bg-2:#0f0820; --panel:#130b28; --panel-2:#180f33; }
 
-/* ---------- 鼠标样式 ---------- */
-html[data-cursor="crosshair"], html[data-cursor="crosshair"] * { cursor: crosshair !important; }
-/* 输入区永远保留 I-beam：光标皮肤不能把插入点弄丢（可用性优先于炫） */
-html[data-cursor] input, html[data-cursor] input *, html[data-cursor] textarea, html[data-cursor] textarea *, html[data-cursor] [contenteditable], html[data-cursor] [contenteditable] * { cursor: text !important; }
-html[data-cursor="cell"], html[data-cursor="cell"] * { cursor: cell !important; }
-html[data-cursor="text"], html[data-cursor="text"] * { cursor: text !important; }
-html[data-cursor="grab"], html[data-cursor="grab"] * { cursor: grab !important; }
-html[data-cursor="zoom"], html[data-cursor="zoom"] * { cursor: zoom-in !important; }
-html[data-cursor="pixel"], html[data-cursor="pixel"] * {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M2 2 L2 16 L7 12 L10 19 L13 17 L10 11 L17 11 Z' fill='%2300f0ff' stroke='%23000' stroke-width='1.5'/%3E%3C/svg%3E") 2 2, auto !important;
-}
-html[data-cursor="dot"], html[data-cursor="dot"] * {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Crect x='5' y='5' width='6' height='6' fill='%2300f0ff'/%3E%3C/svg%3E") 8 8, auto !important;
-}
-html[data-cursor="ring"], html[data-cursor="ring"] * {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Ccircle cx='11' cy='11' r='7' fill='none' stroke='%23ffd166' stroke-width='2'/%3E%3C/svg%3E") 11 11, auto !important;
-}
-html[data-cursor="thin"], html[data-cursor="thin"] * {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Cpath d='M9 1 L9 17 M1 9 L17 9' stroke='%23ecebff' stroke-width='1'/%3E%3C/svg%3E") 9 9, auto !important;
-}
+/* ---------- 鼠标样式（已迁移至 customize.js #cz-cursor-css 按当前选中单条按需注入，消除 20+ 条全局通配 * 规则） ---------- */
 
 /* ---------- 鼠标遗留渐消 ---------- */
 .cz-trail-layer { position: fixed; inset: 0; z-index: 55; pointer-events: none; overflow: hidden; }
@@ -3404,27 +3384,7 @@ html[data-theme="dark"][data-skin="cobalt"] { --bg:#020614; --bg-2:#040a1c; --pa
 html[data-theme="dark"][data-skin="mint"] { --bg:#02100c; --bg-2:#031813; --panel:#04201a; --panel-2:#062a22; }
 html[data-theme="dark"][data-skin="neonpink"] { --bg:#0d0210; --bg-2:#140318; --panel:#190420; --panel-2:#22062a; }
 
-/* ---------- 光标：5 个系统 + 5 个像素 ---------- */
-html[data-cursor="progress"], html[data-cursor="progress"] * { cursor: progress !important; }
-html[data-cursor="notallowed"], html[data-cursor="notallowed"] * { cursor: not-allowed !important; }
-html[data-cursor="copy"], html[data-cursor="copy"] * { cursor: copy !important; }
-html[data-cursor="move"], html[data-cursor="move"] * { cursor: move !important; }
-html[data-cursor="help"], html[data-cursor="help"] * { cursor: help !important; }
-html[data-cursor="pcross"], html[data-cursor="pcross"] * {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 3 L11 19 M3 11 L19 11' stroke='%2300f0ff' stroke-width='2'/%3E%3Crect x='9' y='9' width='4' height='4' fill='%23ff2e97'/%3E%3C/svg%3E") 11 11, auto !important;
-}
-html[data-cursor="pbox"], html[data-cursor="pbox"] * {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Crect x='4' y='4' width='14' height='14' fill='none' stroke='%23a8f0ff' stroke-width='2'/%3E%3C/svg%3E") 11 11, auto !important;
-}
-html[data-cursor="pcaret"], html[data-cursor="pcaret"] * {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M4 4 L18 11 L4 18 Z' fill='%23ff6bcb' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") 4 4, auto !important;
-}
-html[data-cursor="pstar"], html[data-cursor="pstar"] * {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 2 L13 9 L20 11 L13 13 L11 20 L9 13 L2 11 L9 9 Z' fill='%23ffe066' stroke='%23000' stroke-width='1'/%3E%3C/svg%3E") 11 11, auto !important;
-}
-html[data-cursor="pdiamond"], html[data-cursor="pdiamond"] * {
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M11 2 L19 11 L11 20 L3 11 Z' fill='none' stroke='%23b06bff' stroke-width='2'/%3E%3C/svg%3E") 11 11, auto !important;
-}
+/* ---------- 光标（第二批已合并至 customize.js 按需单条注入，消除通配 * 规则） ---------- */
 
 /* ---------- 拖尾：10 种新残影 ---------- */
 .cz-tr--bubble {

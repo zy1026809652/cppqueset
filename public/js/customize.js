@@ -104,16 +104,16 @@ const SKINS = [
 
 const CURSORS = [
   { id: 'default', name: '系统默认', note: '原生箭头' },
-  { id: 'crosshair', name: '准星', note: '十字瞄准' },
-  { id: 'cell', name: '格子', note: '单元格' },
-  { id: 'text', name: '文本', note: 'I 形光标' },
-  { id: 'grab', name: '抓手', note: '可拖拽' },
-  { id: 'zoom', name: '放大镜', note: '查看细节' },
-  { id: 'ring', name: '空心环', note: '圆圈准星' },
-  { id: 'thin', name: '细十字', note: '精密定位' },
-  { id: 'notallowed', name: '禁止', note: '不可操作' },
-  { id: 'pcross', name: '像素十字', note: '青色准星' },
-  { id: 'pcaret', name: '像素三角', note: '实心箭头' },
+  { id: 'crosshair', name: '准星', note: '十字瞄准', v: 'crosshair' },
+  { id: 'cell', name: '格子', note: '单元格', v: 'cell' },
+  { id: 'text', name: '文本', note: 'I 形光标', v: 'text' },
+  { id: 'grab', name: '抓手', note: '可拖拽', v: 'grab' },
+  { id: 'zoom', name: '放大镜', note: '查看细节', v: 'zoom-in' },
+  { id: 'ring', name: '空心环', note: '圆圈准星', v: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Ccircle cx=\'11\' cy=\'11\' r=\'7\' fill=\'none\' stroke=\'%23ffd166\' stroke-width=\'2\'/%3E%3C/svg%3E") 11 11, auto' },
+  { id: 'thin', name: '细十字', note: '精密定位', v: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'18\' height=\'18\'%3E%3Cpath d=\'M9 1 L9 17 M1 9 L17 9\' stroke=\'%23ecebff\' stroke-width=\'1\'/%3E%3C/svg%3E") 9 9, auto' },
+  { id: 'notallowed', name: '禁止', note: '不可操作', v: 'not-allowed' },
+  { id: 'pcross', name: '像素十字', note: '青色准星', v: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Cpath d=\'M11 3 L11 19 M3 11 L19 11\' stroke=\'%2300f0ff\' stroke-width=\'2\'/%3E%3Crect x=\'9\' y=\'9\' width=\'4\' height=\'4\' fill=\'%23ff2e97\'/%3E%3C/svg%3E") 11 11, auto' },
+  { id: 'pcaret', name: '像素三角', note: '实心箭头', v: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Cpath d=\'M4 4 L18 11 L4 18 Z\' fill=\'%23ff6bcb\' stroke=\'%23000\' stroke-width=\'1\'/%3E%3C/svg%3E") 4 4, auto' },
   { id: 'alias', name: '别名', note: '系统', v: 'alias' },
   { id: 'colresize', name: '列宽', note: '系统', v: 'col-resize' },
   { id: 'rowresize', name: '行高', note: '系统', v: 'row-resize' },
@@ -713,9 +713,19 @@ function applyCursorRule(id) {
     return;
   }
   if (window.BlackHoleCursor) window.BlackHoleCursor.destroy();
-  const value = c && c.v ? scaleCursorValue(c.v, size) : '';
+  const LEGACY_CURSOR_V = {
+    pixel: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Cpath d=\'M2 2 L2 16 L7 12 L10 19 L13 17 L10 11 L17 11 Z\' fill=\'%2300f0ff\' stroke=\'%23000\' stroke-width=\'1.5\'/%3E%3C/svg%3E") 2 2, auto',
+    dot: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'16\' height=\'16\'%3E%3Crect x=\'5\' y=\'5\' width=\'6\' height=\'6\' fill=\'%2300f0ff\'/%3E%3C/svg%3E") 8 8, auto',
+    progress: 'progress', copy: 'copy', move: 'move', help: 'help',
+    pbox: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Crect x=\'4\' y=\'4\' width=\'14\' height=\'14\' fill=\'none\' stroke=\'%23a8f0ff\' stroke-width=\'2\'/%3E%3C/svg%3E") 11 11, auto',
+    pstar: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Cpath d=\'M11 2 L13 9 L20 11 L13 13 L11 20 L9 13 L2 11 L9 9 Z\' fill=\'%23ffe066\' stroke=\'%23000\' stroke-width=\'1\'/%3E%3C/svg%3E") 11 11, auto',
+    pdiamond: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'22\' height=\'22\'%3E%3Cpath d=\'M11 2 L19 11 L11 20 L3 11 Z\' fill=\'none\' stroke=\'%23b06bff\' stroke-width=\'2\'/%3E%3C/svg%3E") 11 11, auto',
+  };
+  const rawV = (c && c.v) || LEGACY_CURSOR_V[nextId] || '';
+  const value = rawV ? scaleCursorValue(rawV, size) : '';
   style.textContent = value
-    ? 'html[data-cursor="' + c.id + '"],html[data-cursor="' + c.id + '"] *{cursor:' + value + ' !important}'
+    ? 'html[data-cursor="' + nextId + '"],html[data-cursor="' + nextId + '"] *{cursor:' + value + ' !important}'
+      + 'html[data-cursor="' + nextId + '"] input,html[data-cursor="' + nextId + '"] textarea,html[data-cursor="' + nextId + '"] [contenteditable]{cursor:text !important}'
     : '';
 }
 
