@@ -481,6 +481,12 @@ void main() {
     const sd = Math.min(window.devicePixelRatio || 1, lowCap);
     const targetW = Math.min(maxTex, Math.max(1, Math.floor(nw * sd)));
     const targetH = Math.min(maxTex, Math.max(1, Math.floor(nh * sd)));
+    const nextBgW = Math.max(2, Math.floor(targetW * bgScale));
+    const nextBgH = Math.max(2, Math.floor(targetH * bgScale));
+    // 尺寸与 FBO 未变时直接返回：彻底消除 checkFramebufferStatus 同步 GPU 管线阻塞
+    if (targetW === W && targetH === H && nextBgW === bgW && nextBgH === bgH && canvas.width === W && canvas.height === H) {
+      return;
+    }
     W = targetW;
     H = targetH;
     dpr = W / nw;
@@ -489,8 +495,8 @@ void main() {
     canvas.style.width = nw + 'px';
     canvas.style.height = nh + 'px';
 
-    bgW = Math.max(2, Math.floor(W * bgScale));
-    bgH = Math.max(2, Math.floor(H * bgScale));
+    bgW = nextBgW;
+    bgH = nextBgH;
     gl.bindTexture(gl.TEXTURE_2D, bgTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, bgW, bgH, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
@@ -784,9 +790,8 @@ void main() {
   }
 
   const markRectsDirty = () => { rectsDirty = true; kick(); };
-  const markDynamic = () => { rectsDynamicUntil = performance.now() + 700; kick(); };
+  const markDynamic = () => { rectsDynamicUntil = performance.now() + 450; kick(); };
   window.addEventListener('scroll', markRectsDirty, { passive: true, capture: true });
-  document.addEventListener('pointerover', markDynamic, { passive: true });
   document.addEventListener('pointerdown', markDynamic, { passive: true });
   document.addEventListener('transitionstart', markDynamic, { passive: true });
 
@@ -807,10 +812,11 @@ void main() {
   document.addEventListener('visibilitychange', () => { last = 0; if (!document.hidden) kick(); });
 
   function isDecorativeMutation(mutations) {
+    if (window.CQEnv && window.CQEnv.isDecorativeMutations(mutations)) return true;
     for (let i = 0; i < mutations.length; i += 1) {
       const m = mutations[i];
       const t = m.target;
-      if (t && t.nodeType === 1 && (t.matches('.cz-trail-layer, #cyberParticles, #toasts') || t.closest('.cz-trail-layer, #cyberParticles'))) {
+      if (t && t.nodeType === 1 && (t.matches('.cz-trail-layer, .fxc-layer, .fxu-stage, #cyberParticles, #toasts') || t.closest('.cz-trail-layer, .fxc-layer, .fxu-stage, #cyberParticles'))) {
         continue;
       }
       const list = [];
@@ -820,7 +826,7 @@ void main() {
       let onlyDeco = true;
       for (let j = 0; j < list.length; j += 1) {
         const n = list[j];
-        if (!n || n.nodeType !== 1 || !n.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep')) {
+        if (!n || n.nodeType !== 1 || !n.matches('.cz-tr, .mat-sheen, .mat-shard, .cy-particle, #cq4kSweep, .fx-trail-canvas, .fxc-layer, .fxu-stage')) {
           onlyDeco = false;
           break;
         }
@@ -836,7 +842,13 @@ void main() {
     rectsDirty = true;
     scheduleScan();
   }).observe(document.body, { childList: true, subtree: true });
-  new MutationObserver(syncTier).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  let lastInAdmin = Boolean(document.body && (document.body.classList.contains('admin') || document.body.classList.contains('admin-mode')));
+  new MutationObserver(() => {
+    const curAdmin = Boolean(document.body && (document.body.classList.contains('admin') || document.body.classList.contains('admin-mode')));
+    if (curAdmin === lastInAdmin) return;
+    lastInAdmin = curAdmin;
+    syncTier();
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('hashchange', () => { rectsDirty = true; scheduleScan(60); });
 
   canvas.addEventListener('webglcontextlost', (e) => {

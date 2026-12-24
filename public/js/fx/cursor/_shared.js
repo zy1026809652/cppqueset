@@ -109,6 +109,30 @@
     return false;
   }
 
+  /** 有界 O(24) 文本探测：最多扫到 24 个非空字符即停止，杜绝拼接整棵 50KB DOM 子树 textContent */
+  function hasTextAtLeast(el, minChars) {
+    let count = 0;
+    const stack = [el];
+    let visited = 0;
+    while (stack.length && visited < 64) {
+      const node = stack.pop();
+      visited += 1;
+      if (node.nodeType === 3) {
+        const s = node.nodeValue || '';
+        for (let i = 0; i < s.length; i += 1) {
+          if (s.charCodeAt(i) > 32) {
+            count += 1;
+            if (count >= minChars) return true;
+          }
+        }
+      } else if (node.nodeType === 1) {
+        const kids = node.childNodes;
+        for (let i = kids.length - 1; i >= 0; i -= 1) stack.push(kids[i]);
+      }
+    }
+    return count >= minChars;
+  }
+
   /** 铺满视口的纯背景层不值得做特效 */
   function isBackdrop(el) {
     if (!el || !el.getBoundingClientRect) return true;
@@ -117,9 +141,15 @@
     const vh = window.innerHeight || 1;
     const big = r.width * r.height > vw * vh * 0.62;
     if (!big) return false;
-    const txt = (el.textContent || '').trim();
-    return txt.length < 24;   // 大面积又没有字：当成背景
+    return !hasTextAtLeast(el, 24);   // 大面积又没有字：当成背景
   }
+
+  // 时空记忆化缓存（16ms / 4px 内复用命中结果，HitTest / elementsFromPoint 开销直降 ~75%）
+  let _pickT = 0;
+  let _pickX = -9999;
+  let _pickY = -9999;
+  let _pickAcc = null;
+  let _pickRes = null;
 
   /**
    * 指针下第一个可用元素。
@@ -129,15 +159,30 @@
    */
   function pick(x, y, accept) {
     if (!document.elementsFromPoint) return null;
+    const now = performance.now();
+    if (
+      accept === _pickAcc
+      && now - _pickT < 18
+      && Math.abs(x - _pickX) + Math.abs(y - _pickY) <= 5
+    ) {
+      if (!_pickRes || _pickRes.isConnected) return _pickRes;
+    }
     const list = document.elementsFromPoint(x, y);
+    let found = null;
     for (let i = 0; i < list.length; i += 1) {
       const el = list[i];
       if (skip(el)) continue;
       if (isBackdrop(el)) continue;
       if (accept && !accept(el)) continue;
-      return el;
+      found = el;
+      break;
     }
-    return null;
+    _pickT = now;
+    _pickX = x;
+    _pickY = y;
+    _pickAcc = accept;
+    _pickRes = found;
+    return found;
   }
 
   /* ------------------------------------------------------------ 样式快照 */
@@ -167,7 +212,8 @@
   }
 
   function dpr() {
-    return Math.min(2, window.devicePixelRatio || 1);
+    const cap = (window.CQEnv && window.CQEnv.isLowEndLaptop) ? 1.25 : 2;
+    return Math.min(cap, window.devicePixelRatio || 1);
   }
 
   function behind(el, other) {

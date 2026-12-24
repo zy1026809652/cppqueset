@@ -47,13 +47,29 @@
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
 
+  var _palCache = null;
+  var _palKey = '';
+  function invalidatePalette() { _palCache = null; _palKey = ''; }
+  window.addEventListener('themechange', invalidatePalette);
+  window.addEventListener('skinchanged', invalidatePalette);
+
   function palette() {
-    var cs = getComputedStyle(document.documentElement);
-    function get(name, fallback) {
-      var v = (cs.getPropertyValue(name) || '').trim();
-      return v || fallback;
+    var root = document.documentElement;
+    var gen = window.CQEnv ? window.CQEnv.cssCacheGen : 0;
+    var key = (root.dataset.theme || '') + '|' + (root.dataset.skin || '') + '|' + gen;
+    if (_palCache && _palKey === key) return _palCache;
+    var get;
+    if (window.CQEnv && typeof window.CQEnv.getCssVar === 'function') {
+      get = window.CQEnv.getCssVar;
+    } else {
+      var cs = getComputedStyle(root);
+      get = function (name, fallback) {
+        var v = (cs.getPropertyValue(name) || '').trim();
+        return v || fallback;
+      };
     }
-    return {
+    _palKey = key;
+    _palCache = {
       cyan: get('--cyan', '#00f0ff'),
       magenta: get('--magenta', '#ff2e97'),
       amber: get('--amber', '#ffd166'),
@@ -64,8 +80,9 @@
       panel2: get('--panel-2', '#15122b'),
       line: get('--line-2', '#3d3475'),
       code: get('--code-bg', '#0a0817'),
-      dark: document.documentElement.dataset.theme !== 'light'
+      dark: root.dataset.theme !== 'light'
     };
+    return _palCache;
   }
 
   function hexA(hex, a) {
@@ -129,7 +146,7 @@
         return id;
       },
 
-      /** 动画主循环。reduced-motion 下只执行一帧，t=0。 */
+      /** 动画主循环。reduced-motion 下只执行一帧；后台标签自动停帧，零空转开销。 */
       loop: function (fn) {
         if (S.reduced) {
           try { fn(0, 0); } catch (e) { console.warn('[fx/tutor] static frame failed', e); }
@@ -139,26 +156,43 @@
         var id = 0;
         var alive = true;
         function tick(t) {
-          if (!alive || dead) return;
+          id = 0;
+          if (!alive || dead || document.hidden) return;
           var dt = clamp(t - last, 0, 50);
           last = t;
           try { fn(t, dt); } catch (e) { alive = false; console.warn('[fx/tutor] frame failed', e); }
-          if (alive && !dead) id = requestAnimationFrame(tick);
+          if (alive && !dead && !document.hidden) id = requestAnimationFrame(tick);
         }
-        id = requestAnimationFrame(tick);
-        offs.push(function () { alive = false; cancelAnimationFrame(id); });
+        function onVis() {
+          if (document.hidden) {
+            if (id) { cancelAnimationFrame(id); id = 0; }
+          } else if (alive && !dead && !id) {
+            last = performance.now();
+            id = requestAnimationFrame(tick);
+          }
+        }
+        document.addEventListener('visibilitychange', onVis);
+        if (!document.hidden) id = requestAnimationFrame(tick);
+        offs.push(function () {
+          alive = false;
+          document.removeEventListener('visibilitychange', onVis);
+          if (id) { cancelAnimationFrame(id); id = 0; }
+        });
       },
 
-      /** 建一块按 devicePixelRatio 放大的画布，逻辑坐标就是 w×h。 */
+      /** 建一块按 devicePixelRatio 放大的画布，逻辑坐标就是 w×h（开启 desynchronized 低延迟通道）。 */
       canvas: function (w, h, cssClass) {
-        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        var cap = (window.CQEnv && window.CQEnv.isLowEndLaptop) ? 1.25 : 2;
+        var dpr = Math.min(cap, window.devicePixelRatio || 1);
         var c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(w * dpr));
         c.height = Math.max(1, Math.round(h * dpr));
         c.style.width = w + 'px';
         c.style.height = h + 'px';
         if (cssClass) c.className = cssClass;
-        var ctx = c.getContext('2d');
+        var ctx = null;
+        try { ctx = c.getContext('2d', { alpha: true, desynchronized: true }); } catch (e) { ctx = null; }
+        if (!ctx) ctx = c.getContext('2d');
         ctx.scale(dpr, dpr);
         canvasScales.push(ctx);
         return { canvas: c, ctx: ctx, w: w, h: h, dpr: dpr };

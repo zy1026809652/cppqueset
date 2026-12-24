@@ -666,7 +666,18 @@ export async function renderKnowledge(view) {
         const cur = items.get(mod);
         if (cur) {
           cur.classList.add('is-current');
-          try { cur.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch {}
+          /* 严禁调用 cur.scrollIntoView()：Chromium/Edge 会连带滚动 window 祖先容器，
+             直接中断用户的鼠标滚轮滑动并把页面拉回！改为仅调整侧栏内部 scrollTop。 */
+          const list = cur.closest('.kb-toc-list');
+          if (list && list.scrollHeight > list.clientHeight + 2) {
+            const cTop = cur.offsetTop;
+            const cBot = cTop + cur.offsetHeight;
+            if (cTop < list.scrollTop + 12) {
+              list.scrollTop = Math.max(0, cTop - 12);
+            } else if (cBot > list.scrollTop + list.clientHeight - 12) {
+              list.scrollTop = cBot - list.clientHeight + 12;
+            }
+          }
         }
       }
     }, { rootMargin: '-20% 0px -65% 0px', threshold: 0 });

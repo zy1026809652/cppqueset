@@ -242,11 +242,24 @@
       lastPt = [x, y];
     }
 
+    var hadAscii = false;
+    var fontCache = Object.create(null);
+    function getAsciiFont(sz) {
+      var key = Math.round(sz);
+      return fontCache[key] || (fontCache[key] = '700 ' + key + 'px ui-monospace,Menlo,Consolas,monospace');
+    }
+
     function frame(dt, now) {
+      if (!chars.size) {
+        if (hadAscii) { L.clear(); hadAscii = false; }
+        return;
+      }
+      hadAscii = true;
       L.clear();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       var dead = [];
+      var lastFont = '';
 
       chars.forEach(function (p, key) {
         var age = (now - p.t) / p.life;
@@ -255,21 +268,32 @@
         // 打散后再落回原位：偏移量指数收回
         p.ox *= 0.965;
         p.oy *= 0.965;
-        var a = Math.pow(k, 1.25);
-        // 前 25% 时间里再抖一下，像像素还没稳定
+        var a = k * Math.sqrt(k);
         var jitter = age < 0.25 ? 1.6 : 0;
-        ctx.save();
-        ctx.translate(p.gx + CELL / 2 + p.ox + C.rnd(-jitter, jitter),
-          p.gy + CELL / 2 + p.oy + C.rnd(-jitter, jitter));
-        ctx.rotate(p.rot * (1 - k));
-        ctx.font = '700 ' + p.size.toFixed(1) + 'px ui-monospace,Menlo,Consolas,monospace';
-        ctx.globalAlpha = a * 0.28;
-        ctx.fillStyle = 'rgba(140,220,255,0.85)';
-        ctx.fillText(p.ch, 0.8, 0.8);
-        ctx.globalAlpha = a;
-        ctx.fillStyle = p.color;
-        ctx.fillText(p.ch, 0, 0);
-        ctx.restore();
+        var cx = p.gx + CELL / 2 + p.ox + (jitter ? C.rnd(-jitter, jitter) : 0);
+        var cy = p.gy + CELL / 2 + p.oy + (jitter ? C.rnd(-jitter, jitter) : 0);
+        var fnt = getAsciiFont(p.size);
+        if (fnt !== lastFont) { ctx.font = fnt; lastFont = fnt; }
+        var rot = p.rot * (1 - k);
+        if (Math.abs(rot) > 0.025) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(rot);
+          ctx.globalAlpha = a * 0.28;
+          ctx.fillStyle = 'rgba(140,220,255,0.85)';
+          ctx.fillText(p.ch, 0.8, 0.8);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.ch, 0, 0);
+          ctx.restore();
+        } else {
+          ctx.globalAlpha = a * 0.28;
+          ctx.fillStyle = 'rgba(140,220,255,0.85)';
+          ctx.fillText(p.ch, cx + 0.8, cy + 0.8);
+          ctx.globalAlpha = a;
+          ctx.fillStyle = p.color;
+          ctx.fillText(p.ch, cx, cy);
+        }
       });
 
       for (var i = 0; i < dead.length; i++) {
@@ -279,14 +303,20 @@
       }
       ctx.globalAlpha = 1;
 
-      // 页面滚动一段距离后重新拍快照，颜色才跟得上
-      if (now - lastSnap > 4000 && !snapping) {
-        if (!snap || Math.abs((window.scrollY || 0) - snapScroll) > 260) snapshot();
+      // 页面滚动一段距离后在空闲窗口重拍快照，不阻塞交互帧
+      if (now - lastSnap > 4500 && !snapping && (!window.CQEnv || !window.CQEnv.scrolling)) {
+        if (!snap || Math.abs((window.scrollY || 0) - snapScroll) > 260) {
+          if (window.CQEnv && window.CQEnv.runBackground) window.CQEnv.runBackground(snapshot, 120);
+          else snapshot();
+        }
       }
     }
 
     function onScrollEnd() {
-      if (!snapping) snapshot();
+      if (!snapping) {
+        if (window.CQEnv && window.CQEnv.runBackground) window.CQEnv.runBackground(snapshot, 120);
+        else snapshot();
+      }
     }
 
     var scrollTimer = 0;
@@ -295,7 +325,8 @@
       scrollTimer = setTimeout(onScrollEnd, 420);
     }
 
-    snapshot();
+    if (window.CQEnv && window.CQEnv.runBackground) window.CQEnv.runBackground(snapshot, 260);
+    else snapshot();
     window.addEventListener('scroll', onScroll, { passive: true });
 
     var untrack = C.track({ move: onMove, leave: function () {} });

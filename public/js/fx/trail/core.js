@@ -154,7 +154,7 @@
     },
 
     /**
-     * 帧循环：交互态跑原生 60fps（不再被 24fps 档位拖慢手感），
+     * 帧循环：交互态跑原生 60fps，切后台立即停帧，
      * 静止超过 2.4s 自动休眠 0% CPU/GPU，下一次指针移动/点击立即唤醒。
      */
     raf: function (fn, opts) {
@@ -163,14 +163,22 @@
       var alive = true;
       var idleSleepMs = (opts && opts.idleSleepMs) || 2400;
       var wake = function () {
-        if (!alive || id) return;
+        if (!alive || id || document.hidden) return;
         prev = C.now();
         id = window.requestAnimationFrame(tick);
       };
+      var onVis = function () {
+        if (document.hidden) {
+          if (id) { window.cancelAnimationFrame(id); id = 0; }
+        } else if (alive && C._lastInputAt > 0 && C.now() - C._lastInputAt <= idleSleepMs) {
+          wake();
+        }
+      };
       C._wakeFns.add(wake);
+      document.addEventListener('visibilitychange', onVis);
       function tick(now) {
         id = 0;
-        if (!alive) return;
+        if (!alive || document.hidden) return;
         var dt = Math.min(50, Math.max(0, now - prev));
         prev = now;
         try { fn(dt, now); } catch (err) { /* 单帧出错不打断循环 */ }
@@ -180,10 +188,11 @@
         id = window.requestAnimationFrame(tick);
       }
       if (!C._lastInputAt) C._lastInputAt = prev;
-      id = window.requestAnimationFrame(tick);
+      if (!document.hidden) id = window.requestAnimationFrame(tick);
       return function stop() {
         alive = false;
         C._wakeFns.delete(wake);
+        document.removeEventListener('visibilitychange', onVis);
         if (id) { window.cancelAnimationFrame(id); id = 0; }
       };
     },
@@ -239,11 +248,21 @@
   C.hsla = function (h, s, l, a) {
     return 'hsla(' + ((h % 360) + 360) % 360 + ',' + s + '%,' + l + '%,' + a + ')';
   };
-  /** 读一个 CSS 变量，读不到就用兜底色 */
+  /** 读一个 CSS 变量（优先命中 CQEnv 缓存，零高频 getComputedStyle 回流） */
+  var _varCache = Object.create(null);
+  var _lightCache = null;
+  function _resetVarCache() { _varCache = Object.create(null); _lightCache = null; }
+  window.addEventListener('themechange', _resetVarCache);
+  window.addEventListener('skinchanged', _resetVarCache);
   C.cssVar = function (name, fallback) {
+    if (window.CQEnv && typeof window.CQEnv.getCssVar === 'function') {
+      return window.CQEnv.getCssVar(name, fallback);
+    }
+    if (Object.prototype.hasOwnProperty.call(_varCache, name)) return _varCache[name] || fallback;
     try {
       var v = getComputedStyle(document.documentElement).getPropertyValue(name);
       v = (v || '').trim();
+      _varCache[name] = v;
       return v || fallback;
     } catch (e) { return fallback; }
   };
@@ -259,9 +278,11 @@
     var b = parseInt(hex.substr(4, 2), 16);
     return (r * 0.299 + g * 0.587 + b * 0.114) > 150;
   };
-  /** 页面底色是否偏亮 */
+  /** 页面底色是否偏亮（带主题/皮肤缓存） */
   C.pageIsLight = function () {
-    return C.isLight(C.cssVar('--bg', C.cssVar('--panel', '#0d1020')));
+    if (_lightCache !== null) return _lightCache;
+    _lightCache = C.isLight(C.cssVar('--bg', C.cssVar('--panel', '#0d1020')));
+    return _lightCache;
   };
 
   /** 圆角矩形轨迹点是否在视口内（画布外的点直接跳过） */

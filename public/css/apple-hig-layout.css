@@ -219,8 +219,8 @@ html[data-theme] .topbar .topbar-tools .icon-btn .tool-label {
   padding: 0 !important;
 }
 
-/* 留言箱红色未读角标：iOS/macOS 标准右上角悬浮徽章，不撑破按钮底部 */
-html[data-theme] .topbar .topbar-tools .ib-top-btn .ib-badge {
+/* 留言箱红色未读角标：iOS/macOS 标准右上角悬浮徽章，不撑破按钮底部（[hidden] 时严格隐藏） */
+html[data-theme] .topbar .topbar-tools .ib-top-btn .ib-badge:not([hidden]) {
   position: absolute !important;
   top: -5px !important;
   right: -5px !important;
@@ -1440,7 +1440,11 @@ html[data-theme] .topbar .topbar-tools .ib-top-btn .ib-badge {
  * ========================================================================== */
 
 /* 13.1 [hidden] 绝对隐藏权威 + 桌面外壳 (sk-desktop) 独占顶栏与滚区 */
-[hidden] {
+[hidden],
+html[data-theme] [hidden],
+html[data-skin][data-theme] [hidden],
+html[data-theme] .topbar [hidden],
+html[data-theme] .topbar .topbar-tools [hidden] {
   display: none !important;
 }
 html[data-skin="sk-desktop"].dsk-shell-on :is(.topbar, .gdk, .tutor-fab, .fb-fab) {
@@ -1598,23 +1602,31 @@ html[data-theme="light"] .kb-toc {
 }
 
 /* 13.6 次级按钮 (.btn-ghost / .kb-fold-all) 补齐清晰的 Apple HIG 细描边与柔底，避免浮空纯文字 */
-html[data-theme="dark"] :is(.btn-ghost, .kb-fold-all) {
-  background: rgba(255, 255, 255, 0.07) !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+html[data-theme="dark"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all),
+html[data-skin][data-theme="dark"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all),
+:is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme="dark"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all) {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.20) !important;
   color: var(--ink, #eef3fb) !important;
 }
-html[data-theme="dark"] :is(.btn-ghost, .kb-fold-all):hover {
-  background: rgba(255, 255, 255, 0.13) !important;
-  border-color: color-mix(in srgb, var(--accent, #eab85c) 50%, rgba(255, 255, 255, 0.28)) !important;
+html[data-theme="dark"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all):hover,
+html[data-skin][data-theme="dark"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all):hover,
+:is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme="dark"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all):hover {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: color-mix(in srgb, var(--accent, #eab85c) 52%, rgba(255, 255, 255, 0.28)) !important;
 }
-html[data-theme="light"] :is(.btn-ghost, .kb-fold-all) {
-  background: rgba(24, 32, 44, 0.045) !important;
-  border: 1px solid rgba(24, 32, 44, 0.16) !important;
+html[data-theme="light"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all),
+html[data-skin][data-theme="light"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all),
+:is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme="light"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all) {
+  background-color: rgba(24, 32, 44, 0.05) !important;
+  border: 1px solid rgba(24, 32, 44, 0.18) !important;
   color: var(--ink, #1b222c) !important;
 }
-html[data-theme="light"] :is(.btn-ghost, .kb-fold-all):hover {
-  background: rgba(24, 32, 44, 0.09) !important;
-  border-color: color-mix(in srgb, var(--accent, #0a84ff) 45%, rgba(24, 32, 44, 0.22)) !important;
+html[data-theme="light"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all):hover,
+html[data-skin][data-theme="light"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all):hover,
+:is(html[data-skin="sk-desktop"], html[data-skin="sk-dunhuang"], html[data-skin="sk-aurora-veil"])[data-theme="light"] :is(.btn.btn-ghost, .btn-ghost, .kb-fold-all):hover {
+  background-color: rgba(24, 32, 44, 0.10) !important;
+  border-color: color-mix(in srgb, var(--accent, #0a84ff) 48%, rgba(24, 32, 44, 0.24)) !important;
 }
 
 /* 13.7 GESP 救急页去重：隐藏由 student-tools 注入的重复复制按钮 */

@@ -202,7 +202,13 @@
       }, [offscreen]);
 
       new MutationObserver(sendState).observe(root, { attributes: true, attributeFilter: ['data-skin', 'data-theme', 'data-perf', 'data-fx-tier'] });
-      new MutationObserver(sendState).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+      let lastAdminWk = inAdminMode();
+      new MutationObserver(() => {
+        const cur = inAdminMode();
+        if (cur === lastAdminWk) return;
+        lastAdminWk = cur;
+        sendState();
+      }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
       window.addEventListener('skinchanged', sendState);
       window.addEventListener('themechange', sendState);
       window.addEventListener('fx-tier-change', sendState);
@@ -367,7 +373,13 @@ void main(){
       if (reduceMotion()) { gl.uniform1f(uT, 40); gl.drawArrays(gl.TRIANGLES, 0, 3); } else kick();
     };
     new MutationObserver(refresh).observe(root, { attributes: true, attributeFilter: ['data-skin', 'data-theme', 'data-perf', 'data-fx-tier'] });
-    new MutationObserver(refresh).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    let lastAdminFb = inAdminMode();
+    new MutationObserver(() => {
+      const cur = inAdminMode();
+      if (cur === lastAdminFb) return;
+      lastAdminFb = cur;
+      refresh();
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('skinchanged', refresh); window.addEventListener('themechange', refresh); window.addEventListener('fx-tier-change', refresh);
     document.addEventListener('visibilitychange', () => { hidden = document.hidden; if (hidden && raf) { cancelAnimationFrame(raf); raf = 0; } else kick(); });
     let rz = 0; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { resize(); kick(); }, 160); });

@@ -659,7 +659,13 @@
       attributes: true,
       attributeFilter: ['data-skin', 'data-theme', 'data-perf', 'data-fx', 'data-fx-tier'],
     });
-    new MutationObserver(syncState).observe(document.body, {
+    let lastSkinAdmin = Boolean(document.body && (document.body.classList.contains('admin') || document.body.classList.contains('admin-mode')));
+    new MutationObserver(() => {
+      const cur = Boolean(document.body && (document.body.classList.contains('admin') || document.body.classList.contains('admin-mode')));
+      if (cur === lastSkinAdmin) return;
+      lastSkinAdmin = cur;
+      syncState();
+    }).observe(document.body, {
       attributes: true,
       attributeFilter: ['class'],
     });
