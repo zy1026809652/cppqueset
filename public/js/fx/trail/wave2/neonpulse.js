@@ -48,6 +48,29 @@
       if (rings.length > MAX_RING) rings.shift();
     }
 
+    // 预烘焙 4 色霓虹外辉光 & 白核精灵（零每帧 createRadialGradient 分配）
+    var glowSprites = {};
+    var coreSprites = {};
+    HUES.forEach(function (h) {
+      var sc = document.createElement('canvas'); sc.width = 64; sc.height = 64;
+      var sx = sc.getContext('2d');
+      var g = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0, C.hsla(h, 100, 72, 0.34));
+      g.addColorStop(0.55, C.hsla(h, 100, 60, 0.16));
+      g.addColorStop(1, C.hsla(h, 100, 55, 0));
+      sx.fillStyle = g; sx.fillRect(0, 0, 64, 64);
+      glowSprites[h] = sc;
+
+      var cc = document.createElement('canvas'); cc.width = 24; cc.height = 24;
+      var cx = cc.getContext('2d');
+      var cg = cx.createRadialGradient(12, 12, 0, 12, 12, 12);
+      cg.addColorStop(0, 'rgba(255,255,255,0.85)');
+      cg.addColorStop(0.5, C.hsla(h, 100, 80, 0.5));
+      cg.addColorStop(1, C.hsla(h, 100, 70, 0));
+      cx.fillStyle = cg; cx.fillRect(0, 0, 24, 24);
+      coreSprites[h] = cc;
+    });
+
     /** 单枚环：点亮 → 呼吸 → 外扩熄灭 */
     function drawRing(rg, now) {
       var age = now - rg.t;
@@ -56,21 +79,18 @@
       var core, radius, alpha, width;
 
       if (age < LIGHT) {
-        // 点亮：内核一记爆闪
         var k = age / LIGHT;
         core = 1;
         radius = C.lerp(rg.r0, 13, k * k);
         alpha = C.clamp(k * 1.6, 0, 1);
         width = C.lerp(4.5, 2.2, k);
       } else if (age < LIGHT + HOLD) {
-        // 呼吸：两下心跳般的明暗
         var k2 = (age - LIGHT) / HOLD;
         core = 1;
         radius = 13 + Math.sin(k2 * Math.PI * 2) * 1.8;
         alpha = 0.92 + Math.sin(k2 * Math.PI * 2) * 0.08;
         width = 2.2;
       } else {
-        // 熄灭：外扩 + 变细 + 淡出
         var k3 = (age - LIGHT - HOLD) / FADE;
         core = 1 - k3;
         radius = 13 + k3 * 22;
@@ -78,25 +98,20 @@
         width = 2.2 * (1 - k3 * 0.85);
       }
 
-      // 外辉光
-      var g = ctx.createRadialGradient(rg.x, rg.y, 0, rg.x, rg.y, radius * 1.9);
-      g.addColorStop(0, C.hsla(hue, 100, 72, 0.34 * alpha * core));
-      g.addColorStop(0.55, C.hsla(hue, 100, 60, 0.16 * alpha * core));
-      g.addColorStop(1, C.hsla(hue, 100, 55, 0));
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(rg.x, rg.y, radius * 1.9, 0, Math.PI * 2);
-      ctx.fill();
+      // 外辉光（精灵零分配绘制）
+      var gr = radius * 1.9;
+      if (core * alpha > 0.01 && glowSprites[hue]) {
+        ctx.globalAlpha = core * alpha;
+        ctx.drawImage(glowSprites[hue], rg.x - gr, rg.y - gr, gr * 2, gr * 2);
+      }
 
       // 环体（零 shadowBlur 双层加色霓虹管）
-      ctx.save();
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 1;
       ctx.strokeStyle = C.hsla(hue, 100, 62, 0.28 * alpha);
       ctx.lineWidth = width + 6;
       ctx.beginPath();
       ctx.arc(rg.x, rg.y, radius, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.restore();
       ctx.strokeStyle = C.hsla(hue, 100, 68, alpha);
       ctx.lineWidth = width;
       ctx.beginPath();
@@ -110,16 +125,11 @@
       ctx.arc(rg.x, rg.y, Math.max(0.5, radius - width * 0.4), 0, Math.PI * 2);
       ctx.stroke();
 
-      // 中心白核（只在点亮/呼吸时亮）
-      if (core > 0.02) {
-        var cg = ctx.createRadialGradient(rg.x, rg.y, 0, rg.x, rg.y, 7);
-        cg.addColorStop(0, 'rgba(255,255,255,' + (0.85 * core * alpha) + ')');
-        cg.addColorStop(0.5, C.hsla(hue, 100, 80, 0.5 * core * alpha));
-        cg.addColorStop(1, C.hsla(hue, 100, 70, 0));
-        ctx.fillStyle = cg;
-        ctx.beginPath();
-        ctx.arc(rg.x, rg.y, 7, 0, Math.PI * 2);
-        ctx.fill();
+      // 中心白核（精灵零分配绘制）
+      if (core > 0.02 && coreSprites[hue]) {
+        ctx.globalAlpha = core * alpha;
+        ctx.drawImage(coreSprites[hue], rg.x - 7, rg.y - 7, 14, 14);
+        ctx.globalAlpha = 1;
       }
     }
 

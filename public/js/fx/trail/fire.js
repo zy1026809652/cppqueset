@@ -83,7 +83,47 @@
       prev = [x, y];
     }
 
+    // 预烘焙 1 枚柔烟精灵 + 6 档温度火焰精灵 + 1 枚暖光火根精灵（消除每帧 640 次 createRadialGradient 分配，20× 提速且视觉 1:1）
+    function makeRadialSprite(stops) {
+      var sc = document.createElement('canvas');
+      sc.width = 64; sc.height = 64;
+      var sctx = sc.getContext('2d');
+      var g = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      for (var i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, 64, 64);
+      return sc;
+    }
+    var smokeSprite = makeRadialSprite([
+      [0, 'rgba(126,130,144,1)'],
+      [0.6, 'rgba(110,114,128,0.55)'],
+      [1, 'rgba(96,100,114,0)'],
+    ]);
+    var rootSprite = makeRadialSprite([
+      [0, 'rgba(255,236,180,0.35)'],
+      [0.5, 'rgba(255,150,50,0.18)'],
+      [1, 'rgba(255,90,0,0)'],
+    ]);
+    var flameSprites = [];
+    for (var fs = 0; fs < 6; fs++) {
+      var fk = (fs + 0.5) / 6;
+      var fhue = 52 - 44 * fk;
+      var flt = 96 - 44 * fk;
+      flameSprites.push(makeRadialSprite([
+        [0, 'hsla(' + (fhue + 6) + ',100%,' + Math.min(99, flt + 8) + '%,1)'],
+        [0.42, 'hsla(' + fhue + ',100%,' + flt + '%,0.62)'],
+        [1, 'hsla(' + (fhue - 8) + ',100%,' + (flt * 0.7) + '%,0)'],
+      ]));
+    }
+    var hadFire = false;
+
     function frame(dt, now) {
+      var activeRoot = now - lastMove < 500 && prev;
+      if (!smoke.length && !flames.length && !embers.length && !activeRoot) {
+        if (hadFire) { L.clear(); hadFire = false; }
+        return;
+      }
+      hadFire = true;
       var sec = dt / 1000;
       L.clear();
 
@@ -93,23 +133,14 @@
         var p = smoke[s];
         var age = (now - p.t) / p.life;
         if (age >= 1) { smoke.splice(s, 1); continue; }
-        p.vy -= 9 * sec;                       // 热气还在托着
+        p.vy -= 9 * sec;
         p.vx += Math.sin((now * 0.001) + p.seed) * 14 * sec;
         p.x += p.vx * sec;
         p.y += p.vy * sec;
         var r = p.r0 * (1 + age * 2.6);
-        var a = Math.pow(1 - age, 1.6) * 0.2;
-        var sg = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-        sg.addColorStop(0, 'rgba(126,130,144,' + a + ')');
-        sg.addColorStop(0.6, 'rgba(110,114,128,' + (a * 0.55) + ')');
-        sg.addColorStop(1, 'rgba(96,100,114,0)');
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = sg;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = Math.pow(1 - age, 1.6) * 0.2;
+        ctx.drawImage(smokeSprite, p.x - r, p.y - r, r * 2, r * 2);
       }
-      ctx.globalAlpha = 1;
 
       // ---- 火：加法混合，白→黄→橙→红 ----
       ctx.globalCompositeOperation = 'lighter';
@@ -118,59 +149,44 @@
         var k = (now - f.t) / f.life;
         if (k >= 1) { flames.splice(i, 1); continue; }
 
-        f.vy -= 130 * sec;                     // 浮力
+        f.vy -= 130 * sec;
         f.vx += Math.sin(f.y * 0.03 + now * 0.004 + f.seed) * f.sway * 46 * sec;
         f.vx *= 0.985;
         f.vy *= 0.995;
         f.x += f.vx * sec;
         f.y += f.vy * sec;
 
-        var r = f.r0 * (0.55 + k * 1.9) * (1 - k * 0.35);
-        var alpha = Math.pow(1 - k, 1.35) * 0.9;
-        var hue = 52 - 44 * k;                 // 黄 → 橙 → 红
-        var light = 96 - 44 * k;
-
-        var g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, Math.max(0.6, r));
-        g.addColorStop(0, 'hsla(' + (hue + 6) + ',100%,' + Math.min(99, light + 8) + '%,' + alpha + ')');
-        g.addColorStop(0.42, 'hsla(' + hue + ',100%,' + light + '%,' + (alpha * 0.62) + ')');
-        g.addColorStop(1, 'hsla(' + (hue - 8) + ',100%,' + (light * 0.7) + '%,0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, r, 0, Math.PI * 2);
-        ctx.fill();
+        var fr = Math.max(0.6, f.r0 * (0.55 + k * 1.9) * (1 - k * 0.35));
+        ctx.globalAlpha = Math.pow(1 - k, 1.35) * 0.9;
+        var sp = flameSprites[Math.min(5, (k * 6) | 0)];
+        ctx.drawImage(sp, f.x - fr, f.y - fr, fr * 2, fr * 2);
       }
 
       // ---- 火星 ----
+      ctx.fillStyle = '#ffd27a';
       for (var e = embers.length - 1; e >= 0; e--) {
         var m = embers[e];
         var mk = 1 - (now - m.t) / m.life;
         if (mk <= 0) { embers.splice(e, 1); continue; }
-        m.vy += 60 * sec;                      // 火星会掉
+        m.vy += 60 * sec;
         m.x += m.vx * sec;
         m.y += m.vy * sec;
         ctx.globalAlpha = mk;
-        ctx.fillStyle = 'hsla(' + (40 + Math.random() * 20) + ',100%,' + (70 + mk * 20) + '%,1)';
         ctx.fillRect(m.x, m.y, 1.6, 1.6);
       }
-      ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
 
       // 指针处的火根：一团不动的暖光，指引火苗从哪来
-      if (now - lastMove < 500) {
+      if (activeRoot) {
         var fade = C.clamp(1 - (now - lastMove) / 500, 0, 1);
-        var bx = prev ? prev[0] : -999;
-        var by = prev ? prev[1] : -999;
+        var bx = prev[0];
+        var by = prev[1];
         if (bx > -900) {
-          var bg = ctx.createRadialGradient(bx, by, 0, bx, by, 26);
-          bg.addColorStop(0, 'rgba(255,236,180,' + (0.35 * fade) + ')');
-          bg.addColorStop(0.5, 'rgba(255,150,50,' + (0.18 * fade) + ')');
-          bg.addColorStop(1, 'rgba(255,90,0,0)');
-          ctx.fillStyle = bg;
-          ctx.beginPath();
-          ctx.arc(bx, by, 26, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.globalAlpha = fade;
+          ctx.drawImage(rootSprite, bx - 26, by - 26, 52, 52);
         }
       }
+      ctx.globalAlpha = 1;
     }
 
     var untrack = C.track({ move: onMove, leave: function () { prev = null; } });

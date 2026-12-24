@@ -739,13 +739,14 @@ void main() {
     const cfg = getCfg();
     const isUltimate = Boolean(cfg.ultimateFx);
     const pointerMoving = Math.abs(targetLX - lightX) >= 0.002 || Math.abs(targetLY - lightY) >= 0.002;
-    const active = liveT < 1 || rectsDirty || bgDirty || now < rectsDynamicUntil || pointerMoving || (now - lastPointerAt < 400);
-    const gap = active ? Math.max(16, frameGap) : Math.max(50, frameGap);
+    const active = scrollWakeOnly || liveT < 1 || rectsDirty || bgDirty || now < rectsDynamicUntil || pointerMoving || (now - lastPointerAt < 400);
+    const gap = scrollWakeOnly ? 0 : (active ? Math.max(16, frameGap) : Math.max(50, frameGap));
     if (now - last < gap) {
       raf = requestAnimationFrame(loop);
       return;
     }
     last = now;
+    scrollWakeOnly = false;
 
     if (!live.length) {
       if (!clearedEmpty) {
