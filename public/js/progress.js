@@ -361,11 +361,13 @@ export async function renderProgress(view) {
         ${drafts.length ? `<a class="btn btn-amber btn-sm" href="#/level/${esc(drafts[0].slug)}">继续上次草稿</a>` : ''}
         <details class="pg-more-actions">
           <summary>更多</summary>
-          <a class="btn btn-ghost btn-sm" href="#/map">${ICON.back} 回地图</a>
-          <button type="button" class="btn btn-ghost btn-sm" data-act="refresh">刷新进度</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-act="copy">复制小结</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-act="print">打印</button>
-          <button type="button" class="btn btn-ghost btn-sm" data-act="kbd" aria-expanded="false" aria-controls="pg-kbd">快捷键</button>
+          <div class="pg-more-menu" role="menu">
+            <a class="btn btn-ghost btn-sm" role="menuitem" href="#/map">${ICON.back} 回地图</a>
+            <button type="button" class="btn btn-ghost btn-sm" role="menuitem" data-act="refresh">刷新进度</button>
+            <button type="button" class="btn btn-ghost btn-sm" role="menuitem" data-act="copy">复制小结</button>
+            <button type="button" class="btn btn-ghost btn-sm" role="menuitem" data-act="print">打印</button>
+            <button type="button" class="btn btn-ghost btn-sm" role="menuitem" data-act="kbd" aria-expanded="false" aria-controls="pg-kbd">快捷键</button>
+          </div>
         </details>
       </div>
     </div>

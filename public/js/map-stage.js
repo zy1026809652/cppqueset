@@ -84,8 +84,17 @@ export function mountMapStage(root, { instant = false } = {}) {
     const rect = svg.getBoundingClientRect();
     /* 图还没完成布局（高度为 0）时算出来的 progress 会直接等于 1，
        等于把剩下的图标永久判成「已画完」。等下一次 scroll / resize 再说。 */
-    if (!rect.height || rect.height < 200) {
-      requestAnimationFrame(update);
+    if (!svg.isConnected) {
+      finished = true;
+      return;
+    }
+    if (!rect.height) {
+      if ((update._tries = (update._tries || 0) + 1) < 30) {
+        requestAnimationFrame(update);
+      } else {
+        showAll();
+        finished = true;
+      }
       return;
     }
     const vh = innerHeight || 1;

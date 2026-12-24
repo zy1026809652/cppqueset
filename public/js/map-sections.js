@@ -77,15 +77,17 @@ function withGrade(meta, levels) {
   let to = 0;
   let count = 0;
   let passed = 0;
+  const indices = [];
   for (let i = 0; i < list.length; i += 1) {
     const lv = list[i];
     if (Number(lv && lv.grade) !== meta.grade) continue;
     if (!count) from = i + 1;
     to = i + 1;
     count += 1;
+    indices.push(i);
     if (lv.passed) passed += 1;
   }
-  return count ? { ...meta, from, to, count, passed } : null;
+  return count ? { ...meta, from, to, count, passed, indices } : null;
 }
 
 /**

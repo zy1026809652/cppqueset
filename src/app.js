@@ -44,6 +44,8 @@ function securityHeaders(req, res, next) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'same-origin');
+  res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
   res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
   res.setHeader(
     'Content-Security-Policy',
@@ -114,10 +116,13 @@ function createApp() {
       index: 'index.html',
       etag: true,
       setHeaders(res, filePath) {
-        // 自有服务器部署：JS/CSS 一律走协商缓存（etag → 304）。
-        // 这样每次部署后学生一刷新就拿到新前端，不会再出现「线上还是旧界面」
-        // 却要等 1 小时缓存过期的情况；304 响应体为空，同时开着 gzip，开销可忽略。
-        res.setHeader('Cache-Control', 'no-cache');
+        // 带 ?v= 版本号的静态资源强缓存 immutable，省去每次切页 ~70 次 304 协商；HTML 保持 no-cache 立即更新
+        const rawUrl = (res.req && res.req.originalUrl) || '';
+        if (/[?&]v=/.test(rawUrl) && !/\.html?$/i.test(filePath)) {
+          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+        } else {
+          res.setHeader('Cache-Control', 'no-cache');
+        }
       },
     }),
   );

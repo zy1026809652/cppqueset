@@ -14,7 +14,7 @@
  */
 
 import { api } from './api.js';
-import { render as md } from './md.js?v=20261223l';
+import { render as md, renderInline as mdInline } from './md.js?v=20261224e';
 import { esc, toast, zeroCanSpeak } from './ui.js';
 import { sfx } from './sound.js';
 
@@ -444,7 +444,7 @@ export async function renderKnowledge(view) {
         <span class="kb-card-mark" aria-hidden="true">${p.read ? '✓' : '○'}</span>
         ${tagHtml}
         <span class="kb-card-title">${esc(p.title)}</span>
-        <span class="kb-card-hook">${esc(p.hook || '')}</span>
+        <span class="kb-card-hook">${mdInline(p.hook || '')}</span>
         <span class="kb-card-meta">${p.estimatedMinutes || 4} 分钟</span>
       </a>`;
     }).join('');
@@ -748,7 +748,7 @@ export async function renderKnowledgePoint(view, slug) {
       <header class="kb-read-head">
         <span class="kb-read-module mono">${esc(mod.title || '')}</span>
         <h1 class="kb-read-title">${esc(p.title || '')}</h1>
-        <span class="kb-read-meta mono">预计 ${p.estimatedMinutes || 4} 分钟自学 · 共 ${stepNavItems.length} 步</span>
+        <span class="kb-read-meta mono">预计 ${Math.max(Number(p.estimatedMinutes) || 4, Math.round((String(p.storyMd || '').length + JSON.stringify(p.examples || []).length) / 550))} 分钟自学 · 共 ${stepNavItems.length} 步</span>
         <div class="kb-skins" role="group" aria-label="阅读皮肤">
           <span class="tone-chip" data-kb-tone aria-hidden="true">学长陪读中</span>
           <span class="kb-skins-label">纸色</span>
@@ -787,7 +787,7 @@ export async function renderKnowledgePoint(view, slug) {
           ${p.hook ? `
           <div class="kb-sticky-note">
             <span class="kb-sticky-label">📌 一句话记住它</span>
-            <p class="kb-sticky-text">${esc(p.hook)}</p>
+            <p class="kb-sticky-text">${mdInline(p.hook)}</p>
           </div>` : ''}
 
           ${hb.buckets.introMd ? `<div class="kb-intro-body">${md(hb.buckets.introMd)}</div>` : ''}
@@ -879,7 +879,7 @@ export async function renderKnowledgePoint(view, slug) {
               </div>
               <div class="kb-ex-q">${renderQuestion(ex.q || '')}</div>
               <details class="kb-ex-sol">
-                <summary>▸ 展开人话思路、代码与避坑提示</summary>
+                <summary><span class="sol-closed">展开人话思路、代码与避坑提示</span><span class="sol-open">收起思路与代码</span></summary>
                 <div class="kb-ex-a">${renderExampleAnswer(ex.a || '')}</div>
               </details>
             </article>`;
@@ -897,7 +897,7 @@ export async function renderKnowledgePoint(view, slug) {
             ${topNotes.map((n, idx) => `
               <div class="kb-pocket-item">
                 <span class="kb-pocket-no">${idx + 1}</span>
-                <div>${md(String(n))}</div>
+                <div>${md(String(n).replace(/^\s*\d+[.)、]\s*/, ''))}</div>
               </div>`).join('')}
           </div>
           ${moreNotes.length ? `
@@ -982,7 +982,10 @@ export async function renderKnowledgePoint(view, slug) {
       const text = codeEl.textContent || '';
       if (!text.trim()) return;
       const langCls = Array.from(codeEl.classList).find((c) => c.startsWith('lang-'));
-      const langLabel = langCls ? langCls.replace('lang-', '').toUpperCase() : 'C++';
+      const rawLang = langCls ? langCls.replace('lang-', '').toLowerCase() : '';
+      const langLabel = (rawLang === 'cpp' || rawLang === 'c++' || rawLang === 'cc' || rawLang === 'cxx')
+        ? 'C++'
+        : rawLang ? rawLang.toUpperCase() : '示例 / 输出';
       const wrap = document.createElement('div');
       wrap.className = 'kb-code-wrap';
       pre.parentNode.insertBefore(wrap, pre);

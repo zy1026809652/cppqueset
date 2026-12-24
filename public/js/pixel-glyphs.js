@@ -646,15 +646,77 @@ const ART = {
 /* ------------------------------------------------------------ 关卡 → 图形 */
 
 /* GESP 1~8 每类的奇数题 / 偶数题是两种不同任务（见 content/gesp 生成器），分别配图 */
+/* 每道 GESP 专项关映射到语义匹配且相邻不重复的 16×16 像素印章 */
+const GESP_EXACT = {
+  'g1-arith-1': 'math-func',        // 温度换算
+  'g1-arith-2': 'order-divmod',     // 分钟累加求时刻
+  'g1-arith-3': 'matrix-sum',       // 矩形周长与面积
+  'g1-arith-4': 'divmod',           // 奇偶与三五公倍数
+  'g1-arith-5': 'for-sumk',         // 正负零三类计数
+  'g1-arith-6': 'string-palindrome',// 数位拆解回文
+  'g1-arith-7': 'loop-table',       // 嵌套循环矩形边框
+  'g1-arith-8': 'greedy-coin',      // 购物满减最优付款
+  'g2-array-basic-1': 'array-max',        // 严格次大值
+  'g2-array-basic-2': 'array-sum',        // 奇偶分组输出
+  'g2-array-basic-3': 'count-sort',       // 桶计数直方统计
+  'g2-array-basic-4': 'char-ascii',       // 大小写字母互换
+  'g2-array-basic-5': 'two-pointer',      // 子序列顺序判定
+  'g2-array-basic-6': 'transpose',        // 矩形顺时针旋转 90 度
+  'g2-array-basic-7': 'simulate-queue',   // 开关灯状态模拟
+  'g2-array-basic-8': 'enum-chicken',     // 勾股三元组枚举
+  'g3-matrix-1': 'base-convert',     // 十六进制转十进制
+  'g3-matrix-2': 'bit-trick',        // 二的整数次幂掩码
+  'g3-matrix-3': 'prefix-sum',       // 区间偶数计数前缀和
+  'g3-matrix-4': 'two-pointer',      // 有序数组去重
+  'g3-matrix-5': 'gcd-lcm',          // 区间因数最多
+  'g3-matrix-6': 'for-stairs',       // 杨辉三角第 N 行
+  'g3-matrix-7': 'recursion-fib',    // 汉诺塔第 K 步
+  'g3-matrix-8': 'sort-rank',        // 版本号排序
+  'g4-matrix-1': 'struct-sort',      // 多关键字竞赛排名
+  'g4-matrix-2': 'recurrence-stairs',// 杨辉三角斜线路径
+  'g4-matrix-3': 'diff-range',       // 二维前缀与差分
+  'g4-matrix-4': 'bigint-add',       // 高精度大数除法
+  'g4-matrix-5': 'map-count',        // STL 集合查询
+  'g4-matrix-6': 'subset-even',      // 递归排列组合
+  'g4-matrix-7': 'greedy-coin',      // 快递双指针装箱
+  'g5-bsearch-1': 'bsearch',         // 二分答案：木材加工
+  'g5-bsearch-2': 'lowerbound',      // 并行打印最短时间
+  'g5-bsearch-3': 'greedy-coin',     // 贪心分糖果
+  'g5-bsearch-4': 'stack-bracket',   // 单调栈
+  'g5-bsearch-5': 'prime-sieve',     // 欧拉筛素数和
+  'g5-bsearch-6': 'merge-count',     // 分治求极值
+  'g5-bsearch-7': 'linked-list',     // 双栈模拟队列
+  'g5-bsearch-8': 'vector-dynamic',  // 线性探测哈希
+  'g6-bfs-grid-1': 'bfs-maze',       // 象棋马的遍历
+  'g6-bfs-grid-2': 'dfs-island',     // 八连通细胞群
+  'g6-bfs-grid-3': 'knapsack-full',  // 背包恰好装满
+  'g6-bfs-grid-4': 'tree-traverse',  // 无根树重心
+  'g6-bfs-grid-5': 'lis-linear',     // 环形房屋状态机 DP
+  'g6-bfs-grid-6': 'graph-build',    // 二分图染色
+  'g6-bfs-grid-7': 'string-palindrome', // KMP 模式匹配
+  'g7-dijkstra-1': 'shortest',
+  'g7-dijkstra-2': 'dijkstra',
+  'g7-dijkstra-3': 'path-count',
+  'g7-dijkstra-4': 'floyd-path',
+  'g7-dijkstra-5': 'mst-kruskal',
+  'g7-dijkstra-6': 'topo-sort',
+  'g8-bitmask-1': 'tsp',
+  'g8-bitmask-2': 'bitmask-dp',
+  'g8-bitmask-3': 'subset-even',
+  'g8-bitmask-4': 'interval-dp',
+  'g8-bitmask-5': 'tree-dp',
+  'g8-bitmask-6': 'fast-pow',
+};
+
 const GESP_RULES = [
-  ['g1-arith', (n) => (n % 2 ? 'mul' : 'divmod')],
-  ['g2-array-basic', (n) => (n % 2 ? 'array-max' : 'array-sum')],
-  ['g3-matrix', (n) => (n % 2 ? 'matrix-sum' : 'transpose')],
-  ['g4-matrix', (n) => (n % 2 ? 'matrix-sum' : 'transpose')],
-  ['g5-bsearch', (n) => (n % 2 ? 'bsearch' : 'lowerbound')],
-  ['g6-bfs-grid', (n) => (n % 2 ? 'maze' : 'islands')],
-  ['g7-dijkstra', (n) => (n % 2 ? 'shortest' : 'path-count')],
-  ['g8-bitmask', (n) => (n % 2 ? 'tsp' : 'subset-even')],
+  ['g1-arith', (n) => GESP_EXACT['g1-arith-' + n] || (n % 2 ? 'mul' : 'divmod')],
+  ['g2-array-basic', (n) => GESP_EXACT['g2-array-basic-' + n] || (n % 2 ? 'array-max' : 'array-sum')],
+  ['g3-matrix', (n) => GESP_EXACT['g3-matrix-' + n] || (n % 2 ? 'matrix-sum' : 'transpose')],
+  ['g4-matrix', (n) => GESP_EXACT['g4-matrix-' + n] || (n % 2 ? 'matrix-sum' : 'transpose')],
+  ['g5-bsearch', (n) => GESP_EXACT['g5-bsearch-' + n] || (n % 2 ? 'bsearch' : 'lowerbound')],
+  ['g6-bfs-grid', (n) => GESP_EXACT['g6-bfs-grid-' + n] || (n % 2 ? 'maze' : 'islands')],
+  ['g7-dijkstra', (n) => GESP_EXACT['g7-dijkstra-' + n] || (n % 2 ? 'shortest' : 'path-count')],
+  ['g8-bitmask', (n) => GESP_EXACT['g8-bitmask-' + n] || (n % 2 ? 'tsp' : 'subset-even')],
 ];
 
 /* 老关卡的 slug 都在 ART 里；万一以后新加关只填了题面，按关键词兜底 */

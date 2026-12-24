@@ -181,11 +181,11 @@ function metrics(cols, vbw) {
   const narrow = vbw <= 560;
   return narrow
     ? {
-      narrow, vbw, pad: 16, cols: 4, tile: 84, gap: 22, rowGap: 26, labelGap: 15,
+      narrow, vbw, pad: 16, cols: 4, tile: 84, gap: 22, rowGap: 34, labelGap: 17,
       headH: 42, headGap: 18, labelFont: 10, numFont: 9.5, headFont: 14, bigFont: 26,
     }
     : {
-      narrow, vbw, pad: 34, cols: 6, tile: 108, gap: 0, rowGap: 26, labelGap: 17,
+      narrow, vbw, pad: 34, cols: 6, tile: 108, gap: 0, rowGap: 36, labelGap: 19,
       headH: 46, headGap: 20, labelFont: 11, numFont: 10, headFont: 15.5, bigFont: 34,
     };
 }
@@ -202,28 +202,30 @@ function build(levels, M) {
   sectionProgress(levels).forEach((sec, gi) => {
     const from = sec.from - 1;
     const to = Math.min(sec.to, levels.length);
-    const items = levels.slice(from, to);
-    if (!items.length) return;
-    const passed = items.filter((l) => l.passed).length;
+    const entries = Array.isArray(sec.indices) && sec.indices.length
+      ? sec.indices.map((idx) => ({ lv: levels[idx], idx })).filter((e) => e.lv)
+      : levels.slice(from, to).map((lv, k) => ({ lv, idx: from + k }));
+    if (!entries.length) return;
+    const passed = entries.filter((e) => e.lv.passed).length;
 
-    blocks.push({ kind: 'head', y, h: M.headH, gi, items: items.length, passed, from, secFrom: sec.from, name: sec.name });
-    y += M.headH + 14;
+    blocks.push({ kind: 'head', y, h: M.headH, gi, items: entries.length, passed, from, secFrom: sec.from, name: sec.name });
+    y += M.headH + 16;
 
-    const rows = Math.ceil(items.length / M.cols);
-    items.forEach((lv, k) => {
+    const rows = Math.ceil(entries.length / M.cols);
+    entries.forEach(({ lv, idx }, k) => {
       const r = Math.floor(k / M.cols);
       const c = k % M.cols;
-      const inRow = Math.min(M.cols, items.length - r * M.cols);
+      const inRow = Math.min(M.cols, entries.length - r * M.cols);
       const x0 = M.pad + (contentW - (inRow * M.tile + (inRow - 1) * gap)) / 2;
       blocks.push({
         kind: 'tile',
-        i: from + k,
+        i: idx,
         lv,
         gi,
         x: x0 + c * (M.tile + gap),
         y: y + r * rowPitch,
         h: M.tile,
-        last: k === items.length - 1,
+        last: k === entries.length - 1,
       });
     });
     y += rows * rowPitch;
@@ -276,19 +278,23 @@ function tile(b, M, C, cur) {
     <rect class="node-disc tile-hit" x="${x}" y="${y}" width="${s}" height="${s}" rx="${rad}"
       fill="transparent" stroke="none" pointer-events="all"/>
     <text class="tile-no" x="${x + 10}" y="${y + 16}"
-      font-family="JetBrains Mono Variable, ui-monospace, monospace"
+      font-family="var(--font-mono, ui-monospace, monospace)"
       font-size="${M.numFont}" font-weight="700"
       fill="${state === 'locked' ? C.faint : state === 'passed' || cur ? '#08111c' : hue}"
       opacity="${state === 'locked' ? '.7' : '.66'}">${String(i + 1).padStart(2, '0')}</text>
     ${badge(x + s - 11, y + 11, cur ? 'current' : state === 'passed' ? 'passed' : state === 'open' ? 'open' : 'locked',
     cur ? '#08111c' : state === 'passed' ? C.pass : state === 'open' ? hue : C.faint,
     cur ? C.cur : state === 'passed' ? (C.dark ? '#08111c' : '#fff6e2') : '#08111c')}
-    ${glyph(glyphOf(lv), cx, cy - 1, s * 0.46, glyphColor, state === 'passed' ? 1.1 : glyphW)}
+    ${glyph(glyphOf(lv), cx, cy - 1, s * 0.46, glyphColor)}
     ${Array.from({ length: diff }, (_, k) => `<circle cx="${(cx - ((diff - 1) * 5.2) / 2 + k * 5.2).toFixed(1)}" cy="${(y + s - 8).toFixed(1)}" r="1.5" fill="${state === 'locked' ? C.faint : state === 'passed' || cur ? '#08111c' : hue}" opacity="${state === 'locked' ? '.45' : '.68'}"/>`).join('')}`;
 
+  const mins = Math.max(3, Math.round((Number(lv.testCount) || 6) * 0.9));
   return `<g class="node tile is-${state}${cur ? ' is-current' : ''}"
       data-slug="${esc(lv.slug)}" data-i="${i}" data-locked="${lv.unlocked || lv.passed ? '0' : '1'}"
-      data-title="${esc(lv.title || '')}" role="link" tabindex="0"
+      data-title="${esc(lv.title || '')}" data-topic="${esc(lv.topic || '')}"
+      data-diff="${diff}" data-mins="${mins}" data-state="${state}"
+      data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" data-s="${s}"
+      role="link" tabindex="0"
       aria-label="${esc(`第 ${i + 1} 关 ${lv.title || ''}，${
         state === 'passed' ? '已通过' : state === 'open' ? '可以挑战' : '还没解锁'}`)}">
     <g class="tile-body"${cur
@@ -298,10 +304,9 @@ function tile(b, M, C, cur) {
       fill="${cur ? C.nameCur : state === 'locked' ? C.nameLocked : C.name}"
       opacity="${state === 'locked' ? '.85' : '1'}">${esc(label)}</text>
     ${cur ? `<text class="tile-here" x="${cx}" y="${titleY + 13}" text-anchor="middle"
-      font-family="JetBrains Mono Variable, ui-monospace, monospace" font-size="${M.labelFont - 2}" letter-spacing="1.6"
+      font-family="var(--font-mono, ui-monospace, monospace)" font-size="${M.labelFont - 2}" letter-spacing="1.6"
       fill="${C.cur}" opacity=".9">NOW</text>` : ''}
     <rect class="ripple" x="${cx - 5}" y="${cy - 1}" width="10" height="2" rx="1" fill="${hue}" opacity="0"/>
-    ${card(lv, i, state, x + s / 2, y, s, M, C)}
     <rect class="tile-cell" x="${(x - 6).toFixed(1)}" y="${(y - 2).toFixed(1)}"
       width="${(s + 12).toFixed(1)}" height="${(cellBottom - (y - 2)).toFixed(1)}"
       fill="transparent" pointer-events="all" aria-hidden="true"/>
@@ -315,7 +320,7 @@ function card(lv, i, state, cx, top, s, M, C) {
   const y = (top - h - 10 < M.pad + M.headH + 10) ? (top + s + 10) : (top - h - 10);
   const diff = Math.max(1, Math.min(5, Number(lv.difficulty) || 1));
   const mins = Math.max(3, Math.round((Number(lv.testCount) || 6) * 0.9));
-  const status = state === 'passed' ? '已通过 · 可以回来重做' : state === 'open' ? '现在就能闯' : `先过第 ${i} 关`;
+  const status = state === 'passed' ? '已通过 · 可以回来重做' : state === 'open' ? '现在就能闯' : (i > 0 ? `先过第 ${i} 关` : '暂未解锁');
   return `<g class="node-card" pointer-events="none">
     <g transform="translate(${(x - w / 2).toFixed(0)} ${y.toFixed(0)})">
       <use href="#shCard" fill="${C.card}"/>
@@ -354,11 +359,11 @@ function head(b, M, C) {
       <use href="#shBand" fill="none" stroke="${hue}" stroke-opacity=".18" stroke-width="1"/>
     </g>
     <rect x="${M.pad - 8}" y="${b.y + 8}" width="3" height="${b.h - 16}" rx="1.5" fill="${hue}" opacity=".9"/>
-    <text x="${M.pad + 4}" y="${b.y + b.h / 2 + M.bigFont * 0.34}" font-family="JetBrains Mono Variable, ui-monospace, monospace"
+    <text x="${M.pad + 4}" y="${b.y + b.h / 2 + M.bigFont * 0.34}" font-family="var(--font-mono, ui-monospace, monospace)"
       font-size="${M.bigFont}" font-weight="800" fill="${hue}" opacity=".9">${String(b.gi + 1).padStart(2, '0')}</text>
-    <text x="${M.pad + 12 + M.bigFont * 1.5}" y="${b.y + b.h / 2 + 1}" font-size="${M.headFont}" font-weight="600"
+    <text x="${M.pad + 16 + M.bigFont * 1.65}" y="${b.y + b.h / 2 + 1}" font-size="${M.headFont}" font-weight="600"
       fill="${C.ink}">${esc(name)}</text>
-    <text x="${M.pad + 12 + M.bigFont * 1.5}" y="${b.y + b.h / 2 + 16}" font-size="${M.labelFont - 0.5}"
+    <text x="${M.pad + 16 + M.bigFont * 1.65}" y="${b.y + b.h / 2 + 16}" font-size="${M.labelFont - 0.5}"
       fill="${C.dim}">${b.items} 关 · 已过 ${b.passed}</text>
     ${segs}
   </g>`;
@@ -436,13 +441,14 @@ export function buildMapSVG(levels, { cols = 4, theme = 'dark', accent = '', fon
     <use href="#shBoard" fill="url(#glassSheen)" opacity=".3"/>
     <use href="#shBoard" fill="none" stroke="url(#glassRim)" stroke-width="1.1"/>
     ${body}
-    <text x="${M.pad}" y="${h - 14}" font-family="JetBrains Mono Variable, ui-monospace, monospace" font-size="${M.labelFont - 1}"
+    <text x="${M.pad}" y="${h - 14}" font-family="var(--font-mono, ui-monospace, monospace)" font-size="${M.labelFont - 1}"
       fill="${C.faint}" letter-spacing="1.6">${passedCount} / ${levels.length} · ${pct}% COMPLETE</text>
   </svg>`;
 
   /* 全站字号总倍率：SVG 里的字号是写死在属性上的，统一乘一遍 --font-scale */
-  if (fontScale && fontScale !== 1) {
-    return svg.replace(/font-size="([\d.]+)"/g, (m, v) => `font-size="${(Number(v) * fontScale).toFixed(1)}"`);
+  const safeScale = Math.min(1.15, Math.max(0.92, Number(fontScale) || 1));
+  if (safeScale !== 1) {
+    return svg.replace(/font-size="([\d.]+)"/g, (m, v) => `font-size="${(Number(v) * safeScale).toFixed(1)}"`);
   }
   return svg;
 }
