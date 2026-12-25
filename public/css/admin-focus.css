@@ -209,6 +209,16 @@ html[data-theme="dark"] .admin .tag.online { color: #4ade80; }
 html[data-theme="dark"] .admin .tag.offline { color: #cbd5e1; }
 html[data-theme="dark"] .admin .tag.locked { color: #fdba74; }
 
+/* 覆盖教师后台全局 body.admin label{display:grid} 对面板行的布局锁定 */
+body:is(.admin, .admin-mode) label.cq-fp-item {
+  display: flex !important;
+  align-items: center !important;
+}
+body:is(.admin, .admin-mode) label.cq-fp-select-all {
+  display: inline-flex !important;
+  align-items: center !important;
+}
+
 @media (max-width: 720px) {
   .cq-focus-panel { top: calc(var(--topbar-h, 58px) + 6px); right: 8px; left: 8px; width: auto; }
 }
