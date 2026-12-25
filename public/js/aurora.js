@@ -2,7 +2,7 @@
  * aurora.js —— 极光色幕与全域环境光引擎
  *
  * 深度底层优化（视觉效果 100% 等价）：
- *   · Chrome / Edge (≥2 核) 自动移入 OffscreenCanvas Web Worker（aurora-worker.js），
+ *   · Chrome / Edge (≥2 核) 自动移入 OffscreenCanvas Web Worker（aurora-worker.js?v=20261224g），
  *     彻底消除主线程 WebGL2 draw/uniform 开销；
  *   · 预烘焙 256×256 无缝硬件双线性噪声纹理 u_noise，替代每八度 4 次 hash() 运算；
  *   · 低频域扭曲场 q/r 用 3 阶 FBM，主色场 n1/n2/n3 保持完整 5 阶旋转 FBM；
@@ -126,7 +126,7 @@
       canvas.width = sz.cw;
       canvas.height = sz.ch;
       const offscreen = canvas.transferControlToOffscreen();
-      const wk = new Worker('/js/aurora-worker.js?v=20261223f');
+      const wk = new Worker('/js/aurora-worker.js?v=20261224g');
       window.__cqAuroraCanvas = canvas;
       window.__cqAuroraWorker = true;
 

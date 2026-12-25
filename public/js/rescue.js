@@ -7,8 +7,8 @@
  *   3. 最短怎么写才不翻车？（可复制模板）
  */
 
-import { esc, toast } from './ui.js';
-import { RESCUE_DATA } from './rescue-data.js?v=20261224k';
+import { esc, toast } from './ui.js?v=20261224g';
+import { RESCUE_DATA } from './rescue-data.js?v=20261224g';
 
 const CN = ['零', '一', '二', '三', '四', '五', '六', '七', '八'];
 

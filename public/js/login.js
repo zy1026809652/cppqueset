@@ -4,10 +4,10 @@
  * 学生自己注册即可。班级是选填项，只用于老师端报表分组。
  */
 
-import { login, register, RULES } from './auth.js';
-import { api } from './api.js';
-import { esc, toast } from './ui.js';
-import { sfx } from './sound.js';
+import { login, register, RULES } from './auth.js?v=20261224g';
+import { api } from './api.js?v=20261224g';
+import { esc, toast } from './ui.js?v=20261224g';
+import { sfx } from './sound.js?v=20261224g';
 
 export function renderLogin(view, ctx) {
   view.classList.remove('is-wide');

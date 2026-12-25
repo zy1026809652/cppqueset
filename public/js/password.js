@@ -8,8 +8,8 @@
  * 老师事后完全分不出作业是谁做的。这不是「建议」，是账号能不能用的问题。
  */
 
-import { changePassword, currentUser } from './auth.js';
-import { esc, toast } from './ui.js?v=20261224k';
+import { changePassword, currentUser } from './auth.js?v=20261224g';
+import { esc, toast } from './ui.js?v=20261224g';
 
 export function renderPassword(view) {
   view.classList.remove('is-wide');

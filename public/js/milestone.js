@@ -9,7 +9,7 @@
  *   3. 5 秒自动收起，右上角 × 可立即关闭；鼠标点到面板外也关。
  *   4. 不发任何请求失败提示：这是奖励，不该因为网络抖动打扰学生。
  */
-import { api } from './api.js';
+import { api } from './api.js?v=20261224g';
 
 const SEEN_KEY = 'cq:ms:seen';
 const SHOW_MS = 5000;

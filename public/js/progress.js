@@ -13,10 +13,10 @@
  *   页内导航 / 快捷键 / 偏好记忆 / 清单计数
  */
 
-import { api } from './api.js';
-import { esc, ICON, toast } from './ui.js';
-import { sfx } from './sound.js';
-import { loadLevels, difficultyDots } from './levels.js?v=20261224k';
+import { api } from './api.js?v=20261224g';
+import { esc, ICON, toast } from './ui.js?v=20261224g';
+import { sfx } from './sound.js?v=20261224g';
+import { loadLevels, difficultyDots } from './levels.js?v=20261224g';
 
 const CIRC = 2 * Math.PI * 62;   // 圆环周长，和下方 SVG 里的 r 必须一致
 const PREF_KEY = 'cq:progress:prefs';

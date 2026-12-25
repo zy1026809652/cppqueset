@@ -38,8 +38,8 @@
   }
 
   // ── 1. 知识库阅读伴侣增强 ────────────────────────────────────────────────
-  const BM_KEY = 'cq:kb:bookmarks:v1';
-  const LEGACY_BM_KEY = 'cq:read:bookmarks';
+  const BM_KEY = 'cq:read:bookmarks';
+  const LEGACY_BM_KEY = 'cq:kb:bookmarks:v1';
   const getBookmarks = () => {
     const out = new Set();
     try {
@@ -79,7 +79,10 @@
 
     const slug = (location.hash || '').replace(/^#\/knowledge\//, '').split('?')[0];
     const totalChars = (art.textContent || '').replace(/\s+/g, '').length;
-    const estTotalMins = Math.max(1, Math.round(totalChars / 450));
+    const attrMins = Number(art.dataset.estMins);
+    const estTotalMins = Number.isFinite(attrMins) && attrMins > 0
+      ? Math.round(attrMins)
+      : Math.max(1, Math.round(totalChars / 550));
 
     const bar = document.createElement('div');
     bar.className = 'kb-pro-bar';

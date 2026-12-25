@@ -5,7 +5,7 @@
  * 未登录时它返回 200 + user:null（不是 401），所以启动时不需要猜。
  */
 
-import { api, setCsrf } from './api.js';
+import { api, setCsrf } from './api.js?v=20261224g';
 
 export const auth = {
   user: null,

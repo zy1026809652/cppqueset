@@ -1,6 +1,6 @@
 'use strict';
 /**
- * skin-fx-worker.js —— OffscreenCanvas 独立线程粒子/极光/丝带渲染引擎
+ * skin-fx-worker.js?v=20261224g —— OffscreenCanvas 独立线程粒子/极光/丝带渲染引擎
  *
  * 视觉效果与 skin-fx.js 主线程完全 1:1 一致，全部 Canvas2D 计算移至 Worker 线程，
  * 主线程 Canvas2D 耗时降至 ~0.0ms！同时采用零分配设计：

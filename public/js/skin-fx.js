@@ -3,7 +3,7 @@
  * skin-fx.js —— 全局环境光斑、皮肤粒子与棱镜射线特效画布（z-index: 0，不遮文字）
  *
  * 深度优化：
- *   · Chrome / Edge (≥2 核) 自动启用 OffscreenCanvas Web Worker（skin-fx-worker.js），
+ *   · Chrome / Edge (≥2 核) 自动启用 OffscreenCanvas Web Worker（skin-fx-worker.js?v=20261224g），
  *     将全部 260 粒子 / 星座连线 / 丝带 / 彗星渲染移出主线程（主线程 Canvas2D ≈ 0.0ms）！
  *   · 回退路径同样启用零分配精灵缓存（orbSprites + moteSprites + Float32Array + solidCols）。
  */
@@ -571,7 +571,7 @@
     if (!window.CQEnv || !window.CQEnv.canOffscreenWorker) return false;
     try {
       const offscreen = canvas.transferControlToOffscreen();
-      const wk = new Worker('/js/skin-fx-worker.js?v=20261223f');
+      const wk = new Worker('/js/skin-fx-worker.js?v=20261224g');
       wk.onerror = (err) => {
         console.warn('[skin-fx] worker error:', err && err.message);
       };

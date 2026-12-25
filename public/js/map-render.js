@@ -14,8 +14,8 @@
  *   - 必须有 .node-disc（砖体）、.node-name（砖下标题）、[data-draw-at]
  */
 
-import { MAP_SECTIONS, sectionProgress } from './map-sections.js';
-import { pixelArtFor, pixelGlyphSVG } from './pixel-glyphs.js';
+import { MAP_SECTIONS, sectionProgress } from './map-sections.js?v=20261224g';
+import { pixelArtFor, pixelGlyphSVG } from './pixel-glyphs.js?v=20261224g';
 
 /* ------------------------------------------------------------------ 九章色相：青 → 金 */
 

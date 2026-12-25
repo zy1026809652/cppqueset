@@ -6,7 +6,7 @@
  * Markdown 必须先过 md().render()（它内部先转义）。这里是唯一出口。
  */
 
-import { GlassKit } from './glasskit.js';
+import { GlassKit } from './glasskit.js?v=20261224g';
 
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));

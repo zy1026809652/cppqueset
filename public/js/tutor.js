@@ -8,10 +8,10 @@
  * 前端只做一件事：把回复安全地渲染出来。
  */
 
-import { api } from './api.js';
-import { currentUser } from './auth.js';
-import { esc } from './ui.js';
-import { sfx } from './sound.js';
+import { api } from './api.js?v=20261224g';
+import { currentUser } from './auth.js?v=20261224g';
+import { esc } from './ui.js?v=20261224g';
+import { sfx } from './sound.js?v=20261224g';
 
 let root = null;
 let listEl = null;

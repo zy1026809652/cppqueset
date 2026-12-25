@@ -218,8 +218,8 @@
     blocks = list;
     idx = 0;
     speaking = true;
-    if (meter) meter.style.display = 'flex';
-    showHint('开口 · ' + blocks.length + ' 段 · 再点静音', blocks[0].el);
+    if (!meter) return;
+    showHint('字幕 · ' + blocks.length + ' 段 · 再点关闭', blocks[0].el);
     states(0);
     speakNext(my);
     return true;
@@ -265,8 +265,8 @@
   }
 
   window.FX.register('cursor', 'ux-narrator', {
-    name: '开口',
-    note: '点一段讲解，它真的念出来，念到哪个字哪个字就亮',
+    name: '字幕',
+    note: '点一段讲解，高亮逐字跟读（全站静默模式）',
     icon: '◔',
   }, { mount: mount, unmount: unmount });
 })();

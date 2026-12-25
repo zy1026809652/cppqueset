@@ -9,7 +9,7 @@
  *
  * 所有动效都尊重 prefers-reduced-motion：系统要求减弱时直接给出最终状态。
  * ========================================================================== */
-import { sfx } from './sound.js';
+import { sfx } from './sound.js?v=20261224g';
 
 let cachedReduced = false;
 try {

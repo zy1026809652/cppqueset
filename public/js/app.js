@@ -11,25 +11,25 @@
  *   3. 移除启动占位，进入路由
  */
 
-import { api, setUnauthorizedHandler } from './api.js';
-import { boot as authBoot, logout, currentUser, syncUser, clearLocalSession } from './auth.js';
-import { checkMilestones } from './milestone.js';
-import { $, esc, applyTheme, initTheme, toggleTheme, currentTheme, toast, zeroCanSpeak } from './ui.js?v=20261224k';
-import { beginPageTransition, initSheen, applyThemeReveal } from './desktop-motion.js?v=20261224k';
-import { initCustomize, setFxPaused } from './customize.js?v=20261224k';
-import { maybeShowWhatsNew } from './whatsnew.js';
-import { GlassKit } from './glasskit.js';
-import { initLiveUpdate } from './live-update.js';
-import { sfx } from './sound.js';
-import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20261224k';
-import { initTutor } from './tutor.js';
-import { renderLogin } from './login.js';
-import { renderPassword } from './password.js';
-import { renderMap, renderLevel } from './levels.js?v=20261224k';
-import { renderProgress } from './progress.js';
-import { renderGesp } from './gesp.js';
-import { renderRescue } from './rescue.js?v=20261224k';
-import { flushPending as flushSubmissionOutbox } from './code-outbox.js';
+import { api, setUnauthorizedHandler } from './api.js?v=20261224g';
+import { boot as authBoot, logout, currentUser, syncUser, clearLocalSession } from './auth.js?v=20261224g';
+import { checkMilestones } from './milestone.js?v=20261224g';
+import { $, esc, applyTheme, initTheme, toggleTheme, currentTheme, toast, zeroCanSpeak } from './ui.js?v=20261224g';
+import { beginPageTransition, initSheen, applyThemeReveal } from './desktop-motion.js?v=20261224g';
+import { initCustomize, setFxPaused } from './customize.js?v=20261224g';
+import { maybeShowWhatsNew } from './whatsnew.js?v=20261224g';
+import { GlassKit } from './glasskit.js?v=20261224g';
+import { initLiveUpdate } from './live-update.js?v=20261224g';
+import { sfx } from './sound.js?v=20261224g';
+import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20261224g';
+import { initTutor } from './tutor.js?v=20261224g';
+import { renderLogin } from './login.js?v=20261224g';
+import { renderPassword } from './password.js?v=20261224g';
+import { renderMap, renderLevel } from './levels.js?v=20261224g';
+import { renderProgress } from './progress.js?v=20261224g';
+import { renderGesp } from './gesp.js?v=20261224g';
+import { renderRescue } from './rescue.js?v=20261224g';
+import { flushPending as flushSubmissionOutbox } from './code-outbox.js?v=20261224g';
 
 const view = $('#view');
 const topbar = $('#topbar');

@@ -10,8 +10,8 @@
  * 题面、判题、提交全部复用 /level/:slug，不重复实现。
  */
 
-import { api } from './api.js';
-import { esc, toast } from './ui.js?v=20261224k';
+import { api } from './api.js?v=20261224g';
+import { esc, toast } from './ui.js?v=20261224g';
 
 const GRADE_HINT = [
   '',

@@ -13,10 +13,10 @@
  *   #/knowledge/:slug  单篇漫画讲义（自适应全站 21 套皮肤 + 6 套专属阅读纸色）
  */
 
-import { api } from './api.js';
-import { render as md, renderInline as mdInline } from './md.js?v=20261224k';
-import { esc, toast, zeroCanSpeak } from './ui.js?v=20261224k';
-import { sfx } from './sound.js';
+import { api } from './api.js?v=20261224g';
+import { render as md, renderInline as mdInline } from './md.js?v=20261224g';
+import { esc, toast, zeroCanSpeak } from './ui.js?v=20261224g';
+import { sfx } from './sound.js?v=20261224g';
 
 /* ------------------------------------------------------------
  * 题面解析：把 Markdown 题面拆成「标题 / 正文 / 输入输出 / 样例 / 问」
@@ -735,8 +735,10 @@ export async function renderKnowledgePoint(view, slug) {
   const topNotes = notes.slice(0, 4);
   const moreNotes = notes.slice(4);
 
+  const estMins = Math.max(Number(p.estimatedMinutes) || 4, Math.round((String(p.storyMd || '').length + JSON.stringify(p.examples || []).length) / 550));
+
   view.innerHTML = `
-    <article class="kb-read rise" data-glass data-gk-variant="panel" data-gk-radius="44" data-gk-order="6">
+    <article class="kb-read rise" data-est-mins="${estMins}" data-glass data-gk-variant="panel" data-gk-radius="44" data-gk-order="6">
       <a class="kb-back" href="#/knowledge">← 回知识库</a>
       <div class="kb-read-meter" data-kb-meter role="progressbar" aria-label="本篇阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <i></i><b>0%</b>
@@ -745,7 +747,7 @@ export async function renderKnowledgePoint(view, slug) {
       <header class="kb-read-head">
         <span class="kb-read-module mono">${esc(mod.title || '')}</span>
         <h1 class="kb-read-title">${esc(p.title || '')}</h1>
-        <span class="kb-read-meta mono">预计 ${Math.max(Number(p.estimatedMinutes) || 4, Math.round((String(p.storyMd || "").length + JSON.stringify(p.examples || []).length) / 450))} 分钟自学 · 共 ${stepNavItems.length} 步</span>
+        <span class="kb-read-meta mono">预计 ${estMins} 分钟自学 · 共 ${stepNavItems.length} 步</span>
         <div class="kb-skins" role="group" aria-label="阅读皮肤">
           <span class="tone-chip" data-kb-tone aria-hidden="true">学长陪读中</span>
           <span class="kb-skins-label">纸色</span>

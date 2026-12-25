@@ -17,10 +17,10 @@
  * .tutor-fab / .fb-fab / #btn-logout …）或改 hash 来触发，不另写一套假逻辑。
  * ========================================================================== */
 
-import { sfx } from './sound.js';
-import { currentUser } from './auth.js';
-import { toast, applyTheme, currentTheme } from './ui.js?v=20261224k';
-import { applyThemeReveal } from './desktop-motion.js?v=20261224k';
+import { sfx } from './sound.js?v=20261224g';
+import { currentUser } from './auth.js?v=20261224g';
+import { toast, applyTheme, currentTheme } from './ui.js?v=20261224g';
+import { applyThemeReveal } from './desktop-motion.js?v=20261224g';
 
 const SKIN = 'sk-desktop';
 const WIDE = '(min-width: 900px)';

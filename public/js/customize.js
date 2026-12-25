@@ -13,8 +13,8 @@
  *   · 动效尊重 prefers-reduced-motion；触屏不生成拖尾
  */
 
-import { esc, toast, banner } from './ui.js';
-import { api } from './api.js';
+import { esc, toast, banner } from './ui.js?v=20261224g';
+import { api } from './api.js?v=20261224g';
 
 const KEY = 'cq:custom';
 

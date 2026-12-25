@@ -86,7 +86,7 @@
     if (h2cLoading) return;
     h2cLoading = true;
     const s = document.createElement('script');
-    s.src = '/vendor/html2canvas.min.js';
+    s.src = '/vendor/html2canvas.min.js?v=20261224g';
     s.async = true;
     s.onload = () => { h2cLoading = false; if (cb) cb(); };
     s.onerror = () => { h2cLoading = false; };

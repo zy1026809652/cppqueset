@@ -8,7 +8,7 @@
  * 让他切页面、找入口、再回来，九成就不提了。
  */
 
-import { sfx } from './sound.js';
+import { sfx } from './sound.js?v=20261224g';
 
 const CATEGORY_LABEL = {
   level: '想要新关卡',

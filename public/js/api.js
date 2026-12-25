@@ -10,7 +10,7 @@
  *      这样判题部后续改字段名也不会把前端打崩。
  */
 
-import { showVeil, hideVeil } from './ui.js';
+import { showVeil, hideVeil } from './ui.js?v=20261224g';
 
 const DEFAULT_TIMEOUT = 90000;   // 判题 + 慢网最长等 90 秒
 const SLOW_AFTER = 3000;         // 3 秒还没回来就告诉学生在等什么

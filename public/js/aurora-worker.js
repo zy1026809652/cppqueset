@@ -1,6 +1,6 @@
 'use strict';
 /**
- * aurora-worker.js —— OffscreenCanvas 独立线程 WebGL2 极光色幕渲染引擎
+ * aurora-worker.js?v=20261224g —— OffscreenCanvas 独立线程 WebGL2 极光色幕渲染引擎
  *
  * 底层 GPU + CPU 深度优化（视觉效果 100% 等价）：
  *   · 独立线程运行全部 WebGL2 绘制与 uniform 更新（主线程 0.0ms）

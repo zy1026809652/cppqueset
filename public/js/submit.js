@@ -9,12 +9,12 @@
  *   · 评测服务挂了要说「不是你的问题」并给「重新评测」按钮
  */
 
-import { api, normalizeSubmission, isFinished, ApiError } from './api.js';
-import { enqueue as enqueueOutOfBox } from './code-outbox.js';
-import { esc, clip, banner } from './ui.js';
-import { sfx } from './sound.js';
-import { celebrate } from './desktop-motion.js';
-import { openKbDrawer } from './kb-drawer.js';
+import { api, normalizeSubmission, isFinished, ApiError } from './api.js?v=20261224g';
+import { enqueue as enqueueOutOfBox } from './code-outbox.js?v=20261224g';
+import { esc, clip, banner } from './ui.js?v=20261224g';
+import { sfx } from './sound.js?v=20261224g';
+import { celebrate } from './desktop-motion.js?v=20261224g';
+import { openKbDrawer } from './kb-drawer.js?v=20261224g';
 
 /* ------------------------------------------------------------ 常量表 */
 

@@ -8,10 +8,10 @@
  *   2. 卡片四角用 superellipse(4)（四次超椭圆）+ 大圆角，和 Dock / 顶栏同一套曲线；
  *   3. 文案写成「跟你说话」的口气，每条都回答「这跟我有什么关系」。
  */
-import { api } from './api.js';
-import { esc } from './ui.js?v=20261224k';
-import { setFxPaused } from './customize.js?v=20261224k';
-import { GlassKit } from './glasskit.js';
+import { api } from './api.js?v=20261224g';
+import { esc } from './ui.js?v=20261224g';
+import { setFxPaused } from './customize.js?v=20261224g';
+import { GlassKit } from './glasskit.js?v=20261224g';
 
 const ENTRIES = [
   {

@@ -9,10 +9,10 @@
  * 故事正文用 md.js 的既有渲染器（先转义再白名单，和知识库页同一套安全模型）。
  */
 
-import { api } from './api.js';
-import { esc } from './ui.js?v=20261224k';
-import { render as md } from './md.js?v=20261224k';
-import { sfx } from './sound.js';
+import { api } from './api.js?v=20261224g';
+import { esc } from './ui.js?v=20261224g';
+import { render as md } from './md.js?v=20261224g';
+import { sfx } from './sound.js?v=20261224g';
 
 let openEl = null;
 let lastFocus = null;

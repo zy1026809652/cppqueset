@@ -8,8 +8,8 @@
  * 下次登录或刷新后自动补交，clientToken 保持一致，服务端幂等不会重复计分。
  */
 
-import { api } from './api.js';
-import { toast } from './ui.js';
+import { api } from './api.js?v=20261224g';
+import { toast } from './ui.js?v=20261224g';
 
 const DB_NAME = 'cq-code-outbox';
 const STORE = 'pending';
