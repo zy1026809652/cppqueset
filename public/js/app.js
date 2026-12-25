@@ -649,6 +649,8 @@ async function start() {
 
   refreshHeader();
   if (currentUser()) {
+    // 登录态确立后立刻同步课堂专注锁状态，避免被管控学生趁首拍间隔操作
+    window.dispatchEvent(new Event('cq:focus-resync'));
     // 上次断网 / 带宽打满时留下的提交，登录后安静地补交；失败会继续留在本地
     flushSubmissionOutbox().catch(() => {});
     bindOnlineOutboxFlush();

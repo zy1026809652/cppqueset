@@ -58,6 +58,10 @@ export async function register({ role, cohort, inviteCode, username, password, d
 }
 
 export async function logout() {
+  // 先告诉服务端本人下线，教师后台的在线人数立刻更新（失败不阻塞登出）
+  try {
+    await api.post('/api/focus/offline', undefined, { slowNotice: false });
+  } catch { /* ignore */ }
   try {
     await api.post('/api/auth/logout', undefined, { slowNotice: false });
   } catch {

@@ -525,9 +525,14 @@ function actionButtons(s) {
 }
 
 function statusTag(s) {
-  if (s.atRisk) return '<span class="tag bad">掉队</span>';
-  if (s.passedCount > 0) return '<span class="tag ok">正常</span>';
-  return '<span class="tag">未开始</span>';
+  const tags = [];
+  if (s.online) tags.push('<span class="tag online">● 在线</span>');
+  else if (s.online === false) tags.push('<span class="tag offline">○ 离线</span>');
+  if (s.locked) tags.push('<span class="tag locked">🔒 管控中</span>');
+  if (s.atRisk) tags.push('<span class="tag bad">掉队</span>');
+  else if (s.passedCount > 0) tags.push('<span class="tag ok">正常</span>');
+  else tags.push('<span class="tag">未开始</span>');
+  return tags.join(' ');
 }
 
 function renderStudents() {
@@ -601,6 +606,7 @@ function renderStudents() {
 
   wrap.innerHTML = `<table>${head}<tbody>${body}</tbody></table>`;
 }
+window.CQAdminRenderStudents = renderStudents;
 
 // ---------- 今日卡点 & 谁没来 ----------
 

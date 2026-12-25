@@ -5,42 +5,42 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <title>教师后台 · C++ 闯关</title>
-  <script src="/js/theme-boot.js?v=20261224g"></script>
-  <script src="/js/browser-opt.js?v=20261224g"></script>
-  <script src="/js/fx-tier.js?v=20261224g"></script>
-  <link rel="stylesheet" href="/css/tokens.css?v=20261224g">
+  <script src="/js/theme-boot.js?v=20261225c"></script>
+  <script src="/js/browser-opt.js?v=20261225c"></script>
+  <script src="/js/fx-tier.js?v=20261225c"></script>
+  <link rel="stylesheet" href="/css/tokens.css?v=20261225c">
   <!-- macOS 规格 token（--desk-*）：admin.css?v=20261224k / admin-v4.css?v=20261224k 全靠它 -->
-  <link rel="stylesheet" href="/css/desktop-hig.css?v=20261224g">
+  <link rel="stylesheet" href="/css/desktop-hig.css?v=20261225c">
   <!-- 自托管字体：Inter + 思源黑体 + JetBrains Mono -->
-  <link rel="stylesheet" href="/vendor/fonts/fonts.css?v=20261224g">
-  <link rel="stylesheet" href="/css/admin.css?v=20261224g">
-  <link rel="stylesheet" href="/css/ideas-admin.css?v=20261224g">
-  <link rel="stylesheet" href="/css/glass.css?v=20261224g">
-  <link rel="stylesheet" href="/css/cyberglass.css?v=20261224g">
+  <link rel="stylesheet" href="/vendor/fonts/fonts.css?v=20261225c">
+  <link rel="stylesheet" href="/css/admin.css?v=20261225c">
+  <link rel="stylesheet" href="/css/ideas-admin.css?v=20261225c">
+  <link rel="stylesheet" href="/css/glass.css?v=20261225c">
+  <link rel="stylesheet" href="/css/cyberglass.css?v=20261225c">
   <!-- 高级感收敛层 -->
-  <link rel="stylesheet" href="/css/premium.css?v=20261224g">
+  <link rel="stylesheet" href="/css/premium.css?v=20261225c">
   <!-- 全站连续曲率圆角 -->
-  <link rel="stylesheet" href="/css/squircle.css?v=20261224g">
-  <link rel="stylesheet" href="/css/desktop-motion.css?v=20261224g">
+  <link rel="stylesheet" href="/css/squircle.css?v=20261225c">
+  <link rel="stylesheet" href="/css/desktop-motion.css?v=20261225c">
   <!-- 皮肤系统：确保 data-skin="sk-dunhuang" 及全部皮肤在独立后台生效 -->
-  <link rel="stylesheet" href="/css/skins-v3.css?v=20261224g">
-  <link rel="stylesheet" href="/css/desktop-skin.css?v=20261224g">
+  <link rel="stylesheet" href="/css/skins-v3.css?v=20261225c">
+  <link rel="stylesheet" href="/css/desktop-skin.css?v=20261225c">
   <!-- 全局字体排版与可读性系统 -->
-  <link rel="stylesheet" href="/css/typography.css?v=20261224g">
+  <link rel="stylesheet" href="/css/typography.css?v=20261225c">
   <!-- 观感重做层 -->
-  <link rel="stylesheet" href="/css/admin-v4.css?v=20261224g">
+  <link rel="stylesheet" href="/css/admin-v4.css?v=20261225c">
   <!-- 教师后台 UI 升级与 Bento 布局层 -->
-  <link rel="stylesheet" href="/css/admin-v6.css?v=20261224g">
-  <link rel="stylesheet" href="/css/fx-tiers.css?v=20261224g">
-  <link rel="stylesheet" href="/css/apple-hig-system.css?v=20261224g">
+  <link rel="stylesheet" href="/css/admin-v6.css?v=20261225c">
+  <link rel="stylesheet" href="/css/fx-tiers.css?v=20261225c">
+  <link rel="stylesheet" href="/css/apple-hig-system.css?v=20261225c">
   <!-- 底部 Dock + 首页精简工作台 -->
-  <link rel="stylesheet" href="/css/admin-dock-home.css?v=20261224g">
+  <link rel="stylesheet" href="/css/admin-dock-home.css?v=20261225c">
   <!-- Apple HIG 教师后台统一设计层：必须最后加载 -->
-  <link rel="stylesheet" href="/css/admin-hig.css?v=20261224g">
+  <link rel="stylesheet" href="/css/admin-hig.css?v=20261225c">
   <!-- 全站 Apple HIG 排版与元素几何终极收口层：覆盖全站 976 页与 21 套皮肤，必须最后加载 -->
-  <link rel="stylesheet" href="/css/apple-hig-layout.css?v=20261224g">
-  <link rel="stylesheet" href="/css/hig-audit-fixes-20261223.css?v=20261224g">
-  <link rel="stylesheet" href="/css/browser-opt.css?v=20261224g">
+  <link rel="stylesheet" href="/css/apple-hig-layout.css?v=20261225c">
+  <link rel="stylesheet" href="/css/hig-audit-fixes-20261223.css?v=20261225c">
+  <link rel="stylesheet" href="/css/browser-opt.css?v=20261225c">
   <meta name="theme-color" content="#080c14" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#fdfbf3" media="(prefers-color-scheme: light)">
 </head>
@@ -80,6 +80,9 @@
     </div>
     <div class="who">
       <a class="link admin-back" id="backToApp" href="/#/map">← 学生视图</a>
+      <button type="button" class="ad-icon-pill cq-focus-online-btn" id="adminFocusBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="cqFocusPanel" title="学生在线状态与课堂专注控制">
+        <span class="cq-online-dot" aria-hidden="true"></span><span id="cqFocusBtnText">在线 —</span>
+      </button>
       <button type="button" class="ad-icon-pill" id="adminClassToolBtn" title="课堂随机点名与倒计时 (C)">⏱ 课堂工具</button>
       <button type="button" class="ad-icon-pill" id="adminCmdBtn" title="快速搜索学生/关卡 (Ctrl+K)">⌘K 搜索</button>
       <button type="button" class="ad-icon-pill" id="adminPrivacyBtn" aria-pressed="false" title="投屏隐私模式：隐藏学生学号与敏感密码 (P)">隐私打码</button>
@@ -114,6 +117,38 @@
 
   <!-- 红灯下面这块会展开，写清楚「你现在该做什么」 -->
   <div class="status-strip" id="statusStrip" hidden></div>
+
+  <!-- 课堂专注控制：在线状态 + 批量管控（仅对已登录在线学生生效） -->
+  <div class="cq-focus-panel" id="cqFocusPanel" hidden role="dialog" aria-label="课堂专注控制">
+    <div class="cq-fp-head">
+      <div>
+        <strong>课堂专注控制</strong>
+        <span class="cq-fp-sub">仅对已登录在线学生生效</span>
+      </div>
+      <button type="button" class="cq-fp-close" id="cqFpClose" aria-label="关闭面板">✕</button>
+    </div>
+    <div class="cq-fp-stats">
+      <span class="cq-fp-stat is-online">● 在线 <b id="cqFpOnline">0</b></span>
+      <span class="cq-fp-stat is-offline">○ 离线 <b id="cqFpOffline">0</b></span>
+      <span class="cq-fp-stat is-locked">🔒 已管控 <b id="cqFpLocked">0</b></span>
+      <span class="cq-fp-spacer"></span>
+      <button type="button" class="cq-fp-mini" id="cqFpRefresh">刷新</button>
+    </div>
+    <div class="cq-fp-toolbar">
+      <label class="cq-fp-select-all"><input type="checkbox" id="cqFpSelectOnline"> 一键全选在线学生</label>
+      <button type="button" class="cq-fp-mini" id="cqFpClear">清空选择</button>
+      <span class="cq-fp-spacer"></span>
+      <span class="cq-fp-count" id="cqFpSelected">已选 0 人</span>
+    </div>
+    <div class="cq-fp-msg" id="cqFpMsg" role="status" aria-live="polite" hidden></div>
+    <div class="cq-fp-list" id="cqFpList"></div>
+    <div class="cq-fp-foot">
+      <input type="text" id="cqFpReason" maxlength="120" placeholder="管控提示语（可选，如：认真听讲，勿离开页面）">
+      <button type="button" class="cq-fp-btn is-primary" id="cqFpLock">批量启用管控</button>
+      <button type="button" class="cq-fp-btn is-danger" id="cqFpUnlock">解除所选管控</button>
+    </div>
+    <p class="cq-fp-note">启用后学生端键鼠与页面切换将被限制，且无法打开新标签页；刷新、关闭标签页或重新登录均无法自行解除。仅心跳中断超过 <span id="cqFpGrace">5</span> 分钟（设备重启）或由老师手动解除后恢复；离线学生不会被管控。</p>
+  </div>
 
   <div class="adm-workspace">
     <nav class="tabs" id="tabs" role="tablist" aria-label="教师后台导航">
@@ -523,15 +558,17 @@
 
 <div id="toast" class="toast" hidden></div>
 
-<script src="/js/aurora.js?v=20261224g"></script>
-<script src="/js/dev-quotes.js?v=20261224g"></script>
-<script src="/js/admin.js?v=20261224g"></script>
-<script src="/js/admin-v5.js?v=20261224g"></script>
-<script src="/js/admin-v6.js?v=20261224g"></script>
-<script src="/js/admin-classroom.js?v=20261224g"></script>
-<script type="module" src="/js/ui-motion.js?v=20261224g"></script>
-<script src="/js/admin-cast.js?v=20261224g"></script>
-<script src="/js/apple-hig-motion.js?v=20261224g"></script>
-  <script defer src="/js/hig-dialog.js?v=20261224g"></script>
+<script src="/js/aurora.js?v=20261225c"></script>
+<script src="/js/dev-quotes.js?v=20261225c"></script>
+<script src="/js/admin.js?v=20261225c"></script>
+<script src="/js/admin-v5.js?v=20261225c"></script>
+<script src="/js/admin-v6.js?v=20261225c"></script>
+<script src="/js/admin-classroom.js?v=20261225c"></script>
+<script type="module" src="/js/ui-motion.js?v=20261225c"></script>
+<script src="/js/admin-cast.js?v=20261225c"></script>
+<script src="/js/apple-hig-motion.js?v=20261225c"></script>
+  <script defer src="/js/hig-dialog.js?v=20261225c"></script>
+  <script src="/js/admin-focus.js?v=20261225c"></script>
+  <link rel="stylesheet" href="/css/admin-focus.css?v=20261225c">
 </body>
 </html>
