@@ -280,7 +280,7 @@ async function runBackendTests() {
 
       // 等待异步 markLinked 完成
       await wait(40);
-      const vaultRow = await codeVault.read(codeVault.keyFor(token));
+      const vaultRow = await codeVault.read(codeVault.keyFor(token, currentUser.id));
       assert.ok(vaultRow, '恢复箱应存在记录');
       assert.equal(vaultRow.code, code);
       assert.equal(vaultRow.submissionId, r1.json.submissionId);
@@ -310,7 +310,7 @@ async function runBackendTests() {
         });
         assert.equal(r.status, 503);
         assert.equal(r.json.error.code, 'SUBMISSION_BACKUP');
-        assert.equal(r.json.error.recoveryKey, codeVault.keyFor(token));
+        assert.equal(r.json.error.recoveryKey, codeVault.keyFor(token, currentUser.id));
 
         const vaultRow = await codeVault.read(r.json.error.recoveryKey);
         assert.ok(vaultRow);
@@ -335,7 +335,7 @@ async function runBackendTests() {
         });
         assert.equal(r.status, 503);
         assert.equal(r.json.error.code, 'SUBMISSION_BACKUP');
-        assert.equal(r.json.error.recoveryKey, codeVault.keyFor(token));
+        assert.equal(r.json.error.recoveryKey, codeVault.keyFor(token, currentUser.id));
 
         const vaultRow = await codeVault.read(r.json.error.recoveryKey);
         assert.ok(vaultRow, '即使前置查库失败，恢复箱也必须落盘');
@@ -377,7 +377,7 @@ async function runBackendTests() {
         assert.match(sub4.errorMessage, /重新评测/);
 
         await wait(30);
-        const vault4 = await codeVault.read(codeVault.keyFor('tok_q_full_04'));
+        const vault4 = await codeVault.read(codeVault.keyFor('tok_q_full_04', currentUser.id));
         assert.ok(vault4);
         assert.equal(vault4.submissionId, r4.json.submissionId);
       } finally {
