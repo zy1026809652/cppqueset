@@ -1349,3 +1349,31 @@ html[data-theme] .kb-read {
   max-width: min(var(--kb-page-width, 920px), calc(100vw - 2 * var(--desk-space-5, 24px))) !important;
   margin-inline: auto !important;
 }
+
+/* 知识库阅读设置条 · 下滑自动隐藏（HIG Auto-Hide Dock，2026-12-25）
+ * 向下滚动时平滑上滑收起并淡出，不遮挡正文；向上滚动、回到顶部、
+ * 指针自下而上移入顶部唤出带、或键盘聚焦时立即唤出。
+ * 仅隐藏视觉，保留 sticky 占位，不发生布局跳动。 */
+html[data-theme] .kb-read .kb-pro-bar {
+  transition:
+    transform .28s cubic-bezier(.22, 1, .36, 1),
+    opacity .22s ease !important;
+  will-change: transform, opacity;
+}
+html[data-theme] .kb-read .kb-pro-bar.is-auto-hidden {
+  transform: translateY(calc(-100% - 24px)) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+html[data-theme] .kb-read .kb-pro-bar:hover,
+html[data-theme] .kb-read .kb-pro-bar:focus-within {
+  transform: none !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+body.no-motion .kb-read .kb-pro-bar {
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .kb-read .kb-pro-bar { transition: none !important; }
+}

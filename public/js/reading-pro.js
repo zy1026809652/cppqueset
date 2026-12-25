@@ -191,9 +191,62 @@
     };
     window.addEventListener('scroll', updateEta, { passive: true });
     document.getElementById('view')?.addEventListener('scroll', updateEta, { passive: true });
+    bar.addEventListener('focusin', () => {
+      bar.classList.remove('is-auto-hidden');
+      document.body.classList.remove('kb-bar-hidden');
+    });
     applyPrefs();
     syncBm();
     updateEta();
+  }
+
+  /* ── 1b. 阅读设置条下滑自动隐藏（HIG Auto-Hide Dock） ─────────────────────
+   * 向下滚动时平滑上滑收起，绝不遮挡正文；向上滚动、回到顶部、
+   * 指针自下向上移入顶部唤出带、或键盘聚焦时立即唤出。
+   * 仅在知识库阅读页生效；全局监听只绑定一次，路由切换自动适配。 */
+  function wireKbProBarAutoHide() {
+    if (window.__cqKbBarHideBound) return;
+    window.__cqKbBarHideBound = true;
+    const view = document.getElementById('view');
+    let lastWinY = window.scrollY || 0;
+    let lastViewY = view ? view.scrollTop || 0 : 0;
+    let lastPointerY = -1;
+
+    const setHidden = (next) => {
+      const bar = $('#view .kb-read .kb-pro-bar');
+      if (!bar) return;
+      bar.classList.toggle('is-auto-hidden', !!next);
+      document.body.classList.toggle('kb-bar-hidden', !!next);
+    };
+
+    const onScroll = () => {
+      const bar = $('#view .kb-read .kb-pro-bar');
+      if (!bar) return;
+      const wy = window.scrollY || 0;
+      const vy = view ? view.scrollTop || 0 : 0;
+      const dWin = wy - lastWinY;
+      const dView = vy - lastViewY;
+      lastWinY = wy;
+      lastViewY = vy;
+      const delta = Math.abs(dView) >= Math.abs(dWin) ? dView : dWin;
+      if (bar.matches(':hover') || bar.contains(document.activeElement)) return;
+      if (wy <= 48 && vy <= 48) { setHidden(false); return; }
+      if (delta > 6) setHidden(true);
+      else if (delta < -6) setHidden(false);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    view?.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pointermove', (e) => {
+      /* 指针自下而上进入顶部唤出带才唤出，避免滚轮下滑时鼠标停在顶部反复显隐 */
+      if (lastPointerY > 132 && e.clientY <= 132) setHidden(false);
+      lastPointerY = e.clientY;
+    }, { passive: true });
+    window.addEventListener('hashchange', () => {
+      lastWinY = window.scrollY || 0;
+      lastViewY = view ? view.scrollTop || 0 : 0;
+      setHidden(false);
+    });
   }
 
   // ── 2. 读题界面大幅优化 (#/level/:slug) ──────────────────────────────────
@@ -587,6 +640,7 @@
 
   function boot() {
     if (!document.body || isAdmin()) return;
+    wireKbProBarAutoHide();
     const view = document.getElementById('view');
     if (view) {
       new MutationObserver(() => setTimeout(scan, 60)).observe(view, { childList: true, subtree: true });
