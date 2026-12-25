@@ -8,16 +8,22 @@
  *
  * 关键：canvas 比 Dock 四周各大 22px，液滴才能「鼓出」胶囊底边，
  * 投影也才有地方画；Dock 自身不设背景，避免盖住 WebGL 的边缘。
+ *
+ * 2026-12-25：桌面 Dock 全几何等比放大 20%（--gdk-scale: 1.2），
+ * 胶囊圆角 999px / corner-shape: round 与内外曲率参数完全不变；
+ * WebGL 按实际 rect 自适应，液滴与折射同步放大。
  * ========================================================================= */
+
+:root { --gdk-scale: 1.2; }
 
 .gdk {
   position: fixed;
   left: 50%;
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(14px * var(--gdk-scale) + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 62;
   display: none;
-  padding: 6px 8px;
+  padding: calc(6px * var(--gdk-scale)) calc(8px * var(--gdk-scale));
   border-radius: 999px;
   corner-shape: round;
   background: transparent !important;
@@ -35,7 +41,7 @@ body:not(.is-level):not(.cq-present).gdk-on::after {
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(76px + env(safe-area-inset-bottom, 0px));
+  height: calc(76px * var(--gdk-scale) + env(safe-area-inset-bottom, 0px));
   z-index: 61;
   pointer-events: none;
   background: linear-gradient(
@@ -52,7 +58,7 @@ html[data-skin="sk-desktop"][data-m-shell] body::after {
 }
 body.gdk-on.gdk-sleep::after { opacity: .45; }
 body:not(.is-level):not(.cq-present).gdk-on .view {
-  padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(104px * var(--gdk-scale) + env(safe-area-inset-bottom, 0px));
 }
 html[data-skin="sk-desktop"].dsk-shell-on body .view {
   padding-bottom: 0;
@@ -60,7 +66,7 @@ html[data-skin="sk-desktop"].dsk-shell-on body .view {
 
 /* 入场：克制上滑淡入（translateX(-50%) 必须写全，否则水平错位） */
 @keyframes gdk-in {
-  from { transform: translateX(-50%) translateY(20px) scale(.96); opacity: 0; }
+  from { transform: translateX(-50%) translateY(calc(20px * var(--gdk-scale))) scale(.96); opacity: 0; }
   to   { transform: translateX(-50%) translateY(0)    scale(1);   opacity: 1; }
 }
 .gdk.is-on { animation: gdk-in 380ms cubic-bezier(.22, 1, .36, 1) backwards; }
@@ -68,7 +74,7 @@ html[data-skin="sk-desktop"].dsk-shell-on body .view {
 /* 下滚静默：柔和让位内容，上滚/到顶立刻回归 */
 .gdk { transition: transform .26s cubic-bezier(.22, 1, .36, 1), opacity .26s ease; }
 .gdk.is-sleep {
-  transform: translateX(-50%) translateY(10px) scale(.975);
+  transform: translateX(-50%) translateY(calc(10px * var(--gdk-scale))) scale(.975);
   opacity: .42;
 }
 
@@ -89,8 +95,8 @@ html[data-skin="sk-desktop"].dsk-shell-on body .view {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .28),
     inset 0 -1px 0 rgba(255, 255, 255, .28),
-    0 12px 32px -6px rgba(16, 24, 40, .14),
-    0 2px 8px rgba(16, 24, 40, .06);
+    0 calc(12px * var(--gdk-scale)) calc(32px * var(--gdk-scale)) calc(-6px * var(--gdk-scale)) rgba(16, 24, 40, .14),
+    0 calc(2px * var(--gdk-scale)) calc(8px * var(--gdk-scale)) rgba(16, 24, 40, .06);
   -webkit-backdrop-filter: blur(var(--lg-blur-sheet, 22px)) saturate(180%) brightness(1.04);
   backdrop-filter: blur(var(--lg-blur-sheet, 22px)) saturate(180%) brightness(1.04);
   pointer-events: none;
@@ -105,8 +111,8 @@ html[data-theme="dark"] .gdk::before {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .26),
     inset 0 -1px 0 rgba(255, 255, 255, .08),
-    0 14px 36px -6px rgba(0, 0, 0, .42),
-    0 2px 10px rgba(0, 0, 0, .24);
+    0 calc(14px * var(--gdk-scale)) calc(36px * var(--gdk-scale)) calc(-6px * var(--gdk-scale)) rgba(0, 0, 0, .42),
+    0 calc(2px * var(--gdk-scale)) calc(10px * var(--gdk-scale)) rgba(0, 0, 0, .24);
   -webkit-backdrop-filter: blur(var(--lg-blur-sheet, 22px)) saturate(170%) brightness(0.96);
   backdrop-filter: blur(var(--lg-blur-sheet, 22px)) saturate(170%) brightness(0.96);
 }
@@ -130,13 +136,13 @@ html[data-theme="dark"] .gdk::before {
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: calc(2px * var(--gdk-scale));
 }
 
 .gdk-sep {
   width: 1px;
-  height: 26px;
-  margin: 0 5px;
+  height: calc(26px * var(--gdk-scale));
+  margin: 0 calc(5px * var(--gdk-scale));
   flex-shrink: 0;
   border-radius: 1px;
   background: rgba(18, 22, 28, .12);
@@ -152,10 +158,10 @@ html[data-theme="dark"] .gdk-sep {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-width: 56px;
-  height: 50px;
-  padding: 0 10px;
+  gap: calc(2px * var(--gdk-scale));
+  min-width: calc(56px * var(--gdk-scale));
+  height: calc(50px * var(--gdk-scale));
+  padding: 0 calc(10px * var(--gdk-scale));
   border: 0;
   border-radius: 999px;
   corner-shape: round;
@@ -171,9 +177,9 @@ html[data-theme="dark"] .gdk-sep {
 }
 
 .gdk-item.is-icon-only {
-  min-width: 44px;
-  width: 44px;
-  height: 44px;
+  min-width: calc(44px * var(--gdk-scale));
+  width: calc(44px * var(--gdk-scale));
+  height: calc(44px * var(--gdk-scale));
   padding: 0;
 }
 
@@ -187,19 +193,23 @@ html[data-theme="dark"] .gdk-item { color: rgba(245, 246, 248, .86); }
 }
 
 .gdk-item svg {
-  width: 20px;
-  height: 20px;
+  width: calc(20px * var(--gdk-scale));
+  height: calc(20px * var(--gdk-scale));
   display: block;
   transition: transform 180ms cubic-bezier(.22, 1, .36, 1);
 }
 .gdk-item.is-icon-only svg {
-  width: 20px;
-  height: 20px;
+  width: calc(20px * var(--gdk-scale));
+  height: calc(20px * var(--gdk-scale));
 }
 
 .gdk-label {
   display: block;
-  font-size: clamp(11px, calc(11.5px * var(--font-scale, 1)), 12.5px);
+  font-size: clamp(
+    calc(11px * var(--gdk-scale)),
+    calc(11.5px * var(--gdk-scale) * var(--font-scale, 1)),
+    calc(12.5px * var(--gdk-scale))
+  );
   font-weight: 560;
   line-height: 1.15;
   letter-spacing: .015em;
@@ -231,12 +241,12 @@ html[data-theme="dark"] .gdk-item.is-active {
 .gdk-item[data-tip]::before {
   content: attr(data-tip);
   position: absolute;
-  bottom: calc(100% + 12px);
+  bottom: calc(100% + 12px * var(--gdk-scale));
   left: 50%;
   transform: translate(-50%, 4px);
-  padding: 4px 10px;
+  padding: calc(4px * var(--gdk-scale)) calc(10px * var(--gdk-scale));
   border-radius: 999px;
-  font-size: calc(12px * var(--font-scale, 1));
+  font-size: calc(12px * var(--gdk-scale) * var(--font-scale, 1));
   font-weight: 600;
   line-height: 1.25;
   white-space: nowrap;
@@ -301,15 +311,15 @@ html[data-theme="dark"] .gdk-item.is-active:focus-visible {
 .gdk-more {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 12px);
+  bottom: calc(100% + 12px * var(--gdk-scale));
   transform: translateX(-50%);
   transform-origin: bottom center;
-  width: 252px;
+  width: calc(252px * var(--gdk-scale));
   max-height: min(68vh, calc(100vh - 110px));
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 8px;
-  border-radius: 18px;
+  padding: calc(8px * var(--gdk-scale));
+  border-radius: calc(18px * var(--gdk-scale));
   background: rgba(255, 255, 255, .92);
   border: 1px solid rgba(18, 22, 28, .12);
   box-shadow:
@@ -369,35 +379,37 @@ html[data-theme="dark"] .gdk-more-item.is-danger:hover { background: rgba(255, 1
 
 /* ---- 平板 / 窄桌面（721px–1080px）：收紧横向留白，避免挤压右侧悬浮球 ---- */
 @media (min-width: 721px) and (max-width: 1080px) {
-  .gdk { padding: 5px 6px; }
-  .gdk-item { min-width: 48px; padding: 0 7px; height: 48px; }
-  .gdk-item.is-icon-only { min-width: 40px; width: 40px; height: 40px; }
-  .gdk-sep { margin: 0 3px; }
+  :root { --gdk-scale: 1.1; }
+  .gdk { padding: calc(5px * var(--gdk-scale)) calc(6px * var(--gdk-scale)); }
+  .gdk-item { min-width: calc(48px * var(--gdk-scale)); padding: 0 calc(7px * var(--gdk-scale)); height: calc(48px * var(--gdk-scale)); }
+  .gdk-item.is-icon-only { min-width: calc(40px * var(--gdk-scale)); width: calc(40px * var(--gdk-scale)); height: calc(40px * var(--gdk-scale)); }
+  .gdk-sep { margin: 0 calc(3px * var(--gdk-scale)); }
 }
 
 /* ---- 移动端：收起文字标签、缩成紧凑同心药丸胶囊、贴 safe-area ---- */
 @media (max-width: 720px) {
+  :root { --gdk-scale: 1; }
   .gdk-more-item.is-mobile-only { display: flex; }
   .gdk {
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(12px * var(--gdk-scale) + env(safe-area-inset-bottom, 0px));
     max-width: calc(100vw - 20px);
-    padding: 5px 6px;
+    padding: calc(5px * var(--gdk-scale)) calc(6px * var(--gdk-scale));
     border-radius: 999px;
     corner-shape: round;
   }
-  .gdk-items { gap: 2px; }
-  .gdk-sep { height: 20px; margin: 0 3px; }
+  .gdk-items { gap: calc(2px * var(--gdk-scale)); }
+  .gdk-sep { height: calc(20px * var(--gdk-scale)); margin: 0 calc(3px * var(--gdk-scale)); }
   .gdk-label { display: none; }
   .gdk-item,
   .gdk-item.is-icon-only {
-    min-width: 40px;
-    width: 40px;
-    height: 40px;
+    min-width: calc(40px * var(--gdk-scale));
+    width: calc(40px * var(--gdk-scale));
+    height: calc(40px * var(--gdk-scale));
     padding: 0;
     border-radius: 999px;
   }
   .gdk-item svg,
-  .gdk-item.is-icon-only svg { width: 20px; height: 20px; }
+  .gdk-item.is-icon-only svg { width: calc(20px * var(--gdk-scale)); height: calc(20px * var(--gdk-scale)); }
   @media (max-width: 440px) {
     .gdk-item,
     .gdk-item.is-icon-only { min-width: 36px; width: 36px; height: 36px; }
