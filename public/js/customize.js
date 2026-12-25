@@ -1585,6 +1585,8 @@ function open() {
     }
   }
   panel.classList.add('is-open');
+  document.body.classList.add('cz-open');
+  if (window.FX && typeof window.FX.loadAll === 'function') window.FX.loadAll();
   panel.querySelector('.cz-close')?.focus();
   loadShop().finally(() => {
     if (seq !== shopOpenSeq) return;
@@ -1601,6 +1603,7 @@ function close() {
   stopTrial();
   if (preview) { preview = null; apply(); render(); }
   panel.classList.remove('is-open');
+  document.body.classList.remove('cz-open');
   const btn = document.getElementById('btn-customize');
   if (btn) btn.focus();
 }
