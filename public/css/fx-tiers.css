@@ -402,7 +402,7 @@ html[data-fx-tier="uhd4k"] :is(.kb-card, .level-card, .gesp-node a, .cz-card, .a
     color-mix(in srgb, var(--sk-a3, #f59e0b) 28%, transparent) 62%,
     transparent 82%
   );
-  filter: blur(10px);
+  filter: blur(var(--blur-sm, 8px));
   animation: cq4kIgnitionSweep 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 

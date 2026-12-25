@@ -281,8 +281,8 @@ body.admin-scope #app > .topbar {
   overflow: visible !important;
   padding: 10px 24px;
   background: color-mix(in srgb, var(--ad-panel-solid) 82%, transparent) !important;
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(160%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(160%);
   border-bottom: 1px solid var(--ad-line);
   border-radius: 0;
   box-shadow: inset 0 -1px 0 var(--ad-line);
@@ -497,8 +497,8 @@ body.admin-scope .tab-badge {
 /* ------------------------------------------------------------ 通用卡片、按钮与表单 */
 body.admin-scope .card {
   background: var(--ad-panel) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(165%);
-  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
   border: 1px solid var(--ad-line) !important;
   border-radius: var(--ad-r-lg) !important;
   padding: 20px 22px;
@@ -602,8 +602,8 @@ body.admin-scope .ad-today-bar {
   border-radius: var(--ad-r);
   border: 1px solid var(--ad-line);
   background: var(--ad-panel);
-  -webkit-backdrop-filter: blur(16px) saturate(165%);
-  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
   box-shadow: var(--ad-shadow), inset 0 1px 0 var(--ad-rim-hi);
 }
 body.admin-scope .ad-today-bar-title {
@@ -640,8 +640,8 @@ body.admin-scope .ad-kpi {
   gap: 6px;
   padding: 18px 20px;
   background: var(--ad-panel);
-  -webkit-backdrop-filter: blur(16px) saturate(165%);
-  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
   border: 1px solid var(--ad-line);
   border-radius: var(--ad-r-lg);
   box-shadow: var(--ad-shadow), inset 0 1px 0 var(--ad-rim-hi);
@@ -674,8 +674,8 @@ body.admin-scope .ad-insights-grid {
 
 body.admin-scope .ad-insight-card {
   background: var(--ad-panel);
-  -webkit-backdrop-filter: blur(16px) saturate(165%);
-  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
   border: 1px solid var(--ad-line);
   border-radius: var(--ad-r-lg);
   padding: 18px 20px;
@@ -789,8 +789,8 @@ body.admin-scope thead th {
   font-weight: 640;
   color: var(--ad-muted);
   background: color-mix(in srgb, var(--ad-panel-solid) 88%, transparent);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(var(--blur-sm, 8px));
+  backdrop-filter: blur(var(--blur-sm, 8px));
   border-bottom: 1px solid var(--ad-line);
   white-space: nowrap;
 }
@@ -839,8 +839,8 @@ body.admin-scope .ad-batch {
   border-radius: 999px;
   border: 1px solid var(--ad-line-strong);
   background: color-mix(in srgb, var(--ad-panel-solid) 88%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(160%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(160%);
   box-shadow: var(--ad-shadow-float);
   font-size: var(--ad-fs-2);
 }
@@ -960,8 +960,8 @@ body.admin-scope .sub-card {
   border: 1px solid var(--ad-line);
   border-radius: var(--ad-r);
   background: var(--ad-panel);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(160%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(160%);
   padding: 14px 16px;
   box-shadow: var(--ad-shadow), inset 0 1px 0 var(--ad-rim-hi);
 }
@@ -1014,7 +1014,7 @@ body.admin-scope.ad-privacy :is(
   .ad-drawer-uid,
   .reset-list
 ) {
-  filter: blur(5px);
+  filter: blur(var(--blur-sm, 8px));
   -webkit-user-select: none;
   user-select: none;
   transition: filter 140ms ease;
@@ -1046,8 +1046,8 @@ body.admin-scope.ad-privacy :is(
 /* ------------------------------------------------------------ 新增教学工作台组件（通关分布 / 课堂工具 / 代码审阅 / 快捷键 / 语录页脚） */
 body.admin-scope .ad-mastery-card {
   background: var(--ad-panel);
-  -webkit-backdrop-filter: blur(16px) saturate(165%);
-  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
   border: 1px solid var(--ad-line);
   border-radius: var(--ad-r-lg);
   padding: 18px 20px;
@@ -1261,8 +1261,8 @@ body.admin-scope .ad-quote-foot.dq-host {
 }
 body.admin-scope .ad-quote-foot .dq-bar {
   background: var(--ad-panel);
-  -webkit-backdrop-filter: blur(14px) saturate(160%);
-  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(160%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(160%);
   border-color: var(--ad-line);
   color: var(--ad-ink);
   box-shadow: var(--ad-shadow), inset 0 1px 0 var(--ad-rim-hi);
@@ -1309,8 +1309,8 @@ body.admin-scope .ad-v7-grid {
 
 body.admin-scope .ad-v7-card {
   background: var(--ad-panel);
-  -webkit-backdrop-filter: blur(18px) saturate(172%);
-  backdrop-filter: blur(18px) saturate(172%);
+  -webkit-backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(172%);
+  backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(172%);
   border: 1px solid var(--ad-line);
   border-radius: var(--ad-r-lg);
   padding: 18px 20px;
@@ -1389,7 +1389,7 @@ body.admin-scope .ad-v7-uname {
   transition: filter 160ms ease;
 }
 body.admin-scope.ad-privacy .ad-v7-uname {
-  filter: blur(4px);
+  filter: blur(var(--blur-sm, 8px));
   -webkit-user-select: none;
   user-select: none;
 }

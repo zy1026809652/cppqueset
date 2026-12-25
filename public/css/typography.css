@@ -689,8 +689,8 @@ td.num,
   border-radius: var(--r-2xl, 26px);
   border: 1px solid var(--lg-rim-edge, var(--line));
   background-color: rgb(from var(--panel) r g b / 0.92);
-  -webkit-backdrop-filter: blur(12px) saturate(135%);
-  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(135%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(135%);
   box-shadow: var(--lg-shadow, var(--sh));
 }
 

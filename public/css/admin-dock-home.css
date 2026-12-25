@@ -37,8 +37,8 @@ body:is(.admin, .admin-mode).admin-scope #toast {
   border-radius: calc(var(--ad-r-lg) + 4px);
   background: var(--ad-panel-solid);
   box-shadow: var(--ad-shadow-float);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(1.2);
+  backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(1.2);
 }
 
 .ad-dock-item {

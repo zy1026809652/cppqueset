@@ -1455,8 +1455,8 @@ html[data-theme] .topbar > .gk-glass {
 html[data-theme="dark"] .topbar,
 html[data-skin][data-theme="dark"] .topbar {
   background: color-mix(in srgb, var(--bg, #0d1520) 76%, transparent) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(175%) !important;
-  backdrop-filter: blur(20px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(175%) !important;
+  backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(175%) !important;
   padding: 8px 20px !important;
   gap: 8px !important;
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px -14px rgba(0, 0, 0, 0.45) !important;
@@ -1464,8 +1464,8 @@ html[data-skin][data-theme="dark"] .topbar {
 html[data-theme="light"] .topbar,
 html[data-skin][data-theme="light"] .topbar {
   background: color-mix(in srgb, var(--bg, #f7f8fa) 82%, transparent) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(175%) !important;
-  backdrop-filter: blur(20px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(175%) !important;
+  backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(175%) !important;
   padding: 8px 20px !important;
   gap: 8px !important;
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08), 0 8px 20px -14px rgba(0, 0, 0, 0.14) !important;

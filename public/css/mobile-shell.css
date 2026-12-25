@@ -332,7 +332,6 @@
     align-items: center;
     justify-content: center;
     border-radius: calc(var(--desk-radius-card) * var(--sq-comp, 1));
-    corner-shape: var(--sq-card, superellipse(var(--curve-k, 1.77)));
     border: 1px solid var(--lg-rim-edge, rgba(255, 255, 255, 0.25));
     background: color-mix(in srgb, var(--desk-accent) 18%, var(--lg-ctl-bg, var(--desk-control-background)));
     -webkit-backdrop-filter: blur(var(--lg-blur-ctl, 10px)) saturate(var(--lg-sat, 1.6));
@@ -534,7 +533,6 @@
     padding: var(--desk-space-3) var(--m-pad) calc(var(--m-home-h) + var(--desk-space-4));
     border-top: var(--desk-hairline) solid color-mix(in srgb, #ffffff 24%, var(--desk-border));
     border-radius: var(--desk-radius-sheet) var(--desk-radius-sheet) 0 0;
-    corner-shape: var(--sq-card, superellipse(var(--curve-k, 1.77)));
     background: var(--m-surface);
     -webkit-backdrop-filter: blur(var(--m-surface-blur)) saturate(var(--m-surface-sat));
     backdrop-filter: blur(var(--m-surface-blur)) saturate(var(--m-surface-sat));

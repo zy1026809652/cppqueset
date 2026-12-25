@@ -239,8 +239,8 @@ html[data-skin][data-theme] body:is(.admin, .admin-mode).admin-scope #app > .top
   border-bottom: 1px solid transparent !important;
   border-radius: 0 !important;
   background: var(--ad-chrome) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-  backdrop-filter: blur(22px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(160%) !important;
+  backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(160%) !important;
   box-shadow: none !important;
   visibility: visible !important;
   pointer-events: auto !important;
@@ -472,8 +472,8 @@ body:is(.admin, .admin-mode).admin-scope #tabs {
   border-radius: var(--ad-r-lg) !important;
   border: 1px solid var(--ad-line) !important;
   background: var(--ad-sidebar) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(150%) !important;
-  backdrop-filter: blur(20px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(150%) !important;
+  backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(150%) !important;
   box-shadow: var(--ad-shadow) !important;
 }
 .adm-nav-group {
@@ -584,8 +584,8 @@ body:is(.admin, .admin-mode).admin-scope #adDock {
   border-radius: 999px;
   border: 1px solid var(--ad-line-strong);
   background: var(--ad-chrome) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
-  backdrop-filter: blur(22px) saturate(165%) !important;
+  -webkit-backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(165%) !important;
+  backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(165%) !important;
   box-shadow: var(--ad-shadow-float);
 }
 html[data-skin="sk-desktop"].dsk-shell-on body.admin-mode.admin-scope #adDock {

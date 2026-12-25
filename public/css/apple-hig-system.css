@@ -373,8 +373,8 @@ html[data-theme="dark"] .sample-copy.is-copied {
  * -------------------------------------------------------------- */
 .topbar,
 .admin .topbar {
-  -webkit-backdrop-filter: blur(18px) saturate(170%);
-  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(170%);
+  backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(170%);
   transition: box-shadow 240ms var(--apple-ease-out), border-color 240ms var(--apple-ease-out);
 }
 
@@ -410,7 +410,6 @@ html[data-theme="dark"] .map-toc.is-pinned {
   white-space: nowrap;
   padding: 5px 10px;
   border-radius: 9px;
-  corner-shape: superellipse(var(--curve-k, 1.77));
   background: color-mix(in srgb, var(--ink, #14171f) 88%, transparent);
   color: var(--bg, #ffffff);
   font-size: calc(12px * var(--font-scale, 1));
@@ -419,8 +418,8 @@ html[data-theme="dark"] .map-toc.is-pinned {
   line-height: 1.35;
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 8px 22px -6px rgba(0, 0, 0, 0.34);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(160%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(160%);
   pointer-events: none;
   opacity: 0;
   transform: translate3d(-50%, -4px, 0) scale(0.95);
@@ -480,11 +479,10 @@ html[data-theme="dark"] .map-toc.is-pinned {
   gap: 10px;
   padding: 6px;
   border-radius: 18px;
-  corner-shape: superellipse(var(--curve-k, 1.77));
   background: color-mix(in srgb, var(--panel, #ffffff) 52%, transparent);
   border: 1px solid var(--apple-hairline-color);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(150%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(150%);
 }
 
 .part-tab {
@@ -603,8 +601,8 @@ html[data-theme="dark"] .map-toc.is-pinned {
 }
 
 .cz.is-open .cz-veil {
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(var(--blur-sm, 8px));
+  backdrop-filter: blur(var(--blur-sm, 8px));
   animation: apple-rise 220ms var(--apple-ease-out) both;
 }
 
@@ -767,8 +765,8 @@ input[type="range"] {
   position: sticky;
   top: 0;
   z-index: 2;
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(150%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(150%);
 }
 
 .admin table tbody tr,

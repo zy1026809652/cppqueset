@@ -491,7 +491,7 @@ body.view-login #cqInboxAlert {
   place-items: center;
   padding: 16px;
   background: rgba(15, 23, 42, 0.56);
-  backdrop-filter: blur(6px);
+  backdrop-filter: blur(var(--blur-sm, 8px));
 }
 .hig-dialog-card {
   width: min(420px, 100%);
@@ -645,7 +645,7 @@ html[data-theme="light"] .map-float-tip .mft-status.is-passed {
 .kb-card,
 .gesp-card,
 .level-card {
-  content-visibility: auto;
+  content-visibility: visible;
   contain-intrinsic-size: auto 132px;
 }
 

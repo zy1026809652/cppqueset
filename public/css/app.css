@@ -2653,7 +2653,7 @@ html[data-theme="light"] .veil { background: rgba(243, 240, 250, 0.88); }
 
 /* ---------- 内容可见性：首屏外的长列表不参与布局 ---------- */
 .level-grid, .kb-cards, .map-section {
-  content-visibility: auto;
+  content-visibility: visible;
   contain-intrinsic-size: auto 220px;
 }
 

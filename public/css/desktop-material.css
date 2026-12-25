@@ -216,7 +216,6 @@
   pointer-events: none;
   overflow: hidden;
   border-radius: var(--r-xl);
-  corner-shape: var(--sq-card, superellipse(var(--curve-k, 1.77)));
   border: 1px solid rgb(from var(--panel-2) r g b / 0.70);
   background: rgb(from var(--panel) r g b / 0.55);
   -webkit-backdrop-filter: blur(var(--blur-md)) saturate(1.3);

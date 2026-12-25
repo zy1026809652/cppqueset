@@ -420,8 +420,8 @@
       var bs = cs.boxShadow;
       var col = cs.color;
       if (bg && br && col) {
-        var baseSel = 'html[data-skin][data-theme] :is(.kb-module .kb-card, .ms-levels .lv-card, .ms-levels .level-card)';
-        var restSel = 'html[data-skin][data-theme] :is(.kb-module .kb-card, .ms-levels .lv-card, .ms-levels .level-card):not(:hover):not(:active):not(.is-on):not(.is-done):not(.is-passed):not(.is-locked):not(.is-current):not(.is-active):not(.is-selected)';
+        var baseSel = 'html[data-skin][data-theme] .kb-module .kb-card';
+        var restSel = 'html[data-skin][data-theme] .kb-module .kb-card:not(:hover):not(:active):not(:focus-visible):not(.is-on):not(.is-done):not(.is-passed):not(.is-locked):not(.is-current):not(.is-active):not(.is-selected):not(.is-unread):not(.is-pending-listing):not(.is-collapsed)';
         css = baseSel + '{'
           + 'border-radius:' + br + ';'
           + 'color:' + col + ';'

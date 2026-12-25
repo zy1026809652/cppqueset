@@ -176,8 +176,8 @@ body:is(.admin, .admin-mode) .font-ctl {
   border: 1px solid var(--ad-line);
   border-radius: var(--ad-r-sm);
   background: color-mix(in srgb, var(--ad-panel-2) 88%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
-  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
 }
 
 body:is(.admin, .admin-mode) .font-ctl button {
@@ -342,8 +342,8 @@ body:is(.admin, .admin-mode) .special-ok {
 body:is(.admin, .admin-mode) .hintline { margin-top: var(--desk-space-3); line-height: 1.6; }
 body:is(.admin, .admin-mode) code {
   background: color-mix(in srgb, var(--ad-panel-2) 88%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
-  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
   border: 1px solid var(--ad-line);
   border-radius: var(--r-md);
   padding: 1px var(--desk-space-1);
@@ -505,8 +505,8 @@ body:is(.admin, .admin-mode) .seg {
   border: 1px solid var(--ad-line);
   border-radius: var(--r-lg);
   background: color-mix(in srgb, var(--ad-panel-2) 88%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
-  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
   box-shadow: none !important;
 }
 
@@ -587,8 +587,8 @@ body:is(.admin, .admin-mode) thead th {
   z-index: 2;
   padding: var(--desk-space-3) var(--desk-space-3);
   background: color-mix(in srgb, var(--ad-panel-2) 88%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
-  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
   border-bottom: 1px solid var(--ad-line);
   color: var(--ad-muted);
   font-size: var(--ad-fs-1);
@@ -641,8 +641,8 @@ body:is(.admin, .admin-mode) .tag {
   font-size: var(--ad-fs-1);
   font-weight: 600;
   background: color-mix(in srgb, var(--ad-panel-2) 88%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
-  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
   border: 1px solid var(--ad-line);
   color: var(--ad-muted);
 }
@@ -862,8 +862,8 @@ body:is(.admin, .admin-mode) .foot {
 body:is(.admin, .admin-mode) .foot code {
   font-size: var(--ad-fs-1);
   background: color-mix(in srgb, var(--ad-panel-2) 88%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
-  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
   border-color: var(--ad-line);
   color: var(--ad-ink-2);
 }
@@ -1115,8 +1115,8 @@ body:is(.admin, .admin-mode) .ad-drawer-stats div {
   border: 1px solid var(--ad-line);
   border-radius: var(--ad-r-sm);
   background: color-mix(in srgb, var(--ad-panel-2) 88%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
-  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
 }
 
 body:is(.admin, .admin-mode) .ad-drawer-stats b { display: block; font-size: var(--ad-fs-4); font-variant-numeric: tabular-nums; }
@@ -1366,8 +1366,8 @@ body:is(.admin, .admin-mode) .ad-qcount {
   padding: 0 7px;
   border-radius: 999px;
   background: color-mix(in srgb, var(--ad-panel-2) 88%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
-  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
   border: 1px solid var(--ad-line);
   color: var(--ad-muted);
   font-size: var(--ad-fs-1);
@@ -1477,18 +1477,18 @@ body:is(.admin, .admin-mode) :is(
 /* §12 材质与层次：粘性半透明顶栏、粘性磨砂表头、柔光遮罩与 1px 顶部高光 */
 body:is(.admin, .admin-mode) .topbar {
   background: color-mix(in srgb, var(--ad-panel) 84%, transparent) !important;
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(180%);
+  backdrop-filter: blur(var(--lg-blur-chrome, 18px)) saturate(180%);
   box-shadow: inset 0 -1px 0 var(--ad-line), 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 body:is(.admin, .admin-mode) thead th {
   background: color-mix(in srgb, var(--ad-panel-2) 88%, transparent);
-  -webkit-backdrop-filter: blur(12px) saturate(165%);
-  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
+  backdrop-filter: blur(var(--blur-md, 14px)) saturate(165%);
 }
 body:is(.admin, .admin-mode) :is(.modal, .ad-modal, .ad-palette, .ad-drawer-mask) {
-  -webkit-backdrop-filter: blur(6px) saturate(125%);
-  backdrop-filter: blur(6px) saturate(125%);
+  -webkit-backdrop-filter: blur(var(--blur-sm, 8px)) saturate(125%);
+  backdrop-filter: blur(var(--blur-sm, 8px)) saturate(125%);
 }
 body:is(.admin, .admin-mode) :is(.modal-card, .ad-modal-card, .ad-palette-card, .ad-drawer-body, .ad-more-menu, .ad-menu-body) {
   box-shadow: var(--apple-shadow-float, 0 20px 50px -16px rgba(8, 14, 26, 0.34)),
@@ -1588,7 +1588,7 @@ body:is(.admin, .admin-mode).ad-privacy :is(
   .ad-pal-item b,
   .ad-pal-item span
 ):hover {
-  filter: blur(6px) !important;
+  filter: blur(var(--blur-sm, 8px)) !important;
   -webkit-user-select: none !important;
   user-select: none !important;
 }

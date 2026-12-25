@@ -21,8 +21,12 @@
   position: relative;
 }
 
-/* ── 2. 环境光斑与合成隔离：固定层独立上 GPU 合成，零主线程 Paint ── */
+/* ── 2. 环境光斑与合成隔离：固定层独立上 GPU 合成，零主线程 Paint，且严格贴齐视口防止 12px 横向溢出 ── */
 .light-spots {
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
   contain: strict;
   will-change: opacity;
   transform: translateZ(0);
@@ -94,4 +98,237 @@ html:is([data-cpu-tier="low"], [data-gpu-tier="igpu"], [data-gpu-tier="sw"], [da
 /* ── 8. 深色主题下清除 premium.css 已置为 background:none 的空卡片伪元素，避免每次交互多算 1 个伪元素节点（零视觉变化） ── */
 html[data-theme="dark"] :is(.kb-card, .card, .lv-card, .level-card)::before {
   content: none !important;
+}
+
+/* ── 9. 硬约束兜底：答题工作区 .pane-work / .CodeMirror 及其全部子元素严禁任何 backdrop-filter ── */
+.pane-work,
+.pane-work *,
+.CodeMirror,
+.CodeMirror * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ── 10. 全局 Toast / Banner 层级高于模态框并避让右下角 FAB；教师后台隐藏首访特效推广浮窗 ── */
+#toasts,
+.toasts,
+#banners,
+.banners {
+  z-index: 10030 !important;
+}
+#toasts,
+.toasts {
+  bottom: 152px !important;
+}
+body.admin-scope .cq-fx-prompt,
+body.admin .cq-fx-prompt,
+body.admin-mode .cq-fx-prompt {
+  display: none !important;
+}
+body.admin-scope #btn-fx-tier,
+body.admin #btn-fx-tier {
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+/* ── 11. 浅色模式知识库纸色激活胶囊 & 暗色阅读纸色高对比度收口 ── */
+html[data-theme="light"] .kb-read .kb-skins button[aria-pressed="true"] {
+  background: var(--paper-accent, var(--accent, #2563eb)) !important;
+  border-color: var(--paper-accent, var(--accent, #2563eb)) !important;
+  color: #ffffff !important;
+}
+html[data-skin="sk-dunhuang"][data-theme="light"] .kb-read .kb-skins button[aria-pressed="true"] {
+  background: #8a5604 !important;
+  border-color: #8a5604 !important;
+  color: #ffffff !important;
+}
+html[data-skin="sk-dunhuang"][data-theme="light"] :is(.topbar .nav a.is-active, .topbar .nav a[aria-current="page"], .gdk-item.is-active .gdk-label, .kb-toc-total) {
+  color: #7d4e04 !important;
+}
+html[data-theme="light"]:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"]) .kb-read :is(.kb-pro-bar, .kb-step-nav) {
+  background: rgba(18, 24, 34, 0.92) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #e6edf3 !important;
+}
+html[data-theme="light"]:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"]) .kb-read .kb-pro-btn {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #f1f5f9 !important;
+}
+html[data-theme="light"]:is([data-kb="night"], [data-kb="term"], [data-kb="matrix"]) .kb-read :is(.kb-stage-no, .kb-persona-badge) {
+  color: #0b0e12 !important;
+}
+/* 浅色模式纸色页脚分隔符对比度 >= 4.5:1 */
+html[data-theme="light"] .dq-sep {
+  color: #64748b !important;
+}
+html[data-theme="dark"] .dq-sep {
+  color: #94a3b8 !important;
+}
+
+/* ── 12. 关卡五题页签高对比度底托 & 右缘滚动渐隐提示 ── */
+.level-page .part-tabs {
+  background: color-mix(in srgb, var(--panel, #141923) 86%, transparent) !important;
+  border: 1px solid color-mix(in srgb, var(--ink, #eef3fb) 14%, transparent) !important;
+  border-radius: 14px !important;
+  padding: 5px 8px !important;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+}
+.level-page .part-tabs::-webkit-scrollbar {
+  display: none !important;
+}
+.level-page .part-tabs .part-tab {
+  color: var(--ink, #eef3fb) !important;
+  white-space: nowrap !important;
+}
+.level-page .part-tabs .part-tab.is-on {
+  background: color-mix(in srgb, var(--accent, #eab85c) 24%, var(--panel-2, #1f2634)) !important;
+  border-color: color-mix(in srgb, var(--accent, #eab85c) 55%, transparent) !important;
+  color: var(--ink, #eef3fb) !important;
+}
+html[data-theme="light"] .level-page .part-tabs {
+  background: rgba(255, 255, 255, 0.90) !important;
+  border-color: rgba(24, 32, 44, 0.14) !important;
+}
+
+/* ── 13. 移动端 390px 零横向溢出 + 触控热区收口 + 积分商城标签栏可横滑 ── */
+@media (max-width: 768px) {
+  html[data-theme] .topbar:not([hidden]) {
+    flex-wrap: wrap !important;
+    max-width: 100vw !important;
+    width: 100% !important;
+    padding: 6px 10px !important;
+    gap: 6px !important;
+    overflow-x: clip !important;
+  }
+  html[data-theme] .topbar .brand {
+    order: 1;
+    max-width: 48%;
+  }
+  html[data-theme] .topbar .topbar-tools {
+    order: 2;
+    margin-left: auto !important;
+    max-width: 52%;
+    overflow: hidden;
+    gap: 4px !important;
+  }
+  html[data-theme] .topbar .topbar-tools :is(#btn-fun-menu, #btn-fx-tier, .font-ctl, .user-chip, #btn-logout) {
+    display: none !important;
+  }
+  html[data-theme] .topbar .topbar-tools .shop-cta {
+    padding: 0 10px !important;
+  }
+  html[data-theme] .topbar .topbar-tools .shop-cta-text b {
+    display: none !important;
+  }
+  html[data-theme] .topbar .nav:not([hidden]) {
+    order: 3;
+    flex: 1 0 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: auto !important;
+  }
+  .level-page,
+  .level-page > *,
+  .kb-read,
+  .kb-stage {
+    max-width: 100% !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+  .cz-tabs {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+  }
+  .cz-tabs::-webkit-scrollbar {
+    display: none !important;
+  }
+  .cz-tabs button {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+}
+
+/* ── 14. 教师后台隐私打码防 hover 解糊 + 覆盖批改/留言/反馈弹窗 ── */
+body.ad-privacy :is(
+  .ad-stu-name,
+  .ad-stu-user,
+  .ad-msg-from,
+  .ad-msg-author,
+  .fb-author,
+  .ad-slip-user,
+  .ad-slip-pass,
+  .ad-palette-item b,
+  .ad-grade-stu
+) {
+  filter: blur(var(--blur-sm, 5px)) !important;
+}
+body.ad-privacy :is(
+  .ad-stu-name,
+  .ad-stu-user,
+  .ad-msg-from,
+  .ad-msg-author,
+  .fb-author,
+  .ad-slip-user,
+  .ad-slip-pass,
+  .ad-palette-item b,
+  .ad-grade-stu
+):hover {
+  filter: blur(var(--blur-sm, 5px)) !important;
+}
+
+/* ── 15. 特效弹出面板锚定顶栏按钮下方（Apple HIG §7 空间一致） ── */
+@media (min-width: 769px) {
+  .cq-fxt-pop:not([hidden]) {
+    top: 62px !important;
+    right: 16px !important;
+    left: auto !important;
+    transform: none !important;
+  }
+}
+
+/* ── 16. 空编辑器温和占位引导 ── */
+.CodeMirror-empty::before {
+  content: "// 在这里写下你的 C++ 代码（Ctrl+Enter 直接评测）";
+  position: absolute;
+  left: 10px;
+  top: 4px;
+  color: rgba(148, 163, 184, 0.55);
+  font-family: var(--font-mono);
+  pointer-events: none;
+}
+
+/* ── 17. 无障碍：减弱透明度与高对比度兜底（确保不受前方 !important 压制） ── */
+@media (prefers-reduced-transparency: reduce) {
+  .topbar,
+  .kb-toc,
+  .gdk::before,
+  .gdk-more,
+  .cz-panel,
+  .st-modal,
+  .ib-dialog,
+  .cq-fxt-pop {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: var(--panel, #161b26) !important;
+  }
+  html[data-theme="light"] :is(.topbar, .kb-toc, .gdk::before, .gdk-more, .cz-panel, .st-modal, .ib-dialog, .cq-fxt-pop) {
+    background: var(--panel, #ffffff) !important;
+  }
+}
+@media (prefers-contrast: more) {
+  :is(.btn, .kb-card, .level-card, .gesp-node a, .cz-card, .kb-toc, .part-tabs) {
+    border-width: 1.5px !important;
+  }
+}
+
+/* ── 18. 进度页「更多操作」菜单打印时自动隐藏 ── */
+@media print {
+  details.pg-more-actions .pg-more-menu {
+    display: none !important;
+  }
 }
