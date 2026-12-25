@@ -261,7 +261,7 @@ async function render() {
             flushSubmissionOutbox().catch(() => {});
             bindOnlineOutboxFlush();
             checkMilestones();
-            if (parseHash().name !== 'admin') maybeShowWhatsNew();
+            if (currentUser()?.role !== 'teacher' && parseHash().name !== 'admin') maybeShowWhatsNew();
           },
         });
         break;
@@ -341,38 +341,28 @@ let adminAssetsPromise = null;
 function loadAdminAssets() {
   if (adminAssetsPromise) return adminAssetsPromise;
   const typoLink = document.querySelector('link[href*="/css/typography.css"]');
-  const addCss = (href, beforeTypography = false) => new Promise((resolve) => {
+  const loadCss = (href) => new Promise((resolve) => {
     const existing = document.querySelector(`link[data-admin-css="${href}"]`);
-    if (existing) {
-      if (existing.sheet) return resolve();
-      existing.addEventListener('load', resolve, { once: true });
-      existing.addEventListener('error', resolve, { once: true });
-      setTimeout(resolve, 1500);
-      return;
-    }
+    if (existing) { existing.disabled = false; return resolve(); }
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = href;
     link.dataset.adminCss = href;
     link.onload = () => resolve();
     link.onerror = () => resolve();
-    setTimeout(resolve, 1500);
-    if (beforeTypography && typoLink && typoLink.parentNode) {
-      typoLink.parentNode.insertBefore(link, typoLink);
-    } else {
-      document.head.appendChild(link);
-    }
+    // 插入到 apple-hig-layout.css 之前，与 /admin.html 保持相同级联顺序
+    const anchor = document.querySelector('link[href*="/css/apple-hig-layout.css"]');
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(link, anchor);
+    else document.head.appendChild(link);
   });
-  // 与 /admin.html 保持完全一致的层叠顺序：admin.css / ideas-admin.css 在 typography.css 之前
+  // 与 /admin.html 保持完全一致的层叠顺序：admin CSS 全部位于 apple-hig-layout.css 之前
   const cssPromises = [
-    addCss('/css/admin.css?v=20261224k', true),
-    addCss('/css/ideas-admin.css?v=20261224k', true),
-    addCss('/css/admin-v4.css?v=20261224k'),
-    addCss('/css/admin-v6.css?v=20261224k'),
-    addCss('/css/hig-audit-fixes-20261223.css?v=20261224k',
-    '/css/admin-dock-home.css?v=20261224k'),
-    addCss('/css/admin-hig.css?v=20261224k',
-      '/css/apple-hig-layout.css?v=20261224k'),
+    loadCss('/css/admin.css?v=20261224g'),
+    loadCss('/css/ideas-admin.css?v=20261224g'),
+    loadCss('/css/admin-v4.css?v=20261224g'),
+    loadCss('/css/admin-v6.css?v=20261224g'),
+    loadCss('/css/admin-dock-home.css?v=20261224g'),
+    loadCss('/css/admin-hig.css?v=20261224g'),
   ];
 
   const loadScript = (src) => new Promise((resolve, reject) => {
@@ -385,11 +375,11 @@ function loadAdminAssets() {
     document.body.appendChild(el);
   });
 
-  const scriptChain = loadScript('/js/admin.js?v=20261224k')
-    .then(() => loadScript('/js/admin-cast.js?v=20261224k'))
-    .then(() => loadScript('/js/admin-v5.js?v=20261224k'))
-    .then(() => loadScript('/js/admin-v6.js?v=20261224k'))
-    .then(() => loadScript('/js/hig-dialog.js?v=20261224k', '/js/admin-classroom.js?v=20261224k'))
+  const scriptChain = loadScript('/js/admin.js?v=20261224g')
+    .then(() => loadScript('/js/admin-v5.js?v=20261224g'))
+    .then(() => loadScript('/js/admin-v6.js?v=20261224g'))
+    .then(() => loadScript('/js/admin-classroom.js?v=20261224g'))
+    .then(() => loadScript('/js/admin-cast.js?v=20261224g'))
     .then(() => {
       if (!window.CQAdmin) throw new Error('后台没挂上（CQAdmin 未就绪）');
       return window.CQAdmin;
@@ -405,9 +395,11 @@ function loadAdminAssets() {
 }
 
 async function renderAdmin(host) {
-  /* 后台有自己的字号（默认 100%）：进来时接管 --font-global，离开时还回去 */
+  /* 后台有自己的字号（默认 100%）与独立顶栏：进来时隐藏学生顶栏、挂载 admin 类，离开时全部复原 */
   const studentScale = currentFontScale();
-  document.body.classList.add('admin-mode', 'admin-scope');
+  topbar.hidden = true;
+  document.body.classList.add('admin', 'admin-mode', 'admin-scope');
+  document.querySelectorAll('link[data-admin-css]').forEach((l) => { l.disabled = false; });
   host.classList.add('is-admin');
   host.innerHTML = '<div class="admin-mount" id="adminMount"><p class="admin-loading">正在打开教师后台…</p></div>';
   const mount = document.getElementById('adminMount');
@@ -419,8 +411,10 @@ async function renderAdmin(host) {
 
   return () => {
     try { admin.dispose(); } catch { /* 忽略 */ }
-    document.body.classList.remove('admin-mode', 'admin-scope');
+    document.body.classList.remove('admin', 'admin-mode', 'admin-scope');
+    document.querySelectorAll('link[data-admin-css]').forEach((l) => { l.disabled = true; });
     host.classList.remove('is-admin');
+    topbar.hidden = false;
     document.documentElement.style.setProperty('--font-global', String(studentScale));
   };
 }
@@ -658,7 +652,7 @@ async function start() {
     flushSubmissionOutbox().catch(() => {});
     bindOnlineOutboxFlush();
     checkMilestones();   // 有未读的里程碑就弹半屏通知（每满 4 关 +30）
-    if (parseHash().name !== 'admin') maybeShowWhatsNew(); // 教师后台不弹学生版「本次更新」
+    if (currentUser()?.role !== 'teacher' && parseHash().name !== 'admin') maybeShowWhatsNew(); // 教师后台不弹学生版「本次更新」
   }
 
   // 判题加分发生在页面停留期间：顶栏原来要刷新整页才变，这里主动重拉一次本人信息。
