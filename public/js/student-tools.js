@@ -610,38 +610,70 @@
     return { totalTools, tplCount, ready: allReady };
   }
 
-  let bundlesLoaded = false;
-  let bundlePollIv = 0;
-  function watchBundlesUntilReady() {
-    if (bundlesLoaded || bundlePollIv) return;
-    let lastCount = -1;
-    let ticks = 0;
-    const step = () => {
-      ticks += 1;
-      const st = refreshModalCounts();
-      const curCount = st.totalTools + st.tplCount;
-      if (curCount !== lastCount) {
-        lastCount = curCount;
-        if (modalVeil && !modalVeil.hidden) {
-          if (activeTab === 'search') renderSearchResults();
-          else if (activeTab === 'templates') renderTemplatesPane();
-          else if (SECTION_KEYS.includes(activeTab)) renderWorkbench(activeTab);
-        }
-      }
-      if (st.ready) {
-        bundlesLoaded = true;
-        clearInterval(bundlePollIv);
-        bundlePollIv = 0;
-      } else if (ticks >= 40) {
-        // 单包未就绪或加载失败时停止本轮轮询，但不永久锁死 bundlesLoaded，下次打开允许重试
-        clearInterval(bundlePollIv);
-        bundlePollIv = 0;
-        const sub = modalVeil && modalVeil.querySelector('[data-st-subtitle]');
-        if (sub && curCount === 0) sub.textContent = '部分工具仍在加载，关闭后重新打开可重试';
-      }
-    };
-    step();
-    if (!bundlesLoaded) bundlePollIv = setInterval(step, 250);
+  const TOOLBOX_VER = '20261224g';
+  const PARALLEL_BUNDLES = [
+    `/js/cpp-templates.js?v=${TOOLBOX_VER}`,
+    `/js/tools-math.js?v=${TOOLBOX_VER}`,
+    `/js/tools-text.js?v=${TOOLBOX_VER}`,
+    `/js/tools-study.js?v=${TOOLBOX_VER}`,
+  ];
+  const VISUAL_CORE_BUNDLE = `/js/tools-visual-core.js?v=${TOOLBOX_VER}`;
+  const VISUAL_BUNDLE = `/js/tools-visual.js?v=${TOOLBOX_VER}`;
+  const loadedScripts = new Map();
+  let bundlePromise = null;
+
+  function rerenderActivePane() {
+    refreshModalCounts();
+    if (!modalVeil || modalVeil.hidden) return;
+    if (activeTab === 'search') renderSearchResults();
+    else if (activeTab === 'templates') renderTemplatesPane();
+    else if (SECTION_KEYS.includes(activeTab)) renderWorkbench(activeTab);
+  }
+
+  function loadScriptOnce(src) {
+    if (loadedScripts.has(src)) return loadedScripts.get(src);
+    const existing = document.querySelector(`script[data-st-bundle="${src}"]`);
+    if (existing && existing.dataset.loaded === '1') {
+      const done = Promise.resolve();
+      loadedScripts.set(src, done);
+      return done;
+    }
+    const p = new Promise((resolve, reject) => {
+      const s = existing || document.createElement('script');
+      s.src = src;
+      s.async = false;
+      s.dataset.stBundle = src;
+      s.onload = () => {
+        s.dataset.loaded = '1';
+        rerenderActivePane();
+        resolve();
+      };
+      s.onerror = () => {
+        loadedScripts.delete(src);
+        try { s.remove(); } catch { /* ignore */ }
+        reject(new Error(`脚本加载失败: ${src}`));
+      };
+      if (!existing) document.head.appendChild(s);
+    });
+    loadedScripts.set(src, p);
+    return p;
+  }
+
+  function ensureToolboxBundles() {
+    if (bundlePromise) return bundlePromise;
+    const visualChain = loadScriptOnce(VISUAL_CORE_BUNDLE).then(() => loadScriptOnce(VISUAL_BUNDLE));
+    bundlePromise = Promise.all([
+      ...PARALLEL_BUNDLES.map((src) => loadScriptOnce(src)),
+      visualChain,
+    ]).then(() => {
+      rerenderActivePane();
+    }).catch((err) => {
+      bundlePromise = null;
+      const sub = modalVeil && modalVeil.querySelector('[data-st-subtitle]');
+      if (sub) sub.textContent = '部分工具加载失败，关闭后重新打开可重试';
+      console.warn('[student-tools]', err);
+    });
+    return bundlePromise;
   }
 
   function ensureModal() {
@@ -789,7 +821,7 @@
     if (isAdmin()) return;
     ensureModal();
     modalVeil.hidden = false;
-    watchBundlesUntilReady();
+    ensureToolboxBundles();
     switchModalTab(tab || activeTab || 'search');
   }
   function openTool(tab, toolId) {
@@ -797,7 +829,7 @@
     ensureModal();
     if (tab && toolId && SECTION_KEYS.includes(tab)) activeToolByTab[tab] = toolId;
     modalVeil.hidden = false;
-    watchBundlesUntilReady();
+    ensureToolboxBundles();
     switchModalTab(tab || 'math', toolId);
   }
   function closeModal() {

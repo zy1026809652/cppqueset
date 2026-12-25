@@ -47,7 +47,6 @@ function capabilities() {
     }
   };
   const gpp = process.env.LOCAL_JUDGE_GPP || 'g++';
-  const ok = has(gpp) && process.platform === 'linux';
   let sudo = false;
   let netns = false;
   try {
@@ -60,6 +59,7 @@ function capabilities() {
       netns = true;
     } catch { /* 没有 netns 权限 */ }
   }
+  const ok = has(gpp) && has('setpriv') && has('prlimit') && has('timeout') && process.platform === 'linux' && sudo;
   caps = { gpp, ok, sudo, netns };
   return caps;
 }
@@ -126,21 +126,35 @@ function findForbiddenInclude(code) {
   return null;
 }
 
-/** 编译一次并缓存；返回 { ok, output, dir } */
+const inflightCompiles = new Map();
+
+/** 编译一次并缓存（并发同码去重 + 沙箱降权）；返回 { ok, output, dir } */
 async function compile(code, compileTimeoutMs) {
   const badInclude = findForbiddenInclude(code);
   if (badInclude) {
-    return { ok: false, output: '禁止包含非法路径头文件', dir: null };
+    return { ok: false, output: '安全限制：禁止包含非法路径或敏感头文件', dir: null };
   }
 
-  const { gpp } = capabilities();
   const key = sha256(code);
+  const existing = inflightCompiles.get(key);
+  if (existing) return existing;
+
+  const task = compileInner(key, code, compileTimeoutMs).finally(() => {
+    inflightCompiles.delete(key);
+  });
+  inflightCompiles.set(key, task);
+  return task;
+}
+
+async function compileInner(key, code, compileTimeoutMs) {
+  const { gpp, netns } = capabilities();
   const dir = path.join(CACHE_ROOT, key);
   const bin = path.join(dir, 'main');
-  const src = path.join(dir, 'main.cpp');
   const nonce = `${process.pid}.${crypto.randomBytes(4).toString('hex')}`;
   const tmpBin = path.join(dir, `main.${nonce}.tmp`);
-  const tmpSrc = path.join(dir, `main.${nonce}.cpp`);
+  const workDir = path.join(dir, `build-${nonce}`);
+  const workSrc = path.join(workDir, 'main.cpp');
+  const workOut = path.join(workDir, 'main.out');
 
   try {
     const st = await fsp.stat(bin);
@@ -149,14 +163,24 @@ async function compile(code, compileTimeoutMs) {
 
   await ensureCacheDir();
   await fsp.mkdir(dir, { recursive: true, mode: 0o755 });
-  await fsp.writeFile(tmpSrc, code, { mode: 0o644 });
   await fsp.chmod(dir, 0o755);
+  await fsp.mkdir(workDir, { recursive: true, mode: 0o777 });
+  await fsp.chmod(workDir, 0o777);
+  await fsp.writeFile(workSrc, code, { mode: 0o644 });
 
   const timeoutMs = Math.max(1000, Math.min(30000, Number(compileTimeoutMs) || 15000));
+  const timeoutSec = Math.ceil(timeoutMs / 1000);
+  const args = [
+    '-n', 'timeout', '--kill-after=1s', `${timeoutSec}s`,
+    ...(netns ? ['unshare', '-n'] : []),
+    'setpriv', `--reuid=${NOBODY_UID}`, `--regid=${NOBODY_GID}`, '--clear-groups', '--no-new-privs',
+    'prlimit', '--cpu=15', '--as=1073741824', '--fsize=33554432', '--nproc=32', '--nofile=128', '--core=0', '--',
+    gpp, '-std=c++17', '-O2', '-pipe', '-fmax-errors=8', '-ftemplate-depth=256', '-o', workOut, workSrc,
+  ];
 
   return new Promise((resolve) => {
-    const child = spawn(gpp, ['-std=c++17', '-O2', '-pipe', '-o', tmpBin, tmpSrc], {
-      cwd: dir,
+    const child = spawn('sudo', args, {
+      cwd: workDir,
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let err = '';
@@ -164,7 +188,7 @@ async function compile(code, compileTimeoutMs) {
     const timer = setTimeout(() => {
       timedOut = true;
       try { child.kill('SIGKILL'); } catch { /* 忽略 */ }
-    }, timeoutMs);
+    }, timeoutMs + 2000);
 
     const capture = (chunk) => {
       if (err.length < MAX_CAPTURE) {
@@ -174,66 +198,57 @@ async function compile(code, compileTimeoutMs) {
     child.stdout.on('data', capture);
     child.stderr.on('data', capture);
 
-    const cleanupTmp = async () => {
-      await fsp.unlink(tmpSrc).catch(() => {});
+    const cleanupBuild = async () => {
       await fsp.unlink(tmpBin).catch(() => {});
+      await fsp.rm(workDir, { recursive: true, force: true }).catch(() => {});
     };
 
     child.on('error', async (e) => {
       clearTimeout(timer);
-      await cleanupTmp();
+      await cleanupBuild();
       resolve({ ok: false, output: '编译器没启动起来：' + e.message, dir });
     });
     child.on('close', async (exitCode) => {
       clearTimeout(timer);
-      if (timedOut) {
-        await cleanupTmp();
+      if (timedOut || exitCode === 124) {
+        await cleanupBuild();
         resolve({ ok: false, output: '编译超时', dir });
         return;
       }
       if (exitCode === 0) {
         try {
+          // 复制一份由当前进程拥有，避免后续 chmod/rename 受 nobody 属主限制
+          await fsp.copyFile(workOut, tmpBin);
           await fsp.chmod(tmpBin, 0o755);
           fs.renameSync(tmpBin, bin);
-          try { fs.renameSync(tmpSrc, src); } catch { await fsp.unlink(tmpSrc).catch(() => {}); }
+          await fsp.rm(workDir, { recursive: true, force: true }).catch(() => {});
           resolve({ ok: true, output: err, dir });
         } catch (renameErr) {
-          await cleanupTmp();
+          await cleanupBuild();
           resolve({ ok: false, output: '编译产物写入失败：' + renameErr.message, dir });
         }
       } else {
-        await cleanupTmp();
+        await cleanupBuild();
         resolve({ ok: false, output: err || '编译失败（没有输出，通常是编译器缺失）', dir });
       }
     });
   });
 }
 
-/** 拼出沙箱命令：无损降权 + 断网 + 资源上限 */
-function sandboxCommand(bin, memoryLimitMb, cpuSec) {
-  const { sudo, netns } = capabilities();
+/** 拼出沙箱命令：无损降权 + 断网 + 资源上限 + timeout --kill-after=1s */
+function sandboxCommand(bin, memoryLimitMb, cpuSec, wallSec) {
+  const { netns } = capabilities();
   const limits = limitsFor(memoryLimitMb, cpuSec);
   const drop = ['setpriv', `--reuid=${NOBODY_UID}`, `--regid=${NOBODY_GID}`, '--clear-groups', '--no-new-privs'];
   const limit = ['prlimit', ...limits, '--'];
-
-  if (sudo && netns) {
-    return { cmd: 'sudo', args: ['-n', 'unshare', '-n', ...drop, ...limit, bin] };
-  }
-  if (sudo) {
-    return { cmd: 'sudo', args: ['-n', ...drop, ...limit, bin] };
-  }
-  if (netns) {
-    return { cmd: 'unshare', args: ['-n', ...limit, bin] };
-  }
-  return { cmd: 'prlimit', args: [...limits, '--', bin] };
+  const t = ['timeout', '--kill-after=1s', `${Math.max(1, Math.ceil(wallSec))}s`];
+  return { cmd: 'sudo', args: ['-n', ...t, ...(netns ? ['unshare', '-n'] : []), ...drop, ...limit, bin] };
 }
 
 async function runOnce({ dir, stdin, memoryLimitMb, cpuSec, wallMs }) {
   const bin = path.join(dir, 'main');
-  const inFile = path.join(dir, 'stdin.txt');
-  await fsp.writeFile(inFile, stdin == null ? '' : String(stdin), { mode: 0o644 });
-
-  const { cmd, args } = sandboxCommand(bin, memoryLimitMb, cpuSec);
+  const wallSec = Math.max(1, Math.ceil(wallMs / 1000));
+  const { cmd, args } = sandboxCommand(bin, memoryLimitMb, cpuSec, wallSec);
 
   return new Promise((resolve) => {
     let out = '';
@@ -246,9 +261,10 @@ async function runOnce({ dir, stdin, memoryLimitMb, cpuSec, wallMs }) {
     const timer = setTimeout(() => {
       killedByLimit = true;
       try { child.kill('SIGKILL'); } catch { /* 忽略 */ }
-    }, Math.max(500, wallMs));
+    }, Math.max(500, wallMs) + 2000);
 
-    // stdin：先写文件再喂给子进程，避免大输入把管道塞死
+    // 直接通过管道喂入 stdin，避免共享 stdin.txt 竞态；忽略子进程提前退出时的 EPIPE
+    child.stdin.on('error', () => {});
     try {
       child.stdin.end(stdin == null ? '' : String(stdin));
     } catch { /* 忽略 */ }
@@ -285,7 +301,7 @@ async function execute({ code, stdin, runTimeLimitMs, memoryLimitMb }) {
       token: null,
       statusId: 6,
       statusText: 'Compilation Error',
-      compile: { ok: false, output: '禁止包含非法路径头文件' },
+      compile: { ok: false, output: '安全限制：禁止包含非法路径或敏感头文件' },
       run: { stdout: '', stderr: '', exitCode: null, timeSec: null, memoryKb: null, timedOut: false, memoryExceeded: false },
       message: '编译失败',
     };
@@ -332,7 +348,7 @@ async function execute({ code, stdin, runTimeLimitMs, memoryLimitMb }) {
     || (r.code > 128 ? 'SIG' + ({ 9: 'KILL', 11: 'SEGV', 6: 'ABRT', 8: 'FPE', 24: 'XCPU', 25: 'XFSZ' }[r.code - 128] || 'OTHER') : null);
 
   const memoryExceeded = /bad_alloc|Cannot allocate memory|out of memory|MemoryError/i.test(r.err || '');
-  const timedOut = !memoryExceeded && (r.killedByLimit || sigName === 'SIGXCPU' || sigName === 'SIGKILL');
+  const timedOut = !memoryExceeded && (r.code === 124 || r.code === 137 || r.killedByLimit || sigName === 'SIGXCPU' || sigName === 'SIGKILL');
   const killed = timedOut;
 
   let statusId = 3;

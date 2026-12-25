@@ -32,19 +32,16 @@ function nodeHtml(p, i) {
   const stateText = passed ? '已通过' : locked ? '未解锁' : '待挑战';
   const session = p.examSession ? p.examSession.replace('-', '.') : '';
 
-  const searchKey = `${p.title || ''} ${p.examSession || ''} ${session} ${p.topic || ''}`.toLowerCase();
-
-  return `<li class="gesp-node ${state}" data-search="${esc(searchKey)}" data-passed="${passed ? '1' : '0'}">
+  return `<li class="gesp-node ${state}">
     <a href="${locked ? '#/gesp' : `#/level/${esc(p.slug)}`}"
        ${locked ? 'aria-disabled="true"' : ''}
-       aria-label="第 ${i + 1} 题 ${esc(p.title)}，${stateText}${p.topic ? '，考点 ' + esc(p.topic) : ''}"
+       aria-label="第 ${i + 1} 题 ${esc(p.title)}，${stateText}"
        data-slug="${esc(p.slug)}" data-locked="${locked ? '1' : '0'}"
-       title="${esc(p.title)}${session ? ' · ' + esc(p.examSession) : ''}${p.topic ? ' · ' + esc(p.topic) : ''}">
+       title="${esc(p.title)}${session ? ' · ' + esc(p.examSession) : ''}">
       <span class="gn-idx">${String(i + 1).padStart(2, '0')}</span>
       <b class="gn-title">${esc(p.title)}</b>
       <span class="gn-meta">
         <span class="gn-session">${esc(session)}</span>
-        ${p.topic ? `<span class="gn-topic">${esc(p.topic)}</span>` : ''}
         <span class="gn-state">${stateText}</span>
       </span>
     </a>
@@ -115,85 +112,13 @@ export async function renderGesp(view) {
       </span>
     </div>
 
-    <details class="gesp-syllabus panel">
-      <summary>GESP 一级到八级分别考什么？（点开看考纲速览）</summary>
-      <ol class="gesp-syllabus-list">
-        ${GRADE_HINT.slice(1).map((h, i) => `<li><b>${['一', '二', '三', '四', '五', '六', '七', '八'][i]}级</b><span>${esc(h)}</span></li>`).join('')}
-      </ol>
-    </details>
-
-    <div class="gesp-filters" role="group" aria-label="筛选题目">
-      <label>找题 <input id="gespSearch" type="search" placeholder="题名 / 考点 / 场次（如 2024-12）" autocomplete="off"></label>
-      <label>级别 <select id="gespGrade"><option value="">全部</option>${(data.grades || []).map((g) => `<option value="${g.grade}">${esc(g.title || ('GESP ' + g.grade))}</option>`).join('')}</select></label>
-      <button type="button" class="btn btn-ghost btn-sm" id="gespTodo" aria-pressed="false">只看没过的</button>
-      <span class="gesp-filter-count" id="gespFilterCount">共 ${total} 题</span>
-    </div>
-
     <div class="gesp-grades">
       ${(data.grades || []).map(gradeBlock).join('')}
-    </div>
-    <div class="empty" id="gespEmpty" hidden>
-      <strong>没有找到匹配的考级题</strong>
-      <span>换个关键词或点下面按钮恢复全部题目</span>
-      <p style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" id="gespResetFilter">清除筛选</button></p>
     </div>
     </div>
   `;
 
-  const search = view.querySelector('#gespSearch');
-  const gradeSel = view.querySelector('#gespGrade');
-  const todoBtn = view.querySelector('#gespTodo');
-  const gradesWrap = view.querySelector('.gesp-grades');
-  const emptyBox = view.querySelector('#gespEmpty');
-
-  const applyGespFilter = () => {
-    const q = (search && search.value || '').trim().toLowerCase();
-    const g = gradeSel && gradeSel.value;
-    const onlyTodo = todoBtn && todoBtn.getAttribute('aria-pressed') === 'true';
-    if (gradesWrap) gradesWrap.classList.toggle('only-todo', Boolean(onlyTodo));
-    let shown = 0;
-    let visibleEmptyGrade = false;
-    view.querySelectorAll('.gesp-grade').forEach((sec) => {
-      const gradeOk = !g || sec.dataset.grade === g;
-      if (sec.classList.contains('is-empty')) {
-        const showEmpty = gradeOk && !q && !onlyTodo;
-        sec.hidden = !showEmpty;
-        if (showEmpty && g) visibleEmptyGrade = true;
-        return;
-      }
-      let n = 0;
-      sec.querySelectorAll('.gesp-node').forEach((li) => {
-        const hay = li.dataset.search || li.textContent.toLowerCase();
-        const textOk = !q || hay.includes(q);
-        const todoOk = !onlyTodo || li.dataset.passed !== '1';
-        const show = gradeOk && textOk && todoOk;
-        li.hidden = !show;
-        if (show) n += 1;
-      });
-      sec.hidden = !gradeOk || n === 0;
-      shown += n;
-    });
-    const cnt = view.querySelector('#gespFilterCount');
-    if (cnt) cnt.textContent = `显示 ${shown} / ${total} 题`;
-    if (emptyBox) emptyBox.hidden = shown > 0 || visibleEmptyGrade;
-  };
-
   const onClick = (e) => {
-    const todo = e.target.closest ? e.target.closest('#gespTodo') : null;
-    if (todo) {
-      const on = todo.getAttribute('aria-pressed') !== 'true';
-      todo.setAttribute('aria-pressed', String(on));
-      applyGespFilter();
-      return;
-    }
-    const resetBtn = e.target.closest ? e.target.closest('#gespResetFilter') : null;
-    if (resetBtn) {
-      if (search) search.value = '';
-      if (gradeSel) gradeSel.value = '';
-      if (todoBtn) todoBtn.setAttribute('aria-pressed', 'false');
-      applyGespFilter();
-      return;
-    }
     const a = e.target.closest ? e.target.closest('.gesp-node a[data-slug]') : null;
     if (!a) return;
     if (a.dataset.locked === '1') {
@@ -202,8 +127,6 @@ export async function renderGesp(view) {
     }
   };
   view.addEventListener('click', onClick);
-  if (search) search.addEventListener('input', applyGespFilter);
-  if (gradeSel) gradeSel.addEventListener('change', applyGespFilter);
 
   return () => {
     view.removeEventListener('click', onClick);
