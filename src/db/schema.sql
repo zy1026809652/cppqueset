@@ -436,5 +436,23 @@ CREATE INDEX IF NOT EXISTS ix_aread_assignment ON assignment_reading_logs (assig
 -- 老师留言可关联具体关卡：学生点击直达该关，关卡顶部展示老师点拨卡片
 ALTER TABLE teacher_messages ADD COLUMN IF NOT EXISTS level_slug VARCHAR(48);
 
+-- 课堂专注控制：在线心跳 + 教师下发的专注锁（按教师隔离）
+-- 只有登录且 60 秒内有心跳的学生算在线；锁只作用于在线学生，
+-- 长时间无心跳（设备重启）后按宽限期自动释放，教师也可主动解除。
+CREATE TABLE IF NOT EXISTS classroom_presence (
+  student_id     BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  teacher_id     BIGINT NOT NULL,
+  session_id     VARCHAR(64) NOT NULL DEFAULT '',
+  boot_id        VARCHAR(64) NOT NULL DEFAULT '',
+  last_seen_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+  focus_locked   BOOLEAN NOT NULL DEFAULT FALSE,
+  lock_version   VARCHAR(32) NOT NULL DEFAULT '',
+  lock_reason    VARCHAR(120) NOT NULL DEFAULT '',
+  locked_at      TIMESTAMPTZ,
+  locked_by      BIGINT,
+  updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ix_presence_teacher ON classroom_presence (teacher_id, last_seen_at DESC);
+
 
 
