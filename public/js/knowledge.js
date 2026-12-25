@@ -420,7 +420,9 @@ export async function renderKnowledge(view) {
   view.classList.remove('is-wide');
   view.innerHTML = '<div class="panel panel-notch" style="padding:24px"><p class="page-sub">正在翻开书…</p></div>';
 
+  const mySeq = view.dataset.renderSeq;
   const data = await api.get('/api/knowledge');
+  if (view.dataset.renderSeq !== mySeq) return () => {};
   const modules = data.modules || [];
   const stats = data.stats || { total: 0, read: 0 };
 
@@ -697,10 +699,12 @@ export async function renderKnowledgePoint(view, slug) {
   view.classList.add('is-reading');
   view.innerHTML = '<div class="panel panel-notch" style="padding:24px"><p class="page-sub">正在加载这一篇…</p></div>';
 
+  const mySeq = view.dataset.renderSeq;
   let data;
   try {
     data = await api.get(`/api/knowledge/${encodeURIComponent(slug)}`);
   } catch (err) {
+    if (view.dataset.renderSeq !== mySeq) return () => {};
     view.innerHTML = `
       <div class="panel panel-notch" style="padding:28px;max-width:560px;margin:40px auto">
         <h1 class="page-title">找不到这一篇</h1>
@@ -709,6 +713,7 @@ export async function renderKnowledgePoint(view, slug) {
       </div>`;
     return () => {};
   }
+  if (view.dataset.renderSeq !== mySeq) return () => {};
 
   const p = data.point || {};
   const mod = data.module || {};

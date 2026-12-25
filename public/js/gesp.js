@@ -77,13 +77,16 @@ export async function renderGesp(view) {
   view.classList.remove('is-wide');
   view.innerHTML = `<div class="empty"><strong>正在载入考级题库</strong>马上就好</div>`;
 
+  const mySeq = view.dataset.renderSeq;
   let data;
   try {
     data = await api.get('/api/gesp');
   } catch (err) {
+    if (view.dataset.renderSeq !== mySeq) return;
     view.innerHTML = `<div class="empty"><strong>题库没打开</strong>${esc(err.message || '稍后再试')}</div>`;
     return;
   }
+  if (view.dataset.renderSeq !== mySeq) return;
 
   const total = data.total || 0;
   const passed = data.passed || 0;

@@ -215,6 +215,7 @@ async function render() {
   document.title = `${TITLES[route.name] || '学习'} · 小铁匠少儿编程`;
 
   const mySeq = (renderSeq += 1);
+  view.dataset.renderSeq = String(mySeq);
 
   // 小精灵是常驻的，只在登录后挂一次；initTutor 内部幂等
   initTutor();
