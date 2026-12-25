@@ -37,6 +37,7 @@ const versionRouter = require('./routes/version');
 const gespRouter = require('./routes/gesp');
 const feedbackRouter = require('./routes/feedback');
 const classroomRouter = require('./routes/classroom');
+const focusRouter = require('./routes/focus');
 
 const PUBLIC_DIR = path.resolve(__dirname, '../public');
 
@@ -166,6 +167,7 @@ function createApp() {
   app.use('/api', noticeRouter);
   app.use('/api', feedbackRouter);
   app.use('/api', classroomRouter);
+  app.use('/api', focusRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);

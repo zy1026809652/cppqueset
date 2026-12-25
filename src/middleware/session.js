@@ -87,6 +87,7 @@ function publicUser(row) {
     displayName: row.display_name === undefined ? row.displayName : row.display_name,
     role: row.role,
     cohort: row.cohort || null,
+    teacherId: row.teacher_id === undefined ? (row.teacherId || null) : row.teacher_id,
     // 老师批量建号时发统一初始密码，这个标记为 true。
     // 前端看到它就必须先把人拦到改密页，否则 40 个学生共用一个密码。
     mustChangePassword: Boolean(row.must_change_password),

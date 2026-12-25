@@ -29,7 +29,7 @@ module.exports = {
   async findValid(id) {
     const { rows } = await query(
       `SELECT s.id, s.user_id, s.csrf_token, s.created_at, s.last_seen_at, s.expires_at,
-              u.username, u.display_name, u.role, u.cohort, u.is_active, u.is_archived,
+              u.username, u.display_name, u.role, u.cohort, u.teacher_id, u.is_active, u.is_archived,
               u.must_change_password, u.points
        FROM sessions s
        JOIN users u ON u.id = s.user_id
@@ -57,6 +57,7 @@ module.exports = {
         display_name: row.display_name,
         role: row.role,
         cohort: row.cohort,
+        teacher_id: row.teacher_id,
         is_active: row.is_active,
         is_archived: row.is_archived,
         // 这两个字段必须带出来：publicUser 靠它们决定「是否强制改密」和「顶栏积分」，
