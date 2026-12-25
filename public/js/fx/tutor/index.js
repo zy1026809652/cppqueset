@@ -87,7 +87,7 @@
       var name = todo[idx++];
       loadedFiles[name] = true;
       var s = document.createElement('script');
-      s.src = base + name + '?v=20261224k';
+      s.src = base + name + '?v=20261224g';
       s.async = false;
       s.onload = function () { sync(); step(); };
       s.onerror = step;

@@ -78,16 +78,64 @@
     }
   }
 
-  function load(i) {
-    if (i >= FILES.length) { boot(); return; }
+  var startedLoad = false;
+  var loadPromise = null;
+  var loadedSingle = {};
+
+  function loadOne(name, cb) {
+    if (loadedSingle[name]) { if (cb) cb(); return; }
+    loadedSingle[name] = true;
     var s = document.createElement('script');
-    s.src = base + '/' + FILES[i] + '?v=20261224k';
+    s.src = base + '/' + name + '?v=20261224g';
     s.async = false;
     s.setAttribute('data-fx-trail', '1');
-    s.onload = function () { load(i + 1); };
-    s.onerror = function () { load(i + 1); };   // 坏一个也别卡住后面的
+    s.onload = function () { sync(); if (cb) cb(); };
+    s.onerror = function () { if (cb) cb(); };
     (document.head || document.documentElement).appendChild(s);
   }
 
-  load(0);
+  function load(i, resolve) {
+    if (i >= FILES.length) { boot(); if (resolve) resolve(); return; }
+    var name = FILES[i];
+    if (loadedSingle[name]) { load(i + 1, resolve); return; }
+    loadedSingle[name] = true;
+    var s = document.createElement('script');
+    s.src = base + '/' + name + '?v=20261224g';
+    s.async = false;
+    s.setAttribute('data-fx-trail', '1');
+    s.onload = function () { load(i + 1, resolve); };
+    s.onerror = function () { load(i + 1, resolve); };   // 坏一个也别卡住后面的
+    (document.head || document.documentElement).appendChild(s);
+  }
+
+  function loadAll() {
+    if (startedLoad) return loadPromise || Promise.resolve();
+    startedLoad = true;
+    loadPromise = new Promise(function (resolve) { load(0, resolve); });
+    return loadPromise;
+  }
+
+  function registerLazy() {
+    if (window.FX && typeof window.FX.registerLoader === 'function') {
+      window.FX.registerLoader('trail', loadAll);
+      var sel = window.FX.getSelectedPlugin ? window.FX.getSelectedPlugin('trail') : '';
+      var match = sel && window.FX.matchPluginFile ? window.FX.matchPluginFile(sel, FILES) : '';
+      if (match) {
+        window.FX.beginTargeted('trail');
+        loadOne('core.js', function () {
+          loadOne(match, function () {
+            window.FX.endTargeted('trail');
+          });
+        });
+      }
+      return;
+    }
+    loadAll();
+  }
+
+  if (document.body) {
+    registerLazy();
+  } else {
+    document.addEventListener('DOMContentLoaded', registerLazy, { once: true });
+  }
 })();
