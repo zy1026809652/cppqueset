@@ -52,29 +52,67 @@
 }
 .cq-focus-alert-badge[hidden] { display: none !important; }
 
-/* 主控台宽版抽屉 */
+/* 主控台宽版双栏抽屉（实色不透明高对比表面 + 独立平滑滚动，在线学生打开即见） */
 .cq-focus-panel {
   position: fixed;
   top: calc(var(--topbar-h, 58px) + 10px);
   right: 16px;
   z-index: 1200;
-  width: min(760px, calc(100vw - 24px));
-  max-height: min(86vh, 880px);
+  width: min(1080px, calc(100vw - 24px));
+  max-height: min(86vh, 840px);
   display: flex;
   flex-direction: column;
   gap: 10px;
   padding: 16px;
   border-radius: var(--r-card, 20px);
   corner-shape: superellipse(var(--curve-k, 1.77));
-  background: var(--panel, #ffffff);
-  color: var(--ink, #14171d);
-  border: 1px solid color-mix(in srgb, var(--ink, #14171d) 16%, transparent);
-  box-shadow: 0 28px 72px -12px rgba(0, 0, 0, 0.42);
+  background: #ffffff;
+  color: #0f172a;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  box-shadow: 0 28px 72px -12px rgba(0, 0, 0, 0.52);
   font-family: var(--font-ui);
   overflow: hidden;
   overscroll-behavior: contain;
 }
+html[data-theme="dark"] .cq-focus-panel {
+  background: #131823;
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.24);
+}
 .cq-focus-panel[hidden] { display: none !important; }
+
+.cq-fp-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(300px, 0.92fr) minmax(420px, 1.32fr);
+  gap: 14px;
+  overflow: hidden;
+}
+.cq-fp-col-roster,
+.cq-fp-col-controls {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+.cq-fp-col-roster {
+  padding-right: 10px;
+  border-right: 1px solid var(--line, rgba(128, 136, 152, 0.22));
+}
+.cq-fp-roster-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cq-fp-roster-tools .cq-fp-input {
+  flex: 1 1 100%;
+}
+.cq-fp-head-lead { min-width: 0; }
 
 /* 1. 顶栏 */
 .cq-fp-head {
@@ -164,12 +202,15 @@ html[data-theme="dark"] .cq-fp-conn[data-conn="poll"] { color: #fcd34d; }
   border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
 }
 html[data-theme] body:is(.admin, .admin-mode).admin-scope #cqFocusPanel #cqFpSearch {
-  width: auto !important;
-  flex: 1 1 160px !important;
-  max-width: 240px !important;
+  width: 100% !important;
+  flex: 1 1 100% !important;
+  max-width: none !important;
   height: 32px !important;
   min-height: 32px !important;
   padding: 4px 10px !important;
+}
+html[data-theme] body:is(.admin, .admin-mode).admin-scope #cqFocusPanel select.cq-fp-select {
+  width: auto !important;
 }
 html[data-theme] body:is(.admin, .admin-mode).admin-scope #cqFocusPanel :is(input.cq-fp-input, select.cq-fp-select) {
   height: 32px;
@@ -736,12 +777,16 @@ html[data-theme="dark"] .admin .tag.offline { color: #cbd5e1; }
 html[data-theme="dark"] .admin .tag.locked { color: #fdba74; }
 
 /* 覆盖 body.admin label{display:grid} */
-body:is(.admin, .admin-mode) label.cq-fp-check {
+body:is(.admin, .admin-mode) label.cq-fp-check,
+body:is(.admin, .admin-mode) label.cq-fp-dur-wrap {
   display: inline-flex !important;
   align-items: center !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  width: auto !important;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 960px) {
   .cq-focus-panel {
     top: calc(var(--topbar-h, 58px) + 6px);
     left: 8px;
@@ -749,9 +794,26 @@ body:is(.admin, .admin-mode) label.cq-fp-check {
     width: auto;
     max-height: 88vh;
     padding: 12px;
+    overflow-y: auto;
+  }
+  .cq-fp-workspace {
+    grid-template-columns: 1fr;
+    overflow: visible;
+    flex: 0 0 auto;
+  }
+  .cq-fp-col-roster {
+    border-right: none;
+    border-bottom: 1px solid var(--line, rgba(128, 136, 152, 0.22));
+    padding-right: 0;
+    padding-bottom: 10px;
+    max-height: 42vh;
+  }
+  .cq-fp-col-controls {
+    overflow-y: visible;
+    padding-right: 0;
   }
   .cq-fp-matrix { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cq-fp-dur-wrap { margin-left: 0; }
+  .cq-fp-dur-wrap { margin-left: 0 !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cq-focus-online-btn[data-alert="1"] .cq-online-dot { animation: none !important; }

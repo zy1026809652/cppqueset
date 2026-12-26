@@ -122,12 +122,12 @@
   <!-- 极域风格 · 浏览器课堂管控中心（仅对本教师名下在线学生生效） -->
   <div class="cq-focus-panel" id="cqFocusPanel" hidden role="dialog" aria-modal="false" aria-label="课堂管控中心">
     <div class="cq-fp-head">
-      <div>
+      <div class="cq-fp-head-lead">
         <div class="cq-fp-title-row">
           <strong>课堂管控中心</strong>
           <span class="cq-fp-conn" id="cqFpConn" data-conn="poll">○ 轮询</span>
         </div>
-        <span class="cq-fp-sub">零安装 · 跨网络 · 实时约束 Edge / Chrome 在线学生（离线学生自动跳过）</span>
+        <span class="cq-fp-sub">零安装 · 跨网络 · 实时约束 Edge / Chrome 在线学生</span>
       </div>
       <div class="cq-fp-head-actions">
         <a class="cq-fp-mini cq-fp-kiosk-dl" id="cqFpExtDl" href="/api/admin/focus/extension-bundle" download="小铁匠课堂守护-一键安装.zip" title="下载分教师/学生端的网站白名单守护扩展安装包（默认本站、洛谷、文叔叔）">⬇ 守护扩展包</a>
@@ -137,137 +137,146 @@
       </div>
     </div>
 
-    <!-- 对象作用域 & 自动过期时长 -->
-    <div class="cq-fp-scope-bar">
-      <div class="cq-fp-seg" role="group" aria-label="管控对象">
-        <button type="button" data-fp-scope="all" class="is-on">全部在线</button>
-        <button type="button" data-fp-scope="cohort">按班级</button>
-        <button type="button" data-fp-scope="selected">已勾选</button>
+    <div class="cq-fp-workspace">
+      <!-- 左栏：在线学生实时态势（打开即见，独立滚动） -->
+      <div class="cq-fp-col-roster" aria-label="在线学生列表">
+        <div class="cq-fp-stats">
+          <span class="cq-fp-stat is-online">● 在线 <b id="cqFpOnline">0</b></span>
+          <span class="cq-fp-stat is-locked">🔒 已管控 <b id="cqFpLocked">0</b></span>
+          <span class="cq-fp-stat is-alert">🔴 切屏 <b id="cqFpAwayNow">0</b></span>
+          <span class="cq-fp-stat is-alert">⚠ 违纪 <b id="cqFpViolations">0</b></span>
+          <span class="cq-fp-stat is-alert">● 失联 <b id="cqFpDisc">0</b></span>
+        </div>
+        <div class="cq-fp-roster-tools">
+          <input type="search" class="cq-fp-input" id="cqFpSearch" placeholder="搜姓名 / 学号 / 当前页" autocomplete="off">
+          <label class="cq-fp-check"><input type="checkbox" id="cqFpSelectOnline"> 全选在线</label>
+          <span class="cq-fp-meta" id="cqFpSelected">已选 0 人</span>
+          <button type="button" class="cq-fp-mini" id="cqFpClear">清空</button>
+          <button type="button" class="cq-fp-mini" id="cqFpRefresh">刷新</button>
+        </div>
+        <div class="cq-fp-away-banner" id="cqFpAwayBanner" role="status" aria-live="polite" hidden></div>
+        <div class="cq-fp-msg" id="cqFpMsg" role="status" aria-live="polite" hidden></div>
+        <div class="cq-fp-list" id="cqFpList"></div>
       </div>
-      <select class="cq-fp-select" id="cqFpCohort" hidden aria-label="选择班级"></select>
-      <input type="search" class="cq-fp-input" id="cqFpSearch" placeholder="搜姓名/学号/当前页" autocomplete="off">
-      <label class="cq-fp-dur-wrap">自动过期
-        <select class="cq-fp-select" id="cqFpDuration" aria-label="管控自动过期时长">
-          <option value="45" selected>45 分钟</option>
-          <option value="15">15 分钟</option>
-          <option value="90">90 分钟</option>
-          <option value="0">手动解除</option>
-        </select>
-      </label>
+
+      <!-- 右栏：管控动作 / 强制跳转 / 网站白名单与每日权限码（独立滚动） -->
+      <div class="cq-fp-col-controls">
+        <!-- 对象作用域 & 自动过期时长 -->
+        <div class="cq-fp-scope-bar">
+          <div class="cq-fp-seg" role="group" aria-label="管控对象">
+            <button type="button" data-fp-scope="all" class="is-on">全部在线</button>
+            <button type="button" data-fp-scope="cohort">按班级</button>
+            <button type="button" data-fp-scope="selected">已勾选</button>
+          </div>
+          <select class="cq-fp-select" id="cqFpCohort" hidden aria-label="选择班级"></select>
+          <label class="cq-fp-dur-wrap">自动过期
+            <select class="cq-fp-select" id="cqFpDuration" aria-label="管控自动过期时长">
+              <option value="45" selected>45 分钟</option>
+              <option value="15">15 分钟</option>
+              <option value="90">90 分钟</option>
+              <option value="0">手动解除</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- 一键管控矩阵 -->
+        <section class="cq-fp-section" aria-label="一键管控">
+          <div class="cq-fp-sec-head">
+            <span class="cq-fp-sec-title">一键管控（点击切换开/关，独立生效）</span>
+            <label class="cq-fp-dur-wrap">切屏自动冻结
+              <select class="cq-fp-select" id="cqFpAutoFreeze" aria-label="切屏违纪自动冻结次数">
+                <option value="0" selected>不自动冻结</option>
+                <option value="2">2 次自动冻结</option>
+                <option value="3">3 次自动冻结</option>
+                <option value="5">5 次自动冻结</option>
+              </select>
+            </label>
+          </div>
+          <div class="cq-fp-matrix">
+            <button type="button" class="cq-fp-action" data-fp-toggle="fullscreen"><span>⛶ 强制全屏+防切屏</span><small>关</small></button>
+            <button type="button" class="cq-fp-action" data-fp-toggle="blockKeyboard"><span>⌨ 切断键盘</span><small>关</small></button>
+            <button type="button" class="cq-fp-action" data-fp-toggle="blockMouse"><span>🖱 切断鼠标</span><small>关</small></button>
+            <button type="button" class="cq-fp-action is-blackout" data-fp-toggle="blackout"><span>⬛ 黑屏肃静</span><small>关</small></button>
+            <button type="button" class="cq-fp-action" data-fp-toggle="blockPaste"><span>📋 禁止粘贴代码</span><small>关</small></button>
+            <button type="button" class="cq-fp-action is-release" id="cqFpUnlockSelected"><span>🔓 解除所选管控</span><small>放行</small></button>
+          </div>
+          <div class="cq-fp-broadcast-row">
+            <input type="text" class="cq-fp-input" id="cqFpBroadcast" maxlength="120" placeholder="广播语（黑屏肃静居中大字展示，或顶部状态条提示）">
+            <button type="button" class="cq-fp-chip" data-fp-phrase="老师正在讲题，请抬头看屏幕">抬头听讲</button>
+            <button type="button" class="cq-fp-chip" data-fp-phrase="随堂测验中，请保持全屏勿切屏">测验中</button>
+            <button type="button" class="cq-fp-chip" data-fp-phrase="先停笔看演示，马上继续练习">先停笔</button>
+          </div>
+        </section>
+
+        <!-- 强制跳转 & 锁页 -->
+        <section class="cq-fp-section" aria-label="强制跳转与锁页">
+          <div class="cq-fp-sec-head">
+            <span class="cq-fp-sec-title">强制跳转与锁页</span>
+            <div class="cq-fp-jump-tabs" role="tablist">
+              <button type="button" data-fp-jtab="levels" class="is-on">主线关卡</button>
+              <button type="button" data-fp-jtab="gesp">GESP 真题</button>
+              <button type="button" data-fp-jtab="knowledge">知识库</button>
+              <button type="button" data-fp-jtab="rescue">GESP 救急</button>
+            </div>
+          </div>
+          <div class="cq-fp-jump-row">
+            <input type="search" class="cq-fp-input" id="cqFpTargetSearch" placeholder="筛题名/章节" autocomplete="off">
+            <select class="cq-fp-select" id="cqFpTargetSelect" aria-label="选择跳转目标"></select>
+            <label class="cq-fp-check"><input type="checkbox" id="cqFpPinCheck"> 锁死目标页</label>
+            <button type="button" class="cq-fp-btn is-primary" id="cqFpJumpBtn">一键跳转</button>
+            <button type="button" class="cq-fp-btn" id="cqFpUnpinBtn">解锁页</button>
+          </div>
+        </section>
+
+        <!-- 浏览器扩展网站白名单 & 每日 5 位临时放行权限码 -->
+        <section class="cq-fp-section cq-fp-wl-sec" aria-label="浏览器网站白名单与每日权限码">
+          <div class="cq-fp-code-bar">
+            <div class="cq-fp-code-lead">
+              <span class="cq-fp-sec-title">🔑 今日临时放行码</span>
+              <span class="cq-fp-meta">（10 分钟无限制 · 每日 00:00 更新）</span>
+            </div>
+            <div class="cq-fp-code-acts">
+              <code class="cq-fp-passcode" id="cqFpPasscode">-----</code>
+              <span class="cq-fp-meta" id="cqFpPasscodeDate"></span>
+              <button type="button" class="cq-fp-mini" id="cqFpCopyCode">复制</button>
+              <button type="button" class="cq-fp-mini" id="cqFpRotateCode">换一个</button>
+            </div>
+          </div>
+
+          <div class="cq-fp-sec-head">
+            <span class="cq-fp-sec-title">🌐 浏览器网站白名单（子域名自动放行）</span>
+            <div class="cq-fp-wl-ctrls">
+              <label class="cq-fp-check"><input type="checkbox" id="cqFpWlEnabled" checked> 启用拦截</label>
+              <select class="cq-fp-select" id="cqFpWlMode" aria-label="白名单生效模式">
+                <option value="always">始终仅放行白名单</option>
+                <option value="class_only">仅管控时拦截</option>
+              </select>
+              <button type="button" class="cq-fp-mini cq-fp-req-ext" data-fp-toggle="requireExtension" title="开启后未安装或停用守护扩展的学生将无法继续做题或提交代码">🛡 强制装扩展 <small>关</small></button>
+            </div>
+          </div>
+
+          <div class="cq-fp-wl-tags" id="cqFpWlTags" aria-label="当前白名单域名列表"></div>
+
+          <div class="cq-fp-wl-row">
+            <input type="text" class="cq-fp-input" id="cqFpWlInput" placeholder="输入域名或网址，如 gesp.ccf.org.cn" autocomplete="off">
+            <button type="button" class="cq-fp-btn" id="cqFpWlAdd">添加</button>
+            <button type="button" class="cq-fp-btn is-primary" id="cqFpWlSave">保存并实时推送</button>
+          </div>
+
+          <div class="cq-fp-wl-presets">
+            <button type="button" class="cq-fp-chip" data-fp-wl-preset="luogu.com.cn,luogu.com">+ 洛谷</button>
+            <button type="button" class="cq-fp-chip" data-fp-wl-preset="wenshushu.cn">+ 文叔叔</button>
+            <button type="button" class="cq-fp-chip" data-fp-wl-preset="gesp.ccf.org.cn">+ CCF GESP</button>
+            <button type="button" class="cq-fp-chip" data-fp-wl-preset="cppreference.com">+ cppreference</button>
+            <button type="button" class="cq-fp-chip" data-fp-wl-preset="noi.cn">+ NOI官网</button>
+            <span class="cq-fp-spacer"></span>
+            <span class="cq-fp-meta" id="cqFpWlMeta">v1 · 实时同步</span>
+          </div>
+        </section>
+
+        <p class="cq-fp-note">反破解已启用：冻结/黑屏/断键盘时后端拒绝提交与运行代码（HTTP 423）；遮罩被删或改样式自动重建并报警；管控中学生强关页面/断网超 18s 标红置顶；禁止粘贴同步拦截瞬时大段注入（&gt;25 字）与多标签并发。</p>
+      </div>
     </div>
-
-    <!-- 一键管控矩阵 -->
-    <section class="cq-fp-section" aria-label="一键管控">
-      <div class="cq-fp-sec-head">
-        <span class="cq-fp-sec-title">一键管控（点击切换开/关，独立生效）</span>
-        <label class="cq-fp-dur-wrap">切屏自动冻结
-          <select class="cq-fp-select" id="cqFpAutoFreeze" aria-label="切屏违纪自动冻结次数">
-            <option value="0" selected>不自动冻结</option>
-            <option value="2">2 次自动冻结</option>
-            <option value="3">3 次自动冻结</option>
-            <option value="5">5 次自动冻结</option>
-          </select>
-        </label>
-      </div>
-      <div class="cq-fp-matrix">
-        <button type="button" class="cq-fp-action" data-fp-toggle="fullscreen"><span>⛶ 强制全屏+防切屏</span><small>关</small></button>
-        <button type="button" class="cq-fp-action" data-fp-toggle="blockKeyboard"><span>⌨ 切断键盘</span><small>关</small></button>
-        <button type="button" class="cq-fp-action" data-fp-toggle="blockMouse"><span>🖱 切断鼠标</span><small>关</small></button>
-        <button type="button" class="cq-fp-action is-blackout" data-fp-toggle="blackout"><span>⬛ 黑屏肃静</span><small>关</small></button>
-        <button type="button" class="cq-fp-action" data-fp-toggle="blockPaste"><span>📋 禁止粘贴代码</span><small>关</small></button>
-        <button type="button" class="cq-fp-action is-release" id="cqFpUnlockSelected"><span>🔓 解除所选管控</span><small>放行</small></button>
-      </div>
-      <div class="cq-fp-broadcast-row">
-        <input type="text" class="cq-fp-input" id="cqFpBroadcast" maxlength="120" placeholder="广播语（黑屏肃静居中大字展示，或顶部状态条提示）">
-        <button type="button" class="cq-fp-chip" data-fp-phrase="老师正在讲题，请抬头看屏幕">抬头听讲</button>
-        <button type="button" class="cq-fp-chip" data-fp-phrase="随堂测验中，请保持全屏勿切屏">测验中</button>
-        <button type="button" class="cq-fp-chip" data-fp-phrase="先停笔看演示，马上继续练习">先停笔</button>
-      </div>
-    </section>
-
-    <!-- 强制跳转 & 锁页 -->
-    <section class="cq-fp-section" aria-label="强制跳转与锁页">
-      <div class="cq-fp-sec-head">
-        <span class="cq-fp-sec-title">强制跳转与锁页</span>
-        <div class="cq-fp-jump-tabs" role="tablist">
-          <button type="button" data-fp-jtab="levels" class="is-on">主线关卡</button>
-          <button type="button" data-fp-jtab="gesp">GESP 真题</button>
-          <button type="button" data-fp-jtab="knowledge">知识库</button>
-          <button type="button" data-fp-jtab="rescue">GESP 救急</button>
-        </div>
-      </div>
-      <div class="cq-fp-jump-row">
-        <input type="search" class="cq-fp-input" id="cqFpTargetSearch" placeholder="筛题名/章节" autocomplete="off">
-        <select class="cq-fp-select" id="cqFpTargetSelect" aria-label="选择跳转目标"></select>
-        <label class="cq-fp-check"><input type="checkbox" id="cqFpPinCheck"> 锁死目标页</label>
-        <button type="button" class="cq-fp-btn is-primary" id="cqFpJumpBtn">一键跳转</button>
-        <button type="button" class="cq-fp-btn" id="cqFpUnpinBtn">解锁页</button>
-      </div>
-    </section>
-
-    <!-- 浏览器扩展网站白名单 & 每日 5 位临时放行权限码 -->
-    <section class="cq-fp-section cq-fp-wl-sec" aria-label="浏览器网站白名单与每日权限码">
-      <div class="cq-fp-code-bar">
-        <div class="cq-fp-code-lead">
-          <span class="cq-fp-sec-title">🔑 今日临时放行码</span>
-          <span class="cq-fp-meta">（学生输入放行 10 分钟无限制 · 每日 00:00 自动更新）</span>
-        </div>
-        <div class="cq-fp-code-acts">
-          <code class="cq-fp-passcode" id="cqFpPasscode">-----</code>
-          <span class="cq-fp-meta" id="cqFpPasscodeDate"></span>
-          <button type="button" class="cq-fp-mini" id="cqFpCopyCode">复制</button>
-          <button type="button" class="cq-fp-mini" id="cqFpRotateCode">换一个</button>
-        </div>
-      </div>
-
-      <div class="cq-fp-sec-head">
-        <span class="cq-fp-sec-title">🌐 浏览器网站白名单（扩展守护 · 子域名自动放行）</span>
-        <div class="cq-fp-wl-ctrls">
-          <label class="cq-fp-check"><input type="checkbox" id="cqFpWlEnabled" checked> 启用拦截</label>
-          <select class="cq-fp-select" id="cqFpWlMode" aria-label="白名单生效模式">
-            <option value="always">始终仅放行白名单</option>
-            <option value="class_only">仅管控时拦截</option>
-          </select>
-          <button type="button" class="cq-fp-mini cq-fp-req-ext" data-fp-toggle="requireExtension" title="开启后未安装或停用守护扩展的学生将无法继续做题或提交代码">🛡 强制装扩展 <small>关</small></button>
-        </div>
-      </div>
-
-      <div class="cq-fp-wl-tags" id="cqFpWlTags" aria-label="当前白名单域名列表"></div>
-
-      <div class="cq-fp-wl-row">
-        <input type="text" class="cq-fp-input" id="cqFpWlInput" placeholder="输入域名或网址，如 gesp.ccf.org.cn" autocomplete="off">
-        <button type="button" class="cq-fp-btn" id="cqFpWlAdd">添加</button>
-        <button type="button" class="cq-fp-btn is-primary" id="cqFpWlSave">保存并实时推送</button>
-      </div>
-
-      <div class="cq-fp-wl-presets">
-        <button type="button" class="cq-fp-chip" data-fp-wl-preset="luogu.com.cn,luogu.com">+ 洛谷</button>
-        <button type="button" class="cq-fp-chip" data-fp-wl-preset="wenshushu.cn">+ 文叔叔</button>
-        <button type="button" class="cq-fp-chip" data-fp-wl-preset="gesp.ccf.org.cn">+ CCF GESP</button>
-        <button type="button" class="cq-fp-chip" data-fp-wl-preset="cppreference.com">+ cppreference</button>
-        <button type="button" class="cq-fp-chip" data-fp-wl-preset="noi.cn">+ NOI官网</button>
-        <span class="cq-fp-spacer"></span>
-        <span class="cq-fp-meta" id="cqFpWlMeta">v1 · 实时同步</span>
-      </div>
-    </section>
-
-    <!-- 统计 & 告警 & 在线态势 -->
-    <div class="cq-fp-stats">
-      <span class="cq-fp-stat is-online">● 在线 <b id="cqFpOnline">0</b></span>
-      <span class="cq-fp-stat is-locked">🔒 已管控 <b id="cqFpLocked">0</b></span>
-      <span class="cq-fp-stat is-alert">🔴 切屏中 <b id="cqFpAwayNow">0</b></span>
-      <span class="cq-fp-stat is-alert">⚠ 违纪 <b id="cqFpViolations">0</b></span>
-      <span class="cq-fp-stat is-alert">● 失联 <b id="cqFpDisc">0</b></span>
-      <label class="cq-fp-check"><input type="checkbox" id="cqFpSelectOnline"> 全选在线</label>
-      <span class="cq-fp-meta" id="cqFpSelected">已选 0 人</span>
-      <span class="cq-fp-spacer"></span>
-      <button type="button" class="cq-fp-mini" id="cqFpClear">清空</button>
-      <button type="button" class="cq-fp-mini" id="cqFpRefresh">刷新</button>
-    </div>
-    <div class="cq-fp-away-banner" id="cqFpAwayBanner" role="status" aria-live="polite" hidden></div>
-    <div class="cq-fp-msg" id="cqFpMsg" role="status" aria-live="polite" hidden></div>
-    <div class="cq-fp-list" id="cqFpList"></div>
-    <p class="cq-fp-note">反破解已启用：冻结/黑屏/断键盘时后端拒绝提交与运行代码（HTTP 423）；遮罩被删或改样式自动重建并报警；管控中学生强关页面/断网超 18s 标红置顶；禁止粘贴同步拦截瞬时大段注入（&gt;25 字）与多标签并发。注意：操作系统层 Alt+Tab 与长按 Esc 属浏览器内核保留能力，已通过全屏门禁与违纪实时冻结闭环应对。</p>
   </div>
 
   <div class="adm-workspace">
@@ -689,6 +698,6 @@
 <script src="/js/apple-hig-motion.js?v=20261226a"></script>
   <script defer src="/js/hig-dialog.js?v=20261226a"></script>
   <script src="/js/admin-focus.js?v=20261226e"></script>
-  <link rel="stylesheet" href="/css/admin-focus.css?v=20261226e">
+  <link rel="stylesheet" href="/css/admin-focus.css?v=20261226f">
 </body>
 </html>

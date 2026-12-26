@@ -364,7 +364,7 @@ function loadAdminAssets() {
     loadCss('/css/admin-v6.css?v=20261224g'),
     loadCss('/css/admin-dock-home.css?v=20261224g'),
     loadCss('/css/admin-hig.css?v=20261226c'),
-    loadCss('/css/admin-focus.css?v=20261226e'),
+    loadCss('/css/admin-focus.css?v=20261226f'),
   ];
 
   const loadScript = (src) => new Promise((resolve, reject) => {
