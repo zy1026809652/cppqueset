@@ -22,7 +22,7 @@ import { GlassKit } from './glasskit.js?v=20261224g';
 import { initLiveUpdate } from './live-update.js?v=20261224g';
 import { sfx } from './sound.js?v=20261224g';
 import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20261224g';
-import { initTutor } from './tutor.js?v=20261224g';
+import { initTutor } from './tutor.js?v=20261226c';
 import { renderLogin } from './login.js?v=20261224g';
 import { renderPassword } from './password.js?v=20261224g';
 import { renderMap, renderLevel } from './levels.js?v=20261224g';
@@ -363,8 +363,8 @@ function loadAdminAssets() {
     loadCss('/css/admin-v4.css?v=20261224g'),
     loadCss('/css/admin-v6.css?v=20261224g'),
     loadCss('/css/admin-dock-home.css?v=20261224g'),
-    loadCss('/css/admin-hig.css?v=20261226b'),
-    loadCss('/css/admin-focus.css?v=20261226b'),
+    loadCss('/css/admin-hig.css?v=20261226c'),
+    loadCss('/css/admin-focus.css?v=20261226c'),
   ];
 
   const loadScript = (src) => new Promise((resolve, reject) => {
@@ -377,12 +377,12 @@ function loadAdminAssets() {
     document.body.appendChild(el);
   });
 
-  const scriptChain = loadScript('/js/admin.js?v=20261224g')
+  const scriptChain = loadScript('/js/admin.js?v=20261226c')
     .then(() => loadScript('/js/admin-v5.js?v=20261224g'))
     .then(() => loadScript('/js/admin-v6.js?v=20261224g'))
     .then(() => loadScript('/js/admin-classroom.js?v=20261224g'))
     .then(() => loadScript('/js/admin-cast.js?v=20261224g'))
-    .then(() => loadScript('/js/admin-focus.js?v=20261226b'))
+    .then(() => loadScript('/js/admin-focus.js?v=20261226c'))
     .then(() => {
       if (!window.CQAdmin) throw new Error('后台没挂上（CQAdmin 未就绪）');
       return window.CQAdmin;

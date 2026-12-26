@@ -178,9 +178,12 @@
   function showToast(msg) {
     const box = document.getElementById('toasts');
     if (!box) return;
+    const text = String(msg || '');
+    const dup = Array.from(box.querySelectorAll('.toast')).find((x) => x.textContent === text);
+    if (dup) return;
     const el = document.createElement('div');
     el.className = 'toast';
-    el.textContent = msg;
+    el.textContent = text;
     box.appendChild(el);
     setTimeout(() => el.remove(), 3000);
   }

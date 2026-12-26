@@ -163,6 +163,43 @@ html[data-theme="dark"] .cq-fp-conn[data-conn="poll"] { color: #fcd34d; }
   background: color-mix(in srgb, var(--ink) 4%, transparent);
   border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
 }
+html[data-theme] body:is(.admin, .admin-mode).admin-scope #cqFocusPanel #cqFpSearch {
+  width: auto !important;
+  flex: 1 1 160px !important;
+  max-width: 240px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  padding: 4px 10px !important;
+}
+html[data-theme] body:is(.admin, .admin-mode).admin-scope #cqFocusPanel :is(input.cq-fp-input, select.cq-fp-select) {
+  height: 32px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: var(--r-btn, 9px);
+  font-family: var(--font-ui);
+  font-size: calc(12px * var(--font-scale, 1));
+}
+html[data-theme="light"] body:is(.admin, .admin-mode).admin-scope #cqFocusPanel :is(input.cq-fp-input, select.cq-fp-select) {
+  background: #ffffff !important;
+  color: #0f172a !important;
+  border: 1px solid rgba(15, 23, 42, 0.2) !important;
+}
+html[data-theme="light"] body:is(.admin, .admin-mode).admin-scope #cqFocusPanel input.cq-fp-input::placeholder {
+  color: #64748b !important;
+}
+html[data-theme="dark"] body:is(.admin, .admin-mode).admin-scope #cqFocusPanel :is(input.cq-fp-input, select.cq-fp-select) {
+  background: rgba(15, 23, 42, 0.72) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(148, 163, 184, 0.34) !important;
+}
+html[data-theme="dark"] body:is(.admin, .admin-mode).admin-scope #cqFocusPanel input.cq-fp-input::placeholder {
+  color: #94a3b8 !important;
+}
+html[data-theme="light"] body:is(.admin, .admin-mode).admin-scope #app > .topbar .who > :is(#adminFocusBtn, #adminClassToolBtn, #backToApp, #adminPrefsBtn) {
+  background: rgba(15, 23, 42, 0.06);
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.16);
+}
 .cq-fp-seg {
   display: inline-flex;
   padding: 2px;

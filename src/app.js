@@ -135,14 +135,13 @@ function createApp() {
       index: 'index.html',
       etag: true,
       setHeaders(res, filePath) {
-        // 自有服务器部署：JS/CSS 一律走协商缓存（etag → 304）。
-        // 这样每次部署后学生一刷新就拿到新前端，不会再出现「线上还是旧界面」
-        // 却要等 1 小时缓存过期的情况；304 响应体为空，同时开着 gzip，开销可忽略。
-        const rawUrl = (res.req && res.req.originalUrl) || '';
-        if (/[?&]v=/.test(rawUrl) && !/\.html?$/i.test(filePath)) {
-          res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-        } else {
+        // 自有服务器部署：HTML/JS/CSS 一律走协商缓存（etag → 304）。
+        // 这样每次部署后用户点普通刷新按钮即可立刻拿到最新前端，无需 Ctrl+F5；
+        // 未变动文件返回空体 304，开销极小。仅字体/图片等二进制资源走长缓存。
+        if (/\.(html?|js|mjs|css)$/i.test(filePath)) {
           res.setHeader('Cache-Control', 'no-cache');
+        } else {
+          res.setHeader('Cache-Control', 'public, max-age=86400');
         }
       },
     }),

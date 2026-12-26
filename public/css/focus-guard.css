@@ -7,7 +7,7 @@
 
 .cq-focus-bar {
   position: fixed;
-  top: 10px;
+  top: 62px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 2147482000;

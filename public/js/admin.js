@@ -2996,7 +2996,7 @@ async function mountAdmin(container) {
   if (document.getElementById('app')) disposeAdmin();
 
   // ?v= 跟着主站版本走：模板改了老师端必须立刻拿到新的，不能吃浏览器缓存
-  const html = await fetch('/admin.html?v=20261226b', { credentials: 'same-origin' }).then((r) => {
+  const html = await fetch('/admin.html?v=20261226c', { credentials: 'same-origin' }).then((r) => {
     if (!r.ok) throw new Error('后台模板没取到（HTTP ' + r.status + '）');
     return r.text();
   });
@@ -3004,19 +3004,20 @@ async function mountAdmin(container) {
   const blocked = doc.querySelector('template, script[data-block]');
   if (blocked) throw new Error('后台模板异常');
 
-  for (const id of ['login', 'app', 'cqFocusPanel', 'modal', 'toast']) {
+  for (const id of ['login', 'app', 'modal', 'toast']) {
     const node = doc.getElementById(id);
     if (node) container.appendChild(node);
   }
   if (!document.getElementById('app')) throw new Error('后台结构不完整');
 
   bound = false;              // DOM 是新的，静态事件要重新绑
+  // 先绑定课堂管控中心，避免 boot() 中途显示 #app 时顶栏按钮尚未挂事件
+  if (typeof window.CQAdminFocusInit === 'function') window.CQAdminFocusInit();
   await boot();
   if (typeof window.CQAdminCastInit === 'function') window.CQAdminCastInit();
   if (typeof window.CQAdminV5Init === 'function') window.CQAdminV5Init();
   if (typeof window.CQAdminV6Init === 'function') window.CQAdminV6Init();
   if (typeof window.CQAdminClassroomInit === 'function') window.CQAdminClassroomInit();
-  if (typeof window.CQAdminFocusInit === 'function') window.CQAdminFocusInit();
 }
 
 function disposeAdmin() {
@@ -3039,7 +3040,7 @@ function disposeAdmin() {
     });
   }
   disposeDock();   // 移除 Dock 的全局监听/观察器，dispose 后不留残余
-  for (const id of ['login', 'app', 'cqFocusPanel', 'modal', 'toast']) {
+  for (const id of ['login', 'app', 'modal', 'toast']) {
     const el = document.getElementById(id);
     if (el) el.remove();
   }
