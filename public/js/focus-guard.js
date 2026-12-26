@@ -1,38 +1,72 @@
 /**
- * focus-guard.js —— 学生端「课堂专注控制」
+ * focus-guard.js —— 学生端「极域风格 · 浏览器课堂管控」执行器
  *
  * 契约：
- *   · 只作用于已登录学生（role=student），教师账号与教师后台完全不受影响
- *   · 先锁后校验：localStorage 保存锁标记，刷新/关页重开先封禁再与服务端同步
- *   · 每 10 秒心跳上报在线状态并拉取锁状态；教师解除后即时释放
- *   · 断网时保留本地锁，不擅自放行，重连后自动同步
- *   · 拦截页面内一切键鼠输入、导航、页面内新标签页触发途径，并保持全屏/聚焦
- *
- * 技术边界（Web 平台安全模型决定，无法从网页代码突破）：
- *   Ctrl+T / Ctrl+N / Ctrl+W / 点击浏览器「+」号 / 地址栏导航 / 强制结束进程
- *   属于浏览器内核保留操作，网页无法禁止。此处已覆盖页面内所有可达路径，
- *   并通过全屏、失焦抢回与可见提示最大化课堂专注度。
+ *   · 仅作用于已登录学生（role=student），教师账号与 /admin.html 完全跳过
+ *   · SSE 毫秒级接收老师指令（/api/focus/stream）+ 10s 心跳兜底与在线上报
+ *   · 刷新/重登自动续锁（本地先恢复，服务端为准，到期自动释放）
+ *   · 6 大独立管控：强制全屏+防切屏闭环、断键盘、断鼠标、黑屏肃静广播、强制跳转+锁页、禁止粘贴代码
+ *   · 严格遵守 .pane-work / .CodeMirror 零 backdrop-filter 与永久静音红线
  */
 (function () {
   'use strict';
 
-  const LS_KEY = 'cq:focus:lock:v1';
+  const LS_STATE = 'cq:focus:state:v2';
+  const LS_LEGACY = 'cq:focus:lock:v1';
+  const LS_NAVSEQ = 'cq:focus:navseq:v2';
   const BOOT_KEY = 'cq:focus:boot:v1';
   const HEARTBEAT_MS = 10000;
-  const NOTICE_MS = 2600;
+  const NOTICE_MS = 2800;
 
-  let locked = false;
+  const EMPTY_CTRL = () => ({
+    fullscreen: false,
+    blockKeyboard: false,
+    blockMouse: false,
+    blackout: false,
+    blockPaste: false,
+    pinRoute: '',
+    pinLabel: '',
+    autoFreezeAfter: 0,
+    frozen: false,
+    broadcast: '',
+  });
+
+  let controls = EMPTY_CTRL();
+  let expiresAt = null;
+  let serverOffsetMs = 0;
   let lockVersion = '';
-  let lockReason = '';
-  let lockedHash = location.hash || '#/knowledge';
+  let violationCount = 0;
+  let violationSec = 0;
+  let navSeq = 0;
   let isStudent = false;
   let settledRole = false;
   let syncing = false;
-  let noticeTimer = 0;
-  let shield = null;
-  let reasonEl = null;
-  let netEl = null;
-  let noticeEl = null;
+  let netDown = false;
+  let es = null;
+  let esRetryMs = 2000;
+  let esRetryTimer = 0;
+  let awayStartedAt = 0;
+  let lastViolationPostedAt = 0;
+  let fsWasEntered = false;
+  let flashText = '';
+  let flashTimer = 0;
+  let cmObserver = null;
+  let barTickTimer = 0;
+
+  // DOM 节点
+  let barEl = null;
+  let barPillsEl = null;
+  let barMsgEl = null;
+  let barExpEl = null;
+  let mouseTrapEl = null;
+  let blackoutEl = null;
+  let fsGateEl = null;
+  let fsGateBtn = null;
+  let fsGateTitle = null;
+  let fsGateDesc = null;
+  let fsGateStats = null;
+
+  const trackedCM = new WeakSet();
 
   const readCookie = (name) => {
     const m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
@@ -43,7 +77,9 @@
     try {
       let id = sessionStorage.getItem(BOOT_KEY);
       if (!id) {
-        id = (crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2);
+        id = (crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
         sessionStorage.setItem(BOOT_KEY, id);
       }
       return id;
@@ -52,86 +88,447 @@
     }
   }
 
-  function readLocal() {
+  function hasAnyActive(c) {
+    return Boolean(
+      c.fullscreen || c.blockKeyboard || c.blockMouse
+      || c.blackout || c.blockPaste || c.pinRoute || c.frozen,
+    );
+  }
+
+  function effKeyboard() {
+    return Boolean(controls.blockKeyboard || controls.blackout || controls.frozen);
+  }
+
+  function effMouse() {
+    return Boolean(controls.blockMouse || controls.blackout || controls.frozen);
+  }
+
+  function readLastNavSeq() {
+    try { return Number(localStorage.getItem(LS_NAVSEQ) || '0') || 0; } catch { return 0; }
+  }
+
+  function writeLastNavSeq(seq) {
+    try { localStorage.setItem(LS_NAVSEQ, String(seq)); } catch { /* ignore */ }
+  }
+
+  function readLocalState() {
     try {
-      const raw = localStorage.getItem(LS_KEY);
-      if (!raw) return null;
-      const obj = JSON.parse(raw);
-      return obj && obj.locked ? obj : null;
-    } catch {
-      return null;
-    }
+      const raw = localStorage.getItem(LS_STATE);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && obj.controls && hasAnyActive(obj.controls)) {
+          if (obj.expiresAt && new Date(obj.expiresAt).getTime() <= Date.now()) {
+            localStorage.removeItem(LS_STATE);
+            return null;
+          }
+          return obj;
+        }
+      }
+    } catch { /* ignore */ }
+    return null;
   }
 
-  function writeLocal(ver, reason) {
+  function saveLocalState() {
     try {
-      localStorage.setItem(LS_KEY, JSON.stringify({ locked: true, version: ver, reason: reason || '', at: Date.now() }));
-    } catch { /* 隐私模式可能禁用存储，服务端仍会持续下发锁 */ }
+      if (hasAnyActive(controls)) {
+        localStorage.setItem(LS_STATE, JSON.stringify({
+          controls,
+          expiresAt,
+          lockVersion,
+          violationCount,
+          violationSec,
+          savedAt: Date.now(),
+        }));
+      } else {
+        localStorage.removeItem(LS_STATE);
+      }
+      localStorage.removeItem(LS_LEGACY);
+    } catch { /* ignore */ }
   }
 
-  function clearLocal() {
-    try { localStorage.removeItem(LS_KEY); } catch { /* ignore */ }
+  function pageInfo() {
+    const hash = (location.hash || '#/knowledge').slice(0, 160);
+    const title = String(document.title || '')
+      .replace(/^🔒\s*课堂管控中\s*·\s*/i, '')
+      .replace(/\s*·\s*小铁匠少儿编程\s*$/i, '')
+      .trim();
+    const h1 = document.querySelector('#view h1, #view .level-title, #view .kb-read-title');
+    const h1Text = h1 ? String(h1.textContent || '').trim().slice(0, 48) : '';
+    let label = h1Text || title || hash;
+    if (hash.startsWith('#/level/') && h1Text) label = `做题 · ${h1Text}`;
+    else if (hash.startsWith('#/knowledge/') && h1Text) label = `知识库 · ${h1Text}`;
+    else if (hash.startsWith('#/knowledge')) label = '知识库总览';
+    else if (hash.startsWith('#/map')) label = '关卡地图';
+    else if (hash.startsWith('#/gesp')) label = '考级刷题';
+    else if (hash.startsWith('#/rescue')) label = 'GESP 救急';
+    else if (hash.startsWith('#/progress')) label = '我的进度';
+    return { currentHash: hash, currentLabel: label.slice(0, 120) };
   }
 
-  function ensureShield() {
-    if (shield && document.body.contains(shield)) return;
-    shield = document.createElement('div');
-    shield.id = 'cqFocusShield';
-    shield.className = 'cq-focus-shield';
-    shield.hidden = true;
-    shield.setAttribute('role', 'alertdialog');
-    shield.setAttribute('aria-modal', 'true');
-    shield.setAttribute('aria-label', '课堂专注管控');
-    shield.innerHTML = `
-      <div class="cq-focus-card">
-        <div class="cq-focus-badge"><span aria-hidden="true">🔒</span> 课堂专注管控</div>
-        <p class="cq-focus-reason" data-reason></p>
-        <p class="cq-focus-tip">老师已开启课堂专注：键盘、鼠标与页面切换暂时不可用，也无法打开新标签页或离开本课程页面。请专心上课；如需恢复，请重启设备或由老师解除管控。</p>
-        <div class="cq-focus-net" data-net hidden>与服务器连接中断，正在重连… 管控仍然生效</div>
-      </div>`;
-    document.body.appendChild(shield);
-    reasonEl = shield.querySelector('[data-reason]');
-    netEl = shield.querySelector('[data-net]');
-    noticeEl = shield.querySelector('.cq-focus-net');
+  function showToast(msg) {
+    const box = document.getElementById('toasts');
+    if (!box) return;
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 3000);
   }
 
-  function showNotice(text, isNet) {
-    ensureShield();
-    if (isNet) {
-      if (netEl) netEl.hidden = false;
-      return;
+  function flashBar(text) {
+    flashText = text;
+    renderUi();
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(() => {
+      flashText = '';
+      renderUi();
+    }, NOTICE_MS);
+  }
+
+  function ensureDom() {
+    if (!document.body) return false;
+    if (!barEl || !document.body.contains(barEl)) {
+      barEl = document.createElement('div');
+      barEl.id = 'cqFocusBar';
+      barEl.className = 'cq-focus-bar';
+      barEl.hidden = true;
+      barEl.setAttribute('role', 'status');
+      barEl.setAttribute('aria-live', 'polite');
+      barEl.innerHTML = `
+        <span class="cq-fb-dot" aria-hidden="true"></span>
+        <span class="cq-fb-pills" data-fb-pills></span>
+        <span class="cq-fb-msg" data-fb-msg></span>
+        <span class="cq-fb-exp" data-fb-exp></span>
+      `;
+      document.body.appendChild(barEl);
+      barPillsEl = barEl.querySelector('[data-fb-pills]');
+      barMsgEl = barEl.querySelector('[data-fb-msg]');
+      barExpEl = barEl.querySelector('[data-fb-exp]');
     }
-    if (noticeEl) {
-      noticeEl.hidden = false;
-      noticeEl.textContent = text;
-      noticeEl.classList.add('is-flash');
-      clearTimeout(noticeTimer);
-      noticeTimer = setTimeout(() => {
-        if (noticeEl) { noticeEl.classList.remove('is-flash'); noticeEl.hidden = true; }
-      }, NOTICE_MS);
+    if (!mouseTrapEl || !document.body.contains(mouseTrapEl)) {
+      mouseTrapEl = document.createElement('div');
+      mouseTrapEl.id = 'cqFocusMouseTrap';
+      mouseTrapEl.className = 'cq-focus-mouse-trap';
+      mouseTrapEl.hidden = true;
+      mouseTrapEl.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(mouseTrapEl);
+    }
+    if (!blackoutEl || !document.body.contains(blackoutEl)) {
+      blackoutEl = document.createElement('div');
+      blackoutEl.id = 'cqFocusShield';
+      blackoutEl.className = 'cq-focus-shield cq-focus-blackout';
+      blackoutEl.hidden = true;
+      blackoutEl.setAttribute('role', 'alertdialog');
+      blackoutEl.setAttribute('aria-modal', 'true');
+      blackoutEl.setAttribute('aria-label', '课堂黑屏肃静');
+      blackoutEl.innerHTML = `
+        <div class="cq-focus-card is-blackout">
+          <div class="cq-focus-badge">课堂肃静</div>
+          <p class="cq-focus-reason" data-bo-reason>老师正在讲题，请抬头看屏幕</p>
+          <p class="cq-focus-tip">当前键盘与鼠标已由老师暂时锁定，讲题结束后会自动恢复。</p>
+          <div class="cq-focus-net" data-bo-net hidden>与服务器连接中断，正在重连… 管控仍然生效</div>
+        </div>
+      `;
+      document.body.appendChild(blackoutEl);
+    }
+    if (!fsGateEl || !document.body.contains(fsGateEl)) {
+      fsGateEl = document.createElement('div');
+      fsGateEl.id = 'cqFocusFsGate';
+      fsGateEl.className = 'cq-focus-shield cq-focus-fs-gate';
+      fsGateEl.hidden = true;
+      fsGateEl.setAttribute('role', 'alertdialog');
+      fsGateEl.setAttribute('aria-modal', 'true');
+      fsGateEl.setAttribute('aria-label', '强制全屏课堂管控');
+      fsGateEl.innerHTML = `
+        <div class="cq-focus-card" data-fs-card>
+          <div class="cq-focus-badge" data-fs-badge>课堂全屏管控</div>
+          <p class="cq-focus-reason" data-fs-title>老师已开启强制全屏与防切屏</p>
+          <p class="cq-focus-tip" data-fs-desc>请点击下方按钮进入全屏继续上课。退出全屏或切换标签页会实时通知老师。</p>
+          <p class="cq-focus-stats" data-fs-stats hidden></p>
+          <button type="button" class="cq-focus-cta" id="cqFocusFsBtn">立即进入全屏继续上课</button>
+          <div class="cq-focus-net" data-fs-net hidden>与服务器连接中断，正在重连… 管控仍然生效</div>
+        </div>
+      `;
+      document.body.appendChild(fsGateEl);
+      fsGateTitle = fsGateEl.querySelector('[data-fs-title]');
+      fsGateDesc = fsGateEl.querySelector('[data-fs-desc]');
+      fsGateStats = fsGateEl.querySelector('[data-fs-stats]');
+      fsGateBtn = fsGateEl.querySelector('#cqFocusFsBtn');
+      fsGateBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (controls.frozen) return;
+        enterFullscreen();
+      });
+    }
+    return true;
+  }
+
+  function isFsGateInteractiveTarget(target) {
+    return Boolean(
+      !controls.frozen
+      && !controls.blackout
+      && fsGateEl && !fsGateEl.hidden
+      && target && target.closest && target.closest('#cqFocusFsBtn'),
+    );
+  }
+
+  function syncCodeMirror() {
+    const lockKb = effKeyboard();
+    const nodes = document.querySelectorAll('.CodeMirror');
+    nodes.forEach((el) => {
+      const cm = el.CodeMirror;
+      if (!cm) return;
+      if (typeof cm.setOption === 'function') {
+        const want = lockKb ? 'nocursor' : false;
+        if (cm.getOption('readOnly') !== want) cm.setOption('readOnly', want);
+      }
+      if (!trackedCM.has(cm) && typeof cm.on === 'function') {
+        trackedCM.add(cm);
+        cm.on('beforeChange', (_inst, change) => {
+          if (!change) return;
+          if (effKeyboard() || (controls.blockPaste && (change.origin === 'paste' || change.origin === 'drop'))) {
+            if (typeof change.cancel === 'function') change.cancel();
+            if (controls.blockPaste && !effKeyboard()) {
+              flashBar('老师已开启「禁止粘贴代码」，请自己动手输入');
+            }
+          }
+        });
+      }
+    });
+  }
+
+  function formatRemaining() {
+    if (!expiresAt) return '手动解除';
+    const ms = new Date(expiresAt).getTime() - (Date.now() + serverOffsetMs);
+    if (ms <= 0) return '即将解除';
+    const mins = Math.ceil(ms / 60000);
+    return `约剩 ${mins} 分钟`;
+  }
+
+  function renderUi() {
+    if (!ensureDom()) return;
+    const active = hasAnyActive(controls);
+    const lockKb = effKeyboard();
+    const lockMouse = effMouse();
+    const needFsGate = Boolean(controls.frozen || (controls.fullscreen && !document.fullscreenElement && !controls.blackout));
+
+    document.body.classList.toggle('cq-focus-locked', Boolean(controls.blackout || controls.frozen || needFsGate));
+    document.body.classList.toggle('cq-focus-kb-off', lockKb);
+    document.body.classList.toggle('cq-focus-mouse-off', lockMouse && !needFsGate);
+    document.body.classList.toggle('cq-focus-bar-on', active && !controls.blackout && !controls.frozen && !needFsGate);
+
+    const baseTitle = document.title.replace(/^🔒\s*课堂管控中\s*·\s*/i, '');
+    document.title = active ? `🔒 课堂管控中 · ${baseTitle}` : baseTitle;
+
+    // 1. 黑屏肃静（最高遮挡优先级）
+    blackoutEl.hidden = !controls.blackout || controls.frozen;
+    if (!blackoutEl.hidden) {
+      const rEl = blackoutEl.querySelector('[data-bo-reason]');
+      if (rEl) rEl.textContent = controls.broadcast || '老师正在讲题，请抬头看屏幕';
+      const nEl = blackoutEl.querySelector('[data-bo-net]');
+      if (nEl) nEl.hidden = !netDown;
+    }
+
+    // 2. 强制全屏门禁 / 超次冻结
+    fsGateEl.hidden = !needFsGate;
+    if (!fsGateEl.hidden) {
+      const card = fsGateEl.querySelector('[data-fs-card]');
+      const badge = fsGateEl.querySelector('[data-fs-badge]');
+      const nEl = fsGateEl.querySelector('[data-fs-net]');
+      if (nEl) nEl.hidden = !netDown;
+      if (controls.frozen) {
+        if (card) card.dataset.mode = 'frozen';
+        if (badge) badge.textContent = '已冻结';
+        if (fsGateTitle) fsGateTitle.textContent = '切屏违纪已达上限，页面已冻结';
+        if (fsGateDesc) fsGateDesc.textContent = '请举手联系老师在后台点击「放行」后恢复上课。';
+        if (fsGateBtn) fsGateBtn.hidden = true;
+      } else {
+        if (card) card.dataset.mode = 'fullscreen';
+        if (badge) badge.textContent = '全屏防切屏';
+        if (fsGateTitle) fsGateTitle.textContent = violationCount > 0 ? '检测到离开全屏或切屏' : '老师已开启强制全屏模式';
+        if (fsGateDesc) {
+          fsGateDesc.textContent = controls.autoFreezeAfter > 0
+            ? `点击下方按钮进入全屏继续上课；违纪达 ${controls.autoFreezeAfter} 次将自动冻结需老师放行。`
+            : '点击下方按钮进入全屏继续上课。退出全屏或切走标签页会实时通知老师。';
+        }
+        if (fsGateBtn) fsGateBtn.hidden = false;
+      }
+      if (fsGateStats) {
+        if (violationCount > 0) {
+          fsGateStats.hidden = false;
+          fsGateStats.textContent = `本堂已记录违纪 ${violationCount} 次 · 累计离开 ${violationSec} 秒`;
+        } else {
+          fsGateStats.hidden = true;
+        }
+      }
+    }
+
+    // 3. 独立断鼠标透明捕获层（保持画面可读，当全屏门禁显示时让门禁按钮可点）
+    mouseTrapEl.hidden = !(lockMouse && !controls.blackout && !needFsGate);
+
+    // 4. 顶部精简状态条
+    const showBar = active && !controls.blackout && !controls.frozen && !needFsGate;
+    barEl.hidden = !showBar;
+    if (showBar) {
+      const pills = [];
+      if (controls.fullscreen) pills.push('全屏防切屏');
+      if (controls.blockKeyboard) pills.push('键盘已断');
+      if (controls.blockMouse) pills.push('鼠标已断');
+      if (controls.blockPaste) pills.push('禁止粘贴');
+      if (controls.pinRoute) pills.push(`锁定页面`);
+      barPillsEl.innerHTML = pills.map((t) => `<span class="cq-fb-pill">${t}</span>`).join('');
+      const msg = flashText || (netDown ? '网络重连中，管控仍生效' : (controls.broadcast || ''));
+      barMsgEl.textContent = msg;
+      barMsgEl.hidden = !msg;
+      barExpEl.textContent = formatRemaining();
+    }
+
+    syncCodeMirror();
+  }
+
+  function applyPinRoute() {
+    if (!controls.pinRoute) return;
+    if (location.hash !== controls.pinRoute) {
+      try { history.replaceState(null, '', controls.pinRoute); }
+      catch { location.hash = controls.pinRoute; }
+      flashBar(`老师已锁定当前页面：${controls.pinLabel || controls.pinRoute}`);
     }
   }
 
-  function hideNetNotice() {
-    if (netEl) netEl.hidden = true;
+  function handleState(state, { fromServer = true } = {}) {
+    if (!state || typeof state !== 'object') return;
+    if (fromServer && state.serverTime) {
+      serverOffsetMs = Number(state.serverTime) - Date.now();
+    }
+    const prevActive = hasAnyActive(controls);
+    const prevFrozen = controls.frozen;
+    const prevFs = controls.fullscreen;
+
+    controls = { ...EMPTY_CTRL(), ...(state.controls || {}) };
+    expiresAt = state.expiresAt || null;
+    lockVersion = String(state.lockVersion || '');
+    if (typeof state.violationCount === 'number') violationCount = state.violationCount;
+    if (typeof state.violationSec === 'number') violationSec = state.violationSec;
+
+    if (fromServer && typeof state.navSeq === 'number' && state.navSeq > 0) {
+      const seenSeq = readLastNavSeq();
+      navSeq = state.navSeq;
+      if (state.navSeq > seenSeq && state.navTarget) {
+        writeLastNavSeq(state.navSeq);
+        if (location.hash !== state.navTarget) {
+          location.hash = state.navTarget;
+        }
+        showToast(`老师已将你跳转至：${state.navLabel || state.navTarget}`);
+      }
+    }
+
+    if (controls.blockKeyboard || controls.blackout || controls.frozen) {
+      try { document.activeElement?.blur?.(); } catch { /* ignore */ }
+    }
+
+    if (controls.fullscreen && !prevFs && document.fullscreenElement) {
+      fsWasEntered = true;
+      lockEscapeKey();
+    }
+    if (!controls.fullscreen) {
+      fsWasEntered = false;
+      unlockEscapeKey();
+    }
+
+    saveLocalState();
+    applyPinRoute();
+    renderUi();
+
+    const nowActive = hasAnyActive(controls);
+    if (fromServer && prevActive && !nowActive) {
+      showToast('老师已解除课堂管控');
+    } else if (fromServer && prevFrozen && !controls.frozen) {
+      showToast('老师已放行，请回到全屏继续上课');
+    }
   }
 
-  function requestFullScreen() {
+  function lockEscapeKey() {
+    try {
+      if (navigator.keyboard && typeof navigator.keyboard.lock === 'function') {
+        navigator.keyboard.lock(['Escape']).catch(() => {});
+      }
+    } catch { /* ignore */ }
+  }
+
+  function unlockEscapeKey() {
+    try {
+      if (navigator.keyboard && typeof navigator.keyboard.unlock === 'function') {
+        navigator.keyboard.unlock();
+      }
+    } catch { /* ignore */ }
+  }
+
+  function enterFullscreen() {
     try {
       const el = document.documentElement;
       if (!document.fullscreenElement && el.requestFullscreen) {
         const p = el.requestFullscreen();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            fsWasEntered = true;
+            lockEscapeKey();
+            flushAwayDuration();
+            renderUi();
+            sendHeartbeat(true);
+          }).catch(() => {});
+        }
+      } else {
+        fsWasEntered = true;
+        lockEscapeKey();
+        renderUi();
       }
-    } catch { /* 浏览器要求用户手势时会拒绝，忽略即可 */ }
+    } catch { /* ignore */ }
   }
 
-  function keepFocus() {
-    try { window.focus(); } catch { /* ignore */ }
-    if (!document.hidden) requestFullScreen();
+  async function postViolation(kind, awaySec = 0, durationOnly = false) {
+    if (!isStudent || !controls.fullscreen || controls.blackout) return;
+    if (!durationOnly && Date.now() - lastViolationPostedAt < 900) return;
+    if (!durationOnly) lastViolationPostedAt = Date.now();
+    const pg = pageInfo();
+    try {
+      const res = await fetch('/api/focus/violation', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRF-Token': readCookie('cs_crf'),
+        },
+        body: JSON.stringify({
+          kind,
+          awaySec: Math.max(0, Math.round(awaySec)),
+          durationOnly,
+          currentHash: pg.currentHash,
+          currentLabel: pg.currentLabel,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        handleState(data, { fromServer: true });
+      }
+    } catch { /* 断网时仍保持本地拦截 */ }
   }
 
-  function stop(e) {
+  function flushAwayDuration() {
+    if (!awayStartedAt) return;
+    const sec = Math.max(0, Math.round((Date.now() - awayStartedAt) / 1000));
+    awayStartedAt = 0;
+    if (sec >= 1) postViolation('tab_hidden', sec, true);
+  }
+
+  function onViolation(kind) {
+    if (!controls.fullscreen || controls.blackout) return;
+    if (!awayStartedAt) awayStartedAt = Date.now();
+    renderUi();
+    postViolation(kind, 0, false);
+  }
+
+  function stopEvent(e) {
     if (e && e.cancelable) e.preventDefault();
     if (e) {
       e.stopImmediatePropagation();
@@ -140,135 +537,179 @@
     return false;
   }
 
-  function guardInput(e) {
-    if (!locked) return;
-    stop(e);
-    // 浏览器保留快捷键（Ctrl+T/N/W）无法 cancel，仍尽量抢回焦点与全屏
-    if (e.type === 'keydown' || e.type === 'mousedown') keepFocus();
-  }
-
-  function guardLink(e) {
-    if (!locked) return;
-    const t = e.target;
-    const a = t && t.closest ? t.closest('a, area, form') : null;
-    const isNewTab = Boolean(
-      a && (
-        (a.tagName === 'A' && (a.target === '_blank' || a.hasAttribute('download'))) ||
-        (e.ctrlKey || e.metaKey || e.button === 1)
-      ),
-    );
-    stop(e);
-    if (isNewTab || e.button === 1) showNotice('课堂专注期间不能打开新标签页');
-    else keepFocus();
-  }
-
-  function guardBeforeUnload(e) {
-    if (!locked) return;
-    e.preventDefault();
-    e.returnValue = '';
-    return '';
-  }
-
-  function guardHistory() {
-    if (!locked) return;
-    if (location.hash !== lockedHash) {
-      try { history.replaceState(null, '', lockedHash); }
-      catch { location.hash = lockedHash; }
-    }
-  }
-
-  function guardPopState() {
-    if (!locked) return;
-    try { history.pushState(null, '', lockedHash); }
-    catch { /* ignore */ }
-    showNotice('课堂专注期间不能离开当前页面');
-  }
-
-  function guardVisibility() {
-    if (!locked) return;
-    if (document.hidden) {
-      showNotice('请勿切换到其他标签页或应用');
-    }
-    keepFocus();
-  }
-
   function bindGuards() {
     const CAPTURE = true;
-    const INPUT_EVENTS = [
-      'keydown', 'keyup', 'keypress', 'beforeinput', 'input', 'textInput',
-      'mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu',
-      'wheel', 'pointerdown', 'pointerup', 'dragstart', 'drop',
-      'selectstart', 'copy', 'cut', 'paste', 'submit', 'focusin',
-    ];
-    for (const type of INPUT_EVENTS) {
-      window.addEventListener(type, INPUT_EVENTS.indexOf(type) < 6 ? guardInput : guardLink, CAPTURE);
+
+    // 键盘拦截（独立断键盘 / 黑屏 / 冻结）与禁止粘贴快捷键
+    const kbEvents = ['keydown', 'keyup', 'keypress', 'beforeinput', 'input', 'compositionstart', 'compositionupdate'];
+    for (const ev of kbEvents) {
+      window.addEventListener(ev, (e) => {
+        if (effKeyboard()) {
+          if (ev === 'keydown' && e.key === 'F11' && controls.fullscreen) return stopEvent(e);
+          return stopEvent(e);
+        }
+        if (controls.blockPaste) {
+          if (ev === 'keydown' && ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v')) {
+            flashBar('老师已开启「禁止粘贴代码」，请自己动手输入');
+            return stopEvent(e);
+          }
+          if (ev === 'keydown' && e.shiftKey && e.key === 'Insert') {
+            flashBar('老师已开启「禁止粘贴代码」，请自己动手输入');
+            return stopEvent(e);
+          }
+          if (ev === 'beforeinput' && (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop')) {
+            flashBar('老师已开启「禁止粘贴代码」，请自己动手输入');
+            return stopEvent(e);
+          }
+        }
+      }, CAPTURE);
     }
-    window.addEventListener('beforeunload', guardBeforeUnload, CAPTURE);
-    window.addEventListener('hashchange', guardHistory, CAPTURE);
-    window.addEventListener('popstate', guardPopState, CAPTURE);
-    window.addEventListener('blur', keepFocus, CAPTURE);
-    document.addEventListener('visibilitychange', guardVisibility, CAPTURE);
-    document.addEventListener('fullscreenchange', () => {
-      if (locked && !document.fullscreenElement) requestFullScreen();
+
+    // 鼠标拦截（独立断鼠标 / 黑屏 / 冻结；放行全屏门禁按钮防死锁）
+    const ptrEvents = ['mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu', 'wheel', 'pointerdown', 'pointerup', 'touchstart'];
+    for (const ev of ptrEvents) {
+      window.addEventListener(ev, (e) => {
+        if (!effMouse()) return;
+        if (isFsGateInteractiveTarget(e.target)) return;
+        return stopEvent(e);
+      }, CAPTURE);
+    }
+
+    // 禁止粘贴 & 拖放
+    for (const ev of ['paste', 'drop']) {
+      window.addEventListener(ev, (e) => {
+        if (effKeyboard() || controls.blockPaste) {
+          if (controls.blockPaste && !effKeyboard()) {
+            flashBar('老师已开启「禁止粘贴代码」，请自己动手输入');
+          }
+          return stopEvent(e);
+        }
+      }, CAPTURE);
+    }
+
+    // 锁页 / 禁用页面内新标签页
+    window.addEventListener('click', (e) => {
+      if (!controls.pinRoute && !controls.blackout && !controls.frozen) return;
+      const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (controls.blackout || controls.frozen) return stopEvent(e);
+      if (controls.pinRoute && href.startsWith('#/') && href !== controls.pinRoute) {
+        flashBar(`老师已锁定当前页面：${controls.pinLabel || controls.pinRoute}`);
+        return stopEvent(e);
+      }
+      if (controls.pinRoute && (a.target === '_blank' || e.ctrlKey || e.metaKey || e.button === 1)) {
+        flashBar('老师已锁定当前页面，不能打开新标签页');
+        return stopEvent(e);
+      }
     }, CAPTURE);
 
-    // 覆写 window.open：页面脚本无法再弹出新标签/新窗口
+    window.addEventListener('hashchange', () => {
+      if (controls.pinRoute && location.hash !== controls.pinRoute) {
+        applyPinRoute();
+        return;
+      }
+      if (isStudent) sendHeartbeat(true);
+    }, CAPTURE);
+
+    window.addEventListener('popstate', () => {
+      if (controls.pinRoute && location.hash !== controls.pinRoute) {
+        applyPinRoute();
+      }
+    }, CAPTURE);
+
+    window.addEventListener('beforeunload', (e) => {
+      if (hasAnyActive(controls)) {
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+    }, CAPTURE);
+
+    // 强制全屏 & 防切屏违纪闭环
+    document.addEventListener('fullscreenchange', () => {
+      if (document.fullscreenElement) {
+        fsWasEntered = true;
+        lockEscapeKey();
+        flushAwayDuration();
+      } else if (controls.fullscreen && !controls.blackout && fsWasEntered) {
+        onViolation('exit_fullscreen');
+      }
+      renderUi();
+      if (isStudent) sendHeartbeat(true);
+    }, CAPTURE);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!isStudent) return;
+      if (document.hidden) {
+        if (controls.fullscreen && !controls.blackout) onViolation('tab_hidden');
+      } else {
+        flushAwayDuration();
+        renderUi();
+        sendHeartbeat(true);
+      }
+    }, CAPTURE);
+
+    window.addEventListener('blur', () => {
+      if (!isStudent || document.hidden) return;
+      if (controls.fullscreen && !controls.blackout && document.fullscreenElement) {
+        onViolation('window_blur');
+      }
+    }, CAPTURE);
+
+    window.addEventListener('focus', () => {
+      if (!isStudent) return;
+      flushAwayDuration();
+      renderUi();
+    }, CAPTURE);
+
     const origOpen = window.open;
     window.open = function focusLockedOpen() {
-      if (locked) {
-        showNotice('课堂专注期间不能打开新标签页');
+      if (controls.blackout || controls.frozen || controls.pinRoute || controls.fullscreen) {
+        flashBar('课堂管控期间不能打开新窗口');
         return null;
       }
       return origOpen.apply(this, arguments);
     };
   }
 
-  function applyLock(ver, reason) {
-    ensureShield();
-    const changed = !locked;
-    locked = true;
-    lockedHash = location.hash || '#/knowledge';
-    lockVersion = String(ver || '');
-    lockReason = String(reason || '课堂专注管控');
-    writeLocal(lockVersion, lockReason);
-    if (reasonEl) reasonEl.textContent = lockReason;
-    shield.hidden = false;
-    document.body.classList.add('cq-focus-locked');
-    document.title = '🔒 课堂专注中 · ' + document.title.replace(/^🔒 课堂专注中 · /, '');
-    if (changed) keepFocus();
-  }
-
-  function releaseLock() {
-    if (!locked && !shield) {
-      clearLocal();
-      return;
+  function connectSse() {
+    if (es || !isStudent || settledRole || typeof EventSource === 'undefined') return;
+    try {
+      es = new EventSource('/api/focus/stream');
+      es.addEventListener('state', (ev) => {
+        esRetryMs = 2000;
+        netDown = false;
+        try {
+          const data = JSON.parse(ev.data);
+          handleState(data, { fromServer: true });
+        } catch { /* ignore */ }
+      });
+      es.onerror = () => {
+        try { es.close(); } catch { /* ignore */ }
+        es = null;
+        if (!isStudent || settledRole) return;
+        clearTimeout(esRetryTimer);
+        esRetryTimer = setTimeout(connectSse, esRetryMs);
+        esRetryMs = Math.min(15000, esRetryMs * 1.8);
+      };
+    } catch {
+      es = null;
     }
-    const wasLocked = locked;
-    locked = false;
-    lockVersion = '';
-    lockReason = '';
-    clearLocal();
-    ensureShield();
-    shield.hidden = true;
-    document.body.classList.remove('cq-focus-locked');
-    document.title = document.title.replace(/^🔒 课堂专注中 · /, '');
-    hideNetNotice();
-    if (wasLocked) tryShowToast('老师已解除课堂专注管控');
   }
 
-  function tryShowToast(msg) {
-    const box = document.getElementById('toasts');
-    if (!box) return;
-    const el = document.createElement('div');
-    el.className = 'toast';
-    el.textContent = msg;
-    box.appendChild(el);
-    setTimeout(() => el.remove(), 2600);
+  function disconnectSse() {
+    clearTimeout(esRetryTimer);
+    if (es) {
+      try { es.close(); } catch { /* ignore */ }
+      es = null;
+    }
   }
 
-  async function sync() {
+  async function sendHeartbeat(force = false) {
     if (syncing || settledRole) return;
     syncing = true;
+    const pg = pageInfo();
     try {
       const res = await fetch('/api/focus/heartbeat', {
         method: 'POST',
@@ -278,30 +719,39 @@
           'Content-Type': 'application/json',
           'X-CSRF-Token': readCookie('cs_crf'),
         },
-        body: JSON.stringify({ bootId: getBootId() }),
+        body: JSON.stringify({
+          bootId: getBootId(),
+          currentHash: pg.currentHash,
+          currentLabel: pg.currentLabel,
+          isFullscreen: Boolean(document.fullscreenElement),
+          tabHidden: Boolean(document.hidden),
+          force,
+        }),
       });
       if (res.status === 401 || res.status === 403) {
-        // 未登录 / 会话过期：不拦截登录页，清理旧锁；登录后下一拍继续同步
-        releaseLock();
+        isStudent = false;
+        disconnectSse();
+        handleState({ controls: EMPTY_CTRL(), expiresAt: null, lockVersion: '' }, { fromServer: false });
         return;
       }
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
       if (data.teacher) {
         settledRole = true;
-        releaseLock();
+        isStudent = false;
+        disconnectSse();
+        handleState({ controls: EMPTY_CTRL(), expiresAt: null, lockVersion: '' }, { fromServer: false });
         return;
       }
       isStudent = true;
-      hideNetNotice();
-      if (data.locked) {
-        applyLock(data.lockVersion, data.lockReason);
-      } else {
-        releaseLock();
-      }
+      netDown = false;
+      handleState(data, { fromServer: true });
+      connectSse();
     } catch {
-      // 断网：保留本地锁，只提示正在重连，绝不擅自放行
-      if (locked) showNotice('', true);
+      if (hasAnyActive(controls)) {
+        netDown = true;
+        renderUi();
+      }
     } finally {
       syncing = false;
     }
@@ -309,21 +759,55 @@
 
   function boot() {
     if (location.pathname.endsWith('/admin.html')) return;
+    ensureDom();
     bindGuards();
-    // 先锁后校验：本地有锁标记就立即封禁，再向服务端确认
-    const local = readLocal();
-    if (local) applyLock(local.version, local.reason);
-    sync();
-    setTimeout(sync, 400);
+
+    // 先锁后校验：刷新瞬间先恢复本地状态，服务端响应为准
+    const cached = readLocalState();
+    if (cached) {
+      controls = { ...EMPTY_CTRL(), ...cached.controls };
+      expiresAt = cached.expiresAt || null;
+      lockVersion = String(cached.lockVersion || '');
+      violationCount = Number(cached.violationCount || 0);
+      violationSec = Number(cached.violationSec || 0);
+      renderUi();
+    }
+
+    // 监听 CodeMirror 动态挂载，实时同步只读 & 禁粘贴钩子
+    if (typeof MutationObserver !== 'undefined') {
+      cmObserver = new MutationObserver(() => {
+        if (effKeyboard() || controls.blockPaste) syncCodeMirror();
+      });
+      cmObserver.observe(document.body, { childList: true, subtree: true });
+    }
+
+    sendHeartbeat(true);
+    setTimeout(() => sendHeartbeat(false), 600);
     setInterval(() => {
-      if (isStudent || !settledRole) sync();
+      if (isStudent || !settledRole) sendHeartbeat(false);
     }, HEARTBEAT_MS);
-    window.addEventListener('online', () => setTimeout(sync, 200));
-    window.addEventListener('cq:focus-resync', () => setTimeout(sync, 60));
+
+    barTickTimer = setInterval(() => {
+      if (barEl && !barEl.hidden && barExpEl) barExpEl.textContent = formatRemaining();
+    }, 30000);
+
+    window.addEventListener('online', () => {
+      netDown = false;
+      sendHeartbeat(true);
+      connectSse();
+    });
+    window.addEventListener('cq:focus-resync', () => {
+      settledRole = false;
+      setTimeout(() => sendHeartbeat(true), 80);
+    });
+
     window.CQFocusGuard = {
-      get locked() { return locked; },
-      get version() { return lockVersion; },
-      sync,
+      get locked() { return hasAnyActive(controls); },
+      get controls() { return { ...controls }; },
+      get violationCount() { return violationCount; },
+      get frozen() { return controls.frozen; },
+      get navSeq() { return navSeq; },
+      sync: () => sendHeartbeat(true),
     };
   }
 
