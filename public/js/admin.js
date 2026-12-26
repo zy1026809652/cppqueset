@@ -2996,7 +2996,7 @@ async function mountAdmin(container) {
   if (document.getElementById('app')) disposeAdmin();
 
   // ?v= 跟着主站版本走：模板改了老师端必须立刻拿到新的，不能吃浏览器缓存
-  const html = await fetch('/admin.html?v=20261226d', { credentials: 'same-origin' }).then((r) => {
+  const html = await fetch('/admin.html?v=20261226e', { credentials: 'same-origin' }).then((r) => {
     if (!r.ok) throw new Error('后台模板没取到（HTTP ' + r.status + '）');
     return r.text();
   });

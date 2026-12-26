@@ -37,6 +37,7 @@
     blockMouse: false,
     blackout: false,
     blockPaste: false,
+    requireExtension: false,
     pinRoute: '',
     pinLabel: '',
     autoFreezeAfter: 0,
@@ -73,8 +74,38 @@
   let lastDevtoolsAt = 0;
   let lastMultiTabAt = 0;
   let lastPasteAttemptAt = 0;
+  let lastExtMissingAt = 0;
+  let extVersion = '';
+  let extLastPongAt = 0;
+  let latestWhitelist = null;
   let tabChannel = null;
   const myTabId = getBootId();
+
+  function isExtAlive() {
+    return Boolean(extVersion && Date.now() - extLastPongAt < 35000);
+  }
+
+  function pingExt() {
+    try {
+      window.postMessage({ source: 'cq-page', type: 'cq:ext-ping' }, window.location.origin);
+    } catch { /* ignore */ }
+  }
+
+  function pushWhitelistToExt(wl, opts = {}) {
+    try {
+      window.postMessage(
+        {
+          source: 'cq-page',
+          type: 'cq:whitelist-sync',
+          config: wl || latestWhitelist || null,
+          activeControl: hasAnyActive(controls),
+          bypassRevoked: Boolean(opts.bypassRevoked),
+          userRole: opts.userRole || (isStudent ? 'student' : undefined),
+        },
+        window.location.origin,
+      );
+    } catch { /* ignore */ }
+  }
 
   // DOM 节点
   let barEl = null;
@@ -114,7 +145,7 @@
   function hasAnyActive(c) {
     return Boolean(
       c.fullscreen || c.blockKeyboard || c.blockMouse
-      || c.blackout || c.blockPaste || c.pinRoute || c.frozen,
+      || c.blackout || c.blockPaste || c.requireExtension || c.pinRoute || c.frozen,
     );
   }
 
@@ -283,8 +314,24 @@
       fsGateBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (controls.frozen) return;
+        if (controls.requireExtension && !isExtAlive()) {
+          pingExt();
+          sendHeartbeat(true);
+          return;
+        }
         enterFullscreen();
       });
+      const extDlLink = document.createElement('a');
+      extDlLink.id = 'cqFocusExtDlBtn';
+      extDlLink.className = 'cq-focus-cta';
+      extDlLink.style.marginTop = '10px';
+      extDlLink.style.display = 'inline-block';
+      extDlLink.style.textDecoration = 'none';
+      extDlLink.hidden = true;
+      extDlLink.href = '/api/focus/extension-bundle';
+      extDlLink.setAttribute('download', '小铁匠课堂守护-一键安装.zip');
+      extDlLink.textContent = '⬇ 下载「小铁匠课堂守护」扩展安装包';
+      fsGateBtn.parentNode.insertBefore(extDlLink, fsGateBtn.nextSibling);
     }
     return true;
   }
@@ -294,7 +341,7 @@
       !controls.frozen
       && !controls.blackout
       && fsGateEl && !fsGateEl.hidden
-      && target && target.closest && target.closest('#cqFocusFsBtn'),
+      && target && target.closest && target.closest('#cqFocusFsBtn, #cqFocusExtDlBtn'),
     );
   }
 
@@ -350,7 +397,8 @@
       const active = hasAnyActive(controls);
       const lockKb = effKeyboard();
       const lockMouse = effMouse();
-      const needFsGate = Boolean(controls.frozen || (controls.fullscreen && !document.fullscreenElement && !controls.blackout));
+      const needExtGate = Boolean(isStudent && controls.requireExtension && !isExtAlive() && !controls.frozen && !controls.blackout);
+      const needFsGate = Boolean(controls.frozen || needExtGate || (controls.fullscreen && !document.fullscreenElement && !controls.blackout));
 
       document.body.classList.toggle('cq-focus-locked', Boolean(controls.blackout || controls.frozen || needFsGate));
       document.body.classList.toggle('cq-focus-kb-off', lockKb);
@@ -370,20 +418,46 @@
         if (nEl) nEl.hidden = !netDown;
       }
 
-      // 2. 强制全屏门禁 / 超次冻结
+      // 2. 强制全屏门禁 / 扩展缺失门禁 / 超次冻结
       fsGateEl.hidden = !needFsGate;
       if (!fsGateEl.hidden) {
         fsGateEl.style.cssText = '';
         const card = fsGateEl.querySelector('[data-fs-card]');
         const badge = fsGateEl.querySelector('[data-fs-badge]');
         const nEl = fsGateEl.querySelector('[data-fs-net]');
+        const dlBtn = fsGateEl.querySelector('#cqFocusExtDlBtn');
         if (nEl) nEl.hidden = !netDown;
+        if (dlBtn) {
+          dlBtn.hidden = !needExtGate;
+          if (needExtGate && latestWhitelist && latestWhitelist.storeUrl) {
+            dlBtn.href = latestWhitelist.storeUrl;
+            dlBtn.removeAttribute('download');
+            dlBtn.target = '_blank';
+            dlBtn.rel = 'noopener noreferrer';
+            dlBtn.textContent = '一键安装「小铁匠课堂守护」扩展';
+          } else {
+            dlBtn.href = '/api/focus/extension-bundle';
+            dlBtn.setAttribute('download', '小铁匠课堂守护-一键安装.zip');
+            dlBtn.removeAttribute('target');
+            dlBtn.textContent = '⬇ 下载「小铁匠课堂守护」扩展安装包';
+          }
+        }
         if (controls.frozen) {
           if (card) card.dataset.mode = 'frozen';
           if (badge) badge.textContent = '已冻结';
           if (fsGateTitle) fsGateTitle.textContent = '切屏违纪已达上限，页面已冻结';
           if (fsGateDesc) fsGateDesc.textContent = '请举手联系老师在后台点击「放行」后恢复上课。';
           if (fsGateBtn) fsGateBtn.hidden = true;
+        } else if (needExtGate) {
+          if (card) card.dataset.mode = 'fullscreen';
+          if (badge) badge.textContent = '缺少守护扩展';
+          if (fsGateTitle) fsGateTitle.textContent = '请先安装并开启「小铁匠课堂守护」扩展';
+          if (fsGateDesc) fsGateDesc.textContent = '老师已开启浏览器白名单扩展保护。安装并开启扩展后点击下方「重新检测」即可自动恢复上课。';
+          if (fsGateBtn) { fsGateBtn.hidden = false; fsGateBtn.textContent = '我已开启，重新检测'; }
+          if (Date.now() - lastExtMissingAt > 20000) {
+            lastExtMissingAt = Date.now();
+            postViolation('ext_missing', 0, false);
+          }
         } else {
           if (card) card.dataset.mode = 'fullscreen';
           if (badge) badge.textContent = '全屏防切屏';
@@ -393,7 +467,7 @@
               ? `点击下方按钮进入全屏继续上课；违纪达 ${controls.autoFreezeAfter} 次将自动冻结需老师放行。`
               : '点击下方按钮进入全屏继续上课。退出全屏或切走标签页会实时通知老师。';
           }
-          if (fsGateBtn) fsGateBtn.hidden = false;
+          if (fsGateBtn) { fsGateBtn.hidden = false; fsGateBtn.textContent = '立即进入全屏继续上课'; }
         }
         if (fsGateStats) {
           if (violationCount > 0) {
@@ -419,6 +493,7 @@
         if (controls.blockKeyboard) pills.push('键盘已断');
         if (controls.blockMouse) pills.push('鼠标已断');
         if (controls.blockPaste) pills.push('禁止粘贴');
+        if (controls.requireExtension) pills.push('扩展守护');
         if (controls.pinRoute) pills.push('锁定页面');
         barPillsEl.innerHTML = pills.map((t) => `<span class="cq-fb-pill">${t}</span>`).join('');
         const msg = flashText || (netDown ? '网络重连中，管控仍生效' : (controls.broadcast || ''));
@@ -486,6 +561,13 @@
     applyPinRoute();
     renderUi();
 
+    if (state.whitelist && typeof state.whitelist === 'object') {
+      latestWhitelist = state.whitelist;
+      pushWhitelistToExt(latestWhitelist);
+    } else if (prevActive !== hasAnyActive(controls)) {
+      pushWhitelistToExt(latestWhitelist);
+    }
+
     const nowActive = hasAnyActive(controls);
     if (fromServer && prevActive && !nowActive) {
       showToast('老师已解除课堂管控');
@@ -533,7 +615,7 @@
   }
 
   async function postViolation(kind, awaySec = 0, durationOnly = false) {
-    const isSecurity = kind === 'dom_tamper' || kind === 'devtools_open' || kind === 'multi_tab' || kind === 'paste_attempt';
+    const isSecurity = kind === 'dom_tamper' || kind === 'devtools_open' || kind === 'multi_tab' || kind === 'paste_attempt' || kind === 'ext_missing';
     if (!isStudent || !hasAnyActive(controls)) return;
     if (!isSecurity && (!controls.fullscreen || controls.blackout)) return;
     if (!durationOnly && !isSecurity && Date.now() - lastViolationPostedAt < 900) return;
@@ -761,6 +843,17 @@
           handleState(data, { fromServer: true });
         } catch { /* ignore */ }
       });
+      es.addEventListener('whitelist', (ev) => {
+        try {
+          const wl = JSON.parse(ev.data);
+          latestWhitelist = wl;
+          pushWhitelistToExt(wl);
+        } catch { /* ignore */ }
+      });
+      es.addEventListener('bypass_revoked', () => {
+        pushWhitelistToExt(latestWhitelist, { bypassRevoked: true });
+        showToast('老师已收回你的 10 分钟临时放行');
+      });
       es.onerror = () => {
         try { es.close(); } catch { /* ignore */ }
         es = null;
@@ -811,6 +904,8 @@
           isFullscreen: Boolean(document.fullscreenElement),
           tabHidden: tabHiddenNow,
           isKiosk: detectKiosk(),
+          hasExtension: isExtAlive(),
+          extensionVersion: extVersion,
           force,
         }),
       });
@@ -826,6 +921,7 @@
         settledRole = true;
         isStudent = false;
         disconnectSse();
+        pushWhitelistToExt(null, { userRole: 'teacher' });
         handleState({ controls: EMPTY_CTRL(), expiresAt: null, lockVersion: '' }, { fromServer: false });
         return;
       }
@@ -967,12 +1063,27 @@
       });
     }
 
+    window.addEventListener('message', (ev) => {
+      if (ev.source !== window || ev.origin !== window.location.origin) return;
+      const msg = ev.data;
+      if (!msg || msg.source !== 'cq-ext' || msg.type !== 'cq:ext-pong') return;
+      const wasAlive = isExtAlive();
+      extVersion = String(msg.version || '1.0.0').slice(0, 24);
+      extLastPongAt = Date.now();
+      if (!wasAlive && (controls.requireExtension || isStudent)) {
+        renderUi();
+        sendHeartbeat(true);
+      }
+    });
+
     initTabChannel();
     integrityTimer = setInterval(verifyIntegrity, 1500);
 
+    pingExt();
     sendHeartbeat(true);
-    setTimeout(() => sendHeartbeat(false), 600);
+    setTimeout(() => { pingExt(); sendHeartbeat(false); }, 600);
     setInterval(() => {
+      pingExt();
       if (isStudent || !settledRole) sendHeartbeat(false);
     }, HEARTBEAT_MS);
 

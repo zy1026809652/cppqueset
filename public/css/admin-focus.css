@@ -236,6 +236,122 @@ html[data-theme="dark"] body:is(.admin, .admin-mode).admin-scope #cqFocusPanel :
   border-color: color-mix(in srgb, #10b981 36%, transparent);
 }
 html[data-theme="dark"] .cq-fp-tag.is-kiosk { color: #6ee7b7; }
+.cq-fp-tag.is-ext {
+  color: #0369a1;
+  background: color-mix(in srgb, #0284c7 14%, transparent);
+  border-color: color-mix(in srgb, #0284c7 36%, transparent);
+}
+html[data-theme="dark"] .cq-fp-tag.is-ext { color: #7dd3fc; }
+.cq-fp-tag.is-bypass {
+  color: #b45309;
+  background: color-mix(in srgb, #f59e0b 18%, transparent);
+  border-color: color-mix(in srgb, #f59e0b 45%, transparent);
+  font-family: var(--font-mono);
+}
+html[data-theme="dark"] .cq-fp-tag.is-bypass { color: #fcd34d; }
+
+/* 浏览器网站白名单 & 每日 5 位权限码 */
+.cq-fp-wl-sec { gap: 8px; }
+.cq-fp-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--r-btn, 10px);
+  background: color-mix(in srgb, var(--accent, #007aff) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent, #007aff) 28%, transparent);
+}
+.cq-fp-code-lead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.cq-fp-code-acts {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cq-fp-passcode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: var(--r-btn, 8px);
+  background: var(--panel, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--accent, #007aff) 42%, transparent);
+  color: var(--accent, #007aff);
+  font-family: var(--font-mono);
+  font-size: calc(16px * var(--font-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+.cq-fp-wl-ctrls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cq-fp-req-ext.is-on {
+  background: color-mix(in srgb, #dc2626 14%, var(--panel, #ffffff));
+  border-color: color-mix(in srgb, #dc2626 48%, transparent);
+  color: #b91c1c;
+}
+html[data-theme="dark"] .cq-fp-req-ext.is-on { color: #fecaca; }
+.cq-fp-req-ext small {
+  margin-left: 3px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+}
+.cq-fp-wl-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.cq-fp-wl-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: var(--r-pill, 999px);
+  background: var(--panel, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.cq-fp-wl-tag.is-protected {
+  background: color-mix(in srgb, #16a34a 12%, transparent);
+  border-color: color-mix(in srgb, #16a34a 36%, transparent);
+  color: #15803d;
+}
+html[data-theme="dark"] .cq-fp-wl-tag.is-protected { color: #4ade80; }
+.cq-fp-wl-tag button {
+  border: none;
+  background: transparent;
+  color: var(--ink-2, var(--ink));
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+.cq-fp-wl-tag button:hover { color: #dc2626; }
+.cq-fp-wl-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cq-fp-wl-row .cq-fp-input { flex: 1 1 200px; }
+.cq-fp-wl-presets {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 html[data-theme="light"] body:is(.admin, .admin-mode).admin-scope #app > .topbar .who > :is(#adminFocusBtn, #adminClassToolBtn, #backToApp, #adminPrefsBtn) {
   background: rgba(15, 23, 42, 0.06);
   color: #0f172a;

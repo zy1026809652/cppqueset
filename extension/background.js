@@ -47,7 +47,10 @@ function sanitizeDomain(raw) {
   s = s.replace(/^(?:\*\.)+/, '').replace(/\.+$/, '');
   if (!s || s.length > 253) return '';
   if (s === 'localhost') return 'localhost';
-  if (IPV4_RE.test(s) && s.split('.').every((p) => Number(p) >= 0 && Number(p) <= 255)) return s;
+  if (IPV4_RE.test(s)) {
+    return s.split('.').every((p) => Number(p) >= 0 && Number(p) <= 255 && String(Number(p)) === p) ? s : '';
+  }
+  if (/^\d+(?:\.\d+)+$/.test(s)) return '';
   if (DOMAIN_RE.test(s)) return s;
   return '';
 }

@@ -117,7 +117,8 @@ function sanitizeDomain(raw) {
   s = s.replace(/^(?:\*\.)+/, '').replace(/\.+$/, '');
   if (!s || s.length > 253) return '';
   if (s === 'localhost') return 'localhost';
-  if (isValidIpv4(s)) return s;
+  if (IPV4_RE.test(s)) return isValidIpv4(s) ? s : '';
+  if (/^\d+(?:\.\d+)+$/.test(s)) return '';
   if (DOMAIN_RE.test(s)) return s;
   return '';
 }

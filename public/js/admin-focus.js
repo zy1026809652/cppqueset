@@ -59,6 +59,15 @@
   let docListenersBound = false;
   let connMode = 'poll';
   const selected = new Set();
+  const PROTECTED_DOMAINS = new Set(['129.204.5.3']);
+  let wlState = {
+    enabled: true,
+    mode: 'always',
+    domains: ['129.204.5.3', 'luogu.com.cn', 'luogu.com', 'wenshushu.cn'],
+    version: 1,
+    passcode: '',
+    passcodeDate: '',
+  };
 
   function showMsg(text, kind = 'info') {
     const el = $('#cqFpMsg');
@@ -145,6 +154,7 @@
       ['blockMouse', (s) => s.controls?.blockMouse],
       ['blackout', (s) => s.controls?.blackout],
       ['blockPaste', (s) => s.controls?.blockPaste],
+      ['requireExtension', (s) => s.controls?.requireExtension],
     ];
     for (const [key, fn] of matrix) {
       const btn = document.querySelector(`[data-fp-toggle="${key}"]`);
@@ -194,6 +204,148 @@
     return Math.max(0, Math.floor((Date.now() + serverOffsetMs - startMs) / 1000));
   }
 
+  function calcBypassRemSec(s) {
+    if (!s || !s.bypassUntil) return 0;
+    const endMs = new Date(s.bypassUntil).getTime();
+    if (!endMs) return 0;
+    return Math.max(0, Math.ceil((endMs - (Date.now() + serverOffsetMs)) / 1000));
+  }
+
+  function fmtMmSs(sec) {
+    const m = Math.floor(sec / 60);
+    const r = sec % 60;
+    return `${m}m${String(r).padStart(2, '0')}s`;
+  }
+
+  function sanitizeClientDomain(raw) {
+    let s = String(raw || '').trim().toLowerCase();
+    if (!s || /[\s\r\n\t<>'"`\\]/.test(s)) return '';
+    s = s.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').split(/[/?#]/)[0];
+    if (s.includes('@')) s = s.split('@').pop();
+    s = s.replace(/:\d{1,5}$/, '').replace(/^(?:\*\.)+/, '').replace(/\.+$/, '');
+    if (!s || s.length > 253) return '';
+    if (s === 'localhost') return 'localhost';
+    if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(s)) {
+      return s.split('.').every((p) => Number(p) >= 0 && Number(p) <= 255 && String(Number(p)) === p) ? s : '';
+    }
+    if (/^\d+(?:\.\d+)+$/.test(s)) return '';
+    if (/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/.test(s)) {
+      return s;
+    }
+    return '';
+  }
+
+  function renderWhitelist() {
+    const codeEl = $('#cqFpPasscode');
+    const dateEl = $('#cqFpPasscodeDate');
+    const enEl = $('#cqFpWlEnabled');
+    const modeEl = $('#cqFpWlMode');
+    const tagsEl = $('#cqFpWlTags');
+    const metaEl = $('#cqFpWlMeta');
+
+    if (codeEl) codeEl.textContent = wlState.passcode || '-----';
+    if (dateEl) dateEl.textContent = wlState.passcodeDate ? `${wlState.passcodeDate}` : '';
+    if (enEl) enEl.checked = Boolean(wlState.enabled);
+    if (modeEl) modeEl.value = wlState.mode === 'class_only' ? 'class_only' : 'always';
+    if (metaEl) metaEl.textContent = `v${wlState.version || 1} · 共 ${(wlState.domains || []).length} 个域名`;
+
+    if (tagsEl) {
+      tagsEl.innerHTML = (wlState.domains || []).map((d) => {
+        const prot = PROTECTED_DOMAINS.has(d);
+        return `<span class="cq-fp-wl-tag${prot ? ' is-protected' : ''}">`
+          + `<span>${esc(d)}${prot ? ' (本站)' : ''}</span>`
+          + (prot ? '' : `<button type="button" data-fp-wl-del="${esc(d)}" aria-label="移除 ${esc(d)}">×</button>`)
+          + '</span>';
+      }).join('');
+    }
+  }
+
+  async function loadWhitelist() {
+    try {
+      const data = await api('/api/admin/focus/whitelist');
+      if (data && data.ok) {
+        wlState = {
+          enabled: Boolean(data.enabled),
+          mode: data.mode === 'class_only' ? 'class_only' : 'always',
+          domains: Array.isArray(data.domains) ? data.domains : [...wlState.domains],
+          version: Number(data.version || 1),
+          passcode: String(data.passcode || ''),
+          passcodeDate: String(data.passcodeDate || ''),
+        };
+        renderWhitelist();
+      }
+    } catch (err) {
+      showMsg('白名单与权限码读取失败：' + (err.message || '网络异常'), 'warn');
+    }
+  }
+
+  async function saveWhitelist() {
+    if (busy) return;
+    busy = true;
+    try {
+      const data = await api('/api/admin/focus/whitelist', {
+        method: 'PUT',
+        body: {
+          enabled: Boolean($('#cqFpWlEnabled')?.checked),
+          mode: $('#cqFpWlMode')?.value === 'class_only' ? 'class_only' : 'always',
+          domains: wlState.domains,
+        },
+      });
+      if (data && data.ok) {
+        wlState = {
+          enabled: Boolean(data.enabled),
+          mode: data.mode === 'class_only' ? 'class_only' : 'always',
+          domains: Array.isArray(data.domains) ? data.domains : wlState.domains,
+          version: Number(data.version || wlState.version + 1),
+          passcode: String(data.passcode || wlState.passcode),
+          passcodeDate: String(data.passcodeDate || wlState.passcodeDate),
+        };
+        renderWhitelist();
+        showMsg(`已保存并实时推送白名单 v${wlState.version}（共 ${wlState.domains.length} 个域名，学生扩展免重装同步）`, 'ok');
+      }
+    } catch (err) {
+      showMsg('保存白名单失败：' + (err.message || '网络异常'), 'bad');
+    } finally {
+      busy = false;
+    }
+  }
+
+  async function rotatePasscode() {
+    if (busy) return;
+    busy = true;
+    try {
+      const data = await api('/api/admin/focus/whitelist/rotate-code', { method: 'POST', body: {} });
+      if (data && data.ok) {
+        wlState.passcode = String(data.passcode || '');
+        wlState.passcodeDate = String(data.passcodeDate || '');
+        renderWhitelist();
+        showMsg(`已生成新的今日 5 位权限码：${wlState.passcode}（旧码立即失效）`, 'ok');
+      }
+    } catch (err) {
+      showMsg('换码失败：' + (err.message || '网络异常'), 'bad');
+    } finally {
+      busy = false;
+    }
+  }
+
+  function addWhitelistDomain(raw) {
+    const parts = String(raw || '').split(/[,，;\s]+/);
+    let added = 0;
+    for (const p of parts) {
+      const d = sanitizeClientDomain(p);
+      if (d && !wlState.domains.includes(d)) {
+        wlState.domains.push(d);
+        added += 1;
+      }
+    }
+    if (added > 0) {
+      renderWhitelist();
+      showMsg(`已添加 ${added} 个域名，请点「保存并实时推送」生效`, 'info');
+    } else if (String(raw || '').trim()) {
+      showMsg('域名格式不正确或已存在', 'warn');
+    }
+  }
+
   function updateAwayClockDom() {
     const awayList = roster.filter((s) => s.online && s.tabHidden && s.tabHiddenSince);
     const banner = $('#cqFpAwayBanner');
@@ -218,10 +370,17 @@
         el.textContent = `正在切屏 · ${calcAwaySec(st)}s`;
       }
     });
+    document.querySelectorAll('#cqFpList [data-bypass-id]').forEach((el) => {
+      const id = el.dataset.bypassId;
+      const st = roster.find((x) => String(x.id) === id);
+      const rem = st ? calcBypassRemSec(st) : 0;
+      if (rem > 0) el.textContent = `🎟 临时放行 · 剩 ${fmtMmSs(rem)}`;
+      else el.remove();
+    });
   }
 
   function syncAwayTimer() {
-    const need = panelOpen && roster.some((s) => s.online && s.tabHidden);
+    const need = panelOpen && roster.some((s) => (s.online && s.tabHidden) || calcBypassRemSec(s) > 0);
     if (need && !awayTickTimer) {
       awayTickTimer = setInterval(updateAwayClockDom, 1000);
     } else if (!need && awayTickTimer) {
@@ -313,6 +472,13 @@
         tags.push(s.isKiosk
           ? '<span class="cq-fp-tag is-kiosk">🖥 专窗</span>'
           : '<span class="cq-fp-tag is-offline">🌐 普通浏览器</span>');
+        tags.push(s.hasExtension
+          ? '<span class="cq-fp-tag is-ext">🛡 扩展守护中</span>'
+          : '<span class="cq-fp-tag is-offline">未装扩展</span>');
+      }
+      const bypassRem = calcBypassRemSec(s);
+      if (bypassRem > 0) {
+        tags.push(`<span class="cq-fp-tag is-bypass" data-bypass-id="${esc(id)}">🎟 临时放行 · 剩 ${fmtMmSs(bypassRem)}</span>`);
       }
 
       if (c.frozen) tags.push('<span class="cq-fp-tag is-bad">已冻结</span>');
@@ -322,12 +488,16 @@
       if (c.blockKeyboard) tags.push('<span class="cq-fp-tag is-ctrl">断键盘</span>');
       if (c.blockMouse) tags.push('<span class="cq-fp-tag is-ctrl">断鼠标</span>');
       if (c.blockPaste) tags.push('<span class="cq-fp-tag is-ctrl">禁粘贴</span>');
+      if (c.requireExtension) tags.push('<span class="cq-fp-tag is-ctrl">强装扩展</span>');
       if (c.pinRoute) tags.push('<span class="cq-fp-tag is-ctrl">锁页</span>');
       if (s.violationCount > 0) {
         tags.push(`<span class="cq-fp-tag is-bad">违纪 ${s.violationCount}次/${s.violationSec}s${s.lastViolationReason ? '·' + esc(s.lastViolationReason) : ''}</span>`);
       }
 
       const acts = [];
+      if (bypassRem > 0) {
+        acts.push(`<button type="button" class="cq-fp-mini" data-fp-revoke-bypass="${esc(id)}">收回放行</button>`);
+      }
       if (c.frozen) {
         acts.push(`<button type="button" class="cq-fp-mini" data-fp-unfreeze="${esc(id)}">放行</button>`);
       }
@@ -442,6 +612,7 @@
       blockMouse: '切断鼠标',
       blackout: '黑屏肃静',
       blockPaste: '禁止粘贴代码',
+      requireExtension: '强制要求开启守护扩展',
     };
     const patch = { [key]: nextVal };
     if (key === 'fullscreen' && nextVal) {
@@ -503,6 +674,22 @@
       es.addEventListener('roster_refresh', () => {
         refresh({ silent: true });
       });
+      es.addEventListener('whitelist_update', (ev) => {
+        try {
+          const data = JSON.parse(ev.data);
+          if (data && Array.isArray(data.domains)) {
+            wlState = {
+              enabled: Boolean(data.enabled),
+              mode: data.mode === 'class_only' ? 'class_only' : 'always',
+              domains: data.domains,
+              version: Number(data.version || wlState.version),
+              passcode: String(data.passcode || wlState.passcode),
+              passcodeDate: String(data.passcodeDate || wlState.passcodeDate),
+            };
+            renderWhitelist();
+          }
+        } catch { /* ignore */ }
+      });
       es.addEventListener('student_update', (ev) => {
         try {
           const d = JSON.parse(ev.data);
@@ -512,6 +699,9 @@
             if (typeof d.tabHidden === 'boolean') item.tabHidden = d.tabHidden;
             if (d.tabHiddenSince !== undefined) item.tabHiddenSince = d.tabHiddenSince;
             if (typeof d.isKiosk === 'boolean') item.isKiosk = d.isKiosk;
+            if (typeof d.hasExtension === 'boolean') item.hasExtension = d.hasExtension;
+            if (typeof d.extensionVersion === 'string') item.extensionVersion = d.extensionVersion;
+            if (d.bypassUntil !== undefined) item.bypassUntil = d.bypassUntil;
             if (typeof d.isFullscreen === 'boolean') item.isFullscreen = d.isFullscreen;
             if (d.currentHash) item.currentHash = d.currentHash;
             if (d.currentLabel) item.currentLabel = d.currentLabel;
@@ -567,6 +757,7 @@
       showMsg('');
       refresh();
       loadTargets();
+      loadWhitelist();
       clearInterval(pollTimer);
       pollTimer = setInterval(() => { if (connMode !== 'sse') refresh({ silent: true }); }, 6000);
     } else {
@@ -603,6 +794,31 @@
     $('#cqFpJumpBtn')?.addEventListener('click', onJump);
     $('#cqFpUnpinBtn')?.addEventListener('click', () => applyAction({ patch: { pinRoute: '', pinLabel: '' }, label: '解除锁页' }));
     $('#cqFpTargetSearch')?.addEventListener('input', () => renderTargets());
+    $('#cqFpWlAdd')?.addEventListener('click', () => {
+      const inp = $('#cqFpWlInput');
+      if (!inp) return;
+      addWhitelistDomain(inp.value);
+      inp.value = '';
+    });
+    $('#cqFpWlInput')?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        addWhitelistDomain(e.target.value);
+        e.target.value = '';
+      }
+    });
+    $('#cqFpWlSave')?.addEventListener('click', saveWhitelist);
+    $('#cqFpRotateCode')?.addEventListener('click', rotatePasscode);
+    $('#cqFpCopyCode')?.addEventListener('click', async () => {
+      const code = String(wlState.passcode || '').trim();
+      if (!/^\d{5}$/.test(code)) return;
+      try {
+        await navigator.clipboard.writeText(code);
+        showMsg(`已复制今日 5 位权限码：${code}`, 'ok');
+      } catch {
+        showMsg(`今日 5 位权限码：${code}（请手动复制）`, 'info');
+      }
+    });
 
     $('#cqFpSelectOnline')?.addEventListener('change', (e) => {
       const on = e.target.checked;
@@ -649,6 +865,29 @@
       const unfreeze = e.target.closest('[data-fp-unfreeze]');
       if (unfreeze) {
         releaseScope({ studentIds: [unfreeze.dataset.fpUnfreeze], unfreezeOnly: true }, () => '已放行该学生，可重新全屏继续上课');
+        return;
+      }
+
+      const revBypass = e.target.closest('[data-fp-revoke-bypass]');
+      if (revBypass) {
+        releaseScope({ studentIds: [revBypass.dataset.fpRevokeBypass], revokeBypassOnly: true }, () => '已收回该学生的 10 分钟临时放行');
+        return;
+      }
+
+      const wlDel = e.target.closest('[data-fp-wl-del]');
+      if (wlDel) {
+        const d = wlDel.dataset.fpWlDel;
+        if (!PROTECTED_DOMAINS.has(d)) {
+          wlState.domains = wlState.domains.filter((x) => x !== d);
+          renderWhitelist();
+          showMsg(`已移出「${d}」，请点「保存并实时推送」生效`, 'info');
+        }
+        return;
+      }
+
+      const wlPreset = e.target.closest('[data-fp-wl-preset]');
+      if (wlPreset) {
+        addWhitelistDomain(wlPreset.dataset.fpWlPreset);
         return;
       }
 

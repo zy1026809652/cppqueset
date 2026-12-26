@@ -112,10 +112,47 @@ async function testAsync(name, fn) {
     await new Promise((r) => server.close(r));
   });
 
+  test('白名单域名校验与默认白名单包含本站、洛谷、文叔叔', () => {
+    assert.deepEqual(Array.from(focus.DEFAULT_WHITELIST_DOMAINS), ['129.204.5.3', 'luogu.com.cn', 'luogu.com', 'wenshushu.cn']);
+    assert.equal(focus.sanitizeDomain('https://www.wenshushu.cn/u/abc?x=1'), 'www.wenshushu.cn');
+    assert.equal(focus.sanitizeDomain('*.luogu.com.cn'), 'luogu.com.cn');
+    assert.equal(focus.sanitizeDomain('129.204.5.3:3000/map'), '129.204.5.3');
+    assert.equal(focus.sanitizeDomain('javascript:alert(1)'), '');
+    assert.equal(focus.sanitizeDomain('999.999.1.1'), '');
+    assert.equal(focus.sanitizeDomain('evil domain.com'), '');
+
+    const norm = focus.normalizeWhitelistDomains(['luogu.com.cn', 'https://www.wenshushu.cn/f', 'bad domain', 'luogu.com.cn']);
+    assert.equal(norm[0], '129.204.5.3'); // 本站受保护永远保留
+    assert.ok(norm.includes('luogu.com.cn'));
+    assert.ok(norm.includes('www.wenshushu.cn'));
+    assert.equal(norm.filter((x) => x === 'luogu.com.cn').length, 1);
+  });
+
+  test('每日 5 位随机权限码生成、上海日期与恒定时间比对', () => {
+    assert.match(focus.todayShanghai(Date.UTC(2026, 11, 25, 16, 5, 0)), /^2026-12-26$/);
+    const seen = new Set();
+    for (let i = 0; i < 40; i += 1) {
+      const code = focus.generateFiveDigitCode();
+      assert.match(code, /^[1-9]\d{4}$/);
+      seen.add(code);
+    }
+    assert.ok(seen.size > 30, '权限码应具备随机性');
+    assert.equal(focus.safeCodeEqual('58321', '58321'), true);
+    assert.equal(focus.safeCodeEqual('58321', '58322'), false);
+    assert.equal(focus.safeCodeEqual('1234', '1234'), false);
+    assert.equal(focus.safeCodeEqual('abcde', 'abcde'), false);
+  });
+
+  test('requireExtension 开关纳入 normalizeControls 与 hasActiveControls', () => {
+    const c = focus.normalizeControls({ requireExtension: 1 });
+    assert.equal(c.requireExtension, true);
+    assert.equal(focus.hasActiveControls(c), true);
+  });
+
   test('JS 源码不含 AudioContext / speechSynthesis（永久静音红线）', () => {
     const fs = require('node:fs');
     const path = require('node:path');
-    for (const rel of ['public/js/admin-focus.js', 'public/js/focus-guard.js']) {
+    for (const rel of ['public/js/admin-focus.js', 'public/js/focus-guard.js', 'extension/background.js', 'extension/popup.js', 'extension/blocked.js']) {
       const code = fs.readFileSync(path.join(__dirname, '..', rel), 'utf8');
       assert.equal(/AudioContext|webkitAudioContext|speechSynthesis\.speak/i.test(code), false, `${rel} 不得使用音频 API`);
     }

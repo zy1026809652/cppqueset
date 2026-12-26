@@ -130,6 +130,7 @@
         <span class="cq-fp-sub">零安装 · 跨网络 · 实时约束 Edge / Chrome 在线学生（离线学生自动跳过）</span>
       </div>
       <div class="cq-fp-head-actions">
+        <a class="cq-fp-mini cq-fp-kiosk-dl" id="cqFpExtDl" href="/api/admin/focus/extension-bundle" download="小铁匠课堂守护-一键安装.zip" title="下载分教师/学生端的网站白名单守护扩展安装包（默认本站、洛谷、文叔叔）">⬇ 守护扩展包</a>
         <a class="cq-fp-mini cq-fp-kiosk-dl" id="cqFpKioskDl" href="/api/admin/focus/kiosk-launcher" download="小铁匠上课专窗.bat" title="下载 Windows 无标签栏上课专窗启动器（Edge/Chrome Kiosk），发给学生双击即可隐去标签栏与地址栏">⬇ 专窗启动器</a>
         <button type="button" class="cq-fp-release-all" id="cqFpReleaseAll" title="安全阀：立即解除名下全部学生的管控并清零违纪">一键全部解除</button>
         <button type="button" class="cq-fp-close" id="cqFpClose" aria-label="关闭课堂管控中心">✕</button>
@@ -201,6 +202,52 @@
         <label class="cq-fp-check"><input type="checkbox" id="cqFpPinCheck"> 锁死目标页</label>
         <button type="button" class="cq-fp-btn is-primary" id="cqFpJumpBtn">一键跳转</button>
         <button type="button" class="cq-fp-btn" id="cqFpUnpinBtn">解锁页</button>
+      </div>
+    </section>
+
+    <!-- 浏览器扩展网站白名单 & 每日 5 位临时放行权限码 -->
+    <section class="cq-fp-section cq-fp-wl-sec" aria-label="浏览器网站白名单与每日权限码">
+      <div class="cq-fp-code-bar">
+        <div class="cq-fp-code-lead">
+          <span class="cq-fp-sec-title">🔑 今日临时放行码</span>
+          <span class="cq-fp-meta">（学生输入放行 10 分钟无限制 · 每日 00:00 自动更新）</span>
+        </div>
+        <div class="cq-fp-code-acts">
+          <code class="cq-fp-passcode" id="cqFpPasscode">-----</code>
+          <span class="cq-fp-meta" id="cqFpPasscodeDate"></span>
+          <button type="button" class="cq-fp-mini" id="cqFpCopyCode">复制</button>
+          <button type="button" class="cq-fp-mini" id="cqFpRotateCode">换一个</button>
+        </div>
+      </div>
+
+      <div class="cq-fp-sec-head">
+        <span class="cq-fp-sec-title">🌐 浏览器网站白名单（扩展守护 · 子域名自动放行）</span>
+        <div class="cq-fp-wl-ctrls">
+          <label class="cq-fp-check"><input type="checkbox" id="cqFpWlEnabled" checked> 启用拦截</label>
+          <select class="cq-fp-select" id="cqFpWlMode" aria-label="白名单生效模式">
+            <option value="always">始终仅放行白名单</option>
+            <option value="class_only">仅管控时拦截</option>
+          </select>
+          <button type="button" class="cq-fp-mini cq-fp-req-ext" data-fp-toggle="requireExtension" title="开启后未安装或停用守护扩展的学生将无法继续做题或提交代码">🛡 强制装扩展 <small>关</small></button>
+        </div>
+      </div>
+
+      <div class="cq-fp-wl-tags" id="cqFpWlTags" aria-label="当前白名单域名列表"></div>
+
+      <div class="cq-fp-wl-row">
+        <input type="text" class="cq-fp-input" id="cqFpWlInput" placeholder="输入域名或网址，如 gesp.ccf.org.cn" autocomplete="off">
+        <button type="button" class="cq-fp-btn" id="cqFpWlAdd">添加</button>
+        <button type="button" class="cq-fp-btn is-primary" id="cqFpWlSave">保存并实时推送</button>
+      </div>
+
+      <div class="cq-fp-wl-presets">
+        <button type="button" class="cq-fp-chip" data-fp-wl-preset="luogu.com.cn,luogu.com">+ 洛谷</button>
+        <button type="button" class="cq-fp-chip" data-fp-wl-preset="wenshushu.cn">+ 文叔叔</button>
+        <button type="button" class="cq-fp-chip" data-fp-wl-preset="gesp.ccf.org.cn">+ CCF GESP</button>
+        <button type="button" class="cq-fp-chip" data-fp-wl-preset="cppreference.com">+ cppreference</button>
+        <button type="button" class="cq-fp-chip" data-fp-wl-preset="noi.cn">+ NOI官网</button>
+        <span class="cq-fp-spacer"></span>
+        <span class="cq-fp-meta" id="cqFpWlMeta">v1 · 实时同步</span>
       </div>
     </section>
 
@@ -641,7 +688,7 @@
 <script src="/js/admin-cast.js?v=20261226a"></script>
 <script src="/js/apple-hig-motion.js?v=20261226a"></script>
   <script defer src="/js/hig-dialog.js?v=20261226a"></script>
-  <script src="/js/admin-focus.js?v=20261226d"></script>
-  <link rel="stylesheet" href="/css/admin-focus.css?v=20261226d">
+  <script src="/js/admin-focus.js?v=20261226e"></script>
+  <link rel="stylesheet" href="/css/admin-focus.css?v=20261226e">
 </body>
 </html>
