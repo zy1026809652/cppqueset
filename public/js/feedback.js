@@ -247,7 +247,8 @@ function mount() {
   loadMine(true);
 }
 
-(async () => {
+async function tryMount() {
+  if (document.getElementById('fbFab')) return;
   try {
     const res = await fetch('/api/auth/me', { credentials: 'same-origin' });
     if (!res.ok) return;
@@ -261,4 +262,15 @@ function mount() {
   } catch {
     /* 未登录或接口异常：不显示入口，静默 */
   }
-})();
+}
+
+tryMount();
+
+// SPA 登录后（未刷新页面）自动挂载需求箱入口
+if (document.body) {
+  new MutationObserver(() => {
+    if (document.body.dataset.role && !document.getElementById('fbFab')) {
+      tryMount();
+    }
+  }).observe(document.body, { attributes: true, attributeFilter: ['data-role'] });
+}
