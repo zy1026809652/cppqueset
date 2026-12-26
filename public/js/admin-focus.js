@@ -352,13 +352,21 @@
       });
       const n = (res.applied || []).length;
       const skip = (res.skippedOffline || []).length;
+      // 立即更新本地 roster 视图，防止老师连点不同开关时读到旧状态或被 busy 吞掉
+      if (patch && n > 0) {
+        const ids = new Set((res.applied || []).map((a) => String(a.id)));
+        for (const s of roster) {
+          if (ids.has(String(s.id))) s.controls = { ...(s.controls || {}), ...patch };
+        }
+        render();
+      }
       showMsg(`已对 ${n} 位在线学生执行「${label}」${skip ? `（跳过 ${skip} 位离线学生）` : ''}`, n ? 'ok' : 'warn');
-      await refresh({ silent: true, force: true });
     } catch (err) {
       showMsg(err.message || '下发管控失败', 'bad');
     } finally {
       busy = false;
     }
+    refresh({ silent: true });
   }
 
   async function onToggleControl(key) {
@@ -405,12 +413,12 @@
       const res = await api('/api/admin/focus/release', { method: 'POST', body: opts });
       const n = (res.unlocked || []).length;
       showMsg(okText(n), 'ok');
-      await refresh({ silent: true, force: true });
     } catch (err) {
       showMsg(err.message || '解除失败', 'bad');
     } finally {
       busy = false;
     }
+    refresh({ silent: true });
   }
 
   async function onReleaseAll() {
