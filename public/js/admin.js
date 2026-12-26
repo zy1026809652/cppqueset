@@ -2229,9 +2229,9 @@ function renderFbList(items) {
       </div>
       ${open ? `
       <div class="fb-reply" hidden>
-        <textarea maxlength="500" rows="2" placeholder="回一句，学生下次打开需求箱就能看到（最多 500 字）"></textarea>
+        <textarea maxlength="500" rows="2" placeholder="回一句，回复后将自动奖励该学生 +80 积分（最多 500 字）"></textarea>
         <div class="fb-reply-acts">
-          <button type="button" class="btn-mini" data-fb-reply-send="${it.id}">回复并完成</button>
+          <button type="button" class="btn-mini" data-fb-reply-send="${it.id}">回复并完成（+80积分）</button>
           <button type="button" class="btn-mini" data-fb-reply-cancel="${it.id}">取消</button>
           <span class="fb-reply-hint muted" aria-live="polite"></span>
         </div>
@@ -2624,8 +2624,10 @@ async function sendFbReply(card, id, btn) {
   btn.disabled = true;
   if (hint) hint.textContent = '正在发…';
   try {
-    await api(`/api/feedback/${id}`, { method: 'PATCH', body: { status: 'done', adminReply: value } });
-    toast('回好了，学生那边能看到。');
+    const res = await api(`/api/feedback/${id}`, { method: 'PATCH', body: { status: 'done', adminReply: value } });
+    toast(res && res.pointsAwarded > 0
+      ? `回好了，已自动奖励该学生 +${res.pointsAwarded} 积分。`
+      : '回好了，学生那边能看到。');
     closeFbReplies();
     await refreshFeedback();
   } catch (err) {

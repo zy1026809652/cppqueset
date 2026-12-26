@@ -305,7 +305,37 @@ function formatEventReason(kind, ref) {
   if (kind === 'buy') {
     return `积分兑换 · ${r.replace(':', ' ')}`;
   }
+  if (kind === 'feedback') return '提需求获老师回复奖励';
   return r || kind || '积分变动';
+}
+
+const FEEDBACK_REPLY_BONUS = 80;
+
+/** 提需求获老师回复后自动奖励 +80 积分（同一条需求靠 point_events 唯一键严格去重，仅对学生生效） */
+async function awardFeedbackReply(userId, feedbackId) {
+  const uid = Number(userId);
+  const fid = Number(feedbackId);
+  if (!Number.isInteger(uid) || uid <= 0 || !Number.isInteger(fid) || fid <= 0) return 0;
+
+  return tx(async (client) => {
+    const uRes = await client.query('SELECT role FROM users WHERE id = $1', [uid]);
+    if (!uRes.rows[0] || uRes.rows[0].role !== 'student') return 0;
+
+    const ins = await client.query(
+      `INSERT INTO point_events (user_id, kind, ref, points)
+       VALUES ($1, 'feedback', $2, $3)
+       ON CONFLICT (user_id, kind, ref) DO NOTHING
+       RETURNING points`,
+      [uid, `feedback:${fid}`, FEEDBACK_REPLY_BONUS],
+    );
+    if (!ins.rows.length) return 0;
+
+    await client.query(
+      'UPDATE users SET points = points + $1 WHERE id = $2 AND role = $3',
+      [FEEDBACK_REPLY_BONUS, uid, 'student'],
+    );
+    return FEEDBACK_REPLY_BONUS;
+  });
 }
 
 /** 老师手工纠错：加减分同样写事件 + 改余额，一笔事务完成，可事后查账。 */
@@ -378,8 +408,8 @@ async function specialMeta(userId) {
 
 module.exports = {
   COST, PRICE_MIN, PRICE_MAX, FX_PRICE_MIN, FX_PRICE_MAX,
-  priceOf, discountOf, MILESTONE_STEP, MILESTONE_BONUS,
-  awardTests, awardMilestones, milestoneEvents,
+  priceOf, discountOf, MILESTONE_STEP, MILESTONE_BONUS, FEEDBACK_REPLY_BONUS,
+  awardTests, awardMilestones, awardFeedbackReply, milestoneEvents,
   grantVoucher, voucherCount, redeemWithVoucher,
   balanceOf, unlocked, specialMeta, buy, fullUnlockUntil, setFullUnlock,
   adjust, eventsOf,

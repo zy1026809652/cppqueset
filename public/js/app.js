@@ -377,7 +377,7 @@ function loadAdminAssets() {
     document.body.appendChild(el);
   });
 
-  const scriptChain = loadScript('/js/admin.js?v=20261226c')
+  const scriptChain = loadScript('/js/admin.js?v=20261226g')
     .then(() => loadScript('/js/admin-v5.js?v=20261224g'))
     .then(() => loadScript('/js/admin-v6.js?v=20261224g'))
     .then(() => loadScript('/js/admin-classroom.js?v=20261224g'))

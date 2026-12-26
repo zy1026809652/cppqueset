@@ -17,6 +17,8 @@ const express = require('express');
 
 const { query } = require('../db/pool');
 const { requireAuth, requireTeacher } = require('../middleware/auth');
+const { invalidateUserCache } = require('../middleware/session');
+const points = require('../db/queries/points');
 
 const router = express.Router();
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -115,16 +117,26 @@ router.patch('/feedback/:id', requireTeacher, wrap(async (req, res) => {
   );
   if (!rows[0]) return res.status(404).json({ error: { code: 'NOT_FOUND', message: '没有这条需求' } });
 
+  // 只要被老师回复了，就自动奖励 +80 积分（同一条需求唯一键去重，仅对学生生效）
+  let pointsAwarded = 0;
+  if (reply && reply.length > 0) {
+    pointsAwarded = await points.awardFeedbackReply(rows[0].userId, rows[0].id);
+    if (pointsAwarded > 0) {
+      invalidateUserCache(rows[0].userId);
+    }
+  }
+
   // 闭环：老师答复并结单时同步往学生留言箱写一条提醒，学生下次打开站就能收到通知
   if (status === 'done' && reply) {
-    const msgContent = `你反馈的问题：「${String(rows[0].content || '').slice(0, 80)}」\n\n老师回复：${reply}`.slice(0, 2000);
+    const bonusLine = pointsAwarded > 0 ? `\n\n🎁 感谢你的宝贵建议，已自动奖励 +${pointsAwarded} 积分！` : '';
+    const msgContent = `你反馈的问题：「${String(rows[0].content || '').slice(0, 80)}」\n\n老师回复：${reply}${bonusLine}`.slice(0, 2000);
     await query(
       `INSERT INTO teacher_messages (teacher_id, student_id, title, content, kind)
        VALUES ($1, $2, '你的需求箱收到老师回复', $3, 'message')`,
       [req.user.id, rows[0].userId, msgContent],
     );
   }
-  res.json({ item: { id: rows[0].id, status: rows[0].status } });
+  res.json({ item: { id: rows[0].id, status: rows[0].status }, pointsAwarded });
 }));
 
 module.exports = router;

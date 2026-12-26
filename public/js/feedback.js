@@ -106,7 +106,7 @@ function mount() {
       <b>提个需求</b>
       <button type="button" class="fb-close" id="fbClose" aria-label="关闭">×</button>
     </div>
-    <p class="fb-sub">卡在哪、想要什么、哪里不对劲——写下来，老师后台能直接看到。</p>
+    <p class="fb-sub">卡在哪、想要什么、哪里不对劲——写下来，被老师回复即可自动获得 +80 积分！</p>
     <div class="fb-cats" id="fbCats">
       ${Object.entries(CATEGORY_LABEL).map(([k, v], i) => `
         <button type="button" class="fb-cat${i === 0 ? ' is-on' : ''}" data-cat="${k}">${v}</button>`).join('')}
@@ -209,7 +209,7 @@ function mount() {
       const subEl = panel.querySelector('.fb-sub');
       if (subEl) {
         const left = Math.max(0, dailyLimit - todayCount);
-        subEl.textContent = `卡在哪、想要什么、哪里不对劲——写下来，老师后台能直接看到。（今日还可提 ${left}/${dailyLimit} 条）`;
+        subEl.textContent = `卡在哪、想要什么、哪里不对劲——被老师回复即可自动获得 +80 积分！（今日还可提 ${left}/${dailyLimit} 条）`;
       }
       const replied = items.filter((it) => it.admin_reply);
       if (replied.length) {
@@ -232,7 +232,7 @@ function mount() {
           <span class="fb-mine-s" style="opacity:.75">${esc(CATEGORY_LABEL[it.category] || '其他')}</span>
           <span class="fb-mine-c">${esc(it.content)}</span>
           <span class="fb-mine-d">${relTime(it.created_at)}</span>
-          ${it.admin_reply ? `<div class="fb-mine-r">老师：${esc(it.admin_reply)}</div>` : ''}
+          ${it.admin_reply ? `<div class="fb-mine-r">老师：${esc(it.admin_reply)} <span class="fb-mine-s is-done" style="margin-left:6px">已奖励 +80 积分</span></div>` : ''}
         </div>`).join('')
         + (items.length > 4 ? `<button type="button" class="link" data-fb-more style="margin-top:6px;font-size:12px">${showAllMine ? '收起历史' : `展开全部（共 ${items.length} 条）`}</button>` : '');
       const moreBtn = box.querySelector('[data-fb-more]');
