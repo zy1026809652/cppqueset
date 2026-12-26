@@ -15,8 +15,21 @@
   const LS_LEGACY = 'cq:focus:lock:v1';
   const LS_NAVSEQ = 'cq:focus:navseq:v2';
   const BOOT_KEY = 'cq:focus:boot:v1';
+  const KIOSK_KEY = 'cq:focus:kiosk:v1';
   const HEARTBEAT_MS = 10000;
   const NOTICE_MS = 2800;
+
+  function detectKiosk() {
+    try {
+      if (/[?&]kiosk=1\b/.test(location.search || '')) {
+        sessionStorage.setItem(KIOSK_KEY, '1');
+        return true;
+      }
+      if (sessionStorage.getItem(KIOSK_KEY) === '1') return true;
+      if (window.matchMedia && window.matchMedia('(display-mode: fullscreen)').matches) return true;
+    } catch { /* ignore */ }
+    return false;
+  }
 
   const EMPTY_CTRL = () => ({
     fullscreen: false,
@@ -704,10 +717,12 @@
       if (!isStudent) return;
       if (document.hidden) {
         if (controls.fullscreen && !controls.blackout) onViolation('tab_hidden');
+        // 无论是否开启管控，切走标签瞬间用 keepalive 上报给教师端实时跳秒
+        sendHeartbeat(true, { keepalive: true, forceTabHidden: true });
       } else {
         flushAwayDuration();
         renderUi();
-        sendHeartbeat(true);
+        sendHeartbeat(true, { forceTabHidden: false });
       }
     }, CAPTURE);
 
@@ -767,15 +782,24 @@
     }
   }
 
-  async function sendHeartbeat(force = false) {
-    if (syncing || settledRole) return;
-    syncing = true;
+  async function sendHeartbeat(force = false, opts = {}) {
+    if (settledRole) return;
+    if (!readCookie('cs_crf')) {
+      // 未登录页不发心跳，避免触发无意义的 401 控制台报错；登录后 cq:focus-resync 会立即唤醒
+      isStudent = false;
+      disconnectSse();
+      return;
+    }
+    if (syncing && !opts.keepalive) return;
+    if (!opts.keepalive) syncing = true;
     const pg = pageInfo();
+    const tabHiddenNow = typeof opts.forceTabHidden === 'boolean' ? opts.forceTabHidden : Boolean(document.hidden);
     try {
       const res = await fetch('/api/focus/heartbeat', {
         method: 'POST',
         credentials: 'same-origin',
         cache: 'no-store',
+        keepalive: Boolean(opts.keepalive),
         headers: {
           'Content-Type': 'application/json',
           'X-CSRF-Token': readCookie('cs_crf'),
@@ -785,7 +809,8 @@
           currentHash: pg.currentHash,
           currentLabel: pg.currentLabel,
           isFullscreen: Boolean(document.fullscreenElement),
-          tabHidden: Boolean(document.hidden),
+          tabHidden: tabHiddenNow,
+          isKiosk: detectKiosk(),
           force,
         }),
       });
@@ -814,7 +839,7 @@
         renderUi();
       }
     } finally {
-      syncing = false;
+      if (!opts.keepalive) syncing = false;
     }
   }
 

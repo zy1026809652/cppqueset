@@ -60,10 +60,15 @@ router.post('/focus/heartbeat', requireAuth, wrap(async (req, res) => {
   const body = req.body || {};
   const now = Date.now();
   const key = String(req.user.id);
-  const prev = lastBeat.get(key) || { at: 0, hash: '' };
+  const prev = lastBeat.get(key) || { at: 0, hash: '', tabHidden: null };
   const hashChanged = typeof body.currentHash === 'string' && body.currentHash !== prev.hash;
-  if (hashChanged || body.force === true || now - prev.at >= BEAT_MIN_MS) {
-    lastBeat.set(key, { at: now, hash: typeof body.currentHash === 'string' ? body.currentHash : prev.hash });
+  const tabChanged = typeof body.tabHidden === 'boolean' && body.tabHidden !== prev.tabHidden;
+  if (hashChanged || tabChanged || body.force === true || now - prev.at >= BEAT_MIN_MS) {
+    lastBeat.set(key, {
+      at: now,
+      hash: typeof body.currentHash === 'string' ? body.currentHash : prev.hash,
+      tabHidden: typeof body.tabHidden === 'boolean' ? body.tabHidden : prev.tabHidden,
+    });
     if (lastBeat.size > 2000) {
       for (const [k, v] of lastBeat) if (now - v.at > 10 * 60 * 1000) lastBeat.delete(k);
     }
@@ -122,6 +127,43 @@ router.get('/admin/focus/targets', requireTeacher, wrap(async (req, res) => {
   const targets = await focus.getJumpTargets();
   res.set('Cache-Control', 'private, max-age=30');
   res.json({ ok: true, ...targets });
+}));
+
+/** 一键下载 Windows Edge/Chrome Kiosk 无标签栏上课专窗启动器（发给学生双击即可） */
+router.get('/admin/focus/kiosk-launcher', requireTeacher, wrap(async (req, res) => {
+  const proto = req.secure || req.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http';
+  const rawHost = String(req.get('host') || '129.204.5.3').replace(/[^a-zA-Z0-9.:-]/g, '');
+  const targetUrl = `${proto}://${rawHost}/?kiosk=1`;
+  const lines = [
+    '@echo off',
+    'chcp 65001 >nul',
+    'title 小铁匠少儿编程 · 专注上课专窗',
+    `set "TARGET=${targetUrl}"`,
+    'set "PROFILE=%LOCALAPPDATA%\\SmallBlacksmithKiosk"',
+    '',
+    'set "EDGE=%ProgramFiles(x86)%\\Microsoft\\Edge\\Application\\msedge.exe"',
+    'if not exist "%EDGE%" set "EDGE=%ProgramFiles%\\Microsoft\\Edge\\Application\\msedge.exe"',
+    'set "CHROME=%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"',
+    'if not exist "%CHROME%" set "CHROME=%ProgramFiles(x86)%\\Google\\Chrome\\Application\\chrome.exe"',
+    'if not exist "%CHROME%" set "CHROME=%LOCALAPPDATA%\\Google\\Chrome\\Application\\chrome.exe"',
+    '',
+    'if exist "%EDGE%" (',
+    '  start "" "%EDGE%" --kiosk "%TARGET%" --edge-kiosk-type=fullscreen --no-first-run --disable-session-crashed-bubble --user-data-dir="%PROFILE%"',
+    '  exit /b 0',
+    ')',
+    'if exist "%CHROME%" (',
+    '  start "" "%CHROME%" --kiosk "%TARGET%" --no-first-run --disable-session-crashed-bubble --user-data-dir="%PROFILE%"',
+    '  exit /b 0',
+    ')',
+    '',
+    'echo 未找到 Microsoft Edge 或 Google Chrome，请先安装其中任意一个浏览器。',
+    'pause',
+    '',
+  ];
+  res.setHeader('Content-Type', 'application/octet-stream');
+  res.setHeader('Content-Disposition', 'attachment; filename="xiaotiejiang-kiosk.bat"; filename*=UTF-8\'\'%E5%B0%8F%E9%93%81%E5%8C%A0%E4%B8%8A%E8%AF%BE%E4%B8%93%E7%AA%97.bat');
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(lines.join('\r\n'));
 }));
 
 router.post('/admin/focus/apply', requireTeacher, wrap(async (req, res) => {

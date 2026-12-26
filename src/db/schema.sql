@@ -468,6 +468,8 @@ ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS violation_count INT NOT 
 ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS violation_sec INT NOT NULL DEFAULT 0;
 ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS last_violation_at TIMESTAMPTZ;
 ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS last_violation_reason VARCHAR(80) NOT NULL DEFAULT '';
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS tab_hidden_since TIMESTAMPTZ;
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS is_kiosk BOOLEAN NOT NULL DEFAULT FALSE;
 
 
 

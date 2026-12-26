@@ -145,6 +145,8 @@ function stateFromRow(row) {
       currentLabel: '',
       isFullscreen: false,
       tabHidden: false,
+      tabHiddenSince: null,
+      isKiosk: false,
       violationCount: 0,
       violationSec: 0,
       lastViolationAt: null,
@@ -177,6 +179,8 @@ function stateFromRow(row) {
     currentLabel: cleanText(row.currentLabel, MAX_LABEL_LEN, ''),
     isFullscreen: Boolean(row.isFullscreen),
     tabHidden: Boolean(row.tabHidden),
+    tabHiddenSince: row.tabHiddenSince || null,
+    isKiosk: Boolean(row.isKiosk),
     violationCount: Math.max(0, Number(row.violationCount || 0)),
     violationSec: Math.max(0, Number(row.violationSec || 0)),
     lastViolationAt: row.lastViolationAt || null,
@@ -200,6 +204,8 @@ const SELECT_STATE_COLS = `
   current_label AS "currentLabel",
   is_fullscreen AS "isFullscreen",
   tab_hidden AS "tabHidden",
+  tab_hidden_since AS "tabHiddenSince",
+  is_kiosk AS "isKiosk",
   violation_count AS "violationCount",
   violation_sec AS "violationSec",
   last_violation_at AS "lastViolationAt",
@@ -265,6 +271,7 @@ async function heartbeat(user, session, payload = {}) {
   const curLabel = typeof p.currentLabel === 'string' ? cleanText(p.currentLabel, MAX_LABEL_LEN, '') : null;
   const isFs = typeof p.isFullscreen === 'boolean' ? p.isFullscreen : null;
   const tabHidden = typeof p.tabHidden === 'boolean' ? p.tabHidden : null;
+  const isKiosk = typeof p.isKiosk === 'boolean' ? p.isKiosk : null;
 
   await autoReleaseExpiredControls(teacherId || null);
 
@@ -279,6 +286,7 @@ async function heartbeat(user, session, payload = {}) {
               current_hash AS "currentHash",
               is_fullscreen AS "isFullscreen",
               tab_hidden AS "tabHidden",
+              is_kiosk AS "isKiosk",
               focus_locked AS "focusLocked",
               controls_json AS "controlsJson"
          FROM classroom_presence
@@ -304,9 +312,14 @@ async function heartbeat(user, session, payload = {}) {
     await query(
       `INSERT INTO classroom_presence (
          student_id, teacher_id, session_id, boot_id, last_seen_at,
-         current_hash, current_label, is_fullscreen, tab_hidden, updated_at
+         current_hash, current_label, is_fullscreen, tab_hidden, tab_hidden_since, is_kiosk, updated_at
        )
-       VALUES ($1, $2, $3, $4, now(), COALESCE($5, ''), COALESCE($6, ''), COALESCE($7, FALSE), COALESCE($8, FALSE), now())
+       VALUES (
+         $1, $2, $3, $4, now(),
+         COALESCE($5, ''), COALESCE($6, ''), COALESCE($7, FALSE), COALESCE($8, FALSE),
+         CASE WHEN $8 IS TRUE THEN now() ELSE NULL END,
+         COALESCE($9, FALSE), now()
+       )
        ON CONFLICT (student_id) DO UPDATE SET
          teacher_id = EXCLUDED.teacher_id,
          session_id = EXCLUDED.session_id,
@@ -316,8 +329,14 @@ async function heartbeat(user, session, payload = {}) {
          current_label = COALESCE($6, classroom_presence.current_label),
          is_fullscreen = COALESCE($7, classroom_presence.is_fullscreen),
          tab_hidden = COALESCE($8, classroom_presence.tab_hidden),
+         tab_hidden_since = CASE
+           WHEN $8 IS TRUE THEN COALESCE(classroom_presence.tab_hidden_since, now())
+           WHEN $8 IS FALSE THEN NULL
+           ELSE classroom_presence.tab_hidden_since
+         END,
+         is_kiosk = COALESCE($9, classroom_presence.is_kiosk),
          updated_at = now()`,
-      [studentId, teacherId, sid, cleanBoot, curHash, curLabel, isFs, tabHidden],
+      [studentId, teacherId, sid, cleanBoot, curHash, curLabel, isFs, tabHidden, isKiosk],
     );
 
     if (
@@ -325,6 +344,7 @@ async function heartbeat(user, session, payload = {}) {
       || (curHash !== null && curHash !== String(prevState?.currentHash || ''))
       || (isFs !== null && isFs !== Boolean(prevState?.isFullscreen))
       || (tabHidden !== null && tabHidden !== Boolean(prevState?.tabHidden))
+      || (isKiosk !== null && isKiosk !== Boolean(prevState?.isKiosk))
     ) {
       notifyTeacher = true;
     }
@@ -347,6 +367,8 @@ async function heartbeat(user, session, payload = {}) {
       currentLabel: state.currentLabel,
       isFullscreen: state.isFullscreen,
       tabHidden: state.tabHidden,
+      tabHiddenSince: state.tabHiddenSince,
+      isKiosk: state.isKiosk,
       multiTabAlert: multiTabDetected,
       at: Date.now(),
     });
@@ -362,6 +384,7 @@ async function markOffline(studentId, sessionId = '') {
           SET last_seen_at = now() - interval '2 minutes',
               is_fullscreen = FALSE,
               tab_hidden = FALSE,
+              tab_hidden_since = NULL,
               updated_at = now()
         WHERE student_id = $1 AND session_id = $2
         RETURNING teacher_id AS "teacherId"`,
@@ -372,6 +395,7 @@ async function markOffline(studentId, sessionId = '') {
           SET last_seen_at = now() - interval '2 minutes',
               is_fullscreen = FALSE,
               tab_hidden = FALSE,
+              tab_hidden_since = NULL,
               updated_at = now()
         WHERE student_id = $1
         RETURNING teacher_id AS "teacherId"`,
@@ -513,6 +537,8 @@ async function getRoster(teacherId) {
             p.current_label AS "currentLabel",
             p.is_fullscreen AS "isFullscreen",
             p.tab_hidden AS "tabHidden",
+            p.tab_hidden_since AS "tabHiddenSince",
+            p.is_kiosk AS "isKiosk",
             p.violation_count AS "violationCount",
             p.violation_sec AS "violationSec",
             p.last_violation_at AS "lastViolationAt",
@@ -553,6 +579,8 @@ async function getRoster(teacherId) {
       currentLabel: st.currentLabel,
       isFullscreen: st.isFullscreen,
       tabHidden: st.tabHidden,
+      tabHiddenSince: st.tabHiddenSince,
+      isKiosk: st.isKiosk,
       violationCount: st.violationCount,
       violationSec: st.violationSec,
       lastViolationAt: st.lastViolationAt,
@@ -562,6 +590,7 @@ async function getRoster(teacherId) {
 
   students.sort((a, b) => {
     const score = (s) => {
+      if (s.online && s.tabHidden) return 750;
       if (s.controlDisconnected) return 700;
       if (s.online && s.controls.frozen) return 600;
       if (s.online && s.violationCount > 0) return 500;
@@ -582,6 +611,7 @@ async function getRoster(teacherId) {
     onlineCount: students.filter((s) => s.online).length,
     offlineCount: students.filter((s) => !s.online).length,
     lockedCount: students.filter((s) => s.locked).length,
+    awayNowCount: students.filter((s) => s.online && s.tabHidden).length,
     violationCount: students.filter((s) => s.online && s.violationCount > 0).length,
     frozenCount: students.filter((s) => s.controls.frozen).length,
     disconnectedCount: students.filter((s) => s.controlDisconnected).length,
@@ -689,6 +719,8 @@ async function resolveOnlineTargets(teacherId, { studentIds, cohort, selectAllOn
             p.current_label AS "currentLabel",
             p.is_fullscreen AS "isFullscreen",
             p.tab_hidden AS "tabHidden",
+            p.tab_hidden_since AS "tabHiddenSince",
+            p.is_kiosk AS "isKiosk",
             p.violation_count AS "violationCount",
             p.violation_sec AS "violationSec",
             p.last_violation_at AS "lastViolationAt",
