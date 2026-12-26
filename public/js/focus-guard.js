@@ -51,7 +51,17 @@
   let flashText = '';
   let flashTimer = 0;
   let cmObserver = null;
+  let guardObserver = null;
+  let selfMutating = false;
+  let integrityTimer = 0;
   let barTickTimer = 0;
+  let fsEnteredAt = 0;
+  let lastTamperAt = 0;
+  let lastDevtoolsAt = 0;
+  let lastMultiTabAt = 0;
+  let lastPasteAttemptAt = 0;
+  let tabChannel = null;
+  const myTabId = getBootId();
 
   // DOM 节点
   let barEl = null;
@@ -286,10 +296,22 @@
         trackedCM.add(cm);
         cm.on('beforeChange', (_inst, change) => {
           if (!change) return;
-          if (effKeyboard() || (controls.blockPaste && (change.origin === 'paste' || change.origin === 'drop'))) {
+          if (effKeyboard()) {
             if (typeof change.cancel === 'function') change.cancel();
-            if (controls.blockPaste && !effKeyboard()) {
-              flashBar('老师已开启「禁止粘贴代码」，请自己动手输入');
+            return;
+          }
+          if (controls.blockPaste && change.origin !== 'setValue') {
+            const insLen = Array.isArray(change.text) ? change.text.join('\n').length : 0;
+            const isPasteOrigin = change.origin === 'paste' || change.origin === 'drop';
+            if (isPasteOrigin || insLen > 25) {
+              if (typeof change.cancel === 'function') change.cancel();
+              flashBar(insLen > 25 && !isPasteOrigin
+                ? '检测到瞬时大段输入（已拦截并记录），请自己动手敲代码'
+                : '老师已开启「禁止粘贴代码」，请自己动手输入');
+              if (Date.now() - lastPasteAttemptAt > 3000) {
+                lastPasteAttemptAt = Date.now();
+                postViolation('paste_attempt', 0, false);
+              }
             }
           }
         });
@@ -306,84 +328,93 @@
   }
 
   function renderUi() {
-    if (!ensureDom()) return;
-    const active = hasAnyActive(controls);
-    const lockKb = effKeyboard();
-    const lockMouse = effMouse();
-    const needFsGate = Boolean(controls.frozen || (controls.fullscreen && !document.fullscreenElement && !controls.blackout));
+    selfMutating = true;
+    try {
+      if (!ensureDom()) return;
+      const active = hasAnyActive(controls);
+      const lockKb = effKeyboard();
+      const lockMouse = effMouse();
+      const needFsGate = Boolean(controls.frozen || (controls.fullscreen && !document.fullscreenElement && !controls.blackout));
 
-    document.body.classList.toggle('cq-focus-locked', Boolean(controls.blackout || controls.frozen || needFsGate));
-    document.body.classList.toggle('cq-focus-kb-off', lockKb);
-    document.body.classList.toggle('cq-focus-mouse-off', lockMouse && !needFsGate);
-    document.body.classList.toggle('cq-focus-bar-on', active && !controls.blackout && !controls.frozen && !needFsGate);
+      document.body.classList.toggle('cq-focus-locked', Boolean(controls.blackout || controls.frozen || needFsGate));
+      document.body.classList.toggle('cq-focus-kb-off', lockKb);
+      document.body.classList.toggle('cq-focus-mouse-off', lockMouse && !needFsGate);
+      document.body.classList.toggle('cq-focus-bar-on', active && !controls.blackout && !controls.frozen && !needFsGate);
 
-    const baseTitle = document.title.replace(/^🔒\s*课堂管控中\s*·\s*/i, '');
-    document.title = active ? `🔒 课堂管控中 · ${baseTitle}` : baseTitle;
+      const baseTitle = document.title.replace(/^🔒\s*课堂管控中\s*·\s*/i, '');
+      document.title = active ? `🔒 课堂管控中 · ${baseTitle}` : baseTitle;
 
-    // 1. 黑屏肃静（最高遮挡优先级）
-    blackoutEl.hidden = !controls.blackout || controls.frozen;
-    if (!blackoutEl.hidden) {
-      const rEl = blackoutEl.querySelector('[data-bo-reason]');
-      if (rEl) rEl.textContent = controls.broadcast || '老师正在讲题，请抬头看屏幕';
-      const nEl = blackoutEl.querySelector('[data-bo-net]');
-      if (nEl) nEl.hidden = !netDown;
-    }
-
-    // 2. 强制全屏门禁 / 超次冻结
-    fsGateEl.hidden = !needFsGate;
-    if (!fsGateEl.hidden) {
-      const card = fsGateEl.querySelector('[data-fs-card]');
-      const badge = fsGateEl.querySelector('[data-fs-badge]');
-      const nEl = fsGateEl.querySelector('[data-fs-net]');
-      if (nEl) nEl.hidden = !netDown;
-      if (controls.frozen) {
-        if (card) card.dataset.mode = 'frozen';
-        if (badge) badge.textContent = '已冻结';
-        if (fsGateTitle) fsGateTitle.textContent = '切屏违纪已达上限，页面已冻结';
-        if (fsGateDesc) fsGateDesc.textContent = '请举手联系老师在后台点击「放行」后恢复上课。';
-        if (fsGateBtn) fsGateBtn.hidden = true;
-      } else {
-        if (card) card.dataset.mode = 'fullscreen';
-        if (badge) badge.textContent = '全屏防切屏';
-        if (fsGateTitle) fsGateTitle.textContent = violationCount > 0 ? '检测到离开全屏或切屏' : '老师已开启强制全屏模式';
-        if (fsGateDesc) {
-          fsGateDesc.textContent = controls.autoFreezeAfter > 0
-            ? `点击下方按钮进入全屏继续上课；违纪达 ${controls.autoFreezeAfter} 次将自动冻结需老师放行。`
-            : '点击下方按钮进入全屏继续上课。退出全屏或切走标签页会实时通知老师。';
-        }
-        if (fsGateBtn) fsGateBtn.hidden = false;
+      // 1. 黑屏肃静（最高遮挡优先级）
+      blackoutEl.hidden = !controls.blackout || controls.frozen;
+      if (!blackoutEl.hidden) {
+        blackoutEl.style.cssText = '';
+        const rEl = blackoutEl.querySelector('[data-bo-reason]');
+        if (rEl) rEl.textContent = controls.broadcast || '老师正在讲题，请抬头看屏幕';
+        const nEl = blackoutEl.querySelector('[data-bo-net]');
+        if (nEl) nEl.hidden = !netDown;
       }
-      if (fsGateStats) {
-        if (violationCount > 0) {
-          fsGateStats.hidden = false;
-          fsGateStats.textContent = `本堂已记录违纪 ${violationCount} 次 · 累计离开 ${violationSec} 秒`;
+
+      // 2. 强制全屏门禁 / 超次冻结
+      fsGateEl.hidden = !needFsGate;
+      if (!fsGateEl.hidden) {
+        fsGateEl.style.cssText = '';
+        const card = fsGateEl.querySelector('[data-fs-card]');
+        const badge = fsGateEl.querySelector('[data-fs-badge]');
+        const nEl = fsGateEl.querySelector('[data-fs-net]');
+        if (nEl) nEl.hidden = !netDown;
+        if (controls.frozen) {
+          if (card) card.dataset.mode = 'frozen';
+          if (badge) badge.textContent = '已冻结';
+          if (fsGateTitle) fsGateTitle.textContent = '切屏违纪已达上限，页面已冻结';
+          if (fsGateDesc) fsGateDesc.textContent = '请举手联系老师在后台点击「放行」后恢复上课。';
+          if (fsGateBtn) fsGateBtn.hidden = true;
         } else {
-          fsGateStats.hidden = true;
+          if (card) card.dataset.mode = 'fullscreen';
+          if (badge) badge.textContent = '全屏防切屏';
+          if (fsGateTitle) fsGateTitle.textContent = violationCount > 0 ? '检测到离开全屏或切屏' : '老师已开启强制全屏模式';
+          if (fsGateDesc) {
+            fsGateDesc.textContent = controls.autoFreezeAfter > 0
+              ? `点击下方按钮进入全屏继续上课；违纪达 ${controls.autoFreezeAfter} 次将自动冻结需老师放行。`
+              : '点击下方按钮进入全屏继续上课。退出全屏或切走标签页会实时通知老师。';
+          }
+          if (fsGateBtn) fsGateBtn.hidden = false;
+        }
+        if (fsGateStats) {
+          if (violationCount > 0) {
+            fsGateStats.hidden = false;
+            fsGateStats.textContent = `本堂已记录违纪 ${violationCount} 次 · 累计离开 ${violationSec} 秒`;
+          } else {
+            fsGateStats.hidden = true;
+          }
         }
       }
+
+      // 3. 独立断鼠标透明捕获层（保持画面可读，当全屏门禁显示时让门禁按钮可点）
+      mouseTrapEl.hidden = !(lockMouse && !controls.blackout && !needFsGate);
+      if (!mouseTrapEl.hidden) mouseTrapEl.style.cssText = '';
+
+      // 4. 顶部精简状态条
+      const showBar = active && !controls.blackout && !controls.frozen && !needFsGate;
+      barEl.hidden = !showBar;
+      if (showBar) {
+        barEl.style.cssText = '';
+        const pills = [];
+        if (controls.fullscreen) pills.push('全屏防切屏');
+        if (controls.blockKeyboard) pills.push('键盘已断');
+        if (controls.blockMouse) pills.push('鼠标已断');
+        if (controls.blockPaste) pills.push('禁止粘贴');
+        if (controls.pinRoute) pills.push('锁定页面');
+        barPillsEl.innerHTML = pills.map((t) => `<span class="cq-fb-pill">${t}</span>`).join('');
+        const msg = flashText || (netDown ? '网络重连中，管控仍生效' : (controls.broadcast || ''));
+        barMsgEl.textContent = msg;
+        barMsgEl.hidden = !msg;
+        barExpEl.textContent = formatRemaining();
+      }
+
+      syncCodeMirror();
+    } finally {
+      selfMutating = false;
     }
-
-    // 3. 独立断鼠标透明捕获层（保持画面可读，当全屏门禁显示时让门禁按钮可点）
-    mouseTrapEl.hidden = !(lockMouse && !controls.blackout && !needFsGate);
-
-    // 4. 顶部精简状态条
-    const showBar = active && !controls.blackout && !controls.frozen && !needFsGate;
-    barEl.hidden = !showBar;
-    if (showBar) {
-      const pills = [];
-      if (controls.fullscreen) pills.push('全屏防切屏');
-      if (controls.blockKeyboard) pills.push('键盘已断');
-      if (controls.blockMouse) pills.push('鼠标已断');
-      if (controls.blockPaste) pills.push('禁止粘贴');
-      if (controls.pinRoute) pills.push(`锁定页面`);
-      barPillsEl.innerHTML = pills.map((t) => `<span class="cq-fb-pill">${t}</span>`).join('');
-      const msg = flashText || (netDown ? '网络重连中，管控仍生效' : (controls.broadcast || ''));
-      barMsgEl.textContent = msg;
-      barMsgEl.hidden = !msg;
-      barExpEl.textContent = formatRemaining();
-    }
-
-    syncCodeMirror();
   }
 
   function applyPinRoute() {
@@ -486,9 +517,11 @@
   }
 
   async function postViolation(kind, awaySec = 0, durationOnly = false) {
-    if (!isStudent || !controls.fullscreen || controls.blackout) return;
-    if (!durationOnly && Date.now() - lastViolationPostedAt < 900) return;
-    if (!durationOnly) lastViolationPostedAt = Date.now();
+    const isSecurity = kind === 'dom_tamper' || kind === 'devtools_open' || kind === 'multi_tab' || kind === 'paste_attempt';
+    if (!isStudent || !hasAnyActive(controls)) return;
+    if (!isSecurity && (!controls.fullscreen || controls.blackout)) return;
+    if (!durationOnly && !isSecurity && Date.now() - lastViolationPostedAt < 900) return;
+    if (!durationOnly && !isSecurity) lastViolationPostedAt = Date.now();
     const pg = pageInfo();
     try {
       const res = await fetch('/api/focus/violation', {
@@ -544,6 +577,22 @@
     const kbEvents = ['keydown', 'keyup', 'keypress', 'beforeinput', 'input', 'compositionstart', 'compositionupdate'];
     for (const ev of kbEvents) {
       window.addEventListener(ev, (e) => {
+        // 管控激活时拦截开发者工具快捷键（F12 / Ctrl+Shift+I/J/C / Ctrl+U）
+        if (ev === 'keydown' && hasAnyActive(controls)) {
+          const k = String(e.key || '').toLowerCase();
+          const devCombo = e.key === 'F12'
+            || ((e.ctrlKey || e.metaKey) && e.shiftKey && (k === 'i' || k === 'j' || k === 'c'))
+            || (e.metaKey && e.altKey && (k === 'i' || k === 'j' || k === 'c'))
+            || ((e.ctrlKey || e.metaKey) && !e.shiftKey && k === 'u');
+          if (devCombo) {
+            flashBar('课堂管控期间已禁用开发者工具');
+            if (Date.now() - lastDevtoolsAt > 6000) {
+              lastDevtoolsAt = Date.now();
+              postViolation('devtools_open', 0, false);
+            }
+            return stopEvent(e);
+          }
+        }
         if (effKeyboard()) {
           if (ev === 'keydown' && e.key === 'F11' && controls.fullscreen) return stopEvent(e);
           return stopEvent(e);
@@ -551,10 +600,18 @@
         if (controls.blockPaste) {
           if (ev === 'keydown' && ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v')) {
             flashBar('老师已开启「禁止粘贴代码」，请自己动手输入');
+            if (Date.now() - lastPasteAttemptAt > 3000) {
+              lastPasteAttemptAt = Date.now();
+              postViolation('paste_attempt', 0, false);
+            }
             return stopEvent(e);
           }
           if (ev === 'keydown' && e.shiftKey && e.key === 'Insert') {
             flashBar('老师已开启「禁止粘贴代码」，请自己动手输入');
+            if (Date.now() - lastPasteAttemptAt > 3000) {
+              lastPasteAttemptAt = Date.now();
+              postViolation('paste_attempt', 0, false);
+            }
             return stopEvent(e);
           }
           if (ev === 'beforeinput' && (e.inputType === 'insertFromPaste' || e.inputType === 'insertFromDrop')) {
@@ -630,6 +687,7 @@
     document.addEventListener('fullscreenchange', () => {
       if (document.fullscreenElement) {
         fsWasEntered = true;
+        fsEnteredAt = Date.now();
         lockEscapeKey();
         flushAwayDuration();
       } else if (controls.fullscreen && !controls.blackout && fsWasEntered) {
@@ -757,6 +815,79 @@
     }
   }
 
+  function reportTamper() {
+    if (Date.now() - lastTamperAt < 4000) return;
+    lastTamperAt = Date.now();
+    postViolation('dom_tamper', 0, false);
+  }
+
+  function isElementHiddenByStyle(el, checkPointer = true) {
+    if (!el || !document.body.contains(el) || el.hidden) return true;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return true;
+    if (Number(cs.opacity) < 0.85) return true;
+    if (checkPointer && cs.pointerEvents === 'none') return true;
+    return false;
+  }
+
+  function verifyIntegrity() {
+    if (selfMutating || !hasAnyActive(controls)) return;
+    let tampered = false;
+    const needFsGate = Boolean(controls.frozen || (controls.fullscreen && !document.fullscreenElement && !controls.blackout));
+    const needBlackout = Boolean(controls.blackout && !controls.frozen);
+    const needTrap = Boolean(effMouse() && !controls.blackout && !needFsGate);
+    const needBar = Boolean(!controls.blackout && !controls.frozen && !needFsGate);
+
+    if (needBlackout && isElementHiddenByStyle(blackoutEl, true)) tampered = true;
+    if (needFsGate && isElementHiddenByStyle(fsGateEl, true)) tampered = true;
+    if (needTrap && isElementHiddenByStyle(mouseTrapEl, true)) tampered = true;
+    if (needBar && isElementHiddenByStyle(barEl, false)) tampered = true;
+
+    if (tampered) {
+      renderUi();
+      reportTamper();
+    }
+
+    // 停靠式 DevTools 检测（仅在全屏模式下可靠判断，避免书签栏/侧边栏误报）
+    if (
+      isStudent
+      && document.fullscreenElement
+      && Date.now() - fsEnteredAt > 2000
+      && (controls.fullscreen || controls.blackout || controls.frozen)
+      && window.outerWidth > 0 && window.innerWidth > 0
+    ) {
+      const dw = Math.abs(window.outerWidth - window.innerWidth);
+      const dh = Math.abs(window.outerHeight - window.innerHeight);
+      if ((dw > 180 || dh > 180) && Date.now() - lastDevtoolsAt > 12000) {
+        lastDevtoolsAt = Date.now();
+        flashBar('检测到开发者工具窗口，已通知老师');
+        postViolation('devtools_open', 0, false);
+      }
+    }
+  }
+
+  function initTabChannel() {
+    if (tabChannel || typeof BroadcastChannel === 'undefined') return;
+    try {
+      tabChannel = new BroadcastChannel('cq:focus:tab');
+      tabChannel.onmessage = (ev) => {
+        const msg = ev && ev.data;
+        if (!msg || msg.tabId === myTabId) return;
+        if (msg.type === 'hello') {
+          tabChannel.postMessage({ type: 'ack', tabId: myTabId });
+        }
+        if (isStudent && hasAnyActive(controls) && Date.now() - lastMultiTabAt > 10000) {
+          lastMultiTabAt = Date.now();
+          flashBar('检测到多开标签页，已实时通知老师');
+          postViolation('multi_tab', 0, false);
+        }
+      };
+      tabChannel.postMessage({ type: 'hello', tabId: myTabId });
+    } catch {
+      tabChannel = null;
+    }
+  }
+
   function boot() {
     if (location.pathname.endsWith('/admin.html')) return;
     ensureDom();
@@ -779,7 +910,37 @@
         if (effKeyboard() || controls.blockPaste) syncCodeMirror();
       });
       cmObserver.observe(document.body, { childList: true, subtree: true });
+
+      // DOM 自愈哨兵：监测遮罩节点被删除或被 F12 改样式
+      guardObserver = new MutationObserver((mutations) => {
+        if (selfMutating || !hasAnyActive(controls)) return;
+        for (const m of mutations) {
+          if (m.type === 'childList' && m.removedNodes && m.removedNodes.length) {
+            for (const node of m.removedNodes) {
+              if (node === blackoutEl || node === fsGateEl || node === mouseTrapEl || node === barEl) {
+                renderUi();
+                reportTamper();
+                return;
+              }
+            }
+          } else if (m.type === 'attributes') {
+            if (m.target === blackoutEl || m.target === fsGateEl || m.target === mouseTrapEl || m.target === barEl) {
+              verifyIntegrity();
+              return;
+            }
+          }
+        }
+      });
+      guardObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['hidden', 'style', 'class'],
+      });
     }
+
+    initTabChannel();
+    integrityTimer = setInterval(verifyIntegrity, 1500);
 
     sendHeartbeat(true);
     setTimeout(() => sendHeartbeat(false), 600);
@@ -801,14 +962,14 @@
       setTimeout(() => sendHeartbeat(true), 80);
     });
 
-    window.CQFocusGuard = {
+    window.CQFocusGuard = Object.freeze({
       get locked() { return hasAnyActive(controls); },
-      get controls() { return { ...controls }; },
+      get controls() { return Object.freeze({ ...controls }); },
       get violationCount() { return violationCount; },
       get frozen() { return controls.frozen; },
       get navSeq() { return navSeq; },
       sync: () => sendHeartbeat(true),
-    };
+    });
   }
 
   if (document.readyState === 'loading') {

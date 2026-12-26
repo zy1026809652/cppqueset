@@ -27,6 +27,8 @@ const { query } = require('../db/pool');
 const bus = require('./focus-bus');
 
 const ONLINE_WINDOW_MS = 60 * 1000;
+const CONTROL_DISCONNECT_MS = 18 * 1000;
+const MULTI_TAB_WINDOW_MS = 12 * 1000;
 const DEFAULT_DURATION_MIN = 45;
 const MAX_DURATION_MIN = 240;
 const MAX_REASON_LEN = 120;
@@ -39,6 +41,10 @@ const VIOLATION_KINDS = new Map([
   ['tab_hidden', '切走标签页'],
   ['window_blur', '切换窗口'],
   ['missing_fullscreen', '未保持全屏'],
+  ['dom_tamper', '篡改管控遮罩'],
+  ['devtools_open', '打开开发者工具'],
+  ['multi_tab', '多开标签/窗口'],
+  ['paste_attempt', '尝试绕过粘贴限制'],
 ]);
 
 let lastExpireSweepMs = 0;
@@ -264,19 +270,36 @@ async function heartbeat(user, session, payload = {}) {
 
   let notifyTeacher = false;
   let prevState = null;
+  let multiTabDetected = false;
 
   if (teacherId) {
     const prev = await query(
       `SELECT last_seen_at AS "lastSeenAt",
+              boot_id AS "bootId",
               current_hash AS "currentHash",
               is_fullscreen AS "isFullscreen",
-              tab_hidden AS "tabHidden"
+              tab_hidden AS "tabHidden",
+              focus_locked AS "focusLocked",
+              controls_json AS "controlsJson"
          FROM classroom_presence
         WHERE student_id = $1`,
       [studentId],
     );
     prevState = prev.rows[0] || null;
     const wasOnline = isOnlineRow(prevState);
+    const prevTs = prevState && prevState.lastSeenAt ? new Date(prevState.lastSeenAt).getTime() : 0;
+    const prevBoot = String((prevState && prevState.bootId) || '');
+    const prevActive = prevState && (Boolean(prevState.focusLocked) || hasActiveControls(normalizeControls(prevState.controlsJson)));
+    if (
+      prevActive
+      && cleanBoot
+      && prevBoot
+      && cleanBoot !== prevBoot
+      && prevTs
+      && Date.now() - prevTs <= MULTI_TAB_WINDOW_MS
+    ) {
+      multiTabDetected = true;
+    }
 
     await query(
       `INSERT INTO classroom_presence (
@@ -308,6 +331,14 @@ async function heartbeat(user, session, payload = {}) {
   }
 
   const state = await getFocusState(studentId);
+  if (multiTabDetected && teacherId) {
+    await recordViolation(user, {
+      kind: 'multi_tab',
+      awaySec: 0,
+      currentHash: state.currentHash,
+      currentLabel: state.currentLabel,
+    }).catch(() => {});
+  }
   if (notifyTeacher && teacherId) {
     bus.pushToTeacher(teacherId, 'student_update', {
       studentId: String(studentId),
@@ -316,10 +347,11 @@ async function heartbeat(user, session, payload = {}) {
       currentLabel: state.currentLabel,
       isFullscreen: state.isFullscreen,
       tabHidden: state.tabHidden,
+      multiTabAlert: multiTabDetected,
       at: Date.now(),
     });
   }
-  return { ok: true, ...state };
+  return { ok: true, ...state, multiTabAlert: multiTabDetected };
 }
 
 /** 学生主动退出登录：标记离线（管控状态保留，重登立即恢复） */
@@ -384,7 +416,11 @@ async function recordViolation(user, payload = {}) {
   if (!rows[0]) return { ok: true, ignored: true };
 
   const cur = stateFromRow(rows[0]);
-  if (!cur.controls.fullscreen && !cur.controls.blackout && !cur.controls.frozen) {
+  const isSecurityKind = kind === 'dom_tamper' || kind === 'devtools_open' || kind === 'multi_tab' || kind === 'paste_attempt';
+  if (!isSecurityKind && !cur.controls.fullscreen && !cur.controls.blackout && !cur.controls.frozen) {
+    return { ok: true, ...cur, ignored: true };
+  }
+  if (isSecurityKind && !cur.locked) {
     return { ok: true, ...cur, ignored: true };
   }
 
@@ -394,7 +430,7 @@ async function recordViolation(user, payload = {}) {
   let newlyFrozen = false;
   if (
     !nextControls.frozen
-    && nextControls.fullscreen
+    && (nextControls.fullscreen || kind === 'dom_tamper')
     && nextControls.autoFreezeAfter > 0
     && nextCount >= nextControls.autoFreezeAfter
   ) {
@@ -414,7 +450,7 @@ async function recordViolation(user, payload = {}) {
             lock_version = $8,
             current_hash = COALESCE($9, current_hash),
             current_label = COALESCE($10, current_label),
-            is_fullscreen = FALSE,
+            is_fullscreen = CASE WHEN $11 THEN FALSE ELSE is_fullscreen END,
             last_seen_at = now(),
             updated_at = now()
       WHERE student_id = $1 AND teacher_id = $2
@@ -430,6 +466,7 @@ async function recordViolation(user, payload = {}) {
       nextVersion,
       curHash,
       curLabel,
+      kind === 'exit_fullscreen' || kind === 'missing_fullscreen' || kind === 'tab_hidden' || kind === 'window_blur',
     ],
   );
 
@@ -490,9 +527,13 @@ async function getRoster(teacherId) {
   );
 
   const cohortsSet = new Set();
+  const nowMs = Date.now();
   const students = rows.map((r) => {
     const st = stateFromRow(r);
     if (r.cohort) cohortsSet.add(String(r.cohort));
+    const lastTs = r.lastSeenAt ? new Date(r.lastSeenAt).getTime() : 0;
+    const gapMs = lastTs ? Math.max(0, nowMs - lastTs) : 0;
+    const controlDisconnected = Boolean(st.locked && lastTs && gapMs > CONTROL_DISCONNECT_MS);
     return {
       id: String(r.id),
       username: r.username,
@@ -500,6 +541,8 @@ async function getRoster(teacherId) {
       cohort: r.cohort || '',
       online: st.online,
       locked: st.locked,
+      controlDisconnected,
+      disconnectSec: controlDisconnected ? Math.round(gapMs / 1000) : 0,
       lockVersion: st.lockVersion,
       lockReason: st.lockReason,
       lockedAt: st.lockedAt,
@@ -519,6 +562,7 @@ async function getRoster(teacherId) {
 
   students.sort((a, b) => {
     const score = (s) => {
+      if (s.controlDisconnected) return 700;
       if (s.online && s.controls.frozen) return 600;
       if (s.online && s.violationCount > 0) return 500;
       if (s.online && s.locked) return 400;
@@ -540,6 +584,7 @@ async function getRoster(teacherId) {
     lockedCount: students.filter((s) => s.locked).length,
     violationCount: students.filter((s) => s.online && s.violationCount > 0).length,
     frozenCount: students.filter((s) => s.controls.frozen).length,
+    disconnectedCount: students.filter((s) => s.controlDisconnected).length,
     generatedAt: new Date().toISOString(),
     serverTime: Date.now(),
     defaultDurationMin: DEFAULT_DURATION_MIN,
@@ -893,8 +938,43 @@ async function unlockStudents(teacherId, rawIds) {
   return releaseControls(teacherId, { studentIds: rawIds, clearViolations: false });
 }
 
+/** 后端提交/自测硬拦截：防止学生 F12 删遮罩后继续运行或交代码。DB 异常 fail-open 不阻断容灾测试 */
+async function checkActionBlocked(user) {
+  if (!user || user.role !== 'student') return null;
+  try {
+    const { rows } = await query(
+      `SELECT ${SELECT_STATE_COLS}
+         FROM classroom_presence
+        WHERE student_id = $1`,
+      [Number(user.id)],
+    );
+    if (!rows[0]) return null;
+    const row = rows[0];
+    if (row.expiresAt && new Date(row.expiresAt).getTime() <= Date.now()) return null;
+    const st = stateFromRow(row);
+    if (!st.locked) return null;
+    const c = st.controls;
+    if (c.frozen) {
+      return { blocked: true, code: 'FOCUS_LOCKED', message: '你的账号因切屏违纪已被老师冻结，暂时无法提交或运行代码，请举手联系老师放行' };
+    }
+    if (c.blackout) {
+      return { blocked: true, code: 'FOCUS_LOCKED', message: '老师已开启黑屏肃静，讲题期间暂时无法提交或运行代码' };
+    }
+    if (c.blockKeyboard) {
+      return { blocked: true, code: 'FOCUS_LOCKED', message: '老师已暂时锁定键盘输入，暂时无法提交或运行代码' };
+    }
+    if (c.fullscreen && !st.isFullscreen) {
+      return { blocked: true, code: 'FOCUS_LOCKED', message: '老师已开启强制全屏，请先回到全屏模式后再提交或运行代码' };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 module.exports = {
   ONLINE_WINDOW_MS,
+  CONTROL_DISCONNECT_MS,
   DEFAULT_DURATION_MIN,
   ROUTE_RE,
   sanitizeRoute,
@@ -902,6 +982,7 @@ module.exports = {
   normalizeControls,
   hasActiveControls,
   autoReleaseExpiredControls,
+  checkActionBlocked,
   getFocusState,
   heartbeat,
   markOffline,
