@@ -1,0 +1,83 @@
+/* ============================================================================
+ * liquid-glass-kit-site.css — cpp-quest global integration layer
+ * Strictly token-compliant (zero raw blur(>2px), zero raw superellipse,
+ * zero corner-shape + backdrop-filter in the same rule block).
+ * Zero-blur exclusion zones strictly preserved (.pane-work, .CodeMirror, #cqFocusPanel).
+ * ========================================================================== */
+
+/* Dedicated real-DOM refraction lens layer sitting inside #glassDock right behind icons */
+.gdk-refract-lens {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: 0;
+  pointer-events: none;
+  background: transparent;
+}
+
+/* When live Chromium SVG backdrop refraction is active on #glassDock,
+   let the refraction lens handle the live DOM backdrop cleanly without double-blurring. */
+html.lgk-active .gdk.lgk-dock-wired::before {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.56),
+    rgba(246, 248, 252, 0.36)
+  );
+}
+html[data-theme="dark"].lgk-active .gdk.lgk-dock-wired::before {
+  background: linear-gradient(
+    180deg,
+    rgba(26, 32, 44, 0.48),
+    rgba(14, 19, 28, 0.32)
+  );
+}
+
+/* Subtle adaptive topbar rim integration (keeps crisp readability & >=4.5:1 contrast) */
+html.lgk-active #topbar.lgk-refracting,
+html.lgk-active .admin .topbar.lgk-refracting {
+  background: color-mix(in srgb, var(--bg, #0b101b) 56%, transparent);
+}
+html[data-theme="light"].lgk-active #topbar.lgk-refracting,
+html[data-theme="light"].lgk-active .admin .topbar.lgk-refracting {
+  background: color-mix(in srgb, var(--bg, #f6f8fc) 66%, transparent);
+}
+
+/* Ensure rim overlay never blocks clicks or overlaps text z-order on site buttons */
+#topbar > .lgk-rim,
+.admin .topbar > .lgk-rim,
+.shop-cta > .lgk-rim,
+.tutor-fab > .lgk-rim,
+.fb-fab > .lgk-rim,
+.cq-inbox-fab > .lgk-rim,
+.gdk-refract-lens > .lgk-rim {
+  z-index: 1 !important;
+}
+
+/* Keep icons, labels, and badges sharply above the rim layer */
+#topbar > :not(.lgk-rim),
+.admin .topbar > :not(.lgk-rim),
+.shop-cta > :not(.lgk-rim),
+.tutor-fab > :not(.lgk-rim),
+.fb-fab > :not(.lgk-rim),
+.cq-inbox-fab > :not(.lgk-rim) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Hard zero-blur exclusion zones — NEVER alter editor or opaque focus control panel */
+.pane-work,
+.pane-work *,
+.CodeMirror,
+.CodeMirror *,
+#cqFocusPanel,
+#cqFocusPanel * {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.pane-work > .lgk-rim,
+.CodeMirror > .lgk-rim,
+#cqFocusPanel > .lgk-rim {
+  display: none !important;
+}

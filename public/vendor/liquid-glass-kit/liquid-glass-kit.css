@@ -1,0 +1,220 @@
+/* ============================================================================
+ * liquid-glass-kit.css — Pure Liquid Glass for Windows Chrome & Edge
+ * Zero-dependency, token-driven CSS companion for liquid-glass-kit.js.
+ * Safe fallbacks for Safari, Firefox, reduced-transparency, high-contrast.
+ * ========================================================================== */
+
+:root {
+  --lgk-tint-light: rgba(255, 255, 255, 0.22);
+  --lgk-tint-light-clear: rgba(255, 255, 255, 0.08);
+  --lgk-tint-light-regular: rgba(250, 252, 255, 0.56);
+  --lgk-tint-dark: rgba(255, 255, 255, 0.085);
+  --lgk-tint-dark-clear: rgba(255, 255, 255, 0.045);
+  --lgk-tint-dark-regular: rgba(22, 28, 40, 0.52);
+
+  --lgk-shadow-light:
+    0 12px 32px -8px rgba(15, 23, 42, 0.16),
+    0 2px 8px rgba(15, 23, 42, 0.08);
+  --lgk-shadow-dark:
+    0 16px 40px -8px rgba(0, 0, 0, 0.48),
+    0 3px 10px rgba(0, 0, 0, 0.28);
+
+  --lgk-ink-dark: rgba(248, 250, 255, 0.96);
+  --lgk-ink-light: rgba(15, 23, 42, 0.94);
+
+  --lgk-blur-fallback: 14px;
+}
+
+/* Base mounted surface */
+.lgk-glass {
+  isolation: isolate;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Crisp directional Fresnel rim specular & inner thickness shadow overlay.
+   Painted ABOVE the backdrop-filter so the frost never blurs the 1.25px specular edge. */
+.lgk-rim {
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  background-repeat: no-repeat !important;
+  background-position: 0 0 !important;
+  background-size: 100% 100% !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  z-index: 3 !important;
+  opacity: 1;
+  transition: opacity 180ms ease;
+}
+
+/* Ensure direct text/children remain crisp & readable above the rim tint */
+.lgk-glass > .lgk-rim {
+  mix-blend-mode: normal;
+}
+
+/* Ready-to-use utility classes (optional; JS works on any element with data-liquid-glass) */
+.lgk-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 26px;
+  border-radius: 999px;
+  border: 0;
+  color: var(--lgk-ink-dark);
+  background: var(--lgk-tint-dark-clear);
+  box-shadow: var(--lgk-shadow-dark);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.lgk-pill.lgk-light,
+[data-theme="light"] .lgk-pill,
+[data-lg-theme="light"] .lgk-pill {
+  color: var(--lgk-ink-light);
+  background: var(--lgk-tint-light-clear);
+  box-shadow: var(--lgk-shadow-light);
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.42);
+}
+
+.lgk-regular {
+  background: var(--lgk-tint-dark-regular);
+  color: var(--lgk-ink-dark);
+  box-shadow: var(--lgk-shadow-dark);
+}
+
+[data-theme="light"] .lgk-regular,
+[data-lg-theme="light"] .lgk-regular {
+  background: var(--lgk-tint-light-regular);
+  color: var(--lgk-ink-light);
+  box-shadow: var(--lgk-shadow-light);
+}
+
+.lgk-clear {
+  background: var(--lgk-tint-dark-clear);
+  box-shadow: var(--lgk-shadow-dark);
+}
+
+[data-theme="light"] .lgk-clear,
+[data-lg-theme="light"] .lgk-clear {
+  background: var(--lgk-tint-light-clear);
+  box-shadow: var(--lgk-shadow-light);
+}
+
+.lgk-lens {
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow:
+    0 22px 54px -10px rgba(0, 0, 0, 0.45),
+    0 4px 14px rgba(0, 0, 0, 0.22);
+  cursor: grab;
+  touch-action: none;
+}
+
+.lgk-lens:active {
+  cursor: grabbing;
+}
+
+.lgk-dock {
+  border-radius: 999px;
+  background: var(--lgk-tint-dark);
+  box-shadow: var(--lgk-shadow-dark);
+}
+
+[data-theme="light"] .lgk-dock,
+[data-lg-theme="light"] .lgk-dock {
+  background: var(--lgk-tint-light);
+  box-shadow: var(--lgk-shadow-light);
+}
+
+.lgk-card {
+  border-radius: 26px;
+  background: var(--lgk-tint-dark-regular);
+  box-shadow: var(--lgk-shadow-dark);
+}
+
+[data-theme="light"] .lgk-card,
+[data-lg-theme="light"] .lgk-card {
+  background: var(--lgk-tint-light-regular);
+  box-shadow: var(--lgk-shadow-light);
+}
+
+/* Fallback class when running on non-Chromium or quality='off' */
+.lgk-fallback .lgk-rim {
+  opacity: 0.4;
+}
+
+/* Strict zero-blur exclusion zones */
+.lgk-no-glass,
+.lgk-no-glass .lgk-rim {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.lgk-no-glass > .lgk-rim {
+  display: none !important;
+}
+
+/* Accessibility: Reduced Transparency */
+@media (prefers-reduced-transparency: reduce) {
+  .lgk-glass,
+  .lgk-pill,
+  .lgk-clear,
+  .lgk-regular,
+  .lgk-dock,
+  .lgk-card,
+  .lgk-lens {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(24, 30, 42, 0.94) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  }
+  [data-theme="light"] .lgk-glass,
+  [data-theme="light"] .lgk-pill,
+  [data-theme="light"] .lgk-clear,
+  [data-theme="light"] .lgk-regular,
+  [data-theme="light"] .lgk-dock,
+  [data-theme="light"] .lgk-card {
+    background: rgba(255, 255, 255, 0.96) !important;
+    border: 1px solid rgba(15, 23, 42, 0.22) !important;
+  }
+  .lgk-rim {
+    display: none !important;
+  }
+}
+
+/* Accessibility: Increase Contrast */
+@media (prefers-contrast: more) {
+  .lgk-glass,
+  .lgk-pill,
+  .lgk-dock,
+  .lgk-card {
+    border: 1.5px solid rgba(255, 255, 255, 0.58) !important;
+  }
+  [data-theme="light"] .lgk-glass,
+  [data-theme="light"] .lgk-pill,
+  [data-theme="light"] .lgk-dock,
+  [data-theme="light"] .lgk-card {
+    border: 1.5px solid rgba(15, 23, 42, 0.58) !important;
+  }
+}
+
+/* Accessibility: Windows High Contrast / Forced Colors */
+@media (forced-colors: active) {
+  .lgk-glass,
+  .lgk-pill,
+  .lgk-dock,
+  .lgk-card,
+  .lgk-lens {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: 1px solid CanvasText !important;
+    background: Canvas !important;
+    color: CanvasText !important;
+  }
+  .lgk-rim {
+    display: none !important;
+  }
+}
