@@ -364,6 +364,7 @@ function loadAdminAssets() {
     loadCss('/css/admin-v6.css?v=20261224g'),
     loadCss('/css/admin-dock-home.css?v=20261224g'),
     loadCss('/css/admin-hig.css?v=20261224g'),
+    loadCss('/css/admin-focus.css?v=20261226b'),
   ];
 
   const loadScript = (src) => new Promise((resolve, reject) => {
@@ -381,6 +382,7 @@ function loadAdminAssets() {
     .then(() => loadScript('/js/admin-v6.js?v=20261224g'))
     .then(() => loadScript('/js/admin-classroom.js?v=20261224g'))
     .then(() => loadScript('/js/admin-cast.js?v=20261224g'))
+    .then(() => loadScript('/js/admin-focus.js?v=20261226b'))
     .then(() => {
       if (!window.CQAdmin) throw new Error('后台没挂上（CQAdmin 未就绪）');
       return window.CQAdmin;

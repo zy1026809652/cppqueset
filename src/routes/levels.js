@@ -19,6 +19,7 @@ const { requireAuth } = require('../middleware/auth');
 const { badRequest, forbidden, notFound, tooMany } = require('../middleware/errors');
 const levels = require('../db/queries/levels');
 const submissionsQueries = require('../db/queries/submissions');
+const focusControl = require('../lib/focus-control');
 
 const STUDENT_MINIMAL_TEMPLATE = '#include <bits/stdc++.h>\nusing namespace std;\n\nint main() {\n    ios::sync_with_stdio(false);\n    cin.tie(nullptr);\n\n    return 0;\n}\n';
 
@@ -214,6 +215,11 @@ router.post('/levels/:slug/self-test', requireAuth, wrap(async (req, res, next) 
   const slug = String(req.params.slug || '');
   if (!SLUG_RE.test(slug)) return next(notFound('找不到这一关'));
 
+  const focusBlock = await focusControl.checkActionBlocked(req.user);
+  if (focusBlock && focusBlock.blocked) {
+    return res.status(423).json({ error: { code: focusBlock.code, message: focusBlock.message } });
+  }
+
   const body = req.body || {};
   const code = typeof body.code === 'string' ? body.code : '';
   const stdin = typeof body.stdin === 'string' ? body.stdin : '';
@@ -289,6 +295,11 @@ router.post('/levels/:slug/self-test', requireAuth, wrap(async (req, res, next) 
 router.post('/levels/:slug/sample-check', requireAuth, wrap(async (req, res, next) => {
   const slug = String(req.params.slug || '');
   if (!SLUG_RE.test(slug)) return next(notFound('找不到这一关'));
+
+  const focusBlock = await focusControl.checkActionBlocked(req.user);
+  if (focusBlock && focusBlock.blocked) {
+    return res.status(423).json({ error: { code: focusBlock.code, message: focusBlock.message } });
+  }
 
   const body = req.body || {};
   const code = typeof body.code === 'string' ? body.code : '';

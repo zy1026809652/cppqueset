@@ -2995,7 +2995,7 @@ async function mountAdmin(container) {
   if (document.getElementById('app')) disposeAdmin();
 
   // ?v= 跟着主站版本走：模板改了老师端必须立刻拿到新的，不能吃浏览器缓存
-  const html = await fetch('/admin.html?v=20261224g', { credentials: 'same-origin' }).then((r) => {
+  const html = await fetch('/admin.html?v=20261226b', { credentials: 'same-origin' }).then((r) => {
     if (!r.ok) throw new Error('后台模板没取到（HTTP ' + r.status + '）');
     return r.text();
   });
@@ -3003,7 +3003,7 @@ async function mountAdmin(container) {
   const blocked = doc.querySelector('template, script[data-block]');
   if (blocked) throw new Error('后台模板异常');
 
-  for (const id of ['login', 'app', 'modal', 'toast']) {
+  for (const id of ['login', 'app', 'cqFocusPanel', 'modal', 'toast']) {
     const node = doc.getElementById(id);
     if (node) container.appendChild(node);
   }
@@ -3015,6 +3015,7 @@ async function mountAdmin(container) {
   if (typeof window.CQAdminV5Init === 'function') window.CQAdminV5Init();
   if (typeof window.CQAdminV6Init === 'function') window.CQAdminV6Init();
   if (typeof window.CQAdminClassroomInit === 'function') window.CQAdminClassroomInit();
+  if (typeof window.CQAdminFocusInit === 'function') window.CQAdminFocusInit();
 }
 
 function disposeAdmin() {
@@ -3030,13 +3031,14 @@ function disposeAdmin() {
   if (typeof window.CQAdminV6Dispose === 'function') window.CQAdminV6Dispose();
   if (typeof window.CQAdminClassroomDispose === 'function') window.CQAdminClassroomDispose();
   if (typeof window.CQAdminCastDispose === 'function') window.CQAdminCastDispose();
+  if (typeof window.CQAdminFocusDispose === 'function') window.CQAdminFocusDispose();
   if (Array.isArray(window.__cqAdminDispose)) {
     window.__cqAdminDispose.forEach((fn) => {
       try { if (typeof fn === 'function') fn(); } catch { /* 忽略单个卸载异常 */ }
     });
   }
   disposeDock();   // 移除 Dock 的全局监听/观察器，dispose 后不留残余
-  for (const id of ['login', 'app', 'modal', 'toast']) {
+  for (const id of ['login', 'app', 'cqFocusPanel', 'modal', 'toast']) {
     const el = document.getElementById(id);
     if (el) el.remove();
   }

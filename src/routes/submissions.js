@@ -22,6 +22,7 @@ const { requireAuth } = require('../middleware/auth');
 const { badRequest, conflict, forbidden, notFound, tooMany } = require('../middleware/errors');
 const queries = require('../db/queries/submissions');
 const codeVault = require('../lib/code-vault');
+const focusControl = require('../lib/focus-control');
 const { explain } = require('../lib/gcc-zh');
 const { enqueue, enqueueRetry } = require('../judge/queue');
 
@@ -119,6 +120,12 @@ router.post('/submissions', requireAuth, wrap(async (req, res, next) => {
     if (typeof clientToken !== 'string' || !CLIENT_TOKEN_RE.test(clientToken)) {
       throw badRequest('提交标识格式不正确');
     }
+  }
+
+  // 课堂管控硬拦截：冻结/黑屏/断键盘/未回全屏时拒绝提交，防 F12 删遮罩绕过
+  const focusBlock = await focusControl.checkActionBlocked(req.user);
+  if (focusBlock && focusBlock.blocked) {
+    return res.status(423).json({ error: { code: focusBlock.code, message: focusBlock.message } });
   }
 
   // 兜底写入恢复箱并返回 503 SUBMISSION_BACKUP：无论数据库在哪个阶段故障，学生代码都不丢
@@ -261,6 +268,11 @@ router.post('/submissions/:id/retry', requireAuth, wrap(async (req, res) => {
 
   const sub = await queries.findById(id);
   if (!sub || !canView(req.user, sub)) throw notFound('找不到这次提交');
+
+  const focusBlock = await focusControl.checkActionBlocked(req.user);
+  if (focusBlock && focusBlock.blocked) {
+    return res.status(423).json({ error: { code: focusBlock.code, message: focusBlock.message } });
+  }
 
   if (sub.status !== 'failed' || sub.verdict !== 'IE') {
     throw conflict('这次提交不是「评测失败」，不能重新评测');

@@ -80,8 +80,9 @@
     </div>
     <div class="who">
       <a class="link admin-back" id="backToApp" href="/#/map">← 学生视图</a>
-      <button type="button" class="ad-icon-pill cq-focus-online-btn" id="adminFocusBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="cqFocusPanel" title="学生在线状态与课堂专注控制">
-        <span class="cq-online-dot" aria-hidden="true"></span><span id="cqFocusBtnText">在线…</span>
+      <button type="button" class="ad-icon-pill cq-focus-online-btn" id="adminFocusBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="cqFocusPanel" title="极域风格浏览器课堂管控中心（在线态势 / 强制全屏 / 断键鼠 / 黑屏肃静 / 强制跳转）">
+        <span class="cq-online-dot" aria-hidden="true"></span><span id="cqFocusBtnText">课堂管控 · 在线…</span>
+        <span class="cq-focus-alert-badge" id="cqFocusAlertBadge" hidden>0</span>
       </button>
       <button type="button" class="ad-icon-pill" id="adminClassToolBtn" title="课堂随机点名与倒计时 (C)">⏱ 课堂工具</button>
       <button type="button" class="ad-icon-pill" id="adminCmdBtn" title="快速搜索学生/关卡 (Ctrl+K)">⌘K 搜索</button>
@@ -118,36 +119,105 @@
   <!-- 红灯下面这块会展开，写清楚「你现在该做什么」 -->
   <div class="status-strip" id="statusStrip" hidden></div>
 
-  <!-- 课堂专注控制：在线状态 + 批量管控（仅对已登录在线学生生效） -->
-  <div class="cq-focus-panel" id="cqFocusPanel" hidden role="dialog" aria-label="课堂专注控制">
+  <!-- 极域风格 · 浏览器课堂管控中心（仅对本教师名下在线学生生效） -->
+  <div class="cq-focus-panel" id="cqFocusPanel" hidden role="dialog" aria-modal="false" aria-label="课堂管控中心">
     <div class="cq-fp-head">
       <div>
-        <strong>课堂专注控制</strong>
-        <span class="cq-fp-sub">仅对已登录在线学生生效</span>
+        <div class="cq-fp-title-row">
+          <strong>课堂管控中心</strong>
+          <span class="cq-fp-conn" id="cqFpConn" data-conn="poll">○ 轮询</span>
+        </div>
+        <span class="cq-fp-sub">零安装 · 跨网络 · 实时约束 Edge / Chrome 在线学生（离线学生自动跳过）</span>
       </div>
-      <button type="button" class="cq-fp-close" id="cqFpClose" aria-label="关闭面板">✕</button>
+      <div class="cq-fp-head-actions">
+        <button type="button" class="cq-fp-release-all" id="cqFpReleaseAll" title="安全阀：立即解除名下全部学生的管控并清零违纪">一键全部解除</button>
+        <button type="button" class="cq-fp-close" id="cqFpClose" aria-label="关闭课堂管控中心">✕</button>
+      </div>
     </div>
+
+    <!-- 对象作用域 & 自动过期时长 -->
+    <div class="cq-fp-scope-bar">
+      <div class="cq-fp-seg" role="group" aria-label="管控对象">
+        <button type="button" data-fp-scope="all" class="is-on">全部在线</button>
+        <button type="button" data-fp-scope="cohort">按班级</button>
+        <button type="button" data-fp-scope="selected">已勾选</button>
+      </div>
+      <select class="cq-fp-select" id="cqFpCohort" hidden aria-label="选择班级"></select>
+      <input type="search" class="cq-fp-input" id="cqFpSearch" placeholder="搜姓名/学号/当前页" autocomplete="off">
+      <label class="cq-fp-dur-wrap">自动过期
+        <select class="cq-fp-select" id="cqFpDuration" aria-label="管控自动过期时长">
+          <option value="45" selected>45 分钟</option>
+          <option value="15">15 分钟</option>
+          <option value="90">90 分钟</option>
+          <option value="0">手动解除</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- 一键管控矩阵 -->
+    <section class="cq-fp-section" aria-label="一键管控">
+      <div class="cq-fp-sec-head">
+        <span class="cq-fp-sec-title">一键管控（点击切换开/关，独立生效）</span>
+        <label class="cq-fp-dur-wrap">切屏自动冻结
+          <select class="cq-fp-select" id="cqFpAutoFreeze" aria-label="切屏违纪自动冻结次数">
+            <option value="0" selected>不自动冻结</option>
+            <option value="2">2 次自动冻结</option>
+            <option value="3">3 次自动冻结</option>
+            <option value="5">5 次自动冻结</option>
+          </select>
+        </label>
+      </div>
+      <div class="cq-fp-matrix">
+        <button type="button" class="cq-fp-action" data-fp-toggle="fullscreen"><span>⛶ 强制全屏+防切屏</span><small>关</small></button>
+        <button type="button" class="cq-fp-action" data-fp-toggle="blockKeyboard"><span>⌨ 切断键盘</span><small>关</small></button>
+        <button type="button" class="cq-fp-action" data-fp-toggle="blockMouse"><span>🖱 切断鼠标</span><small>关</small></button>
+        <button type="button" class="cq-fp-action is-blackout" data-fp-toggle="blackout"><span>⬛ 黑屏肃静</span><small>关</small></button>
+        <button type="button" class="cq-fp-action" data-fp-toggle="blockPaste"><span>📋 禁止粘贴代码</span><small>关</small></button>
+        <button type="button" class="cq-fp-action is-release" id="cqFpUnlockSelected"><span>🔓 解除所选管控</span><small>放行</small></button>
+      </div>
+      <div class="cq-fp-broadcast-row">
+        <input type="text" class="cq-fp-input" id="cqFpBroadcast" maxlength="120" placeholder="广播语（黑屏肃静居中大字展示，或顶部状态条提示）">
+        <button type="button" class="cq-fp-chip" data-fp-phrase="老师正在讲题，请抬头看屏幕">抬头听讲</button>
+        <button type="button" class="cq-fp-chip" data-fp-phrase="随堂测验中，请保持全屏勿切屏">测验中</button>
+        <button type="button" class="cq-fp-chip" data-fp-phrase="先停笔看演示，马上继续练习">先停笔</button>
+      </div>
+    </section>
+
+    <!-- 强制跳转 & 锁页 -->
+    <section class="cq-fp-section" aria-label="强制跳转与锁页">
+      <div class="cq-fp-sec-head">
+        <span class="cq-fp-sec-title">强制跳转与锁页</span>
+        <div class="cq-fp-jump-tabs" role="tablist">
+          <button type="button" data-fp-jtab="levels" class="is-on">主线关卡</button>
+          <button type="button" data-fp-jtab="gesp">GESP 真题</button>
+          <button type="button" data-fp-jtab="knowledge">知识库</button>
+          <button type="button" data-fp-jtab="rescue">GESP 救急</button>
+        </div>
+      </div>
+      <div class="cq-fp-jump-row">
+        <input type="search" class="cq-fp-input" id="cqFpTargetSearch" placeholder="筛题名/章节" autocomplete="off">
+        <select class="cq-fp-select" id="cqFpTargetSelect" aria-label="选择跳转目标"></select>
+        <label class="cq-fp-check"><input type="checkbox" id="cqFpPinCheck"> 锁死目标页</label>
+        <button type="button" class="cq-fp-btn is-primary" id="cqFpJumpBtn">一键跳转</button>
+        <button type="button" class="cq-fp-btn" id="cqFpUnpinBtn">解锁页</button>
+      </div>
+    </section>
+
+    <!-- 统计 & 告警 & 在线态势 -->
     <div class="cq-fp-stats">
       <span class="cq-fp-stat is-online">● 在线 <b id="cqFpOnline">0</b></span>
-      <span class="cq-fp-stat is-offline">○ 离线 <b id="cqFpOffline">0</b></span>
       <span class="cq-fp-stat is-locked">🔒 已管控 <b id="cqFpLocked">0</b></span>
+      <span class="cq-fp-stat is-alert">⚠ 违纪 <b id="cqFpViolations">0</b></span>
+      <span class="cq-fp-stat is-alert">● 失联 <b id="cqFpDisc">0</b></span>
+      <label class="cq-fp-check"><input type="checkbox" id="cqFpSelectOnline"> 全选在线</label>
+      <span class="cq-fp-meta" id="cqFpSelected">已选 0 人</span>
       <span class="cq-fp-spacer"></span>
+      <button type="button" class="cq-fp-mini" id="cqFpClear">清空</button>
       <button type="button" class="cq-fp-mini" id="cqFpRefresh">刷新</button>
-    </div>
-    <div class="cq-fp-toolbar">
-      <label class="cq-fp-select-all"><input type="checkbox" id="cqFpSelectOnline"> 一键全选在线学生</label>
-      <button type="button" class="cq-fp-mini" id="cqFpClear">清空选择</button>
-      <span class="cq-fp-spacer"></span>
-      <span class="cq-fp-count" id="cqFpSelected">已选 0 人</span>
     </div>
     <div class="cq-fp-msg" id="cqFpMsg" role="status" aria-live="polite" hidden></div>
     <div class="cq-fp-list" id="cqFpList"></div>
-    <div class="cq-fp-foot">
-      <input type="text" id="cqFpReason" maxlength="120" placeholder="管控提示语（可选，如：认真听讲，勿离开页面）">
-      <button type="button" class="cq-fp-btn is-primary" id="cqFpLock">批量启用管控</button>
-      <button type="button" class="cq-fp-btn is-danger" id="cqFpUnlock">解除所选管控</button>
-    </div>
-    <p class="cq-fp-note">启用后学生端键鼠与页面切换将被限制，且无法打开新标签页；刷新、关闭标签页或重新登录均无法自行解除。仅心跳中断超过 <span id="cqFpGrace">5</span> 分钟（设备重启）或由老师手动解除后恢复；离线学生不会被管控。</p>
+    <p class="cq-fp-note">反破解已启用：冻结/黑屏/断键盘时后端拒绝提交与运行代码（HTTP 423）；遮罩被删或改样式自动重建并报警；管控中学生强关页面/断网超 18s 标红置顶；禁止粘贴同步拦截瞬时大段注入（&gt;25 字）与多标签并发。注意：操作系统层 Alt+Tab 与长按 Esc 属浏览器内核保留能力，已通过全屏门禁与违纪实时冻结闭环应对。</p>
   </div>
 
   <div class="adm-workspace">
@@ -568,7 +638,7 @@
 <script src="/js/admin-cast.js?v=20261226a"></script>
 <script src="/js/apple-hig-motion.js?v=20261226a"></script>
   <script defer src="/js/hig-dialog.js?v=20261226a"></script>
-  <script src="/js/admin-focus.js?v=20261226a"></script>
-  <link rel="stylesheet" href="/css/admin-focus.css?v=20261226a">
+  <script src="/js/admin-focus.js?v=20261226b"></script>
+  <link rel="stylesheet" href="/css/admin-focus.css?v=20261226b">
 </body>
 </html>
