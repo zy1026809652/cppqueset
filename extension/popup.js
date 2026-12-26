@@ -113,7 +113,12 @@
     }
   }
 
-  function init() {
+  async function init() {
+    // 先立即渲染本地缓存状态（零延迟），再后台校验身份与云端白名单
+    try {
+      const fast = await chrome.runtime.sendMessage({ type: 'GET_STATUS', checkRole: false });
+      render(fast);
+    } catch { /* ignore */ }
     refresh(true);
 
     $('stuCodeInput')?.addEventListener('input', (e) => {

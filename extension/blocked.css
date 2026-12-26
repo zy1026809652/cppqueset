@@ -41,14 +41,13 @@ body {
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.16);
 }
 .shield {
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
   display: grid;
   place-items: center;
-  font-size: 28px;
-  background: rgba(0, 122, 255, 0.14);
   margin-bottom: 14px;
+  overflow: hidden;
 }
 h1 {
   margin: 0;
@@ -157,6 +156,12 @@ h1 {
   font-weight: 700;
   letter-spacing: 0.22em;
   text-align: center;
+}
+.code-row input::placeholder {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 .code-row input:focus {
   outline: 2px solid var(--accent);
