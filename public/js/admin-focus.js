@@ -134,6 +134,10 @@
       render();
       if (!silent) showMsg('');
     } catch (err) {
+      const btnText = $('#cqFocusBtnText');
+      if (btnText) btnText.textContent = '在线 ?';
+      const btn = $('#adminFocusBtn');
+      if (btn) btn.title = '学生在线状态加载失败，点击打开面板并重试';
       if (!silent) showMsg(err.message || '连接服务器失败，请点「刷新」重试', 'bad');
     }
   }
