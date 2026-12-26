@@ -210,11 +210,15 @@ async function rebuildRules(cfg) {
     }
 
     ipList.forEach((ip, idx) => {
+      const escapedIp = ip.replace(/\./g, '\\.');
       addRules.push({
         id: 200 + idx,
         priority: 2,
         action: { type: 'allow' },
-        condition: { urlFilter: `||${ip}^`, resourceTypes: ['main_frame'] },
+        condition: {
+          regexFilter: `^https?://${escapedIp}(?::[0-9]{1,5})?(?:/|$|\\?|#)`,
+          resourceTypes: ['main_frame'],
+        },
       });
     });
 
