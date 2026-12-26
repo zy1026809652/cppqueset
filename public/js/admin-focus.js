@@ -295,8 +295,8 @@
     }).join('');
   }
 
-  async function refresh({ silent = false } = {}) {
-    if (busy) return;
+  async function refresh({ silent = false, force = false } = {}) {
+    if (busy && !force) return;
     try {
       const data = await api('/api/admin/focus/roster');
       roster = Array.isArray(data.students) ? data.students : [];
@@ -353,7 +353,7 @@
       const n = (res.applied || []).length;
       const skip = (res.skippedOffline || []).length;
       showMsg(`已对 ${n} 位在线学生执行「${label}」${skip ? `（跳过 ${skip} 位离线学生）` : ''}`, n ? 'ok' : 'warn');
-      await refresh({ silent: true });
+      await refresh({ silent: true, force: true });
     } catch (err) {
       showMsg(err.message || '下发管控失败', 'bad');
     } finally {
@@ -405,7 +405,7 @@
       const res = await api('/api/admin/focus/release', { method: 'POST', body: opts });
       const n = (res.unlocked || []).length;
       showMsg(okText(n), 'ok');
-      await refresh({ silent: true });
+      await refresh({ silent: true, force: true });
     } catch (err) {
       showMsg(err.message || '解除失败', 'bad');
     } finally {
