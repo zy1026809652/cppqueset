@@ -1,15 +1,16 @@
 /*!
- * liquid-glass-kit.js v3.0.0 (Research Edition)
- * Windows Chromium (Blink + Skia) & Android TBDR Dual-Platform Pure Liquid Glass
+ * liquid-glass-kit.js v4.0.0 (Universal Cross-Platform Edition + PhD Monograph)
+ * Windows Chromium (Blink + Skia) & Android TBDR / Native AGSL Pure Liquid Glass
  *
- * Four Original Mathematical & Systems Innovations (see paper.html):
+ * Five Original Mathematical & Systems Innovations (see thesis.html):
  *   Theorem 1: Sub-Pixel Displacement Precision — Jimenez IGN Error Diffusion ('8bit-ign')
- *              & 1-Step Newton-Residual Dual-Pass Cascade ('15bit-cascade', < 0.004px error).
- *   Theorem 2: CIE-Derived 3-Tap Spectral Quadrature ('cie3') — exact unit channel sums,
- *              Skia premultiplied-alpha safe (A=1), 40% fewer texture fetches vs 5-band.
- *   Theorem 3: Self-Illuminated Live-Color TIR Rim Caustic Branch — live scrolling color
- *              spill optically ignites grazing-angle rims via arithmetic additive composite.
- *   Theorem 4: G² Quintic Curvature-Continuous Corner Normals + Apple Quadratic Tone Curve
+ *              & 2x2 Jacobian-Inverted 1-Step Newton-Residual Cascade ('15bit-cascade').
+ *   Theorem 2: CIE-Derived 3-Tap Spectral Quadrature ('cie3') + 5-Band Hero Lens Mode ('5band')
+ *              — exact unit channel sums, Skia premultiplied-alpha safe (A=1).
+ *   Theorem 3: Self-Illuminated Live-Color TIR Rim Caustic Branch.
+ *   Theorem 4: Polar-Hermite Apple Continuous Corners (s = 0.528665) + Exponential Diagonal
+ *              Normal Blend + cos^6 Dual-Arc Simpson-AA Rim + iOS 27 Dark Edge (0.22).
+ *   Theorem 5: Continuous Tone-Coupled Optics (zero concentric dark-trench seam)
  *              + Dual-Platform Hardware Dispatcher ('windows-ultra' | 'windows-balanced' | 'android-tbdr').
  *
  * Zero external dependencies. MIT License.
@@ -23,7 +24,7 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = '3.0.0';
+  var VERSION = '4.0.0';
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var EXCLUDE_SEL = '.pane-work, .CodeMirror, .cm-editor, #cqFocusPanel, [data-lg-ignore]';
   var VOID_TAGS = { INPUT: 1, IMG: 1, BR: 1, HR: 1, CANVAS: 1, SVG: 1, VIDEO: 1, AUDIO: 1, SELECT: 1, TEXTAREA: 1 };
@@ -38,17 +39,17 @@
       strength: 1.0,
       depthEffect: 0.14,
       dispersion: 0.044,
-      blur: 1.8,
+      blur: 1.4,
       saturate: 1.48,
       toneStrength: 0.36,
-      tirCaustic: 0.28,
-      rimShineDark: 0.44,
-      rimShineLight: 0.56,
-      rimSheen: 0.14,
-      hairlineDark: 0.36,
-      hairlineLight: 0.28,
-      rimWidth: 1.45,
-      innerShadow: 0.13,
+      tirCaustic: 0.0,
+      rimShineDark: 0.37,
+      rimShineLight: 0.95,
+      rimSheen: 0.10,
+      hairlineDark: 0.22,
+      hairlineLight: 0.22,
+      rimWidth: 1.05,
+      innerShadow: 0.0,
       mapBlur: 0.9,
       interactive: true,
       fallbackBlur: 12
@@ -64,14 +65,14 @@
       blur: 0.6,
       saturate: 1.52,
       toneStrength: 0.18,
-      tirCaustic: 0.32,
-      rimShineDark: 0.50,
-      rimShineLight: 0.62,
-      rimSheen: 0.16,
-      hairlineDark: 0.34,
-      hairlineLight: 0.26,
-      rimWidth: 1.5,
-      innerShadow: 0.15,
+      tirCaustic: 0.04,
+      rimShineDark: 0.37,
+      rimShineLight: 0.95,
+      rimSheen: 0.10,
+      hairlineDark: 0.22,
+      hairlineLight: 0.22,
+      rimWidth: 1.05,
+      innerShadow: 0.0,
       mapBlur: 0.85,
       interactive: true,
       fallbackBlur: 10
@@ -87,14 +88,14 @@
       blur: 0.4,
       saturate: 1.56,
       toneStrength: 0.14,
-      tirCaustic: 0.36,
-      rimShineDark: 0.54,
-      rimShineLight: 0.66,
-      rimSheen: 0.18,
-      hairlineDark: 0.38,
-      hairlineLight: 0.30,
-      rimWidth: 1.4,
-      innerShadow: 0.15,
+      tirCaustic: 0.08,
+      rimShineDark: 0.37,
+      rimShineLight: 0.95,
+      rimSheen: 0.12,
+      hairlineDark: 0.22,
+      hairlineLight: 0.22,
+      rimWidth: 1.05,
+      innerShadow: 0.0,
       mapBlur: 0.65,
       interactive: true,
       fallbackBlur: 8
@@ -110,14 +111,14 @@
       blur: 8.5,
       saturate: 1.32,
       toneStrength: 0.85,
-      tirCaustic: 0.22,
-      rimShineDark: 0.34,
-      rimShineLight: 0.44,
-      rimSheen: 0.11,
-      hairlineDark: 0.40,
-      hairlineLight: 0.32,
-      rimWidth: 1.35,
-      innerShadow: 0.11,
+      tirCaustic: 0.08,
+      rimShineDark: 0.37,
+      rimShineLight: 0.95,
+      rimSheen: 0.08,
+      hairlineDark: 0.22,
+      hairlineLight: 0.22,
+      rimWidth: 1.05,
+      innerShadow: 0.0,
       mapBlur: 1.0,
       interactive: false,
       fallbackBlur: 14
@@ -133,14 +134,14 @@
       blur: 6.0,
       saturate: 1.38,
       toneStrength: 0.68,
-      tirCaustic: 0.26,
-      rimShineDark: 0.42,
-      rimShineLight: 0.54,
-      rimSheen: 0.13,
-      hairlineDark: 0.42,
-      hairlineLight: 0.30,
-      rimWidth: 1.45,
-      innerShadow: 0.13,
+      tirCaustic: 0.08,
+      rimShineDark: 0.37,
+      rimShineLight: 0.95,
+      rimSheen: 0.10,
+      hairlineDark: 0.22,
+      hairlineLight: 0.22,
+      rimWidth: 1.05,
+      innerShadow: 0.0,
       mapBlur: 1.0,
       interactive: true,
       fallbackBlur: 14
@@ -156,14 +157,14 @@
       blur: 8.0,
       saturate: 1.28,
       toneStrength: 0.78,
-      tirCaustic: 0.18,
-      rimShineDark: 0.30,
-      rimShineLight: 0.40,
-      rimSheen: 0.10,
-      hairlineDark: 0.40,
-      hairlineLight: 0.30,
-      rimWidth: 1.25,
-      innerShadow: 0.10,
+      tirCaustic: 0.04,
+      rimShineDark: 0.37,
+      rimShineLight: 0.95,
+      rimSheen: 0.08,
+      hairlineDark: 0.22,
+      hairlineLight: 0.22,
+      rimWidth: 1.0,
+      innerShadow: 0.0,
       mapBlur: 1.0,
       interactive: false,
       fallbackBlur: 12
@@ -176,19 +177,20 @@
       strength: 0.88,
       depthEffect: 0.28,
       magnify: 0.08,
-      dispersion: 0.036,
-      blur: 0.25,
+      dispersion: 0.044,
+      blur: 1.05,
       saturate: 1.46,
       toneStrength: 0.08,
-      tirCaustic: 0.34,
+      tirCaustic: 0.0,
+      spectralMode: '5band',
       precision: '15bit-cascade',
-      rimShineDark: 0.56,
-      rimShineLight: 0.68,
-      rimSheen: 0.20,
-      hairlineDark: 0.32,
-      hairlineLight: 0.28,
-      rimWidth: 1.6,
-      innerShadow: 0.16,
+      rimShineDark: 0.37,
+      rimShineLight: 0.95,
+      rimSheen: 0.12,
+      hairlineDark: 0.22,
+      hairlineLight: 0.22,
+      rimWidth: 1.0,
+      innerShadow: 0.0,
       mapBlur: 0.95,
       interactive: true,
       fallbackBlur: 6
@@ -204,14 +206,14 @@
       blur: 9.5,
       saturate: 1.28,
       toneStrength: 0.82,
-      tirCaustic: 0.20,
-      rimShineDark: 0.32,
-      rimShineLight: 0.42,
-      rimSheen: 0.10,
-      hairlineDark: 0.42,
-      hairlineLight: 0.32,
-      rimWidth: 1.35,
-      innerShadow: 0.11,
+      tirCaustic: 0.06,
+      rimShineDark: 0.37,
+      rimShineLight: 0.95,
+      rimSheen: 0.08,
+      hairlineDark: 0.22,
+      hairlineLight: 0.22,
+      rimWidth: 1.05,
+      innerShadow: 0.0,
       mapBlur: 1.1,
       interactive: false,
       fallbackBlur: 14
@@ -425,55 +427,111 @@
     return vals.join(' ');
   }
 
-  /* Theorem 4: G2 Quintic Curvature-Continuous Superellipse / Rounded-Rect SDF */
-  function roundedRectField(x, y, hw, hh, r, exp) {
-    var qx = Math.abs(x) - hw + r;
-    var qy = Math.abs(y) - hh + r;
-    var sx = x < 0 ? -1 : 1;
-    var sy = y < 0 ? -1 : 1;
+  /* Theorem 4 (v3.2): Exact Polar-Hermite Apple Continuous Corner SDF
+     Reverse-engineered from Apple UIBezierPath (s = 0.528665) & unzoid/corners.glsl
+     with smooth exponential diagonal normal blending to eliminate 45° creases. */
+  var APPLE_SMOOTHING = 0.528665;
+  var HALF_PI = Math.PI * 0.5;
 
-    if (qx > 0 && qy > 0 && r > 0.5) {
-      if (exp && exp > 2.05) {
-        var most = qx > qy ? qx : qy;
-        var ax = qx / most;
-        var ay = qy / most;
-        var level = most * Math.pow(Math.pow(ax, exp) + Math.pow(ay, exp), 1 / exp);
-        var gx = Math.pow(ax, exp - 1);
-        var gy = Math.pow(ay, exp - 1);
-        var gl = Math.hypot(gx, gy) || 1;
-        var slope = gl / Math.pow(level / most, exp - 1);
-        var depth = r - level;
-        var eased = depth > 0 ? slope + ((1 - slope) * depth) / r : slope;
-        return { d: -Math.min(r, depth / Math.max(eased, 0.25)), nx: (gx / gl) * sx, ny: (gy / gl) * sy };
-      }
-      var len = Math.hypot(qx, qy) || 1;
-      return { d: len - r, nx: (qx / len) * sx, ny: (qy / len) * sy };
-    }
-    if (qx > qy) return { d: qx - r, nx: sx, ny: 0 };
-    return { d: qy - r, nx: 0, ny: sy };
+  function cornerTransition(s, psi) {
+    if (s < 1e-3) return [1, 0];
+    var pa = HALF_PI - 0.7853982 * s;
+    if (psi <= pa) return [1, 0];
+    var span = HALF_PI + Math.atan(s) - pa;
+    var invSpan = 1 / span;
+    var root = Math.sqrt(1 + s * s);
+    var m1 = s * root * span;
+    var s2 = s * s;
+    var k1 = s2 * (-0.76417 + s * (0.00658 + s * (1.63745 - 0.77474 * s)));
+    var k2 = s2 * (0.29963 + s * (-0.15395 + s * (0.60184 + 0.57503 * s)));
+    var u = clamp((psi - pa) * invSpan, 0, 1);
+    var u2 = u * u, v = 1 - u, rm1 = root - 1;
+    var hermite = 1 + u2 * ((3 - 2 * u) * rm1 + (u - 1) * m1);
+    var dHermite = u * (6 * v * rm1 + (3 * u - 2) * m1);
+    var bump = u2 * v * v;
+    var dBump = 2 * u * v * v - 2 * u2 * v;
+    return [hermite + k1 * bump + k2 * bump * u, (dHermite + k1 * dBump + k2 * (dBump * u + bump)) * invSpan];
   }
 
-  function g2SmoothNormal(x, y, hw, hh, r, exp) {
-    var f = roundedRectField(x, y, hw, hh, r, exp);
-    var smoothR = Math.min(r * 1.55, Math.min(hw, hh));
-    if (smoothR <= r + 0.5) return f;
-    var fn = roundedRectField(x, y, hw, hh, smoothR, exp);
-    // Quintic curvature blend eliminates G1 straight-to-arc reflection kinks
-    var nearCorner = clamp(Math.min(hw - Math.abs(x), hh - Math.abs(y)) / Math.max(smoothR, 1), 0, 1);
-    var t = quintic(1 - nearCorner * 0.45);
-    var nx = lerp(f.nx, fn.nx, t);
-    var ny = lerp(f.ny, fn.ny, t);
-    var nl = Math.hypot(nx, ny) || 1;
-    return { d: f.d, nx: nx / nl, ny: ny / nl };
+  function simpsonRimCoverage(d, width, px) {
+    var p = px || 1.0;
+    var e = 0.8 * p;
+    if (d <= -e || d >= width + e) return 0;
+    var invBand = 1 / (1.6 * p);
+    var cov = function (dd) {
+      var t = clamp((dd + e) * invBand, 0, 1);
+      return 1 - t * t * (3 - 2 * t);
+    };
+    var inner = cov(d - width * 0.173);
+    var middle = cov(d - width * 0.5);
+    var outer = cov(d - width * 0.827);
+    return Math.max((7 * (inner + outer) + 16 * middle) / 30 - cov(d), 0);
+  }
+
+  function roundedRectField(x, y, hw, hh, r, exp, bezel) {
+    var sx = x < 0 ? -1 : 1;
+    var sy = y < 0 ? -1 : 1;
+    var qx = Math.abs(x) - (hw - r);
+    var qy = Math.abs(y) - (hh - r);
+    var edge = Math.max(qx, qy) - r;
+    var isCircle = r >= Math.min(hw, hh) * 0.96;
+    var s = (!isCircle && exp > 2.05) ? clamp(APPLE_SMOOTHING, 0, 0.8125) : 0;
+    var span2 = qx * qx + qy * qy;
+
+    if (r > 1e-3 && span2 > 1e-8 && qy >= -s * qx && qx >= -s * qy) {
+      var span = Math.sqrt(span2);
+      var ux = qx / span, uy = qy / span;
+      if (s < 1e-3) {
+        return { d: Math.max(span - r, edge), nx: ux * sx, ny: uy * sy };
+      }
+      var phi = Math.atan2(qy, qx);
+      var useTop = phi > Math.PI * 0.25;
+      var tr = cornerTransition(s, useTop ? phi : HALF_PI - phi);
+      var rho = r * tr[0];
+      var k = (useTop ? tr[1] : -tr[1]) / tr[0];
+      var invS = 1 / Math.sqrt(1 + k * k);
+      return {
+        d: Math.max((span - rho) * invS, edge),
+        nx: (ux + k * uy) * invS * sx,
+        ny: (uy - k * ux) * invS * sy
+      };
+    }
+    if (Math.max(qx, qy) > 0) {
+      return { d: edge, nx: (qx > qy ? 1 : 0) * sx, ny: (qx > qy ? 0 : 1) * sy };
+    }
+    // Smooth exponential diagonal normal blending (unzoid/corners.glsl)
+    var diff = Math.abs(qx - qy);
+    var sc = Math.max((bezel || 16) * 0.35, 1.0);
+    if (diff > 18 * sc) {
+      return { d: edge, nx: (qx > qy ? 1 : 0) * sx, ny: (qx > qy ? 0 : 1) * sy };
+    }
+    var e = Math.exp(-diff / sc);
+    var invL = 1 / Math.sqrt(1 + e * e);
+    return { d: edge, nx: (qx > qy ? 1 : e) * invL * sx, ny: (qx > qy ? e : 1) * invL * sy };
+  }
+
+  function g2SmoothNormal(x, y, hw, hh, r, exp, bezel) {
+    return roundedRectField(x, y, hw, hh, r, exp, bezel);
   }
 
   /* --------------------------------------------------- Map Generators */
+  function encodeCh(dPx, scale) {
+    if (scale <= 1e-6) return 128;
+    return clamp(Math.round(255 * (dPx / scale + 0.5)), 0, 255);
+  }
+
+  function decodeCh(byteVal, scale) {
+    return (byteVal / 255 - 0.5) * scale;
+  }
+
   function getMapScale(w, h, platform) {
     var maxSide = Math.max(w, h);
     if (platform === 'android-tbdr') {
       // TBDR Mali/Adreno: cap texture footprint to slash DRAM tile bandwidth ~80%
       return Math.min(0.45, 220 / Math.max(maxSide, 1));
     }
+    var dpr = hasDoc() ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+    if (maxSide <= 220) return Math.min(dpr, 360 / Math.max(maxSide, 1));
     if (maxSide <= 280) return 1;
     if (maxSide <= 560) return 0.72;
     if (maxSide <= 1024) return 0.48;
@@ -528,11 +586,18 @@
     var scaleF = Math.max(1.5, qc * 2.0);
     var fNorm = maxShift > 1e-4 ? (scaleF * 0.5) : 1;
 
+    // Precompute exact continuous displacement field & coarse quantized field
+    var totalPx = mw * mh;
+    var exactX = new Float32Array(totalPx);
+    var exactY = new Float32Array(totalPx);
+    var coarseX = useCascade ? new Float32Array(totalPx) : null;
+    var coarseY = useCascade ? new Float32Array(totalPx) : null;
+
     for (var py = 0; py < mh; py++) {
       var y = py + 0.5 - hh;
       for (var px = 0; px < mw; px++) {
         var x = px + 0.5 - hw;
-        var f = g2SmoothNormal(x, y, hw, hh, mr, exp);
+        var f = g2SmoothNormal(x, y, hw, hh, mr, exp, mBezel);
         var inside = -f.d;
         var dx = 0, dy = 0, maskA = 0, tirA = 0;
 
@@ -565,7 +630,6 @@
               maskA = quintic(mk);
             }
             if (needTir) {
-              // Grazing-angle TIR directional caustic mask (brightest on top-left & bottom-right)
               var ndotl = f.nx * lx + f.ny * ly;
               var grazing = Math.pow(u, 1.85);
               var ang = 0.25 + 0.75 * Math.pow(Math.abs(ndotl), 1.2);
@@ -574,17 +638,17 @@
           }
         }
 
-        // Convert normalized [-1..1] to continuous px displacement
+        // Exact continuous displacement in CSS px
         var dxPx = dx * maxShift;
         var dyPx = dy * maxShift;
-        var dither = useIgn ? ign(px, py) : 0;
+        var cell = py * mw + px;
+        exactX[cell] = dxPx;
+        exactY[cell] = dyPx;
 
-        // Coarse map (8-bit naive or 8-bit IGN dithered)
-        var qx = dx * 127 + (useCascade ? 0 : dither);
-        var qy = dy * 127 + (useCascade ? 0 : dither);
-        var vx = clamp(Math.round(128 + qx), 0, 255);
-        var vy = clamp(Math.round(128 + qy), 0, 255);
-        var p = (py * mw + px) * 4;
+        var ditherPx = useIgn && !useCascade ? ign(px, py) * (scaleC / 255) : 0;
+        var vx = encodeCh(dxPx + ditherPx, scaleC);
+        var vy = encodeCh(dyPx + ditherPx, scaleC);
+        var p = cell * 4;
 
         if (wide) {
           m1.d[p] = vx; m1.d[p + 1] = vx; m1.d[p + 2] = vx; m1.d[p + 3] = 255;
@@ -592,17 +656,9 @@
         } else {
           m1.d[p] = vx; m1.d[p + 1] = vy; m1.d[p + 2] = 128; m1.d[p + 3] = 255;
         }
-
-        // Fine residual map for 15-bit cascade: exact - quantized coarse
-        if (mF) {
-          var coarsePxX = ((vx - 128) / 255) * scaleC;
-          var coarsePxY = ((vy - 128) / 255) * scaleC;
-          var resX = (dxPx - coarsePxX) / fNorm;
-          var resY = (dyPx - coarsePxY) / fNorm;
-          mF.d[p] = clamp(Math.round(128 + resX * 127 + dither * 0.5), 0, 255);
-          mF.d[p + 1] = clamp(Math.round(128 + resY * 127 + dither * 0.5), 0, 255);
-          mF.d[p + 2] = 128;
-          mF.d[p + 3] = 255;
+        if (coarseX) {
+          coarseX[cell] = decodeCh(vx, scaleC);
+          coarseY[cell] = decodeCh(vy, scaleC);
         }
 
         if (mM) {
@@ -612,6 +668,43 @@
         if (mT) {
           mT.d[p] = 255; mT.d[p + 1] = 255; mT.d[p + 2] = 255;
           mT.d[p + 3] = clamp(Math.round(tirA * 255), 0, 255);
+        }
+      }
+    }
+
+    // Theorem 1 (v3.1): True 2x2 Jacobian-Inverted 1-Step Newton Residual Map
+    // Solving (I + J_Dc) * D_f = D_exact - D_c eliminates steep-slope aliasing in chained Skia passes.
+    if (mF && coarseX) {
+      var invMs = 1 / Math.max(ms, 1e-4);
+      for (var fy = 0; fy < mh; fy++) {
+        var ym = fy > 0 ? fy - 1 : 0;
+        var yp = fy < mh - 1 ? fy + 1 : mh - 1;
+        var dyStep = Math.max(1, yp - ym) * invMs;
+        for (var fx = 0; fx < mw; fx++) {
+          var xm = fx > 0 ? fx - 1 : 0;
+          var xp = fx < mw - 1 ? fx + 1 : mw - 1;
+          var dxStep = Math.max(1, xp - xm) * invMs;
+          var idxC = fy * mw + fx;
+          var rx = exactX[idxC] - coarseX[idxC];
+          var ry = exactY[idxC] - coarseY[idxC];
+
+          var j00 = 1 + (coarseX[fy * mw + xp] - coarseX[fy * mw + xm]) / dxStep;
+          var j01 = (coarseX[yp * mw + fx] - coarseX[ym * mw + fx]) / dyStep;
+          var j10 = (coarseY[fy * mw + xp] - coarseY[fy * mw + xm]) / dxStep;
+          var j11 = 1 + (coarseY[yp * mw + fx] - coarseY[ym * mw + fx]) / dyStep;
+          var det = j00 * j11 - j01 * j10;
+          var resX = rx, resY = ry;
+          if (Math.abs(det) >= 0.35) {
+            var invD = 1 / det;
+            resX = (j11 * rx - j01 * ry) * invD;
+            resY = (-j10 * rx + j00 * ry) * invD;
+          }
+          var dfd = ign(fx, fy) * (scaleF / 255) * 0.5;
+          var fp = idxC * 4;
+          mF.d[fp] = encodeCh(clamp(resX, -fNorm, fNorm) + dfd, scaleF);
+          mF.d[fp + 1] = encodeCh(clamp(resY, -fNorm, fNorm) + dfd, scaleF);
+          mF.d[fp + 2] = 128;
+          mF.d[fp + 3] = 255;
         }
       }
     }
@@ -631,7 +724,12 @@
     return res;
   }
 
-  /* 4-Component iOS 27 Optical Rim with G2 Quintic Normals (O(perimeter)) */
+  /* iOS 26/27 Calibrated Optical Rim (v3.2 — from vireglass law.ts & unzoid lighting.glsl):
+     - Sharp cos^6(θ) primary specular arc + 0.45·cos^6(-θ) opposing iridescent arc
+     - Ambient-modulated strength (0.37 dark / 0.95 light) + contour floor (0.30)
+     - 3-point Simpson anti-aliased hairline coverage (BEVEL = 1.05px, HAIRLINE = 0.85px)
+     - Separate subtle iOS 27 outer dark edge (0.22) underneath highlight
+     - Whisper-subtle SHADE = 0.019 shoulder shade (zero concentric dark-trench seam!) */
   function buildRimSpecularURL(w, h, r, opts) {
     var dpr = Math.min((hasDoc() ? window.devicePixelRatio : 1) || 1, 2);
     var maxDim = opts.platform === 'android-tbdr' ? 1024 : 1800;
@@ -640,66 +738,64 @@
     var ch = Math.max(8, Math.round(h * scale));
     var cr = Math.min(r * scale, cw * 0.5, ch * 0.5);
     var exp = (opts.useSquircle && r < Math.min(w, h) * 0.48) ? 3.4 : 2;
-    var rimW = Math.max(1.0, (opts.rimWidth || 1.4) * scale);
-    var shine = opts.rimShine != null ? opts.rimShine : 0.42;
-    var sheenAmt = opts.rimSheen != null ? opts.rimSheen : 0.12;
-    var hairlineAmt = opts.hairline != null ? opts.hairline : 0.34;
-    var innerSh = opts.innerShadow != null ? opts.innerShadow : 0.12;
+    var bezelPx = Math.max(4, (opts.bezel || 16) * scale);
     var dark = opts.theme === 'dark';
-
+    var rimStrength = dark ? (opts.rimShine != null ? opts.rimShine : 0.37) : (opts.rimShine != null ? opts.rimShine : 0.95);
+    var darkEdgeAmt = opts.hairline != null ? opts.hairline : 0.22;
+    var bevelW = Math.max(0.95, (opts.rimWidth || 1.05) * scale);
+    var hairW = Math.max(0.75, 0.85 * scale);
     var lx = Math.cos(state.lightAngle), ly = Math.sin(state.lightAngle);
+
     var canvas = document.createElement('canvas'); canvas.width = cw; canvas.height = ch;
     var ctx = canvas.getContext('2d'); var img = ctx.createImageData(cw, ch); var data = img.data;
     var hw = cw * 0.5, hh = ch * 0.5;
-    var sheenBand = rimW * 6.2 + 2;
+    var bandMax = Math.max(16 * scale, bevelW * 4 + 3);
 
     for (var py = 0; py < ch; py++) {
       var y = py + 0.5 - hh;
       var down = hh - Math.abs(y);
       var skipFrom = cw, skipTo = cw;
-      if (down > sheenBand) {
-        var edgeClear = down < cr ? cr : sheenBand;
-        var innerHalf = hw - Math.max(sheenBand, edgeClear);
+      if (down > bandMax) {
+        var edgeClear = down < cr ? cr : bandMax;
+        var innerHalf = hw - Math.max(bandMax, edgeClear);
         if (innerHalf > 1) { skipFrom = Math.ceil(hw - innerHalf); skipTo = Math.floor(hw + innerHalf); }
       }
       for (var px = 0; px < cw; px++) {
         if (px === skipFrom && skipTo > skipFrom) px = skipTo;
         var x = px + 0.5 - hw;
-        var f = g2SmoothNormal(x, y, hw, hh, cr, exp);
+        var f = g2SmoothNormal(x, y, hw, hh, cr, exp, bezelPx);
         var depth = -f.d;
-        if (depth < -0.75 || depth > sheenBand) continue;
+        if (depth < -(hairW + 1.2) || depth > bandMax) continue;
 
-        var cover = clamp((depth + 0.65) * 1.15, 0, 1);
-        var ndotl = f.nx * lx + f.ny * ly;
-        var primary = Math.max(0, ndotl);
-        var secondary = Math.max(0, -ndotl);
-        var dir = 0.12 + 0.88 * Math.pow(primary, 1.35) + 0.50 * Math.pow(secondary, 2.0);
-        var localW = rimW * (1 + 0.42 * Math.pow(Math.max(primary, secondary * 0.85), 1.35));
+        var facing = f.nx * lx + f.ny * ly;
+        var front = facing > 0 ? Math.pow(facing, 6) : 0;
+        var back = facing < 0 ? Math.pow(-facing, 6) : 0;
+        var lobe = front + 0.45 * back;
 
-        var along = Math.max(0, depth) / localW;
-        var rimA = along < 1 ? shine * dir * Math.pow(1 - along, 1.6) * cover : 0;
-        var shn = depth >= 0 && depth < sheenBand * 0.72
-          ? sheenAmt * (0.28 + 0.72 * Math.max(primary, secondary * 0.9)) * Math.pow(1 - depth / (sheenBand * 0.72), 2.1) * cover
-          : 0;
-        var hair = depth >= -0.45 && depth <= 0.95 * scale
-          ? hairlineAmt * (dark ? 0.48 : 0.34) * (1 - 0.35 * primary) * cover
-          : 0;
-        var shCenter = localW * 1.65;
-        var shDist = Math.abs(depth - shCenter) / Math.max(localW * 1.2, 1);
-        var darkRim = shDist < 1 ? innerSh * (1 - shDist * shDist) * (dark ? 1.15 : 0.62) * cover : 0;
+        // Whisper-subtle shoulder shade (SHADE = 0.019) replaces the old dark groove
+        var shL = depth > 0 && depth < 16 * scale ? depth / scale : 99;
+        var s0 = shL < 5 ? (shL / 5) * (shL / 5) * (3 - 2 * shL / 5) : 1;
+        var s1 = shL > 5 && shL < 16 ? ((shL - 5) / 11) * ((shL - 5) / 11) * (3 - 2 * (shL - 5) / 11) : (shL >= 16 ? 1 : 0);
+        var shadeA = 0.019 * Math.max(facing, 0) * s0 * (1 - s1);
 
-        var aLight = clamp(rimA + shn * (1 - rimA), 0, 1);
-        var aDark = clamp(Math.max(hair, darkRim), 0, 1);
+        var rawBevel = depth >= -0.8 * scale ? simpsonRimCoverage(-f.d, bevelW, scale) : 0;
+        var aLight = clamp(rimStrength * (0.30 + 0.70 * lobe) * rawBevel, 0, 1);
+
+        // Separate iOS 27 outer dark hairline underneath the highlight
+        var aDarkLine = simpsonRimCoverage(f.d, hairW, scale) * darkEdgeAmt * (1 - 0.35 * Math.abs(facing));
+        var aDark = clamp(Math.max(aDarkLine, shadeA), 0, 1);
         var outA = aLight + aDark * (1 - aLight);
         if (outA < 0.004) continue;
 
-        var isCool = secondary > primary;
-        var hr = isCool ? 206 : 255, hg = isCool ? 232 : 255, hb = 255;
-        var dr = dark ? 4 : 18, dg = dark ? 8 : 24, db = dark ? 16 : 38;
-        var p = (py * cw + px) * 4, invA = 1 / outA;
-        data[p] = clamp(Math.round((hr * aLight + dr * aDark * (1 - aLight)) * invA), 0, 255);
-        data[p + 1] = clamp(Math.round((hg * aLight + dg * aDark * (1 - aLight)) * invA), 0, 255);
-        data[p + 2] = clamp(Math.round((hb * aLight + db * aDark * (1 - aLight)) * invA), 0, 255);
+        // Opposing arc carries delicate iridescent shift (R+, B-)
+        var hr = clamp(255, 0, 255);
+        var hg = back > 0.05 ? Math.round(255 - 10 * back) : 255;
+        var hb = back > 0.05 ? Math.round(255 - 24 * back) : 255;
+        var p = (py * cw + px) * 4;
+        var invA = 1 / outA;
+        data[p] = clamp(Math.round((hr * aLight) * invA), 0, 255);
+        data[p + 1] = clamp(Math.round((hg * aLight) * invA), 0, 255);
+        data[p + 2] = clamp(Math.round((hb * aLight) * invA), 0, 255);
         data[p + 3] = clamp(Math.round(outA * 255), 0, 255);
       }
     }
@@ -787,7 +883,9 @@
     var maps = buildOpticalMaps(w, h, r, Object.assign({}, opts, {
       platform: platform, precision: prec, twoZone: twoZone, tirCaustic: tir
     }));
-    var mapBlur = clamp(opts.mapBlur || 0.9, 0, 3);
+    // Do NOT blur the coarse displacement map when the 15-bit residual cascade is active,
+    // otherwise the residual (exact - coarse) becomes phase-mismatched with the blurred coarse map.
+    var mapBlur = maps.fineUrl ? 0 : clamp(opts.mapBlur || 0.9, 0, 3);
 
     var filter = svgEl('filter', {
       id: id, x: '0', y: '0', width: w, height: h,
@@ -839,8 +937,8 @@
       var acc = null;
       for (var i = 0; i < bands.length; i++) {
         var dn = 'spD' + i, cn = 'spC' + i;
-        // Apply 15-bit fine residual on nominal pass or all passes when small
-        addDisp('SourceGraphic', maps.scale * Math.max(0.25, bands[i].k), dn, i === Math.floor(bands.length / 2));
+        // Apply 15-bit Jacobian fine residual on ALL spectral bands to avoid R/G/B quantization phase drift
+        addDisp('SourceGraphic', maps.scale * Math.max(0.25, bands[i].k), dn, true);
         svgEl('feColorMatrix', { in: dn, type: 'matrix', values: bands[i].m, result: cn }, filter);
         if (i === 0) acc = cn;
         else {
@@ -869,13 +967,16 @@
     }
 
     var baseOut = 'baseOut';
+    // Theorem 5 (v3.1): Continuous Tone-Coupled Optics — eliminate the concentric dark-trench seam
+    // by applying Apple's quadratic luminance tone curve & vibrancy saturation UNIFORMLY across the
+    // entire lens/bevel/core surface (never compositing un-toned bevel over a darkened core!).
     if (twoZone && maps.maskUrl) {
       buildSpectralPass('sharpRefract');
       svgEl('feGaussianBlur', { in: 'sharpRefract', stdDeviation: (effBlur * 0.5).toFixed(2), edgeMode: 'duplicate', result: 'coreBlur' }, filter);
-      appendToneAndSat('coreBlur', 'coreFinal');
       svgEl('feImage', { href: maps.maskUrl, x: '0', y: '0', width: w, height: h, preserveAspectRatio: 'none', result: 'bezelMask' }, filter);
       svgEl('feComposite', { in: 'sharpRefract', in2: 'bezelMask', operator: 'in', result: 'sharpBezel' }, filter);
-      svgEl('feComposite', { in: 'sharpBezel', in2: 'coreFinal', operator: 'over', result: baseOut }, filter);
+      svgEl('feComposite', { in: 'sharpBezel', in2: 'coreBlur', operator: 'over', result: 'unifiedOptic' }, filter);
+      appendToneAndSat('unifiedOptic', baseOut);
     } else {
       buildSpectralPass('sharpRefract');
       var cur = 'sharpRefract';
@@ -1117,7 +1218,7 @@
 
   /* --------------------------------------------------- Element Binding */
   function readAttrOptions(el) {
-    var pn = el.getAttribute('data-liquid-glass') || 'pill';
+    var pn = el.getAttribute('data-liquid-glass') || el.getAttribute('data-lg') || 'pill';
     var base = PRESETS[pn] ? pn : 'pill';
     var opts = Object.assign({ preset: base }, PRESETS[base]);
     var num = function (attr, target, lo, hi) {
@@ -1380,7 +1481,7 @@
   function scan(scope) {
     if (!hasDoc()) return 0;
     var rootEl = scope && scope.querySelectorAll ? scope : document;
-    var nodes = rootEl.querySelectorAll('[data-liquid-glass]');
+    var nodes = rootEl.querySelectorAll('[data-liquid-glass], [data-lg]');
     var n = 0;
     for (var i = 0; i < nodes.length; i++) {
       if (isExcluded(nodes[i]) || state.mounted.has(nodes[i])) continue;
@@ -1467,8 +1568,8 @@
           for (var j = 0; j < added.length; j++) {
             var nd = added[j];
             if (nd.nodeType !== 1) continue;
-            if (nd.hasAttribute && nd.hasAttribute('data-liquid-glass')) mount(nd);
-            else if (nd.querySelector && nd.querySelector('[data-liquid-glass]')) scan(nd);
+            if (nd.hasAttribute && (nd.hasAttribute('data-liquid-glass') || nd.hasAttribute('data-lg'))) mount(nd);
+            else if (nd.querySelector && nd.querySelector('[data-liquid-glass], [data-lg]')) scan(nd);
           }
         }
       });
