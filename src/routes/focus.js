@@ -1,23 +1,48 @@
 'use strict';
 
 /**
- * focus.js —— 课堂专注控制路由
+ * focus.js —— 极域风格课堂管控路由
  *
- * 学生端：心跳 / 锁状态查询 / 下线标记（仅登录学生本人）
- * 教师端：在线名册 / 批量启用 / 批量解除（requireTeacher + 按 teacher_id 隔离）
+ * 学生端：SSE 实时流 / 心跳 / 违纪上报 / 状态查询 / 下线标记
+ * 教师端：SSE 实时流 / 在线态势名册 / 4 类强制跳转目录 / 批量管控 / 一键解除
  */
 
 const express = require('express');
 const { requireAuth, requireTeacher } = require('../middleware/auth');
 const { badRequest } = require('../middleware/errors');
 const focus = require('../lib/focus-control');
+const bus = require('../lib/focus-bus');
 
 const router = express.Router();
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
-// 心跳节流：同一学生 2 秒内重复上报直接回状态，不反复写库
+// 心跳节流：同一学生 1.5 秒内重复且未变更页面时直接回状态，避免写库压力
 const lastBeat = new Map();
-const BEAT_MIN_MS = 2000;
+const BEAT_MIN_MS = 1500;
+const lastViolation = new Map();
+const VIOLATION_MIN_MS = 800;
+
+function initSse(req, res) {
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  if (typeof res.flushHeaders === 'function') res.flushHeaders();
+  if (req.socket && typeof req.socket.setTimeout === 'function') req.socket.setTimeout(0);
+}
+
+/* ------------------------------------------------------------ 学生端 */
+
+router.get('/focus/stream', requireAuth, wrap(async (req, res) => {
+  initSse(req, res);
+  if (req.user.role !== 'student') {
+    bus.writeEvent(res, 'state', { ok: true, teacher: true, locked: false });
+    return res.end();
+  }
+  bus.attachStudent(req.user.id, res);
+  const state = await focus.getFocusState(req.user.id);
+  bus.writeEvent(res, 'state', state);
+}));
 
 router.get('/focus/status', requireAuth, wrap(async (req, res) => {
   if (req.user.role !== 'student') {
@@ -32,20 +57,44 @@ router.post('/focus/heartbeat', requireAuth, wrap(async (req, res) => {
   if (req.user.role !== 'student') {
     return res.json({ ok: true, teacher: true, locked: false });
   }
+  const body = req.body || {};
   const now = Date.now();
-  const prev = lastBeat.get(String(req.user.id)) || 0;
-  if (now - prev >= BEAT_MIN_MS) {
-    lastBeat.set(String(req.user.id), now);
+  const key = String(req.user.id);
+  const prev = lastBeat.get(key) || { at: 0, hash: '' };
+  const hashChanged = typeof body.currentHash === 'string' && body.currentHash !== prev.hash;
+  if (hashChanged || body.force === true || now - prev.at >= BEAT_MIN_MS) {
+    lastBeat.set(key, { at: now, hash: typeof body.currentHash === 'string' ? body.currentHash : prev.hash });
     if (lastBeat.size > 2000) {
-      for (const [k, t] of lastBeat) if (now - t > 10 * 60 * 1000) lastBeat.delete(k);
+      for (const [k, v] of lastBeat) if (now - v.at > 10 * 60 * 1000) lastBeat.delete(k);
     }
-    const data = await focus.heartbeat(req.user, req.session, (req.body || {}).bootId);
+    const data = await focus.heartbeat(req.user, req.session, body);
     res.set('Cache-Control', 'no-store');
     return res.json(data);
   }
   const state = await focus.getFocusState(req.user.id);
   res.set('Cache-Control', 'no-store');
   return res.json({ ok: true, ...state, throttled: true });
+}));
+
+router.post('/focus/violation', requireAuth, wrap(async (req, res) => {
+  if (req.user.role !== 'student') return res.json({ ok: true, teacher: true });
+  const body = req.body || {};
+  const now = Date.now();
+  const key = String(req.user.id);
+  if (body.durationOnly !== true) {
+    const prevAt = lastViolation.get(key) || 0;
+    if (now - prevAt < VIOLATION_MIN_MS) {
+      const state = await focus.getFocusState(req.user.id);
+      return res.json({ ok: true, ...state, throttled: true });
+    }
+    lastViolation.set(key, now);
+    if (lastViolation.size > 2000) {
+      for (const [k, t] of lastViolation) if (now - t > 10 * 60 * 1000) lastViolation.delete(k);
+    }
+  }
+  const data = await focus.recordViolation(req.user, body);
+  res.set('Cache-Control', 'no-store');
+  return res.json(data);
 }));
 
 router.post('/focus/offline', requireAuth, wrap(async (req, res) => {
@@ -55,12 +104,65 @@ router.post('/focus/offline', requireAuth, wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
+/* ------------------------------------------------------------ 教师端 */
+
+router.get('/admin/focus/stream', requireTeacher, wrap(async (req, res) => {
+  initSse(req, res);
+  bus.attachTeacher(req.user.id, res);
+  bus.writeEvent(res, 'ready', { ok: true, at: Date.now() });
+}));
+
 router.get('/admin/focus/roster', requireTeacher, wrap(async (req, res) => {
   const roster = await focus.getRoster(req.user.id);
   res.set('Cache-Control', 'no-store');
   res.json({ ok: true, ...roster });
 }));
 
+router.get('/admin/focus/targets', requireTeacher, wrap(async (req, res) => {
+  const targets = await focus.getJumpTargets();
+  res.set('Cache-Control', 'private, max-age=30');
+  res.json({ ok: true, ...targets });
+}));
+
+router.post('/admin/focus/apply', requireTeacher, wrap(async (req, res) => {
+  const body = req.body || {};
+  const hasScope = Boolean(
+    body.selectAllOnline
+    || (typeof body.cohort === 'string' && body.cohort.trim())
+    || (Array.isArray(body.studentIds) && body.studentIds.length),
+  );
+  if (!hasScope) throw badRequest('请先选择管控对象（全部在线 / 班级 / 勾选学生）');
+  if (!body.patch && !body.navigate) throw badRequest('请指定要下发的管控指令或跳转目标');
+  const result = await focus.applyControls(req.user.id, req.user.id, {
+    selectAllOnline: Boolean(body.selectAllOnline),
+    cohort: body.cohort,
+    studentIds: body.studentIds,
+    patch: body.patch,
+    navigate: body.navigate,
+    durationMin: body.durationMin,
+  });
+  res.json(result);
+}));
+
+router.post('/admin/focus/release', requireTeacher, wrap(async (req, res) => {
+  const body = req.body || {};
+  const hasScope = Boolean(
+    body.unlockAll
+    || (typeof body.cohort === 'string' && body.cohort.trim())
+    || (Array.isArray(body.studentIds) && body.studentIds.length),
+  );
+  if (!hasScope) throw badRequest('请先选择要解除管控的学生');
+  const result = await focus.releaseControls(req.user.id, {
+    unlockAll: Boolean(body.unlockAll),
+    cohort: body.cohort,
+    studentIds: body.studentIds,
+    unfreezeOnly: Boolean(body.unfreezeOnly),
+    clearViolations: Boolean(body.clearViolations),
+  });
+  res.json(result);
+}));
+
+/* 兼容旧接口 */
 router.post('/admin/focus/lock', requireTeacher, wrap(async (req, res) => {
   const body = req.body || {};
   const ids = body.selectAllOnline

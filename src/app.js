@@ -99,7 +99,13 @@ function createApp() {
   app.disable('x-powered-by');
 
   app.use(securityHeaders);
-  app.use(compression());
+  app.use(compression({
+    filter: (req, res) => {
+      if (req.headers.accept && req.headers.accept.includes('text/event-stream')) return false;
+      if (req.path && req.path.endsWith('/focus/stream')) return false;
+      return compression.filter(req, res);
+    },
+  }));
   app.use(slowRequestLogger);
 
   // 代码提交最多 64KB，加上 JSON 结构给 96KB 足够

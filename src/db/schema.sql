@@ -454,5 +454,20 @@ CREATE TABLE IF NOT EXISTS classroom_presence (
 );
 CREATE INDEX IF NOT EXISTS ix_presence_teacher ON classroom_presence (teacher_id, last_seen_at DESC);
 
+-- 极域风格课堂管控中心扩展列（幂等迁移）
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS controls_json JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS expires_at TIMESTAMPTZ;
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS nav_seq BIGINT NOT NULL DEFAULT 0;
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS nav_target VARCHAR(160) NOT NULL DEFAULT '';
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS nav_label VARCHAR(120) NOT NULL DEFAULT '';
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS current_hash VARCHAR(160) NOT NULL DEFAULT '';
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS current_label VARCHAR(120) NOT NULL DEFAULT '';
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS is_fullscreen BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS tab_hidden BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS violation_count INT NOT NULL DEFAULT 0;
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS violation_sec INT NOT NULL DEFAULT 0;
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS last_violation_at TIMESTAMPTZ;
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS last_violation_reason VARCHAR(80) NOT NULL DEFAULT '';
+
 
 
