@@ -1,28 +1,28 @@
 /* ============================================================================
- * liquid-glass-kit.css — Pure Liquid Glass for Windows Chrome & Edge
- * Zero-dependency, token-driven CSS companion for liquid-glass-kit.js.
- * Safe fallbacks for Safari, Firefox, reduced-transparency, high-contrast.
+ * liquid-glass-kit.css v2.0.0 — Pure Liquid Glass (iOS 26 / iOS 27 Fidelity)
+ * Built for Windows Chrome & Microsoft Edge (Chromium Blink + Skia).
+ * Zero-dependency companion for liquid-glass-kit.js v2.0.0.
  * ========================================================================== */
 
 :root {
-  --lgk-tint-light: rgba(255, 255, 255, 0.22);
-  --lgk-tint-light-clear: rgba(255, 255, 255, 0.08);
-  --lgk-tint-light-regular: rgba(250, 252, 255, 0.56);
-  --lgk-tint-dark: rgba(255, 255, 255, 0.085);
-  --lgk-tint-dark-clear: rgba(255, 255, 255, 0.045);
-  --lgk-tint-dark-regular: rgba(22, 28, 40, 0.52);
+  --lgk-tint-light: rgba(255, 255, 255, 0.16);
+  --lgk-tint-light-clear: rgba(255, 255, 255, 0.06);
+  --lgk-tint-light-regular: rgba(252, 253, 255, 0.28);
+  --lgk-tint-dark: rgba(24, 30, 44, 0.20);
+  --lgk-tint-dark-clear: rgba(255, 255, 255, 0.035);
+  --lgk-tint-dark-regular: rgba(18, 24, 36, 0.26);
 
   --lgk-shadow-light:
     0 12px 32px -8px rgba(15, 23, 42, 0.16),
-    0 2px 8px rgba(15, 23, 42, 0.08);
+    0 2px 8px rgba(15, 23, 42, 0.07);
   --lgk-shadow-dark:
-    0 16px 40px -8px rgba(0, 0, 0, 0.48),
+    0 16px 40px -8px rgba(0, 0, 0, 0.50),
     0 3px 10px rgba(0, 0, 0, 0.28);
 
   --lgk-ink-dark: rgba(248, 250, 255, 0.96);
   --lgk-ink-light: rgba(15, 23, 42, 0.94);
-
-  --lgk-blur-fallback: 14px;
+  --lgk-glow-color-dark: rgba(255, 255, 255, 0.22);
+  --lgk-glow-color-light: rgba(255, 255, 255, 0.42);
 }
 
 /* Base mounted surface */
@@ -32,8 +32,7 @@
   text-rendering: optimizeLegibility;
 }
 
-/* Crisp directional Fresnel rim specular & inner thickness shadow overlay.
-   Painted ABOVE the backdrop-filter so the frost never blurs the 1.25px specular edge. */
+/* 4-Component iOS 27 Optical Rim Specular Overlay (painted ABOVE the blur/refraction) */
 .lgk-rim {
   position: absolute !important;
   inset: 0 !important;
@@ -48,12 +47,101 @@
   transition: opacity 180ms ease;
 }
 
-/* Ensure direct text/children remain crisp & readable above the rim tint */
-.lgk-glass > .lgk-rim {
-  mix-blend-mode: normal;
+/* Zero-Reflow GPU Pointer Light-Pool & Click Optical Ripple Layer.
+   Strictly animates transform: translate3d() + opacity on an isolated child
+   so Chromium NEVER invalidates the parent's backdrop-filter! */
+.lgk-fx {
+  position: absolute !important;
+  inset: 0 !important;
+  border-radius: inherit !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  z-index: 2 !important;
 }
 
-/* Ready-to-use utility classes (optional; JS works on any element with data-liquid-glass) */
+.lgk-glow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--lgk-glow-color-dark) 0%, rgba(255, 255, 255, 0.06) 42%, transparent 72%);
+  opacity: 0;
+  transform: translate3d(-999px, -999px, 0);
+  transition: opacity 220ms ease;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+
+.lgk-glow--lg {
+  width: 420px;
+  height: 420px;
+}
+
+[data-theme="light"] .lgk-glow,
+[data-lg-theme="light"] .lgk-glow {
+  background: radial-gradient(circle, var(--lgk-glow-color-light) 0%, rgba(255, 255, 255, 0.14) 44%, transparent 74%);
+}
+
+@keyframes lgk-ripple-anim {
+  0% {
+    transform: translate(-50%, -50%) scale(0.08);
+    opacity: 0.42;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0;
+  }
+}
+
+.lgk-ripple {
+  position: absolute;
+  width: var(--rr, 220px);
+  height: var(--rr, 220px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 52%, transparent 72%);
+  transform: translate(-50%, -50%) scale(0.08);
+  animation: lgk-ripple-anim 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* Apple iOS 26/27 ScrollEdgeEffect Progressive Blur Curtains */
+.lgk-scroll-edge-top,
+.lgk-scroll-edge-bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.lgk-scroll-edge-top {
+  top: 0;
+  height: 92px;
+}
+
+.lgk-scroll-edge-bottom {
+  bottom: 0;
+  height: 108px;
+}
+
+html.lgk-scrolled .lgk-scroll-edge-top,
+html.lgk-active .lgk-scroll-edge-bottom {
+  opacity: 1;
+}
+
+.lgk-se-strip {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Optional Utility Classes */
 .lgk-pill {
   display: inline-flex;
   align-items: center;
@@ -65,7 +153,7 @@
   color: var(--lgk-ink-dark);
   background: var(--lgk-tint-dark-clear);
   box-shadow: var(--lgk-shadow-dark);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.30);
   font-weight: 600;
   letter-spacing: -0.01em;
 }
@@ -76,7 +164,7 @@
   color: var(--lgk-ink-light);
   background: var(--lgk-tint-light-clear);
   box-shadow: var(--lgk-shadow-light);
-  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.42);
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.45);
 }
 
 .lgk-regular {
@@ -105,9 +193,9 @@
 
 .lgk-lens {
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.025);
   box-shadow:
-    0 22px 54px -10px rgba(0, 0, 0, 0.45),
+    0 22px 54px -10px rgba(0, 0, 0, 0.46),
     0 4px 14px rgba(0, 0, 0, 0.22);
   cursor: grab;
   touch-action: none;
@@ -142,22 +230,28 @@
 }
 
 /* Fallback class when running on non-Chromium or quality='off' */
-.lgk-fallback .lgk-rim {
-  opacity: 0.4;
+.lgk-fallback .lgk-rim,
+.lgk-fallback .lgk-fx {
+  opacity: 0;
 }
 
-/* Strict zero-blur exclusion zones */
+/* Hard zero-blur exclusion zones */
 .lgk-no-glass,
-.lgk-no-glass .lgk-rim {
+.lgk-no-glass .lgk-rim,
+.lgk-no-glass .lgk-fx {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-
-.lgk-no-glass > .lgk-rim {
+.lgk-no-glass > .lgk-rim,
+.lgk-no-glass > .lgk-fx {
   display: none !important;
 }
 
-/* Accessibility: Reduced Transparency */
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .lgk-fx { display: none !important; }
+}
+
 @media (prefers-reduced-transparency: reduce) {
   .lgk-glass,
   .lgk-pill,
@@ -180,12 +274,14 @@
     background: rgba(255, 255, 255, 0.96) !important;
     border: 1px solid rgba(15, 23, 42, 0.22) !important;
   }
-  .lgk-rim {
+  .lgk-rim,
+  .lgk-fx,
+  .lgk-scroll-edge-top,
+  .lgk-scroll-edge-bottom {
     display: none !important;
   }
 }
 
-/* Accessibility: Increase Contrast */
 @media (prefers-contrast: more) {
   .lgk-glass,
   .lgk-pill,
@@ -201,7 +297,6 @@
   }
 }
 
-/* Accessibility: Windows High Contrast / Forced Colors */
 @media (forced-colors: active) {
   .lgk-glass,
   .lgk-pill,
@@ -214,7 +309,10 @@
     background: Canvas !important;
     color: CanvasText !important;
   }
-  .lgk-rim {
+  .lgk-rim,
+  .lgk-fx,
+  .lgk-scroll-edge-top,
+  .lgk-scroll-edge-bottom {
     display: none !important;
   }
 }

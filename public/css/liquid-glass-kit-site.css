@@ -1,5 +1,5 @@
 /* ============================================================================
- * liquid-glass-kit-site.css — cpp-quest global integration layer
+ * liquid-glass-kit-site.css v2.0.0 — cpp-quest global integration layer
  * Strictly token-compliant (zero raw blur(>2px), zero raw superellipse,
  * zero corner-shape + backdrop-filter in the same rule block).
  * Zero-blur exclusion zones strictly preserved (.pane-work, .CodeMirror, #cqFocusPanel).
@@ -15,36 +15,55 @@
   background: transparent;
 }
 
-/* When live Chromium SVG backdrop refraction is active on #glassDock,
+/* When live Chromium SVG Two-Zone backdrop refraction is active on #glassDock,
    let the refraction lens handle the live DOM backdrop cleanly without double-blurring. */
 html.lgk-active .gdk.lgk-dock-wired::before {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.56),
-    rgba(246, 248, 252, 0.36)
+    rgba(255, 255, 255, 0.44),
+    rgba(246, 248, 252, 0.28)
   );
 }
 html[data-theme="dark"].lgk-active .gdk.lgk-dock-wired::before {
   background: linear-gradient(
     180deg,
-    rgba(26, 32, 44, 0.48),
-    rgba(14, 19, 28, 0.32)
+    rgba(26, 32, 44, 0.40),
+    rgba(14, 19, 28, 0.26)
   );
 }
 
-/* Subtle adaptive topbar rim integration (keeps crisp readability & >=4.5:1 contrast) */
+/* Subtle iOS 27 scroll-aware topbar elevation & adaptive backing */
 html.lgk-active #topbar.lgk-refracting,
 html.lgk-active .admin .topbar.lgk-refracting {
-  background: color-mix(in srgb, var(--bg, #0b101b) 56%, transparent);
+  background: color-mix(in srgb, var(--bg, #0b101b) 48%, transparent);
+  transition: background-color 240ms ease, box-shadow 240ms ease;
+}
+html.lgk-active.lgk-scrolled #topbar.lgk-refracting,
+html.lgk-active.lgk-scrolled .admin .topbar.lgk-refracting {
+  background: color-mix(in srgb, var(--bg, #0b101b) 66%, transparent);
+  box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.36);
 }
 html[data-theme="light"].lgk-active #topbar.lgk-refracting,
 html[data-theme="light"].lgk-active .admin .topbar.lgk-refracting {
-  background: color-mix(in srgb, var(--bg, #f6f8fc) 66%, transparent);
+  background: color-mix(in srgb, var(--bg, #f6f8fc) 58%, transparent);
+}
+html[data-theme="light"].lgk-active.lgk-scrolled #topbar.lgk-refracting,
+html[data-theme="light"].lgk-active.lgk-scrolled .admin .topbar.lgk-refracting {
+  background: color-mix(in srgb, var(--bg, #f6f8fc) 76%, transparent);
+  box-shadow: 0 10px 26px -10px rgba(15, 23, 42, 0.16);
 }
 
-/* Ensure rim overlay never blocks clicks or overlaps text z-order on site buttons */
+/* Hide ScrollEdgeEffect curtain in coding level editor, presentation mode, or inactive tiers */
+body.is-level .lgk-scroll-edge-top,
+body.cq-present .lgk-scroll-edge-top,
+html:not(.lgk-active) .lgk-scroll-edge-top,
+.lgk-scroll-edge-bottom {
+  display: none !important;
+}
+
+/* Keep icons, labels, and badges sharply above the rim & pointer light-pool layers */
 #topbar > .lgk-rim,
 .admin .topbar > .lgk-rim,
 .shop-cta > .lgk-rim,
@@ -54,14 +73,21 @@ html[data-theme="light"].lgk-active .admin .topbar.lgk-refracting {
 .gdk-refract-lens > .lgk-rim {
   z-index: 1 !important;
 }
-
-/* Keep icons, labels, and badges sharply above the rim layer */
-#topbar > :not(.lgk-rim),
-.admin .topbar > :not(.lgk-rim),
-.shop-cta > :not(.lgk-rim),
-.tutor-fab > :not(.lgk-rim),
-.fb-fab > :not(.lgk-rim),
-.cq-inbox-fab > :not(.lgk-rim) {
+#topbar > .lgk-fx,
+.admin .topbar > .lgk-fx,
+.shop-cta > .lgk-fx,
+.tutor-fab > .lgk-fx,
+.fb-fab > .lgk-fx,
+.cq-inbox-fab > .lgk-fx,
+.gdk-refract-lens > .lgk-fx {
+  z-index: 1 !important;
+}
+#topbar > :not(.lgk-rim):not(.lgk-fx),
+.admin .topbar > :not(.lgk-rim):not(.lgk-fx),
+.shop-cta > :not(.lgk-rim):not(.lgk-fx),
+.tutor-fab > :not(.lgk-rim):not(.lgk-fx),
+.fb-fab > :not(.lgk-rim):not(.lgk-fx),
+.cq-inbox-fab > :not(.lgk-rim):not(.lgk-fx) {
   position: relative;
   z-index: 2;
 }
@@ -77,7 +103,10 @@ html[data-theme="light"].lgk-active .admin .topbar.lgk-refracting {
   backdrop-filter: none !important;
 }
 .pane-work > .lgk-rim,
+.pane-work > .lgk-fx,
 .CodeMirror > .lgk-rim,
-#cqFocusPanel > .lgk-rim {
+.CodeMirror > .lgk-fx,
+#cqFocusPanel > .lgk-rim,
+#cqFocusPanel > .lgk-fx {
   display: none !important;
 }

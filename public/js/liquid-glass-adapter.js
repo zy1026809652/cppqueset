@@ -1,11 +1,11 @@
 /**
- * liquid-glass-adapter.js — Connects reusable LiquidGlassKit globally to cpp-quest
+ * liquid-glass-adapter.js v2.0.0 — Connects LiquidGlassKit v2.0 globally to cpp-quest
  *
- * Respects ALL cpp-quest invariants:
- *   - Syncs strictly with window.CQFxTier (tiers 1-5 off, 6-7 standard, 8-11 high+Cauchy dispersion)
- *   - Zero audio / zero layout shift / zero scroll-time JS overhead
- *   - Hard exclusions: NEVER touches .pane-work, .CodeMirror, .kb-read, #cqFocusPanel
- *   - Cleanly upgrades #topbar, #glassDock (via .gdk-refract-lens), floating pills/FABs, & modals
+ * Syncs strictly with window.CQFxTier:
+ *   - Tiers 1-5: off (0 SVG filters, 0 overhead)
+ *   - Tiers 6-7: standard (Two-Zone Sharp-Bevel + Apple Quadratic Tone Curve + 4-Layer iOS 27 Rim)
+ *   - Tiers 8-11: high (+ 5-Band Energy-Conserving Spectral Dispersion + Pointer Light-Pool + ScrollEdgeEffect)
+ * Hard exclusions: NEVER touches .pane-work, .CodeMirror, .kb-read, #cqFocusPanel.
  */
 (function () {
   'use strict';
@@ -47,11 +47,7 @@
 
   function isExcluded(el) {
     if (!el || el.nodeType !== 1) return true;
-    try {
-      return el.matches(EXCLUDE) || Boolean(el.closest(EXCLUDE));
-    } catch (e) {
-      return true;
-    }
+    try { return el.matches(EXCLUDE) || Boolean(el.closest(EXCLUDE)); } catch (e) { return true; }
   }
 
   function mountOnce(el, opts) {
@@ -73,67 +69,77 @@
     dock.classList.add('lgk-dock-wired');
     mountOnce(lens, {
       preset: 'dock',
-      blur: 5.5,
+      profile: 'ios26',
+      blur: 6.0,
       bezel: 18,
       ior: 1.53,
       strength: 0.98,
+      depthEffect: 0.10,
       dispersion: 0.036,
+      toneStrength: 0.56,
       rimShineDark: 0.36,
-      rimShineLight: 0.48
+      rimShineLight: 0.48,
+      interactive: true
     });
   }
 
   function wireAll() {
-    // 1. Topbar (both student & teacher admin)
     var topbar = document.getElementById('topbar') || document.querySelector('.admin .topbar');
     if (topbar && !isExcluded(topbar)) {
       mountOnce(topbar, {
         preset: 'bar',
-        bezel: 12,
-        blur: 8,
+        profile: 'ios26',
+        bezel: 13,
+        blur: 8.0,
         ior: 1.48,
-        strength: 0.85,
-        dispersion: 0.028,
+        strength: 0.86,
+        dispersion: 0.026,
+        toneStrength: 0.62,
         rimShineDark: 0.24,
-        rimShineLight: 0.34
+        rimShineLight: 0.34,
+        interactive: false
       });
     }
 
-    // 2. Bottom floating glass Dock (dedicated lens layer so SVG filter never collides with corner-shape)
     wireDock();
 
-    // 3. Floating crystal-clear Liquid Glass pills & FABs
     var pillSels = ['.shop-cta', '.tutor-fab', '.fb-fab', '.cq-inbox-fab'];
     for (var i = 0; i < pillSels.length; i++) {
       var list = document.querySelectorAll(pillSels[i]);
       for (var j = 0; j < list.length; j++) {
         mountOnce(list[j], {
           preset: 'pill',
-          bezel: 11,
+          profile: 'ios26',
+          bezel: 12,
           blur: 1.8,
-          ior: 1.52,
-          strength: 0.88,
-          dispersion: 0.034,
+          ior: 1.54,
+          strength: 0.92,
+          depthEffect: 0.12,
+          dispersion: 0.036,
+          toneStrength: 0.30,
           rimShineDark: 0.34,
-          rimShineLight: 0.46
+          rimShineLight: 0.46,
+          interactive: true
         });
       }
     }
 
-    // 4. Floating sheet/modal chrome (never #cqFocusPanel!)
     var cardSels = ['.wn-card', '.modal-card', '.cz-panel', '.cq-fxt-pop'];
     for (var a = 0; a < cardSels.length; a++) {
       var cards = document.querySelectorAll(cardSels[a]);
       for (var b = 0; b < cards.length; b++) {
         mountOnce(cards[b], {
           preset: 'card',
-          bezel: 14,
-          blur: 10,
-          ior: 1.48,
-          strength: 0.85,
-          dispersion: 0.03,
+          profile: 'ios26',
+          bezel: 15,
+          blur: 9.5,
+          ior: 1.49,
+          strength: 0.86,
+          dispersion: 0.028,
+          toneStrength: 0.68,
           rimShineDark: 0.28,
-          rimShineLight: 0.38
+          rimShineLight: 0.38,
+          interactive: false
         });
       }
     }
@@ -145,6 +151,9 @@
   }
 
   function init() {
+    if (typeof LGK.setClarity === 'function') LGK.setClarity(0.42);
+    if (typeof LGK.enableScrollAdapt === 'function') LGK.enableScrollAdapt(true);
+    if (typeof LGK.mountScrollEdge === 'function') LGK.mountScrollEdge({ top: true, bottom: false });
     syncQuality();
     wireAll();
 
@@ -175,9 +184,6 @@
     }
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init, { once: true });
-  } else {
-    init();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
+  else init();
 })();
