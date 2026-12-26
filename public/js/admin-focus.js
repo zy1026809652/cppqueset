@@ -54,6 +54,8 @@
   let esRetryMs = 2000;
   let pollTimer = 0;
   let bgTimer = 0;
+  let awayTickTimer = 0;
+  let serverOffsetMs = 0;
   let docListenersBound = false;
   let connMode = 'poll';
   const selected = new Set();
@@ -185,10 +187,55 @@
     }</optgroup>`).join('');
   }
 
+  function calcAwaySec(s) {
+    if (!s || !s.online || !s.tabHidden || !s.tabHiddenSince) return 0;
+    const startMs = new Date(s.tabHiddenSince).getTime();
+    if (!startMs) return 0;
+    return Math.max(0, Math.floor((Date.now() + serverOffsetMs - startMs) / 1000));
+  }
+
+  function updateAwayClockDom() {
+    const awayList = roster.filter((s) => s.online && s.tabHidden && s.tabHiddenSince);
+    const banner = $('#cqFpAwayBanner');
+    if (banner) {
+      if (!awayList.length) {
+        banner.hidden = true;
+        banner.textContent = '';
+      } else {
+        banner.hidden = false;
+        const summary = awayList.slice(0, 4)
+          .map((s) => `${s.displayName} 已离开 ${calcAwaySec(s)} 秒`)
+          .join('；');
+        const more = awayList.length > 4 ? ` 等 ${awayList.length} 人` : '';
+        banner.textContent = `正在切屏中：${summary}${more}`;
+      }
+    }
+    const nodes = document.querySelectorAll('#cqFpList [data-away-id]');
+    nodes.forEach((el) => {
+      const id = el.dataset.awayId;
+      const st = roster.find((x) => String(x.id) === id);
+      if (st && st.online && st.tabHidden) {
+        el.textContent = `正在切屏 · ${calcAwaySec(st)}s`;
+      }
+    });
+  }
+
+  function syncAwayTimer() {
+    const need = panelOpen && roster.some((s) => s.online && s.tabHidden);
+    if (need && !awayTickTimer) {
+      awayTickTimer = setInterval(updateAwayClockDom, 1000);
+    } else if (!need && awayTickTimer) {
+      clearInterval(awayTickTimer);
+      awayTickTimer = 0;
+    }
+    updateAwayClockDom();
+  }
+
   function render() {
     const online = roster.filter((s) => s.online);
     const locked = roster.filter((s) => s.locked);
-    const alertStudents = roster.filter((s) => s.controlDisconnected || (s.online && (s.controls?.frozen || s.violationCount > 0)));
+    const awayNow = online.filter((s) => s.tabHidden);
+    const alertStudents = roster.filter((s) => s.controlDisconnected || (s.online && (s.tabHidden || s.controls?.frozen || s.violationCount > 0)));
     const discCount = roster.filter((s) => s.controlDisconnected).length;
 
     // 顶栏按钮与角标
@@ -209,6 +256,7 @@
     const setText = (id, v) => { const el = $(id); if (el) el.textContent = String(v); };
     setText('#cqFpOnline', online.length);
     setText('#cqFpLocked', locked.length);
+    setText('#cqFpAwayNow', awayNow.length);
     setText('#cqFpViolations', roster.filter((s) => s.online && s.violationCount > 0).length);
     setText('#cqFpDisc', discCount);
 
@@ -250,13 +298,22 @@
       const id = String(s.id);
       const on = Boolean(s.online);
       const c = s.controls || {};
-      const isAlert = Boolean(s.controlDisconnected || c.frozen || (on && s.violationCount > 0));
+      const isAlert = Boolean(s.controlDisconnected || c.frozen || (on && (s.tabHidden || s.violationCount > 0)));
       const cls = `cq-fp-item${on ? '' : ' is-offline'}${s.locked ? ' is-locked' : ''}${isAlert ? ' is-alert' : ''}`;
       const checked = selected.has(id) ? ' checked' : '';
       const tags = [];
+      if (on && s.tabHidden) {
+        tags.push(`<span class="cq-fp-tag is-away" data-away-id="${esc(id)}">正在切屏 · ${calcAwaySec(s)}s</span>`);
+      }
       if (s.controlDisconnected) tags.push(`<span class="cq-fp-tag is-bad">管控中失联 ${s.disconnectSec}s</span>`);
       else if (on) tags.push('<span class="cq-fp-tag is-online">● 在线</span>');
       else tags.push('<span class="cq-fp-tag is-offline">○ 离线</span>');
+
+      if (on) {
+        tags.push(s.isKiosk
+          ? '<span class="cq-fp-tag is-kiosk">🖥 专窗</span>'
+          : '<span class="cq-fp-tag is-offline">🌐 普通浏览器</span>');
+      }
 
       if (c.frozen) tags.push('<span class="cq-fp-tag is-bad">已冻结</span>');
       if (s.isFullscreen && on) tags.push('<span class="cq-fp-tag is-fs">全屏</span>');
@@ -293,12 +350,14 @@
         ${acts.length ? `<div class="cq-fp-item-acts">${acts.join('')}</div>` : ''}
       </div>`;
     }).join('');
+    syncAwayTimer();
   }
 
   async function refresh({ silent = false, force = false } = {}) {
     if (busy && !force) return;
     try {
       const data = await api('/api/admin/focus/roster');
+      if (data.serverTime) serverOffsetMs = Number(data.serverTime) - Date.now();
       roster = Array.isArray(data.students) ? data.students : [];
       cohorts = Array.isArray(data.cohorts) ? data.cohorts : [];
       syncRosterToAdminTable();
@@ -444,7 +503,21 @@
       es.addEventListener('roster_refresh', () => {
         refresh({ silent: true });
       });
-      es.addEventListener('student_update', () => {
+      es.addEventListener('student_update', (ev) => {
+        try {
+          const d = JSON.parse(ev.data);
+          const item = roster.find((s) => String(s.id) === String(d.studentId));
+          if (item) {
+            if (typeof d.online === 'boolean') item.online = d.online;
+            if (typeof d.tabHidden === 'boolean') item.tabHidden = d.tabHidden;
+            if (d.tabHiddenSince !== undefined) item.tabHiddenSince = d.tabHiddenSince;
+            if (typeof d.isKiosk === 'boolean') item.isKiosk = d.isKiosk;
+            if (typeof d.isFullscreen === 'boolean') item.isFullscreen = d.isFullscreen;
+            if (d.currentHash) item.currentHash = d.currentHash;
+            if (d.currentLabel) item.currentLabel = d.currentLabel;
+            render();
+          }
+        } catch { /* ignore */ }
         refresh({ silent: true });
       });
       es.addEventListener('violation', (ev) => {
@@ -499,6 +572,8 @@
     } else {
       clearInterval(pollTimer);
       pollTimer = 0;
+      clearInterval(awayTickTimer);
+      awayTickTimer = 0;
     }
   }
 
@@ -627,6 +702,7 @@
     disconnectSse();
     clearInterval(pollTimer); pollTimer = 0;
     clearInterval(bgTimer); bgTimer = 0;
+    clearInterval(awayTickTimer); awayTickTimer = 0;
     panelOpen = false;
     if (docListenersBound) {
       docListenersBound = false;

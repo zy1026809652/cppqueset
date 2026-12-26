@@ -332,3 +332,8 @@ body.ad-privacy :is(
     display: none !important;
   }
 }
+
+/* ── 19. 学生端严格隐藏教师后台入口（防止原生 [hidden] 被其它 flex 规则覆盖） ── */
+#nav-admin[hidden] {
+  display: none !important;
+}

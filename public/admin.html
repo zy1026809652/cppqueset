@@ -40,7 +40,7 @@
   <!-- 全站 Apple HIG 排版与元素几何终极收口层：覆盖全站 976 页与 21 套皮肤，必须最后加载 -->
   <link rel="stylesheet" href="/css/apple-hig-layout.css?v=20261226a">
   <link rel="stylesheet" href="/css/hig-audit-fixes-20261223.css?v=20261226a">
-  <link rel="stylesheet" href="/css/browser-opt.css?v=20261226a">
+  <link rel="stylesheet" href="/css/browser-opt.css?v=20261226d">
   <meta name="theme-color" content="#080c14" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#fdfbf3" media="(prefers-color-scheme: light)">
 </head>
@@ -130,6 +130,7 @@
         <span class="cq-fp-sub">零安装 · 跨网络 · 实时约束 Edge / Chrome 在线学生（离线学生自动跳过）</span>
       </div>
       <div class="cq-fp-head-actions">
+        <a class="cq-fp-mini cq-fp-kiosk-dl" id="cqFpKioskDl" href="/api/admin/focus/kiosk-launcher" download="小铁匠上课专窗.bat" title="下载 Windows 无标签栏上课专窗启动器（Edge/Chrome Kiosk），发给学生双击即可隐去标签栏与地址栏">⬇ 专窗启动器</a>
         <button type="button" class="cq-fp-release-all" id="cqFpReleaseAll" title="安全阀：立即解除名下全部学生的管控并清零违纪">一键全部解除</button>
         <button type="button" class="cq-fp-close" id="cqFpClose" aria-label="关闭课堂管控中心">✕</button>
       </div>
@@ -207,6 +208,7 @@
     <div class="cq-fp-stats">
       <span class="cq-fp-stat is-online">● 在线 <b id="cqFpOnline">0</b></span>
       <span class="cq-fp-stat is-locked">🔒 已管控 <b id="cqFpLocked">0</b></span>
+      <span class="cq-fp-stat is-alert">🔴 切屏中 <b id="cqFpAwayNow">0</b></span>
       <span class="cq-fp-stat is-alert">⚠ 违纪 <b id="cqFpViolations">0</b></span>
       <span class="cq-fp-stat is-alert">● 失联 <b id="cqFpDisc">0</b></span>
       <label class="cq-fp-check"><input type="checkbox" id="cqFpSelectOnline"> 全选在线</label>
@@ -215,6 +217,7 @@
       <button type="button" class="cq-fp-mini" id="cqFpClear">清空</button>
       <button type="button" class="cq-fp-mini" id="cqFpRefresh">刷新</button>
     </div>
+    <div class="cq-fp-away-banner" id="cqFpAwayBanner" role="status" aria-live="polite" hidden></div>
     <div class="cq-fp-msg" id="cqFpMsg" role="status" aria-live="polite" hidden></div>
     <div class="cq-fp-list" id="cqFpList"></div>
     <p class="cq-fp-note">反破解已启用：冻结/黑屏/断键盘时后端拒绝提交与运行代码（HTTP 423）；遮罩被删或改样式自动重建并报警；管控中学生强关页面/断网超 18s 标红置顶；禁止粘贴同步拦截瞬时大段注入（&gt;25 字）与多标签并发。注意：操作系统层 Alt+Tab 与长按 Esc 属浏览器内核保留能力，已通过全屏门禁与违纪实时冻结闭环应对。</p>
@@ -638,7 +641,7 @@
 <script src="/js/admin-cast.js?v=20261226a"></script>
 <script src="/js/apple-hig-motion.js?v=20261226a"></script>
   <script defer src="/js/hig-dialog.js?v=20261226a"></script>
-  <script src="/js/admin-focus.js?v=20261226c"></script>
-  <link rel="stylesheet" href="/css/admin-focus.css?v=20261226c">
+  <script src="/js/admin-focus.js?v=20261226d"></script>
+  <link rel="stylesheet" href="/css/admin-focus.css?v=20261226d">
 </body>
 </html>
