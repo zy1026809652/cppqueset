@@ -774,6 +774,8 @@
 
   function onDocClick(e) {
     if (!panelOpen) return;
+    // 若点击目标在面板内触发 re-render 后被同步移除，document.body.contains 会为 false，不能误判为点到面板外
+    if (!e.target || !document.body.contains(e.target)) return;
     if (e.target.closest('#cqFocusPanel') || e.target.closest('#adminFocusBtn') || e.target.closest('.hig-dialog-backdrop')) return;
     togglePanel(false);
   }

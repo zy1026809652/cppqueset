@@ -382,7 +382,7 @@ function loadAdminAssets() {
     .then(() => loadScript('/js/admin-v6.js?v=20261224g'))
     .then(() => loadScript('/js/admin-classroom.js?v=20261224g'))
     .then(() => loadScript('/js/admin-cast.js?v=20261224g'))
-    .then(() => loadScript('/js/admin-focus.js?v=20261226e'))
+    .then(() => loadScript('/js/admin-focus.js?v=20261226f'))
     .then(() => {
       if (!window.CQAdmin) throw new Error('后台没挂上（CQAdmin 未就绪）');
       return window.CQAdmin;
