@@ -111,7 +111,23 @@ async function send(text, ctx = null) {
   }
 }
 
+function isAdminView() {
+  return (
+    document.body.classList.contains('admin') ||
+    document.body.classList.contains('admin-mode') ||
+    /^#\/admin\b/.test(location.hash)
+  );
+}
+
+function syncAdminVisibility() {
+  if (!root) return;
+  const admin = isAdminView();
+  if (admin && isOpen) close();
+  root.hidden = admin;
+}
+
 function open() {
+  if (isAdminView()) return;
   const fb = document.getElementById('fbPanel');
   const fbFab = document.getElementById('fbFab');
   if (fb && !fb.hidden) { fb.hidden = true; if (fbFab) fbFab.classList.remove('is-open'); }
@@ -194,12 +210,14 @@ function build() {
   });
   let lastSlug = currentLevelSlug();
   window.addEventListener('hashchange', () => {
+    syncAdminVisibility();
     const cur = currentLevelSlug();
     if (cur && cur !== lastSlug) {
       lastSlug = cur;
       history = [];
     }
   });
+  syncAdminVisibility();
 
   root.querySelector('.tutor-form').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -213,6 +231,7 @@ function build() {
 }
 
 function askZero(detail = {}) {
+  if (isAdminView()) return;
   if (!root) {
     if (!currentUser()) return;
     build();
@@ -231,7 +250,10 @@ export function initTutor() {
     window.__CQTutorAsk = askZero;
     window.addEventListener('cq:tutor-ask', (e) => askZero((e && e.detail) || {}));
   }
-  if (root) return;
+  if (root) {
+    syncAdminVisibility();
+    return;
+  }
   // 没登录不挂——登录页放个陪练没有意义，而且它会调需要登录的接口
   if (!currentUser()) return;
   build();

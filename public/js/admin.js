@@ -230,6 +230,7 @@ async function boot() {
   if (!bound) {
     bindStatic();
     initDock();
+    initTableHScroll();
     bound = true;
   }
 
@@ -3064,6 +3065,65 @@ function watchBuild() {
   };
   check();
   buildWatch = setInterval(check, 20000);
+}
+
+/* 为宽表格（学生名单 / 关卡分析）提供「左滑 / 右滑」按钮条，仅在横向溢出时显示 */
+let hscrollCleanup = [];
+function initTableHScroll() {
+  disposeTableHScroll();
+  for (const id of ['studentTableWrap', 'levelTableWrap']) {
+    const wrap = document.getElementById(id);
+    if (!wrap || !wrap.parentNode) continue;
+    const bar = document.createElement('div');
+    bar.className = 'ad-hscroll-bar no-print';
+    bar.setAttribute('aria-label', '表格横向滑动控制');
+    bar.hidden = true;
+    bar.innerHTML = `
+      <button type="button" class="ad-hscroll-btn" data-dir="-1" aria-label="向左滑动表格">← 左滑</button>
+      <span class="ad-hscroll-hint muted">表格较宽，可点击按钮左右滑动查看操作列</span>
+      <button type="button" class="ad-hscroll-btn" data-dir="1" aria-label="向右滑动表格">右滑 →</button>
+    `;
+    wrap.parentNode.insertBefore(bar, wrap);
+    const btnL = bar.querySelector('[data-dir="-1"]');
+    const btnR = bar.querySelector('[data-dir="1"]');
+
+    const sync = () => {
+      const max = Math.max(0, wrap.scrollWidth - wrap.clientWidth);
+      const overflow = max > 4;
+      bar.hidden = !overflow;
+      if (overflow) {
+        btnL.disabled = wrap.scrollLeft <= 2;
+        btnR.disabled = wrap.scrollLeft >= max - 2;
+      }
+    };
+    const onClick = (e) => {
+      const b = e.target.closest('[data-dir]');
+      if (!b || b.disabled) return;
+      const dir = Number(b.getAttribute('data-dir')) || 1;
+      const step = Math.max(220, Math.round(wrap.clientWidth * 0.65));
+      wrap.scrollBy({ left: dir * step, behavior: 'smooth' });
+    };
+    bar.addEventListener('click', onClick);
+    wrap.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync, { passive: true });
+    const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(sync) : null;
+    if (ro) ro.observe(wrap);
+    const mo = typeof MutationObserver === 'function' ? new MutationObserver(sync) : null;
+    if (mo) mo.observe(wrap, { childList: true, subtree: true });
+    sync();
+    hscrollCleanup.push(() => {
+      bar.removeEventListener('click', onClick);
+      wrap.removeEventListener('scroll', sync);
+      window.removeEventListener('resize', sync);
+      if (ro) ro.disconnect();
+      if (mo) mo.disconnect();
+      bar.remove();
+    });
+  }
+}
+function disposeTableHScroll() {
+  for (const fn of hscrollCleanup) { try { fn(); } catch {} }
+  hscrollCleanup = [];
 }
 
 window.CQAdminReload = () => Promise.all([loadOverview(), loadClasses()]);

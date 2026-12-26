@@ -1073,3 +1073,65 @@ body:is(.admin, .admin-mode).admin-scope .ad-drawer-body {
     max-width: none !important;
   }
 }
+
+/* 教师界面不需要零号 AI 陪练（双保险：避免遮挡学生表格右侧操作按钮） */
+body:is(.admin, .admin-mode) :is(.tutor, .tutor-fab, .tutor-panel) {
+  display: none !important;
+}
+
+/* 宽表格左右滑动按钮条（学生名单 / 关卡分析，仅横向溢出时显现） */
+body:is(.admin, .admin-mode).admin-scope .ad-hscroll-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ad-line);
+  background: var(--ad-surface-2);
+}
+body:is(.admin, .admin-mode).admin-scope .ad-hscroll-bar[hidden] {
+  display: none !important;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-hscroll-hint {
+  font-size: calc(12.5px * var(--font-scale, 1));
+  color: var(--ad-muted);
+  text-align: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-hscroll-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ad-line-strong);
+  background: var(--ad-surface);
+  color: var(--ad-ink);
+  font-family: var(--font-ui);
+  font-size: calc(13px * var(--font-scale, 1));
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms var(--ad-ease), border-color 140ms var(--ad-ease), opacity 140ms ease;
+}
+body:is(.admin, .admin-mode).admin-scope .ad-hscroll-btn:hover:not(:disabled) {
+  border-color: var(--ad-accent);
+  color: var(--ad-accent);
+  background: var(--ad-accent-soft);
+}
+body:is(.admin, .admin-mode).admin-scope .ad-hscroll-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+@media (pointer: coarse) {
+  body:is(.admin, .admin-mode).admin-scope .ad-hscroll-btn {
+    min-height: 44px;
+    padding: 6px 16px;
+  }
+}
