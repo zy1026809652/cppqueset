@@ -1079,11 +1079,11 @@ body:is(.admin, .admin-mode) :is(.tutor, .tutor-fab, .tutor-panel) {
   display: none !important;
 }
 
-/* 教师后台顶栏极简：只保留 教师端说明(.brand)、课堂工具(#adminClassToolBtn)、学生视图(#backToApp)、显示(#adminPrefsBtn) */
+/* 教师后台顶栏极简：保留 教师端说明(.brand)、课堂管控(#adminFocusBtn)、课堂工具(#adminClassToolBtn)、学生视图(#backToApp)、显示(#adminPrefsBtn) */
 body:is(.admin, .admin-mode).admin-scope #app > .topbar .adm-top-lead > :not(.brand) {
   display: none !important;
 }
-body:is(.admin, .admin-mode).admin-scope #app > .topbar .who > :not(#adminClassToolBtn):not(#backToApp):not(#adminPrefsBtn):not(#adminPrefsPop) {
+body:is(.admin, .admin-mode).admin-scope #app > .topbar .who > :not(#adminFocusBtn):not(#adminClassToolBtn):not(#backToApp):not(#adminPrefsBtn):not(#adminPrefsPop) {
   display: none !important;
 }
 

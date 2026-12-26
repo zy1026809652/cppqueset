@@ -363,7 +363,7 @@ function loadAdminAssets() {
     loadCss('/css/admin-v4.css?v=20261224g'),
     loadCss('/css/admin-v6.css?v=20261224g'),
     loadCss('/css/admin-dock-home.css?v=20261224g'),
-    loadCss('/css/admin-hig.css?v=20261224g'),
+    loadCss('/css/admin-hig.css?v=20261226b'),
     loadCss('/css/admin-focus.css?v=20261226b'),
   ];
 
