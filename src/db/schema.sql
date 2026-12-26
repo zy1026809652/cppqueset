@@ -470,6 +470,23 @@ ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS last_violation_at TIMEST
 ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS last_violation_reason VARCHAR(80) NOT NULL DEFAULT '';
 ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS tab_hidden_since TIMESTAMPTZ;
 ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS is_kiosk BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS has_extension BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS extension_version VARCHAR(24) NOT NULL DEFAULT '';
+ALTER TABLE classroom_presence ADD COLUMN IF NOT EXISTS bypass_until TIMESTAMPTZ;
+
+-- 浏览器守护扩展：按教师隔离的云端动态网站白名单与每日 5 位随机放行权限码
+CREATE TABLE IF NOT EXISTS teacher_focus_whitelist (
+  teacher_id          BIGINT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  enabled             BOOLEAN NOT NULL DEFAULT TRUE,
+  mode                VARCHAR(24) NOT NULL DEFAULT 'always',
+  domains_json        JSONB NOT NULL DEFAULT '["129.204.5.3","luogu.com.cn","luogu.com","wenshushu.cn"]'::jsonb,
+  store_url           TEXT NOT NULL DEFAULT '',
+  passcode_code       CHAR(5) NOT NULL DEFAULT '',
+  passcode_date       VARCHAR(16) NOT NULL DEFAULT '',
+  passcode_rotated_at TIMESTAMPTZ,
+  version             INT NOT NULL DEFAULT 1,
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 
 
 

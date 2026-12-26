@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>隐私政策 · 小铁匠课堂守护扩展</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #f5f5f7; --card: #fff; --ink: #1d1d1f; --ink2: #6e6e73; --line: rgba(0,0,0,.1); }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0b0f17; --card: #151b26; --ink: #f5f5f7; --ink2: #9ca3af; --line: rgba(255,255,255,.12); } }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 32px 16px; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: 1.65; }
+    main { max-width: 720px; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 28px 30px; }
+    h1 { margin: 0 0 8px; font-size: 24px; }
+    h2 { margin: 22px 0 8px; font-size: 16px; }
+    p, li { font-size: 14.5px; color: var(--ink); }
+    .meta { color: var(--ink2); font-size: 13px; margin: 0 0 18px; }
+    a { color: #007aff; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>小铁匠课堂守护 · 扩展隐私政策</h1>
+    <p class="meta">更新日期：2026-12-26 · 适用扩展：小铁匠课堂守护 · 网站白名单（Manifest V3）</p>
+
+    <h2>1. 扩展用途</h2>
+    <p>本扩展仅用于编程课堂学习期间的网站白名单专注管理，帮助学生屏蔽无关网页，并在老师提供今日 5 位权限码时临时放行 10 分钟。</p>
+
+    <h2>2. 我们不收集哪些数据</h2>
+    <ul>
+      <li>不收集、不上传任何浏览历史记录或访问过的网页列表。</li>
+      <li>不读取、不修改、不上传任何网页正文、表单内容、密码或聊天消息。</li>
+      <li>不包含任何第三方广告、统计分析脚本或追踪器。</li>
+      <li>不向任何第三方出售、共享或转让用户数据。</li>
+    </ul>
+
+    <h2>3. 本地存储与网络通信</h2>
+    <ul>
+      <li><strong>本地存储</strong>：仅在浏览器本地保存老师配置的白名单域名列表、白名单版本号、本地拦截计数、最近一次被拦截地址（仅用于拦截页提示）及 10 分钟临时放行到期时间戳。</li>
+      <li><strong>服务器通信</strong>：仅与小铁匠课堂服务器（<code>129.204.5.3</code>）通信，用于同步白名单域名、校验教师会话（以区分教师端免拦截模式）及验证 5 位临时放行权限码。</li>
+    </ul>
+
+    <h2>4. 权限说明</h2>
+    <ul>
+      <li><code>declarativeNetRequest</code> / <code>tabs</code> / <code>&lt;all_urls&gt;</code>：用于将非白名单网址的顶层跳转重定向至扩展内置提示页，并在白名单收紧时清理已打开的非白名单标签页。</li>
+      <li><code>storage</code>：持久化保存本地白名单缓存与放行状态。</li>
+      <li><code>alarms</code>：每分钟自动同步一次最新白名单，并在 10 分钟临时放行到期后准时恢复拦截。</li>
+    </ul>
+
+    <h2>5. 卸载与清除</h2>
+    <p>用户可随时在浏览器扩展管理页面停用或卸载本扩展，所有本地缓存数据将随卸载自动清除。</p>
+    <p><a href="/">← 返回小铁匠少儿编程</a></p>
+  </main>
+</body>
+</html>

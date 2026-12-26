@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>小铁匠课堂守护</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="hdr">
+    <div class="brand">
+      <span class="ico" aria-hidden="true">🛡</span>
+      <div>
+        <strong>小铁匠课堂守护</strong>
+        <span class="role" id="roleLabel">正在识别身份…</span>
+      </div>
+    </div>
+    <span class="badge" id="statusBadge">检测中</span>
+  </header>
+
+  <!-- 学生端视图 -->
+  <section id="studentView" hidden>
+    <div class="bypass-banner" id="bypassBanner" hidden>
+      <div>
+        <strong>🎟 临时放行中</strong>
+        <span id="bypassTimer">剩余 10:00</span>
+      </div>
+      <button type="button" class="mini danger" id="endBypassBtn">提前恢复拦截</button>
+    </div>
+
+    <div class="card">
+      <div class="row-head">
+        <span class="label">输入老师 5 位权限码（放行 10 分钟）</span>
+      </div>
+      <form class="code-form" id="stuCodeForm">
+        <input id="stuCodeInput" type="text" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="5 位数字">
+        <button type="submit" class="btn warn" id="stuCodeBtn">放行</button>
+      </form>
+      <p class="msg" id="stuMsg" hidden></p>
+    </div>
+
+    <div class="card">
+      <div class="row-head">
+        <span class="label">当前白名单域名</span>
+        <span class="meta" id="wlMeta">v1</span>
+      </div>
+      <div class="chips" id="stuChips"></div>
+      <div class="stats-row">
+        <span>已拦截：<b id="blockedCount">0</b> 次</span>
+        <span id="syncMeta">未同步</span>
+      </div>
+    </div>
+
+    <div class="foot-actions">
+      <button type="button" class="btn" id="stuSyncBtn">立即同步</button>
+      <button type="button" class="btn primary" id="stuOpenSiteBtn">打开小铁匠课堂</button>
+    </div>
+  </section>
+
+  <!-- 教师端视图 -->
+  <section id="teacherView" hidden>
+    <div class="card teacher-code-card">
+      <span class="label">🔑 今日学生临时放行权限码（每日 00:00 自动更新）</span>
+      <div class="big-code-row">
+        <code id="teacherCode">-----</code>
+        <div class="code-btns">
+          <button type="button" class="btn primary" id="teacherCopyBtn">复制</button>
+          <button type="button" class="btn" id="teacherRotateBtn">换一个</button>
+        </div>
+      </div>
+      <p class="meta" id="teacherCodeDate">学生输入此码可临时放行 10 分钟无限制浏览</p>
+      <p class="msg" id="teacherMsg" hidden></p>
+    </div>
+
+    <div class="card">
+      <div class="row-head">
+        <span class="label">教师本机免拦截 · 当前学生白名单</span>
+        <span class="meta" id="teacherWlMeta">v1</span>
+      </div>
+      <div class="chips" id="teacherChips"></div>
+    </div>
+
+    <div class="foot-actions">
+      <button type="button" class="btn" id="teacherSyncBtn">刷新状态</button>
+      <button type="button" class="btn primary" id="teacherOpenAdminBtn">打开教师管控台</button>
+    </div>
+  </section>
+
+  <script src="popup.js"></script>
+</body>
+</html>

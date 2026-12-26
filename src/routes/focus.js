@@ -7,6 +7,8 @@
  * 教师端：SSE 实时流 / 在线态势名册 / 4 类强制跳转目录 / 批量管控 / 一键解除
  */
 
+const path = require('node:path');
+const fs = require('node:fs');
 const express = require('express');
 const { requireAuth, requireTeacher } = require('../middleware/auth');
 const { badRequest } = require('../middleware/errors');
@@ -14,7 +16,69 @@ const focus = require('../lib/focus-control');
 const bus = require('../lib/focus-bus');
 
 const router = express.Router();
+const publicWriteRouter = express.Router();
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+
+const EXTENSION_BUNDLE_PATH = path.resolve(__dirname, '../../deliverables/xiaotiejiang-guard-installer.zip');
+const PASSCODE_FAIL_WINDOW_MS = 5 * 60 * 1000;
+const PASSCODE_MAX_FAILS = 5;
+const passcodeFails = new Map(); // key -> { count, firstAt }
+
+function sendExtensionBundle(res) {
+  if (!fs.existsSync(EXTENSION_BUNDLE_PATH)) {
+    return res.status(404).json({ ok: false, error: { message: '扩展安装包尚未构建，请联系老师或管理员重新打包' } });
+  }
+  res.setHeader('Content-Type', 'application/zip');
+  res.setHeader(
+    'Content-Disposition',
+    'attachment; filename="xiaotiejiang-guard-installer.zip"; filename*=UTF-8\'\'%E5%B0%8F%E9%93%81%E5%8C%A0%E8%AF%BE%E5%A0%82%E5%AE%88%E6%8A%A4-%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85.zip',
+  );
+  res.setHeader('Cache-Control', 'no-store');
+  return res.sendFile(EXTENSION_BUNDLE_PATH);
+}
+
+// 挂载在 csrfProtection 之前的公开写路由（严格 JSON + 限流 5 次/5 分钟）
+publicWriteRouter.post('/focus/passcode/verify', wrap(async (req, res) => {
+  const ct = String(req.headers['content-type'] || '').toLowerCase();
+  if (!ct.includes('application/json')) {
+    return res.status(415).json({ ok: false, error: { message: '请求格式必须为 application/json' } });
+  }
+  const now = Date.now();
+  const key = `${req.ip || 'anon'}:${req.user ? req.user.id : 'guest'}`;
+  let rec = passcodeFails.get(key);
+  if (rec && now - rec.firstAt > PASSCODE_FAIL_WINDOW_MS) {
+    passcodeFails.delete(key);
+    rec = null;
+  }
+  if (rec && rec.count >= PASSCODE_MAX_FAILS) {
+    return res.status(429).json({
+      ok: false,
+      error: { message: '权限码输错次数过多，请 5 分钟后再试或联系老师' },
+    });
+  }
+
+  const body = req.body || {};
+  const result = await focus.verifyPasscode(body.code, {
+    teacherIdHint: body.teacherId,
+    user: req.user,
+  });
+  res.set('Cache-Control', 'no-store');
+  if (!result.ok) {
+    const next = rec ? { count: rec.count + 1, firstAt: rec.firstAt } : { count: 1, firstAt: now };
+    passcodeFails.set(key, next);
+    if (passcodeFails.size > 3000) {
+      for (const [k, v] of passcodeFails) if (now - v.firstAt > PASSCODE_FAIL_WINDOW_MS) passcodeFails.delete(k);
+    }
+    const left = Math.max(0, PASSCODE_MAX_FAILS - next.count);
+    return res.status(400).json({
+      ok: false,
+      error: { message: `权限码错误或已过期（每日 00:00 更新），剩余 ${left} 次机会` },
+    });
+  }
+
+  passcodeFails.delete(key);
+  return res.json(result);
+}));
 
 // 心跳节流：同一学生 1.5 秒内重复且未变更页面时直接回状态，避免写库压力
 const lastBeat = new Map();
@@ -40,9 +104,23 @@ router.get('/focus/stream', requireAuth, wrap(async (req, res) => {
     return res.end();
   }
   bus.attachStudent(req.user.id, res);
-  const state = await focus.getFocusState(req.user.id);
-  bus.writeEvent(res, 'state', state);
+  const [state, whitelist] = await Promise.all([
+    focus.getFocusState(req.user.id),
+    focus.getPublicWhitelist(null, req.user),
+  ]);
+  bus.writeEvent(res, 'state', { ...state, whitelist });
+  bus.writeEvent(res, 'whitelist', whitelist);
 }));
+
+/** 公开/学生端同步白名单配置（绝不返回 5 位权限码） */
+router.get('/focus/whitelist', wrap(async (req, res) => {
+  const wl = await focus.getPublicWhitelist(req.query.teacherId, req.user);
+  res.set('Cache-Control', 'no-store');
+  res.json({ ok: true, ...wl });
+}));
+
+/** 公开下载 Windows 守护扩展引导安装包 */
+router.get('/focus/extension-bundle', (req, res) => sendExtensionBundle(res));
 
 router.get('/focus/status', requireAuth, wrap(async (req, res) => {
   if (req.user.role !== 'student') {
@@ -166,6 +244,26 @@ router.get('/admin/focus/kiosk-launcher', requireTeacher, wrap(async (req, res) 
   res.send(lines.join('\r\n'));
 }));
 
+router.get('/admin/focus/extension-bundle', requireTeacher, (req, res) => sendExtensionBundle(res));
+
+router.get('/admin/focus/whitelist', requireTeacher, wrap(async (req, res) => {
+  const wl = await focus.getTeacherWhitelist(req.user.id, { includePasscode: true });
+  res.set('Cache-Control', 'no-store');
+  res.json({ ok: true, isTeacher: true, csrfToken: req.csrfToken || '', ...wl });
+}));
+
+router.put('/admin/focus/whitelist', requireTeacher, wrap(async (req, res) => {
+  const wl = await focus.saveTeacherWhitelist(req.user.id, req.body || {});
+  res.set('Cache-Control', 'no-store');
+  res.json({ ok: true, ...wl });
+}));
+
+router.post('/admin/focus/whitelist/rotate-code', requireTeacher, wrap(async (req, res) => {
+  const wl = await focus.rotateTeacherPasscode(req.user.id);
+  res.set('Cache-Control', 'no-store');
+  res.json({ ok: true, ...wl });
+}));
+
 router.post('/admin/focus/apply', requireTeacher, wrap(async (req, res) => {
   const body = req.body || {};
   const hasScope = Boolean(
@@ -199,6 +297,7 @@ router.post('/admin/focus/release', requireTeacher, wrap(async (req, res) => {
     cohort: body.cohort,
     studentIds: body.studentIds,
     unfreezeOnly: Boolean(body.unfreezeOnly),
+    revokeBypassOnly: Boolean(body.revokeBypassOnly),
     clearViolations: Boolean(body.clearViolations),
   });
   res.json(result);
@@ -232,4 +331,5 @@ router.post('/admin/focus/unlock', requireTeacher, wrap(async (req, res) => {
   res.json(result);
 }));
 
+router.publicWriteRouter = publicWriteRouter;
 module.exports = router;

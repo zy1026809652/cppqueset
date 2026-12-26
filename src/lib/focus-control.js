@@ -35,6 +35,12 @@ const MAX_REASON_LEN = 120;
 const MAX_LABEL_LEN = 120;
 const MAX_BATCH = 250;
 const MAX_VIOLATION_SEC = 3600;
+const DEFAULT_WHITELIST_DOMAINS = Object.freeze(['129.204.5.3', 'luogu.com.cn', 'luogu.com', 'wenshushu.cn']);
+const PROTECTED_WHITELIST_DOMAINS = Object.freeze(['129.204.5.3']);
+const MAX_WHITELIST_DOMAINS = 120;
+const BYPASS_DURATION_MS = 10 * 60 * 1000;
+const DOMAIN_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+)$/;
+const IPV4_RE = /^(?:\d{1,3}\.){3}\d{1,3}$/;
 const ROUTE_RE = /^#\/(?:level\/[a-z0-9_-]{1,80}|knowledge(?:\/[a-z0-9_-]{1,80}|#kb-mod-\d{1,3})?|gesp|rescue|map|progress)$/i;
 const VIOLATION_KINDS = new Map([
   ['exit_fullscreen', '退出全屏'],
@@ -45,6 +51,7 @@ const VIOLATION_KINDS = new Map([
   ['devtools_open', '打开开发者工具'],
   ['multi_tab', '多开标签/窗口'],
   ['paste_attempt', '尝试绕过粘贴限制'],
+  ['ext_missing', '未开启守护扩展'],
 ]);
 
 let lastExpireSweepMs = 0;
@@ -72,6 +79,84 @@ function sanitizeRoute(raw) {
   return s;
 }
 
+function todayShanghai(nowMs = Date.now()) {
+  return new Date(nowMs + 8 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+function generateFiveDigitCode() {
+  return String(crypto.randomInt(10000, 100000));
+}
+
+function safeCodeEqual(a, b) {
+  const sa = String(a || '').trim();
+  const sb = String(b || '').trim();
+  if (!/^\d{5}$/.test(sa) || !/^\d{5}$/.test(sb)) return false;
+  return crypto.timingSafeEqual(Buffer.from(sa), Buffer.from(sb));
+}
+
+function isValidIpv4(host) {
+  if (!IPV4_RE.test(host)) return false;
+  return host.split('.').every((part) => {
+    const n = Number(part);
+    return Number.isInteger(n) && n >= 0 && n <= 255 && String(n) === part;
+  });
+}
+
+function sanitizeDomain(raw) {
+  let s = String(raw === null || raw === undefined ? '' : raw).trim().toLowerCase();
+  if (!s || /[\s\r\n\t<>'"`\\]/.test(s)) return '';
+  // 去掉协议头
+  s = s.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
+  // 只取 host 部分（丢弃路径、查询参数、锚点、账号信息）
+  s = s.split(/[/?#]/)[0];
+  if (s.includes('@')) s = s.split('@').pop();
+  // 去掉端口号
+  if (/^\[\S+\]/.test(s)) return '';
+  s = s.replace(/:\d{1,5}$/, '');
+  // 去掉通配前缀与尾部点
+  s = s.replace(/^(?:\*\.)+/, '').replace(/\.+$/, '');
+  if (!s || s.length > 253) return '';
+  if (s === 'localhost') return 'localhost';
+  if (isValidIpv4(s)) return s;
+  if (DOMAIN_RE.test(s)) return s;
+  return '';
+}
+
+function normalizeWhitelistDomains(rawList, extraProtected = []) {
+  const out = [];
+  const seen = new Set();
+  const push = (item) => {
+    const d = sanitizeDomain(item);
+    if (!d || seen.has(d)) return;
+    seen.add(d);
+    out.push(d);
+  };
+  for (const p of PROTECTED_WHITELIST_DOMAINS) push(p);
+  if (Array.isArray(extraProtected)) {
+    for (const p of extraProtected) push(p);
+  }
+  const src = Array.isArray(rawList)
+    ? rawList
+    : (typeof rawList === 'string' ? rawList.split(/[,，;\s]+/) : []);
+  for (const item of src) {
+    if (out.length >= MAX_WHITELIST_DOMAINS) break;
+    push(item);
+  }
+  return out;
+}
+
+function sanitizeStoreUrl(raw) {
+  const s = String(raw || '').trim().slice(0, 300);
+  if (!s) return '';
+  try {
+    const u = new URL(s);
+    if (u.protocol !== 'https:') return '';
+    return u.toString();
+  } catch {
+    return '';
+  }
+}
+
 function emptyControls() {
   return {
     fullscreen: false,
@@ -79,6 +164,7 @@ function emptyControls() {
     blockMouse: false,
     blackout: false,
     blockPaste: false,
+    requireExtension: false,
     pinRoute: '',
     pinLabel: '',
     autoFreezeAfter: 0,
@@ -100,6 +186,7 @@ function normalizeControls(raw) {
     blockMouse: Boolean(src.blockMouse),
     blackout: Boolean(src.blackout),
     blockPaste: Boolean(src.blockPaste),
+    requireExtension: Boolean(src.requireExtension),
     pinRoute,
     pinLabel: pinRoute ? cleanText(src.pinLabel, MAX_LABEL_LEN, '') : '',
     autoFreezeAfter,
@@ -116,6 +203,7 @@ function hasActiveControls(c) {
     || c.blockMouse
     || c.blackout
     || c.blockPaste
+    || c.requireExtension
     || c.pinRoute
     || c.frozen,
   );
@@ -147,6 +235,9 @@ function stateFromRow(row) {
       tabHidden: false,
       tabHiddenSince: null,
       isKiosk: false,
+      hasExtension: false,
+      extensionVersion: '',
+      bypassUntil: null,
       violationCount: 0,
       violationSec: 0,
       lastViolationAt: null,
@@ -181,6 +272,9 @@ function stateFromRow(row) {
     tabHidden: Boolean(row.tabHidden),
     tabHiddenSince: row.tabHiddenSince || null,
     isKiosk: Boolean(row.isKiosk),
+    hasExtension: Boolean(row.hasExtension),
+    extensionVersion: cleanText(row.extensionVersion, 24, ''),
+    bypassUntil: row.bypassUntil || null,
     violationCount: Math.max(0, Number(row.violationCount || 0)),
     violationSec: Math.max(0, Number(row.violationSec || 0)),
     lastViolationAt: row.lastViolationAt || null,
@@ -206,6 +300,9 @@ const SELECT_STATE_COLS = `
   tab_hidden AS "tabHidden",
   tab_hidden_since AS "tabHiddenSince",
   is_kiosk AS "isKiosk",
+  has_extension AS "hasExtension",
+  extension_version AS "extensionVersion",
+  bypass_until AS "bypassUntil",
   violation_count AS "violationCount",
   violation_sec AS "violationSec",
   last_violation_at AS "lastViolationAt",
@@ -272,6 +369,10 @@ async function heartbeat(user, session, payload = {}) {
   const isFs = typeof p.isFullscreen === 'boolean' ? p.isFullscreen : null;
   const tabHidden = typeof p.tabHidden === 'boolean' ? p.tabHidden : null;
   const isKiosk = typeof p.isKiosk === 'boolean' ? p.isKiosk : null;
+  const hasExt = typeof p.hasExtension === 'boolean' ? p.hasExtension : null;
+  const extVer = typeof p.extensionVersion === 'string'
+    ? String(p.extensionVersion).replace(/[^a-zA-Z0-9._-]/g, '').slice(0, 24)
+    : null;
 
   await autoReleaseExpiredControls(teacherId || null);
 
@@ -287,6 +388,8 @@ async function heartbeat(user, session, payload = {}) {
               is_fullscreen AS "isFullscreen",
               tab_hidden AS "tabHidden",
               is_kiosk AS "isKiosk",
+              has_extension AS "hasExtension",
+              extension_version AS "extensionVersion",
               focus_locked AS "focusLocked",
               controls_json AS "controlsJson"
          FROM classroom_presence
@@ -312,13 +415,15 @@ async function heartbeat(user, session, payload = {}) {
     await query(
       `INSERT INTO classroom_presence (
          student_id, teacher_id, session_id, boot_id, last_seen_at,
-         current_hash, current_label, is_fullscreen, tab_hidden, tab_hidden_since, is_kiosk, updated_at
+         current_hash, current_label, is_fullscreen, tab_hidden, tab_hidden_since, is_kiosk,
+         has_extension, extension_version, updated_at
        )
        VALUES (
          $1, $2, $3, $4, now(),
          COALESCE($5, ''), COALESCE($6, ''), COALESCE($7, FALSE), COALESCE($8, FALSE),
          CASE WHEN $8 IS TRUE THEN now() ELSE NULL END,
-         COALESCE($9, FALSE), now()
+         COALESCE($9, FALSE),
+         COALESCE($10, FALSE), COALESCE($11, ''), now()
        )
        ON CONFLICT (student_id) DO UPDATE SET
          teacher_id = EXCLUDED.teacher_id,
@@ -335,8 +440,13 @@ async function heartbeat(user, session, payload = {}) {
            ELSE classroom_presence.tab_hidden_since
          END,
          is_kiosk = COALESCE($9, classroom_presence.is_kiosk),
+         has_extension = COALESCE($10, classroom_presence.has_extension),
+         extension_version = CASE
+           WHEN $10 IS FALSE THEN ''
+           ELSE COALESCE($11, classroom_presence.extension_version)
+         END,
          updated_at = now()`,
-      [studentId, teacherId, sid, cleanBoot, curHash, curLabel, isFs, tabHidden, isKiosk],
+      [studentId, teacherId, sid, cleanBoot, curHash, curLabel, isFs, tabHidden, isKiosk, hasExt, extVer],
     );
 
     if (
@@ -345,12 +455,17 @@ async function heartbeat(user, session, payload = {}) {
       || (isFs !== null && isFs !== Boolean(prevState?.isFullscreen))
       || (tabHidden !== null && tabHidden !== Boolean(prevState?.tabHidden))
       || (isKiosk !== null && isKiosk !== Boolean(prevState?.isKiosk))
+      || (hasExt !== null && hasExt !== Boolean(prevState?.hasExtension))
+      || (extVer !== null && extVer !== String(prevState?.extensionVersion || ''))
     ) {
       notifyTeacher = true;
     }
   }
 
   const state = await getFocusState(studentId);
+  const whitelist = teacherId
+    ? await getTeacherWhitelist(teacherId, { includePasscode: false })
+    : null;
   if (multiTabDetected && teacherId) {
     await recordViolation(user, {
       kind: 'multi_tab',
@@ -369,11 +484,14 @@ async function heartbeat(user, session, payload = {}) {
       tabHidden: state.tabHidden,
       tabHiddenSince: state.tabHiddenSince,
       isKiosk: state.isKiosk,
+      hasExtension: state.hasExtension,
+      extensionVersion: state.extensionVersion,
+      bypassUntil: state.bypassUntil,
       multiTabAlert: multiTabDetected,
       at: Date.now(),
     });
   }
-  return { ok: true, ...state, multiTabAlert: multiTabDetected };
+  return { ok: true, ...state, whitelist, multiTabAlert: multiTabDetected };
 }
 
 /** 学生主动退出登录：标记离线（管控状态保留，重登立即恢复） */
@@ -440,7 +558,7 @@ async function recordViolation(user, payload = {}) {
   if (!rows[0]) return { ok: true, ignored: true };
 
   const cur = stateFromRow(rows[0]);
-  const isSecurityKind = kind === 'dom_tamper' || kind === 'devtools_open' || kind === 'multi_tab' || kind === 'paste_attempt';
+  const isSecurityKind = kind === 'dom_tamper' || kind === 'devtools_open' || kind === 'multi_tab' || kind === 'paste_attempt' || kind === 'ext_missing';
   if (!isSecurityKind && !cur.controls.fullscreen && !cur.controls.blackout && !cur.controls.frozen) {
     return { ok: true, ...cur, ignored: true };
   }
@@ -539,6 +657,9 @@ async function getRoster(teacherId) {
             p.tab_hidden AS "tabHidden",
             p.tab_hidden_since AS "tabHiddenSince",
             p.is_kiosk AS "isKiosk",
+            p.has_extension AS "hasExtension",
+            p.extension_version AS "extensionVersion",
+            p.bypass_until AS "bypassUntil",
             p.violation_count AS "violationCount",
             p.violation_sec AS "violationSec",
             p.last_violation_at AS "lastViolationAt",
@@ -581,6 +702,9 @@ async function getRoster(teacherId) {
       tabHidden: st.tabHidden,
       tabHiddenSince: st.tabHiddenSince,
       isKiosk: st.isKiosk,
+      hasExtension: st.hasExtension,
+      extensionVersion: st.extensionVersion,
+      bypassUntil: st.bypassUntil,
       violationCount: st.violationCount,
       violationSec: st.violationSec,
       lastViolationAt: st.lastViolationAt,
@@ -721,6 +845,9 @@ async function resolveOnlineTargets(teacherId, { studentIds, cohort, selectAllOn
             p.tab_hidden AS "tabHidden",
             p.tab_hidden_since AS "tabHiddenSince",
             p.is_kiosk AS "isKiosk",
+            p.has_extension AS "hasExtension",
+            p.extension_version AS "extensionVersion",
+            p.bypass_until AS "bypassUntil",
             p.violation_count AS "violationCount",
             p.violation_sec AS "violationSec",
             p.last_violation_at AS "lastViolationAt",
@@ -784,6 +911,7 @@ async function applyControls(teacherId, actorId, opts = {}) {
       if (typeof patch.blockMouse === 'boolean') next.blockMouse = patch.blockMouse;
       if (typeof patch.blackout === 'boolean') next.blackout = patch.blackout;
       if (typeof patch.blockPaste === 'boolean') next.blockPaste = patch.blockPaste;
+      if (typeof patch.requireExtension === 'boolean') next.requireExtension = patch.requireExtension;
       if (typeof patch.frozen === 'boolean') next.frozen = patch.frozen;
       if (patch.autoFreezeAfter !== undefined) {
         const n = Number(patch.autoFreezeAfter);
@@ -865,8 +993,11 @@ async function applyControls(teacherId, actorId, opts = {}) {
   return { ok: true, applied, skippedOffline, lockVersion: version };
 }
 
-/** 批量解除管控 / 单人放行 / 清零违纪（unlockAll 为安全阀，不限于在线学生） */
+/** 批量解除管控 / 单人放行 / 收回临时放行 / 清零违纪（unlockAll 为安全阀，不限于在线学生） */
 async function releaseControls(teacherId, opts = {}) {
+  if (opts.revokeBypassOnly) {
+    return revokeStudentBypass(teacherId, opts.studentIds);
+  }
   const params = [teacherId];
   let scopeSql = '';
   if (opts.unlockAll) {
@@ -904,6 +1035,8 @@ async function releaseControls(teacherId, opts = {}) {
                   p.last_seen_at AS "lastSeenAt", p.controls_json AS "controlsJson", p.nav_seq AS "navSeq",
                   p.nav_target AS "navTarget", p.nav_label AS "navLabel", p.current_hash AS "currentHash",
                   p.current_label AS "currentLabel", p.is_fullscreen AS "isFullscreen", p.tab_hidden AS "tabHidden",
+                  p.tab_hidden_since AS "tabHiddenSince", p.is_kiosk AS "isKiosk",
+                  p.has_extension AS "hasExtension", p.extension_version AS "extensionVersion", p.bypass_until AS "bypassUntil",
                   p.violation_count AS "violationCount", p.violation_sec AS "violationSec",
                   p.last_violation_at AS "lastViolationAt", p.last_violation_reason AS "lastViolationReason"`,
       params,
@@ -933,6 +1066,8 @@ async function releaseControls(teacherId, opts = {}) {
                   p.last_seen_at AS "lastSeenAt", p.controls_json AS "controlsJson", p.nav_seq AS "navSeq",
                   p.nav_target AS "navTarget", p.nav_label AS "navLabel", p.current_hash AS "currentHash",
                   p.current_label AS "currentLabel", p.is_fullscreen AS "isFullscreen", p.tab_hidden AS "tabHidden",
+                  p.tab_hidden_since AS "tabHiddenSince", p.is_kiosk AS "isKiosk",
+                  p.has_extension AS "hasExtension", p.extension_version AS "extensionVersion", p.bypass_until AS "bypassUntil",
                   p.violation_count AS "violationCount", p.violation_sec AS "violationSec",
                   p.last_violation_at AS "lastViolationAt", p.last_violation_reason AS "lastViolationReason"`,
       params,
@@ -995,6 +1130,9 @@ async function checkActionBlocked(user) {
     if (c.blockKeyboard) {
       return { blocked: true, code: 'FOCUS_LOCKED', message: '老师已暂时锁定键盘输入，暂时无法提交或运行代码' };
     }
+    if (c.requireExtension && !st.hasExtension) {
+      return { blocked: true, code: 'FOCUS_LOCKED', message: '老师要求启用「小铁匠课堂守护」浏览器扩展，请先安装并开启扩展后再提交或运行代码' };
+    }
     if (c.fullscreen && !st.isFullscreen) {
       return { blocked: true, code: 'FOCUS_LOCKED', message: '老师已开启强制全屏，请先回到全屏模式后再提交或运行代码' };
     }
@@ -1004,11 +1142,322 @@ async function checkActionBlocked(user) {
   }
 }
 
+/* ------------------------------------------------------------ 浏览器扩展云端白名单 & 每日 5 位随机放行码 */
+
+function defaultWhitelistShape(teacherId = null) {
+  return {
+    teacherId: teacherId ? String(teacherId) : null,
+    enabled: true,
+    mode: 'always',
+    domains: [...DEFAULT_WHITELIST_DOMAINS],
+    protectedDomains: [...PROTECTED_WHITELIST_DOMAINS],
+    storeUrl: '',
+    version: 1,
+    updatedAt: null,
+  };
+}
+
+function formatWhitelistRow(row, { includePasscode = false } = {}) {
+  const mode = row.mode === 'class_only' ? 'class_only' : 'always';
+  const out = {
+    teacherId: String(row.teacherId),
+    enabled: Boolean(row.enabled),
+    mode,
+    domains: normalizeWhitelistDomains(Array.isArray(row.domainsJson) ? row.domainsJson : DEFAULT_WHITELIST_DOMAINS),
+    protectedDomains: [...PROTECTED_WHITELIST_DOMAINS],
+    storeUrl: sanitizeStoreUrl(row.storeUrl),
+    version: Math.max(1, Number(row.version || 1)),
+    updatedAt: row.updatedAt || null,
+  };
+  if (includePasscode) {
+    out.passcode = String(row.passcodeCode || '').trim();
+    out.passcodeDate = String(row.passcodeDate || '');
+    out.passcodeRotatedAt = row.passcodeRotatedAt || null;
+  }
+  return out;
+}
+
+const WL_COLS = `
+  teacher_id AS "teacherId",
+  enabled,
+  mode,
+  domains_json AS "domainsJson",
+  store_url AS "storeUrl",
+  passcode_code AS "passcodeCode",
+  passcode_date AS "passcodeDate",
+  passcode_rotated_at AS "passcodeRotatedAt",
+  version,
+  updated_at AS "updatedAt"
+`;
+
+async function ensureTeacherWhitelistRow(teacherId) {
+  const tid = parseId(teacherId);
+  if (!tid) return null;
+  const today = todayShanghai();
+  const freshCode = generateFiveDigitCode();
+
+  await query(
+    `INSERT INTO teacher_focus_whitelist (
+       teacher_id, enabled, mode, domains_json, store_url,
+       passcode_code, passcode_date, passcode_rotated_at, version, updated_at
+     )
+     VALUES ($1, TRUE, 'always', $2::jsonb, '', $3, $4, now(), 1, now())
+     ON CONFLICT (teacher_id) DO NOTHING`,
+    [tid, JSON.stringify([...DEFAULT_WHITELIST_DOMAINS]), freshCode, today],
+  );
+
+  const cur = await query(
+    `SELECT ${WL_COLS} FROM teacher_focus_whitelist WHERE teacher_id = $1`,
+    [tid],
+  );
+  const row = cur.rows[0];
+  if (!row) return null;
+
+  const validCode = /^\d{5}$/.test(String(row.passcodeCode || '').trim());
+  if (row.passcodeDate !== today || !validCode) {
+    const newCode = generateFiveDigitCode();
+    const upd = await query(
+      `UPDATE teacher_focus_whitelist
+          SET passcode_code = $2,
+              passcode_date = $3,
+              passcode_rotated_at = now()
+        WHERE teacher_id = $1
+          AND (passcode_date <> $3 OR passcode_code !~ '^[0-9]{5}$')
+      RETURNING ${WL_COLS}`,
+      [tid, newCode, today],
+    );
+    if (upd.rows[0]) return upd.rows[0];
+    const re = await query(`SELECT ${WL_COLS} FROM teacher_focus_whitelist WHERE teacher_id = $1`, [tid]);
+    return re.rows[0] || row;
+  }
+  return row;
+}
+
+async function getTeacherWhitelist(teacherId, { includePasscode = false } = {}) {
+  const tid = parseId(teacherId);
+  if (!tid) return defaultWhitelistShape(null);
+  try {
+    const row = await ensureTeacherWhitelistRow(tid);
+    if (!row) return defaultWhitelistShape(tid);
+    return formatWhitelistRow(row, { includePasscode });
+  } catch {
+    return defaultWhitelistShape(tid);
+  }
+}
+
+async function getPublicWhitelist(teacherIdHint = null, reqUser = null) {
+  const userTid = reqUser
+    ? parseId(reqUser.role === 'teacher' ? reqUser.id : (reqUser.teacherId ?? reqUser.teacher_id))
+    : null;
+  const tid = userTid || parseId(teacherIdHint);
+  if (tid) {
+    return getTeacherWhitelist(tid, { includePasscode: false });
+  }
+  try {
+    const { rows } = await query(
+      `SELECT ${WL_COLS}
+         FROM teacher_focus_whitelist
+        ORDER BY updated_at DESC
+        LIMIT 1`,
+    );
+    if (rows[0]) return formatWhitelistRow(rows[0], { includePasscode: false });
+  } catch { /* fall back to default */ }
+  return defaultWhitelistShape(null);
+}
+
+async function saveTeacherWhitelist(teacherId, payload = {}) {
+  const tid = parseId(teacherId);
+  if (!tid) {
+    const err = new Error('教师账号无效');
+    err.status = 400;
+    throw err;
+  }
+  await ensureTeacherWhitelistRow(tid);
+  const p = payload && typeof payload === 'object' ? payload : {};
+  const enabled = typeof p.enabled === 'boolean' ? p.enabled : true;
+  const mode = p.mode === 'class_only' ? 'class_only' : 'always';
+  const domains = normalizeWhitelistDomains(
+    Array.isArray(p.domains) || typeof p.domains === 'string' ? p.domains : DEFAULT_WHITELIST_DOMAINS,
+  );
+  const storeUrl = p.storeUrl !== undefined ? sanitizeStoreUrl(p.storeUrl) : undefined;
+
+  const upd = await query(
+    `UPDATE teacher_focus_whitelist
+        SET enabled = $2,
+            mode = $3,
+            domains_json = $4::jsonb,
+            store_url = COALESCE($5, store_url),
+            version = version + 1,
+            updated_at = now()
+      WHERE teacher_id = $1
+      RETURNING ${WL_COLS}`,
+    [tid, enabled, mode, JSON.stringify(domains), storeUrl === undefined ? null : storeUrl],
+  );
+  const row = upd.rows[0];
+  const publicWl = formatWhitelistRow(row, { includePasscode: false });
+  const teacherWl = formatWhitelistRow(row, { includePasscode: true });
+
+  // 实时推送给该老师名下所有在线学生（绝不含权限码）
+  const stuRes = await query(
+    `SELECT student_id AS "studentId"
+       FROM classroom_presence
+      WHERE teacher_id = $1
+        AND last_seen_at >= now() - interval '90 seconds'`,
+    [tid],
+  );
+  const onlineIds = stuRes.rows.map((r) => r.studentId);
+  if (onlineIds.length) {
+    bus.pushToStudents(onlineIds, 'whitelist', publicWl);
+  }
+  bus.pushToTeacher(tid, 'whitelist_update', teacherWl);
+  return teacherWl;
+}
+
+async function rotateTeacherPasscode(teacherId) {
+  const tid = parseId(teacherId);
+  if (!tid) {
+    const err = new Error('教师账号无效');
+    err.status = 400;
+    throw err;
+  }
+  await ensureTeacherWhitelistRow(tid);
+  const today = todayShanghai();
+  const nextCode = generateFiveDigitCode();
+  const upd = await query(
+    `UPDATE teacher_focus_whitelist
+        SET passcode_code = $2,
+            passcode_date = $3,
+            passcode_rotated_at = now()
+      WHERE teacher_id = $1
+      RETURNING ${WL_COLS}`,
+    [tid, nextCode, today],
+  );
+  const teacherWl = formatWhitelistRow(upd.rows[0], { includePasscode: true });
+  bus.pushToTeacher(tid, 'whitelist_update', teacherWl);
+  return teacherWl;
+}
+
+async function verifyPasscode(rawCode, { teacherIdHint = null, user = null } = {}) {
+  const code = String(rawCode || '').trim();
+  if (!/^\d{5}$/.test(code)) return { ok: false };
+
+  const today = todayShanghai();
+  let matchedTeacherId = null;
+
+  const studentTid = (user && user.role === 'student')
+    ? parseId(user.teacherId ?? user.teacher_id)
+    : null;
+  const scopedTid = studentTid || parseId(teacherIdHint);
+
+  if (scopedTid) {
+    const row = await ensureTeacherWhitelistRow(scopedTid);
+    if (row && row.passcodeDate === today && safeCodeEqual(code, row.passcodeCode)) {
+      matchedTeacherId = scopedTid;
+    }
+  } else {
+    // 若扩展未携带 teacherId，则先确保有行的老师全部是今日新码，再安全比对
+    const { rows } = await query(
+      `SELECT teacher_id AS "teacherId", passcode_code AS "passcodeCode", passcode_date AS "passcodeDate"
+         FROM teacher_focus_whitelist`,
+    );
+    if (!rows.length) {
+      const tRes = await query(`SELECT id FROM users WHERE role = 'teacher' AND is_archived = FALSE LIMIT 20`);
+      for (const t of tRes.rows) {
+        const ensured = await ensureTeacherWhitelistRow(t.id);
+        if (ensured && ensured.passcodeDate === today && safeCodeEqual(code, ensured.passcodeCode)) {
+          matchedTeacherId = Number(t.id);
+          break;
+        }
+      }
+    } else {
+      for (const r of rows) {
+        let cur = r;
+        if (r.passcodeDate !== today || !/^\d{5}$/.test(String(r.passcodeCode || '').trim())) {
+          cur = await ensureTeacherWhitelistRow(r.teacherId);
+        }
+        if (cur && cur.passcodeDate === today && safeCodeEqual(code, cur.passcodeCode)) {
+          matchedTeacherId = Number(cur.teacherId);
+          break;
+        }
+      }
+    }
+  }
+
+  if (!matchedTeacherId) return { ok: false };
+
+  const bypassUntilMs = Date.now() + BYPASS_DURATION_MS;
+  const bypassUntil = new Date(bypassUntilMs);
+
+  if (user && user.role === 'student') {
+    const stuId = Number(user.id);
+    const stuTid = studentTid || matchedTeacherId;
+    await query(
+      `INSERT INTO classroom_presence (student_id, teacher_id, last_seen_at, bypass_until, updated_at)
+       VALUES ($1, $2, now(), $3, now())
+       ON CONFLICT (student_id) DO UPDATE SET
+         bypass_until = $3,
+         updated_at = now()`,
+      [stuId, stuTid, bypassUntil.toISOString()],
+    );
+    const st = await getFocusState(stuId);
+    bus.pushToStudent(stuId, 'state', st);
+    bus.pushToTeacher(stuTid, 'student_update', {
+      studentId: String(stuId),
+      bypassUntil: bypassUntil.toISOString(),
+      at: Date.now(),
+    });
+  }
+
+  return {
+    ok: true,
+    teacherId: String(matchedTeacherId),
+    bypassUntil: bypassUntilMs,
+    bypassUntilIso: bypassUntil.toISOString(),
+    durationSec: Math.round(BYPASS_DURATION_MS / 1000),
+    serverTime: Date.now(),
+  };
+}
+
+async function revokeStudentBypass(teacherId, rawIds) {
+  const ids = Array.from(new Set((Array.isArray(rawIds) ? rawIds : []).map(parseId).filter(Boolean)))
+    .slice(0, MAX_BATCH);
+  if (!ids.length) return { ok: true, unlocked: [] };
+
+  const { rows } = await query(
+    `UPDATE classroom_presence p
+        SET bypass_until = NULL,
+            updated_at = now()
+       FROM users u
+      WHERE p.student_id = u.id
+        AND u.teacher_id = $1
+        AND p.teacher_id = $1
+        AND u.id = ANY($2::bigint[])
+      RETURNING p.student_id AS "studentId"`,
+    [teacherId, ids],
+  );
+  for (const r of rows) {
+    const st = await getFocusState(r.studentId);
+    bus.pushToStudent(r.studentId, 'bypass_revoked', { ok: true, at: Date.now() });
+    bus.pushToStudent(r.studentId, 'state', st);
+  }
+  bus.pushToTeacher(teacherId, 'roster_refresh', { reason: 'revoke_bypass', count: rows.length });
+  return { ok: true, unlocked: rows.map((r) => String(r.studentId)) };
+}
+
 module.exports = {
   ONLINE_WINDOW_MS,
   CONTROL_DISCONNECT_MS,
   DEFAULT_DURATION_MIN,
+  DEFAULT_WHITELIST_DOMAINS,
+  PROTECTED_WHITELIST_DOMAINS,
+  BYPASS_DURATION_MS,
   ROUTE_RE,
+  todayShanghai,
+  generateFiveDigitCode,
+  safeCodeEqual,
+  sanitizeDomain,
+  normalizeWhitelistDomains,
+  sanitizeStoreUrl,
   sanitizeRoute,
   emptyControls,
   normalizeControls,
@@ -1025,4 +1474,10 @@ module.exports = {
   releaseControls,
   lockStudents,
   unlockStudents,
+  getTeacherWhitelist,
+  getPublicWhitelist,
+  saveTeacherWhitelist,
+  rotateTeacherPasscode,
+  verifyPasscode,
+  revokeStudentBypass,
 };

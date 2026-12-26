@@ -156,6 +156,9 @@ function createApp() {
   // ③ 从这里开始，所有 /api 请求都带 req.user
   app.use('/api', attachSession);
 
+  // ③.5 扩展 5 位权限码校验（自带 JSON 校验与 5 次/5 分钟限流，允许未登录扩展调用）
+  app.use('/api', focusRouter.publicWriteRouter);
+
   // ④ 写操作强制 CSRF
   app.use('/api', csrfProtection);
 

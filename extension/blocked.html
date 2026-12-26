@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>已拦截 · 小铁匠课堂守护</title>
+  <link rel="stylesheet" href="blocked.css">
+</head>
+<body>
+  <main class="card" role="main">
+    <div class="shield" aria-hidden="true">🛡</div>
+    <h1>该网站不在课堂白名单内</h1>
+    <p class="subtitle">为了保障课堂专注学习，当前浏览器已启用网站白名单守护。</p>
+
+    <div class="blocked-box" id="blockedBox" hidden>
+      <span class="label">被拦截的地址</span>
+      <code id="blockedUrl"></code>
+    </div>
+
+    <section class="section">
+      <div class="sec-title">当前允许访问的白名单网站</div>
+      <div class="chips" id="allowChips"></div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="goHomeBtn">回到小铁匠课堂</button>
+        <button type="button" class="btn" id="syncBtn">立即同步最新白名单</button>
+      </div>
+    </section>
+
+    <section class="section passcode-sec" aria-label="临时放行权限码">
+      <div class="sec-title">🔑 需要临时查资料？输入老师今日 5 位权限码（放行 10 分钟无限制）</div>
+      <form class="code-row" id="codeForm">
+        <input
+          id="passcodeInput"
+          type="text"
+          inputmode="numeric"
+          maxlength="5"
+          autocomplete="off"
+          placeholder="输入 5 位数字"
+          aria-label="老师给的 5 位权限码"
+        >
+        <button type="submit" class="btn accent" id="passcodeBtn">临时放行 10 分钟</button>
+      </form>
+      <p class="msg" id="codeMsg" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <p class="foot">提示：若老师刚更新白名单，请点击上方「立即同步最新白名单」。权限码每日 00:00 自动更新，10 分钟后自动恢复拦截。</p>
+  </main>
+  <script src="blocked.js"></script>
+</body>
+</html>
