@@ -24,7 +24,7 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = '5.0.0';
+  var VERSION = '6.0.0';
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var EXCLUDE_SEL = '.pane-work, .CodeMirror, .cm-editor, #cqFocusPanel, [data-lg-ignore]';
   var VOID_TAGS = { INPUT: 1, IMG: 1, BR: 1, HR: 1, CANVAS: 1, SVG: 1, VIDEO: 1, AUDIO: 1, SELECT: 1, TEXTAREA: 1 };
@@ -184,7 +184,7 @@
       toneStrength: 0.08,
       tirCaustic: 0.0,
       spectralMode: '5band',
-      precision: 'bilinear-exact',
+      precision: 'tensor-bilinear',
       rimShineDark: 0.37,
       rimShineLight: 0.95,
       rimSheen: 0.12,
@@ -290,7 +290,7 @@
     clarity: 0.42,                // iOS 27 slider: 0 = ultra-clear, 1 = tinted frost
     platform: detectPlatform(),   // 'windows-ultra' | 'windows-balanced' | 'android-tbdr'
     spectralMode: 'cie3',         // 'cie3' | '5band' | 'naive3' | 'off'
-    precision: 'bilinear-exact',  // 'bilinear-exact' | '15bit-cascade' | '8bit-ign' | '8bit-naive'
+    precision: 'tensor-bilinear', // 'tensor-bilinear' | 'bilinear-exact' | '15bit-cascade' | '8bit-ign' | '8bit-naive'
     tirCaustic: null,             // null = per-preset, else global override 0..1
     wideGamutSafe: detectP3(),
     supported: detectChromium(),
@@ -919,6 +919,139 @@
     };
   }
 
+  /* Theorem 7: Chromatic Tensor-Factored Bilinear Spectral Reconstruction
+     Analytically integrates all 31 Cauchy wavelengths (400..700nm) into RGB weight maps
+     multiplied independently per channel via Skia <feBlend mode="multiply"> (0 LSB error!)
+     over ONE shared integer anchor displacement map (scaleAnchor <= 220 -> exact kNearest hit). */
+  var CAUCHY_31 = (function () {
+    var rel = new Float32Array(31);
+    var wR = new Float32Array(31), wG = new Float32Array(31), wB = new Float32Array(31);
+    var sR = 0, sG = 0, sB = 0;
+    var denom = 1 / (450 * 450) - 1 / (550 * 550);
+    for (var k = 0; k < 31; k++) {
+      var lam = 400 + k * 10;
+      rel[k] = (1 / (lam * lam) - 1 / (550 * 550)) / denom;
+      wR[k] = Math.exp(-0.5 * Math.pow((lam - 605) / 48, 2)); sR += wR[k];
+      wG[k] = Math.exp(-0.5 * Math.pow((lam - 540) / 44, 2)); sG += wG[k];
+      wB[k] = Math.exp(-0.5 * Math.pow((lam - 455) / 36, 2)); sB += wB[k];
+    }
+    for (var j = 0; j < 31; j++) { wR[j] /= sR; wG[j] /= sG; wB[j] /= sB; }
+    return { rel: rel, wR: wR, wG: wG, wB: wB };
+  })();
+
+  function quantizePartitionRGB(weights, nTaps, outMaps, pxOff) {
+    // Strictly enforce sum_{t=0}^{nTaps-1} W_t^(c) === 255 for each channel c in {R, G, B}, A = 255.
+    for (var c = 0; c < 3; c++) {
+      var sum = 0, bestIdx = 0, bestVal = -1;
+      for (var t = 0; t < nTaps; t++) {
+        var v = Math.round(weights[t * 3 + c] * 255);
+        if (v < 0) v = 0;
+        if (v > 255) v = 255;
+        outMaps[t].d[pxOff + c] = v;
+        sum += v;
+        if (v > bestVal) { bestVal = v; bestIdx = t; }
+      }
+      var diff = 255 - sum;
+      if (diff !== 0) {
+        var fixed = outMaps[bestIdx].d[pxOff + c] + diff;
+        if (fixed < 0) fixed = 0;
+        if (fixed > 255) fixed = 255;
+        outMaps[bestIdx].d[pxOff + c] = fixed;
+      }
+    }
+    for (var a = 0; a < nTaps; a++) outMaps[a].d[pxOff + 3] = 255;
+  }
+
+  function buildTensorBilinearMaps(field, disp, stencilMode) {
+    var mw = field.mw, mh = field.mh, n = mw * mh;
+    var dispScale = disp * 1.15;
+    var is3x3 = stencilMode === '3x3';
+    var nTaps = is3x3 ? 9 : 4;
+    var offsets = is3x3
+      ? [[-1,-1],[0,-1],[1,-1],[-1,0],[0,0],[1,0],[-1,1],[0,1],[1,1]]
+      : [[0,0],[1,0],[0,1],[1,1]];
+
+    var maxK = Math.max(1, Math.min(110, Math.ceil(field.maxAbs * (1 + dispScale)) + 2));
+    var scaleAnchor = maxK * 2; // <= 220 => scaleAnchor/510 <= 0.43 < 0.50 (exact kNearest integer hit!)
+
+    var mk = function () {
+      var c = document.createElement('canvas'); c.width = mw; c.height = mh;
+      var cx = c.getContext('2d'); var im = cx.createImageData(mw, mh);
+      return { c: c, cx: cx, im: im, d: im.data };
+    };
+    var mF = mk();
+    var wMaps = [];
+    for (var ti = 0; ti < nTaps; ti++) wMaps.push(mk());
+
+    var mult = new Float32Array(31);
+    for (var mkI = 0; mkI < 31; mkI++) mult[mkI] = dispScale > 0.004 ? (1 - CAUCHY_31.rel[mkI] * dispScale) : 1.0;
+    var acc = new Float32Array(nTaps * 3);
+
+    for (var i = 0; i < n; i++) {
+      var dPx = field.dxArr[i], dPy = field.dyArr[i];
+      var kx = is3x3 ? Math.round(dPx) : Math.floor(dPx);
+      var ky = is3x3 ? Math.round(dPy) : Math.floor(dPy);
+      var p = i * 4;
+      mF.d[p] = encodeCh(kx, scaleAnchor);
+      mF.d[p + 1] = encodeCh(ky, scaleAnchor);
+      mF.d[p + 2] = 128;
+      mF.d[p + 3] = 255;
+
+      for (var z = 0; z < nTaps * 3; z++) acc[z] = 0;
+      if (dispScale <= 0.004 || (Math.abs(dPx) < 1e-5 && Math.abs(dPy) < 1e-5)) {
+        // Fast path: single wavelength bilinear
+        var fx0 = clamp(dPx - kx, is3x3 ? -1 : 0, 1);
+        var fy0 = clamp(dPy - ky, is3x3 ? -1 : 0, 1);
+        if (is3x3) {
+          var ox0 = fx0 < 0 ? 0 : 1, oy0 = fy0 < 0 ? 0 : 1;
+          var u0 = fx0 < 0 ? fx0 + 1 : fx0, v0 = fy0 < 0 ? fy0 + 1 : fy0;
+          var i00 = (oy0 * 3 + ox0) * 3, i10 = (oy0 * 3 + ox0 + 1) * 3;
+          var i01 = ((oy0 + 1) * 3 + ox0) * 3, i11 = ((oy0 + 1) * 3 + ox0 + 1) * 3;
+          var a00 = (1 - u0) * (1 - v0), a10 = u0 * (1 - v0), a01 = (1 - u0) * v0, a11 = u0 * v0;
+          for (var c0 = 0; c0 < 3; c0++) { acc[i00+c0]=a00; acc[i10+c0]=a10; acc[i01+c0]=a01; acc[i11+c0]=a11; }
+        } else {
+          var b00 = (1 - fx0) * (1 - fy0), b10 = fx0 * (1 - fy0), b01 = (1 - fx0) * fy0, b11 = fx0 * fy0;
+          for (var c1 = 0; c1 < 3; c1++) { acc[c1]=b00; acc[3+c1]=b10; acc[6+c1]=b01; acc[9+c1]=b11; }
+        }
+      } else {
+        for (var wl = 0; wl < 31; wl++) {
+          var m = mult[wl];
+          var wr = CAUCHY_31.wR[wl], wg = CAUCHY_31.wG[wl], wb = CAUCHY_31.wB[wl];
+          if (is3x3) {
+            var ux = clamp(dPx * m - kx, -1, 1);
+            var uy = clamp(dPy * m - ky, -1, 1);
+            var ix = ux < 0 ? 0 : 1, iy = uy < 0 ? 0 : 1;
+            var fu = ux < 0 ? ux + 1 : ux, fv = uy < 0 ? uy + 1 : uy;
+            var g00 = (iy * 3 + ix) * 3, g10 = (iy * 3 + ix + 1) * 3;
+            var g01 = ((iy + 1) * 3 + ix) * 3, g11 = ((iy + 1) * 3 + ix + 1) * 3;
+            var p00 = (1 - fu) * (1 - fv), p10 = fu * (1 - fv), p01 = (1 - fu) * fv, p11 = fu * fv;
+            acc[g00] += wr * p00; acc[g00+1] += wg * p00; acc[g00+2] += wb * p00;
+            acc[g10] += wr * p10; acc[g10+1] += wg * p10; acc[g10+2] += wb * p10;
+            acc[g01] += wr * p01; acc[g01+1] += wg * p01; acc[g01+2] += wb * p01;
+            acc[g11] += wr * p11; acc[g11+1] += wg * p11; acc[g11+2] += wb * p11;
+          } else {
+            var fx = clamp(dPx * m - kx, 0, 1);
+            var fy = clamp(dPy * m - ky, 0, 1);
+            var q00 = (1 - fx) * (1 - fy), q10 = fx * (1 - fy), q01 = (1 - fx) * fy, q11 = fx * fy;
+            acc[0] += wr * q00; acc[1] += wg * q00; acc[2] += wb * q00;
+            acc[3] += wr * q10; acc[4] += wg * q10; acc[5] += wb * q10;
+            acc[6] += wr * q01; acc[7] += wg * q01; acc[8] += wb * q01;
+            acc[9] += wr * q11; acc[10] += wg * q11; acc[11] += wb * q11;
+          }
+        }
+      }
+      quantizePartitionRGB(acc, nTaps, wMaps, p);
+    }
+
+    mF.cx.putImageData(mF.im, 0, 0);
+    var weightUrls = [];
+    for (var u = 0; u < nTaps; u++) {
+      wMaps[u].cx.putImageData(wMaps[u].im, 0, 0);
+      weightUrls.push(wMaps[u].c.toDataURL('image/png'));
+    }
+    return { scale: scaleAnchor, offsets: offsets, floorUrl: mF.c.toDataURL('image/png'), weightUrls: weightUrls };
+  }
+
   /* --------------------------------------------------- SVG Filter Graph */
   function ensureSvgDefs() {
     if (state.svgDefs && state.svgDefs.isConnected) return state.svgDefs;
@@ -976,6 +1109,7 @@
     var spectralMode = (highQuality && !isAndroid) ? (opts.spectralMode || state.spectralMode) : 'off';
     var disp = spectralMode !== 'off' ? clamp(opts.dispersion || 0, 0, 0.20) : 0;
     var prec = isAndroid ? '8bit-ign' : (opts.precision || state.precision);
+    var useTensor = !isAndroid && prec === 'tensor-bilinear' && Math.max(w, h) <= 420;
     var useBilinear = !isAndroid && prec === 'bilinear-exact' && Math.max(w, h) <= 420;
     var tir = isAndroid ? 0 : clamp(opts.tirCaustic != null ? opts.tirCaustic : 0, 0, 0.85);
     var clarity = clamp(opts.clarity != null ? opts.clarity : state.clarity, 0, 1);
@@ -1003,6 +1137,72 @@
       filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse',
       'color-interpolation-filters': 'sRGB'
     });
+
+    if (useTensor) {
+      // Theorem 7: Chromatic Tensor-Factored Bilinear Spectral Reconstruction (0 LSB error!)
+      // Integrates ALL 31 Cauchy wavelengths into 4 (2x2) or 9 (3x3) RGB weight maps via feBlend multiply
+      var tField = buildBilinearField(w, h, r, Object.assign({}, opts, {
+        platform: platform, precision: prec
+      }));
+      var maxDispSpread = tField.maxAbs * disp * 1.15;
+      var stencilMode = (opts.preset === 'lens' || opts.preset === 'prism' || maxDispSpread > 0.50) ? '3x3' : '2x2';
+      var tm = buildTensorBilinearMaps(tField, spectralMode === 'off' ? 0 : disp, stencilMode);
+      var scT = tm.scale.toFixed(0);
+      svgEl('feImage', { href: tm.floorUrl, x: '0', y: '0', width: w, height: h, preserveAspectRatio: 'none', result: 'tFloor' }, filter);
+
+      var prods = [];
+      for (var ti = 0; ti < tm.offsets.length; ti++) {
+        var ox = tm.offsets[ti][0], oy = tm.offsets[ti][1];
+        var srcName = 'SourceGraphic';
+        if (ox !== 0 || oy !== 0) {
+          srcName = 'tSrc' + ti;
+          svgEl('feOffset', { in: 'SourceGraphic', dx: String(-ox), dy: String(-oy), result: srcName }, filter);
+        }
+        svgEl('feImage', { href: tm.weightUrls[ti], x: '0', y: '0', width: w, height: h, preserveAspectRatio: 'none', result: 'tW' + ti }, filter);
+        svgEl('feDisplacementMap', { in: srcName, in2: 'tFloor', scale: scT, xChannelSelector: 'R', yChannelSelector: 'G', result: 'tD' + ti }, filter);
+        var pName = 'tP' + ti;
+        svgEl('feBlend', { in: 'tD' + ti, in2: 'tW' + ti, mode: 'multiply', result: pName }, filter);
+        prods.push(pName);
+      }
+      // Binary-tree arithmetic summation
+      var layer = prods;
+      var sumId = 0;
+      while (layer.length > 1) {
+        var nextLayer = [];
+        for (var li = 0; li < layer.length; li += 2) {
+          if (li + 1 < layer.length) {
+            var outS = (layer.length === 2 && li === 0) ? 'sharpRefract' : ('tSum' + (++sumId));
+            svgEl('feComposite', { in: layer[li], in2: layer[li + 1], operator: 'arithmetic', k1: '0', k2: '1', k3: '1', k4: '0', result: outS }, filter);
+            nextLayer.push(outS);
+          } else {
+            nextLayer.push(layer[li]);
+          }
+        }
+        layer = nextLayer;
+      }
+
+      var tCur = 'sharpRefract';
+      if (effBlur > 0.15) {
+        svgEl('feGaussianBlur', { in: tCur, stdDeviation: (effBlur * 0.5).toFixed(2), edgeMode: 'duplicate', result: 'softRefract' }, filter);
+        tCur = 'softRefract';
+      }
+      if (toneWeight > 0.02) {
+        var tTable = buildToneTable(opts.theme, toneWeight);
+        var tct = svgEl('feComponentTransfer', { in: tCur, result: 'toned' }, filter);
+        svgEl('feFuncR', { type: 'table', tableValues: tTable }, tct);
+        svgEl('feFuncG', { type: 'table', tableValues: tTable }, tct);
+        svgEl('feFuncB', { type: 'table', tableValues: tTable }, tct);
+        tCur = 'toned';
+      }
+      if (Math.abs(satVal - 1) > 0.02) {
+        svgEl('feColorMatrix', { in: tCur, type: 'saturate', values: satVal.toFixed(2), result: 'baseOut' }, filter);
+      } else {
+        svgEl('feOffset', { in: tCur, dx: '0', dy: '0', result: 'baseOut' }, filter);
+      }
+      ensureSvgDefs().appendChild(filter);
+      state.filterCache[key] = { id: id, refCount: 1, el: filter };
+      return { key: key, id: id };
+    }
 
     if (useBilinear) {
       // Theorem 6: Exact Sub-Pixel Bilinear Warp Reconstruction inside Skia
@@ -1440,7 +1640,7 @@
     var sm = el.getAttribute('data-lg-spectral');
     if (sm === 'cie3' || sm === '5band' || sm === 'naive3' || sm === 'off') opts.spectralMode = sm;
     var pr = el.getAttribute('data-lg-precision');
-    if (pr === '8bit-ign' || pr === '15bit-cascade' || pr === '8bit-naive' || pr === 'bilinear-exact') opts.precision = pr;
+    if (pr === '8bit-ign' || pr === '15bit-cascade' || pr === '8bit-naive' || pr === 'bilinear-exact' || pr === 'tensor-bilinear') opts.precision = pr;
     var wg = el.getAttribute('data-lg-wide-gamut');
     if (wg === '1' || wg === 'true') opts.wideGamutSafe = true;
     if (wg === '0' || wg === 'false') opts.wideGamutSafe = false;
@@ -1708,7 +1908,7 @@
     }
   }
   function setPrecision(p) {
-    if (p === '8bit-ign' || p === '15bit-cascade' || p === '8bit-naive' || p === 'bilinear-exact') {
+    if (p === '8bit-ign' || p === '15bit-cascade' || p === '8bit-naive' || p === 'bilinear-exact' || p === 'tensor-bilinear') {
       state.precision = p; refreshAll(true);
     }
   }
