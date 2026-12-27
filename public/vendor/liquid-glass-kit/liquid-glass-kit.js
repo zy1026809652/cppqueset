@@ -1,32 +1,31 @@
 /*!
- * liquid-glass-kit.js v4.0.0 (Universal Cross-Platform Edition + PhD Monograph)
- * Windows Chromium (Blink + Skia) & Android TBDR / Native AGSL Pure Liquid Glass
+ * liquid-glass-kit.js v7.1.0 (Universal Cross-Platform Edition)
+ * Windows Chromium (Blink + Skia), Android TBDR / Native AGSL, & Flutter Impeller
  *
- * Five Original Mathematical & Systems Innovations (see thesis.html):
- *   Theorem 1: Sub-Pixel Displacement Precision — Jimenez IGN Error Diffusion ('8bit-ign')
- *              & 2x2 Jacobian-Inverted 1-Step Newton-Residual Cascade ('15bit-cascade').
- *   Theorem 2: CIE-Derived 3-Tap Spectral Quadrature ('cie3') + 5-Band Hero Lens Mode ('5band')
- *              — exact unit channel sums, Skia premultiplied-alpha safe (A=1).
- *   Theorem 3: Self-Illuminated Live-Color TIR Rim Caustic Branch.
- *   Theorem 4: Polar-Hermite Apple Continuous Corners (s = 0.528665) + Exponential Diagonal
- *              Normal Blend + cos^6 Dual-Arc Simpson-AA Rim + iOS 27 Dark Edge (0.22).
- *   Theorem 5: Continuous Tone-Coupled Optics (zero concentric dark-trench seam)
- *              + Dual-Platform Hardware Dispatcher ('windows-ultra' | 'windows-balanced' | 'android-tbdr').
+ * Technical Architecture (see docs/technical-report-v8.md):
+ *   - Finite-Stencil Chromatic Tensor-Factored Bilinear Spectral Reconstruction ('tensor-bilinear')
+ *     over Skia kNearest via feBlend multiply (0 LSB per-channel accuracy, 31-lambda Cauchy).
+ *   - Frequency-Domain Scattering Cutoff & Active-Tap Pruning ('tensor-compact', default).
+ *   - C^2 Rational-Tail Strictly Monotonic Tone Correction (eliminates dark highlight rollover).
+ *   - Polar-Hermite Continuous Corners (s = 0.528665) + cos^6 Dual-Arc Simpson-AA Rim.
+ *   - C^2 Cubic-Polynomial Smooth-Min SDF (Quilez) + Exact Analytical Spring + WCAG 2.2 Gatekeeper.
  *
  * Zero external dependencies. MIT License.
  */
 (function (root, factory) {
+  var api = factory();
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory();
-  } else {
-    root.LiquidGlassKit = factory();
+    module.exports = api;
   }
-}(typeof self !== 'undefined' ? self : this, function () {
+  if (root && typeof window !== 'undefined') {
+    root.LiquidGlassKit = api;
+  }
+}(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
 
-  var VERSION = '6.0.0';
+  var VERSION = '7.1.0';
   var SVG_NS = 'http://www.w3.org/2000/svg';
-  var EXCLUDE_SEL = '.pane-work, .CodeMirror, .cm-editor, #cqFocusPanel, [data-lg-ignore]';
+  var EXCLUDE_SEL = '.CodeMirror, .cm-editor, .monaco-editor, .ace_editor, [data-lg-ignore], [data-liquid-glass-ignore]';
   var VOID_TAGS = { INPUT: 1, IMG: 1, BR: 1, HR: 1, CANVAS: 1, SVG: 1, VIDEO: 1, AUDIO: 1, SELECT: 1, TEXTAREA: 1 };
   var PRISM_TANH_NORM = Math.tanh(2.6);
 
@@ -37,7 +36,7 @@
       bezel: 15,
       thickness: 1.15,
       strength: 1.0,
-      depthEffect: 0.14,
+      depthEffect: 0.0,
       dispersion: 0.044,
       blur: 1.8,
       saturate: 1.48,
@@ -61,7 +60,7 @@
       bezel: 17,
       thickness: 1.22,
       strength: 1.05,
-      depthEffect: 0.16,
+      depthEffect: 0.0,
       dispersion: 0.048,
       blur: 0.6,
       saturate: 1.52,
@@ -84,7 +83,7 @@
       bezel: 12,
       thickness: 1.2,
       strength: 1.05,
-      depthEffect: 0.08,
+      depthEffect: 0.0,
       dispersion: 0.072,
       blur: 0.4,
       saturate: 1.56,
@@ -107,7 +106,7 @@
       bezel: 16,
       thickness: 1.05,
       strength: 0.92,
-      depthEffect: 0.08,
+      depthEffect: 0.0,
       dispersion: 0.032,
       blur: 8.5,
       saturate: 1.32,
@@ -130,7 +129,7 @@
       bezel: 20,
       thickness: 1.18,
       strength: 1.0,
-      depthEffect: 0.12,
+      depthEffect: 0.0,
       dispersion: 0.038,
       blur: 6.0,
       saturate: 1.38,
@@ -153,7 +152,7 @@
       bezel: 14,
       thickness: 0.95,
       strength: 0.85,
-      depthEffect: 0.04,
+      depthEffect: 0.0,
       dispersion: 0.026,
       blur: 8.0,
       saturate: 1.28,
@@ -202,7 +201,7 @@
       bezel: 16,
       thickness: 1.0,
       strength: 0.88,
-      depthEffect: 0.04,
+      depthEffect: 0.0,
       dispersion: 0.028,
       blur: 9.5,
       saturate: 1.28,
@@ -218,7 +217,99 @@
       mapBlur: 1.1,
       interactive: false,
       fallbackBlur: 14
+    },
+    /* --- iOS 26/27 Scene Presets --- */
+    navbar: {
+      profile: 'ios26', ior: 1.49, bezel: 14, thickness: 0.96, strength: 0.88, depthEffect: 0.0,
+      dispersion: 0.026, blur: 7.5, saturate: 1.30, toneStrength: 0.74, tirCaustic: 0.0,
+      rimShineDark: 0.37, rimShineLight: 0.95, rimSheen: 0.08, hairlineDark: 0.22, hairlineLight: 0.22,
+      rimWidth: 1.0, innerShadow: 0.0, mapBlur: 0.0, interactive: false, fallbackBlur: 12
+    },
+    tabdock: {
+      profile: 'ios26', ior: 1.53, bezel: 20, thickness: 1.18, strength: 1.0, depthEffect: 0.0,
+      dispersion: 0.038, blur: 5.5, saturate: 1.40, toneStrength: 0.64, tirCaustic: 0.0,
+      rimShineDark: 0.37, rimShineLight: 0.95, rimSheen: 0.10, hairlineDark: 0.22, hairlineLight: 0.22,
+      rimWidth: 1.05, innerShadow: 0.0, mapBlur: 0.0, interactive: true, fallbackBlur: 14
+    },
+    tile: {
+      profile: 'ios26', ior: 1.52, bezel: 16, thickness: 1.10, strength: 0.96, depthEffect: 0.0,
+      dispersion: 0.036, blur: 7.0, saturate: 1.40, toneStrength: 0.70, tirCaustic: 0.0,
+      rimShineDark: 0.37, rimShineLight: 0.95, rimSheen: 0.10, hairlineDark: 0.22, hairlineLight: 0.22,
+      rimWidth: 1.05, innerShadow: 0.0, mapBlur: 0.0, interactive: true, fallbackBlur: 14
+    },
+    music: {
+      profile: 'ios26', ior: 1.54, bezel: 18, thickness: 1.16, strength: 1.0, depthEffect: 0.0,
+      dispersion: 0.042, blur: 4.5, saturate: 1.48, toneStrength: 0.56, tirCaustic: 0.0,
+      rimShineDark: 0.37, rimShineLight: 0.95, rimSheen: 0.11, hairlineDark: 0.22, hairlineLight: 0.22,
+      rimWidth: 1.05, innerShadow: 0.0, mapBlur: 0.0, interactive: true, fallbackBlur: 12
+    },
+    notification: {
+      profile: 'ios26', ior: 1.50, bezel: 15, thickness: 1.02, strength: 0.90, depthEffect: 0.0,
+      dispersion: 0.028, blur: 8.0, saturate: 1.32, toneStrength: 0.78, tirCaustic: 0.0,
+      rimShineDark: 0.37, rimShineLight: 0.95, rimSheen: 0.08, hairlineDark: 0.22, hairlineLight: 0.22,
+      rimWidth: 1.05, innerShadow: 0.0, mapBlur: 0.0, interactive: true, fallbackBlur: 14
+    },
+    sheet: {
+      profile: 'ios26', ior: 1.48, bezel: 18, thickness: 1.0, strength: 0.88, depthEffect: 0.0,
+      dispersion: 0.028, blur: 10.5, saturate: 1.26, toneStrength: 0.84, tirCaustic: 0.0,
+      rimShineDark: 0.37, rimShineLight: 0.95, rimSheen: 0.08, hairlineDark: 0.22, hairlineLight: 0.22,
+      rimWidth: 1.05, innerShadow: 0.0, mapBlur: 0.0, interactive: false, fallbackBlur: 16
+    },
+    /* --- Interactive Apple HIG Controls --- */
+    toggle: {
+      profile: 'ios26', ior: 1.55, bezel: 12, thickness: 1.12, strength: 0.96, depthEffect: 0.0,
+      dispersion: 0.040, blur: 1.2, saturate: 1.46, toneStrength: 0.24, tirCaustic: 0.0,
+      rimShineDark: 0.37, rimShineLight: 0.95, rimSheen: 0.10, hairlineDark: 0.22, hairlineLight: 0.22,
+      rimWidth: 1.0, innerShadow: 0.0, mapBlur: 0.0, interactive: true, fallbackBlur: 8
+    },
+    slider: {
+      profile: 'ios26', ior: 1.54, bezel: 11, thickness: 1.08, strength: 0.94, depthEffect: 0.0,
+      dispersion: 0.036, blur: 1.6, saturate: 1.44, toneStrength: 0.28, tirCaustic: 0.0,
+      rimShineDark: 0.37, rimShineLight: 0.95, rimSheen: 0.10, hairlineDark: 0.22, hairlineLight: 0.22,
+      rimWidth: 1.0, innerShadow: 0.0, mapBlur: 0.0, interactive: true, fallbackBlur: 8
+    },
+    segmented: {
+      profile: 'ios26', ior: 1.52, bezel: 14, thickness: 1.06, strength: 0.92, depthEffect: 0.0,
+      dispersion: 0.032, blur: 4.8, saturate: 1.36, toneStrength: 0.58, tirCaustic: 0.0,
+      rimShineDark: 0.37, rimShineLight: 0.95, rimSheen: 0.09, hairlineDark: 0.22, hairlineLight: 0.22,
+      rimWidth: 1.0, innerShadow: 0.0, mapBlur: 0.0, interactive: true, fallbackBlur: 12
+    },
+    search: {
+      profile: 'ios26', ior: 1.51, bezel: 13, thickness: 1.02, strength: 0.90, depthEffect: 0.0,
+      dispersion: 0.028, blur: 6.5, saturate: 1.32, toneStrength: 0.72, tirCaustic: 0.0,
+      rimShineDark: 0.37, rimShineLight: 0.95, rimSheen: 0.08, hairlineDark: 0.22, hairlineLight: 0.22,
+      rimWidth: 1.0, innerShadow: 0.0, mapBlur: 0.0, interactive: true, fallbackBlur: 12
+    },
+    popover: {
+      profile: 'ios26', ior: 1.50, bezel: 16, thickness: 1.04, strength: 0.92, depthEffect: 0.0,
+      dispersion: 0.032, blur: 9.0, saturate: 1.34, toneStrength: 0.80, tirCaustic: 0.0,
+      rimShineDark: 0.37, rimShineLight: 0.95, rimSheen: 0.09, hairlineDark: 0.22, hairlineLight: 0.22,
+      rimWidth: 1.05, innerShadow: 0.0, mapBlur: 0.0, interactive: false, fallbackBlur: 14
+    },
+    fab: {
+      profile: 'ios26', ior: 1.56, bezel: 18, thickness: 1.20, strength: 1.02, depthEffect: 0.0,
+      dispersion: 0.048, blur: 1.6, saturate: 1.50, toneStrength: 0.30, tirCaustic: 0.0,
+      spectralMode: '5band',
+      rimShineDark: 0.37, rimShineLight: 0.95, rimSheen: 0.12, hairlineDark: 0.22, hairlineLight: 0.22,
+      rimWidth: 1.05, innerShadow: 0.0, mapBlur: 0.0, interactive: true, fallbackBlur: 10
+    },
+    loupe: {
+      profile: 'convex', ior: 1.58, bezel: 22, thickness: 1.22, strength: 0.92, depthEffect: 0.28,
+      magnify: 0.14, dispersion: 0.040, blur: 0.15, saturate: 1.48, toneStrength: 0.06, tirCaustic: 0.0,
+      spectralMode: '5band', precision: 'tensor-bilinear',
+      rimShineDark: 0.37, rimShineLight: 0.95, rimSheen: 0.12, hairlineDark: 0.22, hairlineLight: 0.22,
+      rimWidth: 1.0, innerShadow: 0.0, mapBlur: 0.0, interactive: true, fallbackBlur: 6
     }
+  };
+
+  /* 6 Curated Static sRGB Harmonic Palettes (Material You Inspired; Lightweight Linear Tint) */
+  var MONET_PALETTES = {
+    glacial:   { name: 'Glacial',   seed: '#38bdf8', darkTint: 'rgba(14, 34, 58, 0.24)',  lightTint: 'rgba(219, 238, 255, 0.28)', accent: '#38bdf8', glowDark: 'rgba(125, 211, 252, 0.26)', glowLight: 'rgba(56, 189, 248, 0.34)' },
+    twilight:  { name: 'Twilight',  seed: '#a855f7', darkTint: 'rgba(34, 22, 58, 0.26)',  lightTint: 'rgba(237, 228, 255, 0.28)', accent: '#c084fc', glowDark: 'rgba(192, 132, 252, 0.26)', glowLight: 'rgba(168, 85, 247, 0.32)' },
+    botanical: { name: 'Botanical', seed: '#34d399', darkTint: 'rgba(14, 40, 34, 0.26)',  lightTint: 'rgba(216, 245, 232, 0.28)', accent: '#34d399', glowDark: 'rgba(110, 231, 183, 0.24)', glowLight: 'rgba(16, 185, 129, 0.30)' },
+    amber:     { name: 'Amber',     seed: '#f59e0b', darkTint: 'rgba(46, 30, 14, 0.26)',  lightTint: 'rgba(255, 240, 214, 0.30)', accent: '#fbbf24', glowDark: 'rgba(251, 191, 36, 0.26)',  glowLight: 'rgba(245, 158, 11, 0.32)' },
+    sakura:    { name: 'Sakura',    seed: '#f472b6', darkTint: 'rgba(48, 20, 36, 0.24)',  lightTint: 'rgba(255, 228, 240, 0.28)', accent: '#f472b6', glowDark: 'rgba(249, 168, 212, 0.26)', glowLight: 'rgba(244, 114, 182, 0.30)' },
+    obsidian:  { name: 'Obsidian',  seed: '#64748b', darkTint: 'rgba(18, 24, 36, 0.24)',  lightTint: 'rgba(248, 250, 255, 0.24)', accent: '#94a3b8', glowDark: 'rgba(255, 255, 255, 0.22)', glowLight: 'rgba(255, 255, 255, 0.42)' }
   };
 
   /* --------------------------------------------------------- Environment */
@@ -248,6 +339,42 @@
     } catch (e) { return false; }
   }
 
+  function detectBrowserEngine() {
+    if (!hasDoc()) return 'ssr';
+    try {
+      var ua = navigator.userAgent || '';
+      if (/Android/i.test(ua)) return /EdgA\//.test(ua) ? 'android-edge' : 'android-chrome';
+      if (/Edg\//.test(ua)) return 'windows-edge';
+      if (/Chrome\//.test(ua)) return 'windows-chrome';
+      if (/Safari/.test(ua) && !/Chrome|Chromium/.test(ua)) return 'safari';
+      if (/Firefox/.test(ua)) return 'firefox';
+      return 'other';
+    } catch (e) { return 'other'; }
+  }
+
+  function detectLowPowerGpu() {
+    if (!hasDoc()) return false;
+    try {
+      var cores = navigator.hardwareConcurrency || 8;
+      var mem = navigator.deviceMemory || 8;
+      if (cores <= 4 && mem <= 8) {
+        var c = document.createElement('canvas');
+        var gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+        if (gl) {
+          var dbg = gl.getExtension('WEBGL_debug_renderer_info');
+          if (dbg) {
+            var rdr = String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
+            if (/Intel\(R\)\s*(HD|UHD)\s*Graphics\s*(4\d\d|5\d\d|6\d\d)|SwiftShader|llvmpipe/i.test(rdr)) {
+              return true;
+            }
+          }
+        }
+        return cores <= 2 || mem <= 4;
+      }
+      return false;
+    } catch (e) { return false; }
+  }
+
   function detectPlatform() {
     if (!hasDoc()) return 'windows-balanced';
     try {
@@ -255,6 +382,7 @@
       var isAndroid = /Android/i.test(ua);
       var coarse = window.matchMedia('(pointer: coarse)').matches;
       if (isAndroid || (coarse && window.innerWidth <= 900)) return 'android-tbdr';
+      if (detectLowPowerGpu()) return 'windows-low-power';
       return 'windows-balanced';
     } catch (e) { return 'windows-balanced'; }
   }
@@ -288,9 +416,10 @@
     quality: 'high',              // 'off' | 'standard' | 'high'
     theme: 'auto',                // 'auto' | 'dark' | 'light'
     clarity: 0.42,                // iOS 27 slider: 0 = ultra-clear, 1 = tinted frost
-    platform: detectPlatform(),   // 'windows-ultra' | 'windows-balanced' | 'android-tbdr'
+    platform: detectPlatform(),   // 'windows-ultra' | 'windows-balanced' | 'windows-low-power' | 'android-tbdr'
+    browserEngine: detectBrowserEngine(),
     spectralMode: 'cie3',         // 'cie3' | '5band' | 'naive3' | 'off'
-    precision: 'tensor-bilinear', // 'tensor-bilinear' | 'bilinear-exact' | '15bit-cascade' | '8bit-ign' | '8bit-naive'
+    precision: 'tensor-compact',  // 'tensor-compact' | 'tensor-bilinear' | 'bilinear-exact' | '15bit-cascade' | '8bit-ign' | '8bit-naive'
     tirCaustic: null,             // null = per-preset, else global override 0..1
     wideGamutSafe: detectP3(),
     supported: detectChromium(),
@@ -398,20 +527,40 @@
     return { lut: lut, maxDisp: maxAbs };
   }
 
-  /* Apple / unzoid quadratic luminance tone curve -> 17-point SVG tableValues */
-  function buildToneTable(theme, toneWeight) {
+  /* C^2-Matched Rational-Tail Strictly Monotonic Tone Operator.
+     Eliminates v6.0's 2 dark-mode highlight-rollover inversions at L > 0.944 while preserving
+     exact C^2 continuity at L0 = 0.85, strict monotonicity T'(x) > 0 for all x in (0, 1],
+     and closed-form analytical inverse T^{-1}(y). */
+  function evalMonotonicTone(x, theme, toneWeight) {
     var w = clamp(toneWeight, 0, 1);
     var dark = theme === 'dark';
     var gamma = dark ? 0.80 : 1.40;
     var lift = dark ? 30 / 255 : 128 / 255;
     var gain = dark ? 0.68 : 0.55;
     var curve = dark ? 0.36 : 0.06;
+    var L = Math.pow(clamp(x, 0, 1), gamma);
+    var mapped;
+    if (dark && gain < 2 * curve) {
+      var L0 = 0.85;
+      if (L <= L0) {
+        mapped = lift + L * (gain - curve * L);
+      } else {
+        var y0 = L0 * (gain - curve * L0);
+        var m0 = gain - 2 * curve * L0; // 0.068 > 0
+        var kappa = curve / m0;         // exact C^2 curvature match: h''(0) = -2*m0*kappa = -2*curve
+        var u = L - L0;
+        mapped = lift + y0 + (m0 * u) / (1 + kappa * u);
+      }
+    } else {
+      mapped = lift + L * (gain - curve * L);
+    }
+    return lerp(x, clamp(mapped, 0, 1), w);
+  }
+
+  function buildToneTable(theme, toneWeight) {
     var vals = [];
     for (var i = 0; i <= 16; i++) {
-      var x = i / 16;
-      var L = Math.pow(x, gamma);
-      var mapped = clamp(lift + L * (gain - curve * L), 0, 1);
-      vals.push(lerp(x, mapped, w).toFixed(4));
+      vals.push(evalMonotonicTone(i / 16, theme, toneWeight).toFixed(4));
     }
     return vals.join(' ');
   }
@@ -428,7 +577,7 @@
     return vals.join(' ');
   }
 
-  /* Theorem 4 (v3.2): Exact Polar-Hermite Apple Continuous Corner SDF
+  /* Exact Polar-Hermite Apple Continuous Corner SDF
      Reverse-engineered from Apple UIBezierPath (s = 0.528665) & unzoid/corners.glsl
      with smooth exponential diagonal normal blending to eliminate 45° creases. */
   var APPLE_SMOOTHING = 0.528665;
@@ -540,7 +689,7 @@
   }
 
   function buildOpticalMaps(w, h, r, opts) {
-    var ms = getMapScale(w, h, opts.platform);
+    var ms = opts.exactMapScale ? 1 : getMapScale(w, h, opts.platform);
     var mw = Math.max(16, Math.round(w * ms));
     var mh = Math.max(16, Math.round(h * ms));
     var mr = Math.min(r * ms, mw * 0.5, mh * 0.5);
@@ -577,11 +726,11 @@
 
     var m1 = makeCanvas();
     var m2 = wide ? makeCanvas() : null;
-    var mF = useCascade ? makeCanvas() : null;   // Fine residual map for Theorem 1 15-bit cascade
+    var mF = useCascade ? makeCanvas() : null;   // Fine residual map for 15-bit cascade
     var mM = needMask ? makeCanvas() : null;     // Two-Zone sharp bevel mask
-    var mT = needTir ? makeCanvas() : null;      // Theorem 3 TIR grazing-angle mask
+    var mT = needTir ? makeCanvas() : null;      // TIR grazing-angle mask
 
-    // Theorem 1: coarse quantum step qc kept safe above Skia sub-1px filter clamp
+    // Coarse quantum step qc kept safe above Skia sub-1px filter clamp
     var scaleC = maxShift * 2;
     var qc = Math.max(0.75, scaleC / 128);
     var scaleF = Math.max(1.5, qc * 2.0);
@@ -673,7 +822,7 @@
       }
     }
 
-    // Theorem 1 (v3.1): True 2x2 Jacobian-Inverted 1-Step Newton Residual Map
+    // 2x2 Jacobian-Inverted 1-Step Newton Residual Map
     // Solving (I + J_Dc) * D_f = D_exact - D_c eliminates steep-slope aliasing in chained Skia passes.
     if (mF && coarseX) {
       var invMs = 1 / Math.max(ms, 1e-4);
@@ -804,7 +953,7 @@
     return canvas.toDataURL('image/png');
   }
 
-  /* Theorem 6: Exact Sub-Pixel Bilinear Warp Reconstruction Over Skia kNearest */
+  /* Sub-Pixel Bilinear Warp Reconstruction Over Skia kNearest */
   function buildBilinearField(w, h, r, opts) {
     var ms = 1; // Bilinear reconstruction requires exact 1:1 CSS-px coordinate alignment
     var mw = w, mh = h;
@@ -919,7 +1068,7 @@
     };
   }
 
-  /* Theorem 7: Chromatic Tensor-Factored Bilinear Spectral Reconstruction
+  /* Proposition 1: Finite-Stencil Chromatic Tensor-Factored Bilinear Spectral Reconstruction
      Analytically integrates all 31 Cauchy wavelengths (400..700nm) into RGB weight maps
      multiplied independently per channel via Skia <feBlend mode="multiply"> (0 LSB error!)
      over ONE shared integer anchor displacement map (scaleAnchor <= 220 -> exact kNearest hit). */
@@ -939,25 +1088,69 @@
     return { rel: rel, wR: wR, wG: wG, wB: wB };
   })();
 
+  var _lrmFloors = new Int16Array(16);
+  var _lrmRems = new Float64Array(16);
+  var _lrmOrder = new Int8Array(16);
+
+  function quantizeLargestRemainder(weights, total) {
+    total = total == null ? 255 : total;
+    var n = weights.length;
+    var wSum = 0;
+    for (var t = 0; t < n; t++) { if (weights[t] > 0) wSum += weights[t]; }
+    var inv = wSum > 1e-12 ? (total / wSum) : 0;
+    var floors = new Int32Array(n);
+    var rems = new Float64Array(n);
+    var order = new Int32Array(n);
+    var sum = 0;
+    for (var t2 = 0; t2 < n; t2++) {
+      var raw = wSum > 1e-12 ? Math.max(0, weights[t2]) * inv : (t2 === 0 ? total : 0);
+      var fl = Math.floor(raw);
+      if (fl > total) fl = total;
+      floors[t2] = fl;
+      rems[t2] = raw - fl;
+      order[t2] = t2;
+      sum += fl;
+    }
+    var rem = total - sum;
+    for (var i = 1; i < n; i++) {
+      var idx = order[i], rVal = rems[idx], j = i - 1;
+      while (j >= 0 && rems[order[j]] < rVal) { order[j + 1] = order[j]; j--; }
+      order[j + 1] = idx;
+    }
+    for (var k = 0; k < rem && k < n; k++) floors[order[k]] += 1;
+    return Array.from(floors);
+  }
+
   function quantizePartitionRGB(weights, nTaps, outMaps, pxOff) {
-    // Strictly enforce sum_{t=0}^{nTaps-1} W_t^(c) === 255 for each channel c in {R, G, B}, A = 255.
+    // True Largest-Remainder Method (Hamilton apportionment):
+    // Floor every tap to floor(255 * W_t^(c)), then add +1 to the (255 - sum) taps
+    // with the largest fractional remainders. Guarantees sum_t W_hat_t^(c) === 255
+    // AND strict per-tap error |W_hat_t^(c)/255 - W_t^(c)| < 1/255.
     for (var c = 0; c < 3; c++) {
-      var sum = 0, bestIdx = 0, bestVal = -1;
+      var wSum = 0;
       for (var t = 0; t < nTaps; t++) {
-        var v = Math.round(weights[t * 3 + c] * 255);
-        if (v < 0) v = 0;
-        if (v > 255) v = 255;
-        outMaps[t].d[pxOff + c] = v;
-        sum += v;
-        if (v > bestVal) { bestVal = v; bestIdx = t; }
+        var wt = weights[t * 3 + c];
+        if (wt > 0) wSum += wt;
       }
-      var diff = 255 - sum;
-      if (diff !== 0) {
-        var fixed = outMaps[bestIdx].d[pxOff + c] + diff;
-        if (fixed < 0) fixed = 0;
-        if (fixed > 255) fixed = 255;
-        outMaps[bestIdx].d[pxOff + c] = fixed;
+      var inv = wSum > 1e-12 ? (255 / wSum) : 0;
+      var sum = 0;
+      for (var t2 = 0; t2 < nTaps; t2++) {
+        var raw = wSum > 1e-12 ? Math.max(0, weights[t2 * 3 + c]) * inv : (t2 === 0 ? 255 : 0);
+        var fl = Math.floor(raw);
+        if (fl > 255) fl = 255;
+        _lrmFloors[t2] = fl;
+        _lrmRems[t2] = raw - fl;
+        _lrmOrder[t2] = t2;
+        sum += fl;
       }
+      var rem = 255 - sum;
+      for (var i = 1; i < nTaps; i++) {
+        var idx = _lrmOrder[i], rVal = _lrmRems[idx], j = i - 1;
+        while (j >= 0 && _lrmRems[_lrmOrder[j]] < rVal) { _lrmOrder[j + 1] = _lrmOrder[j]; j--; }
+        _lrmOrder[j + 1] = idx;
+      }
+      for (var k = 0; k < rem && k < nTaps; k++) _lrmFloors[_lrmOrder[k]] += 1;
+      for (var t3 = 0; t3 < nTaps; t3++) outMaps[t3].d[pxOff + c] = _lrmFloors[t3];
     }
     for (var a = 0; a < nTaps; a++) outMaps[a].d[pxOff + 3] = 255;
   }
@@ -1044,12 +1237,40 @@
     }
 
     mF.cx.putImageData(mF.im, 0, 0);
-    var weightUrls = [];
-    for (var u = 0; u < nTaps; u++) {
-      wMaps[u].cx.putImageData(wMaps[u].im, 0, 0);
-      weightUrls.push(wMaps[u].c.toDataURL('image/png'));
+    // Active-Tap Sparse Stencil Pruning (eliminate dead taps where max weight <= 2/255)
+    var activeOffsets = [];
+    var activeMaps = [];
+    var centerIdx = is3x3 ? 4 : 0;
+    var pruned = false;
+    for (var tCheck = 0; tCheck < nTaps; tCheck++) {
+      var mxW = 0;
+      var md = wMaps[tCheck].d;
+      for (var q = 0; q < md.length; q += 4) {
+        if (md[q] > mxW) mxW = md[q];
+        if (md[q + 1] > mxW) mxW = md[q + 1];
+        if (md[q + 2] > mxW) mxW = md[q + 2];
+        if (mxW > 2) break;
+      }
+      if (tCheck === centerIdx || mxW > 2) {
+        activeOffsets.push(offsets[tCheck]);
+        activeMaps.push(wMaps[tCheck]);
+      } else {
+        // Fold tiny pruned residual into center tap to preserve exact sum === 255
+        var cd = wMaps[centerIdx].d;
+        for (var q2 = 0; q2 < md.length; q2 += 4) {
+          cd[q2] = Math.min(255, cd[q2] + md[q2]);
+          cd[q2 + 1] = Math.min(255, cd[q2 + 1] + md[q2 + 1]);
+          cd[q2 + 2] = Math.min(255, cd[q2 + 2] + md[q2 + 2]);
+        }
+        pruned = true;
+      }
     }
-    return { scale: scaleAnchor, offsets: offsets, floorUrl: mF.c.toDataURL('image/png'), weightUrls: weightUrls };
+    var weightUrls = [];
+    for (var u = 0; u < activeMaps.length; u++) {
+      activeMaps[u].cx.putImageData(activeMaps[u].im, 0, 0);
+      weightUrls.push(activeMaps[u].c.toDataURL('image/png'));
+    }
+    return { scale: scaleAnchor, offsets: activeOffsets, pruned: pruned, floorUrl: mF.c.toDataURL('image/png'), weightUrls: weightUrls };
   }
 
   /* --------------------------------------------------- SVG Filter Graph */
@@ -1075,7 +1296,7 @@
     return n;
   }
 
-  // Theorem 2 spectral band definitions (ALL preserve A=1.0 for Skia premultiplied alpha!)
+  // Spectral band definitions (ALL preserve A=1.0 for Skia premultiplied alpha!)
   function getSpectralBands(mode, disp) {
     if (mode === 'off' || disp <= 0.004) return null;
     if (mode === '5band') {
@@ -1105,16 +1326,21 @@
   function acquireFilter(w, h, r, opts, highQuality) {
     var platform = opts.platform || state.platform;
     var isAndroid = platform === 'android-tbdr';
+    var isLowPower = platform === 'windows-low-power';
     var wide = Boolean(opts.wideGamutSafe);
-    var spectralMode = (highQuality && !isAndroid) ? (opts.spectralMode || state.spectralMode) : 'off';
-    var disp = spectralMode !== 'off' ? clamp(opts.dispersion || 0, 0, 0.20) : 0;
-    var prec = isAndroid ? '8bit-ign' : (opts.precision || state.precision);
-    var useTensor = !isAndroid && prec === 'tensor-bilinear' && Math.max(w, h) <= 420;
-    var useBilinear = !isAndroid && prec === 'bilinear-exact' && Math.max(w, h) <= 420;
-    var tir = isAndroid ? 0 : clamp(opts.tirCaustic != null ? opts.tirCaustic : 0, 0, 0.85);
     var clarity = clamp(opts.clarity != null ? opts.clarity : state.clarity, 0, 1);
     var effBlur = Math.max(0, (opts.blur != null ? opts.blur : 2) * lerp(0.18, 1.55, clarity));
-    // Theorem 5 (v5.0): Frosted surfaces apply continuous uniform frost (no un-blurred bevel cliff!)
+    var spectralMode = (highQuality && !isAndroid && !isLowPower) ? (opts.spectralMode || state.spectralMode) : 'off';
+    var disp = spectralMode !== 'off' ? clamp(opts.dispersion || 0, 0, 0.20) : 0;
+    var reqPrec = (isAndroid || isLowPower) ? '8bit-ign' : (opts.precision || state.precision);
+    // Frequency-Domain Scattering Cutoff Heuristic (effBlur >= 3.8px -> 1-pass IGN!)
+    var fourierCutoff = reqPrec === 'tensor-compact' && effBlur >= 3.8 && opts.preset !== 'lens' && opts.preset !== 'prism';
+    var prec = fourierCutoff ? '8bit-ign' : reqPrec;
+    if (fourierCutoff) spectralMode = 'off';
+    var useTensor = !isAndroid && !isLowPower && (prec === 'tensor-compact' || prec === 'tensor-bilinear') && Math.max(w, h) <= 420;
+    var useBilinear = !isAndroid && !isLowPower && prec === 'bilinear-exact' && Math.max(w, h) <= 420;
+    var tir = (isAndroid || isLowPower || fourierCutoff) ? 0 : clamp(opts.tirCaustic != null ? opts.tirCaustic : 0, 0, 0.85);
+    // Frosted surfaces apply continuous uniform frost (no un-blurred bevel cliff!)
     var twoZone = false;
     var toneWeight = clamp((opts.toneStrength != null ? opts.toneStrength : 0.4) * lerp(0.08, 1.15, clarity), 0, 1);
     var satVal = clamp((opts.saturate || 1.35) * lerp(1.08, 0.94, clarity), 0.9, 2.0);
@@ -1139,13 +1365,13 @@
     });
 
     if (useTensor) {
-      // Theorem 7: Chromatic Tensor-Factored Bilinear Spectral Reconstruction (0 LSB error!)
+      // Proposition 1: Chromatic Tensor-Factored Bilinear Spectral Reconstruction (0 LSB error!)
       // Integrates ALL 31 Cauchy wavelengths into 4 (2x2) or 9 (3x3) RGB weight maps via feBlend multiply
       var tField = buildBilinearField(w, h, r, Object.assign({}, opts, {
         platform: platform, precision: prec
       }));
       var maxDispSpread = tField.maxAbs * disp * 1.15;
-      var stencilMode = (opts.preset === 'lens' || opts.preset === 'prism' || maxDispSpread > 0.50) ? '3x3' : '2x2';
+      var stencilMode = (opts.preset === 'lens' || opts.preset === 'prism' || maxDispSpread > 0.35) ? '3x3' : '2x2';
       var tm = buildTensorBilinearMaps(tField, spectralMode === 'off' ? 0 : disp, stencilMode);
       var scT = tm.scale.toFixed(0);
       svgEl('feImage', { href: tm.floorUrl, x: '0', y: '0', width: w, height: h, preserveAspectRatio: 'none', result: 'tFloor' }, filter);
@@ -1205,7 +1431,7 @@
     }
 
     if (useBilinear) {
-      // Theorem 6: Exact Sub-Pixel Bilinear Warp Reconstruction inside Skia
+      // Sub-Pixel Bilinear Warp Reconstruction inside Skia
       var bilinField = buildBilinearField(w, h, r, Object.assign({}, opts, {
         platform: platform, precision: prec
       }));
@@ -1281,11 +1507,11 @@
     }
 
     var maps = buildOpticalMaps(w, h, r, Object.assign({}, opts, {
-      platform: platform, precision: prec, twoZone: twoZone, tirCaustic: tir
+      platform: platform, precision: prec, twoZone: twoZone, tirCaustic: tir, exactMapScale: fourierCutoff && Math.max(w, h) <= 420
     }));
-    // Do NOT blur the coarse displacement map when the 15-bit residual cascade is active,
-    // otherwise the residual (exact - coarse) becomes phase-mismatched with the blurred coarse map.
-    var mapBlur = maps.fineUrl ? 0 : clamp(opts.mapBlur || 0.9, 0, 3);
+    // Do NOT blur the displacement map when using 15-bit cascade OR Frequency-Domain Cutoff
+    // (frosted Gaussian blur already attenuates Nyquist quantization error by >30 dB without smearing bevel geometry).
+    var mapBlur = (maps.fineUrl || fourierCutoff) ? 0 : clamp(opts.mapBlur || 0.9, 0, 3);
 
     function addDisp(srcIn, scaleVal, outName, includeFine) {
       var target = (includeFine && maps.fineUrl) ? (outName + '_c') : outName;
@@ -1361,7 +1587,7 @@
     }
 
     var baseOut = 'baseOut';
-    // Theorem 5 (v3.1): Continuous Tone-Coupled Optics — eliminate the concentric dark-trench seam
+    // Continuous Tone-Coupled Optics — eliminate the concentric dark-trench seam
     // by applying Apple's quadratic luminance tone curve & vibrancy saturation UNIFORMLY across the
     // entire lens/bevel/core surface (never compositing un-toned bevel over a darkened core!).
     if (twoZone && maps.maskUrl) {
@@ -1381,7 +1607,7 @@
       appendToneAndSat(cur, baseOut);
     }
 
-    // Theorem 3: Self-Illuminated Live-Color TIR Rim Caustic Branch
+    // Self-Illuminated Live-Color TIR Rim Caustic Branch
     if (maps.tirMaskUrl && tir > 0.01) {
       var knee = buildTirKneeTable();
       var kct = svgEl('feComponentTransfer', { in: 'sharpRefract', result: 'tirHot' }, filter);
@@ -1640,7 +1866,7 @@
     var sm = el.getAttribute('data-lg-spectral');
     if (sm === 'cie3' || sm === '5band' || sm === 'naive3' || sm === 'off') opts.spectralMode = sm;
     var pr = el.getAttribute('data-lg-precision');
-    if (pr === '8bit-ign' || pr === '15bit-cascade' || pr === '8bit-naive' || pr === 'bilinear-exact' || pr === 'tensor-bilinear') opts.precision = pr;
+    if (pr === '8bit-ign' || pr === '15bit-cascade' || pr === '8bit-naive' || pr === 'bilinear-exact' || pr === 'tensor-bilinear' || pr === 'tensor-compact') opts.precision = pr;
     var wg = el.getAttribute('data-lg-wide-gamut');
     if (wg === '1' || wg === 'true') opts.wideGamutSafe = true;
     if (wg === '0' || wg === 'false') opts.wideGamutSafe = false;
@@ -1897,7 +2123,7 @@
   function setClarity(v) { var n = clamp(parseFloat(v), 0, 1); if (isFinite(n)) { state.clarity = n; refreshAll(true); } }
   function setPlatformProfile(p) {
     if (p === 'auto') p = detectPlatform();
-    if (p === 'windows-ultra' || p === 'windows-balanced' || p === 'android-tbdr') {
+    if (p === 'windows-ultra' || p === 'windows-balanced' || p === 'windows-low-power' || p === 'android-tbdr') {
       state.platform = p;
       refreshAll(true);
     }
@@ -1908,7 +2134,7 @@
     }
   }
   function setPrecision(p) {
-    if (p === '8bit-ign' || p === '15bit-cascade' || p === '8bit-naive' || p === 'bilinear-exact' || p === 'tensor-bilinear') {
+    if (p === '8bit-ign' || p === '15bit-cascade' || p === '8bit-naive' || p === 'bilinear-exact' || p === 'tensor-bilinear' || p === 'tensor-compact') {
       state.precision = p; refreshAll(true);
     }
   }
@@ -1919,6 +2145,217 @@
   }
   function setWideGamutSafe(f) { state.wideGamutSafe = Boolean(f); refreshAll(true); }
   function setLightAngle(rad) { if (isFinite(rad)) { state.lightAngle = rad; refreshAll(true); } }
+  function setExcludeSelector(sel) { if (typeof sel === 'string' && sel.trim()) EXCLUDE_SEL = sel; }
+
+  /* ------------------- Quilez C^2 Cubic Smooth-Min & Fusion API -------- */
+  function sminCubic(a, b, k) {
+    if (k <= 1e-6) return Math.min(a, b);
+    var h = Math.max(k - Math.abs(a - b), 0) / k;
+    return Math.min(a, b) - (h * h * h) * k * (1 / 6);
+  }
+
+  function sminCubicGrad(a, b, k) {
+    // a, b: { d, nx, ny }
+    if (k <= 1e-6) return a.d < b.d ? a : b;
+    var h = Math.max(k - Math.abs(a.d - b.d), 0) / k;
+    var d = Math.min(a.d, b.d) - (h * h * h) * k * (1 / 6);
+    var alpha = a.d < b.d ? (0.5 * h * h) : (1 - 0.5 * h * h);
+    var nx = a.nx * (1 - alpha) + b.nx * alpha;
+    var ny = a.ny * (1 - alpha) + b.ny * alpha;
+    var len = Math.hypot(nx, ny) || 1;
+    return { d: d, nx: nx / len, ny: ny / len, blend: h };
+  }
+
+  /* ------------------- WCAG 2.2 Gatekeeper & Static Monet Tints -------- */
+  function srgbLuminance(rgb) {
+    var ch = function (v) {
+      var s = clamp(v / 255, 0, 1);
+      return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+    };
+    return 0.2126 * ch(rgb[0]) + 0.7152 * ch(rgb[1]) + 0.0722 * ch(rgb[2]);
+  }
+
+  function wcagContrastRatio(rgb1, rgb2) {
+    var l1 = srgbLuminance(rgb1), l2 = srgbLuminance(rgb2);
+    var hi = Math.max(l1, l2), lo = Math.min(l1, l2);
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  function ensureWCAGContrast(bgRgb, opts) {
+    opts = opts || {};
+    var target = opts.large ? 3.0 : (opts.target || 4.5);
+    var darkInk = [15, 23, 42];
+    var lightInk = [248, 250, 255];
+    var crLight = wcagContrastRatio(lightInk, bgRgb);
+    var crDark = wcagContrastRatio(darkInk, bgRgb);
+    var useDarkTheme = crLight >= crDark;
+    var ink = useDarkTheme ? lightInk : darkInk;
+    var scrim = useDarkTheme ? [15, 23, 42] : [250, 252, 255];
+    var bestAlpha = 0;
+    var bestCR = useDarkTheme ? crLight : crDark;
+    if (bestCR < target) {
+      // Binary search exact minimum scrim alpha guaranteeing CR >= target
+      var lo = 0, hi = 0.92;
+      for (var iter = 0; iter < 18; iter++) {
+        var mid = (lo + hi) * 0.5;
+        var mixed = [
+          bgRgb[0] * (1 - mid) + scrim[0] * mid,
+          bgRgb[1] * (1 - mid) + scrim[1] * mid,
+          bgRgb[2] * (1 - mid) + scrim[2] * mid
+        ];
+        var cr = wcagContrastRatio(ink, mixed);
+        if (cr >= target) { hi = mid; bestAlpha = mid; bestCR = cr; }
+        else lo = mid;
+      }
+    }
+    return {
+      theme: useDarkTheme ? 'dark' : 'light',
+      ink: 'rgb(' + ink.join(',') + ')',
+      scrimRgba: 'rgba(' + scrim.join(',') + ',' + bestAlpha.toFixed(3) + ')',
+      minScrimAlpha: +bestAlpha.toFixed(3),
+      contrastRatio: +bestCR.toFixed(2),
+      pass: bestCR >= target
+    };
+  }
+
+  function hexToRgb(hex) {
+    var h = String(hex || '').replace('#', '').trim();
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (h.length !== 6) return [56, 189, 248];
+    var n = parseInt(h, 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+
+  function deriveMonetFromSeed(hex) {
+    var rgb = hexToRgb(hex);
+    var d = [Math.round(rgb[0] * 0.16 + 10), Math.round(rgb[1] * 0.16 + 12), Math.round(rgb[2] * 0.16 + 18)];
+    var l = [Math.round(rgb[0] * 0.18 + 206), Math.round(rgb[1] * 0.18 + 208), Math.round(rgb[2] * 0.18 + 212)];
+    return {
+      name: 'Custom',
+      seed: hex,
+      darkTint: 'rgba(' + d.join(', ') + ', 0.25)',
+      lightTint: 'rgba(' + l.join(', ') + ', 0.28)',
+      accent: 'rgb(' + rgb.join(', ') + ')',
+      glowDark: 'rgba(' + rgb.join(', ') + ', 0.26)',
+      glowLight: 'rgba(' + rgb.join(', ') + ', 0.32)'
+    };
+  }
+
+  function setMonetPalette(nameOrPalette) {
+    var pal = typeof nameOrPalette === 'string'
+      ? (MONET_PALETTES[nameOrPalette] || (nameOrPalette[0] === '#' ? deriveMonetFromSeed(nameOrPalette) : MONET_PALETTES.obsidian))
+      : nameOrPalette;
+    if (!pal || !hasDoc()) return pal;
+    var rootStyle = document.documentElement.style;
+    rootStyle.setProperty('--lgk-tint-dark', pal.darkTint);
+    rootStyle.setProperty('--lgk-tint-dark-regular', pal.darkTint);
+    rootStyle.setProperty('--lgk-tint-light', pal.lightTint);
+    rootStyle.setProperty('--lgk-tint-light-regular', pal.lightTint);
+    rootStyle.setProperty('--lgk-glow-color-dark', pal.glowDark);
+    rootStyle.setProperty('--lgk-glow-color-light', pal.glowLight);
+    rootStyle.setProperty('--lgk-monet-accent', pal.accent);
+    document.documentElement.setAttribute('data-lg-monet', pal.name.toLowerCase());
+    return pal;
+  }
+
+  function setMonetSeed(hex) {
+    return setMonetPalette(deriveMonetFromSeed(hex));
+  }
+
+  /* Exact Closed-Form Analytical Damped Harmonic Oscillator (WWDC18 Spring).
+     Unconditionally stable for ALL finite dt > 0 across underdamped (zeta < 1),
+     critically damped (zeta = 1), and overdamped (zeta > 1) regimes.
+     - dt <= 0 is a strict zero-advancement no-op.
+     - Non-finite inputs (NaN / null / Infinity) are safely sanitized.
+     - Optional `maxDt` defaults to Infinity (no silent dt truncation). */
+  function createSpring(opts) {
+    opts = opts || {};
+    var value = Number.isFinite(opts.value) ? opts.value : 0;
+    var target = Number.isFinite(opts.target) ? opts.target : value;
+    var velocity = Number.isFinite(opts.velocity) ? opts.velocity : 0;
+    var zeta = clamp(Number.isFinite(opts.dampingRatio) ? opts.dampingRatio : 1.0, 0.25, 2.0);
+    var response = clamp(Number.isFinite(opts.response) ? opts.response : 0.38, 0.08, 2.0);
+    var maxDt = (Number.isFinite(opts.maxDt) && opts.maxDt > 0) ? opts.maxDt : Infinity;
+    var wn = (2 * Math.PI) / response;
+    var eps = (Number.isFinite(opts.precision) && opts.precision > 0) ? opts.precision : 1e-4;
+
+    return {
+      step: function (dt) {
+        var h = (dt === undefined) ? (1 / 60) : (Number.isFinite(dt) ? dt : 0);
+        if (h <= 0) {
+          var settled0 = Math.abs(value - target) < eps && Math.abs(velocity) < eps;
+          return { value: value, velocity: velocity, settled: settled0 };
+        }
+        if (h > maxDt) h = maxDt;
+        var x0 = value - target;
+        var v0 = velocity;
+        var x1, v1;
+        if (Math.abs(zeta - 1.0) < 1e-6) {
+          // Critically damped: x(t) = (x0 + (v0 + wn*x0)*t) * exp(-wn*t)
+          var eC = Math.exp(-wn * h);
+          if (eC === 0) {
+            x1 = 0; v1 = 0;
+          } else {
+            var c2 = v0 + wn * x0;
+            x1 = (x0 + c2 * h) * eC;
+            v1 = (c2 - wn * (x0 + c2 * h)) * eC;
+          }
+        } else if (zeta < 1.0) {
+          // Underdamped
+          var eU = Math.exp(-zeta * wn * h);
+          if (eU === 0) {
+            x1 = 0; v1 = 0;
+          } else {
+            var wd = wn * Math.sqrt(1 - zeta * zeta);
+            var cosT = Math.cos(wd * h), sinT = Math.sin(wd * h);
+            var B = (v0 + zeta * wn * x0) / wd;
+            x1 = eU * (x0 * cosT + B * sinT);
+            v1 = eU * ((B * wd - zeta * wn * x0) * cosT - (x0 * wd + zeta * wn * B) * sinT);
+          }
+        } else {
+          // Overdamped
+          var sq = Math.sqrt(zeta * zeta - 1);
+          var r1 = -wn * (zeta - sq);
+          var r2 = -wn * (zeta + sq);
+          var e1 = Math.exp(r1 * h), e2 = Math.exp(r2 * h);
+          if (e1 === 0 && e2 === 0) {
+            x1 = 0; v1 = 0;
+          } else {
+            var A = (v0 - r2 * x0) / (r1 - r2);
+            var C = x0 - A;
+            x1 = (e1 === 0 ? 0 : A * e1) + (e2 === 0 ? 0 : C * e2);
+            v1 = (e1 === 0 ? 0 : A * r1 * e1) + (e2 === 0 ? 0 : C * r2 * e2);
+          }
+        }
+        value = target + x1;
+        velocity = v1;
+        var settled = Math.abs(x1) < eps && Math.abs(velocity) < eps;
+        if (settled) { value = target; velocity = 0; }
+        return { value: value, velocity: velocity, settled: settled };
+      },
+      setTarget: function (nextTarget, nextVel) {
+        if (Number.isFinite(nextTarget)) target = nextTarget;
+        if (Number.isFinite(nextVel)) velocity = nextVel;
+      },
+      getState: function () { return { value: value, target: target, velocity: velocity }; }
+    };
+  }
+
+  /* ------------------- Apple GlassEffectContainer Helper --------------- */
+  function mountContainer(containerEl, opts) {
+    if (!hasDoc() || !containerEl) return null;
+    opts = opts || {};
+    var spacing = opts.spacing != null ? opts.spacing : 24;
+    containerEl.classList.add('lgk-container');
+    containerEl.style.setProperty('--lgk-fusion-spacing', spacing + 'px');
+    var count = scan(containerEl);
+    return {
+      el: containerEl,
+      spacing: spacing,
+      mountedChildren: count,
+      destroy: function () { containerEl.classList.remove('lgk-container'); }
+    };
+  }
 
   function destroyAll() {
     if (state.scrollAdaptCleanup) { state.scrollAdaptCleanup(); state.scrollAdaptCleanup = null; }
@@ -1941,6 +2378,7 @@
       quality: state.quality,
       clarity: state.clarity,
       platform: state.platform,
+      browserEngine: state.browserEngine,
       spectralMode: state.spectralMode,
       precision: state.precision,
       tirCaustic: state.tirCaustic,
@@ -1980,6 +2418,7 @@
   return {
     version: VERSION,
     PRESETS: PRESETS,
+    MONET_PALETTES: MONET_PALETTES,
     mount: mount,
     unmount: unmount,
     update: update,
@@ -1995,6 +2434,17 @@
     setTirCaustic: setTirCaustic,
     setWideGamutSafe: setWideGamutSafe,
     setLightAngle: setLightAngle,
+    setExcludeSelector: setExcludeSelector,
+    setMonetPalette: setMonetPalette,
+    setMonetSeed: setMonetSeed,
+    deriveMonetFromSeed: deriveMonetFromSeed,
+    sminCubic: sminCubic,
+    sminCubicGrad: sminCubicGrad,
+    srgbLuminance: srgbLuminance,
+    wcagContrastRatio: wcagContrastRatio,
+    ensureWCAGContrast: ensureWCAGContrast,
+    createSpring: createSpring,
+    mountContainer: mountContainer,
     enableScrollAdapt: enableScrollAdapt,
     mountScrollEdge: mountScrollEdge,
     runOpticalMetrology: runOpticalMetrology,
@@ -2002,6 +2452,9 @@
     getStats: getStats,
     computeProfileLUT: computeProfileLUT,
     buildOpticalMaps: buildOpticalMaps,
-    buildRimSpecularURL: buildRimSpecularURL
+    buildRimSpecularURL: buildRimSpecularURL,
+    evalMonotonicTone: evalMonotonicTone,
+    buildToneTable: buildToneTable,
+    quantizeLargestRemainder: quantizeLargestRemainder
   };
 }));

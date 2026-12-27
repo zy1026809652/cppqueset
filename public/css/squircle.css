@@ -425,4 +425,32 @@
     corner-shape: inherit;
     border-radius: inherit;
   }
+
+  /* ---- 近期新增页面与浮层圆角统一（v7.1.0 HIG 收口） ---- */
+  .ad-dock-panel,
+  .adm-prefs-pop,
+  .cq-fxt-pop,
+  .cq-fxt-card,
+  .rescue-hero,
+  .rescue-tool,
+  .rescue-signal,
+  .rescue-note,
+  .rescue-empty,
+  .rescue-filter {
+    corner-shape: var(--sq-card);
+  }
+
+  .ad-dock,
+  .ad-dock-refract-lens,
+  .gdk-refract-lens,
+  .ad-icon-pill,
+  .rescue-tab,
+  .rescue-kicker,
+  .rescue-copy,
+  .cq-focus-online-btn,
+  .cq-fxt-btn,
+  .shop-cta,
+  .font-ctl {
+    corner-shape: round;
+  }
 }

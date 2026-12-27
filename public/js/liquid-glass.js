@@ -941,7 +941,11 @@ void main() {
     cachedSkin = root.dataset.skin || '';
     const cfg = getCfg();
     const inAdmin = Boolean(document.body && (document.body.classList.contains('admin') || document.body.classList.contains('admin-mode')));
-    tierPaused = !cfg.allowWebGL || inAdmin;
+    const lgkActive = Boolean(
+      root.classList.contains('lgk-active') ||
+      (window.LiquidGlassKit && typeof window.LiquidGlassKit.getStats === 'function' && window.LiquidGlassKit.getStats().supported && cfg.allowGlassRefract)
+    );
+    tierPaused = !cfg.allowWebGL || inAdmin || lgkActive;
     DPR_CAP = cfg.dprCap || 1.5;
     frameGap = (cfg.fps || 30) >= 100 ? 0 : Math.round(1000 / Math.max(12, Math.min(60, cfg.fps || 30)));
     MAX_PANELS = cfg.superRes4K ? 32 : Math.max(4, Math.min(20, Math.round(10 * (cfg.glassScale || 1))));
@@ -963,6 +967,7 @@ void main() {
   }
 
   window.addEventListener('fx-tier-change', syncTier);
+  window.addEventListener('lgk-state-change', syncTier);
 
   function boot() {
     try {

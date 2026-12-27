@@ -1,12 +1,18 @@
 /* ============================================================================
- * liquid-glass-kit-site.css v2.0.0 — cpp-quest global integration layer
- * Strictly token-compliant (zero raw blur(>2px), zero raw superellipse,
- * zero corner-shape + backdrop-filter in the same rule block).
- * Zero-blur exclusion zones strictly preserved (.pane-work, .CodeMirror, #cqFocusPanel).
+ * liquid-glass-kit-site.css v7.1.0 — cpp-quest Apple HIG Curved-Element Layer
+ *
+ * Strictly enforces:
+ *   1. Apple HIG Two-Layer Hierarchy (live refraction ONLY on floating chrome/overlays;
+ *      non-nested specular glass on child controls inside refracting ancestors).
+ *   2. Unified continuous curvature (--curve-k: 1.77 via squircle.css; round on capsules).
+ *   3. Tactile press feedback (:active scale(0.97), 160ms ease-out) & gated hover.
+ *   4. Sacred zero-blur exclusion zones (.pane-work, .CodeMirror, #cqFocusPanel, .kb-read).
+ *   5. Never overrides [hidden] or position:absolute/fixed popovers.
  * ========================================================================== */
 
-/* Dedicated real-DOM refraction lens layer sitting inside #glassDock right behind icons */
-.gdk-refract-lens {
+/* ---------------- 1. Dedicated Real-DOM Refraction Lenses (Student & Teacher Docks) ---------------- */
+.gdk-refract-lens,
+.ad-dock-refract-lens {
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -15,8 +21,8 @@
   background: transparent;
 }
 
-/* When live Chromium SVG Two-Zone backdrop refraction is active on #glassDock,
-   let the refraction lens handle the live DOM backdrop cleanly without double-blurring. */
+/* When live Chromium SVG backdrop refraction is active on #glassDock,
+   let .gdk-refract-lens handle the live DOM backdrop cleanly without double-blurring. */
 html.lgk-active .gdk.lgk-dock-wired::before {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
@@ -34,11 +40,36 @@ html[data-theme="dark"].lgk-active .gdk.lgk-dock-wired::before {
   );
 }
 
-/* Subtle iOS 27 scroll-aware topbar elevation & adaptive backing */
+/* Teacher Admin Bottom Dock (.ad-dock) — let .ad-dock-refract-lens refract without double-blur */
+html.lgk-active .ad-dock.lgk-dock-wired {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.56),
+    rgba(244, 247, 252, 0.36)
+  );
+}
+html[data-theme="dark"].lgk-active .ad-dock.lgk-dock-wired {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 28, 40, 0.52),
+    rgba(12, 16, 26, 0.34)
+  );
+}
+.ad-dock.lgk-dock-wired > .ad-dock-item {
+  position: relative;
+  z-index: 2;
+}
+.ad-dock.lgk-dock-wired > .ad-dock-panel {
+  z-index: 41;
+}
+
+/* ---------------- 2. Subtle iOS 26/27 Scroll-Aware Topbar Elevation ---------------- */
 html.lgk-active #topbar.lgk-refracting,
 html.lgk-active .admin .topbar.lgk-refracting {
   background: color-mix(in srgb, var(--bg, #0b101b) 48%, transparent);
-  transition: background-color 240ms ease, box-shadow 240ms ease;
+  transition: background-color 240ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 240ms ease;
 }
 html.lgk-active.lgk-scrolled #topbar.lgk-refracting,
 html.lgk-active.lgk-scrolled .admin .topbar.lgk-refracting {
@@ -63,42 +94,138 @@ html:not(.lgk-active) .lgk-scroll-edge-top,
   display: none !important;
 }
 
-/* Keep icons, labels, and badges sharply above the rim & pointer light-pool layers */
-#topbar > .lgk-rim,
-.admin .topbar > .lgk-rim,
-.shop-cta > .lgk-rim,
-.tutor-fab > .lgk-rim,
-.fb-fab > .lgk-rim,
-.cq-inbox-fab > .lgk-rim,
-.gdk-refract-lens > .lgk-rim {
+/* ---------------- 3. Z-Index Discipline for .lgk-rim / .lgk-fx (Preserve Popover Positioning) ---------------- */
+.lgk-refracting > .lgk-rim,
+.lgk-refracting > .lgk-fx,
+.gdk-refract-lens > .lgk-rim,
+.gdk-refract-lens > .lgk-fx,
+.ad-dock-refract-lens > .lgk-rim,
+.ad-dock-refract-lens > .lgk-fx {
   z-index: 1 !important;
+  pointer-events: none !important;
 }
-#topbar > .lgk-fx,
-.admin .topbar > .lgk-fx,
-.shop-cta > .lgk-fx,
-.tutor-fab > .lgk-fx,
-.fb-fab > .lgk-fx,
-.cq-inbox-fab > .lgk-fx,
-.gdk-refract-lens > .lgk-fx {
-  z-index: 1 !important;
-}
-#topbar > :not(.lgk-rim):not(.lgk-fx),
-.admin .topbar > :not(.lgk-rim):not(.lgk-fx),
-.shop-cta > :not(.lgk-rim):not(.lgk-fx),
-.tutor-fab > :not(.lgk-rim):not(.lgk-fx),
-.fb-fab > :not(.lgk-rim):not(.lgk-fx),
-.cq-inbox-fab > :not(.lgk-rim):not(.lgk-fx) {
+
+/* Elevate static/flow children above specular layers WITHOUT overriding absolute/fixed popovers */
+.lgk-refracting > :not(.lgk-rim):not(.lgk-fx):not(.gdk-refract-lens):not(.ad-dock-refract-lens):not(.adm-prefs-pop):not(.ad-dock-panel):not(.gdk-more):not(.ad-more-menu) {
   position: relative;
   z-index: 2;
 }
 
-/* Hard zero-blur exclusion zones — NEVER alter editor or opaque focus control panel */
+/* ---------------- 4. Nested Glass Controls (Zero Nested backdrop-filter) ---------------- */
+.lgk-nested-glass {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+html[data-theme="light"] .lgk-nested-glass {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+}
+
+/* Keep #glassDock icons and short Chinese labels crisp & visible */
+#glassDock .gdk-item {
+  position: relative;
+  z-index: 2;
+}
+#glassDock .gdk-label {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ---------------- 5. Layer 2: Unified Apple HIG Specular Edge, Press & Hover Feedback ---------------- */
+:is(
+  .kb-card, .level-card, .gesp-card, .progress-card, .today-panel,
+  .rescue-hero, .rescue-tool, .ad-kpi, .ad-insight-card, .ad-mastery-card, .ad-tool-card
+) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), var(--shadow-sm, 0 8px 24px -12px rgba(0, 0, 0, 0.28));
+}
+html[data-theme="light"] :is(
+  .kb-card, .level-card, .gesp-card, .progress-card, .today-panel,
+  .rescue-hero, .rescue-tool, .ad-kpi, .ad-insight-card, .ad-mastery-card, .ad-tool-card
+) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.80), var(--shadow-sm, 0 6px 20px -10px rgba(15, 23, 42, 0.12));
+}
+
+:is(
+  .btn, .icon-btn, .ad-icon-pill, .rescue-tab, .seg button, .pg-subnav button,
+  .auth-role-btn, .gdk-item, .ad-dock-item, .shop-cta, .tutor-fab, .fb-fab
+) {
+  transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+:is(
+  .btn, .icon-btn, .ad-icon-pill, .rescue-tab, .seg button, .pg-subnav button,
+  .auth-role-btn, .gdk-item, .ad-dock-item, .shop-cta, .tutor-fab, .fb-fab
+):active {
+  transform: scale(0.97);
+}
+
+:is(
+  .btn, .icon-btn, .ad-icon-pill, .rescue-tab, .seg button, .pg-subnav button,
+  .auth-role-btn, .gdk-item, .ad-dock-item, .shop-cta, .tutor-fab, .fb-fab
+):focus-visible {
+  outline: 2px solid var(--accent, #2563eb);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.ad-icon-pill, .rescue-tab, .shop-cta):hover {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 12px -4px rgba(15, 23, 42, 0.22);
+  }
+}
+
+/* ---------------- 6. Accessibility Fallbacks ---------------- */
+@media (prefers-reduced-transparency: reduce) {
+  .lgk-refracting,
+  .gdk.lgk-dock-wired::before,
+  .ad-dock.lgk-dock-wired {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background: var(--ad-panel-solid, var(--panel, #1e2430)) !important;
+  }
+  .lgk-rim,
+  .lgk-fx {
+    display: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .lgk-refracting,
+  .gdk.lgk-dock-wired::before,
+  .ad-dock.lgk-dock-wired,
+  .lgk-nested-glass {
+    border: 1.5px solid var(--ink, #f8fafc) !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    .btn, .icon-btn, .ad-icon-pill, .rescue-tab, .seg button, .pg-subnav button,
+    .auth-role-btn, .gdk-item, .ad-dock-item, .shop-cta, .tutor-fab, .fb-fab
+  ) {
+    transition-duration: 0.01ms !important;
+  }
+  :is(
+    .btn, .icon-btn, .ad-icon-pill, .rescue-tab, .seg button, .pg-subnav button,
+    .auth-role-btn, .gdk-item, .ad-dock-item, .shop-cta, .tutor-fab, .fb-fab
+  ):active {
+    transform: none !important;
+  }
+}
+
+/* ---------------- 7. Sacred Zero-Blur Exclusion Zones ---------------- */
 .pane-work,
 .pane-work *,
 .CodeMirror,
 .CodeMirror *,
+.cm-editor,
+.cm-editor *,
+.kb-read,
+.sample-io,
+.code-block,
 #cqFocusPanel,
-#cqFocusPanel * {
+#cqFocusPanel *,
+[data-lg-ignore],
+.lgk-no-glass {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
@@ -106,7 +233,19 @@ html:not(.lgk-active) .lgk-scroll-edge-top,
 .pane-work > .lgk-fx,
 .CodeMirror > .lgk-rim,
 .CodeMirror > .lgk-fx,
+.cm-editor > .lgk-rim,
+.cm-editor > .lgk-fx,
+.kb-read > .lgk-rim,
+.kb-read > .lgk-fx,
+.sample-io > .lgk-rim,
+.sample-io > .lgk-fx,
+.code-block > .lgk-rim,
+.code-block > .lgk-fx,
 #cqFocusPanel > .lgk-rim,
-#cqFocusPanel > .lgk-fx {
+#cqFocusPanel > .lgk-fx,
+[data-lg-ignore] > .lgk-rim,
+[data-lg-ignore] > .lgk-fx,
+.lgk-no-glass > .lgk-rim,
+.lgk-no-glass > .lgk-fx {
   display: none !important;
 }

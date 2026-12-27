@@ -1,7 +1,7 @@
 /* ============================================================================
- * liquid-glass-kit.css v6.0.0 — Pure Liquid Glass (Universal 6-Stack Edition)
- * Built for Windows Chrome/Edge (Blink + Skia) & Android TBDR.
- * Zero-dependency companion for liquid-glass-kit.js v4.0.0.
+ * liquid-glass-kit.css v7.1.0 — Pure Liquid Glass (Universal 8-Stack Edition)
+ * Built for Windows Chrome/Edge (Blink + Skia), Android TBDR & Monet Palettes.
+ * Zero-dependency companion for liquid-glass-kit.js v7.1.0.
  * ========================================================================== */
 
 :root {
@@ -227,6 +227,94 @@ html.lgk-active .lgk-scroll-edge-bottom {
 [data-lg-theme="light"] .lgk-card {
   background: var(--lgk-tint-light-regular);
   box-shadow: var(--lgk-shadow-light);
+}
+
+/* v7.1 Apple iOS 26/27 Scene & HIG Interactive Control Classes */
+.lgk-navbar {
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: var(--lgk-tint-dark-regular);
+  color: var(--lgk-ink-dark);
+  box-shadow: var(--lgk-shadow-dark);
+}
+.lgk-tabdock {
+  border-radius: 999px;
+  padding: 8px 14px;
+  background: var(--lgk-tint-dark);
+  color: var(--lgk-ink-dark);
+  box-shadow: var(--lgk-shadow-dark);
+}
+.lgk-tile {
+  border-radius: 24px;
+  padding: 16px;
+  background: var(--lgk-tint-dark-regular);
+  color: var(--lgk-ink-dark);
+  box-shadow: var(--lgk-shadow-dark);
+}
+.lgk-music {
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: var(--lgk-tint-dark);
+  color: var(--lgk-ink-dark);
+  box-shadow: var(--lgk-shadow-dark);
+}
+.lgk-notification {
+  border-radius: 24px;
+  padding: 14px 18px;
+  background: var(--lgk-tint-dark-regular);
+  color: var(--lgk-ink-dark);
+  box-shadow: var(--lgk-shadow-dark);
+}
+.lgk-sheet {
+  border-radius: 30px;
+  padding: 24px;
+  background: var(--lgk-tint-dark-regular);
+  color: var(--lgk-ink-dark);
+  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.56);
+}
+.lgk-toggle, .lgk-slider, .lgk-segmented, .lgk-search, .lgk-fab {
+  border-radius: 999px;
+  background: var(--lgk-tint-dark-clear);
+  color: var(--lgk-ink-dark);
+  box-shadow: var(--lgk-shadow-dark);
+}
+.lgk-popover {
+  border-radius: 20px;
+  padding: 14px 16px;
+  background: var(--lgk-tint-dark-regular);
+  color: var(--lgk-ink-dark);
+  box-shadow: var(--lgk-shadow-dark);
+}
+[data-theme="light"] .lgk-navbar,
+[data-theme="light"] .lgk-tabdock,
+[data-theme="light"] .lgk-tile,
+[data-theme="light"] .lgk-music,
+[data-theme="light"] .lgk-notification,
+[data-theme="light"] .lgk-sheet,
+[data-theme="light"] .lgk-popover,
+[data-theme="light"] .lgk-toggle,
+[data-theme="light"] .lgk-slider,
+[data-theme="light"] .lgk-segmented,
+[data-theme="light"] .lgk-search,
+[data-theme="light"] .lgk-fab {
+  background: var(--lgk-tint-light-regular);
+  color: var(--lgk-ink-light);
+  box-shadow: var(--lgk-shadow-light);
+}
+
+/* v7.1 Static Monet-Inspired Tints */
+[data-lg-monet="glacial"]   { --lgk-tint-dark: rgba(14, 34, 58, 0.24); --lgk-tint-dark-regular: rgba(14, 34, 58, 0.28); --lgk-tint-light: rgba(219, 238, 255, 0.28); --lgk-tint-light-regular: rgba(219, 238, 255, 0.34); }
+[data-lg-monet="twilight"]  { --lgk-tint-dark: rgba(34, 22, 58, 0.26); --lgk-tint-dark-regular: rgba(34, 22, 58, 0.30); --lgk-tint-light: rgba(237, 228, 255, 0.28); --lgk-tint-light-regular: rgba(237, 228, 255, 0.34); }
+[data-lg-monet="botanical"] { --lgk-tint-dark: rgba(14, 40, 34, 0.26); --lgk-tint-dark-regular: rgba(14, 40, 34, 0.30); --lgk-tint-light: rgba(216, 245, 232, 0.28); --lgk-tint-light-regular: rgba(216, 245, 232, 0.34); }
+[data-lg-monet="amber"]     { --lgk-tint-dark: rgba(46, 30, 14, 0.26); --lgk-tint-dark-regular: rgba(46, 30, 14, 0.30); --lgk-tint-light: rgba(255, 240, 214, 0.30); --lgk-tint-light-regular: rgba(255, 240, 214, 0.36); }
+[data-lg-monet="sakura"]    { --lgk-tint-dark: rgba(48, 20, 36, 0.24); --lgk-tint-dark-regular: rgba(48, 20, 36, 0.28); --lgk-tint-light: rgba(255, 228, 240, 0.28); --lgk-tint-light-regular: rgba(255, 228, 240, 0.34); }
+[data-lg-monet="obsidian"]  { --lgk-tint-dark: rgba(18, 24, 36, 0.24); --lgk-tint-dark-regular: rgba(18, 24, 36, 0.28); --lgk-tint-light: rgba(248, 250, 255, 0.24); --lgk-tint-light-regular: rgba(248, 250, 255, 0.30); }
+
+.lgk-container {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--lgk-fusion-spacing, 12px);
 }
 
 /* Fallback class when running on non-Chromium or quality='off' */
