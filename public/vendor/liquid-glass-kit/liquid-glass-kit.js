@@ -24,7 +24,7 @@
 }(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
-  var VERSION = '4.0.0';
+  var VERSION = '5.0.0';
   var SVG_NS = 'http://www.w3.org/2000/svg';
   var EXCLUDE_SEL = '.pane-work, .CodeMirror, .cm-editor, #cqFocusPanel, [data-lg-ignore]';
   var VOID_TAGS = { INPUT: 1, IMG: 1, BR: 1, HR: 1, CANVAS: 1, SVG: 1, VIDEO: 1, AUDIO: 1, SELECT: 1, TEXTAREA: 1 };
@@ -39,10 +39,11 @@
       strength: 1.0,
       depthEffect: 0.14,
       dispersion: 0.044,
-      blur: 1.4,
+      blur: 1.8,
       saturate: 1.48,
       toneStrength: 0.36,
       tirCaustic: 0.0,
+      spectralMode: '5band',
       rimShineDark: 0.37,
       rimShineLight: 0.95,
       rimSheen: 0.10,
@@ -50,7 +51,7 @@
       hairlineLight: 0.22,
       rimWidth: 1.05,
       innerShadow: 0.0,
-      mapBlur: 0.9,
+      mapBlur: 0.0,
       interactive: true,
       fallbackBlur: 12
     },
@@ -177,13 +178,13 @@
       strength: 0.88,
       depthEffect: 0.28,
       magnify: 0.08,
-      dispersion: 0.044,
-      blur: 1.05,
+      dispersion: 0.036,
+      blur: 0.25,
       saturate: 1.46,
       toneStrength: 0.08,
       tirCaustic: 0.0,
       spectralMode: '5band',
-      precision: '15bit-cascade',
+      precision: 'bilinear-exact',
       rimShineDark: 0.37,
       rimShineLight: 0.95,
       rimSheen: 0.12,
@@ -191,7 +192,7 @@
       hairlineLight: 0.22,
       rimWidth: 1.0,
       innerShadow: 0.0,
-      mapBlur: 0.95,
+      mapBlur: 0.0,
       interactive: true,
       fallbackBlur: 6
     },
@@ -289,7 +290,7 @@
     clarity: 0.42,                // iOS 27 slider: 0 = ultra-clear, 1 = tinted frost
     platform: detectPlatform(),   // 'windows-ultra' | 'windows-balanced' | 'android-tbdr'
     spectralMode: 'cie3',         // 'cie3' | '5band' | 'naive3' | 'off'
-    precision: '8bit-ign',        // '8bit-ign' | '15bit-cascade' | '8bit-naive'
+    precision: 'bilinear-exact',  // 'bilinear-exact' | '15bit-cascade' | '8bit-ign' | '8bit-naive'
     tirCaustic: null,             // null = per-preset, else global override 0..1
     wideGamutSafe: detectP3(),
     supported: detectChromium(),
@@ -803,6 +804,121 @@
     return canvas.toDataURL('image/png');
   }
 
+  /* Theorem 6: Exact Sub-Pixel Bilinear Warp Reconstruction Over Skia kNearest */
+  function buildBilinearField(w, h, r, opts) {
+    var ms = 1; // Bilinear reconstruction requires exact 1:1 CSS-px coordinate alignment
+    var mw = w, mh = h;
+    var mr = Math.min(r, mw * 0.5, mh * 0.5);
+    var bezel = clamp(opts.bezel || 16, 4, Math.min(w, h) * 0.45);
+    var exp = (opts.useSquircle && r < Math.min(w, h) * 0.48) ? 3.4 : 2;
+    var magnify = opts.magnify || 0;
+    var depthEffect = opts.depthEffect || 0;
+    var prof = computeProfileLUT(256, opts);
+    var lut = prof.lut, lutLast = lut.length - 1;
+    var maxShift = clamp(
+      bezel * 1.05 * (opts.strength || 1) + Math.min(w, h) * Math.abs(magnify) * 0.45,
+      6,
+      Math.min(64, Math.min(w, h) * 0.58)
+    );
+    var bezelShare = maxShift > 1e-4 ? clamp((bezel * 1.05 * (opts.strength || 1)) / maxShift, 0, 1) : 1;
+    var hw = mw * 0.5, hh = mh * 0.5;
+    var dxArr = new Float32Array(mw * mh);
+    var dyArr = new Float32Array(mw * mh);
+    var maxAbs = 0;
+
+    for (var py = 0; py < mh; py++) {
+      var y = py + 0.5 - hh;
+      for (var px = 0; px < mw; px++) {
+        var x = px + 0.5 - hw;
+        var f = g2SmoothNormal(x, y, hw, hh, mr, exp, bezel);
+        var inside = -f.d;
+        var dx = 0, dy = 0;
+        if (inside >= -1.0) {
+          if (magnify !== 0) {
+            dx += (-x / Math.max(hw, 1)) * magnify * 0.52;
+            dy += (-y / Math.max(hh, 1)) * magnify * 0.52;
+          }
+          if (inside < bezel) {
+            var t = clamp(inside / bezel, 0, 1);
+            var idx = t * lutLast;
+            var i0 = idx | 0;
+            var i1 = i0 < lutLast ? i0 + 1 : lutLast;
+            var mag = (lut[i0] + (lut[i1] - lut[i0]) * (idx - i0)) * bezelShare;
+            var gx = f.nx, gy = f.ny;
+            if (depthEffect > 0) {
+              var cl = Math.hypot(x, y) || 1;
+              gx += (x / cl) * depthEffect;
+              gy += (y / cl) * depthEffect;
+              var gl = Math.hypot(gx, gy) || 1;
+              gx /= gl; gy /= gl;
+            }
+            dx += -gx * mag;
+            dy += -gy * mag;
+          }
+        }
+        var dPx = dx * maxShift, dPy = dy * maxShift;
+        var cell = py * mw + px;
+        dxArr[cell] = dPx; dyArr[cell] = dPy;
+        if (Math.abs(dPx) > maxAbs) maxAbs = Math.abs(dPx);
+        if (Math.abs(dPy) > maxAbs) maxAbs = Math.abs(dPy);
+      }
+    }
+    return { mw: mw, mh: mh, dxArr: dxArr, dyArr: dyArr, maxAbs: maxAbs };
+  }
+
+  function encodeBilinearBand(field, kMult) {
+    var mw = field.mw, mh = field.mh, n = mw * mh;
+    var maxK = Math.max(1, Math.min(110, Math.ceil(field.maxAbs * kMult) + 1));
+    // Guarantee scaleFloor <= 220 so scaleFloor / 510 <= 0.43 < 0.50 (exact kNearest integer hit!)
+    var scaleFloor = maxK * 2;
+    var mk = function () {
+      var c = document.createElement('canvas'); c.width = mw; c.height = mh;
+      var cx = c.getContext('2d'); var im = cx.createImageData(mw, mh);
+      return { c: c, cx: cx, im: im, d: im.data };
+    };
+    var mF = mk(), w00 = mk(), w10 = mk(), w01 = mk(), w11 = mk();
+    for (var i = 0; i < n; i++) {
+      var dPx = field.dxArr[i] * kMult;
+      var dPy = field.dyArr[i] * kMult;
+      var kx = Math.floor(dPx), ky = Math.floor(dPy);
+      var fx = dPx - kx, fy = dPy - ky;
+      var p = i * 4;
+      mF.d[p] = encodeCh(kx, scaleFloor);
+      mF.d[p + 1] = encodeCh(ky, scaleFloor);
+      mF.d[p + 2] = 128;
+      mF.d[p + 3] = 255;
+
+      // Exact unit byte partition: W00 + W10 + W01 + W11 === 255
+      var a00 = Math.round((1 - fx) * (1 - fy) * 255);
+      var a10 = Math.round(fx * (1 - fy) * 255);
+      var a01 = Math.round((1 - fx) * fy * 255);
+      var a11 = 255 - a00 - a10 - a01;
+      if (a11 < 0) {
+        var fix = -a11; a11 = 0;
+        if (a00 >= a10 && a00 >= a01) a00 -= fix;
+        else if (a10 >= a01) a10 -= fix;
+        else a01 -= fix;
+      }
+      w00.d[p] = 255; w00.d[p + 1] = 255; w00.d[p + 2] = 255; w00.d[p + 3] = a00;
+      w10.d[p] = 255; w10.d[p + 1] = 255; w10.d[p + 2] = 255; w10.d[p + 3] = a10;
+      w01.d[p] = 255; w01.d[p + 1] = 255; w01.d[p + 2] = 255; w01.d[p + 3] = a01;
+      w11.d[p] = 255; w11.d[p + 1] = 255; w11.d[p + 2] = 255; w11.d[p + 3] = a11;
+    }
+    mF.cx.putImageData(mF.im, 0, 0);
+    w00.cx.putImageData(w00.im, 0, 0);
+    w10.cx.putImageData(w10.im, 0, 0);
+    w01.cx.putImageData(w01.im, 0, 0);
+    w11.cx.putImageData(w11.im, 0, 0);
+    return {
+      scale: scaleFloor,
+      floorUrl: mF.c.toDataURL('image/png'),
+      w00Url: w00.c.toDataURL('image/png'),
+      w10Url: w10.c.toDataURL('image/png'),
+      w01Url: w01.c.toDataURL('image/png'),
+      w11Url: w11.c.toDataURL('image/png')
+    };
+  }
+
   /* --------------------------------------------------- SVG Filter Graph */
   function ensureSvgDefs() {
     if (state.svgDefs && state.svgDefs.isConnected) return state.svgDefs;
@@ -859,11 +975,13 @@
     var wide = Boolean(opts.wideGamutSafe);
     var spectralMode = (highQuality && !isAndroid) ? (opts.spectralMode || state.spectralMode) : 'off';
     var disp = spectralMode !== 'off' ? clamp(opts.dispersion || 0, 0, 0.20) : 0;
-    var prec = isAndroid ? '8bit-ign' : (opts.precision || (platform === 'windows-ultra' ? '15bit-cascade' : state.precision));
+    var prec = isAndroid ? '8bit-ign' : (opts.precision || state.precision);
+    var useBilinear = !isAndroid && prec === 'bilinear-exact' && Math.max(w, h) <= 420;
     var tir = isAndroid ? 0 : clamp(opts.tirCaustic != null ? opts.tirCaustic : 0, 0, 0.85);
     var clarity = clamp(opts.clarity != null ? opts.clarity : state.clarity, 0, 1);
     var effBlur = Math.max(0, (opts.blur != null ? opts.blur : 2) * lerp(0.18, 1.55, clarity));
-    var twoZone = !isAndroid && effBlur > 1.2 && opts.twoZone !== false;
+    // Theorem 5 (v5.0): Frosted surfaces apply continuous uniform frost (no un-blurred bevel cliff!)
+    var twoZone = false;
     var toneWeight = clamp((opts.toneStrength != null ? opts.toneStrength : 0.4) * lerp(0.08, 1.15, clarity), 0, 1);
     var satVal = clamp((opts.saturate || 1.35) * lerp(1.08, 0.94, clarity), 0.9, 2.0);
 
@@ -880,18 +998,94 @@
     if (hit) { hit.refCount += 1; return { key: key, id: hit.id }; }
 
     var id = 'lgk-f-' + (++state.uid);
+    var filter = svgEl('filter', {
+      id: id, x: '0', y: '0', width: w, height: h,
+      filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse',
+      'color-interpolation-filters': 'sRGB'
+    });
+
+    if (useBilinear) {
+      // Theorem 6: Exact Sub-Pixel Bilinear Warp Reconstruction inside Skia
+      var bilinField = buildBilinearField(w, h, r, Object.assign({}, opts, {
+        platform: platform, precision: prec
+      }));
+      // Share 4 zero-copy shifted SourceGraphic layers ONCE across all spectral bands
+      svgEl('feOffset', { in: 'SourceGraphic', dx: '-1', dy: '0', result: 'src10' }, filter);
+      svgEl('feOffset', { in: 'SourceGraphic', dx: '0', dy: '-1', result: 'src01' }, filter);
+      svgEl('feOffset', { in: 'SourceGraphic', dx: '-1', dy: '-1', result: 'src11' }, filter);
+
+      function addBilinearPass(kMult, tag, outName) {
+        var bm = encodeBilinearBand(bilinField, kMult);
+        svgEl('feImage', { href: bm.floorUrl, x: '0', y: '0', width: w, height: h, preserveAspectRatio: 'none', result: tag + '_f' }, filter);
+        svgEl('feImage', { href: bm.w00Url, x: '0', y: '0', width: w, height: h, preserveAspectRatio: 'none', result: tag + '_w00' }, filter);
+        svgEl('feImage', { href: bm.w10Url, x: '0', y: '0', width: w, height: h, preserveAspectRatio: 'none', result: tag + '_w10' }, filter);
+        svgEl('feImage', { href: bm.w01Url, x: '0', y: '0', width: w, height: h, preserveAspectRatio: 'none', result: tag + '_w01' }, filter);
+        svgEl('feImage', { href: bm.w11Url, x: '0', y: '0', width: w, height: h, preserveAspectRatio: 'none', result: tag + '_w11' }, filter);
+
+        var scStr = bm.scale.toFixed(0);
+        svgEl('feDisplacementMap', { in: 'SourceGraphic', in2: tag + '_f', scale: scStr, xChannelSelector: 'R', yChannelSelector: 'G', result: tag + '_d00' }, filter);
+        svgEl('feDisplacementMap', { in: 'src10', in2: tag + '_f', scale: scStr, xChannelSelector: 'R', yChannelSelector: 'G', result: tag + '_d10' }, filter);
+        svgEl('feDisplacementMap', { in: 'src01', in2: tag + '_f', scale: scStr, xChannelSelector: 'R', yChannelSelector: 'G', result: tag + '_d01' }, filter);
+        svgEl('feDisplacementMap', { in: 'src11', in2: tag + '_f', scale: scStr, xChannelSelector: 'R', yChannelSelector: 'G', result: tag + '_d11' }, filter);
+
+        svgEl('feComposite', { in: tag + '_d00', in2: tag + '_w00', operator: 'in', result: tag + '_p00' }, filter);
+        svgEl('feComposite', { in: tag + '_d10', in2: tag + '_w10', operator: 'in', result: tag + '_p10' }, filter);
+        svgEl('feComposite', { in: tag + '_d01', in2: tag + '_w01', operator: 'in', result: tag + '_p01' }, filter);
+        svgEl('feComposite', { in: tag + '_d11', in2: tag + '_w11', operator: 'in', result: tag + '_p11' }, filter);
+
+        svgEl('feComposite', { in: tag + '_p00', in2: tag + '_p10', operator: 'arithmetic', k1: '0', k2: '1', k3: '1', k4: '0', result: tag + '_s0' }, filter);
+        svgEl('feComposite', { in: tag + '_p01', in2: tag + '_p11', operator: 'arithmetic', k1: '0', k2: '1', k3: '1', k4: '0', result: tag + '_s1' }, filter);
+        svgEl('feComposite', { in: tag + '_s0', in2: tag + '_s1', operator: 'arithmetic', k1: '0', k2: '1', k3: '1', k4: '0', result: outName }, filter);
+      }
+
+      var bBands = getSpectralBands(spectralMode, disp);
+      if (!bBands) {
+        addBilinearPass(1.0, 'bl0', 'sharpRefract');
+      } else {
+        var bAcc = null;
+        for (var bi = 0; bi < bBands.length; bi++) {
+          var bdn = 'blD' + bi, bcn = 'blC' + bi;
+          addBilinearPass(Math.max(0.25, bBands[bi].k), 'bl' + bi, bdn);
+          svgEl('feColorMatrix', { in: bdn, type: 'matrix', values: bBands[bi].m, result: bcn }, filter);
+          if (bi === 0) bAcc = bcn;
+          else {
+            var brn = bi === bBands.length - 1 ? 'sharpRefract' : ('blSum' + bi);
+            svgEl('feComposite', { in: bAcc, in2: bcn, operator: 'arithmetic', k1: '0', k2: '1', k3: '1', k4: '0', result: brn }, filter);
+            bAcc = brn;
+          }
+        }
+      }
+
+      var bCur = 'sharpRefract';
+      if (effBlur > 0.15) {
+        svgEl('feGaussianBlur', { in: bCur, stdDeviation: (effBlur * 0.5).toFixed(2), edgeMode: 'duplicate', result: 'softRefract' }, filter);
+        bCur = 'softRefract';
+      }
+      if (toneWeight > 0.02) {
+        var bTable = buildToneTable(opts.theme, toneWeight);
+        var bct = svgEl('feComponentTransfer', { in: bCur, result: 'toned' }, filter);
+        svgEl('feFuncR', { type: 'table', tableValues: bTable }, bct);
+        svgEl('feFuncG', { type: 'table', tableValues: bTable }, bct);
+        svgEl('feFuncB', { type: 'table', tableValues: bTable }, bct);
+        bCur = 'toned';
+      }
+      if (Math.abs(satVal - 1) > 0.02) {
+        svgEl('feColorMatrix', { in: bCur, type: 'saturate', values: satVal.toFixed(2), result: 'baseOut' }, filter);
+      } else {
+        svgEl('feOffset', { in: bCur, dx: '0', dy: '0', result: 'baseOut' }, filter);
+      }
+
+      ensureSvgDefs().appendChild(filter);
+      state.filterCache[key] = { id: id, refCount: 1, el: filter };
+      return { key: key, id: id };
+    }
+
     var maps = buildOpticalMaps(w, h, r, Object.assign({}, opts, {
       platform: platform, precision: prec, twoZone: twoZone, tirCaustic: tir
     }));
     // Do NOT blur the coarse displacement map when the 15-bit residual cascade is active,
     // otherwise the residual (exact - coarse) becomes phase-mismatched with the blurred coarse map.
     var mapBlur = maps.fineUrl ? 0 : clamp(opts.mapBlur || 0.9, 0, 3);
-
-    var filter = svgEl('filter', {
-      id: id, x: '0', y: '0', width: w, height: h,
-      filterUnits: 'userSpaceOnUse', primitiveUnits: 'userSpaceOnUse',
-      'color-interpolation-filters': 'sRGB'
-    });
 
     function addDisp(srcIn, scaleVal, outName, includeFine) {
       var target = (includeFine && maps.fineUrl) ? (outName + '_c') : outName;
@@ -1246,7 +1440,7 @@
     var sm = el.getAttribute('data-lg-spectral');
     if (sm === 'cie3' || sm === '5band' || sm === 'naive3' || sm === 'off') opts.spectralMode = sm;
     var pr = el.getAttribute('data-lg-precision');
-    if (pr === '8bit-ign' || pr === '15bit-cascade' || pr === '8bit-naive') opts.precision = pr;
+    if (pr === '8bit-ign' || pr === '15bit-cascade' || pr === '8bit-naive' || pr === 'bilinear-exact') opts.precision = pr;
     var wg = el.getAttribute('data-lg-wide-gamut');
     if (wg === '1' || wg === 'true') opts.wideGamutSafe = true;
     if (wg === '0' || wg === 'false') opts.wideGamutSafe = false;
@@ -1514,7 +1708,7 @@
     }
   }
   function setPrecision(p) {
-    if (p === '8bit-ign' || p === '15bit-cascade' || p === '8bit-naive') {
+    if (p === '8bit-ign' || p === '15bit-cascade' || p === '8bit-naive' || p === 'bilinear-exact') {
       state.precision = p; refreshAll(true);
     }
   }
