@@ -26,6 +26,8 @@
   var currentBudget = 14;
   var currentQuality = 'standard';
   var lowPowerCached = null;
+  var isWiring = false;
+  var mo = null;
 
   var EXCLUDE = '.pane-work, .CodeMirror, .cm-editor, #cqFocusPanel, .kb-read, .sample-io, .code-block, [data-lg-ignore], .lgk-no-glass';
 
@@ -166,18 +168,30 @@
   function ensureDockLens(dockEl, lensClass, opts, itemSel) {
     if (!dockEl || !isVisibleRect(dockEl) || isExcluded(dockEl)) return false;
     var lens = dockEl.querySelector(':scope > .' + lensClass);
+    var created = false;
     if (!lens) {
       lens = document.createElement('div');
       lens.className = lensClass;
       lens.setAttribute('aria-hidden', 'true');
       dockEl.insertBefore(lens, dockEl.firstChild);
+      created = true;
+    }
+    var ok = mountWithBudget(lens, opts);
+    if (!ok) {
+      dockEl.classList.remove('lgk-dock-wired');
+      if (itemSel) {
+        var oldItems = dockEl.querySelectorAll(itemSel);
+        for (var j = 0; j < oldItems.length; j++) oldItems[j].classList.remove('lgk-nested-glass');
+      }
+      if (created && lens.parentNode) lens.parentNode.removeChild(lens);
+      return false;
     }
     dockEl.classList.add('lgk-dock-wired');
     if (itemSel) {
       var items = dockEl.querySelectorAll(itemSel);
       for (var i = 0; i < items.length; i++) tagNested(items[i]);
     }
-    return mountWithBudget(lens, opts);
+    return true;
   }
 
   function mountWithBudget(el, opts) {
@@ -238,59 +252,65 @@
       clearAllMounted();
       return;
     }
+    if (isWiring) return;
+    isWiring = true;
+    try {
+      // Remove hidden, disconnected, excluded, or nested elements first
+      pruneLiveMounted();
 
-    // Remove hidden, disconnected, excluded, or nested elements first
-    pruneLiveMounted();
+      // Priority 1: Primary floating chrome & docks (planar bezels -> depthEffect: 0)
+      var topbar = document.getElementById('topbar') || document.querySelector('.admin .topbar');
+      if (topbar) {
+        mountWithBudget(topbar, { preset: 'navbar', depthEffect: 0, interactive: false });
+      }
 
-    // Priority 1: Primary floating chrome & docks (planar bezels -> depthEffect: 0)
-    var topbar = document.getElementById('topbar') || document.querySelector('.admin .topbar');
-    if (topbar) {
-      mountWithBudget(topbar, { preset: 'navbar', depthEffect: 0, interactive: false });
+      var studentDock = document.getElementById('glassDock');
+      if (studentDock) {
+        ensureDockLens(studentDock, 'gdk-refract-lens', { preset: 'dock', depthEffect: 0, interactive: true }, '.gdk-item');
+      }
+
+      var adminDock = document.querySelector('.ad-dock');
+      if (adminDock) {
+        ensureDockLens(adminDock, 'ad-dock-refract-lens', { preset: 'tabdock', depthEffect: 0, interactive: true }, '.ad-dock-item');
+      }
+
+      mountSelector('.dsk-dock, .m-dock, .m-bar-pill', { preset: 'dock', depthEffect: 0, interactive: true });
+
+      // Priority 2: Visible floating overlays, modals, sheets, drawers & popovers
+      mountSelector(
+        '.wn-card, .modal-card, .ad-modal-card, .ad-palette-card, .ad-code-modal, .ad-drawer-body, ' +
+        '.cz-panel, .cz-buy, .st-modal, .ib-dialog, .fun-drawer, .tutor-panel, .fb-panel, .kbd-panel, ' +
+        '.dsk-sheet, .m-sheet, .login-card, .auth-card, .veil-box',
+        { preset: 'sheet', depthEffect: 0, interactive: false }
+      );
+
+      mountSelector(
+        '.cq-fxt-pop, #gdkMore, .ad-dock-panel, .adm-prefs-pop, .ad-more-menu, .dsk-menu, .dsk-popover, .st-edge-bar',
+        { preset: 'popover', depthEffect: 0, interactive: false }
+      );
+
+      // Priority 3: Floating pills, FABs & notifications
+      mountSelector(
+        '.shop-cta, .tutor-fab, .fb-fab, .cq-inbox-fab, .ib-fab, .fun-fab, .st-edge-toggle, .st-pomo-pill',
+        { preset: 'pill', depthEffect: 0, interactive: true }
+      );
+
+      mountSelector(
+        '.toast, .dsk-toast, .ib-alert-banner, .status-strip, .undo-bar, .unlock-bar',
+        { preset: 'notification', depthEffect: 0, interactive: false }
+      );
+
+      // Priority 4: Standalone curved toolbars, segmented controls & search fields
+      mountSelector('.kb-pro-bar, .lv-pro-bar, .ad-today-bar, .dq-bar', { preset: 'bar', depthEffect: 0, interactive: false });
+      mountSelector('.seg, .auth-role-seg, .pg-subnav, .rescue-tabs, .st-subtabs', { preset: 'segmented', depthEffect: 0, interactive: false });
+      mountSelector('.st-rail-search, .rescue-filter', { preset: 'search', depthEffect: 0, interactive: false });
+
+      // Tag nested controls inside wired chrome/overlays for crisp specular finish without nested backdrop-filter
+      markNestedChromeControls();
+    } finally {
+      if (mo) { try { mo.takeRecords(); } catch (e) { /* ignore */ } }
+      isWiring = false;
     }
-
-    var studentDock = document.getElementById('glassDock');
-    if (studentDock) {
-      ensureDockLens(studentDock, 'gdk-refract-lens', { preset: 'dock', depthEffect: 0, interactive: true }, '.gdk-item');
-    }
-
-    var adminDock = document.querySelector('.ad-dock');
-    if (adminDock) {
-      ensureDockLens(adminDock, 'ad-dock-refract-lens', { preset: 'tabdock', depthEffect: 0, interactive: true }, '.ad-dock-item');
-    }
-
-    mountSelector('.dsk-dock, .m-dock, .m-bar-pill', { preset: 'dock', depthEffect: 0, interactive: true });
-
-    // Priority 2: Visible floating overlays, modals, sheets, drawers & popovers
-    mountSelector(
-      '.wn-card, .modal-card, .ad-modal-card, .ad-palette-card, .ad-code-modal, .ad-drawer-body, ' +
-      '.cz-panel, .cz-buy, .st-modal, .ib-dialog, .fun-drawer, .tutor-panel, .fb-panel, .kbd-panel, ' +
-      '.dsk-sheet, .m-sheet, .login-card, .auth-card, .veil-box',
-      { preset: 'sheet', depthEffect: 0, interactive: false }
-    );
-
-    mountSelector(
-      '.cq-fxt-pop, #gdkMore, .ad-dock-panel, .adm-prefs-pop, .ad-more-menu, .dsk-menu, .dsk-popover, .st-edge-bar',
-      { preset: 'popover', depthEffect: 0, interactive: false }
-    );
-
-    // Priority 3: Floating pills, FABs & notifications
-    mountSelector(
-      '.shop-cta, .tutor-fab, .fb-fab, .cq-inbox-fab, .ib-fab, .fun-fab, .st-edge-toggle, .st-pomo-pill',
-      { preset: 'pill', depthEffect: 0, interactive: true }
-    );
-
-    mountSelector(
-      '.toast, .dsk-toast, .ib-alert-banner, .status-strip, .undo-bar, .unlock-bar',
-      { preset: 'notification', depthEffect: 0, interactive: false }
-    );
-
-    // Priority 4: Standalone curved toolbars, segmented controls & search fields
-    mountSelector('.kb-pro-bar, .lv-pro-bar, .ad-today-bar, .dq-bar', { preset: 'bar', depthEffect: 0, interactive: false });
-    mountSelector('.seg, .auth-role-seg, .pg-subnav, .rescue-tabs, .st-subtabs', { preset: 'segmented', depthEffect: 0, interactive: false });
-    mountSelector('.st-rail-search, .rescue-filter', { preset: 'search', depthEffect: 0, interactive: false });
-
-    // Tag nested controls inside wired chrome/overlays for crisp specular finish without nested backdrop-filter
-    markNestedChromeControls();
   }
 
   function scheduleWire(delay) {
@@ -327,7 +347,8 @@
     window.addEventListener('resize', function () { scheduleWire(200); }, { passive: true });
 
     if (typeof MutationObserver !== 'undefined' && document.body) {
-      var mo = new MutationObserver(function (muts) {
+      mo = new MutationObserver(function (muts) {
+        if (isWiring) return;
         var relevant = false;
         for (var i = 0; i < muts.length; i++) {
           var m = muts[i];
