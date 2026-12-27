@@ -80,7 +80,7 @@
     }
     if (isMobileAndroid()) return { q: 'standard', plat: 'android-tbdr', precision: 'tensor-compact', maxLive: 6 };
     if (isLowPowerGPU()) return { q: 'standard', plat: 'windows-low-power', precision: 'tensor-compact', maxLive: 6 };
-    var tierId = (window.CQFxTier && typeof window.CQFxTier.getTier === 'function') ? window.CQFxTier.getTier() : '';
+    var tierId = (window.CQFxTier && typeof window.CQFxTier.get === 'function') ? window.CQFxTier.get() : '';
     if (tierId === 'ultimate' || tierId === 'uhd4k' || cfg.ultimateFx) {
       return { q: 'high', plat: 'windows-ultra', precision: 'tensor-compact', maxLive: 16 };
     }
