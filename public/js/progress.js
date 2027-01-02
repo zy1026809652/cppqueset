@@ -16,7 +16,7 @@
 import { api } from './api.js?v=20261224g';
 import { esc, ICON, toast } from './ui.js?v=20261224g';
 import { sfx } from './sound.js?v=20261224g';
-import { loadLevels, difficultyDots } from './levels.js?v=20261224g';
+import { loadLevels, difficultyDots } from './levels.js?v=20270102c';
 
 const CIRC = 2 * Math.PI * 62;   // 圆环周长，和下方 SVG 里的 r 必须一致
 const PREF_KEY = 'cq:progress:prefs';
@@ -189,12 +189,13 @@ export async function renderProgress(view) {
   let data;
   let levels = [];
   let wrongbook = { unresolved: [], reviewed: [] };
+  const subj = (window.CQSubject && window.CQSubject.get && window.CQSubject.get() === 'python') ? 'python' : 'cpp';
   try {
     // 三个请求并行：进度是主角，关卡列表算「下一关」，错题复盘本零迁移聚合 WA/TLE/RE 历史
     const [p, l, wb] = await Promise.all([
-      api.get('/api/progress'),
-      loadLevels().catch(() => []),
-      api.get('/api/progress/wrongbook', { slowNotice: false }).catch(() => ({ unresolved: [], reviewed: [] })),
+      api.get(`/api/progress?subject=${encodeURIComponent(subj)}`),
+      loadLevels(false, subj).catch(() => []),
+      api.get(`/api/progress/wrongbook?subject=${encodeURIComponent(subj)}`, { slowNotice: false }).catch(() => ({ unresolved: [], reviewed: [] })),
     ]);
     data = p;
     levels = Array.isArray(l) ? l : [];
@@ -737,7 +738,8 @@ export async function renderProgress(view) {
           <div class="focus-chips">
             ${list.map((lv) => {
               const lock = isLocked(lv);
-              const no = n(lv.orderIndex) || '';
+              const rawNo = n(lv.orderIndex);
+          const no = (lv.subject === 'python' && rawNo > 30000) ? rawNo - 30000 : (rawNo || '');
               return lock
                 ? `<span class="chip chip-dim">第 ${esc(no)} 关「${esc(lv.title)}」未解锁</span>`
                 : `<a class="chip chip-dim focus-lv" href="#/level/${esc(lv.slug)}">第 ${esc(no)} 关「${esc(lv.title)}」</a>`;
@@ -939,7 +941,8 @@ export async function renderProgress(view) {
         ${list.map((lv) => {
           const passed = isPassed(lv);
           const locked = isLocked(lv);
-          const no = n(lv.orderIndex) || '';
+          const rawNo = n(lv.orderIndex);
+          const no = (lv.subject === 'python' && rawNo > 30000) ? rawNo - 30000 : (rawNo || '');
           const hint = n(lv.hintOpened);
           return `
             <a class="lv-row ${passed ? 'is-passed' : locked ? 'is-locked' : 'is-open'}" href="#/level/${esc(lv.slug)}">
@@ -960,7 +963,8 @@ export async function renderProgress(view) {
       ${list.map((lv) => {
         const passed = isPassed(lv);
         const locked = isLocked(lv);
-        const no = n(lv.orderIndex) || '';
+        const rawNo = n(lv.orderIndex);
+          const no = (lv.subject === 'python' && rawNo > 30000) ? rawNo - 30000 : (rawNo || '');
         const hint = n(lv.hintOpened);
         return `
           <a class="level-card ${passed ? 'is-passed' : locked ? 'is-locked' : 'is-open'}"
