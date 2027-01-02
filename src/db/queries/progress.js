@@ -15,8 +15,18 @@
 
 const { query } = require('../pool');
 
+function normSubject(raw) {
+  const s = String(raw || 'cpp').toLowerCase();
+  if (s === 'python' || s === 'scratch' || s === 'all') return s;
+  return 'cpp';
+}
+
 module.exports = {
-  async overviewForUser(userId) {
+  async overviewForUser(userId, subject = 'cpp') {
+    const subj = normSubject(subject);
+    const isAll = subj === 'all';
+    const lvClause = isAll ? '' : 'AND l.subject = $2';
+    const lvParams = isAll ? [userId] : [userId, subj];
     // 按 section 聚合，一条 SQL 出全部模块。空模块（0/0）也要出现，
     // 否则学生看不到「后面还有数据结构」。
     const { rows } = await query(
@@ -26,9 +36,10 @@ module.exports = {
          FROM levels l
          LEFT JOIN user_progress up ON up.level_id = l.id AND up.user_id = $1
         WHERE l.is_published = TRUE AND l.part_no = 1 AND l.is_drill = FALSE AND l.track = 'main'
+          ${lvClause}
         GROUP BY l.section
         ORDER BY MIN(l.order_index)`,
-      [userId],
+      lvParams,
     );
 
     const sections = rows.map((r) => ({ section: r.section, passed: r.passed, total: r.total }));
@@ -41,26 +52,26 @@ module.exports = {
       query(
         `SELECT COUNT(*)::int AS n
            FROM user_progress up
-           JOIN levels l ON l.id = up.level_id AND l.part_no = 1 AND l.track = 'main'
+           JOIN levels l ON l.id = up.level_id AND l.part_no = 1 AND l.track = 'main' ${lvClause}
           WHERE up.user_id = $1 AND up.status = 'passed' AND up.attempts = 1`,
-        [userId],
+        lvParams,
       ),
       query(
         `SELECT COUNT(*)::int AS total,
                 COUNT(*) FILTER (WHERE up.status = 'passed')::int AS passed
            FROM levels l
            LEFT JOIN user_progress up ON up.level_id = l.id AND up.user_id = $1
-          WHERE l.is_published = TRUE AND l.track = 'gesp'`,
-        [userId],
+          WHERE l.is_published = TRUE AND l.track = 'gesp' ${lvClause}`,
+        lvParams,
       ),
       // 每周可达成目标（#49）：本周新通过的关卡数，按上海时区周一 00:00 起算
       query(
         `SELECT COUNT(*)::int AS n
            FROM user_progress up
-           JOIN levels l ON l.id = up.level_id AND l.part_no = 1 AND l.track = 'main'
+           JOIN levels l ON l.id = up.level_id AND l.part_no = 1 AND l.track = 'main' ${lvClause}
           WHERE up.user_id = $1 AND up.status = 'passed'
             AND up.first_passed_at >= date_trunc('week', now() AT TIME ZONE 'Asia/Shanghai') AT TIME ZONE 'Asia/Shanghai'`,
-        [userId],
+        lvParams,
       ),
       // 连续学习天数（#50）：只算本人提交 / 通过 / 尝试的日期，不公开比较
       query(
@@ -148,8 +159,13 @@ module.exports = {
    * 学生名单。last_active 取「登录 / 提交 / 建号」三者最晚值，
    * 因为有的学生只看题不提交，有的提交后不再登录，单看一个都会误判。
    */
-  async classReport(teacherId) {
+  async classReport(teacherId, subject = 'cpp') {
     if (!teacherId) return [];
+    const subj = normSubject(subject);
+    const isAll = subj === 'all';
+    const lvClause = isAll ? '' : 'AND l.subject = $2';
+    const selfClause = isAll ? '' : 'AND subject = $2';
+    const params = isAll ? [teacherId] : [teacherId, subj];
     const { rows } = await query(
       `WITH        -- 主线口径：p 只统计闯关地图（track='main'）；
        -- 考级（track='gesp'）另走下面的 g CTE，两边别混——否则「已过关 X/264」会让学生和家长看不懂。
@@ -159,7 +175,7 @@ module.exports = {
                 COALESCE(SUM(up.attempts), 0)::int                AS attempts,
                 MAX(up.last_attempt_at)                           AS last_attempt
            FROM user_progress up
-           JOIN levels l ON l.id = up.level_id AND l.track = 'main'
+           JOIN levels l ON l.id = up.level_id AND l.track = 'main' ${lvClause}
           GROUP BY up.user_id
        ),
        s AS (
@@ -175,7 +191,7 @@ module.exports = {
                 COUNT(*) FILTER (WHERE up.status = 'passed')::int AS passed,
                 MAX(l.grade) FILTER (WHERE up.status <> 'not_started')::int AS max_grade
            FROM user_progress up
-           JOIN levels l ON l.id = up.level_id AND l.track = 'gesp' AND l.is_published = TRUE
+           JOIN levels l ON l.id = up.level_id AND l.track = 'gesp' AND l.is_published = TRUE ${lvClause}
           GROUP BY up.user_id
        )
        SELECT u.id,
@@ -186,11 +202,11 @@ module.exports = {
               u.last_login_at AS "lastLoginAt",
               COALESCE(p.passed, 0)   AS "passedCount",
               COALESCE(p.attempts, 0) AS "attemptCount",
-              (SELECT COUNT(*)::int FROM levels WHERE is_published = TRUE AND part_no = 1 AND is_drill = FALSE AND track = 'main') AS "totalLevels",
+              (SELECT COUNT(*)::int FROM levels WHERE is_published = TRUE AND part_no = 1 AND is_drill = FALSE AND track = 'main' ${selfClause}) AS "totalLevels",
               COALESCE(g.attempted, 0) AS "gespAttempted",
               COALESCE(g.passed, 0)    AS "gespPassed",
               g.max_grade              AS "gespMaxGrade",
-              (SELECT COUNT(*)::int FROM levels WHERE track = 'gesp' AND is_published = TRUE) AS "gespTotal",
+              (SELECT COUNT(*)::int FROM levels WHERE track = 'gesp' AND is_published = TRUE ${selfClause}) AS "gespTotal",
               GREATEST(
                 COALESCE(u.last_login_at, u.created_at),
                 COALESCE(p.last_attempt, u.created_at),
@@ -203,7 +219,7 @@ module.exports = {
         WHERE u.role = 'student' AND u.is_archived = FALSE
           AND u.teacher_id = $1
         ORDER BY u.created_at DESC, u.username`,   // 新注册的排前面：老师一眼能找到刚建的号
-      [teacherId],
+      params,
     );
     return rows;
   },
@@ -212,7 +228,12 @@ module.exports = {
    * 单个学生的学习报告（老师导出给家长 / 学生本人看）。
    * 关卡明细用 LATERAL 取最近一次判题，一次查询带出状态、次数、提示级、最近成绩。
    */
-  async studentReport(userId) {
+  async studentReport(userId, subject = 'cpp') {
+    const subj = normSubject(subject);
+    const isAll = subj === 'all';
+    const lvClause = isAll ? '' : 'AND l.subject = $2';
+    const selfClause = isAll ? '' : 'AND subject = $2';
+    const lvParams = isAll ? [userId] : [userId, subj];
     const { rows: stu } = await query(
       `SELECT id, username, display_name AS "displayName", cohort,
               created_at AS "createdAt", last_login_at AS "lastLoginAt"
@@ -224,16 +245,16 @@ module.exports = {
 
     const { rows: totals } = await query(
       `SELECT
-         (SELECT COUNT(*)::int FROM levels WHERE is_published = TRUE AND part_no = 1 AND is_drill = FALSE AND track = 'main')                 AS "totalLevels",
+         (SELECT COUNT(*)::int FROM levels WHERE is_published = TRUE AND part_no = 1 AND is_drill = FALSE AND track = 'main' ${selfClause}) AS "totalLevels",
          (SELECT COUNT(*)::int FROM user_progress up JOIN levels l ON l.id = up.level_id
-            WHERE up.user_id = $1 AND up.status = 'passed' AND l.track = 'main')          AS "passedCount",
+            WHERE up.user_id = $1 AND up.status = 'passed' AND l.track = 'main' ${lvClause}) AS "passedCount",
          (SELECT COALESCE(SUM(attempts), 0)::int FROM user_progress WHERE user_id = $1) AS "attemptCount",
          (SELECT COUNT(*)::int FROM submissions WHERE user_id = $1)                   AS "submitCount",
          (SELECT COUNT(*)::int FROM submissions WHERE user_id = $1
             AND verdict = 'AC')                                                       AS "acCount",
          (SELECT COUNT(*)::int FROM hint_usage WHERE user_id = $1)                    AS "hintLevelsUsed",
          (SELECT COALESCE(SUM(max_hint_level), 0)::int FROM hint_usage WHERE user_id = $1) AS "hintLevelSum"`,
-      [userId],
+      lvParams,
     );
 
     const { rows: sections } = await query(
@@ -243,10 +264,10 @@ module.exports = {
               COUNT(*) FILTER (WHERE up.status = 'passed')::int AS passed
          FROM levels l
          LEFT JOIN user_progress up ON up.level_id = l.id AND up.user_id = $1
-        WHERE l.is_published = TRUE AND l.part_no = 1 AND l.is_drill = FALSE AND l.track = 'main'
+        WHERE l.is_published = TRUE AND l.part_no = 1 AND l.is_drill = FALSE AND l.track = 'main' ${lvClause}
         GROUP BY l.section
         ORDER BY MIN(l.order_index)`,
-      [userId],
+      lvParams,
     );
 
     const { rows: levels } = await query(
@@ -266,9 +287,9 @@ module.exports = {
             LIMIT 1
          ) last_sub ON TRUE
          LEFT JOIN hint_usage hu ON hu.level_id = l.id AND hu.user_id = $1
-        WHERE l.is_published = TRUE AND l.track = 'main'
+        WHERE l.is_published = TRUE AND l.track = 'main' ${lvClause}
         ORDER BY l.order_index`,
-      [userId],
+      lvParams,
     );
 
     // 考级刷题（GESP）：按级别汇总，学习报告里单独一块。
@@ -280,10 +301,10 @@ module.exports = {
               COUNT(*) FILTER (WHERE up.status = 'passed')::int AS passed
          FROM levels l
          LEFT JOIN user_progress up ON up.level_id = l.id AND up.user_id = $1
-        WHERE l.track = 'gesp' AND l.is_published = TRUE
+        WHERE l.track = 'gesp' AND l.is_published = TRUE ${lvClause}
         GROUP BY l.grade
         ORDER BY l.grade`,
-      [userId],
+      lvParams,
     );
 
     return { student: stu[0], totals: totals[0], sections, levels, gesp };
@@ -294,8 +315,12 @@ module.exports = {
    * 用全班做分母的话，越靠后的关卡通过率永远趋近 0，
    * 老师就分不出「这关太难」和「还没人做到这里」。
    */
-  async levelDifficultyReport(teacherId) {
+  async levelDifficultyReport(teacherId, subject = 'cpp') {
     if (!teacherId) return [];
+    const subj = normSubject(subject);
+    const isAll = subj === 'all';
+    const lvClause = isAll ? '' : 'AND l.subject = $2';
+    const params = isAll ? [teacherId] : [teacherId, subj];
     const { rows } = await query(
       `SELECT l.slug,
               l.title,
@@ -318,10 +343,10 @@ module.exports = {
               AND up.user_id IN (SELECT u.id FROM users u
                                   WHERE u.teacher_id = $1 AND u.role = 'student')
          LEFT JOIN hint_usage hu    ON hu.level_id = l.id AND hu.user_id = up.user_id
-        WHERE l.is_published = TRUE AND l.track = 'main' AND l.is_drill = FALSE
+        WHERE l.is_published = TRUE AND l.track = 'main' AND l.is_drill = FALSE ${lvClause}
         GROUP BY l.id
         ORDER BY l.order_index`,
-      [teacherId],
+      params,
     );
     return rows;
   },
@@ -330,8 +355,12 @@ module.exports = {
    * 提示开启分布。分母是「碰过这一关的学生」（有 user_progress 行），
    * 否则全班 40 人里有 35 人还没做到第 10 关，那 35 个「0 级」会把图彻底压平。
    */
-  async hintReport(teacherId) {
+  async hintReport(teacherId, subject = 'cpp') {
     if (!teacherId) return [];
+    const subj = normSubject(subject);
+    const isAll = subj === 'all';
+    const lvClause = isAll ? '' : 'AND l.subject = $2';
+    const params = isAll ? [teacherId] : [teacherId, subj];
     const { rows } = await query(
       `SELECT l.slug,
               l.title,
@@ -350,20 +379,24 @@ module.exports = {
               AND up.user_id IN (SELECT u.id FROM users u
                                   WHERE u.teacher_id = $1 AND u.role = 'student')
          LEFT JOIN hint_usage hu    ON hu.level_id = l.id AND hu.user_id = up.user_id
-        WHERE l.is_published = TRUE AND l.track = 'main'
+        WHERE l.is_published = TRUE AND l.track = 'main' ${lvClause}
         GROUP BY l.id
         ORDER BY l.order_index`,
-      [teacherId],
+      params,
     );
     return rows;
   },
 
   /** 学生「错题复盘本」：未攻克（attempted 且 attempts>=1） + 曾卡壳复习（passed 且 attempts>=3） */
-  async wrongbookForUser(userId) {
+  async wrongbookForUser(userId, subject = 'cpp') {
+    const subj = normSubject(subject);
+    const isAll = subj === 'all';
+    const lvClause = isAll ? '' : 'AND l.subject = $2';
+    const params = isAll ? [userId] : [userId, subj];
     const [{ rows: unresolved }, { rows: reviewed }] = await Promise.all([
       query(
         `SELECT l.slug, l.title, l.order_index AS "orderIndex", l.part_no AS "partNo",
-                l.section, l.topic, l.track, l.grade,
+                l.section, l.topic, l.track, l.grade, l.subject,
                 up.attempts, up.best_verdict AS "bestVerdict",
                 up.last_attempt_at AS "lastAttemptAt",
                 last_sub.verdict AS "lastVerdict", last_sub.created_at AS "lastSubmitAt",
@@ -376,26 +409,26 @@ module.exports = {
               ORDER BY created_at DESC LIMIT 1
            ) last_sub ON TRUE
            LEFT JOIN hint_usage hu ON hu.user_id = $1 AND hu.level_id = l.id
-          WHERE up.user_id = $1 AND l.is_published = TRUE
+          WHERE up.user_id = $1 AND l.is_published = TRUE ${lvClause}
             AND up.status = 'attempted' AND up.attempts >= 1
           ORDER BY up.last_attempt_at DESC NULLS LAST
           LIMIT 30`,
-        [userId],
+        params,
       ),
       query(
         `SELECT l.slug, l.title, l.order_index AS "orderIndex", l.part_no AS "partNo",
-                l.section, l.topic, l.track, l.grade,
+                l.section, l.topic, l.track, l.grade, l.subject,
                 up.attempts, up.best_verdict AS "bestVerdict",
                 up.first_passed_at AS "firstPassedAt",
                 COALESCE(hu.max_hint_level, 0) AS "hintOpened"
            FROM user_progress up
            JOIN levels l ON l.id = up.level_id
            LEFT JOIN hint_usage hu ON hu.user_id = $1 AND hu.level_id = l.id
-          WHERE up.user_id = $1 AND l.is_published = TRUE
+          WHERE up.user_id = $1 AND l.is_published = TRUE ${lvClause}
             AND up.status = 'passed' AND up.attempts >= 3
           ORDER BY up.attempts DESC, up.first_passed_at DESC NULLS LAST
           LIMIT 20`,
-        [userId],
+        params,
       ),
     ]);
     return { unresolved, reviewed };

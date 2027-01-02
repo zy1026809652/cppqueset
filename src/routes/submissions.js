@@ -103,11 +103,12 @@ function toResponse(sub, results, isTeacher = false) {
 router.post('/submissions', requireAuth, wrap(async (req, res, next) => {
   const body = req.body || {};
   const { levelSlug, code } = body;
-  const rawLang = body.language === undefined || body.language === null || body.language === '' ? 'cpp' : String(body.language).toLowerCase();
-  if (rawLang !== 'cpp' && rawLang !== 'python') {
+  const hasExplicitLang = body.language !== undefined && body.language !== null && body.language !== '';
+  const requestedLang = hasExplicitLang ? String(body.language).toLowerCase() : null;
+  if (hasExplicitLang && requestedLang !== 'cpp' && requestedLang !== 'python') {
     throw badRequest('当前仅支持 C++（cpp）或 Python（python）在线评测');
   }
-  const language = rawLang;
+  let language = requestedLang || 'cpp';
   let clientToken = body.clientToken;
 
   if (typeof levelSlug !== 'string' || !SLUG_RE.test(levelSlug)) {
@@ -184,6 +185,14 @@ router.post('/submissions', requireAuth, wrap(async (req, res, next) => {
     level = await queries.findLevelBySlugForUser(req.user.id, levelSlug);
     if (!level || !level.isPublished) throw notFound('找不到这一关');
     if (!level.unlocked) throw forbidden('这一关还没解锁，先通过上一关吧');
+
+    const allowedLangs = Array.isArray(level.allowedLanguages) && level.allowedLanguages.length
+      ? level.allowedLanguages
+      : ['cpp', 'python'];
+    language = requestedLang || (level.subject === 'python' ? 'python' : 'cpp');
+    if (!allowedLangs.includes(language)) {
+      throw badRequest(`本题不支持使用 ${language} 语言提交`);
+    }
 
     totalTests = await queries.countTests(level.id);
     if (totalTests === 0) throw badRequest('这一关还没有配置测试点，请联系老师');

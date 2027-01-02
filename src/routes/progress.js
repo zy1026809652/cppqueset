@@ -19,13 +19,17 @@ const router = express.Router();
 const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
 router.get('/progress', requireAuth, wrap(async (req, res) => {
-  const data = await progress.overviewForUser(req.user.id);
+  const rawSubj = String(req.query.subject || 'cpp').toLowerCase();
+  const subject = ['cpp', 'python', 'scratch', 'all'].includes(rawSubj) ? rawSubj : 'cpp';
+  const data = await progress.overviewForUser(req.user.id, subject);
   res.set('Cache-Control', 'no-store');
   res.status(200).json(data);
 }));
 
 router.get('/progress/wrongbook', requireAuth, wrap(async (req, res) => {
-  const data = await progress.wrongbookForUser(req.user.id);
+  const rawSubj = String(req.query.subject || 'cpp').toLowerCase();
+  const subject = ['cpp', 'python', 'scratch', 'all'].includes(rawSubj) ? rawSubj : 'cpp';
+  const data = await progress.wrongbookForUser(req.user.id, subject);
   res.set('Cache-Control', 'no-store');
   res.status(200).json(data);
 }));

@@ -294,7 +294,7 @@ router.post('/admin/import-level', wrap(async (req, res) => {
   }
 
   const { rows: tail } = await query(
-    'SELECT id, order_index FROM levels ORDER BY order_index DESC LIMIT 1',
+    "SELECT id, order_index FROM levels WHERE track = 'main' AND subject = 'cpp' ORDER BY order_index DESC LIMIT 1",
   );
   const orderIndex = tail.length ? tail[0].order_index + 1 : 1;
   const unlockAfterId = tail.length ? tail[0].id : null;

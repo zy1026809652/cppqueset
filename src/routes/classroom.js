@@ -101,12 +101,15 @@ async function ensureOwnAssignment(req, id) {
 // ------------------------------------------------------------
 
 router.get('/admin/classroom/catalog', requireTeacher, wrap(async (req, res) => {
+  const rawSubj = String(req.query.subject || 'cpp').toLowerCase();
+  const subject = ['cpp', 'python', 'scratch'].includes(rawSubj) ? rawSubj : 'cpp';
   const { rows } = await query(
     `SELECT id, slug, order_index AS "orderIndex", part_no AS "partNo",
             parent_level_id AS "parentLevelId", title, section
        FROM levels
-      WHERE track = 'main' AND is_published = TRUE
+      WHERE track = 'main' AND is_published = TRUE AND subject = $1
       ORDER BY COALESCE(parent_level_id, id) ASC, part_no ASC, order_index ASC`,
+    [subject],
   );
 
   const groupMap = new Map();
