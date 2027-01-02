@@ -416,11 +416,13 @@ async function loadOverview() {
   state.hints = data.hints || [];
   state.today = data.today || null;
   state.attention = data.attention || [];
+  state.wrongRadar = data.wrongRadar || [];
   renderUnlockBar();
   loadSpecial();
   renderStudents();
   renderLevels();
   renderTodayPanel();
+  renderWrongRadar();
   renderAttention();
   refreshHomeHero();
 }
@@ -721,6 +723,42 @@ async function setUnlockAll(days, off) {
   renderUnlockBar();
   if (off) toast('已恢复按顺序解锁。');
   else toast(`已全站解锁，到 ${new Date(r.until).toLocaleString('zh-CN')} 自动恢复。`);
+}
+
+function renderWrongRadar() {
+  const panel = $('#wrongRadarPanel');
+  const list = $('#wrongRadarList');
+  if (!panel || !list) return;
+  const rows = Array.isArray(state.wrongRadar) ? state.wrongRadar.slice(0, 5) : [];
+  if (!rows.length) {
+    panel.hidden = true;
+    list.innerHTML = '';
+    return;
+  }
+  const VD_ZH = { WA: '答案不对', CE: '编译报错', TLE: '超时', RE: '运行出错' };
+  panel.hidden = false;
+  list.innerHTML = rows.map((r, idx) => {
+    const vd = String(r.topVerdict || 'WA').toUpperCase();
+    const vdCls = ['WA', 'TLE', 'CE', 'RE'].includes(vd) ? `is-${vd}` : 'is-WA';
+    const scope = r.track === 'gesp' ? `GESP ${r.grade || ''}级` : (r.section || '主线闯关');
+    const detail = [
+      r.waCount ? `WA ${r.waCount}` : '',
+      r.ceCount ? `CE ${r.ceCount}` : '',
+      r.tleCount ? `TLE ${r.tleCount}` : '',
+      r.reCount ? `RE ${r.reCount}` : '',
+    ].filter(Boolean).join(' · ');
+    return `
+      <div class="ad-radar-row">
+        <span class="ad-radar-rank">${idx + 1}</span>
+        <div class="ad-radar-info">
+          <div class="ad-radar-title" title="${esc(r.title || r.slug)}">${esc(r.title || r.slug)}</div>
+          <div class="ad-radar-sub">${esc(scope)}${detail ? ` · ${esc(detail)}` : ''}</div>
+        </div>
+        <span class="wb-verdict ${vdCls}">${esc(vd)} · ${esc(VD_ZH[vd] || '高频错因')}</span>
+        <span class="ad-radar-nums">卡住 <b>${Number(r.stuckNow) || 0}</b> 人 · 错 <b>${Number(r.failSubmits) || 0}</b> 次</span>
+        <a class="btn btn-sm btn-ghost" href="/#/level/${esc(r.slug)}" target="_blank" rel="noopener noreferrer">看原题</a>
+      </div>`;
+  }).join('');
 }
 
 function renderTodayPanel() {

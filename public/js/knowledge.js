@@ -19,6 +19,125 @@ import { esc, toast, zeroCanSpeak } from './ui.js?v=20261224g';
 import { sfx } from './sound.js?v=20261224g';
 
 /* ------------------------------------------------------------
+ * 1) 全局「继续上次学习」记忆 + 2) 漫画讲义 ↔ 32 算法动画精确映射
+ * ---------------------------------------------------------- */
+const RESUME_KEY = 'cq:resume:v1';
+const KB_QUIZ_DONE_PREFIX = 'cq:kb:quiz-done:';
+
+const KB_VISUAL_MAP = {
+  sorting: 'sortvis',
+  'sort-three': 'sortvis',
+  'quick-sort-inside': 'sortvis',
+  'stl-sort': 'sortvis',
+  'sort-stability': 'sortvis',
+  'merge-sort-inner': 'mergevis',
+  'divide-and-conquer': 'mergevis',
+  'count-sort': 'countsortvis',
+  'counting-stable': 'countsortvis',
+  'binary-search': 'bsvis',
+  'binary-search-answer': 'bsvis',
+  'sliding-window': 'twoptrvis',
+  'two-pointer': 'twoptrvis',
+  'palindrome-ptr': 'twoptrvis',
+  'sorted-dedup': 'twoptrvis',
+  'three-sum': 'twoptrvis',
+  'monotonic-stack': 'monostackvis',
+  deque: 'monoqvis',
+  'stl-deque': 'monoqvis',
+  'binary-heap': 'heapvis',
+  'stl-heap': 'heapvis',
+  dsu: 'dsuvis',
+  graph: 'graph',
+  'graph-storage': 'graph',
+  'bipartite-color': 'graph',
+  bfs: 'maze',
+  'zero-one-bfs': 'maze',
+  'multi-source': 'maze',
+  connectivity: 'dfsgridvis',
+  'dfs-backtrack': 'nqueensvis',
+  dijkstra: 'dijkvis',
+  'shortest-count': 'dijkvis',
+  'mst-kruskal': 'mstvis',
+  'topo-sort': 'topovis',
+  'tree-orders': 'treevis',
+  'tree-restore': 'treevis',
+  'tree-level': 'treevis',
+  dp: 'knapvis',
+  'knapsack-full': 'knapvis',
+  'dp-space': 'knapvis',
+  lcs: 'lcsvis',
+  'edit-distance': 'lcsvis',
+  'dp-linear': 'lisvis',
+  'prefix-sum': 'prefix2dvis',
+  diff: 'prefix2dvis',
+  'diff-2d': 'prefix2dvis',
+  'diff-prefix-inverse': 'prefix2dvis',
+  'bit-op': 'bitvis',
+  'dp-bitmask-ops': 'bitvis',
+};
+
+let visualEnginePromise = null;
+function loadVisualEngine() {
+  if (Array.isArray(window.CQToolsVisual) && window.CQVisCore) {
+    return Promise.resolve(window.CQToolsVisual);
+  }
+  if (visualEnginePromise) return visualEnginePromise;
+  const loadOne = (src) => new Promise((resolve, reject) => {
+    const existing = document.querySelector(`script[src^="${src.split('?')[0]}"]`);
+    if (existing && (existing.dataset.loaded === '1' || window.CQVisCore && src.includes('core') || Array.isArray(window.CQToolsVisual) && !src.includes('core'))) {
+      return resolve();
+    }
+    const el = document.createElement('script');
+    el.src = src;
+    el.onload = () => { el.dataset.loaded = '1'; resolve(); };
+    el.onerror = () => reject(new Error('动画模块加载失败'));
+    document.head.appendChild(el);
+  });
+  visualEnginePromise = loadOne('/js/tools-visual-core.js?v=20261226a')
+    .then(() => loadOne('/js/tools-visual.js?v=20261226a'))
+    .then(() => window.CQToolsVisual || [])
+    .catch((err) => { visualEnginePromise = null; throw err; });
+  return visualEnginePromise;
+}
+
+function readResumeBarHtml() {
+  try {
+    const raw = localStorage.getItem(RESUME_KEY);
+    if (!raw) return '';
+    const item = JSON.parse(raw);
+    if (!item || !item.hash || !item.title) return '';
+    const tag = item.kind === 'level' ? '上次在做题' : '上次在看讲义';
+    const sub = item.sub ? ` · ${item.sub}` : '';
+    return `
+      <div class="cq-resume-bar" role="region" aria-label="继续上次学习">
+        <div class="cq-resume-lead">
+          <span class="cq-resume-tag">${esc(tag)}</span>
+          <span class="cq-resume-title">${esc(item.title)}</span>
+          ${sub ? `<span class="cq-resume-sub">${esc(sub)}</span>` : ''}
+        </div>
+        <div class="cq-resume-acts">
+          <a class="btn btn-primary btn-sm" href="${esc(item.hash)}">1 步继续 →</a>
+          <a class="btn btn-ghost btn-sm" href="#/progress">我的错题本</a>
+        </div>
+      </div>`;
+  } catch {
+    return '';
+  }
+}
+
+function saveResumePoint(slug, title, moduleTitle) {
+  try {
+    localStorage.setItem(RESUME_KEY, JSON.stringify({
+      hash: `#/knowledge/${slug}`,
+      title: String(title || slug),
+      kind: 'knowledge',
+      sub: moduleTitle || '',
+      at: Date.now(),
+    }));
+  } catch {}
+}
+
+/* ------------------------------------------------------------
  * 题面解析：把 Markdown 题面拆成「标题 / 正文 / 输入输出 / 样例 / 问」
  * ---------------------------------------------------------- */
 const Q_LABEL = /^\*\*(输入|输出|样例输入|样例输出|数据范围|提示|问)\*\*\s*[：:]?\s*(.*)$/;
@@ -520,6 +639,7 @@ export async function renderKnowledge(view) {
           <button type="button" class="btn btn-ghost btn-sm kb-fold-all" data-kb-fold-all>展开全部模块</button>
         </div>
       </header>
+      ${readResumeBarHtml()}
       ${modules.length ? moduleHtml : '<p class="page-sub">知识库还没有内容。</p>'}
       </div>
     </div>`;
@@ -814,6 +934,22 @@ export async function renderKnowledgePoint(view, slug) {
 
           ${hb.buckets.cheatsheet.length ? renderCheatSheet(hb.buckets.cheatsheet) : ''}
 
+          ${KB_VISUAL_MAP[slug] ? `
+          <div class="kb-vis-card" id="kbVisCard" tabindex="0" aria-label="本节互动算法步进动画">
+            <div class="kb-vis-head">
+              <h3 class="kb-vis-title">
+                <span>🎬 动态演示</span>
+                <span class="kb-vis-badge">可单步操作</span>
+                <span id="kbVisName" class="kb-vis-hint"></span>
+              </h3>
+              <div class="kb-vis-actions">
+                <span class="kb-vis-hint">支持 ← / → 键单步</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="kbVisFsBtn">全屏投屏</button>
+              </div>
+            </div>
+            <div class="kb-vis-host" id="kbVisHost"><p class="kb-vis-hint">正在载入本节步进动画…</p></div>
+          </div>` : ''}
+
           ${p.conceptMd && p.conceptMd.trim()
             ? `<details class="kb-details">
               <summary>严谨定义（考纲版，想深究再展开）</summary>
@@ -914,6 +1050,14 @@ export async function renderKnowledgePoint(view, slug) {
             </div>
           </details>` : ''}
         </section>` : ''}
+
+        <section class="kb-quiz-card" id="kbSelfQuiz" hidden aria-label="防走神随堂小测">
+          <div class="kb-quiz-head">
+            <h3>✅ 2 分钟防走神随堂小测</h3>
+            <span class="kb-quiz-score" id="kbQuizScore">概念自检 · 读完即测</span>
+          </div>
+          <div class="kb-quiz-list" id="kbQuizList"></div>
+        </section>
       </section>` : ''}
 
       <footer class="kb-read-foot">
@@ -948,6 +1092,150 @@ export async function renderKnowledgePoint(view, slug) {
         })()}
       </nav>
     </article>`;
+
+  // 记录「继续上次学习」位置
+  saveResumePoint(slug, p.title, mod.title);
+
+  // 原位挂载对应算法步进可视化（懒加载，不拖慢首屏）
+  let visCleanup = null;
+  let onVisKey = null;
+  const visId = KB_VISUAL_MAP[slug];
+  const visCard = view.querySelector('#kbVisCard');
+  const visHost = view.querySelector('#kbVisHost');
+  const visFsBtn = view.querySelector('#kbVisFsBtn');
+  if (visId && visCard && visHost) {
+    loadVisualEngine()
+      .then((tools) => {
+        if (view.dataset.renderSeq !== mySeq || !visHost.isConnected) return;
+        const tool = (tools || []).find((t) => t && t.id === visId);
+        if (!tool || typeof tool.render !== 'function') {
+          visCard.hidden = true;
+          return;
+        }
+        const nameEl = view.querySelector('#kbVisName');
+        if (nameEl && tool.label) nameEl.textContent = tool.label;
+        visHost.innerHTML = '';
+        const kit = {
+          copy: (txt, msg) => {
+            if (navigator.clipboard && window.isSecureContext) {
+              navigator.clipboard.writeText(String(txt || '')).then(() => toast(msg || '已复制', 'ok')).catch(() => {});
+            }
+          },
+          toast: (msg) => toast(msg),
+        };
+        const c = tool.render(visHost, kit);
+        if (typeof c === 'function') visCleanup = c;
+      })
+      .catch(() => {
+        if (visHost.isConnected) visHost.innerHTML = '<p class="kb-vis-hint">动画模块暂未加载，可在右上角「工具箱 → 可视化」里打开。</p>';
+      });
+
+    if (visFsBtn) {
+      visFsBtn.addEventListener('click', () => {
+        const fs = visCard.classList.toggle('is-fullscreen');
+        visFsBtn.textContent = fs ? '退出全屏 (Esc)' : '全屏投屏';
+        if (fs) visCard.focus({ preventScroll: true });
+      });
+    }
+
+    onVisKey = (e) => {
+      const tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      const active = visCard.classList.contains('is-fullscreen') || visCard.contains(document.activeElement);
+      if (!active) return;
+      if (e.key === 'Escape' && visCard.classList.contains('is-fullscreen')) {
+        e.preventDefault();
+        visCard.classList.remove('is-fullscreen');
+        if (visFsBtn) visFsBtn.textContent = '全屏投屏';
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        const btn = visCard.querySelector('[data-vp="next"]');
+        if (btn) { e.preventDefault(); btn.click(); }
+      } else if (e.key === 'ArrowLeft') {
+        const btn = visCard.querySelector('[data-vp="prev"]');
+        if (btn) { e.preventDefault(); btn.click(); }
+      } else if (e.key === ' ') {
+        const btn = visCard.querySelector('[data-vp="play"]');
+        if (btn) { e.preventDefault(); btn.click(); }
+      }
+    };
+    window.addEventListener('keydown', onVisKey);
+  }
+
+  // 异步载入本篇「2 分钟防走神随堂小测」（3 题）
+  const quizCard = view.querySelector('#kbSelfQuiz');
+  const quizListEl = view.querySelector('#kbQuizList');
+  const quizScoreEl = view.querySelector('#kbQuizScore');
+  if (quizCard && quizListEl) {
+    api.get(`/api/knowledge/${encodeURIComponent(slug)}/quizzes`, { slowNotice: false })
+      .then((res) => {
+        if (view.dataset.renderSeq !== mySeq || !quizCard.isConnected) return;
+        const list = (res && Array.isArray(res.quizzes)) ? res.quizzes : [];
+        if (!list.length) return;
+        quizCard.hidden = false;
+        const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+        const answered = new Map();
+        const prevDone = (() => { try { return localStorage.getItem(KB_QUIZ_DONE_PREFIX + slug) === '1'; } catch { return false; } })();
+        if (prevDone && quizScoreEl) {
+          quizScoreEl.textContent = '已通关本节随堂自检 ✓';
+          quizScoreEl.classList.add('is-all-ok');
+        }
+        quizListEl.innerHTML = list.map((q, qi) => `
+          <div class="kb-quiz-item" data-qid="${esc(q.id)}">
+            <p class="kb-quiz-q">${qi + 1}. ${esc(q.question)}</p>
+            <div class="kb-quiz-opts">
+              ${(q.options || []).map((opt, oi) => `
+                <button type="button" class="kb-quiz-opt" data-qopt="${oi}">
+                  <span class="kb-quiz-opt-key">${LETTERS[oi] || oi}</span>
+                  <span>${esc(opt)}</span>
+                </button>`).join('')}
+            </div>
+            <p class="kb-quiz-exp" data-qexp hidden></p>
+          </div>`).join('');
+
+        quizListEl.addEventListener('click', async (ev) => {
+          const btn = ev.target.closest('[data-qopt]');
+          if (!btn) return;
+          const item = btn.closest('[data-qid]');
+          if (!item || item.dataset.locked === '1') return;
+          const qid = item.dataset.qid;
+          const choice = Number(btn.dataset.qopt);
+          item.dataset.locked = '1';
+          try {
+            const chk = await api.post(`/api/knowledge/${encodeURIComponent(slug)}/quizzes/check`, { quizId: qid, choice }, { slowNotice: false });
+            const opts = item.querySelectorAll('[data-qopt]');
+            opts.forEach((b) => {
+              const idx = Number(b.dataset.qopt);
+              if (idx === chk.answer) b.classList.add('is-right');
+              else if (idx === choice && !chk.correct) b.classList.add('is-wrong');
+            });
+            const expEl = item.querySelector('[data-qexp]');
+            if (expEl) {
+              expEl.textContent = `${chk.correct ? '✓ 回答正确！' : `✗ 正确答案是 ${LETTERS[chk.answer] || chk.answer}。`}${chk.explanation ? ' ' + chk.explanation : ''}`;
+              expEl.hidden = false;
+            }
+            answered.set(qid, Boolean(chk.correct));
+            const rightCnt = [...answered.values()].filter(Boolean).length;
+            if (quizScoreEl) {
+              if (answered.size >= list.length && rightCnt === list.length) {
+                quizScoreEl.textContent = `全部答对 ${rightCnt}/${list.length} ✓`;
+                quizScoreEl.classList.add('is-all-ok');
+                try { localStorage.setItem(KB_QUIZ_DONE_PREFIX + slug, '1'); } catch {}
+                markRead();
+              } else {
+                quizScoreEl.textContent = `已答 ${answered.size}/${list.length} · 正确 ${rightCnt}`;
+                quizScoreEl.classList.remove('is-all-ok');
+              }
+            }
+          } catch {
+            item.dataset.locked = '0';
+            toast('校验失败，请重试', 'warn');
+          }
+        });
+      })
+      .catch(() => {});
+  }
 
   // 延迟 4 秒再标已读，避免学生误触 1 秒退出就误标已读
   let readMarked = false;
@@ -1230,6 +1518,8 @@ export async function renderKnowledgePoint(view, slug) {
     clearTimeout(readTimer);
     window.removeEventListener('scroll', onArtScroll);
     if (stepNav) stepNav.removeEventListener('click', onStepClick);
+    if (onVisKey) window.removeEventListener('keydown', onVisKey);
+    if (visCleanup) { try { visCleanup(); } catch {} }
     stopRain();
     clearTimeout(toneTimer);
     dropTone();

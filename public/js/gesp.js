@@ -104,6 +104,7 @@ export async function renderGesp(view) {
       <div class="map-stats">
         <div class="stat is-cyan"><b>${total}</b><span>题已收录</span></div>
         <div class="stat"><b>${passed}</b><span>题已通过</span></div>
+        <a class="btn btn-ghost btn-sm" href="#/progress">我的错题本</a>
         <a class="btn btn-primary btn-sm" href="#/rescue">GESP 救急 · 工具/函数/容器 →</a>
       </div>
     </div>
@@ -111,7 +112,7 @@ export async function renderGesp(view) {
     <div class="gesp-note rise">
       <b>关于题目</b>
       <span>
-        已收录 1–5 级 CCF GESP 历年真题，6–8 级持续整理中。提交通过后记得多测几组边界样例，考场数据会更刁钻哦。
+        已收录 1–8 级共 ${total} 道 CCF GESP 历年编程真题，按级别与考期排好。提交通过后记得多测几组边界样例，考场数据会更刁钻哦。
       </span>
     </div>
 

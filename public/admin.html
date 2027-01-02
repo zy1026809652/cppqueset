@@ -42,6 +42,7 @@
   <link rel="stylesheet" href="/css/hig-audit-fixes-20261223.css?v=20261226a">
   <link rel="stylesheet" href="/css/browser-opt.css?v=20261226d">
   <link rel="stylesheet" href="/vendor/liquid-glass-kit/liquid-glass-kit.css?v=20261227c">
+  <link rel="stylesheet" href="/css/learning-loop-2027.css?v=20270102a">
   <link rel="stylesheet" href="/css/liquid-glass-kit-site.css?v=20261227c">
   <meta name="theme-color" content="#080c14" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#fdfbf3" media="(prefers-color-scheme: light)">
@@ -380,6 +381,15 @@
           <aside class="today-attn" id="todayAttn" hidden></aside>
         </div>
 
+        <!-- 全班高频翻车雷达 Top 5（近 30 天真实非 AC 聚合） -->
+        <div class="card ad-radar-card" id="wrongRadarPanel" hidden>
+          <div class="card-head">
+            <h2>全班高频翻车雷达 Top 5</h2>
+            <span class="muted" id="wrongRadarSub">近 30 天卡壳人数与非 AC 提交最多的关卡，课前 3 分钟精准讲评</span>
+          </div>
+          <div class="ad-radar-list" id="wrongRadarList"></div>
+        </div>
+
         <!-- 完整看板：默认收起，按需展开 -->
         <details class="ad-home-details" id="adHomeMore">
           <summary>完整看板（概览 · 待办 · 通关分布 · 班级洞察）</summary>
@@ -682,7 +692,7 @@
 
 <script src="/js/aurora.js?v=20261226a"></script>
 <script src="/js/dev-quotes.js?v=20261226a"></script>
-<script src="/js/admin.js?v=20261226g"></script>
+<script src="/js/admin.js?v=20270102a"></script>
 <script src="/js/admin-v5.js?v=20261226a"></script>
 <script src="/js/admin-v6.js?v=20261226a"></script>
 <script src="/js/admin-classroom.js?v=20261226a"></script>

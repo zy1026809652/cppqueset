@@ -21,13 +21,13 @@ import { maybeShowWhatsNew } from './whatsnew.js?v=20261224g';
 import { GlassKit } from './glasskit.js?v=20261224g';
 import { initLiveUpdate } from './live-update.js?v=20261224g';
 import { sfx } from './sound.js?v=20261224g';
-import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20261224g';
+import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20270102a';
 import { initTutor } from './tutor.js?v=20261226c';
 import { renderLogin } from './login.js?v=20261224g';
 import { renderPassword } from './password.js?v=20261224g';
 import { renderMap, renderLevel } from './levels.js?v=20261224g';
-import { renderProgress } from './progress.js?v=20261224g';
-import { renderGesp } from './gesp.js?v=20261224g';
+import { renderProgress } from './progress.js?v=20270102a';
+import { renderGesp } from './gesp.js?v=20270102a';
 import { renderRescue } from './rescue.js?v=20261224g';
 import { flushPending as flushSubmissionOutbox } from './code-outbox.js?v=20261224g';
 
@@ -232,6 +232,8 @@ async function render() {
   refreshHeader();
   // 登录页只要输入框和按钮：光标透镜、拖尾、悬停放大一律停掉
   setFxPaused('login', route.name === 'login');
+  // 做题页自动静心模式：停掉娱乐浮层粒子与花哨拖尾，把注意力 100% 留给题目与代码
+  setFxPaused('level-quiet', route.name === 'level');
   GlassKit.setPaused(route.name === 'login');
   // 每次换页都要重新扫一遍：新渲染出来的公告、阅读页、横幅都是新节点
   requestAnimationFrame(() => GlassKit.init());
@@ -239,6 +241,7 @@ async function render() {
   markNav(route.name === 'level' ? 'map' : route.name === 'knowledge-point' ? 'knowledge' : route.name);
   // 关卡页把浮动入口收进工具栏，避免压住编辑器与提交按钮
   document.body.classList.toggle('is-level', route.name === 'level');
+  document.body.classList.toggle('is-level-quiet', route.name === 'level');
   // 内嵌教师后台自带顶栏，隐藏学生顶栏避免双顶栏叠加
   topbar.hidden = route.name === 'admin';
   /* 切页动效（macOS 改版）：旧页缩到 97% 淡出 → 玻璃骨架屏 → 新页推拉 / 窗口生长。
@@ -271,6 +274,16 @@ async function render() {
         break;
       case 'level':
         result = await renderLevel(view, route.slug, {});
+        try {
+          const lvTitle = (view.querySelector('h1, .lv-title')?.textContent || route.slug).trim();
+          localStorage.setItem('cq:resume:v1', JSON.stringify({
+            hash: `#/level/${route.slug}`,
+            title: lvTitle,
+            kind: 'level',
+            sub: '闯关做题',
+            at: Date.now(),
+          }));
+        } catch {}
         break;
       case 'progress':
         result = await renderProgress(view);
@@ -365,6 +378,7 @@ function loadAdminAssets() {
     loadCss('/css/admin-dock-home.css?v=20261224g'),
     loadCss('/css/admin-hig.css?v=20261226c'),
     loadCss('/css/admin-focus.css?v=20261226f'),
+    loadCss('/css/learning-loop-2027.css?v=20270102a'),
   ];
 
   const loadScript = (src) => new Promise((resolve, reject) => {
@@ -377,7 +391,7 @@ function loadAdminAssets() {
     document.body.appendChild(el);
   });
 
-  const scriptChain = loadScript('/js/admin.js?v=20261226g')
+  const scriptChain = loadScript('/js/admin.js?v=20270102a')
     .then(() => loadScript('/js/admin-v5.js?v=20261224g'))
     .then(() => loadScript('/js/admin-v6.js?v=20261224g'))
     .then(() => loadScript('/js/admin-classroom.js?v=20261224g'))
@@ -442,6 +456,32 @@ function wireHeader() {
       if (!btn) return;
       setFontScale(currentFontScale() + Number(btn.dataset.fontStep) * FONT_STEP);
       sfx.tick();
+    });
+  }
+
+  // 顶栏「显示」收纳气泡：将字号 / 主题 / 特效 / 趣味收拢，保持顶栏清爽
+  const dispBtn = document.getElementById('btn-display-menu');
+  const dispPop = document.getElementById('stu-prefs-pop');
+  if (dispBtn && dispPop) {
+    const setDispOpen = (open) => {
+      dispPop.hidden = !open;
+      dispBtn.setAttribute('aria-expanded', String(open));
+    };
+    dispBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setDispOpen(dispPop.hidden);
+      sfx.tick();
+    });
+    dispPop.addEventListener('click', (e) => {
+      if (e.target.closest('#btn-fx-tier, #btn-fun-menu')) setDispOpen(false);
+    });
+    document.addEventListener('click', (e) => {
+      if (!dispPop.hidden && !dispPop.contains(e.target) && !dispBtn.contains(e.target)) {
+        setDispOpen(false);
+      }
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !dispPop.hidden) setDispOpen(false);
     });
   }
 

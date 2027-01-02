@@ -188,14 +188,22 @@ export async function renderProgress(view) {
 
   let data;
   let levels = [];
+  let wrongbook = { unresolved: [], reviewed: [] };
   try {
-    // 两个请求并行：进度是主角，关卡列表用来算「下一关」和难度
-    const [p, l] = await Promise.all([
+    // 三个请求并行：进度是主角，关卡列表算「下一关」，错题复盘本零迁移聚合 WA/TLE/RE 历史
+    const [p, l, wb] = await Promise.all([
       api.get('/api/progress'),
       loadLevels().catch(() => []),
+      api.get('/api/progress/wrongbook', { slowNotice: false }).catch(() => ({ unresolved: [], reviewed: [] })),
     ]);
     data = p;
     levels = Array.isArray(l) ? l : [];
+    if (wb && typeof wb === 'object') {
+      wrongbook = {
+        unresolved: Array.isArray(wb.unresolved) ? wb.unresolved : [],
+        reviewed: Array.isArray(wb.reviewed) ? wb.reviewed : [],
+      };
+    }
   } catch (err) {
     if (mySeq !== renderSeq) return null;
     view.innerHTML = `
@@ -375,6 +383,7 @@ export async function renderProgress(view) {
     <nav class="pg-subnav" aria-label="页内导航">
       <button type="button" data-scroll="pg-overview">概览</button>
       <button type="button" data-scroll="pg-next">下一步</button>
+      <button type="button" data-scroll="pg-wrongbook">错题复盘本</button>
       <button type="button" data-scroll="pg-modules">模块</button>
       <button type="button" data-scroll="pg-levels">关卡清单</button>
     </nav>
@@ -390,6 +399,7 @@ export async function renderProgress(view) {
 
     <div id="pg-overview"></div>
     <div id="pg-next"></div>
+    <div id="pg-wrongbook"></div>
     <div id="pg-catchup"></div>
     <div id="pg-focus"></div>
     <div id="pg-recap"></div>
@@ -608,6 +618,71 @@ export async function renderProgress(view) {
     } else {
       box.innerHTML = '';
     }
+  }
+
+  /* ------------------------------------------------------------ 自动编程错题复盘本 */
+  let wbTab = wrongbook.unresolved.length ? 'unresolved' : 'reviewed';
+  const VERDICT_LABEL = {
+    WA: '答案不对', TLE: '运行超时', CE: '编译报错', RE: '运行出错', MLE: '内存超限', AC: '已攻克',
+  };
+
+  function paintWrongbook() {
+    const box = view.querySelector('#pg-wrongbook');
+    if (!box) return;
+    const uList = wrongbook.unresolved;
+    const rList = wrongbook.reviewed;
+    const totalWb = uList.length + rList.length;
+    const activeList = wbTab === 'unresolved' ? uList : rList;
+
+    box.innerHTML = `
+      <section class="panel panel-notch wb-panel rise" aria-label="自动编程错题复盘本">
+        <div class="panel-head">
+          <h2>自动编程错题复盘本</h2>
+          <span class="chip ${uList.length ? 'chip-amber' : 'chip-cyan'}">
+            ${uList.length ? `待攻克 ${uList.length} 题` : (totalWb ? '待攻克已清空 ✓' : '暂无卡壳题')}
+          </span>
+        </div>
+        <div class="panel-body">
+          ${totalWb ? `
+            <div class="wb-tabs" role="tablist" aria-label="错题分类">
+              <button type="button" class="wb-tab${wbTab === 'unresolved' ? ' is-on' : ''}" data-wb-tab="unresolved" role="tab" aria-selected="${wbTab === 'unresolved'}">
+                待攻克（${uList.length}）
+              </button>
+              <button type="button" class="wb-tab${wbTab === 'reviewed' ? ' is-on' : ''}" data-wb-tab="reviewed" role="tab" aria-selected="${wbTab === 'reviewed'}">
+                曾卡壳巩固 · 提交 ≥3 次（${rList.length}）
+              </button>
+            </div>
+            ${activeList.length ? `
+              <div class="wb-grid">
+                ${activeList.map((item) => {
+                  const vd = String(item.lastVerdict || item.bestVerdict || (wbTab === 'reviewed' ? 'AC' : 'WA')).toUpperCase();
+                  const vdCls = ['WA', 'TLE', 'CE', 'RE', 'AC'].includes(vd) ? `is-${vd}` : 'is-WA';
+                  const scope = item.track === 'gesp'
+                    ? `GESP ${item.grade || ''}级`
+                    : (item.section || '主线闯关');
+                  return `
+                    <article class="wb-card">
+                      <div class="wb-card-top">
+                        <h3 class="wb-title">${esc(item.title || item.slug)}</h3>
+                        <span class="wb-verdict ${vdCls}">${esc(vd)} · ${esc(VERDICT_LABEL[vd] || '需排查')}</span>
+                      </div>
+                      <div class="wb-meta">
+                        <span>${esc(scope)}</span>
+                        <span>已提交 <b>${n(item.attempts)}</b> 次</span>
+                        ${n(item.hintOpened) > 0 ? `<span>开过 ${n(item.hintOpened)} 级提示</span>` : ''}
+                      </div>
+                      <div>
+                        <a class="btn ${wbTab === 'unresolved' ? 'btn-primary' : 'btn-ghost'} btn-sm" href="#/level/${esc(item.slug)}">
+                          ${wbTab === 'unresolved' ? '立即攻克 →' : '再刷巩固 →'}
+                        </a>
+                      </div>
+                    </article>`;
+                }).join('')}
+              </div>
+            ` : `<p class="page-sub" style="margin:0">${wbTab === 'unresolved' ? '当前没有未攻克的错题，棒极了！可以切到右侧复习曾经卡壳过的题。' : '还没有提交 ≥3 次才通过的题，继续保持！'}</p>`}
+          ` : '<p class="page-sub" style="margin:0">系统会自动收录你提交出错（WA / TLE / RE / CE）的关卡和曾卡壳 ≥3 次的题目，考前直接来这里一键清空错题即可。</p>'}
+        </div>
+      </section>`;
   }
 
   /* ------------------------------------------------------------ 插班生起点 */
@@ -1026,6 +1101,14 @@ export async function renderProgress(view) {
       return;
     }
 
+    const wbTabBtn = e.target.closest('[data-wb-tab]');
+    if (wbTabBtn) {
+      wbTab = wbTabBtn.dataset.wbTab === 'reviewed' ? 'reviewed' : 'unresolved';
+      sfx.tick();
+      paintWrongbook();
+      return;
+    }
+
     const metricBtn = e.target.closest('[data-metric]');
     if (metricBtn) {
       state.metric = metricBtn.dataset.metric === 'modules' ? 'modules' : 'levels';
@@ -1231,6 +1314,7 @@ export async function renderProgress(view) {
 
   paintOverview();
   paintNext();
+  paintWrongbook();
   paintCatchUp();
   paintFocus();
   paintRecap();

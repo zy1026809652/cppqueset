@@ -79,6 +79,7 @@
   <link rel="stylesheet" href="/css/hig-audit-fixes-20261223.css?v=20261226a">
   <link rel="stylesheet" href="/css/browser-opt.css?v=20261226d">
   <link rel="stylesheet" href="/vendor/liquid-glass-kit/liquid-glass-kit.css?v=20261227c">
+  <link rel="stylesheet" href="/css/learning-loop-2027.css?v=20270102a">
   <link rel="stylesheet" href="/css/liquid-glass-kit-site.css?v=20261227c">
   <meta name="theme-color" content="#080c14" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#fdfbf3" media="(prefers-color-scheme: light)">
@@ -111,47 +112,69 @@
     </nav>
 
     <div class="topbar-tools">
-      <button type="button" class="icon-btn" id="btn-fun-menu" title="C++ 趣味彩蛋实验室 (Alt+G)" aria-label="打开趣味彩蛋菜单">
-        <span class="ico-letter" aria-hidden="true">✨</span>
-        <span class="tool-label">趣味</span>
-      </button>
       <button type="button" class="icon-btn" id="btn-toolbox" title="学习工具箱与全站搜索 (Ctrl+K)" aria-label="打开学习工具箱">
-        <span class="ico-letter" aria-hidden="true">✨</span>
+        <span class="ico-letter" aria-hidden="true">⌘</span>
         <span class="tool-label">工具箱</span>
       </button>
-      <div class="font-ctl" id="font-ctl" role="group" aria-label="全局字号，可加可减">
-        <button type="button" data-font-step="-1" title="缩小全局字号" aria-label="缩小全局字号">A−</button>
-        <span class="font-ctl-val mono" data-font-val aria-live="polite">100%</span>
-        <button type="button" data-font-step="1" title="放大全局字号" aria-label="放大全局字号">A+</button>
-      </div>
-      <button type="button" class="icon-btn" id="btn-theme" title="切换深色 / 浅色" aria-label="切换深色或浅色主题">
-        <svg class="ico ico-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-          <rect x="6" y="1" width="4" height="1" fill="currentColor"></rect>
-          <rect x="4" y="2" width="4" height="1" fill="currentColor"></rect>
-          <rect x="3" y="3" width="3" height="4" fill="currentColor"></rect>
-          <rect x="2" y="7" width="2" height="4" fill="currentColor"></rect>
-          <rect x="3" y="11" width="4" height="2" fill="currentColor"></rect>
-          <rect x="7" y="13" width="5" height="2" fill="currentColor"></rect>
-          <rect x="11" y="2" width="2" height="2" fill="currentColor"></rect>
-          <rect x="13" y="4" width="1" height="2" fill="currentColor"></rect>
-        </svg>
-        <svg class="ico ico-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-          <rect x="7" y="0" width="2" height="2" fill="currentColor"></rect>
-          <rect x="7" y="14" width="2" height="2" fill="currentColor"></rect>
-          <rect x="0" y="7" width="2" height="2" fill="currentColor"></rect>
-          <rect x="14" y="7" width="2" height="2" fill="currentColor"></rect>
-          <rect x="5" y="5" width="6" height="6" fill="currentColor"></rect>
-          <rect x="2" y="2" width="2" height="2" fill="currentColor"></rect>
-          <rect x="12" y="2" width="2" height="2" fill="currentColor"></rect>
-          <rect x="2" y="12" width="2" height="2" fill="currentColor"></rect>
-          <rect x="12" y="12" width="2" height="2" fill="currentColor"></rect>
-        </svg>
+
+      <div class="stu-prefs-wrap">
+        <button type="button" class="icon-btn stu-prefs-btn" id="btn-display-menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="stu-prefs-pop" title="显示设置、字号、特效与趣味">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span class="tool-label">显示</span>
+        </button>
+        <div class="stu-prefs-pop" id="stu-prefs-pop" hidden role="dialog" aria-label="显示与趣味设置">
+          <div class="stu-prefs-row">
+            <span class="stu-prefs-lbl">全局字号</span>
+            <div class="font-ctl" id="font-ctl" role="group" aria-label="全局字号，可加可减">
+              <button type="button" data-font-step="-1" title="缩小全局字号" aria-label="缩小全局字号">A−</button>
+              <span class="font-ctl-val mono" data-font-val aria-live="polite">100%</span>
+              <button type="button" data-font-step="1" title="放大全局字号" aria-label="放大全局字号">A+</button>
+            </div>
+          </div>
+          <div class="stu-prefs-row">
+            <span class="stu-prefs-lbl">浅色 / 深色</span>
+            <button type="button" class="icon-btn" id="btn-theme" title="切换深色 / 浅色" aria-label="切换深色或浅色主题">
+              <svg class="ico ico-moon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <rect x="6" y="1" width="4" height="1" fill="currentColor"></rect>
+                <rect x="4" y="2" width="4" height="1" fill="currentColor"></rect>
+                <rect x="3" y="3" width="3" height="4" fill="currentColor"></rect>
+                <rect x="2" y="7" width="2" height="4" fill="currentColor"></rect>
+                <rect x="3" y="11" width="4" height="2" fill="currentColor"></rect>
+                <rect x="7" y="13" width="5" height="2" fill="currentColor"></rect>
+                <rect x="11" y="2" width="2" height="2" fill="currentColor"></rect>
+                <rect x="13" y="4" width="1" height="2" fill="currentColor"></rect>
+              </svg>
+              <svg class="ico ico-sun" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+                <rect x="7" y="0" width="2" height="2" fill="currentColor"></rect>
+                <rect x="7" y="14" width="2" height="2" fill="currentColor"></rect>
+                <rect x="0" y="7" width="2" height="2" fill="currentColor"></rect>
+                <rect x="14" y="7" width="2" height="2" fill="currentColor"></rect>
+                <rect x="5" y="5" width="6" height="6" fill="currentColor"></rect>
+                <rect x="2" y="2" width="2" height="2" fill="currentColor"></rect>
+                <rect x="12" y="2" width="2" height="2" fill="currentColor"></rect>
+                <rect x="2" y="12" width="2" height="2" fill="currentColor"></rect>
+                <rect x="12" y="12" width="2" height="2" fill="currentColor"></rect>
+              </svg>
               <span class="tool-label">主题</span>
-      </button>
-      <button type="button" class="icon-btn cq-fxt-btn" id="btn-fx-tier" data-fx-tier-btn aria-haspopup="dialog" aria-expanded="false" title="调节全局特效档位（全关→顶级/4K超分 11档）">
-        <span class="ico-letter" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 6.1L20 12l-6.1 1.9L12 20l-1.9-6.1L4 12l6.1-1.9L12 3z"/></svg></span>
-        <span class="tool-label" data-fx-tier-label>特效·炫酷</span>
-      </button>
+            </button>
+          </div>
+          <div class="stu-prefs-row">
+            <span class="stu-prefs-lbl">特效档位</span>
+            <button type="button" class="icon-btn cq-fxt-btn" id="btn-fx-tier" data-fx-tier-btn aria-haspopup="dialog" aria-expanded="false" title="调节全局特效档位（全关→顶级/4K超分 11档）">
+              <span class="ico-letter" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 6.1L20 12l-6.1 1.9L12 20l-1.9-6.1L4 12l6.1-1.9L12 3z"/></svg></span>
+              <span class="tool-label" data-fx-tier-label>特效·炫酷</span>
+            </button>
+          </div>
+          <div class="stu-prefs-sep" role="separator"></div>
+          <div class="stu-prefs-row">
+            <span class="stu-prefs-lbl">趣味彩蛋</span>
+            <button type="button" class="icon-btn" id="btn-fun-menu" title="C++ 趣味彩蛋实验室 (Alt+G)" aria-label="打开趣味彩蛋菜单">
+              <span class="ico-letter" aria-hidden="true">✨</span>
+              <span class="tool-label">趣味实验室</span>
+            </button>
+          </div>
+        </div>
+      </div>
 
       <span class="user-chip" id="user-chip" hidden></span>
       <button type="button" class="btn btn-ghost btn-sm" id="btn-logout" hidden>退出</button>
@@ -204,7 +227,7 @@
   <script defer src="/js/fx/cursor/wave2/index.js?v=20261226a"></script>
   <script defer src="/js/fx/trail/wave2/index.js?v=20261226a"></script>
   <script defer src="/js/fx/tutor/wave2/index.js?v=20261226a"></script>
-  <script type="module" src="/js/app.js?v=20261226a"></script>
+  <script type="module" src="/js/app.js?v=20270102a"></script>
   <!-- 列表动效（开源 @formkit/auto-animate） -->
   <script type="module" src="/js/ui-motion.js?v=20261226a"></script>
   <!-- 桌面控件行为层 -->
