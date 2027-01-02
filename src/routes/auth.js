@@ -64,11 +64,24 @@ function envInt(name, fallback) {
 }
 
 const RATE_WINDOW_MS = 15 * 60 * 1000;
+// 免登录尝试限流/锁定的账号（可通过环境变量 LOGIN_LIMIT_EXEMPT_USERS 逗号追加）
+const NO_LOGIN_LIMIT_USERS = new Set(
+  ['liujinming', 'liujingming', ...(process.env.LOGIN_LIMIT_EXEMPT_USERS || '').split(',')]
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean),
+);
+
+function isLoginLimitExempt(identifier) {
+  const lc = typeof identifier === 'string' ? identifier.trim().toLowerCase() : '';
+  return Boolean(lc && NO_LOGIN_LIMIT_USERS.has(lc));
+}
+
 // 同 IP 15 分钟最多 20 次尝试（含成功），挡扫描器
 const loginIpLimit = rateLimit({
   name: 'login-ip',
   max: envInt('LOGIN_MAX_PER_IP', 20),
   windowMs: RATE_WINDOW_MS,
+  skip: (req) => isLoginLimitExempt(req.body && req.body.username),
 });
 // 同用户名 15 分钟最多 5 次失败，换 IP 也绕不过
 const FAIL_BUCKET = 'login-user-fail';
@@ -211,10 +224,13 @@ router.post('/login', loginIpLimit, async (req, res, next) => {
     }
 
     const usernameLc = username.toLowerCase();
+    const inputExempt = isLoginLimitExempt(usernameLc);
 
-    const gate = peek(FAIL_BUCKET, usernameLc);
-    if (gate.count >= MAX_FAILS_PER_USER) {
-      return next(failLocked(res, gate.retryAfter));
+    if (!inputExempt) {
+      const gate = peek(FAIL_BUCKET, usernameLc);
+      if (gate.count >= MAX_FAILS_PER_USER) {
+        return next(failLocked(res, gate.retryAfter));
+      }
     }
 
     // 学号或昵称都可登录：昵称不唯一，取候选后由这里裁决
@@ -232,6 +248,8 @@ router.post('/login', loginIpLimit, async (req, res, next) => {
       }
     }
 
+    const exempt = inputExempt || Boolean(row && isLoginLimitExempt(row.username_lc));
+
     // 用户不存在 / 昵称重名时也跑一遍假 hash，保证耗时一致
     const ok = await verifyPassword(password, row ? row.password_hash : null);
 
@@ -240,8 +258,10 @@ router.post('/login', loginIpLimit, async (req, res, next) => {
     }
 
     if (!row || !ok) {
-      const fail = recordFailure(FAIL_BUCKET, usernameLc, { windowMs: RATE_WINDOW_MS });
-      if (fail.count >= MAX_FAILS_PER_USER) return next(failLocked(res, fail.retryAfter));
+      if (!exempt) {
+        const fail = recordFailure(FAIL_BUCKET, usernameLc, { windowMs: RATE_WINDOW_MS });
+        if (fail.count >= MAX_FAILS_PER_USER) return next(failLocked(res, fail.retryAfter));
+      }
       return next(unauthorized('账号或密码错误'));
     }
 
