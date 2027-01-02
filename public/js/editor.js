@@ -16,13 +16,13 @@ const CMS_BASE = '/vendor/codemirror';
 
 /* ------------------------------------------------------------ 草稿存储 */
 
-export function draftKey(slug) {
-  return `${DRAFT_PREFIX}${slug}`;
+export function draftKey(slug, language = 'cpp') {
+  return language === 'python' ? `${DRAFT_PREFIX}${slug}:python` : `${DRAFT_PREFIX}${slug}`;
 }
 
-export function loadDraft(slug) {
+export function loadDraft(slug, language = 'cpp') {
   try {
-    const raw = localStorage.getItem(draftKey(slug));
+    const raw = localStorage.getItem(draftKey(slug, language));
     if (!raw) return null;
     const data = JSON.parse(raw);
     if (!data || typeof data.code !== 'string') return null;
@@ -135,6 +135,9 @@ export function loadCodeMirror() {
       'brace-fold.min.js',
       'foldgutter.min.js',
     ].map((f) => injectScript(`${CMS_BASE}/${f}`)));
+
+    // Python 模式按需挂载；失败不阻塞 C++ 编辑器
+    await injectScript(`${CMS_BASE}/python.min.js`).catch(() => {});
 
     return window.CodeMirror;
   })();
@@ -635,7 +638,7 @@ function outlineOf(code) {
 
 const FULL_WIDTH_RE = /[，。；：！？（）【】《》“”‘’、]/g;
 
-export async function createEditor(host, { value = '', onChange = null, onSave = null, onGoto = null, onCursor = null, onFont = null, onEscape = null, examMode = false, onPasteBlocked = null } = {}) {
+export async function createEditor(host, { value = '', language = 'cpp', onChange = null, onSave = null, onGoto = null, onCursor = null, onFont = null, onEscape = null, examMode = false, onPasteBlocked = null } = {}) {
   let CM = null;
   try {
     CM = await withTimeout(loadCodeMirror(), 12000);
@@ -643,6 +646,7 @@ export async function createEditor(host, { value = '', onChange = null, onSave =
     console.warn('[编辑器] CodeMirror 不可用，降级为 textarea：', err.message);
     const fallback = createTextareaEditor(host, { value, onChange, onSave, onGoto, onEscape, examMode, onPasteBlocked });
     fallback.degraded = true;
+    fallback.setLanguage = () => {};
     return fallback;
   }
 
@@ -665,7 +669,7 @@ export async function createEditor(host, { value = '', onChange = null, onSave =
 
   const cm = new CM(host, {
     value,
-    mode: 'text/x-c++src',
+    mode: language === 'python' ? 'python' : 'text/x-c++src',
     theme: 'cyber',
     lineNumbers: true,
     lineWrapping: false,
@@ -862,6 +866,10 @@ export async function createEditor(host, { value = '', onChange = null, onSave =
   // 指针落在编辑器上时滚轮不要穿透去滚页面（手机上尤其明显）
   return {
     mode: 'codemirror',
+    setLanguage: (lang) => {
+      const nextMode = lang === 'python' ? 'python' : 'text/x-c++src';
+      cm.setOption('mode', nextMode);
+    },
     getValue: () => cm.getValue(),
     setValue: (v) => cm.setValue(v),
     focus: () => cm.focus(),

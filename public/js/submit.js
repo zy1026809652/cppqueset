@@ -210,11 +210,13 @@ export function newClientToken() {
 
 /* ------------------------------------------------------------ 提交与轮询 */
 
-export async function createSubmission({ levelSlug, code, clientToken, signal }) {
+export async function createSubmission({ levelSlug, code, clientToken, language = 'cpp', signal }) {
   try {
+    const safeLang = language === 'python' ? 'python' : 'cpp';
     const res = await api.post('/api/submissions', {
       levelSlug,
       code,
+      language: safeLang,
       clientToken,
     }, { signal, slowNotice: true });
     return {

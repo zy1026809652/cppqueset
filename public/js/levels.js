@@ -1288,7 +1288,10 @@ export async function renderLevel(view, slug, ctx) {
       <section class="pane-work workbench-shell" data-workbench>
         <div class="panel panel-notch is-pink editor-panel">
           <div class="editor-toolbar">
-            <span class="ed-lang-pill mono">C++17</span>
+            <div class="ed-lang-switch mono" role="radiogroup" aria-label="切换答题语言">
+              <button type="button" role="radio" class="ed-lang-opt is-active" data-lang="cpp" aria-checked="true">C++17</button>
+              <button type="button" role="radio" class="ed-lang-opt" data-lang="python" aria-checked="false">Python 3.12</button>
+            </div>
             <span class="mono" data-line-count>0 行</span>
             <span class="mono" data-char-count>0 / ${MAX_CODE_CHARS}</span>
             <span class="mono" data-save-state></span>
@@ -2100,7 +2103,7 @@ export async function renderLevel(view, slug, ctx) {
       if (stController) stController.abort();
       stController = new AbortController();
       try {
-        const data = await api.post(`/api/levels/${encodeURIComponent(slug)}/self-test`, { code, stdin }, {
+        const data = await api.post(`/api/levels/${encodeURIComponent(slug)}/self-test`, { code, stdin, language: currentLang }, {
           signal: stController.signal,
           timeoutMs: 30000,
           slowNotice: false,
@@ -2188,7 +2191,10 @@ const draft = null;
   const starter = isTeacher
     ? (isHwMode ? UNIVERSAL_HW_TEMPLATE : (refCode || level.starterCode || level.starter_code || DEFAULT_STARTER))
     : UNIVERSAL_HW_TEMPLATE;
-  const initial = starter;
+  const DEFAULT_PY_STARTER = '# Python 3.12 标准输入输出模板\nimport sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    # 示例：a, b = map(int, data[:2])\n    \n\nif __name__ == "__main__":\n    main()\n';
+  let currentLang = (window.CQSubject && window.CQSubject.get && window.CQSubject.get() === 'python') ? 'python' : 'cpp';
+  const langBuffers = { cpp: null, python: null };
+  const initial = currentLang === 'python' ? DEFAULT_PY_STARTER : starter;
 
   const saver = createDraftSaver(draftKeySlug);
   /* 自动更新会 reload 页面：卸载前必须把草稿落盘，否则最后半秒的输入会丢 */
@@ -2221,7 +2227,10 @@ const draft = null;
   try {
     editor = await createEditor(host, {
       value: initial,
-      placeholder: '// 在这里编写你的 C++ 代码（提交前可先点「运行自测」）',
+      language: currentLang,
+      placeholder: currentLang === 'python'
+        ? '# 在这里编写你的 Python 3.12 代码（提交前可先点「运行自测」）'
+        : '// 在这里编写你的 C++ 代码（提交前可先点「运行自测」）',
       onChange: onEditorChange,
       onSave: () => { if (toolRef.save) toolRef.save(); },
       onGoto: () => { if (toolRef.jump) toolRef.jump(); },
@@ -2241,6 +2250,33 @@ const draft = null;
       ? (isHwMode ? '简易编辑器 · 作业防粘贴模式' : '编辑器降级模式（仍可写代码）')
       : (isHwMode ? '作业防粘贴模式 · 万能头文件模板 · Ctrl+Enter 提交' : 'Tab 缩进 4 空格 · Ctrl+Enter 提交');
     if (editor.degraded) toast('代码高亮组件没加载出来，已切到简易编辑器', 'warn');
+
+    // 绑定编辑器内联 C++17 / Python 3.12 切换（各自保留编辑缓冲，互不覆盖）
+    const langBtns = Array.from(view.querySelectorAll('.ed-lang-switch [data-lang]'));
+    const syncLangBtns = (lang) => {
+      langBtns.forEach((b) => {
+        const on = b.dataset.lang === lang;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-checked', String(on));
+      });
+    };
+    const applyLang = (nextLang) => {
+      if (nextLang !== 'cpp' && nextLang !== 'python') return;
+      if (nextLang === currentLang) { syncLangBtns(nextLang); return; }
+      langBuffers[currentLang] = editor.getValue();
+      currentLang = nextLang;
+      if (typeof editor.setLanguage === 'function') editor.setLanguage(nextLang);
+      const restored = langBuffers[nextLang] !== null
+        ? langBuffers[nextLang]
+        : (nextLang === 'python' ? DEFAULT_PY_STARTER : starter);
+      editor.setValue(restored);
+      syncLangBtns(nextLang);
+      toast(nextLang === 'python' ? '已切换至 Python 3.12（2.5× 时限宽容 + 中文诊断）' : '已切换至 C++17', 'ok');
+    };
+    syncLangBtns(currentLang);
+    langBtns.forEach((btn) => {
+      btn.addEventListener('click', () => applyLang(btn.dataset.lang));
+    });
   } catch (err) {
     host.innerHTML = `<div class="empty">编辑器没加载出来：${esc(err.message)}</div>`;
   }
@@ -3503,6 +3539,7 @@ const draft = null;
       const res = await createSubmission({
         levelSlug: slug,
         code,
+        language: currentLang,
         clientToken: newClientToken(),
         signal: controller.signal,
       });

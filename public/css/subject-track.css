@@ -1,0 +1,184 @@
+/* ==========================================================================
+   subject-track.css —— 三语赛道切换（C++ / Python / Scratch）
+   对齐 liquid-glass-kit v7.1+/v8 + Apple HIG：
+   - 严禁在代码编辑器/阅读区加模糊
+   - 严禁在已挂玻璃的 topbar 内再嵌套 backdrop-filter
+   - 严格大括号平衡、完整无障碍对比与 reduced-motion 支持
+   ========================================================================== */
+
+.cq-subject-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+}
+
+html[data-theme="light"] .cq-subject-seg {
+  border-color: rgba(15, 23, 42, 0.12);
+  background: rgba(15, 23, 42, 0.06);
+}
+
+.cq-subject-btn {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.72;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 150ms ease, background-color 150ms ease, transform 100ms ease;
+}
+
+.cq-subject-btn:hover {
+  opacity: 0.96;
+}
+
+.cq-subject-btn:active {
+  transform: scale(0.95);
+}
+
+.cq-subject-btn.is-active {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42);
+}
+
+html[data-theme="light"] .cq-subject-btn.is-active {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+
+html[data-subject="python"] .cq-subject-btn.is-active {
+  color: #38bdf8;
+}
+
+html[data-theme="light"][data-subject="python"] .cq-subject-btn.is-active {
+  color: #0284c7;
+}
+
+html[data-subject="scratch"] .cq-subject-btn.is-active {
+  color: #fbbf24;
+}
+
+html[data-theme="light"][data-subject="scratch"] .cq-subject-btn.is-active {
+  color: #d97706;
+}
+
+/* 关卡编辑器工具栏内联 C++ / Python 切换胶囊 */
+.ed-lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+html[data-theme="light"] .ed-lang-switch {
+  border-color: rgba(15, 23, 42, 0.12);
+  background: rgba(15, 23, 42, 0.05);
+}
+
+.ed-lang-opt {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.68;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: opacity 140ms ease, background-color 140ms ease;
+}
+
+.ed-lang-opt.is-active {
+  opacity: 1;
+  background: var(--accent, #3b82f6);
+  color: #ffffff;
+}
+
+/* Scratch 赛道非破坏性预告条（零模糊高可读） */
+.cq-scratch-banner {
+  width: min(1160px, calc(100% - 24px));
+  margin: 12px auto 0;
+  padding: 12px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(245, 158, 11, 0.36);
+  background: rgba(245, 158, 11, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cq-scratch-banner[hidden] {
+  display: none !important;
+}
+
+.cq-scratch-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.cq-scratch-banner-text b {
+  font-size: 14px;
+}
+
+.cq-scratch-banner-text span {
+  opacity: 0.85;
+}
+
+.cq-scratch-banner-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cq-sb-btn {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.10);
+  color: inherit;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+html[data-theme="light"] .cq-sb-btn {
+  border-color: rgba(15, 23, 42, 0.16);
+  background: rgba(255, 255, 255, 0.84);
+}
+
+.cq-sb-btn.primary {
+  background: #0284c7;
+  border-color: transparent;
+  color: #ffffff;
+}
+
+@media (max-width: 900px) {
+  .cq-subject-seg {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cq-subject-btn,
+  .ed-lang-opt {
+    transition: none;
+  }
+}
