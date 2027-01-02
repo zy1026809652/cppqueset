@@ -57,12 +57,13 @@ function lsWrite(rows) {
   try { localStorage.setItem(LS_KEY, JSON.stringify(rows)); } catch { /* 配额满了不阻断 */ }
 }
 
-export async function enqueue({ clientToken, levelSlug, code }) {
+export async function enqueue({ clientToken, levelSlug, code, language = null }) {
   if (!clientToken || !levelSlug || typeof code !== 'string' || !code.trim()) return;
   const row = {
     clientToken: String(clientToken),
     levelSlug: String(levelSlug),
     code,
+    language: (language === 'python' || language === 'cpp') ? language : null,
     createdAt: Date.now(),
     attempts: 0,
     lastError: null,
@@ -124,11 +125,13 @@ export function flushPending() {
     let ok = 0;
     for (const row of rows) {
       try {
-        await api.post('/api/submissions', {
+        const payload = {
           levelSlug: row.levelSlug,
           code: row.code,
           clientToken: row.clientToken,
-        }, { slowNotice: false });
+        };
+        if (row.language === 'python' || row.language === 'cpp') payload.language = row.language;
+        await api.post('/api/submissions', payload, { slowNotice: false });
         await remove(row.clientToken);
         ok += 1;
       } catch (err) {

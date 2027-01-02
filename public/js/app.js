@@ -21,15 +21,15 @@ import { maybeShowWhatsNew } from './whatsnew.js?v=20261224g';
 import { GlassKit } from './glasskit.js?v=20261224g';
 import { initLiveUpdate } from './live-update.js?v=20261224g';
 import { sfx } from './sound.js?v=20261224g';
-import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20270102a';
+import { renderKnowledge, renderKnowledgePoint } from './knowledge.js?v=20270102c';
 import { initTutor } from './tutor.js?v=20261226c';
 import { renderLogin } from './login.js?v=20261224g';
 import { renderPassword } from './password.js?v=20261224g';
-import { renderMap, renderLevel } from './levels.js?v=20270102b';
-import { renderProgress } from './progress.js?v=20270102a';
-import { renderGesp } from './gesp.js?v=20270102a';
+import { renderMap, renderLevel } from './levels.js?v=20270102c';
+import { renderProgress } from './progress.js?v=20270102c';
+import { renderGesp } from './gesp.js?v=20270102c';
 import { renderRescue } from './rescue.js?v=20261224g';
-import { flushPending as flushSubmissionOutbox } from './code-outbox.js?v=20261224g';
+import { flushPending as flushSubmissionOutbox } from './code-outbox.js?v=20270102c';
 
 const view = $('#view');
 const topbar = $('#topbar');
@@ -710,6 +710,21 @@ async function start() {
         checkMilestones();
       })
       .catch(() => { /* 拿不到就保留旧值，不影响当前页面 */ });
+  });
+
+  window.addEventListener('cq:subject-change', () => {
+    const r = parseHash();
+    if (r.name === 'level') {
+      location.hash = '#/map';
+      return;
+    }
+    if (r.name === 'knowledge-point') {
+      location.hash = '#/knowledge';
+      return;
+    }
+    if (r.name === 'knowledge' || r.name === 'map' || r.name === 'gesp' || r.name === 'progress') {
+      render();
+    }
   });
 
   window.addEventListener('hashchange', render);

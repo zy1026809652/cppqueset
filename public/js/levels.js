@@ -12,7 +12,7 @@ import { esc, ICON, toast, zeroCanSpeak } from './ui.js?v=20261224g';
 import { checkMilestones } from './milestone.js?v=20261224g';
 import { sfx } from './sound.js?v=20261224g';
 import { render as mdRender } from './md.js?v=20261224g';
-import { createEditor, createDraftSaver, loadDraft, clearDraft } from './editor.js?v=20270102b';
+import { createEditor, createDraftSaver, loadDraft, clearDraft } from './editor.js?v=20270102c';
 import { buildMapSVG } from './map-render.js?v=20261224g';
 import { MAP_SECTIONS, sectionProgress } from './map-sections.js?v=20261224g';
 import { mountMapStage } from './map-stage.js?v=20261224g';
@@ -20,7 +20,7 @@ import { openKbDrawer } from './kb-drawer.js?v=20261224g';
 import {
   createSubmission, pollSubmission, retrySubmission,
   renderResult, renderJudging, validateCode, newClientToken, topicStory,
-} from './submit.js?v=20270102b';
+} from './submit.js?v=20270102c';
 
 const MAX_CODE_CHARS = 20000;        // 与 src/config.js 的 maxCodeChars 一致
 const LAYOUT_KEY = 'cq:layout';
@@ -59,26 +59,43 @@ function renderHintStep(h) {
 /* ------------------------------------------------------------ 关卡数据缓存 */
 
 
-const cache = {
-  levels: null,
-  at: 0,
-};
+const cache = new Map();
 
-/**
- * 所有关卡一次就拉回来，地图、进度页、详情页都用它。
- * 5 分钟内不重复请求：学生在地图上点来点去不该每次都打服务器。
- */
-export async function loadLevels(force = false) {
-  const fresh = cache.levels && Date.now() - cache.at < 5 * 60 * 1000;
-  if (fresh && !force) return cache.levels;
-  const data = await api.get('/api/levels');
-  cache.levels = Array.isArray(data.levels) ? data.levels : [];
-  cache.at = Date.now();
-  return cache.levels;
+function activeSubject(override = null) {
+  if (override === 'cpp' || override === 'python' || override === 'scratch') return override;
+  try {
+    const v = window.CQSubject && window.CQSubject.get ? window.CQSubject.get() : 'cpp';
+    return v === 'python' ? 'python' : (v === 'scratch' ? 'scratch' : 'cpp');
+  } catch {
+    return 'cpp';
+  }
 }
 
-export function peekLevels() {
-  return cache.levels;
+export function displayLevelNo(lv, fallbackIdx = 0) {
+  if (lv && lv.subject === 'python' && Number(lv.orderIndex) > 30000) {
+    return Number(lv.orderIndex) - 30000;
+  }
+  return fallbackIdx >= 0 ? fallbackIdx + 1 : Math.max(1, Number((lv && lv.orderIndex) || 1));
+}
+
+/**
+ * 按赛道（subject）分桶缓存关卡列表，5 分钟内不重复请求。
+ */
+export async function loadLevels(force = false, subject = null) {
+  const subj = activeSubject(subject);
+  const bucket = cache.get(subj);
+  const fresh = bucket && Date.now() - bucket.at < 5 * 60 * 1000;
+  if (fresh && !force) return bucket.levels;
+  const data = await api.get(`/api/levels?subject=${encodeURIComponent(subj)}`);
+  const list = Array.isArray(data.levels) ? data.levels : [];
+  cache.set(subj, { levels: list, at: Date.now() });
+  return list;
+}
+
+export function peekLevels(subject = null) {
+  const subj = activeSubject(subject);
+  const bucket = cache.get(subj);
+  return bucket ? bucket.levels : null;
 }
 
 function decorate(level) {
@@ -212,11 +229,17 @@ export async function renderMap(view, { forceReload = false } = {}) {
     items: sectionLevels(sec, levels),
   }));
 
+  const curSubj = activeSubject();
+  const mapTitle = curSubj === 'python' ? 'Python 闯关地图' : '闯关地图';
+  const mapSub = curSubj === 'python'
+    ? '按 Python 1–2 级入门路径排列：从 print/input 到列表、字符串与函数，过一关点亮下一关。'
+    : '按 GESP 一级到八级考纲排列：从语法基础一路到高级 DP，过一关点亮下一关。';
+
   view.innerHTML = `
     <div class="map-top rise">
       <div>
-        <h1 class="page-title">闯关地图</h1>
-        <p class="page-sub">按 GESP 一级到八级考纲排列：从语法基础一路到高级 DP，过一关点亮下一关。</p>
+        <h1 class="page-title">${esc(mapTitle)}</h1>
+        <p class="page-sub">${esc(mapSub)}</p>
       </div>
       <div class="map-stats">
         <div class="stat is-cyan"><b>${passed}</b><span>/ ${total} 关</span></div>
@@ -1144,13 +1167,16 @@ export async function renderLevel(view, slug, ctx) {
 
   // 关卡序号：从缓存里找，找不到就用 orderIndex。
   // 关内题的 order_index 是「1000 × (第几题 - 1) + 主关序号」（为了避开唯一约束），显示时要减回来。
-  const all = peekLevels() || [];
+  const lvSubj = level.subject === 'python' ? 'python' : 'cpp';
+  const all = peekLevels(lvSubj) || [];
   const idx = all.findIndex((l) => l.slug === slug);
+  const rawOrd = Number(level.orderIndex || 1);
+  const normOrd = lvSubj === 'python' && rawOrd > 30000 ? rawOrd - 30000 : rawOrd;
   const order = isDrill
     ? 0
     : (isPart
       ? Math.max(0, Number(level.orderIndex || 1000) - 1000 * (partNo - 1) - 1)
-      : (idx >= 0 ? idx : Math.max(0, Number(level.orderIndex || 1) - 1)));
+      : (idx >= 0 ? idx : Math.max(0, normOrd - 1)));
 
   // 附加题做完，下一站是下一关的「第一题」，不是回到自己关的第一题
   let next = idx >= 0 ? all[idx + 1] : null;
@@ -2188,13 +2214,26 @@ if (!isTeacher) {
   if (draftKeySlug !== slug) clearDraft(slug);
 }
 const draft = null;
-  const starter = isTeacher
-    ? (isHwMode ? UNIVERSAL_HW_TEMPLATE : (refCode || level.starterCode || level.starter_code || DEFAULT_STARTER))
-    : UNIVERSAL_HW_TEMPLATE;
+  const isPyLevel = level.subject === 'python';
+  const allowedLangs = Array.isArray(level.allowedLanguages) && level.allowedLanguages.length
+    ? level.allowedLanguages.filter((l) => l === 'cpp' || l === 'python')
+    : ['cpp', 'python'];
+  if (!allowedLangs.length) allowedLangs.push(isPyLevel ? 'python' : 'cpp');
   const DEFAULT_PY_STARTER = '# Python 3.12 标准输入输出模板\nimport sys\n\ndef main():\n    data = sys.stdin.read().split()\n    if not data:\n        return\n    # 示例：a, b = map(int, data[:2])\n    \n\nif __name__ == "__main__":\n    main()\n';
-  let currentLang = (window.CQSubject && window.CQSubject.get && window.CQSubject.get() === 'python') ? 'python' : 'cpp';
+  const pyStarter = isPyLevel
+    ? (isTeacher && refCode ? refCode : (level.starterCode || level.starter_code || DEFAULT_PY_STARTER))
+    : DEFAULT_PY_STARTER;
+  const cppStarter = isPyLevel
+    ? ''
+    : (isTeacher
+      ? (isHwMode ? UNIVERSAL_HW_TEMPLATE : (refCode || level.starterCode || level.starter_code || DEFAULT_STARTER))
+      : UNIVERSAL_HW_TEMPLATE);
+  const starter = isPyLevel ? pyStarter : cppStarter;
+  const prefLang = (window.CQSubject && window.CQSubject.get && window.CQSubject.get() === 'python') ? 'python' : 'cpp';
+  let currentLang = isPyLevel ? 'python' : prefLang;
+  if (!allowedLangs.includes(currentLang)) currentLang = allowedLangs[0];
   const langBuffers = { cpp: null, python: null };
-  const initial = currentLang === 'python' ? DEFAULT_PY_STARTER : starter;
+  const initial = currentLang === 'python' ? pyStarter : cppStarter;
 
   const saver = createDraftSaver(draftKeySlug);
   /* 自动更新会 reload 页面：卸载前必须把草稿落盘，否则最后半秒的输入会丢 */
@@ -2251,8 +2290,11 @@ const draft = null;
       : (isHwMode ? '作业防粘贴模式 · 万能头文件模板 · Ctrl+Enter 提交' : 'Tab 缩进 4 空格 · Ctrl+Enter 提交');
     if (editor.degraded) toast('代码高亮组件没加载出来，已切到简易编辑器', 'warn');
 
-    // 绑定编辑器内联 C++17 / Python 3.12 切换（各自保留编辑缓冲，互不覆盖）
+    // 绑定编辑器内联 C++17 / Python 3.12 切换（按 allowedLanguages 控制可见性，各自保留编辑缓冲）
     const langBtns = Array.from(view.querySelectorAll('.ed-lang-switch [data-lang]'));
+    langBtns.forEach((b) => {
+      b.hidden = !allowedLangs.includes(b.dataset.lang);
+    });
     const syncLangBtns = (lang) => {
       langBtns.forEach((b) => {
         const on = b.dataset.lang === lang;
@@ -2261,14 +2303,14 @@ const draft = null;
       });
     };
     const applyLang = (nextLang) => {
-      if (nextLang !== 'cpp' && nextLang !== 'python') return;
+      if (!allowedLangs.includes(nextLang)) return;
       if (nextLang === currentLang) { syncLangBtns(nextLang); return; }
       langBuffers[currentLang] = editor.getValue();
       currentLang = nextLang;
       if (typeof editor.setLanguage === 'function') editor.setLanguage(nextLang);
       const restored = langBuffers[nextLang] !== null
         ? langBuffers[nextLang]
-        : (nextLang === 'python' ? DEFAULT_PY_STARTER : starter);
+        : (nextLang === 'python' ? pyStarter : cppStarter);
       editor.setValue(restored);
       syncLangBtns(nextLang);
       toast(nextLang === 'python' ? '已切换至 Python 3.12（2.5× 时限宽容 + 中文诊断）' : '已切换至 C++17', 'ok');
@@ -2479,15 +2521,16 @@ const draft = null;
   };
   const exportCpp = () => {
     if (!editor) return;
+    const ext = currentLang === 'python' ? '.py' : '.cpp';
     const blob = new Blob([editor.getValue()], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = slug + '.cpp';
+    a.download = slug + ext;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1200);
-    toast('已导出 ' + slug + '.cpp', 'ok');
+    toast('已导出 ' + slug + ext, 'ok');
   };
   const saveNow = (why) => {
     if (!editor) return;
@@ -3383,13 +3426,15 @@ const draft = null;
         sfx.pass(Math.max(0, combo - 1));
         checkMilestones();
       }
-      const cached = cache.levels && cache.levels.find((l) => l.slug === slug);
+      const bucket = cache.get(lvSubj);
+      const list = bucket ? bucket.levels : null;
+      const cached = list && list.find((l) => l.slug === slug);
       if (cached) {
         cached.progressStatus = 'passed';
         cached.bestVerdict = 'AC';
         cached.passed = true;
-        const i = cache.levels.indexOf(cached);
-        if (cache.levels[i + 1]) cache.levels[i + 1].unlocked = true;
+        const i = list.indexOf(cached);
+        if (list[i + 1]) list[i + 1].unlocked = true;
       }
       if (next) {
         try { sessionStorage.setItem('cq:justUnlocked', next.slug); } catch { /* 忽略 */ }
@@ -3486,9 +3531,24 @@ const draft = null;
   /* #44 提交前基础检查：缺 main / 还是空模板 / 中文分号 —— 先拦一次，可强制提交 */
   let precheckBypass = false;
   const basicCodeIssue = (src) => {
+    if (currentLang === 'python') {
+      const noComments = String(src || '')
+        .replace(/"""[\s\S]*?"""/g, '')
+        .replace(/'''[\s\S]*?'''/g, '')
+        .replace(/#.*$/gm, '');
+      const bareStarter = String(pyStarter || '')
+        .replace(/"""[\s\S]*?"""/g, '')
+        .replace(/'''[\s\S]*?'''/g, '')
+        .replace(/#.*$/gm, '')
+        .trim();
+      if (!noComments.trim()) return '编辑器里还没写有效 Python 代码（只有空行或注释）。';
+      if (bareStarter && noComments.trim() === bareStarter) return '编辑器里还是初始模板，先写几句再交。';
+      if (/[：；，（）]/.test(noComments)) return '代码里出现了中文全角标点（：；，（）），Python 只认英文半角标点。';
+      return '';
+    }
     const noComments = String(src || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
     if (!/\bmain\s*\(/.test(noComments)) return '代码里还没看到 main 函数，判题器不知道从哪里开始跑。';
-    const bareStarter = String(starter || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').trim();
+    const bareStarter = String(cppStarter || '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '').trim();
     if (noComments.trim() === bareStarter) return '编辑器里还是初始模板，先写几句再交。';
     if (/；/.test(noComments)) return '代码里出现了中文分号「；」，C++ 只认英文半角分号「;」。';
     return '';

@@ -540,7 +540,9 @@ export async function renderKnowledge(view) {
   view.innerHTML = '<div class="panel panel-notch" style="padding:24px"><p class="page-sub">正在翻开书…</p></div>';
 
   const mySeq = view.dataset.renderSeq;
-  const data = await api.get('/api/knowledge');
+  const subj = (window.CQSubject && window.CQSubject.get) ? window.CQSubject.get() : 'cpp';
+  const reqSubj = subj === 'python' ? 'python' : 'cpp';
+  const data = await api.get(`/api/knowledge?subject=${encodeURIComponent(reqSubj)}`);
   if (view.dataset.renderSeq !== mySeq) return () => {};
   const modules = data.modules || [];
   const stats = data.stats || { total: 0, read: 0 };
@@ -562,7 +564,8 @@ export async function renderKnowledge(view) {
     if (raw) savedOpenMods = new Set(JSON.parse(raw));
   } catch {}
 
-  const moduleHtml = modules.map((mod) => {
+  const moduleHtml = modules.map((mod, mIdx) => {
+    const dispNo = String(mIdx + 1).padStart(2, '0');
     const cards = mod.points.map((p) => {
       const searchVal = `${p.title || ''} ${p.hook || ''} ${mod.title || ''} ${p.slug || ''}`.toLowerCase();
       const tagHtml = p.kind === 'angle'
@@ -579,12 +582,12 @@ export async function renderKnowledge(view) {
     }).join('');
 
     const readCount = mod.points.filter((p) => p.read).length;
-    const isCollapsed = savedOpenMods ? !savedOpenMods.has(String(mod.orderIndex)) : mod.orderIndex > 2;
+    const isCollapsed = savedOpenMods ? !savedOpenMods.has(String(mod.orderIndex)) : mIdx >= 2;
 
     return `
       <section class="kb-module${isCollapsed ? ' is-collapsed' : ''}" id="kb-mod-${mod.orderIndex}" data-mod="${mod.orderIndex}">
         <header class="kb-module-head">
-          <span class="kb-module-no mono">${String(mod.orderIndex).padStart(2, '0')}</span>
+          <span class="kb-module-no mono">${dispNo}</span>
           <h2 class="kb-module-title">${esc(mod.title)}</h2>
           <span class="kb-module-count mono">${readCount}/${mod.points.length}</span>
           <button type="button" class="kb-module-fold" aria-expanded="${isCollapsed ? 'false' : 'true'}">${isCollapsed ? '展开' : '收起'}</button>
@@ -594,14 +597,14 @@ export async function renderKnowledge(view) {
       </section>`;
   }).join('');
 
-  const tocHtml = modules.map((mod) => {
+  const tocHtml = modules.map((mod, mIdx) => {
     const read = mod.points.filter((p) => p.read).length;
     const done = read >= mod.points.length && mod.points.length > 0;
     const pct = mod.points.length ? Math.round((read / mod.points.length) * 100) : 0;
     return `<a class="kb-toc-item${done ? ' is-done' : ''}" href="#/knowledge"
       data-jump="${mod.orderIndex}" data-mod="${mod.orderIndex}" title="${esc(mod.title)}">
       <span class="kb-toc-dot" aria-hidden="true"></span>
-      <span class="kb-toc-no mono">${String(mod.orderIndex).padStart(2, '0')}</span>
+      <span class="kb-toc-no mono">${String(mIdx + 1).padStart(2, '0')}</span>
       <span class="kb-toc-name">${esc(mod.title)}</span>
       <span class="kb-toc-count mono">${read}/${mod.points.length}</span>
       <span class="kb-toc-bar" aria-hidden="true"><i style="width:${pct}%"></i></span>
@@ -622,11 +625,12 @@ export async function renderKnowledge(view) {
 
       <div class="kb-page" id="kb-top">
       <header class="kb-hero">
-        <span class="auth-kicker">KNOWLEDGE BASE · 自学漫画讲义</span>
-        <h1 class="page-title">先听故事，再动手</h1>
+        <span class="auth-kicker">${reqSubj === 'python' ? 'PYTHON KNOWLEDGE BASE · 自学讲义' : 'KNOWLEDGE BASE · 自学漫画讲义'}</span>
+        <h1 class="page-title">${reqSubj === 'python' ? 'Python 零基础到进阶' : '先听故事，再动手'}</h1>
         <p class="page-sub">
-          每篇都按「① 登场看懂 → ② 原理速查 → ③ 精讲例题 → ④ 踩坑警报 → ⑤ 爬楼梯练手」五步排好，
-          零基础也能照着一步步自学通关。
+          ${reqSubj === 'python'
+            ? '首批精选 4 大模块 8 篇五步讲义，覆盖输入输出、整除取余、分支逻辑、循环拆位、列表字符串与自定义函数。'
+            : '每篇都按「① 登场看懂 → ② 原理速查 → ③ 精讲例题 → ④ 踩坑警报 → ⑤ 爬楼梯练手」五步排好，零基础也能照着一步步自学通关。'}
         </p>
         <p class="kb-progress mono">已读 ${stats.read} / ${stats.total}</p>
         <div class="kb-filter-bar" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px">
@@ -865,6 +869,7 @@ export async function renderKnowledgePoint(view, slug) {
   view.innerHTML = `
     <article class="kb-read rise" data-est-mins="${estMins}" data-glass data-gk-variant="panel" data-gk-radius="44" data-gk-order="6">
       <a class="kb-back" href="#/knowledge">← 回知识库</a>
+      ${data.counterpart && data.counterpart.slug ? `<a class="btn btn-ghost btn-sm" style="margin-left:8px" href="#/knowledge/${esc(data.counterpart.slug)}">对照看 ${data.counterpart.subject === 'python' ? 'Python' : 'C++'} 版：${esc(data.counterpart.title)} →</a>` : ''}
       <div class="kb-read-meter" data-kb-meter role="progressbar" aria-label="本篇阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <i></i><b>0%</b>
       </div>
@@ -959,7 +964,7 @@ export async function renderKnowledgePoint(view, slug) {
           ${p.codeSample ? `
           <details class="kb-details">
             <summary>完整可运行演示代码（带逐行注释）</summary>
-            <div class="kb-details-body">${md('```cpp\n' + p.codeSample + '\n```')}</div>
+            <div class="kb-details-body">${md('```' + ((p.subject === 'python' || mod.subject === 'python') ? 'python' : 'cpp') + '\n' + p.codeSample + '\n```')}</div>
           </details>` : ''}
         </section>` : ''}
 

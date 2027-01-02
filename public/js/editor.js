@@ -157,7 +157,8 @@ function withTimeout(promise, ms) {
 
 /* ------------------------------------------------------------ 降级编辑器 */
 
-function createTextareaEditor(host, { value, onChange, onSave = null, onGoto = null, onEscape = null, examMode = false, onPasteBlocked = null } = {}) {
+function createTextareaEditor(host, { value, language = 'cpp', onChange, onSave = null, onGoto = null, onEscape = null, examMode = false, onPasteBlocked = null } = {}) {
+  let curLang = language === 'python' ? 'python' : 'cpp';
   host.innerHTML = `
     <p class="ed-degrade">简易编辑器已就绪，功能一样能用。</p>
     <div class="editor-fallback">
@@ -353,7 +354,8 @@ function createTextareaEditor(host, { value, onChange, onSave = null, onGoto = n
     dedupeSelection: () => false,
     upperSelection: () => false,
     lowerSelection: () => false,
-    lint: () => lintCode(ta.value),
+    setLanguage: (lang) => { curLang = lang === 'python' ? 'python' : 'cpp'; },
+    lint: () => lintCode(ta.value, curLang),
     getWrap: () => ta.wrap !== 'off',
     setWrap: (on) => { ta.wrap = on ? 'soft' : 'off'; return Boolean(on); },
     getFontSize: () => Number(ta.dataset.fs || 17),
@@ -541,7 +543,15 @@ function changeCase(cm, upper) {
  * 只报「一定错」和「很可能错」的，不猜逻辑。
  * 全角标点是初中生最高频的隐形错误——肉眼几乎看不出来。
  */
-function stripCommentsAndStrings(code) {
+function stripCommentsAndStrings(code, lang = 'cpp') {
+  if (lang === 'python') {
+    return String(code || '')
+      .replace(/"""[\s\S]*?"""/g, (m) => m.replace(/[^\n]/g, ' '))
+      .replace(/'''[\s\S]*?'''/g, (m) => m.replace(/[^\n]/g, ' '))
+      .replace(/"(?:\\.|[^"\\])*"/g, '""')
+      .replace(/'(?:\\.|[^'\\])*'/g, "''")
+      .replace(/#[^\n]*/g, '');
+  }
   return String(code || '')
     .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
     .replace(/\/\/[^\n]*/g, '')
@@ -549,22 +559,29 @@ function stripCommentsAndStrings(code) {
     .replace(/'(?:\\.|[^'\\])*'/g, "''");
 }
 
-function lintCode(code) {
+function lintCode(code, lang = 'cpp') {
   const issues = [];
-  const clean = stripCommentsAndStrings(code);
+  const isPy = lang === 'python';
+  const clean = stripCommentsAndStrings(code, isPy ? 'python' : 'cpp');
   const fullWidth = clean.match(/[\u3000，。；：！？（）【】《》“”‘’、｛｝＝＋－＜＞]/g) || [];
   if (fullWidth.length) {
     const uniq = Array.from(new Set(fullWidth.map((c) => (c === '\u3000' ? '全角空格' : c)))).slice(0, 6).join(' ');
-    issues.push({ level: 'error', text: '有 ' + fullWidth.length + ' 个中文/全角符号（' + uniq + '），编译器不认识' });
+    issues.push({ level: 'error', text: '有 ' + fullWidth.length + ' 个中文/全角符号（' + uniq + '），' + (isPy ? 'Python 解释器不认识' : '编译器不认识') });
   }
   const count = (re) => (clean.match(re) || []).length;
   if (count(/\{/g) !== count(/\}/g)) issues.push({ level: 'error', text: '大括号不成对：{ ' + count(/\{/g) + ' 个，} ' + count(/\}/g) + ' 个' });
   if (count(/\(/g) !== count(/\)/g)) issues.push({ level: 'error', text: '小括号不成对：( ' + count(/\(/g) + ' 个，) ' + count(/\)/g) + ' 个' });
   if (count(/\[/g) !== count(/\]/g)) issues.push({ level: 'error', text: '中括号不成对：[ ' + count(/\[/g) + ' 个，] ' + count(/\]/g) + ' 个' });
-  if (!/int\s+main\s*\(/.test(code)) issues.push({ level: 'warn', text: '没找到 int main()，判题系统找不到程序入口' });
-  if (!/#include\s*(?:<[^>]+>|"[^"]+")/.test(code)) issues.push({ level: 'warn', text: '没有 #include，cin/cout 可能用不了' });
-  if (/using\s+namespace\s+std\s*[^\s;]/.test(code)) issues.push({ level: 'warn', text: 'using namespace std 后面可能少了分号' });
-  if (/\t/.test(code)) issues.push({ level: 'warn', text: '代码里有 Tab，和空格混用容易缩进错乱（可点「整理缩进」）' });
+  if (isPy) {
+    if (/^\t+ /m.test(String(code || '')) || /^ +\t/m.test(String(code || '')) || (/\t/.test(String(code || '')) && /^ {2,}/m.test(String(code || '')))) {
+      issues.push({ level: 'warn', text: '检测到混用 Tab 与空格缩进，Python 容易报 TabError，建议统一使用 4 个空格' });
+    }
+  } else {
+    if (!/int\s+main\s*\(/.test(code)) issues.push({ level: 'warn', text: '没找到 int main()，判题系统找不到程序入口' });
+    if (!/#include\s*(?:<[^>]+>|"[^"]+")/.test(code)) issues.push({ level: 'warn', text: '没有 #include，cin/cout 可能用不了' });
+    if (/using\s+namespace\s+std\s*[^\s;]/.test(code)) issues.push({ level: 'warn', text: 'using namespace std 后面可能少了分号' });
+    if (/\t/.test(code)) issues.push({ level: 'warn', text: '代码里有 Tab，和空格混用容易缩进错乱（可点「整理缩进」）' });
+  }
   return issues;
 }
 
@@ -581,6 +598,14 @@ const CPP_HINTS = [
   'ios::sync_with_stdio', 'using namespace std', '#include <iostream>',
 ];
 
+const PY_HINTS = [
+  'print', 'input', 'int', 'float', 'str', 'bool', 'list', 'dict', 'set', 'tuple',
+  'range', 'len', 'sum', 'max', 'min', 'abs', 'sorted', 'reversed', 'enumerate',
+  'map', 'split', 'strip', 'join', 'append', 'pop', 'ord', 'chr', 'pow', 'divmod',
+  'def', 'return', 'if', 'elif', 'else', 'for', 'while', 'break', 'continue', 'pass',
+  'and', 'or', 'not', 'in', 'is', 'True', 'False', 'None', 'import', 'from', 'sys', 'math',
+];
+
 function hintSource(cm) {
   const cur = cm.getCursor();
   const line = cm.getLine(cur.line);
@@ -588,7 +613,8 @@ function hintSource(cm) {
   let begin = start;
   while (begin > 0 && /[A-Za-z0-9_#:]/.test(line.charAt(begin - 1))) begin -= 1;
   const word = line.slice(begin, start);
-  const pool = new Set(CPP_HINTS);
+  const mode = cm.getOption('mode');
+  const pool = new Set(mode === 'python' ? PY_HINTS : CPP_HINTS);
   // 文档里出现过的标识符也进候选（函数名、变量名）
   const text = cm.getValue();
   (text.match(/[A-Za-z_][A-Za-z0-9_]{2,}/g) || []).slice(0, 400).forEach((w) => pool.add(w));
@@ -644,11 +670,12 @@ export async function createEditor(host, { value = '', language = 'cpp', onChang
     CM = await withTimeout(loadCodeMirror(), 12000);
   } catch (err) {
     console.warn('[编辑器] CodeMirror 不可用，降级为 textarea：', err.message);
-    const fallback = createTextareaEditor(host, { value, onChange, onSave, onGoto, onEscape, examMode, onPasteBlocked });
+    const fallback = createTextareaEditor(host, { value, language, onChange, onSave, onGoto, onEscape, examMode, onPasteBlocked });
     fallback.degraded = true;
-    fallback.setLanguage = () => {};
     return fallback;
   }
+
+  let curLang = language === 'python' ? 'python' : 'cpp';
 
   let composing = false;
   const pending = [];
@@ -867,7 +894,8 @@ export async function createEditor(host, { value = '', language = 'cpp', onChang
   return {
     mode: 'codemirror',
     setLanguage: (lang) => {
-      const nextMode = lang === 'python' ? 'python' : 'text/x-c++src';
+      curLang = lang === 'python' ? 'python' : 'cpp';
+      const nextMode = curLang === 'python' ? 'python' : 'text/x-c++src';
       cm.setOption('mode', nextMode);
     },
     getValue: () => cm.getValue(),
@@ -906,7 +934,7 @@ export async function createEditor(host, { value = '', language = 'cpp', onChang
     dedupeSelection: () => dedupeSelection(cm),
     upperSelection: () => changeCase(cm, true),
     lowerSelection: () => changeCase(cm, false),
-    lint: () => lintCode(cm.getValue()),
+    lint: () => lintCode(cm.getValue(), curLang),
     getWrap: () => cm.getOption('lineWrapping') === true,
     setWrap: (on) => { cm.setOption('lineWrapping', Boolean(on)); return Boolean(on); },
     /* ---- 第三批：提示 / 折叠 / 标点 / 大纲 / 多光标 / Tab ---- */

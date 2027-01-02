@@ -57,9 +57,9 @@ function ensureScratchBanner() {
     const text = document.createElement('div');
     text.className = 'cq-scratch-banner-text';
     const title = document.createElement('b');
-    title.textContent = 'Scratch 图形化空间（Sprint 2 即将上线）';
+    title.textContent = 'Scratch 图形化空间（阶段 3 即将上线）';
     const sub = document.createElement('span');
-    sub.textContent = 'Sprint 1 已打通数据库与 Python 3.12 全链路在线判题；裁剪版 TurboWarp 积木舞台与 AST/VM 双层判题将于 Sprint 2 接入。';
+    sub.textContent = '阶段 1 Python 讲义、12 关闯关与 GESP 专项已就绪；轻量 Scratch 积木工作台与三层自动判分将于阶段 3 接入。';
     text.append(title, sub);
 
     const actions = document.createElement('div');

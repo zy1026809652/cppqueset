@@ -78,9 +78,10 @@ export async function renderGesp(view) {
   view.innerHTML = `<div class="empty"><strong>正在载入考级题库</strong>马上就好</div>`;
 
   const mySeq = view.dataset.renderSeq;
+  const subj = (window.CQSubject && window.CQSubject.get && window.CQSubject.get() === 'python') ? 'python' : 'cpp';
   let data;
   try {
-    data = await api.get('/api/gesp');
+    data = await api.get(`/api/gesp?subject=${encodeURIComponent(subj)}`);
   } catch (err) {
     if (view.dataset.renderSeq !== mySeq) return;
     view.innerHTML = `<div class="empty"><strong>题库没打开</strong>${esc(err.message || '稍后再试')}</div>`;
@@ -95,10 +96,11 @@ export async function renderGesp(view) {
     <div class="gesp-page">
     <div class="map-top rise">
       <div>
-        <h1 class="page-title">考级刷题</h1>
+        <h1 class="page-title">${subj === 'python' ? 'GESP Python 考级刷题' : '考级刷题'}</h1>
         <p class="page-sub">
-          CCF GESP C++ 一至八级历年真题，一级一级往上排。点开就做，
-          判题、提交、草稿跟闯关地图是同一套。
+          ${subj === 'python'
+            ? 'CCF GESP Python 考级专项练习（首批已上线 1–2 级，3–8 级持续扩充）。点开即写、在线沙箱秒判。'
+            : 'CCF GESP C++ 一至八级历年真题，一级一级往上排。点开就做，判题、提交、草稿跟闯关地图是同一套。'}
         </p>
       </div>
       <div class="map-stats">

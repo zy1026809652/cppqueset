@@ -10,7 +10,7 @@
  */
 
 import { api, normalizeSubmission, isFinished, ApiError } from './api.js?v=20261224g';
-import { enqueue as enqueueOutOfBox } from './code-outbox.js?v=20261224g';
+import { enqueue as enqueueOutOfBox } from './code-outbox.js?v=20270102c';
 import { esc, clip, banner } from './ui.js?v=20261224g';
 import { sfx } from './sound.js?v=20261224g';
 import { celebrate } from './desktop-motion.js?v=20261224g';
@@ -231,7 +231,8 @@ export async function createSubmission({ levelSlug, code, clientToken, language 
     const cancelled = Boolean(err && err.code === 'CANCELLED');
     const retryable = !cancelled && (!status || status === 401 || status === 403 || status === 429 || status >= 500);
     if (retryable && clientToken && code) {
-      try { await enqueueOutOfBox({ clientToken, levelSlug, code }); err.outboxQueued = true; }
+      const safeLang = language === 'python' ? 'python' : 'cpp';
+      try { await enqueueOutOfBox({ clientToken, levelSlug, code, language: safeLang }); err.outboxQueued = true; }
       catch { /* localStorage / IndexedDB 都写不进去，编辑器草稿still在 */ }
     }
     throw err;
