@@ -39,29 +39,36 @@ let kbIndexCache = null;
 function kbIndex() {
   if (kbIndexCache) return kbIndexCache;
   const map = {};
-  try {
-    const dir = require('node:path').resolve(__dirname, '../../content/knowledge/modules');
-    const fs = require('node:fs');
-    for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
-      const m = JSON.parse(fs.readFileSync(require('node:path').join(dir, f), 'utf8'));
-      for (const p of m.points || []) {
-        for (const ls of (Array.isArray(p.relatedLevelSlugs) ? p.relatedLevelSlugs : [])) {
-          if (!Array.isArray(map[ls])) map[ls] = [];
-          map[ls].push({ module: m.slug, slug: p.slug, title: p.title });
-          if (map[ls].length >= 4) break;   // 每关最多带 4 篇，别把侧栏撑爆
+  const pathMod = require('node:path');
+  const fs = require('node:fs');
+  const dirs = [
+    pathMod.resolve(__dirname, '../../content/knowledge/modules'),
+    pathMod.resolve(__dirname, '../../content/python/knowledge/modules'),
+  ];
+  for (const dir of dirs) {
+    try {
+      if (!fs.existsSync(dir)) continue;
+      for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.json'))) {
+        const m = JSON.parse(fs.readFileSync(pathMod.join(dir, f), 'utf8'));
+        for (const p of m.points || []) {
+          for (const ls of (Array.isArray(p.relatedLevelSlugs) ? p.relatedLevelSlugs : [])) {
+            if (!Array.isArray(map[ls])) map[ls] = [];
+            map[ls].push({ module: m.slug, slug: p.slug, title: p.title, subject: m.subject || 'cpp' });
+            if (map[ls].length >= 4) break;   // 每关最多带 4 篇，别把侧栏撑爆
+          }
         }
       }
+    } catch {
+      /* content 目录不在或读取失败时跳过 */
     }
-  } catch {
-    /* content 目录不在（例如纯后端镜像）：给空表，前端不渲染入口 */
   }
   kbIndexCache = map;
   return map;
 }
 
 router.get('/levels', requireAuth, wrap(async (req, res) => {
-  const rawSubj = String(req.query.subject || '').toLowerCase();
-  const subject = ['cpp', 'python', 'scratch'].includes(rawSubj) ? rawSubj : null;
+  const rawSubj = String(req.query.subject || 'cpp').toLowerCase();
+  const subject = ['cpp', 'python', 'scratch', 'all'].includes(rawSubj) ? rawSubj : 'cpp';
   const rows = await levels.listForUser(req.user.id, 'main', subject);
   res.set('Cache-Control', 'no-store');
   res.status(200).json({ levels: rows });
@@ -105,8 +112,10 @@ router.get('/levels/:slug', requireAuth, wrap(async (req, res, next) => {
       statementMd: row.statementMd,
       inputFormatMd: row.inputFormatMd,
       outputFormatMd: row.outputFormatMd,
-      // 非教师账号统一只给最基本头文件 + 快读模板，防止任何题目暴露答案或预设代码
-      starterCode: req.user.role === 'teacher' ? (row.starterCode || STUDENT_MINIMAL_TEMPLATE) : STUDENT_MINIMAL_TEMPLATE,
+      // C++ 非教师账号统一给最小模板；Python 题直接返回题目自有 Python 模板（不含答案）
+      starterCode: row.subject === 'python'
+        ? (row.starterCode || '# 在这里写你的 Python 代码\n')
+        : (req.user.role === 'teacher' ? (row.starterCode || STUDENT_MINIMAL_TEMPLATE) : STUDENT_MINIMAL_TEMPLATE),
       // 参考答案与解析只给老师：学生拿到就能直接抄，这里必须按角色裁掉
       referenceCode: req.user.role === 'teacher' ? (row.referenceCode || null) : null,
       solutionMd: req.user.role === 'teacher' ? (row.solutionMd || null) : null,
@@ -229,10 +238,6 @@ router.post('/levels/:slug/self-test', requireAuth, wrap(async (req, res, next) 
   const body = req.body || {};
   const code = typeof body.code === 'string' ? body.code : '';
   const stdin = typeof body.stdin === 'string' ? body.stdin : '';
-  const rawLang = body.language === undefined || body.language === null || body.language === '' ? 'cpp' : String(body.language).toLowerCase();
-  if (rawLang !== 'cpp' && rawLang !== 'python') return next(badRequest('当前仅支持 cpp 或 python 自测'));
-  const language = rawLang;
-  const explainFn = language === 'python' ? explainPy : explain;
   const codeErr = validateSampleCode(code);
   if (codeErr) return next(badRequest(codeErr));
   if (stdin.length > SELF_TEST_STDIN_MAX) {
@@ -242,6 +247,17 @@ router.post('/levels/:slug/self-test', requireAuth, wrap(async (req, res, next) 
   const row = await levels.detailForUser(req.user.id, slug);
   if (!row) return next(notFound('找不到这一关，可能老师已经把它下线了'));
   if (!row.unlocked) return next(forbidden('这一关还没解锁，先通过上一关吧'));
+
+  const allowedLangs = Array.isArray(row.allowedLanguages) && row.allowedLanguages.length
+    ? row.allowedLanguages
+    : ['cpp', 'python'];
+  const rawLang = body.language === undefined || body.language === null || body.language === ''
+    ? (row.subject === 'python' ? 'python' : 'cpp')
+    : String(body.language).toLowerCase();
+  if (rawLang !== 'cpp' && rawLang !== 'python') return next(badRequest('当前仅支持 cpp 或 python 自测'));
+  if (!allowedLangs.includes(rawLang)) return next(badRequest(`本题不支持使用 ${rawLang} 语言自测`));
+  const language = rawLang;
+  const explainFn = language === 'python' ? explainPy : explain;
 
   if (!selfTestAllow(req.user.id)) return next(tooMany('自测点得太快了，歇几秒再试'));
   if (selfTestBusy.has(req.user.id)) return next(tooMany('上一次自测还在运行，等它跑完再点'));
@@ -314,16 +330,23 @@ router.post('/levels/:slug/sample-check', requireAuth, wrap(async (req, res, nex
 
   const body = req.body || {};
   const code = typeof body.code === 'string' ? body.code : '';
-  const rawLang = body.language === undefined || body.language === null || body.language === '' ? 'cpp' : String(body.language).toLowerCase();
-  if (rawLang !== 'cpp' && rawLang !== 'python') return next(badRequest('当前仅支持 cpp 或 python 跑样例'));
-  const language = rawLang;
-  const explainFn = language === 'python' ? explainPy : explain;
   const codeErr = validateSampleCode(code);
   if (codeErr) return next(badRequest(codeErr));
 
   const row = await levels.detailForUser(req.user.id, slug);
   if (!row) return next(notFound('找不到这一关，可能老师已经把它下线了'));
   if (!row.unlocked) return next(forbidden('这一关还没解锁，先通过上一关吧'));
+
+  const allowedLangs = Array.isArray(row.allowedLanguages) && row.allowedLanguages.length
+    ? row.allowedLanguages
+    : ['cpp', 'python'];
+  const rawLang = body.language === undefined || body.language === null || body.language === ''
+    ? (row.subject === 'python' ? 'python' : 'cpp')
+    : String(body.language).toLowerCase();
+  if (rawLang !== 'cpp' && rawLang !== 'python') return next(badRequest('当前仅支持 cpp 或 python 跑样例'));
+  if (!allowedLangs.includes(rawLang)) return next(badRequest(`本题不支持使用 ${rawLang} 语言跑样例`));
+  const language = rawLang;
+  const explainFn = language === 'python' ? explainPy : explain;
 
   const samples = (await levels.samplesForLevel(row.id)).slice(0, 3);
   if (!samples.length) return next(notFound('这一关暂时没有配可自测的官方样例'));

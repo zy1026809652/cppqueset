@@ -93,14 +93,12 @@ async function historyFor(userId, slug) {
 
 module.exports = {
   historyFor,
-  async listForUser(userId, track = 'main', subject = null) {
-    const hasSubject = subject === 'cpp' || subject === 'python' || subject === 'scratch';
-    const params = hasSubject ? [userId, track, subject] : [userId, track];
-    const subjectClause = hasSubject
-      ? (subject === 'python'
-        ? "AND (l.subject = $3 OR 'python' = ANY(l.allowed_languages))"
-        : 'AND l.subject = $3')
-      : '';
+  async listForUser(userId, track = 'main', subject = 'cpp') {
+    const rawSubj = String(subject || 'cpp').toLowerCase();
+    const isAll = rawSubj === 'all';
+    const normSubj = (rawSubj === 'python' || rawSubj === 'scratch') ? rawSubj : 'cpp';
+    const params = isAll ? [userId, track] : [userId, track, normSubj];
+    const subjectClause = isAll ? '' : 'AND l.subject = $3';
     const { rows } = await query(
       `SELECT l.slug,
               l.order_index       AS "orderIndex",

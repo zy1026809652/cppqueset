@@ -19,8 +19,8 @@ const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).cat
 const GRADE_CN = ['', '一级', '二级', '三级', '四级', '五级', '六级', '七级', '八级'];
 
 router.get('/gesp', requireAuth, wrap(async (req, res) => {
-  const rawSubj = String(req.query.subject || '').toLowerCase();
-  const subject = ['cpp', 'python', 'scratch'].includes(rawSubj) ? rawSubj : null;
+  const rawSubj = String(req.query.subject || 'cpp').toLowerCase();
+  const subject = ['cpp', 'python', 'scratch', 'all'].includes(rawSubj) ? rawSubj : 'cpp';
   const rows = await levels.listForUser(req.user.id, 'gesp', subject);
 
   const grades = [];
@@ -49,6 +49,7 @@ router.get('/gesp', requireAuth, wrap(async (req, res) => {
 
   res.set('Cache-Control', 'no-store');
   res.status(200).json({
+    subject,
     grades,
     total: rows.length,
     passed: rows.filter((r) => r.progressStatus === 'passed').length,

@@ -196,6 +196,8 @@ module.exports = {
       `SELECT l.id,
               l.slug,
               l.title,
+              l.subject,
+              l.allowed_languages                         AS "allowedLanguages",
               l.is_published                              AS "isPublished",
               l.exec_time_limit_ms                        AS "execTimeLimitMs",
               l.memory_limit_mb                           AS "memoryLimitMb",

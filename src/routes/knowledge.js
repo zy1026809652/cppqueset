@@ -25,19 +25,27 @@ const router = express.Router();
 // 列表：按模块分组。用一条 SQL 取全部，避免 N+1 查询把 Neon 叫醒多次。
 router.get('/knowledge', requireAuth, async (req, res, next) => {
   try {
+    const rawSubj = String(req.query.subject || 'cpp').toLowerCase();
+    const subject = ['cpp', 'python', 'scratch', 'all'].includes(rawSubj) ? rawSubj : 'cpp';
+    const isAll = subject === 'all';
+    const params = isAll ? [req.user.id] : [req.user.id, subject];
+    const whereClause = isAll ? '' : 'WHERE m.subject = $2 AND p.subject = $2';
     const { rows } = await query(
       `SELECT m.slug   AS module_slug,
               m.title  AS module_title,
               m.summary AS module_summary,
+              m.subject AS module_subject,
               m.order_index AS module_order,
               p.slug, p.title, p.kind, p.hook, p.estimated_minutes, p.order_index,
+              p.subject, p.concept_key,
               (kr.user_id IS NOT NULL) AS is_read
          FROM knowledge_modules m
          JOIN knowledge_points p ON p.module_id = m.id
     LEFT JOIN knowledge_reads kr
            ON kr.knowledge_id = p.id AND kr.user_id = $1
+        ${whereClause}
      ORDER BY m.order_index ASC, p.order_index ASC`,
-      [req.user.id],
+      params,
     );
 
     const modules = [];
@@ -50,6 +58,7 @@ router.get('/knowledge', requireAuth, async (req, res, next) => {
           slug: row.module_slug,
           title: row.module_title,
           summary: row.module_summary,
+          subject: row.module_subject || 'cpp',
           orderIndex: row.module_order,
           points: [],
         };
@@ -59,6 +68,8 @@ router.get('/knowledge', requireAuth, async (req, res, next) => {
       mod.points.push({
         slug: row.slug,
         title: row.title,
+        subject: row.subject || 'cpp',
+        conceptKey: row.concept_key || null,
         // concept = 概念主篇 / angle = 换种讲法 / solving = 某一关的解题思路
         kind: row.kind,
         hook: row.hook,
@@ -70,7 +81,7 @@ router.get('/knowledge', requireAuth, async (req, res, next) => {
     const total = modules.reduce((n, m) => n + m.points.length, 0);
     const read = modules.reduce((n, m) => n + m.points.filter((p) => p.read).length, 0);
 
-    res.json({ modules, stats: { total, read } });
+    res.json({ subject, modules, stats: { total, read } });
   } catch (err) {
     next(err);
   }
@@ -83,7 +94,8 @@ router.get('/knowledge/:slug', requireAuth, async (req, res, next) => {
     const found = await query(
       `SELECT p.id, p.slug, p.title, p.kind, p.hook, p.story_md, p.concept_md,
               p.code_sample, p.pitfalls, p.estimated_minutes, p.examples, p.notes,
-              m.slug AS module_slug, m.title AS module_title,
+              p.subject, p.concept_key,
+              m.slug AS module_slug, m.title AS module_title, m.subject AS module_subject,
               (kr.user_id IS NOT NULL) AS is_read
          FROM knowledge_points p
          JOIN knowledge_modules m ON m.id = p.module_id
@@ -136,12 +148,15 @@ router.get('/knowledge/:slug', requireAuth, async (req, res, next) => {
       [slug, req.user.id],
     );
 
-    // 跨模块无缝续读：查全库按模块顺序相邻的上一篇/下一篇
+    const ptSubject = p.subject || 'cpp';
+    // 跨模块无缝续读：查同赛道全库按模块顺序相邻的上一篇/下一篇
     const allPts = await query(
       `SELECT p2.slug, p2.title, m2.title AS "moduleTitle"
          FROM knowledge_points p2
          JOIN knowledge_modules m2 ON m2.id = p2.module_id
+        WHERE m2.subject = $1 AND p2.subject = $1
         ORDER BY m2.order_index ASC, p2.order_index ASC`,
+      [ptSubject],
     );
     const curGlobalIdx = allPts.rows.findIndex((r) => r.slug === slug);
     const crossNav = {
@@ -149,11 +164,27 @@ router.get('/knowledge/:slug', requireAuth, async (req, res, next) => {
       next: curGlobalIdx >= 0 && curGlobalIdx < allPts.rows.length - 1 ? allPts.rows[curGlobalIdx + 1] : null,
     };
 
+    // 跨语言同概念对照篇（例如 Python 的变量盒 <-> C++ 的变量盒）
+    let counterpart = null;
+    if (p.concept_key) {
+      const cp = await query(
+        `SELECT slug, title, subject
+           FROM knowledge_points
+          WHERE concept_key = $1 AND subject <> $2
+          ORDER BY order_index ASC
+          LIMIT 1`,
+        [p.concept_key, ptSubject],
+      );
+      if (cp.rows[0]) counterpart = cp.rows[0];
+    }
+
     res.set('Cache-Control', 'no-store');
     res.json({
       point: {
         slug: p.slug,
         title: p.title,
+        subject: ptSubject,
+        conceptKey: p.concept_key || null,
         kind: p.kind,
         hook: p.hook,
         storyMd: p.story_md,
@@ -165,7 +196,8 @@ router.get('/knowledge/:slug', requireAuth, async (req, res, next) => {
         estimatedMinutes: p.estimated_minutes,
         read: p.is_read === true,
       },
-      module: { slug: p.module_slug, title: p.module_title },
+      module: { slug: p.module_slug, title: p.module_title, subject: p.module_subject || ptSubject },
+      counterpart,
       relatedLevels: levels.rows,
       siblings: siblings.rows,
       crossNav,
