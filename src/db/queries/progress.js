@@ -400,4 +400,75 @@ module.exports = {
     ]);
     return { unresolved, reviewed };
   },
+
+  /**
+   * 教师端「全班高频翻车雷达」Top 8（零迁移，直接基于 submissions + user_progress 聚合）
+   * 统计本教师名下未归档学生最近 30 天内非 AC 提交最集中的关卡与典型报错类型。
+   */
+  async classWrongRadar(teacherId) {
+    if (!teacherId) return [];
+    const { rows } = await query(
+      `WITH stu AS (
+         SELECT id FROM users
+          WHERE role = 'student' AND is_archived = FALSE AND teacher_id = $1
+       ),
+       sub_agg AS (
+         SELECT s.level_id,
+                COUNT(*) FILTER (WHERE s.verdict IS NOT NULL AND s.verdict <> 'AC')::int AS fail_submits,
+                COUNT(DISTINCT s.user_id) FILTER (WHERE s.verdict IS NOT NULL AND s.verdict <> 'AC')::int AS fail_students,
+                COUNT(*) FILTER (WHERE s.verdict = 'WA')::int  AS wa_cnt,
+                COUNT(*) FILTER (WHERE s.verdict = 'TLE')::int AS tle_cnt,
+                COUNT(*) FILTER (WHERE s.verdict = 'RE')::int  AS re_cnt,
+                COUNT(*) FILTER (WHERE s.verdict = 'CE')::int  AS ce_cnt,
+                MAX(s.created_at) AS last_fail_at
+           FROM submissions s
+           JOIN stu ON stu.id = s.user_id
+          WHERE s.status = 'judged'
+            AND s.created_at >= now() - INTERVAL '30 days'
+          GROUP BY s.level_id
+       ),
+       stuck_agg AS (
+         SELECT up.level_id,
+                COUNT(*) FILTER (WHERE up.status = 'attempted' AND up.attempts >= 1)::int AS stuck_now,
+                COUNT(*)::int AS attempted_total
+           FROM user_progress up
+           JOIN stu ON stu.id = up.user_id
+          GROUP BY up.level_id
+       )
+       SELECT l.slug,
+              l.title,
+              l.section,
+              l.track,
+              l.grade,
+              l.order_index AS "orderIndex",
+              COALESCE(sa.fail_submits, 0)    AS "failSubmits",
+              COALESCE(sa.fail_students, 0)   AS "failStudents",
+              COALESCE(sk.stuck_now, 0)       AS "stuckNow",
+              COALESCE(sk.attempted_total, 0) AS "attemptedStudents",
+              COALESCE(sa.wa_cnt, 0)          AS "waCount",
+              COALESCE(sa.tle_cnt, 0)         AS "tleCount",
+              COALESCE(sa.re_cnt, 0)          AS "reCount",
+              COALESCE(sa.ce_cnt, 0)          AS "ceCount",
+              sa.last_fail_at                 AS "lastFailAt"
+         FROM levels l
+         JOIN sub_agg sa ON sa.level_id = l.id
+         LEFT JOIN stuck_agg sk ON sk.level_id = l.id
+        WHERE l.is_published = TRUE AND sa.fail_submits >= 2
+        ORDER BY sk.stuck_now DESC NULLS LAST, sa.fail_students DESC, sa.fail_submits DESC
+        LIMIT 8`,
+      [teacherId],
+    );
+    return rows.map((r) => {
+      const pairs = [
+        ['WA', r.waCount],
+        ['CE', r.ceCount],
+        ['TLE', r.tleCount],
+        ['RE', r.reCount],
+      ].sort((a, b) => b[1] - a[1]);
+      return {
+        ...r,
+        topVerdict: pairs[0][1] > 0 ? pairs[0][0] : 'WA',
+      };
+    });
+  },
 };

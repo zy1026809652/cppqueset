@@ -14,6 +14,7 @@
 
 const express = require('express');
 const globalUnlock = require('../lib/global-unlock');
+const kbQuizzes = require('../lib/kb-quizzes');
 
 const { query } = require('../db/pool');
 const { requireAuth } = require('../middleware/auth');
@@ -214,6 +215,61 @@ router.post('/knowledge/:slug/read', requireAuth, async (req, res, next) => {
     );
 
     res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 随堂防走神小测（从 content/knowledge/quizzes.json 取本篇最多 3 道概念自检题）
+router.get('/knowledge/:slug/quizzes', requireAuth, (req, res, next) => {
+  try {
+    const { slug } = req.params;
+    if (!/^[a-z0-9-]{2,64}$/.test(slug)) return next(badRequest('知识点标识不合法'));
+    const catalog = kbQuizzes.getCatalog();
+    let list = [];
+    for (const mod of catalog) {
+      for (const pt of mod.points || []) {
+        if ((pt.pointSlug || pt.slug) === slug) {
+          list = Array.isArray(pt.quizzes) ? pt.quizzes : [];
+          break;
+        }
+      }
+      if (list.length) break;
+    }
+    res.set('Cache-Control', 'no-store');
+    res.json({
+      slug,
+      quizzes: list.slice(0, 3).map((q) => ({
+        id: q.id,
+        question: q.question,
+        options: Array.isArray(q.options) ? q.options : [],
+      })),
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/knowledge/:slug/quizzes/check', requireAuth, (req, res, next) => {
+  try {
+    const { slug } = req.params;
+    if (!/^[a-z0-9-]{2,64}$/.test(slug)) return next(badRequest('知识点标识不合法'));
+    const body = req.body || {};
+    const quizId = String(body.quizId || '').trim();
+    const choice = Number(body.choice);
+    if (!quizId || !Number.isInteger(choice) || choice < 0 || choice > 10) {
+      return next(badRequest('请选择一个有效选项'));
+    }
+    const q = kbQuizzes.getById(quizId);
+    if (!q || q.pointSlug !== slug) return next(notFound('这道随堂题不存在'));
+    const answer = Number(q.answer);
+    res.json({
+      ok: true,
+      id: q.id,
+      correct: choice === answer,
+      answer,
+      explanation: q.explanation || '',
+    });
   } catch (err) {
     next(err);
   }

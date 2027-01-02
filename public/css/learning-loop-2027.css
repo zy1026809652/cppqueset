@@ -1,0 +1,466 @@
+/* ==========================================================================
+   learning-loop-2027.css — 主航道资产解封 · 专注减负 · 错题闭环与翻车雷达
+   Strictly respects Apple HIG, zero-blur editor zones, and [hidden] invariant.
+   ========================================================================== */
+
+/* ---------- 1. 学生顶栏「显示与趣味」收纳气泡（对齐教师端 adm-prefs-pop） ---------- */
+.stu-prefs-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.stu-prefs-pop {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 900;
+  width: 286px;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--surface-elevated, var(--panel, #141925));
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  box-shadow: 0 20px 48px -12px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform-origin: top right;
+  animation: cqPopIn 180ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.stu-prefs-pop[hidden] {
+  display: none !important;
+}
+
+@keyframes cqPopIn {
+  from { opacity: 0; transform: scale(0.95) translateY(-4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.stu-prefs-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+}
+
+.stu-prefs-lbl {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2, var(--muted, #9aa4b8));
+}
+
+.stu-prefs-pop .icon-btn,
+.stu-prefs-pop .font-ctl {
+  margin: 0;
+}
+
+.stu-prefs-sep {
+  height: 1px;
+  background: var(--line, rgba(255, 255, 255, 0.1));
+  margin: 2px 0;
+}
+
+/* 做题页自动静心模式：压低非必要娱乐浮动层干扰，保持代码区零模糊 */
+body.is-level-quiet .light-spots,
+body.is-level-quiet .skin-fx-layer,
+body.is-level-quiet canvas.skin-fx-canvas {
+  opacity: 0.16 !important;
+  pointer-events: none !important;
+}
+
+/* ---------- 2. 全局「继续上次学习」1 步续播胶囊 ---------- */
+.cq-resume-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 16px;
+  margin: 0 0 18px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--accent, #3b82f6) 10%, var(--panel, rgba(20, 26, 38, 0.86)));
+  border: 1px solid color-mix(in srgb, var(--accent, #3b82f6) 32%, var(--line, rgba(255, 255, 255, 0.14)));
+}
+
+.cq-resume-lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cq-resume-tag {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent, #3b82f6) 20%, transparent);
+  color: var(--accent, #60a5fa);
+}
+
+.cq-resume-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink, #f5f7fb);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cq-resume-sub {
+  font-size: 12px;
+  color: var(--ink-2, var(--muted, #9aa4b8));
+}
+
+.cq-resume-acts {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ---------- 3. 漫画讲义第②步：原位嵌入算法步进动画 ---------- */
+.kb-vis-card {
+  margin: 18px 0;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: var(--panel, rgba(18, 24, 36, 0.88));
+  border: 1px solid color-mix(in srgb, var(--accent, #3b82f6) 28%, var(--line, rgba(255, 255, 255, 0.14)));
+}
+
+.kb-vis-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.kb-vis-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.kb-vis-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, #10b981 20%, transparent);
+  color: #10b981;
+}
+
+.kb-vis-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.kb-vis-hint {
+  font-size: 12px;
+  color: var(--ink-2, var(--muted, #9aa4b8));
+}
+
+.kb-vis-host {
+  min-height: 120px;
+}
+
+.kb-vis-host .st-card {
+  margin: 0;
+  border: none;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.kb-vis-card.is-fullscreen {
+  position: fixed;
+  inset: 16px;
+  z-index: 9800;
+  margin: 0;
+  overflow: auto;
+  background: var(--bg, #0d121d);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+}
+
+/* ---------- 4. 漫画讲义第⑤步：2 分钟防走神随堂小测 ---------- */
+.kb-quiz-card {
+  margin: 22px 0;
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: var(--panel, rgba(18, 24, 36, 0.85));
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+}
+
+.kb-quiz-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.kb-quiz-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.kb-quiz-score {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent, #3b82f6) 16%, transparent);
+  color: var(--accent, #60a5fa);
+}
+
+.kb-quiz-score.is-all-ok {
+  background: color-mix(in srgb, #10b981 20%, transparent);
+  color: #10b981;
+}
+
+.kb-quiz-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.kb-quiz-item {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink, #fff) 4%, transparent);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+}
+
+.kb-quiz-q {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.55;
+}
+
+.kb-quiz-opts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.kb-quiz-opt {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  background: var(--surface, rgba(255, 255, 255, 0.04));
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), border-color 140ms ease, background-color 140ms ease;
+}
+
+.kb-quiz-opt:active {
+  transform: scale(0.985);
+}
+
+.kb-quiz-opt.is-right {
+  border-color: #10b981;
+  background: color-mix(in srgb, #10b981 18%, transparent);
+}
+
+.kb-quiz-opt.is-wrong {
+  border-color: #ef4444;
+  background: color-mix(in srgb, #ef4444 16%, transparent);
+}
+
+.kb-quiz-opt-key {
+  font-weight: 700;
+  font-family: var(--font-mono, monospace);
+  opacity: 0.78;
+}
+
+.kb-quiz-exp {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  background: color-mix(in srgb, var(--accent, #3b82f6) 10%, transparent);
+  color: var(--ink, inherit);
+}
+
+.kb-quiz-exp[hidden] {
+  display: none !important;
+}
+
+/* ---------- 5. 学生端「自动编程错题复盘本」（progress.js） ---------- */
+.wb-panel {
+  margin-bottom: 20px;
+}
+
+.wb-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.wb-tab {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.14));
+  background: transparent;
+  color: var(--ink-2, var(--muted, #9aa4b8));
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 140ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease;
+}
+
+.wb-tab:active {
+  transform: scale(0.97);
+}
+
+.wb-tab.is-on {
+  background: color-mix(in srgb, var(--accent, #3b82f6) 20%, transparent);
+  border-color: color-mix(in srgb, var(--accent, #3b82f6) 45%, transparent);
+  color: var(--ink, #fff);
+}
+
+.wb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.wb-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.12));
+  background: color-mix(in srgb, var(--ink, #fff) 3%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wb-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.wb-title {
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.wb-meta {
+  font-size: 12px;
+  color: var(--ink-2, var(--muted, #9aa4b8));
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wb-verdict {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-family: var(--font-mono, monospace);
+}
+
+.wb-verdict.is-WA { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+.wb-verdict.is-TLE { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+.wb-verdict.is-CE { background: rgba(168, 85, 247, 0.18); color: #c084fc; }
+.wb-verdict.is-RE { background: rgba(244, 63, 94, 0.18); color: #fb7185; }
+.wb-verdict.is-AC { background: rgba(16, 185, 129, 0.18); color: #34d399; }
+
+/* ---------- 6. 教师端「全班高频翻车雷达 Top 5」（admin.html） ---------- */
+.ad-radar-card {
+  margin-bottom: 16px;
+}
+
+.ad-radar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ad-radar-row {
+  display: grid;
+  grid-template-columns: 28px minmax(160px, 1.4fr) auto auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.1));
+  background: color-mix(in srgb, var(--ink, #fff) 3%, transparent);
+}
+
+.ad-radar-rank {
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  background: color-mix(in srgb, #ef4444 18%, transparent);
+  color: #f87171;
+}
+
+.ad-radar-info {
+  min-width: 0;
+}
+
+.ad-radar-title {
+  font-size: 14px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ad-radar-sub {
+  font-size: 12px;
+  color: var(--muted, #9aa4b8);
+}
+
+.ad-radar-nums {
+  font-size: 12px;
+  color: var(--muted, #9aa4b8);
+  white-space: nowrap;
+}
+
+.ad-radar-nums b {
+  color: var(--ink, inherit);
+}
+
+@media (max-width: 720px) {
+  .ad-radar-row {
+    grid-template-columns: 26px 1fr auto;
+  }
+  .ad-radar-nums {
+    grid-column: 2 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stu-prefs-pop { animation: none; }
+  .kb-quiz-opt, .wb-tab { transition: none; }
+}

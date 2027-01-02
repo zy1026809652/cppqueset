@@ -224,7 +224,7 @@ router.post('/admin/unlock-all', wrap(async (req, res) => {
 // ---------- 报表 ----------
 
 router.get('/admin/overview', wrap(async (req, res) => {
-  const [students, levels, hints, todayRows] = await Promise.all([
+  const [students, levels, hints, todayRows, wrongRadar] = await Promise.all([
     progress.classReport(req.user.id),
     progress.levelDifficultyReport(req.user.id),
     progress.hintReport(req.user.id),
@@ -240,6 +240,7 @@ router.get('/admin/overview', wrap(async (req, res) => {
         GROUP BY COALESCE(s.verdict, 'other')`,
       [req.user.id],
     ),
+    progress.classWrongRadar(req.user.id).catch(() => []),
   ]);
 
   const now = Date.now();
@@ -278,6 +279,7 @@ router.get('/admin/overview', wrap(async (req, res) => {
     hints,
     today,
     attention,
+    wrongRadar,
     generatedAt: new Date().toISOString(),
   });
 }));
