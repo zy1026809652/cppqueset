@@ -26,6 +26,7 @@ const mock = require('./mock');
 const piston = require('./piston');
 const { judgeOne } = require('../lib/verdict');
 const { explain } = require('../lib/gcc-zh');
+const { explain: explainPy } = require('../lib/py-zh');
 const queries = require('../db/queries/submissions');
 const points = require('../db/queries/points');
 const { invalidateUserCache } = require('../middleware/session');
@@ -181,6 +182,8 @@ async function run(submissionId) {
   }
 
   const exec = pickExecutor();
+  const language = sub.language === 'python' ? 'python' : 'cpp';
+  const explainFn = language === 'python' ? explainPy : explain;
   const runTimeLimitMs = sub.execTimeLimitMs || 2000;
   const memoryLimitMb = sub.memoryLimitMb || 128;
 
@@ -202,6 +205,7 @@ async function run(submissionId) {
           stdin: testCase.stdin,
           runTimeLimitMs,
           memoryLimitMb,
+          language,
           compileTimeoutMs: 10000,
           runTimeoutMs: runTimeLimitMs + 500,
         });
@@ -250,9 +254,13 @@ async function run(submissionId) {
 
       // 第一个非 AC：短路
       finalVerdict = judged.verdict;
-      errorMessage = judged.verdict === 'CE'
-        ? explain(result.compile ? result.compile.output : '').summary || null
-        : judged.message || null;
+      if (judged.verdict === 'CE') {
+        errorMessage = explainFn(result.compile ? result.compile.output : '').summary || null;
+      } else if (language === 'python' && judged.verdict === 'RE' && judged.stderr) {
+        errorMessage = explainPy(judged.stderr).summary || judged.message || null;
+      } else {
+        errorMessage = judged.message || null;
+      }
       break;
     }
   } catch (err) {

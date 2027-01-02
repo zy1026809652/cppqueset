@@ -408,11 +408,11 @@ async function seedLevels(client, levels) {
   const repoSlugs = [...levels.map((x) => x.slug), ...parts.map((x) => x.slug)];
   if (repoSlugs.length) {
     await client.query(
-      'UPDATE levels SET order_index = -id WHERE slug = ANY($1::text[])',
+      "UPDATE levels SET order_index = -id WHERE slug = ANY($1::text[]) AND managed_by = 'seed'",
       [repoSlugs],
     );
     await client.query(
-      'UPDATE levels SET is_published = FALSE WHERE slug = ANY($1::text[])',
+      "UPDATE levels SET is_published = FALSE WHERE slug = ANY($1::text[]) AND managed_by = 'seed'",
       [repoSlugs],
     );
   }
@@ -444,6 +444,7 @@ async function seedLevels(client, levels) {
          grade = EXCLUDED.grade,
          is_published = TRUE,
          updated_at = now()
+       WHERE levels.managed_by = 'seed'
        RETURNING id`,
       [
         lv.slug,
@@ -498,6 +499,7 @@ async function seedLevels(client, levels) {
          parent_level_id = EXCLUDED.parent_level_id,
          is_published = TRUE,
          updated_at = now()
+       WHERE levels.managed_by = 'seed'
        RETURNING id`,
       [
         pt.slug,
@@ -848,7 +850,7 @@ async function seedGesp(client, problems) {
 
   // order_index 有唯一约束：先把这批挪成负数，避免换场次时互相顶掉
   const slugs = problems.map((p) => p.slug);
-  await client.query('UPDATE levels SET order_index = -id WHERE slug = ANY($1::text[])', [slugs]);
+  await client.query("UPDATE levels SET order_index = -id WHERE slug = ANY($1::text[]) AND managed_by = 'seed'", [slugs]);
 
   let n = 0;
   for (const p of problems) {
@@ -882,6 +884,7 @@ async function seedGesp(client, problems) {
          unlock_after_level_id = NULL,
          is_published = TRUE,
          updated_at = now()
+       WHERE levels.managed_by = 'seed'
        RETURNING id`,
       [
         p.slug, p.orderIndex, p.title, p.section, p.topic, p.difficulty,

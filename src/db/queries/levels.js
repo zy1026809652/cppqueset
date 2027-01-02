@@ -93,7 +93,14 @@ async function historyFor(userId, slug) {
 
 module.exports = {
   historyFor,
-  async listForUser(userId, track = 'main') {
+  async listForUser(userId, track = 'main', subject = null) {
+    const hasSubject = subject === 'cpp' || subject === 'python' || subject === 'scratch';
+    const params = hasSubject ? [userId, track, subject] : [userId, track];
+    const subjectClause = hasSubject
+      ? (subject === 'python'
+        ? "AND (l.subject = $3 OR 'python' = ANY(l.allowed_languages))"
+        : 'AND l.subject = $3')
+      : '';
     const { rows } = await query(
       `SELECT l.slug,
               l.order_index       AS "orderIndex",
@@ -102,6 +109,9 @@ module.exports = {
               l.topic,
               l.difficulty,
               l.track,
+              l.subject,
+              l.problem_type      AS "problemType",
+              l.allowed_languages AS "allowedLanguages",
               l.grade,
               l.exam_session      AS "examSession",
               l.source_name       AS "sourceName",
@@ -120,8 +130,9 @@ module.exports = {
          LEFT JOIN hint_usage hu      ON hu.level_id = l.id   AND hu.user_id = $1
         WHERE l.is_published = TRUE AND l.part_no = 1 AND l.is_drill = FALSE
           AND l.track = $2                                                   -- main=闯关地图，gesp=考级题库
+          ${subjectClause}
         ORDER BY l.order_index`,
-      [userId, track],
+      params,
     );
     return rows;
   },
@@ -147,6 +158,9 @@ module.exports = {
               l.source_name            AS "sourceName",
               l.source_url             AS "sourceUrl",
               l.track,
+              l.subject,
+              l.problem_type           AS "problemType",
+              l.allowed_languages      AS "allowedLanguages",
               l.grade,
               l.exam_session           AS "examSession",
               l.display_time_limit_ms  AS "displayTimeLimitMs",

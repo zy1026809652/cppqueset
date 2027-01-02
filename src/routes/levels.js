@@ -60,7 +60,9 @@ function kbIndex() {
 }
 
 router.get('/levels', requireAuth, wrap(async (req, res) => {
-  const rows = await levels.listForUser(req.user.id, 'main');
+  const rawSubj = String(req.query.subject || '').toLowerCase();
+  const subject = ['cpp', 'python', 'scratch'].includes(rawSubj) ? rawSubj : null;
+  const rows = await levels.listForUser(req.user.id, 'main', subject);
   res.set('Cache-Control', 'no-store');
   res.status(200).json({ levels: rows });
 }));
@@ -111,6 +113,9 @@ router.get('/levels/:slug', requireAuth, wrap(async (req, res, next) => {
       sourceName: row.sourceName || null,
       sourceUrl: row.sourceUrl || null,
       track: row.track || 'main',
+      subject: row.subject || 'cpp',
+      problemType: row.problemType || 'oj',
+      allowedLanguages: Array.isArray(row.allowedLanguages) && row.allowedLanguages.length ? row.allowedLanguages : ['cpp', 'python'],
       grade: row.grade || null,
       examSession: row.examSession || null,
       displayTimeLimitMs: row.displayTimeLimitMs,
@@ -160,6 +165,7 @@ const configForJudge = require('../config');
 const localJudge = require('../judge/local');
 const judge0 = require('../judge/judge0');
 const { explain } = require('../lib/gcc-zh');
+const { explain: explainPy } = require('../lib/py-zh');
 const { judgeOne } = require('../lib/verdict');
 
 const SELF_TEST_MAX_PER_MIN = 30;
@@ -223,6 +229,10 @@ router.post('/levels/:slug/self-test', requireAuth, wrap(async (req, res, next) 
   const body = req.body || {};
   const code = typeof body.code === 'string' ? body.code : '';
   const stdin = typeof body.stdin === 'string' ? body.stdin : '';
+  const rawLang = body.language === undefined || body.language === null || body.language === '' ? 'cpp' : String(body.language).toLowerCase();
+  if (rawLang !== 'cpp' && rawLang !== 'python') return next(badRequest('当前仅支持 cpp 或 python 自测'));
+  const language = rawLang;
+  const explainFn = language === 'python' ? explainPy : explain;
   const codeErr = validateSampleCode(code);
   if (codeErr) return next(badRequest(codeErr));
   if (stdin.length > SELF_TEST_STDIN_MAX) {
@@ -241,6 +251,7 @@ router.post('/levels/:slug/self-test', requireAuth, wrap(async (req, res, next) 
     const args = {
       code,
       stdin,
+      language,
       runTimeLimitMs: Math.min(Number(row.execTimeLimitMs) || 2000, 3000),
       memoryLimitMb: Number(row.memoryLimitMb) || 128,
     };
@@ -266,7 +277,7 @@ router.post('/levels/:slug/self-test', requireAuth, wrap(async (req, res, next) 
       compile: {
         ok: compileOk,
         output: clipStr(compile.output || '', 4000),
-        explanation: compileOk ? null : explain(compile.output || ''),
+        explanation: compileOk ? null : explainFn(compile.output || ''),
       },
       run: {
         stdout: clipStr(run.stdout || '', 8000),
@@ -303,6 +314,10 @@ router.post('/levels/:slug/sample-check', requireAuth, wrap(async (req, res, nex
 
   const body = req.body || {};
   const code = typeof body.code === 'string' ? body.code : '';
+  const rawLang = body.language === undefined || body.language === null || body.language === '' ? 'cpp' : String(body.language).toLowerCase();
+  if (rawLang !== 'cpp' && rawLang !== 'python') return next(badRequest('当前仅支持 cpp 或 python 跑样例'));
+  const language = rawLang;
+  const explainFn = language === 'python' ? explainPy : explain;
   const codeErr = validateSampleCode(code);
   if (codeErr) return next(badRequest(codeErr));
 
@@ -332,6 +347,7 @@ router.post('/levels/:slug/sample-check', requireAuth, wrap(async (req, res, nex
       const out = await executeJudgeCase({
         code,
         stdin,
+        language,
         runTimeLimitMs,
         memoryLimitMb,
       }, expected);
@@ -341,7 +357,7 @@ router.post('/levels/:slug/sample-check', requireAuth, wrap(async (req, res, nex
         compileInfo = {
           ok: false,
           output: clipStr(compile.output || '', 4000),
-          explanation: explain(compile.output || ''),
+          explanation: explainFn(compile.output || ''),
         };
         res.set('Cache-Control', 'no-store');
         return res.status(200).json({

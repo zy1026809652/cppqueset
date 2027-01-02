@@ -39,6 +39,7 @@ const SUMMARY = `
   level_id      AS "levelId",
   client_token  AS "clientToken",
   code_bytes    AS "codeBytes",
+  language,
   status,
   verdict,
   passed_tests  AS "passedTests",
@@ -58,13 +59,14 @@ const ORPHAN_MESSAGE = '评测服务重启导致本次评测中断，代码已�
 const STALE_MESSAGE = '评测超时没有心跳了，本次评测已中止，可以点「重新评测」';
 
 module.exports = {
-  async create({ userId, levelId, sourceCode, codeBytes, clientToken, totalTests }) {
+  async create({ userId, levelId, sourceCode, codeBytes, clientToken, totalTests, language = 'cpp' }) {
+    const safeLang = language === 'python' ? 'python' : 'cpp';
     const { rows } = await query(
       `INSERT INTO submissions
-         (user_id, level_id, source_code, code_bytes, client_token, status, total_tests)
-       VALUES ($1, $2, $3, $4, $5, 'queued', $6)
+         (user_id, level_id, source_code, code_bytes, client_token, status, total_tests, language)
+       VALUES ($1, $2, $3, $4, $5, 'queued', $6, $7)
        RETURNING ${SUMMARY}`,
-      [userId, levelId, sourceCode, codeBytes, clientToken || null, totalTests || 0],
+      [userId, levelId, sourceCode, codeBytes, clientToken || null, totalTests || 0, safeLang],
     );
     return rows[0];
   },
@@ -90,6 +92,7 @@ module.exports = {
               s.passed_tests   AS "passedTests",
               s.total_tests    AS "totalTests",
               s.code_bytes     AS "codeBytes",
+              s.language,
               s.compile_output AS "compileOutput",
               s.error_message  AS "errorMessage",
               s.source_code    AS "sourceCode",
@@ -135,8 +138,10 @@ module.exports = {
               s.user_id             AS "userId",
               s.level_id            AS "levelId",
               s.status,
+              s.language,
               s.source_code         AS "sourceCode",
               l.slug                AS "levelSlug",
+              l.subject,
               l.exec_time_limit_ms  AS "execTimeLimitMs",
               l.memory_limit_mb     AS "memoryLimitMb"
        FROM submissions s

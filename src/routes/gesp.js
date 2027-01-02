@@ -19,7 +19,9 @@ const wrap = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).cat
 const GRADE_CN = ['', '一级', '二级', '三级', '四级', '五级', '六级', '七级', '八级'];
 
 router.get('/gesp', requireAuth, wrap(async (req, res) => {
-  const rows = await levels.listForUser(req.user.id, 'gesp');
+  const rawSubj = String(req.query.subject || '').toLowerCase();
+  const subject = ['cpp', 'python', 'scratch'].includes(rawSubj) ? rawSubj : null;
+  const rows = await levels.listForUser(req.user.id, 'gesp', subject);
 
   const grades = [];
   for (let g = 1; g <= 8; g++) {
@@ -33,6 +35,9 @@ router.get('/gesp', requireAuth, wrap(async (req, res) => {
         slug: r.slug,
         title: r.title,
         topic: r.topic,
+        subject: r.subject || 'cpp',
+        problemType: r.problemType || 'oj',
+        allowedLanguages: Array.isArray(r.allowedLanguages) && r.allowedLanguages.length ? r.allowedLanguages : ['cpp', 'python'],
         difficulty: r.difficulty,
         examSession: r.examSession,
         unlocked: r.unlocked,

@@ -488,5 +488,71 @@ CREATE TABLE IF NOT EXISTS teacher_focus_whitelist (
   updated_at          TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
+-- ------------------------------------------------------------
+-- 三语（C++ / Python / Scratch）+ 双考级（GESP / CIE）正交扩展（Sprint 1）
+-- 注意：保留现有 levels.track（'main' | 'gesp' | 'cie'）表示频道，
+-- 语言赛道一律用新增的 subject 列（'cpp' | 'python' | 'scratch'），零冲突、全兼容。
+-- ------------------------------------------------------------
+ALTER TABLE classes ADD COLUMN IF NOT EXISTS default_subject VARCHAR(16) NOT NULL DEFAULT 'cpp';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS preferred_subject VARCHAR(16) NOT NULL DEFAULT 'cpp';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS parent_token VARCHAR(48);
+CREATE UNIQUE INDEX IF NOT EXISTS ux_users_parent_token
+  ON users (parent_token) WHERE parent_token IS NOT NULL;
+
+ALTER TABLE levels ADD COLUMN IF NOT EXISTS subject VARCHAR(16) NOT NULL DEFAULT 'cpp';
+ALTER TABLE levels ADD COLUMN IF NOT EXISTS problem_type VARCHAR(16) NOT NULL DEFAULT 'oj';
+ALTER TABLE levels ADD COLUMN IF NOT EXISTS managed_by VARCHAR(16) NOT NULL DEFAULT 'seed';
+ALTER TABLE levels ADD COLUMN IF NOT EXISTS starter_assets JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE levels ADD COLUMN IF NOT EXISTS rubric_json JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE levels ADD COLUMN IF NOT EXISTS allowed_languages TEXT[] NOT NULL DEFAULT ARRAY['cpp','python']::text[];
+CREATE INDEX IF NOT EXISTS ix_levels_subject_track ON levels (subject, track, grade, order_index);
+
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS language VARCHAR(16) NOT NULL DEFAULT 'cpp';
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS score SMALLINT;
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS payload_json JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE submissions ADD COLUMN IF NOT EXISTS artifact_url TEXT;
+
+ALTER TABLE knowledge_modules ADD COLUMN IF NOT EXISTS subject VARCHAR(16) NOT NULL DEFAULT 'cpp';
+ALTER TABLE knowledge_points ADD COLUMN IF NOT EXISTS subject VARCHAR(16) NOT NULL DEFAULT 'cpp';
+ALTER TABLE knowledge_points ADD COLUMN IF NOT EXISTS concept_key VARCHAR(64);
+
+CREATE TABLE IF NOT EXISTS quiz_questions (
+  id             BIGSERIAL PRIMARY KEY,
+  slug           VARCHAR(64) UNIQUE,
+  subject        VARCHAR(16) NOT NULL DEFAULT 'cpp',
+  exam_board     VARCHAR(16) NOT NULL DEFAULT 'gesp',
+  grade          SMALLINT,
+  exam_session   VARCHAR(16),
+  qtype          VARCHAR(16) NOT NULL DEFAULT 'single',
+  stem_md        TEXT NOT NULL,
+  code_snippet   TEXT,
+  media_urls     JSONB NOT NULL DEFAULT '[]'::jsonb,
+  options_json   JSONB NOT NULL DEFAULT '[]'::jsonb,
+  answer_key     SMALLINT NOT NULL DEFAULT 0,
+  explain_md     TEXT,
+  knowledge_slug VARCHAR(64),
+  managed_by     VARCHAR(16) NOT NULL DEFAULT 'seed',
+  is_published   BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ix_quiz_subject_board ON quiz_questions (subject, exam_board, grade);
+
+CREATE TABLE IF NOT EXISTS mock_attempts (
+  id              BIGSERIAL PRIMARY KEY,
+  user_id         BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  subject         VARCHAR(16) NOT NULL,
+  exam_board      VARCHAR(16) NOT NULL,
+  grade           SMALLINT,
+  total_questions SMALLINT NOT NULL DEFAULT 0,
+  correct_count   SMALLINT NOT NULL DEFAULT 0,
+  score           SMALLINT NOT NULL DEFAULT 0,
+  answers_json    JSONB NOT NULL DEFAULT '{}'::jsonb,
+  wrong_ids       JSONB NOT NULL DEFAULT '[]'::jsonb,
+  elapsed_sec     INT NOT NULL DEFAULT 0,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS ix_mock_attempts_user ON mock_attempts (user_id, created_at DESC);
+
 
 

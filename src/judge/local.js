@@ -47,6 +47,7 @@ function capabilities() {
     }
   };
   const gpp = process.env.LOCAL_JUDGE_GPP || 'g++';
+  const python3 = process.env.LOCAL_JUDGE_PYTHON || 'python3';
   let sudo = false;
   let netns = false;
   try {
@@ -59,8 +60,10 @@ function capabilities() {
       netns = true;
     } catch { /* 没有 netns 权限 */ }
   }
-  const ok = has(gpp) && has('setpriv') && has('prlimit') && has('timeout') && process.platform === 'linux' && sudo;
-  caps = { gpp, ok, sudo, netns };
+  const hasSandbox = has('setpriv') && has('prlimit') && has('timeout') && process.platform === 'linux' && sudo;
+  const ok = has(gpp) && hasSandbox;
+  const pythonOk = has(python3) && hasSandbox;
+  caps = { gpp, python3, ok, pythonOk, sudo, netns };
   return caps;
 }
 
@@ -285,10 +288,190 @@ async function runOnce({ dir, stdin, memoryLimitMb, cpuSec, wallMs }) {
   });
 }
 
+/** 拦截危险 Python 模块与内置函数，放行常见算法标准库 */
+const PY_FORBIDDEN_MODULES = new Set([
+  'os', 'posix', 'nt', 'subprocess', 'socket', 'ssl', 'ctypes', 'cffi', 'shutil',
+  'pathlib', 'glob', 'tempfile', 'urllib', 'http', 'ftplib', 'smtplib', 'imaplib',
+  'multiprocessing', 'concurrent', 'threading', 'signal', 'pty', 'tty', 'termios',
+  'fcntl', 'resource', 'grp', 'pwd', 'spwd', 'io', 'codecs', 'importlib', 'pkgutil',
+  'inspect', 'pickle', 'marshal', 'sqlite3', 'dbm', 'venv', 'ensurepip', 'pip',
+  'webbrowser', 'xmlrpc', 'socketserver', 'asyncio', 'builtins',
+]);
+
+function stripPythonCommentsAndStrings(code) {
+  return String(code || '')
+    .replace(/'''[\s\S]*?'''|"""[\s\S]*?"""/g, '""')
+    .replace(/'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"/g, '""')
+    .replace(/#[^\r\n]*/g, '');
+}
+
+function findForbiddenPython(code) {
+  const cleaned = stripPythonCommentsAndStrings(code);
+
+  const importRe = /\bimport\s+([^\r\n;#]+)/g;
+  let m;
+  while ((m = importRe.exec(cleaned)) !== null) {
+    const clause = m[1];
+    for (const part of clause.split(',')) {
+      const mod = part.trim().split(/\s+as\s+/)[0].trim().split('.')[0];
+      if (mod && PY_FORBIDDEN_MODULES.has(mod)) return `module:${mod}`;
+    }
+  }
+
+  const fromRe = /\bfrom\s+([A-Za-z_][A-Za-z0-9_.]*)\s+import\b/g;
+  while ((m = fromRe.exec(cleaned)) !== null) {
+    const root = m[1].split('.')[0];
+    if (PY_FORBIDDEN_MODULES.has(root)) return `module:${root}`;
+  }
+
+  const builtinRe = /\b(__import__|open|exec|eval|compile|breakpoint|globals|locals|getattr|setattr|delattr)\s*\(/;
+  const bm = builtinRe.exec(cleaned);
+  if (bm) return `builtin:${bm[1]}`;
+
+  if (/\b(__subclasses__|__globals__|__builtins__|__code__|__loader__|__spec__)\b/.test(cleaned)) {
+    return 'dunder:escape';
+  }
+  return null;
+}
+
+async function executePython({ code, stdin, runTimeLimitMs, memoryLimitMb }) {
+  const t0 = Date.now();
+  const bad = findForbiddenPython(code);
+  if (bad) {
+    return {
+      backend: 'local',
+      token: null,
+      statusId: 6,
+      statusText: 'Compilation Error',
+      compile: { ok: false, output: `安全限制：禁止使用危险模块或函数（${bad}）` },
+      run: { stdout: '', stderr: '', exitCode: null, timeSec: null, memoryKb: null, timedOut: false, memoryExceeded: false },
+      message: '安全限制拦截',
+    };
+  }
+
+  const meta = capabilities();
+  if (!meta.pythonOk) {
+    const err = new Error('这台机器没有可用的 python3 沙箱，无法本机判题');
+    err.code = 'JUDGE_UNAVAILABLE';
+    throw err;
+  }
+
+  await gc();
+  const key = 'py-' + sha256(code);
+  const dir = path.join(CACHE_ROOT, key);
+  const scriptPath = path.join(dir, 'main.py');
+
+  try {
+    await fsp.stat(scriptPath);
+  } catch {
+    await ensureCacheDir();
+    await fsp.mkdir(dir, { recursive: true, mode: 0o755 });
+    await fsp.chmod(dir, 0o755);
+    await fsp.writeFile(scriptPath, code, { mode: 0o644 });
+    await fsp.chmod(scriptPath, 0o644);
+  }
+
+  // Python 解释器耗时按 C++ 的 2.5 倍宽容，虚拟地址空间至少 512MB（避开 CPython 映射假 OOM）
+  const cpuMs = Math.max(200, Number(runTimeLimitMs) || 2000);
+  const cpuSec = Math.max(2, Math.ceil((cpuMs * 2.5) / 1000));
+  const wallSec = cpuSec + 2;
+  const wallMs = wallSec * 1000;
+  const memMb = Math.max(512, Number(memoryLimitMb) || 512);
+  const memBytes = memMb * 1024 * 1024;
+
+  const args = [
+    '-n', 'timeout', '--kill-after=1s', `${wallSec}s`,
+    ...(meta.netns ? ['unshare', '-n'] : []),
+    'setpriv', `--reuid=${NOBODY_UID}`, `--regid=${NOBODY_GID}`, '--clear-groups', '--no-new-privs',
+    'prlimit',
+    `--cpu=${cpuSec}`,
+    `--as=${memBytes}`,
+    '--fsize=8388608',
+    '--nproc=32',
+    '--nofile=64',
+    '--core=0',
+    '--',
+    meta.python3, '-I', '-S', '-B', scriptPath,
+  ];
+
+  const r = await new Promise((resolve) => {
+    let out = '';
+    let err = '';
+    let killedByLimit = false;
+    const started = process.hrtime.bigint();
+    const child = spawn('sudo', args, { cwd: dir, stdio: ['pipe', 'pipe', 'pipe'] });
+    const timer = setTimeout(() => {
+      killedByLimit = true;
+      try { child.kill('SIGKILL'); } catch { /* 忽略 */ }
+    }, wallMs + 2000);
+
+    child.stdin.on('error', () => {});
+    try { child.stdin.end(stdin == null ? '' : String(stdin)); } catch { /* 忽略 */ }
+    child.stdout.on('data', (d) => { if (out.length < MAX_CAPTURE) out += d.toString('utf8'); });
+    child.stderr.on('data', (d) => { if (err.length < MAX_CAPTURE) err += d.toString('utf8'); });
+    child.on('error', (e) => { clearTimeout(timer); resolve({ failedToSpawn: e.message }); });
+    child.on('close', (code, signal) => {
+      clearTimeout(timer);
+      resolve({ code, signal, out, err, ms: Number(process.hrtime.bigint() - started) / 1e6, killedByLimit });
+    });
+  });
+
+  if (r.failedToSpawn) {
+    const err = new Error('Python 判题进程没起来：' + r.failedToSpawn);
+    err.code = 'JUDGE_UNAVAILABLE';
+    throw err;
+  }
+
+  const isSyntaxErr = r.code !== 0 && /\b(SyntaxError|IndentationError|TabError)\b/.test(r.err || '');
+  if (isSyntaxErr) {
+    return {
+      backend: 'local',
+      token: null,
+      statusId: 6,
+      statusText: 'Compilation Error',
+      compile: { ok: false, output: String(r.err || '').slice(0, 4000) },
+      run: { stdout: '', stderr: String(r.err || ''), exitCode: r.code, timeSec: Math.round(r.ms) / 1000, memoryKb: null, timedOut: false, memoryExceeded: false },
+      message: 'Python 语法错误',
+      elapsedMs: Date.now() - t0,
+    };
+  }
+
+  const sigName = r.signal
+    || (r.code > 128 ? 'SIG' + ({ 9: 'KILL', 11: 'SEGV', 6: 'ABRT', 8: 'FPE', 24: 'XCPU', 25: 'XFSZ' }[r.code - 128] || 'OTHER') : null);
+  const memoryExceeded = /MemoryError|Cannot allocate memory|out of memory/i.test(r.err || '');
+  const timedOut = !memoryExceeded && (r.code === 124 || r.code === 137 || r.killedByLimit || sigName === 'SIGXCPU' || sigName === 'SIGKILL');
+
+  let statusId = 3;
+  if (timedOut) statusId = 5;
+  else if (sigName || r.code !== 0) statusId = 7;
+
+  return {
+    backend: 'local',
+    token: null,
+    statusId,
+    statusText: statusId === 3 ? 'Accepted' : statusId === 5 ? 'Time Limit Exceeded' : 'Runtime Error',
+    compile: { ok: true, output: '' },
+    run: {
+      stdout: r.out,
+      stderr: r.err,
+      exitCode: r.code,
+      timeSec: Math.round(r.ms) / 1000,
+      memoryKb: null,
+      timedOut,
+      memoryExceeded,
+    },
+    message: timedOut ? '超过时间限制' : statusId === 7 ? '运行时出错' : null,
+    elapsedMs: Date.now() - t0,
+  };
+}
+
 /**
- * 对外统一出口（与 judge0.execute 同形状）
+ * 对外统一出口（与 judge0.execute 同形状；支持 language: 'cpp' | 'python'）
  */
-async function execute({ code, stdin, runTimeLimitMs, memoryLimitMb }) {
+async function execute({ code, stdin, runTimeLimitMs, memoryLimitMb, language = 'cpp' }) {
+  if (language === 'python') {
+    return executePython({ code, stdin, runTimeLimitMs, memoryLimitMb });
+  }
   const t0 = Date.now();
   const cpuMs = Math.max(200, Number(runTimeLimitMs) || 2000);
   const cpuSec = Math.max(1, Math.ceil(cpuMs / 1000));
@@ -376,4 +559,4 @@ async function execute({ code, stdin, runTimeLimitMs, memoryLimitMb }) {
   };
 }
 
-module.exports = { execute, capabilities, warm: () => capabilities() };
+module.exports = { execute, capabilities, findForbiddenPython, warm: () => capabilities() };

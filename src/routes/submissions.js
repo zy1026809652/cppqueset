@@ -24,6 +24,7 @@ const queries = require('../db/queries/submissions');
 const codeVault = require('../lib/code-vault');
 const focusControl = require('../lib/focus-control');
 const { explain } = require('../lib/gcc-zh');
+const { explain: explainPy } = require('../lib/py-zh');
 const { enqueue, enqueueRetry } = require('../judge/queue');
 
 const router = express.Router();
@@ -78,8 +79,11 @@ function toResponse(sub, results, isTeacher = false) {
     };
   });
 
+  const lang = sub.language === 'python' ? 'python' : 'cpp';
+  const explainFn = lang === 'python' ? explainPy : explain;
   return {
     id: sub.id,
+    language: lang,
     status: sub.status,
     verdict: sub.verdict,
     passedTests: sub.passedTests,
@@ -87,7 +91,7 @@ function toResponse(sub, results, isTeacher = false) {
     pointsGained: sub.pointsGained || 0,
     voucherGranted: sub.voucherGranted === true,
     compileOutput: sub.compileOutput,
-    compileExplanation: sub.compileOutput ? explain(sub.compileOutput) : null,
+    compileExplanation: sub.compileOutput ? explainFn(sub.compileOutput) : null,
     errorMessage: sub.errorMessage,
     createdAt: sub.createdAt,
     startedAt: sub.startedAt,
@@ -99,6 +103,11 @@ function toResponse(sub, results, isTeacher = false) {
 router.post('/submissions', requireAuth, wrap(async (req, res, next) => {
   const body = req.body || {};
   const { levelSlug, code } = body;
+  const rawLang = body.language === undefined || body.language === null || body.language === '' ? 'cpp' : String(body.language).toLowerCase();
+  if (rawLang !== 'cpp' && rawLang !== 'python') {
+    throw badRequest('当前仅支持 C++（cpp）或 Python（python）在线评测');
+  }
+  const language = rawLang;
   let clientToken = body.clientToken;
 
   if (typeof levelSlug !== 'string' || !SLUG_RE.test(levelSlug)) {
@@ -203,6 +212,7 @@ router.post('/submissions', requireAuth, wrap(async (req, res, next) => {
       codeBytes,
       clientToken,
       totalTests,
+      language,
     });
   } catch (err) {
     // 并发双击时唯一索引会撞（23505）：把已存在的那条返回去，别报错吓学生
