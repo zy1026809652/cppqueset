@@ -1,0 +1,115 @@
+{
+  "slug": "py-10-ascii-cipher",
+  "orderIndex": 30010,
+  "unlockAfterSlug": "py-09-str-palindrome",
+  "title": "凯撒位移密码：ord 与 chr",
+  "section": "列表与字符串",
+  "topic": "ASCII 编码",
+  "difficulty": 2,
+  "grade": 2,
+  "statementMd": "## 题目描述\n\n小铁匠和朋友约定了**凯撒加密规则**：给定整数偏移量 `k` 和一行密文（含英文字母、数字或符号），将所有**英文字母**在字母表内向后循环移动 `k` 位（保持原有大小写），数字和其它符号保持原样不变。\n\n提示：`k` 可能是负数（表示向前移动），也可能很大。\n\n## 输入格式\n\n第一行一个整数 `k`。\n\n第二行一行字符串 `s`。\n\n## 输出格式\n\n一行字符串，表示加密后的结果。\n\n## 数据范围\n\n`-10^6 ≤ k ≤ 10^6`，`1 ≤ |s| ≤ 1000`。\n\n## 样例说明\n\n样例 1：`xyz` 向后移动 3 位循环变成 `abc`，大写 `Z` 变 `C`。\n\n样例 2：`k = -1` 表示向前移动 1 位，`a` 循环变成 `z`，`b` 变 `a`。\n\n样例 3：`k = 26` 相当于绕回原地，数字与感叹号不变。",
+  "inputFormatMd": "第一行整数 `k`，第二行字符串 `s`。",
+  "outputFormatMd": "一行加密后的字符串。",
+  "starterCode": "k = int(input())\ns = input()\n# 用 ord() 和 chr() 处理大小写字母循环移位\n",
+  "referenceCode": "k = int(input())\ns = input()\nout = []\nfor ch in s:\n    if 'a' <= ch <= 'z':\n        out.append(chr((ord(ch) - ord('a') + k) % 26 + ord('a')))\n    elif 'A' <= ch <= 'Z':\n        out.append(chr((ord(ch) - ord('A') + k) % 26 + ord('A')))\n    else:\n        out.append(ch)\nprint(''.join(out))\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "小写字母公式：`chr((ord(ch) - ord('a') + k) % 26 + ord('a'))`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "Python 中负数 `% 26` 天然落在 `0..25`，无需额外 `+ 26`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "非字母字符直接原样保留，最后用 `''.join(out)` 拼成结果。"
+    }
+  ],
+  "subject": "python",
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：正位移绕回",
+      "visibility": "sample",
+      "stdin": "3\nxyzZ\n",
+      "expectedStdout": "abcC\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：负位移绕回",
+      "visibility": "sample",
+      "stdin": "-1\nabcA\n",
+      "expectedStdout": "zabZ\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：整圈不动含符号",
+      "visibility": "sample",
+      "stdin": "26\nHi, 2027!\n",
+      "expectedStdout": "Hi, 2027!\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：位移 0",
+      "visibility": "hidden",
+      "stdin": "0\nPython-3.12\n",
+      "expectedStdout": "Python-3.12\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：超大位移",
+      "visibility": "hidden",
+      "stdin": "260001\nabcXYZ\n",
+      "expectedStdout": "bcdYZA\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：超大负位移",
+      "visibility": "hidden",
+      "stdin": "-260003\ndefABC\n",
+      "expectedStdout": "abcXYZ\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：全是数字标点",
+      "visibility": "hidden",
+      "stdin": "13\n12345-67890!\n",
+      "expectedStdout": "12345-67890!\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：ROT13 对称",
+      "visibility": "hidden",
+      "stdin": "13\nHelloWorld\n",
+      "expectedStdout": "UryybJbeyq\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：单字符 z",
+      "visibility": "hidden",
+      "stdin": "1\nz\n",
+      "expectedStdout": "a\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：含空格短句",
+      "visibility": "hidden",
+      "stdin": "5\nKeep Coding!\n",
+      "expectedStdout": "Pjju Htinsl!\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

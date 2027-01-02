@@ -1,0 +1,115 @@
+{
+  "slug": "py-11-enum-chicken",
+  "orderIndex": 30011,
+  "unlockAfterSlug": "py-10-ascii-cipher",
+  "title": "经典枚举：百钱买百鸡",
+  "section": "进阶与枚举",
+  "topic": "枚举优化",
+  "difficulty": 2,
+  "grade": 2,
+  "statementMd": "## 题目描述\n\n古代名题推广版：公鸡每只 `5` 元，母鸡每只 `3` 元，小鸡 `3` 只 `1` 元。现在要用**恰好 `m` 元**买**恰好 `n` 只鸡**，且三种鸡的数量都是非负整数。\n\n请按公鸡数从小到大的顺序输出所有合法方案；如果无解，输出 `-1`。\n\n## 输入格式\n\n一行两个正整数 `n` 和 `m`，分别表示总只数与总钱数。\n\n## 输出格式\n\n每行一个合法方案：`公鸡 母鸡 小鸡`（三个整数空格隔开）。若没有任何方案，输出一行 `-1`。\n\n## 数据范围\n\n`1 ≤ n, m ≤ 500`。\n\n## 样例说明\n\n样例 1：经典 `n=100, m=100`，共有 `4` 组解，第一组 `0 25 75`。\n\n样例 2：`n=5, m=100` 就算全买最贵的公鸡也只要 25 元，无解输出 `-1`。\n\n样例 3：`n=6, m=2` 全部买小鸡正好 6 只 2 元，唯一解 `0 0 6`。",
+  "inputFormatMd": "一行两个正整数 `n` 和 `m`。",
+  "outputFormatMd": "若干行合法方案 `x y z`，或无解时输出 `-1`。",
+  "starterCode": "n, m = map(int, input().split())\n# 枚举公鸡 x 和母鸡 y，推出小鸡 z = n - x - y\n",
+  "referenceCode": "n, m = map(int, input().split())\nfound = False\nfor x in range(0, min(n, m // 5) + 1):\n    for y in range(0, min(n - x, (m - 5 * x) // 3) + 1):\n        z = n - x - y\n        if z >= 0 and z % 3 == 0 and 5 * x + 3 * y + z // 3 == m:\n            print(x, y, z)\n            found = True\nif not found:\n    print(-1)\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "不需要三层循环：定下公鸡 `x` 与母鸡 `y`，小鸡一定是 `z = n - x - y`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "别忘了判断 `z % 3 == 0`，不能买半只或三分之一只小鸡。"
+    },
+    {
+      "level": 3,
+      "contentMd": "用 `found = False` 标记是否找到解，最后若仍为 `False` 就输出 `-1`。"
+    }
+  ],
+  "subject": "python",
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：经典百钱百鸡",
+      "visibility": "sample",
+      "stdin": "100 100\n",
+      "expectedStdout": "0 25 75\n4 18 78\n8 11 81\n12 4 84\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：无解情况",
+      "visibility": "sample",
+      "stdin": "5 100\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：全买小鸡",
+      "visibility": "sample",
+      "stdin": "6 2\n",
+      "expectedStdout": "0 0 6\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：全买公鸡",
+      "visibility": "hidden",
+      "stdin": "10 50\n",
+      "expectedStdout": "10 0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：全买母鸡",
+      "visibility": "hidden",
+      "stdin": "10 30\n",
+      "expectedStdout": "0 10 0\n4 3 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：小规模多解",
+      "visibility": "hidden",
+      "stdin": "20 20\n",
+      "expectedStdout": "0 5 15\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：中等规模",
+      "visibility": "hidden",
+      "stdin": "50 50\n",
+      "expectedStdout": "2 9 39\n6 2 42\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：钱不够",
+      "visibility": "hidden",
+      "stdin": "10 1\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：较大规模",
+      "visibility": "hidden",
+      "stdin": "200 200\n",
+      "expectedStdout": "0 50 150\n4 43 153\n8 36 156\n12 29 159\n16 22 162\n20 15 165\n24 8 168\n28 1 171\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：不相等无解",
+      "visibility": "hidden",
+      "stdin": "100 1\n",
+      "expectedStdout": "-1\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

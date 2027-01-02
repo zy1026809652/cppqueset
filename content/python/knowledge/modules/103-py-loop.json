@@ -1,0 +1,106 @@
+{
+  "slug": "py-loop",
+  "orderIndex": 103,
+  "subject": "python",
+  "title": "重复的力量：for 与 while",
+  "summary": "吃透 range 左闭右开、循环嵌套、while 拆数位与 break/continue",
+  "points": [
+    {
+      "slug": "py-for-range",
+      "orderIndex": 1,
+      "subject": "python",
+      "conceptKey": "for-loop",
+      "title": "for 与 range()：左闭右开的小火车",
+      "hook": "`range(1, 5)` 吐出来的永远是 `1, 2, 3, 4`——**包头不包尾**，记住这一条少错一半题。",
+      "storyMd": "> **外号：发车时刻表 · 性格：起点上车、终点站前一位下车**\n\n想把一件事干 100 遍，不用复制粘贴 100 行代码。`for i in range(...)` 就像一条按编号发车的小火车。\n\n### `range` 的三种发车方式\n\n| 写法 | 生成序列 | 说明 |\n| :--- | :--- | :--- |\n| `range(5)` | `0, 1, 2, 3, 4` | 从 0 开始，共 5 个数 |\n| `range(1, 6)` | `1, 2, 3, 4, 5` | 含 1 不含 6（想包含 `n` 就写 `n + 1`） |\n| `range(2, 11, 2)` | `2, 4, 6, 8, 10` | 第 3 个参数是步长 `step` |\n| `range(5, 0, -1)` | `5, 4, 3, 2, 1` | 步长为负就能倒着走 |\n\n### 实验：分别累加 1 到 n 的偶数和与奇数和\n\n```python\nn = int(input())\neven_sum = 0\nodd_sum = 0\nfor i in range(1, n + 1):\n    if i % 2 == 0:\n        even_sum += i\n    else:\n        odd_sum += i\nprint(even_sum, odd_sum)\n```\n\n> **嵌套循环打印图形**：外层循环管「第几行」，内层循环管「这一行打印几个数」。\n\n## 翻车警报\n\n```python\n# ❌ 想算 1 加到 n，却忘了写 n + 1，少加了最后一个 n\ntotal = 0\nfor i in range(1, n):\n    total += i\n\n# ✅ 包头不包尾，包含 n 必须写 range(1, n + 1)\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\n```",
+      "conceptMd": "**for 计数循环与 range 对象**：`range(start, stop, step)` 生成左闭右开整数序列 `[start, stop)`，惰性占 O(1) 内存。\n\n- 累加器/计数器必须在循环**外面**初始化为 0（阶乘初始化为 1）\n- 双重循环外层控制行、内层控制列，时间复杂度为两者乘积",
+      "codeSample": "n = int(input())\nfor i in range(1, n + 1):\n    line = \"\"\n    for j in range(1, i + 1):\n        line += str(j)\n    print(line)\n",
+      "pitfalls": [
+        "忘记 range(a, b) 不包含右端点 b，漏算最后一个数",
+        "把累加变量 total = 0 写进循环体里面，每次都被清零",
+        "倒序遍历写成 range(5, 1) 而漏写负步长 -1",
+        "在嵌套循环中内外层都用了同一个循环变量 i"
+      ],
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": ["py-05-loop-sum", "py-07-nested-stars"],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "计算 `1` 到 `n` 中所有 `3` 的倍数之和。",
+          "a": "```python\nn = int(input())\ns = 0\nfor i in range(3, n + 1, 3):\n    s += i\nprint(s)\n```"
+        },
+        {
+          "tag": "找错",
+          "q": "`for i in range(10, 0): print(i)` 为什么什么都没输出？",
+          "a": "默认步长是 `+1`，从 10 往上走永远走不到 0。倒序必须加步长 `-1`：`range(10, 0, -1)`。"
+        },
+        {
+          "tag": "边界",
+          "q": "`range(1, 1)` 会执行几次循环？",
+          "a": "0 次。因为左闭右开 `[1, 1)` 是空区间。"
+        },
+        {
+          "tag": "变形",
+          "q": "打印 `n` 行直角三角形星号（第 `i` 行有 `i` 个 `*`）。",
+          "a": "```python\nn = int(input())\nfor i in range(1, n + 1):\n    print(\"*\" * i)\n```"
+        }
+      ],
+      "notes": [
+        "1. range(start, stop, step) 永远包头不包尾。",
+        "2. 要遍历 1 到 n，必须写 range(1, n + 1)。",
+        "3. 倒着数要显式写负步长，例如 range(n, 0, -1)。",
+        "4. 累加/计数变量写在循环外，且先初始化为 0。",
+        "5. 嵌套循环内外层变量名要分开（如 i 和 j）。",
+        "6. Python 支持字符串乘整数：'*' * 5 == '*****'。"
+      ]
+    },
+    {
+      "slug": "py-while-break",
+      "orderIndex": 2,
+      "subject": "python",
+      "conceptKey": "while-loop",
+      "title": "while 循环、break/continue 与拆数位",
+      "hook": "不知道要转多少圈时就找 `while`：只要条件还为真就接着跑，记得让条件往「结束」走，别写成死循环。",
+      "storyMd": "> **外号：哨兵大叔 · 性格：条件满足就一直盯、看到 break 立刻收工**\n\n用 `while` 最经典的场景是**拆数字的每一位**：比如把 `12345` 拆成 `5, 4, 3, 2, 1`，每次取 `% 10` 剥下最后一位，再 `// 10` 把它砍掉，直到数字变成 `0`！\n\n### 万能拆数位模板\n\n```python\nn = int(input())\nrev = 0\ndigit_sum = 0\nif n == 0:\n    print(0, 0)\nelse:\n    while n > 0:\n        d = n % 10\n        digit_sum += d\n        rev = rev * 10 + d\n        n //= 10\n    print(digit_sum, rev)\n```\n\n### 急刹与跳过：`break` 与 `continue`\n\n| 关键字 | 作用 |\n| :--- | :--- |\n| `break` | 立刻砸碎并跳出**当前这一层**循环 |\n| `continue` | 跳过本轮剩下的语句，直接开始下一轮 |\n\n## 翻车警报\n\n```python\n# ❌ 忘记更新 n，导致 n 永远 > 0（死循环 TLE）\nwhile n > 0:\n    d = n % 10\n\n# ✅ 每轮务必推进状态：n //= 10\nwhile n > 0:\n    d = n % 10\n    n //= 10\n```",
+      "conceptMd": "**while 条件循环**：在每轮开始前检查条件，适合迭代次数不固定的任务（拆位、辗转相除、枚举搜索）。\n\n- 必须保证循环体内存在使条件趋近于假的状态更新，避免死循环\n- `n == 0` 往往是拆位题的特殊边界，需要单独处理\n- `break` 仅跳出最内层循环",
+      "codeSample": "# 读入非负整数，输出各位数字之和与反转结果\nn = int(input())\ns, rev = 0, 0\nwhile n > 0:\n    d = n % 10\n    s += d\n    rev = rev * 10 + d\n    n //= 10\nprint(s, rev)\n",
+      "pitfalls": [
+        "while 循环忘记更新变量（如漏写 n //= 10），导致死循环 TLE",
+        "拆位题忘记特判 n == 0（或误把负数直接丢进 while n > 0）",
+        "混淆 break（终止整个循环）与 continue（只跳过当前这一轮）",
+        "百钱买百鸡枚举时没把三层循环优化成两层导致多余计算"
+      ],
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": ["py-06-while-digits", "py-11-enum-chicken"],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "计算正整数 `n` 有多少位数字。",
+          "a": "```python\nn = int(input())\ncnt = 1 if n == 0 else 0\nwhile n > 0:\n    cnt += 1\n    n //= 10\nprint(cnt)\n```"
+        },
+        {
+          "tag": "找错",
+          "q": "枚举百钱买百鸡时，写 `z = 100 - x - y` 还要检查什么条件？",
+          "a": "必须检查 `z >= 0` 以及 **`z % 3 == 0`**，并且 `5 * x + 3 * y + z // 3 == 100`。"
+        },
+        {
+          "tag": "边界",
+          "q": "输入 `1200` 做整数反转，用 `rev = rev * 10 + d` 得到什么？",
+          "a": "得到 `21`，因为整数没有前导零（前导 `00` 自动省略）。"
+        },
+        {
+          "tag": "变形",
+          "q": "用 `while` 实现欧几里得最大公约数 `gcd(a, b)`。",
+          "a": "```python\nwhile b != 0:\n    a, b = b, a % b\nprint(a)\n```"
+        }
+      ],
+      "notes": [
+        "1. 未知循环次数优先用 while，已知范围优先用 for。",
+        "2. 拆数位固定套路：d = n % 10 取末位，n //= 10 删末位。",
+        "3. 拆位前想想 n == 0 时结果应该是多少。",
+        "4. break 立刻结束本层循环；continue 跳过本次剩余代码进下一轮。",
+        "5. 写完 while 第一眼先检查：循环条件会不会永远为真？"
+      ]
+    }
+  ]
+}

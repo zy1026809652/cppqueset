@@ -1,0 +1,115 @@
+{
+  "slug": "py-02-divmod-candy",
+  "orderIndex": 30002,
+  "unlockAfterSlug": "py-01-hello-ab",
+  "title": "分糖果：整除 // 与取余 %",
+  "section": "入门与运算",
+  "topic": "算术运算",
+  "difficulty": 1,
+  "grade": 1,
+  "statementMd": "## 题目描述\n\n老师拿来 `n` 颗糖果平均分给 `k` 个小朋友，要求每人分得一样多，并且尽可能多。请问每人能分到几颗？最后还剩下几颗？\n\n注意在 Python 里，`/` 会得到小数，整除请使用 `//`，取余请使用 `%`。\n\n## 输入格式\n\n一行两个正整数 `n` 和 `k`，用空格隔开。\n\n## 输出格式\n\n一行两个整数，分别是每人分到的颗数和剩余颗数，中间用一个空格隔开。\n\n## 数据范围\n\n`0 ≤ n ≤ 10^9`，`1 ≤ k ≤ 10^6`。\n\n## 样例说明\n\n样例 1：`17 = 3 × 5 + 2`，每人 3 颗剩 2 颗。\n\n样例 2：`12` 能被 `4` 整除，每人 3 颗剩 0 颗。\n\n样例 3：糖果比人数少（`3 < 8`），每人 0 颗剩 3 颗。",
+  "inputFormatMd": "一行两个整数 `n` 和 `k`，用空格隔开。",
+  "outputFormatMd": "一行两个整数，分别是商与余数，空格隔开。",
+  "starterCode": "# 读入糖果数 n 和人数 k，使用 // 和 %\n",
+  "referenceCode": "n, k = map(int, input().split())\nprint(n // k, n % k)\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "商是 `n // k`，余数是 `n % k`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "不要写成 `n / k`，否则会输出带 `.0` 的小数。"
+    },
+    {
+      "level": 3,
+      "contentMd": "`print(n // k, n % k)` 会自动用单个空格隔开两个结果。"
+    }
+  ],
+  "subject": "python",
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：一般情况",
+      "visibility": "sample",
+      "stdin": "17 5\n",
+      "expectedStdout": "3 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：刚好整除",
+      "visibility": "sample",
+      "stdin": "12 4\n",
+      "expectedStdout": "3 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：不够分",
+      "visibility": "sample",
+      "stdin": "3 8\n",
+      "expectedStdout": "0 3\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：零颗糖",
+      "visibility": "hidden",
+      "stdin": "0 7\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：只有一个小朋友",
+      "visibility": "hidden",
+      "stdin": "45 1\n",
+      "expectedStdout": "45 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：相等",
+      "visibility": "hidden",
+      "stdin": "19 19\n",
+      "expectedStdout": "1 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：余数为 1",
+      "visibility": "hidden",
+      "stdin": "100 9\n",
+      "expectedStdout": "11 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：余数为 k-1",
+      "visibility": "hidden",
+      "stdin": "99 10\n",
+      "expectedStdout": "9 9\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：大整数",
+      "visibility": "hidden",
+      "stdin": "1000000000 333333\n",
+      "expectedStdout": "3000 1000\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：大余数",
+      "visibility": "hidden",
+      "stdin": "987654321 999983\n",
+      "expectedStdout": "987 671100\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "slug": "py-03-branch-ticket",
+  "orderIndex": 30003,
+  "unlockAfterSlug": "py-02-divmod-candy",
+  "title": "公园分段票价：if / elif / else",
+  "section": "分支与逻辑",
+  "topic": "条件分支",
+  "difficulty": 1,
+  "grade": 1,
+  "statementMd": "## 题目描述\n\n小铁匠和家人去游乐园，门票按年龄收费：\n\n- 小于 `6` 岁：免费（`0` 元）\n- `6` 至 `17` 岁（含两端）：半票（`20` 元）\n- `18` 至 `64` 岁（含两端）：全票（`40` 元）\n- `65` 岁及以上：敬老票（`10` 元）\n\n请根据输入的年龄输出应付票价。\n\n## 输入格式\n\n一行一个整数 `age`，表示游客年龄。\n\n## 输出格式\n\n一行一个整数，表示票价（单位：元）。\n\n## 数据范围\n\n`0 ≤ age ≤ 120`。\n\n## 样例说明\n\n样例 1：`4 < 6`，免费输出 `0`。\n\n样例 2：`12` 在 `6..17` 区间内，半票输出 `20`。\n\n样例 3：`70 ≥ 65`，敬老票输出 `10`。",
+  "inputFormatMd": "一行一个整数 `age`。",
+  "outputFormatMd": "一行一个整数，表示应付票价。",
+  "starterCode": "age = int(input())\n# 使用 if / elif / else 判断票价\n",
+  "referenceCode": "age = int(input())\nif age < 6:\n    print(0)\nelif age <= 17:\n    print(20)\nelif age <= 64:\n    print(40)\nelse:\n    print(10)\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "按年龄从小到大用 `if / elif / else` 分 4 档判断。"
+    },
+    {
+      "level": 2,
+      "contentMd": "注意行尾必须有英文冒号 `:`，且 `print(...)` 向右缩进 4 格。"
+    },
+    {
+      "level": 3,
+      "contentMd": "重点检查边界：`6` 岁是 20，`17` 岁是 20，`18` 岁是 40，`64` 岁是 40，`65` 岁是 10。"
+    }
+  ],
+  "subject": "python",
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：幼儿免票",
+      "visibility": "sample",
+      "stdin": "4\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：青少年半票",
+      "visibility": "sample",
+      "stdin": "12\n",
+      "expectedStdout": "20\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：老人敬老票",
+      "visibility": "sample",
+      "stdin": "70\n",
+      "expectedStdout": "10\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：0 岁",
+      "visibility": "hidden",
+      "stdin": "0\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：5 岁边界",
+      "visibility": "hidden",
+      "stdin": "5\n",
+      "expectedStdout": "0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：6 岁边界",
+      "visibility": "hidden",
+      "stdin": "6\n",
+      "expectedStdout": "20\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：17 岁边界",
+      "visibility": "hidden",
+      "stdin": "17\n",
+      "expectedStdout": "20\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：18 岁边界",
+      "visibility": "hidden",
+      "stdin": "18\n",
+      "expectedStdout": "40\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：64 岁边界",
+      "visibility": "hidden",
+      "stdin": "64\n",
+      "expectedStdout": "40\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：65 岁边界",
+      "visibility": "hidden",
+      "stdin": "65\n",
+      "expectedStdout": "10\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

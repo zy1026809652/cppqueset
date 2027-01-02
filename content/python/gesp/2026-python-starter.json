@@ -1,0 +1,458 @@
+{
+  "session": "2026-python",
+  "sessionLabel": "2026 Python 1–2 级专项",
+  "problems": [
+    {
+      "slug": "py-gesp-1-2026-1",
+      "orderIndex": 40001,
+      "grade": 1,
+      "title": "买文具找零（GESP 一级专项）",
+      "topic": "顺序与运算",
+      "difficulty": 1,
+      "statementMd": "## 题目描述\n\n小杨带了 `m` 元钱去买文具，每支签字笔 `a` 元，买了 `b` 支；每本笔记本 `c` 元，买了 `d` 本。\n\n请你判断小杨的钱是否够付账：如果够，输出 `YES` 和剩余的钱数；如果不够，输出 `NO` 和还差多少钱。\n\n## 输入格式\n\n一行五个非负整数 `m a b c d`，用空格隔开。\n\n## 输出格式\n\n一行：够付输出 `YES 剩余钱数`；不够付输出 `NO 缺少钱数`。\n\n## 数据范围\n\n`0 ≤ m, a, b, c, d ≤ 10000`。\n\n## 样例说明\n\n样例 1：总价 `3×4 + 5×2 = 22`，带了 `30` 元够付，剩 `8` 元。\n\n样例 2：总价 `5×3 + 4×2 = 23`，带了 `20` 元不够，差 `3` 元。\n\n样例 3：总价刚好等于 `10` 元，够付，剩 `0` 元。",
+      "inputFormatMd": "一行五个非负整数 `m a b c d`。",
+      "outputFormatMd": "一行：`YES 剩余` 或 `NO 缺少`。",
+      "starterCode": "m, a, b, c, d = map(int, input().split())\n# 计算总花费并与 m 比较\n",
+      "referenceCode": "m, a, b, c, d = map(int, input().split())\ncost = a * b + c * d\nif m >= cost:\n    print(\"YES\", m - cost)\nelse:\n    print(\"NO\", cost - m)\n",
+      "solutionMd": "先算出总花费 `cost = a * b + c * d`，再用 `if m >= cost` 比较即可。注意输出相差的**正数**金额。",
+      "sourceName": "考纲对标专项 · GESP Python 一级",
+      "hints": [
+        {
+          "level": 1,
+          "contentMd": "先算出总花费 `cost = a * b + c * d`。"
+        },
+        {
+          "level": 2,
+          "contentMd": "`m >= cost`（刚好够也算够！）时输出 `YES` 和 `m - cost`。"
+        },
+        {
+          "level": 3,
+          "contentMd": "不够时输出 `cost - m`，不要输出负数。"
+        }
+      ],
+      "subject": "python",
+      "session": "2026-python",
+      "testCases": [
+        {
+          "seq": 1,
+          "name": "样例 1：足够有余",
+          "visibility": "sample",
+          "stdin": "30 3 4 5 2\n",
+          "expectedStdout": "YES 8\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 2,
+          "name": "样例 2：钱不够",
+          "visibility": "sample",
+          "stdin": "20 5 3 4 2\n",
+          "expectedStdout": "NO 3\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 3,
+          "name": "样例 3：刚好够付",
+          "visibility": "sample",
+          "stdin": "10 2 3 4 1\n",
+          "expectedStdout": "YES 0\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 4,
+          "name": "测试点 4：全为 0",
+          "visibility": "hidden",
+          "stdin": "0 0 0 0 0\n",
+          "expectedStdout": "YES 0\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 5,
+          "name": "测试点 5：没买东西",
+          "visibility": "hidden",
+          "stdin": "50 10 0 20 0\n",
+          "expectedStdout": "YES 50\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 6,
+          "name": "测试点 6：没带钱买东西",
+          "visibility": "hidden",
+          "stdin": "0 10 1 0 0\n",
+          "expectedStdout": "NO 10\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 7,
+          "name": "测试点 7：只买一种",
+          "visibility": "hidden",
+          "stdin": "100 15 6 0 0\n",
+          "expectedStdout": "YES 10\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 8,
+          "name": "测试点 8：刚好差 1 元",
+          "visibility": "hidden",
+          "stdin": "99 10 5 5 10\n",
+          "expectedStdout": "NO 1\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 9,
+          "name": "测试点 9：较大金额够",
+          "visibility": "hidden",
+          "stdin": "10000 50 100 30 100\n",
+          "expectedStdout": "YES 2000\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 10,
+          "name": "测试点 10：较大金额不够",
+          "visibility": "hidden",
+          "stdin": "1000 1000 2 1000 3\n",
+          "expectedStdout": "NO 4000\n",
+          "compareMode": "trimmed"
+        }
+      ]
+    },
+    {
+      "slug": "py-gesp-1-2026-2",
+      "orderIndex": 40002,
+      "grade": 1,
+      "title": "倍数筛选计数（GESP 一级专项）",
+      "topic": "循环与取余",
+      "difficulty": 1,
+      "statementMd": "## 题目描述\n\n给定闭区间 `[l, r]` 和正整数 `k`，请统计区间内所有能被 `k` 整除的整数的**个数**与**总和**。\n\n## 输入格式\n\n一行三个整数 `l r k`，保证 `l ≤ r` 且 `k ≥ 1`。\n\n## 输出格式\n\n一行两个整数：倍数个数与倍数总和，空格隔开。\n\n## 数据范围\n\n`1 ≤ l ≤ r ≤ 10^5`，`1 ≤ k ≤ 10^4`。\n\n## 样例说明\n\n样例 1：`[1, 10]` 里 `3` 的倍数有 `3, 6, 9`，共 `3` 个，和 `18`。\n\n样例 2：`[10, 12]` 里 `7` 的倍数没有，输出 `0 0`。\n\n样例 3：`[5, 5]` 恰好能被 `5` 整除，输出 `1 5`。",
+      "inputFormatMd": "一行三个整数 `l r k`。",
+      "outputFormatMd": "一行两个整数：个数 总和。",
+      "starterCode": "l, r, k = map(int, input().split())\n# 遍历 range(l, r + 1) 统计倍数\n",
+      "referenceCode": "l, r, k = map(int, input().split())\ncnt = 0\ntotal = 0\nfor x in range(l, r + 1):\n    if x % k == 0:\n        cnt += 1\n        total += x\nprint(cnt, total)\n",
+      "solutionMd": "用 `for x in range(l, r + 1)` 配合 `if x % k == 0` 即可；进阶可利用等差数列公式 O(1) 求解。",
+      "sourceName": "考纲对标专项 · GESP Python 一级",
+      "hints": [
+        {
+          "level": 1,
+          "contentMd": "闭区间包含 `l` 和 `r`，写作 `range(l, r + 1)`。"
+        },
+        {
+          "level": 2,
+          "contentMd": "能被 `k` 整除的条件是 `x % k == 0`。"
+        },
+        {
+          "level": 3,
+          "contentMd": "没有满足条件的数时输出 `0 0`。"
+        }
+      ],
+      "subject": "python",
+      "session": "2026-python",
+      "testCases": [
+        {
+          "seq": 1,
+          "name": "样例 1：常规区间",
+          "visibility": "sample",
+          "stdin": "1 10 3\n",
+          "expectedStdout": "3 18\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 2,
+          "name": "样例 2：无倍数",
+          "visibility": "sample",
+          "stdin": "10 12 7\n",
+          "expectedStdout": "0 0\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 3,
+          "name": "样例 3：单点命中",
+          "visibility": "sample",
+          "stdin": "5 5 5\n",
+          "expectedStdout": "1 5\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 4,
+          "name": "测试点 4：单点未中",
+          "visibility": "hidden",
+          "stdin": "5 5 2\n",
+          "expectedStdout": "0 0\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 5,
+          "name": "测试点 5：k=1 全选",
+          "visibility": "hidden",
+          "stdin": "1 10 1\n",
+          "expectedStdout": "10 55\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 6,
+          "name": "测试点 6：两端都是倍数",
+          "visibility": "hidden",
+          "stdin": "4 20 4\n",
+          "expectedStdout": "5 60\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 7,
+          "name": "测试点 7：k 大于 r",
+          "visibility": "hidden",
+          "stdin": "1 100 200\n",
+          "expectedStdout": "0 0\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 8,
+          "name": "测试点 8：中等区间",
+          "visibility": "hidden",
+          "stdin": "50 500 13\n",
+          "expectedStdout": "35 9555\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 9,
+          "name": "测试点 9：较大区间",
+          "visibility": "hidden",
+          "stdin": "1 10000 7\n",
+          "expectedStdout": "1428 7142142\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 10,
+          "name": "测试点 10：上限范围",
+          "visibility": "hidden",
+          "stdin": "1 100000 99\n",
+          "expectedStdout": "1010 50544945\n",
+          "compareMode": "trimmed"
+        }
+      ]
+    },
+    {
+      "slug": "py-gesp-2-2026-1",
+      "orderIndex": 40003,
+      "grade": 2,
+      "title": "回文数区间统计（GESP 二级专项）",
+      "topic": "字符串与循环",
+      "difficulty": 2,
+      "statementMd": "## 题目描述\n\n如果一个非负整数从左到右读和从右到左读完全相同，就称为**回文数**（例如 `7`、`121`、`1221`）。\n\n给定闭区间 `[l, r]`，请你统计其中一共有多少个回文数，以及它们的总和。\n\n## 输入格式\n\n一行两个非负整数 `l` 和 `r`，保证 `l ≤ r`。\n\n## 输出格式\n\n一行两个整数：回文数个数与回文数总和，空格隔开。\n\n## 数据范围\n\n`0 ≤ l ≤ r ≤ 10^5`。\n\n## 样例说明\n\n样例 1：`[1, 12]` 中回文数有 `1..9` 和 `11`，共 `10` 个，和 `56`。\n\n样例 2：`[100, 120]` 中只有 `101` 和 `111`，共 `2` 个，和 `212`。\n\n样例 3：`[0, 0]` 只有 `0`，算 1 个回文数，和为 `0`。",
+      "inputFormatMd": "一行两个非负整数 `l` 和 `r`。",
+      "outputFormatMd": "一行两个整数：回文数个数 回文数总和。",
+      "starterCode": "l, r = map(int, input().split())\n# 用 str(x) == str(x)[::-1] 快速判回文\n",
+      "referenceCode": "l, r = map(int, input().split())\ncnt = 0\ntotal = 0\nfor x in range(l, r + 1):\n    s = str(x)\n    if s == s[::-1]:\n        cnt += 1\n        total += x\nprint(cnt, total)\n",
+      "solutionMd": "在 Python 中将整数转为字符串 `s = str(x)`，直接判断 `s == s[::-1]` 既简洁又不易出错。",
+      "sourceName": "考纲对标专项 · GESP Python 二级",
+      "hints": [
+        {
+          "level": 1,
+          "contentMd": "一位数（包括 `0`）都是回文数。"
+        },
+        {
+          "level": 2,
+          "contentMd": "转成字符串 `s = str(x)`，反转就是 `s[::-1]`。"
+        },
+        {
+          "level": 3,
+          "contentMd": "也可以用 `while` 拆数位反转后和原数比较。"
+        }
+      ],
+      "subject": "python",
+      "session": "2026-python",
+      "testCases": [
+        {
+          "seq": 1,
+          "name": "样例 1：1 到 12",
+          "visibility": "sample",
+          "stdin": "1 12\n",
+          "expectedStdout": "10 56\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 2,
+          "name": "样例 2：三位数区间",
+          "visibility": "sample",
+          "stdin": "100 120\n",
+          "expectedStdout": "2 212\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 3,
+          "name": "样例 3：单点 0",
+          "visibility": "sample",
+          "stdin": "0 0\n",
+          "expectedStdout": "1 0\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 4,
+          "name": "测试点 4：无回文短区间",
+          "visibility": "hidden",
+          "stdin": "12 21\n",
+          "expectedStdout": "0 0\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 5,
+          "name": "测试点 5：0 到 99",
+          "visibility": "hidden",
+          "stdin": "0 99\n",
+          "expectedStdout": "19 540\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 6,
+          "name": "测试点 6：单点回文",
+          "visibility": "hidden",
+          "stdin": "12321 12321\n",
+          "expectedStdout": "1 12321\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 7,
+          "name": "测试点 7：单点非回文",
+          "visibility": "hidden",
+          "stdin": "12345 12345\n",
+          "expectedStdout": "0 0\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 8,
+          "name": "测试点 8：1000 到 2000",
+          "visibility": "hidden",
+          "stdin": "1000 2000\n",
+          "expectedStdout": "10 14960\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 9,
+          "name": "测试点 9：1 到 10000",
+          "visibility": "hidden",
+          "stdin": "1 10000\n",
+          "expectedStdout": "198 545040\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 10,
+          "name": "测试点 10：上限范围",
+          "visibility": "hidden",
+          "stdin": "1 100000\n",
+          "expectedStdout": "1098 50045040\n",
+          "compareMode": "trimmed"
+        }
+      ]
+    },
+    {
+      "slug": "py-gesp-2-2026-2",
+      "orderIndex": 40004,
+      "grade": 2,
+      "title": "大小写翻转与数字求和（GESP 二级专项）",
+      "topic": "字符串综合",
+      "difficulty": 2,
+      "statementMd": "## 题目描述\n\n给定一行由英文字母、数字和符号组成的字符串 `s`：\n\n1. 将所有**大写字母转小写**、**小写字母转大写**，其它字符原样保留；\n2. 同时计算所有**单个数字字符**（`'0'..'9'`）代表的数值之和。\n\n## 输入格式\n\n一行一个非空字符串 `s`。\n\n## 输出格式\n\n第一行输出翻转大小写后的字符串。\n\n第二行输出所有数字字符的数值之和（没有数字则输出 `0`）。\n\n## 数据范围\n\n`1 ≤ |s| ≤ 1000`。\n\n## 样例说明\n\n样例 1：`Ab3cD5!` 翻转后为 `aB3Cd5!`，数字 `3 + 5 = 8`。\n\n样例 2：`Python` 没有数字，翻转为 `pYTHON`，和为 `0`。\n\n样例 3：`2027` 都是数字，原样输出，和为 `2+0+2+7=11`。",
+      "inputFormatMd": "一行一个非空字符串 `s`。",
+      "outputFormatMd": "两行：翻转后的字符串、数字字符之和。",
+      "starterCode": "s = input()\n# 逐字符判断大小写和数字\n",
+      "referenceCode": "s = input()\nout = []\ndig_sum = 0\nfor ch in s:\n    if 'a' <= ch <= 'z':\n        out.append(ch.upper())\n    elif 'A' <= ch <= 'Z':\n        out.append(ch.lower())\n    else:\n        out.append(ch)\n        if '0' <= ch <= '9':\n            dig_sum += int(ch)\nprint(''.join(out))\nprint(dig_sum)\n",
+      "solutionMd": "逐字符分类处理：英文字母转换大小写，数字字符累加 `int(ch)`。也可使用内置 `s.swapcase()` 简化第一行。",
+      "sourceName": "考纲对标专项 · GESP Python 二级",
+      "hints": [
+        {
+          "level": 1,
+          "contentMd": "逐个字符遍历 `for ch in s:`。"
+        },
+        {
+          "level": 2,
+          "contentMd": "可以用 `'0' <= ch <= '9'` 判断是不是数字字符，再用 `int(ch)` 转成数值累加。"
+        },
+        {
+          "level": 3,
+          "contentMd": "如果没有数字字符，`dig_sum` 初始为 `0` 直接输出即可。"
+        }
+      ],
+      "subject": "python",
+      "session": "2026-python",
+      "testCases": [
+        {
+          "seq": 1,
+          "name": "样例 1：字母数字混合",
+          "visibility": "sample",
+          "stdin": "Ab3cD5!\n",
+          "expectedStdout": "aB3Cd5!\n8\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 2,
+          "name": "样例 2：纯字母无数字",
+          "visibility": "sample",
+          "stdin": "Python\n",
+          "expectedStdout": "pYTHON\n0\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 3,
+          "name": "样例 3：纯数字",
+          "visibility": "sample",
+          "stdin": "2027\n",
+          "expectedStdout": "2027\n11\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 4,
+          "name": "测试点 4：纯小写",
+          "visibility": "hidden",
+          "stdin": "abcdefg\n",
+          "expectedStdout": "ABCDEFG\n0\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 5,
+          "name": "测试点 5：纯大写",
+          "visibility": "hidden",
+          "stdin": "XYZABC\n",
+          "expectedStdout": "xyzabc\n0\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 6,
+          "name": "测试点 6：全符号",
+          "visibility": "hidden",
+          "stdin": "!@#$%^&*()\n",
+          "expectedStdout": "!@#$%^&*()\n0\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 7,
+          "name": "测试点 7：含零数字",
+          "visibility": "hidden",
+          "stdin": "a0b0c0\n",
+          "expectedStdout": "A0B0C0\n0\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 8,
+          "name": "测试点 8：含空格",
+          "visibility": "hidden",
+          "stdin": "GESP Lv2 Go 99\n",
+          "expectedStdout": "gesp lV2 gO 99\n20\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 9,
+          "name": "测试点 9：全是 9",
+          "visibility": "hidden",
+          "stdin": "9999999999\n",
+          "expectedStdout": "9999999999\n90\n",
+          "compareMode": "trimmed"
+        },
+        {
+          "seq": 10,
+          "name": "测试点 10：综合长串",
+          "visibility": "hidden",
+          "stdin": "Cpp2026_Py312_CIE1234!\n",
+          "expectedStdout": "cPP2026_pY312_cie1234!\n26\n",
+          "compareMode": "trimmed"
+        }
+      ]
+    }
+  ]
+}

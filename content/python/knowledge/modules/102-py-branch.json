@@ -1,0 +1,105 @@
+{
+  "slug": "py-branch",
+  "orderIndex": 102,
+  "subject": "python",
+  "title": "学会做决定：缩进与逻辑",
+  "summary": "掌握 if / elif / else 冒号缩进铁律、and/or/not 与链式比较",
+  "points": [
+    {
+      "slug": "py-if-elif",
+      "orderIndex": 1,
+      "subject": "python",
+      "conceptKey": "if-else",
+      "title": "if / elif / else：冒号与 4 格缩进",
+      "hook": "Python 没有花括号 `{}`，全靠行尾的英文冒号 `:` 和整齐的 4 格缩进划定「哪几句归谁管」。",
+      "storyMd": "> **外号：十字路口交警 · 性格：讲究队形、看到冒号必向右站 4 格**\n\n如果程序永远从上到下死跑，就太笨了。遇到「儿童半票、老人免票、成人全票」这种选择题，交警 `if / elif / else` 就该登场了。\n\n### 分支语法三连\n\n| 关键字 | 含义 | 执行规则 |\n| :--- | :--- | :--- |\n| `if 条件:` | 如果 | 第一关检查，成立就走它的缩进块 |\n| `elif 条件:` | 否则如果 | 上面都没成立时再检查，可写任意多个 |\n| `else:` | 否则 | 前面全都不成立时的兜底分支 |\n\n### 实验：给公园门票分段计价\n\n```python\nage = int(input())\nif age < 6:\n    print(0)\nelif age < 18:\n    print(20)\nelif age >= 65:\n    print(10)\nelse:\n    print(40)\n```\n\n> **观察一下**：一旦某个条件成立，它执行完自己的缩进块后，后面的 `elif / else` 全部跳过——**多分支只进一扇门**。\n\n## 例题精讲：成绩等第评定\n\n> **题目描述**：输入整数成绩 `s`，90 及以上输出 `A`，80–89 输出 `B`，60–79 输出 `C`，60 以下输出 `D`。\n> **样例输入**：`85`\n> **样例输出**：`B`\n\n```python\ns = int(input())\nif s >= 90:\n    print(\"A\")\nelif s >= 80:\n    print(\"B\")\nelif s >= 60:\n    print(\"C\")\nelse:\n    print(\"D\")\n```\n\n## 翻车警报\n\n```python\n# ❌ 漏写冒号、把 == 写成 =、或者忘记缩进\nif x = 5\nprint(\"yes\")\n\n# ✅ 英文冒号 + 双等号 == + 4 格缩进\nif x == 5:\n    print(\"yes\")\n```",
+      "conceptMd": "**条件分支**：根据布尔表达式真假选择执行路径；Python 用冒号 `:` 与统一缩进替代大括号划分代码块。\n\n- 判断相等用 `==`，不等于用 `!=`\n- `if / elif / else` 自上而下互斥匹配，只命中第一条为真的分支\n- 严禁混用 Tab 和空格缩进（推荐统一 4 个空格）",
+      "codeSample": "age = int(input())\nif age < 6:\n    print(0)\nelif age < 18:\n    print(20)\nelif age < 65:\n    print(40)\nelse:\n    print(10)\n",
+      "pitfalls": [
+        "行尾漏写英文冒号 : 导致 SyntaxError",
+        "把比较相等 == 误写成赋值 =",
+        "缩进格数不一致或混用 Tab 与空格，触发 IndentationError / TabError",
+        "把本该互斥的 elif 写成多个独立 if，导致一次输入打印两行"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": ["py-03-branch-ticket"],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "写一个分段函数：当 `x > 0` 输出 `1`，`x == 0` 输出 `0`，`x < 0` 输出 `-1`。",
+          "a": "```python\nx = int(input())\nif x > 0:\n    print(1)\nelif x == 0:\n    print(0)\nelse:\n    print(-1)\n```"
+        },
+        {
+          "tag": "找错",
+          "q": "分数为 `95` 时，下面代码为什么同时输出了 `A` 和 `B`？\n```python\nif s >= 90:\n    print('A')\nif s >= 80:\n    print('B')\n```",
+          "a": "因为第二条写成了独立的 `if`，不是 `elif`。改为 `elif s >= 80:` 即可只输出 `A`。"
+        },
+        {
+          "tag": "边界",
+          "q": "判断边界「满 18 岁算成年」应写 `age > 18` 还是 `age >= 18`？",
+          "a": "写 `age >= 18`。「满/达到/至少/不少于」均包含等于边界。"
+        },
+        {
+          "tag": "变形",
+          "q": "用一行条件表达式把 `a`、`b` 的较大值存入 `m`。",
+          "a": "```python\nm = a if a >= b else b\n```"
+        }
+      ],
+      "notes": [
+        "1. if / elif / else 每一行末尾必须有英文冒号 :。",
+        "2. 属于同一个分支的语句统一向右缩进 4 个空格。",
+        "3. 相等判断是双等号 ==，单等号 = 是赋值。",
+        "4. 多档互斥区间一定要用 elif，避免多条分支同时触发。",
+        "5. 写区间判断时先从大到小或从小到大有序排列，不容易漏掉边界。"
+      ]
+    },
+    {
+      "slug": "py-logic-chain",
+      "orderIndex": 2,
+      "subject": "python",
+      "conceptKey": "bool-logic",
+      "title": "逻辑胶水 and / or / not 与链式比较",
+      "hook": "Python 居然可以直接写数学课本里的 `0 <= x <= 100`，还能用英语单词 `and`、`or`、`not` 拼接复杂条件。",
+      "storyMd": "> **外号：三色逻辑阀 · 性格：喜欢说人话、短路省力**\n\n在 C++ 里，你得写 `&&`、`||`、`!`，还不能直接写 `0 <= x <= 100`；在 Python 里，逻辑词就是最直白的英语：`and`（并且）、`or`（或者）、`not`（取反）！\n\n### 逻辑运算符速查\n\n| 写法 | 中文 | 什么时候为真 |\n| :--- | :--- | :--- |\n| `A and B` | 且 | A 和 B **同时**为真 |\n| `A or B` | 或 | A 和 B **至少一个**为真 |\n| `not A` | 非 | A 为假时反而是真 |\n| `0 <= x <= 100` | 链式比较 | 等价于 `0 <= x and x <= 100`，Python 独门捷径 |\n\n### 经典实验：判断闰年\n\n```python\ny = int(input())\nif (y % 4 == 0 and y % 100 != 0) or (y % 400 == 0):\n    print(\"YES\")\nelse:\n    print(\"NO\")\n```\n\n> **观察一下**：`2000` 被 400 整除是闰年；`1900` 被 100 整除但不能被 400 整除，不是闰年；`2024` 能被 4 整除且不被 100 整除，是闰年。\n\n## 翻车警报\n\n```python\n# ❌ 很多人以为这样能判断 x 是否等于 1 或 2\nif x == 1 or 2:   # 2 永远为真，整个条件永远成立！\n    print(\"hit\")\n\n# ✅ 正确写法\nif x == 1 or x == 2:\n    print(\"hit\")\n# 或使用成员运算\nif x in (1, 2):\n    print(\"hit\")\n```",
+      "conceptMd": "**布尔逻辑与短路求值**：`and` / `or` 遵循短路规则；优先级为 `not` > `and` > `or`，复杂组合建议加括号明确语义。\n\n- 链式比较 `a < b < c` 按 `a < b and b < c` 求值且只计算一次 `b`\n- `True`、`False` 首字母必须大写\n- 数值 `0`、空串 `''`、空列表 `[]` 在布尔语境下为假，其余非空为真",
+      "codeSample": "y = int(input())\nis_leap = (y % 4 == 0 and y % 100 != 0) or (y % 400 == 0)\nprint(\"YES\" if is_leap else \"NO\")\n",
+      "pitfalls": [
+        "误写 x == 1 or 2（应写 x == 1 or x == 2 或 x in (1, 2)）",
+        "把 True / False 写成小写 true / false",
+        "误用 &&、||、!（Python 中是 SyntaxError）",
+        "忘记 not > and > or 优先级导致条件判定错位"
+      ],
+      "estimatedMinutes": 5,
+      "relatedLevelSlugs": ["py-04-leap-logic"],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "判断三边 `a, b, c`（正整数）能否组成三角形。",
+          "a": "```python\nif a + b > c and a + c > b and b + c > a:\n    print(\"YES\")\nelse:\n    print(\"NO\")\n```"
+        },
+        {
+          "tag": "找错",
+          "q": "为什么 `if ch == 'a' or 'e':` 对任何字符都成立？",
+          "a": "因为非空字符串 `'e'` 的布尔值永远是 `True`。应改为 `if ch in ('a', 'e'):`。"
+        },
+        {
+          "tag": "边界",
+          "q": "`1900` 年和 `2000` 年分别是闰年吗？",
+          "a": "`1900` 不是闰年（世纪年需被 400 整除）；`2000` 是闰年。"
+        },
+        {
+          "tag": "变形",
+          "q": "判断整数 `x` 是否在闭区间 `[10, 99]`（两位数）。",
+          "a": "```python\nif 10 <= x <= 99:\n    print(\"两位数\")\n```"
+        }
+      ],
+      "notes": [
+        "1. Python 逻辑运算符是英文单词 and、or、not，不是 && || !。",
+        "2. 优先级：not > and > or，混用时加圆括号最保险。",
+        "3. 可以直接写 0 <= x <= 100 这样的链式比较。",
+        "4. 判断是否等于几个值之一时，用 x in (a, b, c) 最简洁且不出错。",
+        "5. 闰年口诀：四年一闰，百年不闰，四百年再闰。"
+      ]
+    }
+  ]
+}

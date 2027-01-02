@@ -1,0 +1,115 @@
+{
+  "slug": "py-12-func-prime",
+  "orderIndex": 30012,
+  "unlockAfterSlug": "py-11-enum-chicken",
+  "title": "自定义函数：区间素数求和",
+  "section": "进阶与枚举",
+  "topic": "自定义函数",
+  "difficulty": 2,
+  "grade": 2,
+  "statementMd": "## 题目描述\n\n请你封装一个判断素数的函数 `is_prime(x)`，然后统计闭区间 `[l, r]` 内所有素数的**个数**与**总和**。\n\n提醒：`0` 和 `1` 都不是素数，`2` 是最小的素数。\n\n## 输入格式\n\n一行两个非负整数 `l` 和 `r`，保证 `l ≤ r`。\n\n## 输出格式\n\n一行两个整数，分别是区间内素数的个数与总和，用空格隔开。\n\n## 数据范围\n\n`0 ≤ l ≤ r ≤ 50000`。\n\n## 样例说明\n\n样例 1：`[1, 10]` 内的素数是 `2, 3, 5, 7`，共 `4` 个，总和 `17`。\n\n样例 2：`[0, 1]` 内没有素数，输出 `0 0`。\n\n样例 3：`[2, 2]` 只有 `2` 一个素数，输出 `1 2`。",
+  "inputFormatMd": "一行两个整数 `l` 和 `r`。",
+  "outputFormatMd": "一行两个整数：素数个数 素数总和。",
+  "starterCode": "def is_prime(x):\n    # 判断 x 是否为素数\n    pass\n\nl, r = map(int, input().split())\n",
+  "referenceCode": "def is_prime(x):\n    if x < 2:\n        return False\n    d = 2\n    while d * d <= x:\n        if x % d == 0:\n            return False\n        d += 1\n    return True\n\nl, r = map(int, input().split())\ncnt = 0\ntotal = 0\nfor x in range(l, r + 1):\n    if is_prime(x):\n        cnt += 1\n        total += x\nprint(cnt, total)\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "在 `is_prime(x)` 开头先写 `if x < 2: return False`。"
+    },
+    {
+      "level": 2,
+      "contentMd": "试除只需试到 `d * d <= x`，一旦 `x % d == 0` 就提前 `return False`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "记得在函数结尾 `return True`，不要用 `print()` 代替 `return`。"
+    }
+  ],
+  "subject": "python",
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：1 到 10",
+      "visibility": "sample",
+      "stdin": "1 10\n",
+      "expectedStdout": "4 17\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：无素数区间",
+      "visibility": "sample",
+      "stdin": "0 1\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：最小素数 2",
+      "visibility": "sample",
+      "stdin": "2 2\n",
+      "expectedStdout": "1 2\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：合数单点",
+      "visibility": "hidden",
+      "stdin": "9 9\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：素数单点",
+      "visibility": "hidden",
+      "stdin": "97 97\n",
+      "expectedStdout": "1 97\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：1 到 100",
+      "visibility": "hidden",
+      "stdin": "1 100\n",
+      "expectedStdout": "25 1060\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：100 到 200",
+      "visibility": "hidden",
+      "stdin": "100 200\n",
+      "expectedStdout": "21 3167\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：无素数间隙",
+      "visibility": "hidden",
+      "stdin": "24 28\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：1 到 1000",
+      "visibility": "hidden",
+      "stdin": "1 1000\n",
+      "expectedStdout": "168 76127\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：大区间上限",
+      "visibility": "hidden",
+      "stdin": "1 50000\n",
+      "expectedStdout": "5133 121013308\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

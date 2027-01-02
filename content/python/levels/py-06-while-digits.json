@@ -1,0 +1,115 @@
+{
+  "slug": "py-06-while-digits",
+  "orderIndex": 30006,
+  "unlockAfterSlug": "py-05-loop-sum",
+  "title": "数字拆位与倒序：while 循环",
+  "section": "循环与拆位",
+  "topic": "while 循环",
+  "difficulty": 2,
+  "grade": 1,
+  "statementMd": "## 题目描述\n\n给定一个非负整数 `n`，请你算出它的**各位数字之和**以及**按十进制反转后的整数**（反转后自动去掉前导零）。\n\n例如 `1200` 各位之和是 `1+2+0+0=3`，反转后的整数是 `21`。\n\n## 输入格式\n\n一行一个非负整数 `n`。\n\n## 输出格式\n\n一行两个整数，分别是各位数字之和与反转后的整数，用空格隔开。\n\n## 数据范围\n\n`0 ≤ n ≤ 10^12`。\n\n## 样例说明\n\n样例 1：`1234` 各位之和 `1+2+3+4=10`，反转后 `4321`。\n\n样例 2：`1200` 各位之和 `3`，反转后去掉前导零得到 `21`。\n\n样例 3：`n=0` 时各位之和 `0`，反转后 `0`。",
+  "inputFormatMd": "一行一个非负整数 `n`。",
+  "outputFormatMd": "一行两个整数：各位数字之和 反转后的整数。",
+  "starterCode": "n = int(input())\n# 用 while 循环搭配 % 10 和 //= 10\n",
+  "referenceCode": "n = int(input())\ns = 0\nrev = 0\nwhile n > 0:\n    d = n % 10\n    s += d\n    rev = rev * 10 + d\n    n //= 10\nprint(s, rev)\n",
+  "hints": [
+    {
+      "level": 1,
+      "contentMd": "每次取 `d = n % 10` 得到最右边的数字。"
+    },
+    {
+      "level": 2,
+      "contentMd": "更新 `s += d` 和 `rev = rev * 10 + d`，别忘了写 `n //= 10`。"
+    },
+    {
+      "level": 3,
+      "contentMd": "当 `n == 0` 时循环不进入，初始化 `s = 0, rev = 0` 正好输出 `0 0`。"
+    }
+  ],
+  "subject": "python",
+  "displayTimeLimitMs": 1000,
+  "execTimeLimitMs": 2000,
+  "memoryLimitMb": 128,
+  "testCases": [
+    {
+      "seq": 1,
+      "name": "样例 1：四位普通数",
+      "visibility": "sample",
+      "stdin": "1234\n",
+      "expectedStdout": "10 4321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 2,
+      "name": "样例 2：末尾带零",
+      "visibility": "sample",
+      "stdin": "1200\n",
+      "expectedStdout": "3 21\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 3,
+      "name": "样例 3：零边界",
+      "visibility": "sample",
+      "stdin": "0\n",
+      "expectedStdout": "0 0\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 4,
+      "name": "测试点 4：一位数",
+      "visibility": "hidden",
+      "stdin": "7\n",
+      "expectedStdout": "7 7\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 5,
+      "name": "测试点 5：整十数",
+      "visibility": "hidden",
+      "stdin": "10\n",
+      "expectedStdout": "1 1\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 6,
+      "name": "测试点 6：回文数",
+      "visibility": "hidden",
+      "stdin": "12321\n",
+      "expectedStdout": "9 12321\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 7,
+      "name": "测试点 7：全是 9",
+      "visibility": "hidden",
+      "stdin": "99999\n",
+      "expectedStdout": "45 99999\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 8,
+      "name": "测试点 8：中间带零",
+      "visibility": "hidden",
+      "stdin": "50080\n",
+      "expectedStdout": "13 8005\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 9,
+      "name": "测试点 9：较大整数",
+      "visibility": "hidden",
+      "stdin": "102030405\n",
+      "expectedStdout": "15 504030201\n",
+      "compareMode": "trimmed"
+    },
+    {
+      "seq": 10,
+      "name": "测试点 10：12 位整数",
+      "visibility": "hidden",
+      "stdin": "987654321001\n",
+      "expectedStdout": "46 100123456789\n",
+      "compareMode": "trimmed"
+    }
+  ]
+}

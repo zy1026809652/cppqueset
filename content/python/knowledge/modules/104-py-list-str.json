@@ -1,0 +1,106 @@
+{
+  "slug": "py-list-str",
+  "orderIndex": 104,
+  "subject": "python",
+  "title": "容器与函数：列表、字符串与 def",
+  "summary": "掌握 list 索引切片、字符串 ord/chr、回文判断与 def 函数封装",
+  "points": [
+    {
+      "slug": "py-list-ops",
+      "orderIndex": 1,
+      "subject": "python",
+      "conceptKey": "array",
+      "title": "列表 list：能伸缩的魔法储物排",
+      "hook": "比 C++ 定长数组方便十倍！支持 `append()` 随手加格子、负下标 `-1` 直达末尾，还有 `max/min/sum/len` 四大法宝。",
+      "storyMd": "> **外号：伸缩火车车厢 · 性格：从 0 号车厢开始数、-1 直指最后一节**\n\n要保存全班 50 个人的成绩并算出最高分、最低分、平均分和达标人数，靠 50 个变量会把人累趴下。这时候把他们装进一个**列表 `scores`**，一行代码就能读完！\n\n### 列表高频操作速查\n\n| 操作 | 写法 | 效果 |\n| :--- | :--- | :--- |\n| 创建空列表 | `a = []` | 空的 |\n| 读入一行整数 | `a = list(map(int, input().split()))` | 刷题最常见 |\n| 末尾追加 | `a.append(x)` | 长度 +1 |\n| 长度 / 和 / 最值 | `len(a)`, `sum(a)`, `max(a)`, `min(a)` | 一行出统计 |\n| 负下标 | `a[-1]` | 直接拿到最后一个元素 |\n| 切片 | `a[1:4]` | 左闭右开取出下标 1,2,3 |\n| 排序 | `a.sort()` 或 `sorted(a)` | 前者原地排，后者返回新列表 |\n\n### 实验：一趟统计成绩单\n\n```python\nn = int(input())\nscores = list(map(int, input().split()))\navg = sum(scores) / n\nabove = sum(1 for x in scores if x >= avg)\nprint(max(scores), min(scores), f\"{avg:.1f}\", above)\n```\n\n## 翻车警报\n\n```python\n# ❌ 列表下标从 0 开始，长度为 n 的列表最大下标是 n - 1\na = [10, 20, 30]\nprint(a[3])   # IndexError: list index out of range\n\n# ✅ 使用 a[2] 或 a[-1]\nprint(a[-1])  # 30\n```",
+      "conceptMd": "**列表 `list`**：Python 内置的有序可变序列，下标从 `0` 开始，支持负下标与切片 `[start:stop:step]`。\n\n- 常见统计函数 `len / sum / max / min` 均为 O(n)\n- `a.sort()` 原地修改返回 `None`，`sorted(a)` 返回排序后的新列表\n- 注意勿用 `b = a` 期望复制列表，浅拷贝应使用 `a.copy()` 或 `a[:]`",
+      "codeSample": "n = int(input())\narr = list(map(int, input().split()))\nprint(max(arr), min(arr), f\"{sum(arr) / n:.1f}\")\n",
+      "pitfalls": [
+        "下标越界：长度为 n 的列表有效下标是 0..n-1，访问 a[n] 会报错",
+        "把 b = a.sort() 写进赋值，结果 b 变成了 None",
+        "用 sum = 0 作为变量名，导致后面 sum(arr) 报错 TypeError",
+        "遍历时直接边删元素边循环，导致跳过相邻元素"
+      ],
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": ["py-08-list-stats"],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "反转一个列表 `arr` 并用空格隔开输出。",
+          "a": "```python\nprint(*arr[::-1])\n```"
+        },
+        {
+          "tag": "找错",
+          "q": "`a = [3, 1, 2]; b = a.sort(); print(b)` 输出什么？",
+          "a": "输出 `None`！因为 `.sort()` 是原地排序不返回新列表。要新列表请用 `b = sorted(a)`。"
+        },
+        {
+          "tag": "边界",
+          "q": "列表 `a = [5, 10, 15, 20]`，`a[1:3]` 的结果是什么？",
+          "a": "`[10, 15]`，切片同样遵守左闭右开。"
+        },
+        {
+          "tag": "变形",
+          "q": "统计列表中大于等于 `60` 的元素个数。",
+          "a": "```python\ncnt = sum(1 for x in scores if x >= 60)\n```"
+        }
+      ],
+      "notes": [
+        "1. 列表下标从 0 开始，最后一个元素是 a[-1]。",
+        "2. 读一行整数进列表：list(map(int, input().split()))。",
+        "3. 内置函数 len / sum / max / min 直接秒出统计结果。",
+        "4. a.sort() 原地排序返回 None；sorted(a) 返回新列表。",
+        "5. 切片 a[::-1] 可以一行得到反转后的列表。"
+      ]
+    },
+    {
+      "slug": "py-str-func",
+      "orderIndex": 2,
+      "subject": "python",
+      "conceptKey": "string",
+      "title": "字符串切片、ord/chr 与 def 函数",
+      "hook": "`s == s[::-1]` 一行判定回文，`ord/chr` 玩转凯撒密码，`def` 把重复本领打包成可复用小工具！",
+      "storyMd": "> **外号：文字积木与工具箱 · 性格：切片秒反转、字符自带 ASCII 编号**\n\n字符串一旦创建就**不可原地修改**（不能写 `s[0] = 'A'`），但切片、拼接、大小写转换和 ASCII 码变换极其顺手。\n\n### 字符与函数三板斧\n\n| 工具 | 作用 | 示例 |\n| :--- | :--- | :--- |\n| `s[::-1]` | 字符串反转 | `'abc'[::-1] == 'cba'` |\n| `ord(ch)` | 字符 → ASCII 码 | `ord('A') == 65`, `ord('a') == 97`, `ord('0') == 48` |\n| `chr(code)` | ASCII 码 → 字符 | `chr(65) == 'A'` |\n| `(ord(c)-ord('a')+k)%26` | 字母循环位移 | 凯撒密码核心公式 |\n| `def is_prime(x):` | 定义自定义函数 | 封装素数判定，主逻辑清晰又好测 |\n\n### 凯撒位移公式\n\n```python\ndef shift_char(ch, k):\n    if 'a' <= ch <= 'z':\n        return chr((ord(ch) - ord('a') + k) % 26 + ord('a'))\n    if 'A' <= ch <= 'Z':\n        return chr((ord(ch) - ord('A') + k) % 26 + ord('A'))\n    return ch\n```\n\n### 试除法判断素数函数\n\n```python\ndef is_prime(x):\n    if x < 2:\n        return False\n    d = 2\n    while d * d <= x:\n        if x % d == 0:\n            return False\n        d += 1\n    return True\n```\n\n## 翻车警报\n\n```python\n# ❌ 字符串不可变，直接改某个下标会报错 TypeError\ns = \"hello\"\ns[0] = \"H\"\n\n# ✅ 用拼接或列表转换\ns = \"H\" + s[1:]\n```",
+      "conceptMd": "**字符串与函数抽象**：`str` 是不可变字符序列，字符编码通过 `ord()` / `chr()` 双向转换；`def` 定义函数，用 `return` 返回结果。\n\n- 回文判定：`s == s[::-1]`\n- 字母移位须先归零到 `0..25`，加偏移后对 `26` 取模再加回基准码\n- 试除法判素数只需枚举到 `sqrt(x)`（即 `d * d <= x`），并特判 `x < 2`",
+      "codeSample": "def is_prime(x):\n    if x < 2:\n        return False\n    d = 2\n    while d * d <= x:\n        if x % d == 0:\n            return False\n        d += 1\n    return True\n\nl, r = map(int, input().split())\nprint(sum(x for x in range(l, r + 1) if is_prime(x)))\n",
+      "pitfalls": [
+        "尝试直接修改字符串字符 s[i] = 'a'，引发 TypeError",
+        "素数判定忘记特判 0 和 1 不是素数",
+        "凯撒密码忘了 % 26，导致 'z' 移位后变成 '{' 等非字母符号",
+        "在 def 函数里用 print() 代替 return，导致调用方拿到 None"
+      ],
+      "estimatedMinutes": 6,
+      "relatedLevelSlugs": ["py-09-str-palindrome", "py-10-ascii-cipher", "py-12-func-prime"],
+      "examples": [
+        {
+          "tag": "模板",
+          "q": "将字符串 `s` 中的大写转小写、小写转大写，其余字符不变。",
+          "a": "```python\nres = []\nfor ch in s:\n    if 'a' <= ch <= 'z':\n        res.append(ch.upper())\n    elif 'A' <= ch <= 'Z':\n        res.append(ch.lower())\n    else:\n        res.append(ch)\nprint(''.join(res))\n```"
+        },
+        {
+          "tag": "找错",
+          "q": "为什么 `def add(a, b): print(a + b)` 然后 `x = add(2, 3)` 后 `x` 是 `None`？",
+          "a": "函数必须使用 `return a + b` 把结果交回给调用者；没有 `return` 默认返回 `None`。"
+        },
+        {
+          "tag": "边界",
+          "q": "`1` 是素数吗？`2` 是素数吗？",
+          "a": "`1` 不是素数，`2` 是最小且唯一的偶素数。"
+        },
+        {
+          "tag": "变形",
+          "q": "统计字符串 `s` 中所有数字字符的和（例如 `'a3b5'` → `8`）。",
+          "a": "```python\ntotal = sum(int(ch) for ch in s if '0' <= ch <= '9')\nprint(total)\n```"
+        }
+      ],
+      "notes": [
+        "1. 字符串不可原地修改，修改字符先放进列表最后 ''.join(res)。",
+        "2. ord(ch) 拿 ASCII 码，chr(code) 变回字符。",
+        "3. 记住常用起点：'0'->48、'A'->65、'a'->97。",
+        "4. s == s[::-1] 一行搞定回文判定。",
+        "5. 判素数必写 if x < 2: return False，循环条件 d * d <= x。",
+        "6. 函数需要交回结果时用 return，不要误写成 print。"
+      ]
+    }
+  ]
+}
